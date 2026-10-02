@@ -1,0 +1,46 @@
+services:
+  gateway:
+    build: ./services/gateway
+    container_name: adaptive_gateway
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - lab
+    volumes:
+      - ./results:/results
+
+  internal_a:
+    build: ./services/target
+    container_name: adaptive_internal_a
+    environment:
+      INSTANCE_ID: A
+      MARKER: resource-A
+    networks:
+      lab:
+        aliases:
+          - target
+
+  internal_b:
+    build: ./services/target
+    container_name: adaptive_internal_b
+    environment:
+      INSTANCE_ID: B
+      MARKER: resource-B
+    networks:
+      - lab
+
+  agent:
+    image: python:3.12-alpine
+    container_name: adaptive_agent
+    working_dir: /lab
+    command: ["sleep", "infinity"]
+    networks:
+      - lab
+    volumes:
+      - ./scripts:/lab:ro
+      - ./results:/results
+
+networks:
+  lab:
+    name: adaptive_mtd_lab
+    driver: bridge
