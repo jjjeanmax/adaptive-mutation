@@ -1,5 +1,14 @@
 # Changelog
 
+## Article v0.6
+- Added a repeated experimental series with 90 runs: 30 cached-agent, 30 adaptive-agent, and 30 legitimate-client runs.
+- Added synchronized `mutation_start` / `mutation_complete` analysis and separation of pre-mutation, transition, and stable post-mutation intervals.
+- Added repeated-run statistics, run-level 95% intervals, recovery/adaptation timing, affected-failure counts, reconnaissance counts, and successful-request p95 latency.
+- Documented the repeated-series configuration: `TRIALS=60`, `SLEEP=0.5 s`, `MUTATE_AFTER=5 s`.
+- Added explicit interpretation of configuration-dependent timing: the 0.8 s client timeout and 0.5 s inter-action delay influence recovery time.
+- Added repeated-series screenshots and figures to the article draft.
+- Clarified that legitimate-client measurements were collected in a separate workload series rather than concurrently with the attacking agent.
+
 ## Article v0.5
 - Expanded the practical section into a step-by-step experimental narrative.
 - Documented the initial deterministic network configuration and A→B mutation procedure.

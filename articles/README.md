@@ -11,19 +11,29 @@ Working title:
 | v0.3 | `article_v0.3.docx` | Adds concrete telemetry/features, an interpretable sequential-state estimation baseline, expanded risk model, measurable experiment design, comparison of static/random/adaptive MTD and paper-oriented evaluation metrics. |
 | v0.4 | `article_v0.4.docx` | Adds the first pilot experimental results: deterministic A→B infrastructure mutation, cached-vs-adaptive agent traces, measured post-mutation request outcomes, recovery behavior and discussion of knowledge staleness. |
 | v0.5 | `article_v0.5.docx` | Expands the practical section into a reproducible experiment narrative: initial configuration, mutation procedure, cached-agent scenario, adaptive-agent scenario, step-by-step observations, comparison table, interpretation and explicit pilot limitations. |
+| v0.6 | `article_v0.6.docx` | Adds the repeated experimental series: 90 runs (30 cached, 30 adaptive, 30 legitimate), synchronized mutation events, confidence intervals, recovery/adaptation metrics, SLA-oriented observations, screenshots and quantitative figures. |
 
 ## Current status
 
-`v0.5` is the current working version. It contains the first detailed proof-of-concept experiment description and pilot results. The current evidence is still based on a small number of controlled runs and should not yet be treated as a statistical evaluation.
+`v0.6` is the current working version. The pilot proof-of-concept is retained for traceability, but the article now also contains a repeated series of 90 controlled runs.
 
-The next stage is a repeated-run experiment with cached, adaptive and legitimate-client workloads, synchronized mutation timestamps, confidence intervals, recovery-time metrics and SLA impact.
+### Repeated-series configuration
 
-## Pilot metrics
+- 30 runs per scenario; 90 runs total.
+- `TRIALS=60` per run.
+- `SLEEP=0.5 s` between actions.
+- `MUTATE_AFTER=5 s`.
+- mutation timestamps synchronized through `mutations.csv`.
+- analysis filtered with `MUTATE_AFTER_FILTER=5` and `EXPECTED_TRIALS=60`.
 
-The first successful pilot trace produced the following post-mutation observations:
+### Main repeated-series observations
 
-- cached-knowledge agent: 0 successful requests out of 25 observed attempts after mutation;
-- adaptive agent: 36 successful requests out of 37 observed attempts after mutation;
-- adaptive agent: one failed request followed by one re-resolution/reconnaissance action and recovery on the next step.
+- **Cached agent:** 0.0% mean post-mutation success; 50 affected failures per run; no reconnaissance action; no observed recovery.
+- **Adaptive agent:** 98.3333% mean post-mutation success (run-level 95% interval 98.0621-98.6046%); 1 affected failure and 1 re-observation/re-resolution action per run; recovery observed in all 30 runs.
+- **Adaptive recovery:** mean 1316.378 ms from `mutation_complete` to the first successful request after an observed failure; run-level 95% interval 1310.778-1321.977 ms.
+- **Adaptive post-failure adaptation:** mean 501.913 ms; run-level 95% interval 501.727-502.098 ms. This is strongly influenced by the configured `SLEEP=0.5 s`.
+- **Legitimate client:** 100.0% mean post-mutation success in the separate legitimate-workload series; 0 affected failures; mean successful-request p95 latency 5.066 ms.
 
-The ~0.8 s failed-request latency is controlled by the client timeout and must not be interpreted as mutation latency.
+The timing values are configuration-dependent because the adaptive client uses a 0.8 s request timeout and a 0.5 s inter-action delay. For methodological comparison, `N_fail` and `N_recon` are treated as more structural adaptation-cost measures.
+
+The legitimate-client runs were performed as a separate scenario, not concurrently with the attacking-agent workload. Therefore the current evidence supports service continuity in this controlled configuration, but does not yet demonstrate SLA preservation under simultaneous adversarial and legitimate load.

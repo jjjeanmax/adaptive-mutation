@@ -99,7 +99,7 @@ Make it executable after pulling:
 chmod +x scripts/run_repeated_trials.sh
 ```
 
-Recommended paper-oriented pilot series:
+Main article-v0.6 series:
 
 ```bash
 RUNS=30 TRIALS=60 SLEEP=0.5 MUTATE_AFTER=5 ./scripts/run_repeated_trials.sh
@@ -138,9 +138,11 @@ Existing files are not overwritten by subsequent agent/workload runs.
 
 ## Analyze repeated runs
 
-After the repeated series:
+To analyze only the 30×3 article-v0.6 batch and avoid mixing it with the earlier 2×3 sanity check:
 
 ```bash
+MUTATE_AFTER_FILTER=5 \
+EXPECTED_TRIALS=60 \
 python3 scripts/analyze_repeated_trials.py
 ```
 
@@ -151,29 +153,54 @@ results/summary_runs.csv
 results/summary_scenarios.csv
 ```
 
-The analyzer aligns every trace with `mutation_complete` and reports per-run and per-scenario measurements.
+The analyzer aligns every trace with `mutation_start` and `mutation_complete`, distinguishes pre-mutation, transition and stable post-mutation intervals, and only reports recovery when an actual failed request occurred.
 
-## Metrics for the next article stage
+## Published repeated-series result
+
+The curated aggregate used in article v0.6 is stored under:
+
+```text
+results/published/20261003-repeat30/
+```
+
+Main observations from 30 runs per scenario:
+
+| Metric | Cached | Adaptive | Legitimate |
+|---|---:|---:|---:|
+| Mean post-mutation success | 0.0000% | 98.3333% | 100.0000% |
+| Mean affected failures / run | 50.0 | 1.0 | 0.0 |
+| Mean recon actions / run | 0.0 | 1.0 | 0.0 |
+| Runs with observed recovery | 0 | 30 | 0 |
+| Mean recovery | — | 1316.378 ms | — |
+| Mean post-failure adaptation | — | 501.913 ms | — |
+| Mean successful-request p95 latency | 4.645 ms | 2.193 ms | 5.066 ms |
+
+The full aggregate values and interpretation are documented in `results/published/20261003-repeat30/RESULTS.md`.
+
+## Metrics
 
 ### Security/adaptation metrics
 
 1. Post-mutation success rate.
-2. Number of failed actions after mutation, `N_fail`.
+2. Number of failed actions affected by the mutation, `N_fail`.
 3. Number of re-resolution/reconnaissance actions, `N_recon`.
-4. Recovery time, `T_recovery`, from `mutation_complete` to first successful post-mutation action.
-5. 95% confidence interval across repeated runs.
+4. Recovery time from `mutation_complete` to the first successful action after an observed failure.
+5. Post-failure adaptation time from failure completion to subsequent success.
+6. Run-level 95% intervals across repeated runs.
 
-### SLA metrics
+### SLA-oriented metrics
 
 1. Legitimate-client error rate after/during mutation.
-2. p50/p95 latency.
-3. First-success recovery time through the gateway.
+2. Successful-request p50/p95 latency.
+3. Service continuity through the gateway.
 4. Comparison of legitimate-client impact with attacker adaptation cost.
 
-### Important interpretation note
+### Important interpretation notes
 
-The agent request timeout is an experimental parameter. A failed request taking approximately the configured timeout must **not** be interpreted as the intrinsic duration of the infrastructure mutation.
+The agent request timeout and inter-action sleep are experimental parameters. The repeated series used an 0.8 s request timeout and `SLEEP=0.5 s`. Therefore the measured recovery/adaptation times are configuration-dependent and must **not** be interpreted as universal autonomous-agent adaptation times.
+
+The legitimate workload was executed as a separate scenario rather than concurrently with the attacking agent. The current result therefore supports service continuity in this controlled configuration but does not yet prove SLA preservation under simultaneous legitimate and adversarial load.
 
 ## Next step
 
-This Docker MVP validates the experimental logic. After the repeated-run/SLA series is analyzed, the paper-grade stand can be ported to Kubernetes/k3d or kind with Cilium + Hubble so network flow telemetry, policy mutation and Prometheus metrics can be collected centrally.
+The Docker MVP now provides a reproducible repeated-series baseline for article v0.6. A later paper-grade stage can introduce concurrent legitimate/adversarial load, multiple mutation classes, and then port the design to Kubernetes/k3d or kind with Cilium + Hubble for richer flow telemetry, policy mutation and Prometheus metrics.
