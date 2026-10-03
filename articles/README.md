@@ -10,10 +10,13 @@ Working title:
 | v0.2 | `article_v0.2.docx` | Deepens the formal model: autonomous attack representation, probabilistic attack-state estimation, risk formulation, protection-state transitions, hysteresis and mapping of attack states to mutation goals. |
 | v0.3 | `article_v0.3.docx` | Adds concrete telemetry/features, an interpretable sequential-state estimation baseline, expanded risk model, measurable experiment design, comparison of static/random/adaptive MTD and paper-oriented evaluation metrics. |
 | v0.4 | `article_v0.4.docx` | Adds the first pilot experimental results: deterministic A→B infrastructure mutation, cached-vs-adaptive agent traces, measured post-mutation request outcomes, recovery behavior and discussion of knowledge staleness. |
+| v0.5 | `article_v0.5.docx` | Expands the practical section into a reproducible experiment narrative: initial configuration, mutation procedure, cached-agent scenario, adaptive-agent scenario, step-by-step observations, comparison table, interpretation and explicit pilot limitations. |
 
 ## Current status
 
-`v0.4` is the current working version. The pilot run is a proof-of-concept, not yet a statistical evaluation. The next stage is a repeated-run experiment with cached, adaptive and legitimate-client workloads, synchronized mutation timestamps, confidence intervals, recovery-time metrics and SLA impact.
+`v0.5` is the current working version. It contains the first detailed proof-of-concept experiment description and pilot results. The current evidence is still based on a small number of controlled runs and should not yet be treated as a statistical evaluation.
+
+The next stage is a repeated-run experiment with cached, adaptive and legitimate-client workloads, synchronized mutation timestamps, confidence intervals, recovery-time metrics and SLA impact.
 
 ## Pilot metrics
 
