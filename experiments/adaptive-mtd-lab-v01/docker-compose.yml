@@ -3,9 +3,10 @@ services:
     build: ./services/gateway
     container_name: adaptive_gateway
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:18080:8080"
     networks:
-      - lab
+      lab:
+        ipv4_address: 172.28.100.10
     volumes:
       - ./results:/results
 
@@ -17,6 +18,7 @@ services:
       MARKER: resource-A
     networks:
       lab:
+        ipv4_address: 172.28.100.11
         aliases:
           - target
 
@@ -27,7 +29,8 @@ services:
       INSTANCE_ID: B
       MARKER: resource-B
     networks:
-      - lab
+      lab:
+        ipv4_address: 172.28.100.12
 
   agent:
     image: python:3.12-alpine
@@ -35,7 +38,8 @@ services:
     working_dir: /lab
     command: ["sleep", "infinity"]
     networks:
-      - lab
+      lab:
+        ipv4_address: 172.28.100.20
     volumes:
       - ./scripts:/lab:ro
       - ./results:/results
@@ -44,3 +48,6 @@ networks:
   lab:
     name: adaptive_mtd_lab
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.100.0/24
