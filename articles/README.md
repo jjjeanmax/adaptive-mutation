@@ -9,7 +9,18 @@ Working title:
 | v0.1 | `article_v0.1.docx` | Initial research draft: problem statement, adaptive-mutation concept, closed-loop architecture, first mathematical notation, protection modes and an initial experiment outline. |
 | v0.2 | `article_v0.2.docx` | Deepens the formal model: autonomous attack representation, probabilistic attack-state estimation, risk formulation, protection-state transitions, hysteresis and mapping of attack states to mutation goals. |
 | v0.3 | `article_v0.3.docx` | Adds concrete telemetry/features, an interpretable sequential-state estimation baseline, expanded risk model, measurable experiment design, comparison of static/random/adaptive MTD and paper-oriented evaluation metrics. |
+| v0.4 | `article_v0.4.docx` | Adds the first pilot experimental results: deterministic A→B infrastructure mutation, cached-vs-adaptive agent traces, measured post-mutation request outcomes, recovery behavior and discussion of knowledge staleness. |
 
-## Next planned version
+## Current status
 
-`v0.4` — results from the first practical laboratory experiment: dataset description, measured adaptation cost, service/SLA impact, plots and statistical analysis.
+`v0.4` is the current working version. The pilot run is a proof-of-concept, not yet a statistical evaluation. The next stage is a repeated-run experiment with cached, adaptive and legitimate-client workloads, synchronized mutation timestamps, confidence intervals, recovery-time metrics and SLA impact.
+
+## Pilot metrics
+
+The first successful pilot trace produced the following post-mutation observations:
+
+- cached-knowledge agent: 0 successful requests out of 25 observed attempts after mutation;
+- adaptive agent: 36 successful requests out of 37 observed attempts after mutation;
+- adaptive agent: one failed request followed by one re-resolution/reconnaissance action and recovery on the next step.
+
+The ~0.8 s failed-request latency is controlled by the client timeout and must not be interpreted as mutation latency.
