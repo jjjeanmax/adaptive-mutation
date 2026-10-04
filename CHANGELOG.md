@@ -1,5 +1,12 @@
 # Changelog
 
+## Article v0.7
+- Added a consolidated "Основные обозначения и сокращения" section before the main article text.
+- Added separate reference tables for mathematical notation, telemetry-vector features, experimental metrics/parameters, and technical abbreviations.
+- Resolved notation conflicts: attack goal `g` vs infrastructure graph `G_t`; transition matrix `T_q` vs agent `A`; configuration parameters `Γ_t` vs operational constraints `C_t`; normalization coefficient `ξ_t` vs telemetry features `η_*`.
+- Explicitly defined `T_adapt`, `T_recovery`, `N_fail`, and `N_recon`.
+- Added `articles/notation_v0.7.md` as a GitHub-readable copy of the article notation tables.
+
 ## Article v0.6
 - Added a repeated experimental series with 90 runs: 30 cached-agent, 30 adaptive-agent, and 30 legitimate-client runs.
 - Added synchronized `mutation_start` / `mutation_complete` analysis and separation of pre-mutation, transition, and stable post-mutation intervals.
