@@ -12,10 +12,17 @@ Working title:
 | v0.4 | `article_v0.4.docx` | Adds the first pilot experimental results: deterministic A→B infrastructure mutation, cached-vs-adaptive agent traces, measured post-mutation request outcomes, recovery behavior and discussion of knowledge staleness. |
 | v0.5 | `article_v0.5.docx` | Expands the practical section into a reproducible experiment narrative: initial configuration, mutation procedure, cached-agent scenario, adaptive-agent scenario, step-by-step observations, comparison table, interpretation and explicit pilot limitations. |
 | v0.6 | `article_v0.6.docx` | Adds the repeated experimental series: 90 runs (30 cached, 30 adaptive, 30 legitimate), synchronized mutation events, confidence intervals, recovery/adaptation metrics, SLA-oriented observations, screenshots and quantitative figures. |
+| v0.7 | `article_v0.7.docx` | Adds a structured notation/abbreviation glossary, separates mathematical symbols from telemetry and experimental metrics, and resolves notation conflicts in the formal model. |
 
 ## Current status
 
-`v0.6` is the current working version. The pilot proof-of-concept is retained for traceability, but the article now also contains a repeated series of 90 controlled runs.
+`v0.7` is the current working version.
+
+The article contains the repeated series of 90 controlled runs from v0.6 and now also includes a consolidated notation and abbreviation section for the mathematical model, telemetry vector, experiment metrics, and technical terms.
+
+A GitHub-readable copy of the notation tables is maintained in:
+
+- `articles/notation_v0.7.md`
 
 ### Repeated-series configuration
 
