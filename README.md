@@ -44,3 +44,15 @@ The current experimental MVP focuses on **knowledge staleness after infrastructu
 ## Status
 
 Work in progress. Draft articles are research versions and should not be treated as final publication manuscripts.
+
+## Article 2: attack-state experiment (v0.2)
+
+New independent multi-stage state-observation lab:
+[experiments/article2-attack-state-lab-v02](experiments/article2-attack-state-lab-v02/README.md).
+
+- Controlled S0–S5 (q0–q5) synthetic HTTP scenarios and concurrent legitimate traffic.
+- Static vs controlled A → B gateway/backend mutation; exact controller truth labels and request telemetry.
+- Loopback-only local pilot: 12 runs, 707 events, 220 fully labelled windows (smoke test, not P0/P1 evidence).
+- Docker Compose support for Kali (not yet verified in this environment).
+
+Article 2 v0.4 is a working manuscript incorporating these **preliminary** observations; no P1 superiority is claimed.
