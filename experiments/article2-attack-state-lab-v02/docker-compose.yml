@@ -1,0 +1,28 @@
+# Article 2 independent network; no external targets or exposed backends.
+services:
+  internal_a:
+    image: python:3.12-alpine
+    command: ["python", "/lab/lab.py", "backend", "--instance", "A"]
+    volumes: ["./lab.py:/lab/lab.py:ro"]
+    networks: [research]
+  internal_b:
+    image: python:3.12-alpine
+    command: ["python", "/lab/lab.py", "backend", "--instance", "B"]
+    volumes: ["./lab.py:/lab/lab.py:ro"]
+    networks: [research]
+  gateway:
+    image: python:3.12-alpine
+    command: ["python", "/lab/lab.py", "gateway", "--events", "/results/events.jsonl", "--state-file", "/state/active_backend.txt"]
+    ports: ["127.0.0.1:18083:8080"]
+    volumes: ["./lab.py:/lab/lab.py:ro", "./results:/results", "./state:/state"]
+    depends_on: [internal_a, internal_b]
+    networks: [research]
+  agent:
+    image: python:3.12-alpine
+    command: ["sleep", "infinity"]
+    volumes: ["./lab.py:/lab/lab.py:ro", "./results:/results", "./state:/state"]
+    depends_on: [gateway]
+    networks: [research]
+networks:
+  research:
+    driver: bridge
