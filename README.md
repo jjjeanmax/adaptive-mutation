@@ -18,11 +18,9 @@ adaptive-mutation/
 │   ├── article_v0.3.docx
 │   └── README.md
 ├── experiments/
-│   └── adaptive-mtd-lab-v01/
-│       ├── docker-compose.yml
-│       ├── scripts/
-│       ├── services/
-│       └── README.md
+│   ├── adaptive-mtd-lab-v01/           # lab01 / Article 1, historical path
+│   ├── article2-attack-state-lab-v02/  # lab02 / historical r02, preserved
+│   └── lab02/                        # lab02 / Article 2, current code r04
 ├── CHANGELOG.md
 └── .gitignore
 ```
@@ -45,14 +43,15 @@ The current experimental MVP focuses on **knowledge staleness after infrastructu
 
 Work in progress. Draft articles are research versions and should not be treated as final publication manuscripts.
 
-## Article 2: attack-state experiment (v0.2)
+## Article 2 — lab02
 
-New independent multi-stage state-observation lab:
-[experiments/article2-attack-state-lab-v02](experiments/article2-attack-state-lab-v02/README.md).
+[Current lab02 code and instructions](experiments/lab02/README.md)
 
-- Controlled S0–S5 (q0–q5) synthetic HTTP scenarios and concurrent legitimate traffic.
-- Static vs controlled A → B gateway/backend mutation; exact controller truth labels and request telemetry.
-- Loopback-only local pilot: 12 runs, 707 events, 220 fully labelled windows (smoke test, not P0/P1 evidence).
-- Docker Compose support for Kali (not yet verified in this environment).
+- Lab number 02 is tied to Article 2. r02/r03/r04 are code revisions, not new labs/articles.
+- The previously delivered `article2_lab_v0.3.zip` is lab02/r03; its implementation is now developed in `experiments/lab02`.
+- lab02/r04 adds explicit state duration, per-stage error diagnostics, component comparisons, and an online common-clock observer.
+- [Links to lab01 and the output interface](experiments/lab02/LAB_LINKS.md).
+- [Technical verification and negative results](experiments/lab02/VERIFICATION.md).
+- The original lab01 and early lab02 directories and their recorded results are preserved unchanged.
 
-Article 2 v0.4 is a working manuscript incorporating these **preliminary** observations; no P1 superiority is claimed.
+Online measurements currently use one process and loopback HTTP, not distributed corporate sensors. Docker configuration is supplied but was not executed in the preparation environment. No general P1 superiority or complete defense-controller evaluation is claimed.

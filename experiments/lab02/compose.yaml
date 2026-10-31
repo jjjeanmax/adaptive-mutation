@@ -1,0 +1,19 @@
+name: lab02
+services:
+  lab:
+    build: .
+    image: adaptive-mutation-lab02:r04
+    network_mode: none
+    volumes:
+      - ./results:/data
+    environment:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      HOME: /tmp
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
