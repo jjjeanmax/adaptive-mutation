@@ -4,7 +4,7 @@ import math
 
 LAB_ID='lab02'
 ARTICLE_ID='article2'
-REVISION='r04'
+REVISION='r05'
 SCHEMA_VERSION=1
 
 

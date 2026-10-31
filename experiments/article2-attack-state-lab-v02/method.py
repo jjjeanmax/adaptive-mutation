@@ -1,4 +1,4 @@
-"""lab02/r04; Article 2, sections 4.1--4.7: train-only fitting, causal replay, auditable P0/P1.
+"""lab02/r05; Article 2, sections 4.1--4.7: train-only fitting, causal replay, auditable P0/P1.
 
 All time values in this module are relative seconds. Replay latency is NOT a
 measurement of a continuously running online deployment. No ground truth, actor,
@@ -129,13 +129,16 @@ class Settings:
     max_age: float = 2.0
     min_context_pairs: int = 8
     detection_horizon: float = 1.5
+    weight_rule: str = "completeness"
 
     def __post_init__(self):
+        if self.weight_rule not in ("completeness", "constant"):
+            raise ValueError("Unknown observation weight rule.")
         if not 0 <= self.lambda_min <= self.lambda_max <= 1:
             raise ValueError('Invalid observation weights')
         if not (0 <= self.theta_u <= self.theta_fast <= 1 and 0 <= self.theta_m <= 1):
             raise ValueError('Invalid decision thresholds')
-        if (not all(math.isfinite(v) for v in dataclasses.asdict(self).values())
+        if (not all(math.isfinite(v) for v in dataclasses.asdict(self).values() if isinstance(v, (int, float)))
                 or min(self.horizon, self.alpha, self.max_age, self.detection_horizon) <= 0
                 or not isinstance(self.confirmations, int) or self.confirmations < 1
                 or self.min_context_pairs < 1):
@@ -252,7 +255,7 @@ class Estimator:
     each variant must be selected on validation runs, never test errors.
     """
     def __init__(self, obs, a0, am, b0, settings, variant='P1'):
-        allowed = {'B1','P0','P1','P1-fixedlambda','P1-reaction','P1-matrix','P1-no-confirm'}
+        allowed = {'B1','P0','P1','P1-fixedlambda','P1-reaction','P1-matrix','P1-no-confirm','P1-completeness'}
         if variant not in allowed:
             raise ValueError('Unknown estimator variant')
         self.obs, self.a0, self.am = obs, np.asarray(a0), np.asarray(am)
@@ -268,11 +271,11 @@ class Estimator:
         started = time.perf_counter()
         scores = self.obs.logits([row])[0]
         p = softmax(scores/self.obs.temperature)
-        use_context = self.variant in ('P1','P1-fixedlambda','P1-matrix','P1-no-confirm') and bool(row['context'])
+        use_context = self.variant in ('P1','P1-fixedlambda','P1-matrix','P1-no-confirm','P1-completeness') and bool(row['context'])
         prior = self.b@(self.am if use_context else self.a0)
         d = float(row['d'])
         if not 0 <= d <= 1: raise ValueError('d must belong to [0, 1]')
-        weight = (self.s.lambda_max if self.variant=='P1-fixedlambda' else
+        weight = (self.s.lambda_max if self.variant=='P1-fixedlambda' or (self.s.weight_rule=='constant' and self.variant!='P1-completeness') else
                   self.s.lambda_min+(self.s.lambda_max-self.s.lambda_min)*d)
         weight = weight if d>0 else 0.0
         if self.variant == 'B1':
@@ -286,7 +289,7 @@ class Estimator:
         return {'window':row['index'],'end_s':row['end_s'],
                 'decision_replay_s':row['end_s']+elapsed,
                 'compute_ms':elapsed*1000,'d':d,'lambda':weight,
-                'context_matrix':int(use_context),'scores':scores.tolist(),
+                'context_matrix':int(use_context),'weight_rule':self.s.weight_rule,'scores':scores.tolist(),
                 'p_obs':p.tolist(),'prior':prior.tolist(),'b':self.b.tolist(),
                 'observation_prediction':int(np.argmax(p)) if d>0 else -1,
                 'fusion_prediction':int(np.argmax(self.b)) if d>0 else -1,

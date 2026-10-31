@@ -25,6 +25,12 @@ def verify(folder):
     summary=json.loads((root/'summary.json').read_text())
     actual=hashlib.sha256((root/'models.json').read_bytes()).hexdigest()
     assert actual==summary['model_sha256'], 'Model file changed.'
+    if models.get('code_revision')=='r05':
+        freeze=json.loads((root/'freeze.json').read_text())
+        assert freeze['model_sha256']==actual
+        assert freeze['plan_sha256']==hashlib.sha256((root/'plan.json').read_bytes()).hexdigest()
+        assert models['selected_horizon_s'] in models['context_grid_s']
+        assert models['P1_settings']['horizon']==models['selected_horizon_s']
     checked_hashes=0
     for relative,digest in json.loads((root/'sha256.json').read_text()).items():
         assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==digest,relative
@@ -60,10 +66,12 @@ def verify(folder):
         reproduced[condition]={}
         variants=[('B1',obs0,a,a,b,s0),('P0',obs0,a,a,b,s0),
                   ('P1',obs1,ca,cm,cb,s1),('P1-fixedlambda',obs1,ca,cm,cb,s1)]
-        if models.get('code_revision')=='r04':
+        if models.get('code_revision') in ('r04','r05'):
             variants.extend([('P1-reaction',obs1,a,a,b,Settings(**models['P1-reaction_settings'])),
                              ('P1-matrix',obs0,ca,cm,cb,Settings(**models['P1-matrix_settings'])),
                              ('P1-no-confirm',obs1,ca,cm,cb,dataclasses.replace(s1,confirmations=1))])
+        if models.get('code_revision')=='r05':
+            variants.append(('P1-completeness',obs1,ca,cm,cb,s1))
         for name,o,a0,am,b0,s in variants:
             yy=[];allout=[]
             for rid in sorted(test):

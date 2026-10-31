@@ -26,7 +26,9 @@ from scipy.special import softmax
 from method import (BASE, REACTION, GROUPS, K, Settings, Observation, Confirmation,
                     windows, labels, transition_fit, replay, metrics, transition_metrics)
 from testbed import Testbed
-from diagnostics import stages, transitions, coverage
+from diagnostics import stages, transitions, coverage, mutation_coverage
+from design import mutation_fraction, context_grid
+from selection import observation_fit, choose_settings, selected_trial, require_partition
 from online import OnlineObserver
 from contracts import state_estimate
 
@@ -48,16 +50,24 @@ def git_revision():
 
 def plan(args):
     rows=[]; root=random.Random(args.seed)
+    timing_rng=random.Random(args.seed+901357)
     for split,n in [('train',args.train_repeats),('validation',args.validation_repeats),('test',args.test_repeats)]:
         block=[]
         for scenario in range(6):
             for repetition in range(n):
                 seed=root.randrange(1,2**30)
                 family=f'{split}-S{scenario}-{repetition:03}'
+                timing_seed=timing_rng.randrange(1,2**30)
+                fraction,slot=mutation_fraction(timing_seed,repetition)
+                duration=getattr(args,'duration',18.0)
                 # Both modes in a family remain in the same partition.
                 for mode in ('static','mutated'):
                     block.append({'run_id':family+'-'+mode,'family':family,'split':split,
-                                  'scenario':scenario,'mode':mode,'seed':seed})
+                                  'scenario':scenario,'mode':mode,'seed':seed,
+                                  'mutation_seed':timing_seed,'mutation_time_stratum':slot,
+                                  'planned_mutation_s':fraction*duration if mode=='mutated' else None,
+                                  'repeat_episodes':getattr(args,'repeat_episodes',False),
+                                  'episode_rest_s':getattr(args,'episode_rest',.5)})
         root.shuffle(block);rows.extend(block)
     return rows
 
@@ -66,8 +76,10 @@ def collect(bed, rows, duration, folder, args, observer_factory=None):
     runs=[]
     for i,p in enumerate(rows):
         r=bed.run(p['scenario'],p['mode'],p['seed'],duration,p['run_id'],
-                  args.stage_seconds,args.action_interval,observer_factory)
-        r.update({k:p[k] for k in ('split','family')})
+                  args.stage_seconds,args.action_interval,observer_factory,
+                  planned_mutation_s=p['planned_mutation_s'],
+                  repeat_episodes=p['repeat_episodes'],episode_rest=p['episode_rest_s'])
+        r.update({k:p[k] for k in ('split','family','mutation_seed','mutation_time_stratum')})
         write(folder/(p['run_id']+'.json'),r); runs.append(r)
         print(f"[{p['split']} {i+1}/{len(rows)}] {p['run_id']} events={len(r['events'])} "
               f"phases={len(r['truth'])} mutations={len(r['mutations'])}",flush=True)
@@ -76,34 +88,6 @@ def collect(bed, rows, duration, folder, args, observer_factory=None):
 
 def sequences(runs, step, s, missing=(),delay=0):
     return [(windows(r,step,s.horizon,missing,delay), r) for r in runs]
-
-
-def observation_fit(runs, validation, step, s, context):
-    rows=[];yy=[]
-    # Availability augmentation stays entirely inside the TRAIN partition.
-    for missing in [(),('auth',),('flow',),('http',)]:
-        for w,r in sequences(runs,step,s,missing):
-            rows.extend(w);yy.extend(labels(r,w))
-    obs=Observation(context).fit(rows,np.asarray(yy))
-    vx=[];vy=[]
-    for missing in [(),('auth',),('flow',)]:
-        for w,r in sequences(validation,step,s,missing):
-            vx.extend(w);vy.extend(labels(r,w))
-    obs.calibrate(vx,np.asarray(vy))
-    return obs
-
-
-def choose_settings(obs,a0,am,b0,validation,step,base,variant):
-    # Identical finite budget for P0 and P1; all decisions are made on validation only.
-    best=None; trials=[]
-    for lam,L,u in itertools.product([.6,.85],[1,2],[.35,.55]):
-        s=dataclasses.replace(base,lambda_max=lam,confirmations=L,theta_u=u)
-        ys=[];outs=[]
-        for w,r in sequences(validation,step,s):
-            ys.extend(labels(r,w));outs.extend(replay(w,obs,a0,am,b0,s,variant))
-        m=metrics(ys,outs);trials.append({'settings':dataclasses.asdict(s),'metrics':m});score=(m['macro_f1'],-m['brier'],-m['unknown_fraction'])
-        if best is None or score>best[0]: best=(score,s)
-    return best[1], trials
 
 
 def fit_hmm(runs,step,s,obs,a0,b0):
@@ -170,12 +154,13 @@ def run_experiment(args):
     source_dir=Path(__file__).parent
     sources={str(p.relative_to(source_dir)):sha(p) for p in source_dir.rglob('*')
              if p.is_file() and ('results' not in p.relative_to(source_dir).parts)
-             and p.suffix in ('.py','.txt','.yaml','.md')}
+             and not set(p.relative_to(source_dir).parts)&{'.venv','__pycache__','.git'}
+             and (p.suffix in ('.py','.txt','.yaml','.yml','.json','.md') or p.name=='Dockerfile')}
     for relative in sources:
         target=out/'source_snapshot'/relative;target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(source_dir/relative,target)
     planned=plan(args);write(out/'plan.json',planned)
-    config={'protocol':'lab02_r04_development','lab_id':'lab02','article_id':'article2','code_revision':'r04','created_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
+    config={'protocol':'lab02_r05_development','lab_id':'lab02','article_id':'article2','code_revision':'r05','created_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
             'arguments':vars(args),'python':sys.version,'numpy':np.__version__,'scipy':scipy.__version__,
             'sklearn':sklearn.__version__,'platform':platform.platform(),'code_sha256':sources,
             'git_revision':git_revision(),'plan_sha256':sha(out/'plan.json'),
@@ -193,37 +178,65 @@ def run_experiment(args):
         val=collect(bed,[p for p in planned if p['split']=='validation'],args.duration,out/'runs',args)
         trainseq=[(w,labels(r,w)) for w,r in sequences(train,args.window,base)]
         a0,_,b0,_=transition_fit(trainseq,base,False)
-        ca0,cam,cb0,fallback=transition_fit(trainseq,base,True)
         o0=observation_fit(train,val,args.window,base,False)
-        o1=observation_fit(train,val,args.window,base,True)
         s0,tune0=choose_settings(o0,a0,a0,b0,val,args.window,base,'P0')
-        s1,tune1=choose_settings(o1,ca0,cam,cb0,val,args.window,base,'P1')
+        candidates=[];best=None
+        for horizon in args.context_grid:
+            candidate_base=dataclasses.replace(base,horizon=horizon)
+            seq=[(w,labels(r,w)) for w,r in sequences(train,args.window,candidate_base)]
+            x0,xm,xb,fb=transition_fit(seq,candidate_base,True)
+            obs=observation_fit(train,val,args.window,candidate_base,True)
+            setting,trials=choose_settings(obs,x0,xm,xb,val,args.window,candidate_base,'P1')
+            score=tuple(selected_trial(trials)['selection_score'])
+            candidates.append({'horizon_s':horizon,'selection_score':list(score),
+                               'settings':dataclasses.asdict(setting),'trials':trials,
+                               'training_coverage':mutation_coverage(train,args.window,candidate_base)})
+            print('Validation context:',horizon,'seconds; score=',score,flush=True)
+            if best is None or score>best[0]:
+                best=(score,obs,setting,trials,x0,xm,xb,fb)
+        _,o1,s1,tune1,ca0,cam,cb0,fallback=best
+        # P0 ignores reaction/context; align its window metadata to selected H for audits.
+        base=dataclasses.replace(base,horizon=s1.horizon)
+        s0=dataclasses.replace(s0,horizon=s1.horizon)
+        write(out/'context_search.json',{
+            'selection_partition':'validation','test_used':False,
+            'objective':'Mean Macro-F1 across full/no_auth/no_flow; then Brier and refusals',
+            'selected_horizon_s':s1.horizon,'candidates':candidates,
+            'budget':{'P0_settings':16,'P1_settings_per_horizon':16,
+                      'horizon_candidates':len(args.context_grid)},
+            'limitation':'Context is an extra tuned parameter for P1; budgets are disclosed, not claimed identical.'})
         sr,tuner=choose_settings(o1,a0,a0,b0,val,args.window,base,'P1-reaction')
         sm,tunem=choose_settings(o0,ca0,cam,cb0,val,args.window,base,'P1-matrix')
         write(out/'validation_search.json',{'P0':tune0,'P1':tune1,
                                          'P1-reaction':tuner,'P1-matrix':tunem})
         hmm=fit_hmm(train,args.window,base,o0,a0,b0)
-        models={'lab_id':'lab02','code_revision':'r04','schema_version':1,'base':o0.export(),'context':o1.export(),'A0_global':a0.tolist(),
+        models={'lab_id':'lab02','code_revision':'r05','schema_version':1,'base':o0.export(),'context':o1.export(),'A0_global':a0.tolist(),
                 'A0_context':ca0.tolist(),'AM_context':cam.tolist(),'b0':b0.tolist(),
                 'b0_context':cb0.tolist(),'context_fallback_rows':fallback,
                 'P0_settings':dataclasses.asdict(s0),'P1_settings':dataclasses.asdict(s1),
                 'P1-reaction_settings':dataclasses.asdict(sr),'P1-matrix_settings':dataclasses.asdict(sm),
+                'context_grid_s':args.context_grid,'selected_horizon_s':base.horizon,
+                'selection_objective':'Mean validation Macro-F1 full/no_auth/no_flow',
                 'gaussian_hmm':{k:v.tolist() for k,v in hmm.items()},
                 'frozen_before_test_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
                 'training_run_ids':[r['run_id'] for r in train],'validation_run_ids':[r['run_id'] for r in val]}
         write(out/'models.json',models);frozen_hash=sha(out/'models.json')
+        write(out/'freeze.json',{'model_sha256':frozen_hash,'plan_sha256':sha(out/'plan.json'),
+                                'created_before_test':True,'test_collected':False,
+                                'training_ids':models['training_run_ids'],
+                                'validation_ids':models['validation_run_ids']})
         print('Models frozen; beginning held-out test acquisition.',flush=True)
         factory=(lambda snap,clock,duration:OnlineObserver(snap,clock,duration,models,args.window)) if args.online else None
         test=collect(bed,[p for p in planned if p['split']=='test'],args.duration,out/'runs',args,factory)
     finally: bed.close()
     if sha(out/'models.json') != frozen_hash: raise RuntimeError('Frozen model changed.')
-    names=['B0','B1','B2','P0','P1','P1-fixedlambda','P1-reaction','P1-matrix','P1-no-confirm']
+    names=['B0','B1','B2','P0','P1','P1-fixedlambda','P1-reaction','P1-matrix','P1-no-confirm','P1-completeness']
     summary={};perrun=[];alltraces=[]
     for condition,missing,delay in [('full',(),0),('no_auth',('auth',),0),('no_flow',('flow',),0),
                                      ('delay_0.15s',(),.15),('no_sources',('http','auth','flow'),0)]:
-        yy=[];allout={n:[] for n in names};trans={n:[] for n in names}
+        yy=[];ctxflags=[];allout={n:[] for n in names};trans={n:[] for n in names}
         for w,r in sequences(test,args.window,base,missing,delay):
-            y=labels(r,w);yy.extend(y)
+            y=labels(r,w);yy.extend(y);ctxflags.extend(bool(row['context']) for row in w)
             outputs={
                 'B0':base_outputs(w,o0,a0,b0,s0,'B0',hmm),
                 'B1':replay(w,o0,a0,a0,b0,s0,'B1'),
@@ -233,7 +246,8 @@ def run_experiment(args):
                 'P1-fixedlambda':replay(w,o1,ca0,cam,cb0,s1,'P1-fixedlambda'),
                 'P1-reaction':replay(w,o1,a0,a0,b0,sr,'P1-reaction'),
                 'P1-matrix':replay(w,o0,ca0,cam,cb0,sm,'P1-matrix'),
-                'P1-no-confirm':replay(w,o1,ca0,cam,cb0,dataclasses.replace(s1,confirmations=1),'P1-no-confirm')}
+                'P1-no-confirm':replay(w,o1,ca0,cam,cb0,dataclasses.replace(s1,confirmations=1),'P1-no-confirm'),
+                'P1-completeness':replay(w,o1,ca0,cam,cb0,s1,'P1-completeness')}
             for name in ('P0','P1','P1-reaction','P1-matrix'):
                 write(out/'diagnostics'/condition/(r['run_id']+'-'+name+'.json'),stages(y,outputs[name]))
             if condition=='full' and r.get('online'):
@@ -279,7 +293,15 @@ def run_experiment(args):
                 if u['delay_s'] is not None and v['delay_s'] is not None:
                     paired.append((u['delay_s'],v['delay_s']))
         delta_t=float(np.median([a for a,b in paired])-np.median([b for a,b in paired])) if paired else None
-        summary[condition]={'methods':data,'delta_macro_f1_P1_minus_P0':data['P1']['macro_f1']-data['P0']['macro_f1'],
+        context_metrics={}
+        for group,flag in [('context',True),('outside_context',False)]:
+            indices=[i for i,x in enumerate(ctxflags) if x==flag]
+            context_metrics[group]={'windows':len(indices),
+                'class_windows':np.bincount([yy[i] for i in indices],minlength=K).tolist(),
+                'methods':{n:metrics([yy[i] for i in indices],[allout[n][i] for i in indices])
+                           for n in names} if indices else None,
+                'note':'Secondary subset metrics; fixed six-state Macro-F1, all samples retained.'}
+        summary[condition]={'methods':data,'context_subsets':context_metrics,'delta_macro_f1_P1_minus_P0':data['P1']['macro_f1']-data['P0']['macro_f1'],
                             'delta_median_delay_replay_P0_minus_P1':delta_t,'common_detected_transitions':len(paired),
                             'simulated_delivery_delay_s':delay,'disabled_sources':list(missing)}
     with (out/'prediction_traces.jsonl').open('w') as f:
@@ -287,7 +309,7 @@ def run_experiment(args):
     fullruns=train+val+test
     http=sum(e['source']=='http' for r in fullruns for e in r['events'])
     legit=[c for r in fullruns for c in r['clients'] if c['actor']=='legit']
-    report={'purpose':'development_check_not_confirmatory','lab_id':'lab02','code_revision':'r04','run_counts':{'train':len(train),'validation':len(val),'test':len(test)},
+    report={'purpose':'development_check_not_confirmatory','lab_id':'lab02','code_revision':'r05','run_counts':{'train':len(train),'validation':len(val),'test':len(test)},
             'http_events':http,'all_telemetry_events':sum(len(r['events']) for r in fullruns),
             'mutations':sum(len(r['mutations']) for r in fullruns),
             'legit_requests':len(legit),'legit_2xx':sum(200<=c['status']<300 for c in legit),
@@ -296,6 +318,12 @@ def run_experiment(args):
             'coverage':{key:coverage(rs,args.window,windows,labels,base) for key,rs in [('train',train),('validation',val),('test',test)]},'context_fallback_rows':fallback,
             'metrics':summary,'exploratory_delta_f1_interval':paired_interval(perrun),
             'note':'Do not equate a favorable result on this fixture with novelty or superiority on real attacks.'}
+    # This audit cannot influence acquisition or selection: every planned run is retained.
+    write(out/'context_coverage.json',{
+        split:mutation_coverage(runs,args.window,base)
+        for split,runs in [('train',train),('validation',val),('test',test)]})
+    report['selected_horizon_s']=base.horizon
+    report['selected_weight_rules']={'P0':s0.weight_rule,'P1':s1.weight_rule}
     write(out/'summary.json',report)
     write(out/'paired_predictions.json',perrun)
     write(out/'sha256.json',{str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file() and p.name!='sha256.json'})
@@ -310,19 +338,33 @@ def main():
     p.add_argument('--train-repeats',type=int,default=3)
     p.add_argument('--validation-repeats',type=int,default=1)
     p.add_argument('--test-repeats',type=int,default=2)
-    p.add_argument('--duration',type=float,default=18.0)
+    p.add_argument('--duration',type=float,default=24.0)
     p.add_argument('--stage-seconds',type=float,default=2.0)
     p.add_argument('--action-interval',type=float,default=.08)
     p.add_argument('--online',action='store_true',help='Measure P0/P1 during test acquisition on the common clock.')
     p.add_argument('--window',type=float,default=.2)
-    p.add_argument('--context-seconds',type=float,default=1.0)
-    p.add_argument('--seed',type=int,default=852104)
+    p.add_argument('--context-seconds',type=float,default=1.0,
+                   help='Default horizon when --context-grid is omitted.')
+    p.add_argument('--context-grid',type=context_grid,default=None,
+                   help='Predeclared candidates, e.g. 1,2,4; chosen on validation only.')
+    p.add_argument('--repeat-episodes',action='store_true')
+    p.add_argument('--episode-rest',type=float,default=.5)
+    p.add_argument('--plan-only',action='store_true',help='Write a fixed plan without network requests or fitting.')
+    p.add_argument('--seed',type=int,default=952106)
     args=p.parse_args()
+    if args.context_grid is None: args.context_grid=[args.context_seconds]
     if (min(args.train_repeats,args.validation_repeats,args.test_repeats)<1
-            or not all(np.isfinite(x) for x in (args.duration,args.window,args.context_seconds,args.stage_seconds,args.action_interval))
+            or not all(np.isfinite(x) for x in (args.duration,args.window,args.context_seconds,args.stage_seconds,args.action_interval,args.episode_rest))
             or args.duration<1 or not 0<args.window<args.duration
-            or args.stage_seconds<3*args.window or args.action_interval<=0 or args.context_seconds<=0):
+            or args.stage_seconds<3*args.window or args.action_interval<=0 or args.context_seconds<=0 or args.episode_rest<=0
+            or any(h>=args.duration for h in args.context_grid)):
         p.error('Positive repeats/timings; duration >= 1; window < duration; stage-seconds >= 3*window required.')
+    if args.plan_only:
+        output=Path(args.output);output.mkdir(parents=True,exist_ok=False)
+        write(output/'plan.json',plan(args))
+        write(output/'protocol.json',{'arguments':vars(args),'purpose':'planned_not_executed'})
+        print(json.dumps({'planned_runs':len(plan(args)),'execution':False,'output':str(output)}))
+        return
     run_experiment(args)
 
 if __name__=='__main__': main()

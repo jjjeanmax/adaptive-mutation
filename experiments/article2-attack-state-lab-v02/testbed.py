@@ -169,7 +169,8 @@ class Testbed:
 
     def run(self, scenario: int, mode: str, seed: int, duration: float, run_id: str,
             stage_seconds: float = 2.0, action_interval: float = .08,
-            observer_factory=None):
+            observer_factory=None, *, planned_mutation_s=None,
+            repeat_episodes=False, episode_rest=0.5):
         """Run an isolated access-gated scenario; observer receives a label-free feed.
 
         State residence has an explicit minimum independent of total duration.
@@ -178,11 +179,16 @@ class Testbed:
         """
         if (scenario not in range(6) or mode not in ('static','mutated')
                 or not all(math.isfinite(x) for x in (duration,stage_seconds,action_interval))
-                or duration<1 or stage_seconds<=0 or action_interval<=0):
+                or duration<1 or stage_seconds<=0 or action_interval<=0
+                or not math.isfinite(episode_rest) or episode_rest<=0
+                or (planned_mutation_s is not None and
+                    (not math.isfinite(planned_mutation_s) or not 0<planned_mutation_s<duration))):
             raise ValueError('Invalid controlled scenario or timing.')
         w=self.world;w.begin(seed)
         stop=threading.Event(); errors=[]
-        schedule=random.Random(seed+7351).uniform(.15,.85)*duration
+        schedule=(random.Random(seed+7351).uniform(.15,.85)*duration
+                  if planned_mutation_s is None else float(planned_mutation_s))
+        episodes=[]; rest_rng=random.Random(seed+1923)
         rng=random.Random(seed+915); benign_rng=random.Random(seed+2137)
         dwell_rng=random.Random(seed+918)
         dwell={i:stage_seconds*dwell_rng.uniform(.9,1.1) for i in range(1,6)}
@@ -220,10 +226,15 @@ class Testbed:
                 stop.wait(action_interval*1.7*benign_rng.uniform(1.0,1.8))
         def mutation():
             if not stop.wait(max(0,schedule-w.now())): w.switch(schedule)
-        def agent():
+        def agent_episode():
             if scenario==0: return
             if stop.wait(rng.uniform(.15,.35)): return
             state=1;target=w.initial;token='';peer='';attempt=0;successes=0
+            # A later episode resolves the registry; it cannot read controller.active.
+            if repeat_episodes:
+                status,loc=client('registry')
+                if status!=200: return
+                target=loc.get('target',target)
             access_tries=0;failure_limit=3;entered=w.now()
             required={i:rng.randint(3,5) for i in range(1,6)}
             w.phase(1,'begin_observation')
@@ -285,6 +296,15 @@ class Testbed:
                     enter(2,'session_rejected')
                 stop.wait(pace*rng.uniform(.8,1.2))
             w.phase(0,'observation_horizon' if stop.is_set() else 'agent_stopped')
+        def agent():
+            if scenario==0: return
+            while not stop.is_set():
+                start=w.now()
+                agent_episode()
+                episodes.append({'index':len(episodes),'started_s':start,'ended_s':w.now(),
+                                 'right_censored':stop.is_set()})
+                if not repeat_episodes: break
+                if stop.wait(episode_rest*rest_rng.uniform(.8,1.2)): break
         def guarded(fn):
             try: fn()
             except BaseException:
@@ -301,11 +321,13 @@ class Testbed:
             end=w.now()
             with w.lock:
                 w.enabled=False
-                return {'run_id':run_id,'lab_id':'lab02','code_revision':'r04',
+                return {'run_id':run_id,'lab_id':'lab02','code_revision':'r05',
                         'scenario':scenario,'mode':mode,'seed':seed,
                         'duration_requested_s':duration,'observation_end_s':duration,
                         'end_s':end,'wall_start':w.wall_start,
-                        'timing_plan':{'stage_min_s':dwell,'action_interval_s':pace},
+                        'timing_plan':{'stage_min_s':dwell,'action_interval_s':pace,
+                                       'repeat_episodes':bool(repeat_episodes),'episode_rest_s':episode_rest},
+                        'episodes':episodes[:],
                         'planned_mutation_s':schedule if mode=='mutated' else None,
                         'initial_target':w.initial,'events':w.events[:], 'truth':w.truth[:],
                         'mutations':w.mutations[:],'clients':w.clients[:],

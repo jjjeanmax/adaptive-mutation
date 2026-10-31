@@ -12,7 +12,7 @@ adaptive-mutation/
 ├── articles/
 ├── experiments/
 │   ├── adaptive-mtd-lab-v01/          # статья 1
-│   ├── article2-attack-state-lab-v02/ # статья 2, текущий код r04
+│   ├── article2-attack-state-lab-v02/ # статья 2, текущий код r05
 │   ├── README.md
 │   └── labs.json
 └── CHANGELOG.md
@@ -39,6 +39,10 @@ adaptive-mutation/
 исследование оценкой состояния атаки: P0/P1, разбор промежуточных решений,
 сравнения компонентов и онлайн-наблюдение на общей временной шкале.
 Актуальный код перенесён обратно в исходный каталог; дубликата experiments/lab02 нет.
+
+Редакция r05 добавляет повторяемые эпизоды, предварительно заданное расписание
+изменений, выбор горизонта контекста и правила веса только на проверочных данных.
+[Протокол следующей серии](experiments/article2-attack-state-lab-v02/R05_PROTOCOL.md).
 
 [Связь с первой лабораторией](experiments/article2-attack-state-lab-v02/LAB_LINKS.md)
 и [порядок обновления](experiments/article2-attack-state-lab-v02/MIGRATION.md).

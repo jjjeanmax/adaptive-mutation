@@ -89,3 +89,31 @@ def coverage(runs, step, make_windows, make_labels, settings):
                        'windows':len(rows),'mode':run['mode'],'scenario':run['scenario']})
     return {'class_windows':counts.tolist(),'per_run':by_run,
             'warning':'Window counts are not independent experimental repetitions.'}
+
+
+def mutation_coverage(runs, step, settings):
+    """Post-acquisition reference audit; NEVER a control signal or a resampling rule."""
+    from method import windows, labels
+    at_change=np.zeros(6,dtype=int);pairs=np.zeros((6,6),dtype=int)
+    context_windows=np.zeros(6,dtype=int);families=[set() for _ in range(6)];events=[]
+    for r in runs:
+        w=windows(r,step,settings.horizon);y=labels(r,w)
+        truth=sorted(r['truth'],key=lambda x:x['time_s'])
+        for m in r['mutations']:
+            t=m['completed_s']
+            before=[x for x in truth if x['time_s']<t]
+            q=before[-1]['state'] if before else None
+            if q is not None:at_change[q]+=1
+            events.append({'run_id':r['run_id'],'completed_s':t,'reference_before_change':q})
+        for i,row in enumerate(w):
+            if row['context']:
+                context_windows[y[i]]+=1
+                if i:
+                    pairs[y[i-1],y[i]]+=1;families[y[i-1]].add(r['family'])
+    return {'horizon_s':settings.horizon,'reference_before_change':at_change.tolist(),
+            'context_class_windows':context_windows.tolist(),'transition_counts':pairs.tolist(),
+            'row_pair_counts':pairs.sum(axis=1).tolist(),
+            'row_unique_families':[len(x) for x in families],
+            'fallback_rows':[j for j,n in enumerate(pairs.sum(axis=1)) if n<settings.min_context_pairs],
+            'mutation_events':events,
+            'interpretation':'Coverage audit only; do not rerun or discard test runs according to labels.'}
