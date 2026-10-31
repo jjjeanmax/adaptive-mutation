@@ -1,80 +1,79 @@
-# Article 2: attack-state laboratory v0.2
+# Лаборатория статьи 2 — оценка состояния атаки
 
-An isolated research successor to **Article 2 v0.1**, built alongside (not over) the
-Article 1 lab. Python standard library only. Provides real HTTP measurements and
-independent controller-labelled stages, **not exploitation**.
+Единственный рабочий каталог статьи 2: **experiments/article2-attack-state-lab-v02**.
+Он расширен вычислительной реализацией P0/P1, онлайн-наблюдателем и диагностикой.
+Каталог experiments/lab02 был дубликатом этой лаборатории и удалён из текущей структуры.
+Номер лаборатории — 02; редакция алгоритмического кода — r04; номер статьи — 2.
+Новая редакция кода не означает новую статью и не создаёт новую лабораторию.
 
-## Included scenarios
+## Состав
 
-| Scenario | Controller states |
-|---|---|
-| S0 | q0: background traffic |
-| S1 | q0 → q1: lab-only reconnaissance → q0 |
-| S2 | q0 → q1 → q2: mock access attempts → q0 |
-| S3 | q0 → q1 → q2 → q3: mock internal discovery → q0 |
-| S4 | q0 → q1 → q2 → q3 → q4: mock peer transition → q0 |
-| S5 | q0 → q1 → q2 → q3 → q4 → q5: synthetic goal → q0 |
+- method.py: обучаемая оценка окна, матрицы переходов, объединение и подтверждение состояния.
+- testbed.py: контролируемые HTTP-сервисы, штатный клиент, агент и изменение A/B.
+- experiment.py: обучение, настройка, фиксация параметров и отдельная тестовая серия.
+- online.py: вычисление P0/P1 во время запросов на общей временной шкале.
+- diagnostics.py: ошибки на этапах наблюдения, объединения и подтверждения; сопоставление переходов.
+- verify_saved.py: повторный расчёт сохранённых результатов без нового обучения.
+- bridge_lab01.py, contracts.py: адаптер журналов первой лаборатории и выход StateEstimate.
 
-Runs in `static` and `mutated` conditions. A controlled **A → B** backend
-switch occurs at the start of q2 (S2) or q3 (S3–S5). The legitimate client
-runs throughout every stage. The gateway records metadata, HTTP status and
-latency without request bodies, real passwords, real exploits or real lateral
-movement. `/lab/peer`, `/lab/goal`, `/lab/access` are **safe synthetic markers**.
+Связь с первой лабораторией и ограничения интеграции: [LAB_LINKS.md](LAB_LINKS.md).
+Параметры и результаты ранее выполненной технической проверки: [VERIFICATION.md](VERIFICATION.md).
+История алгоритмических изменений: [CHANGELOG.md](CHANGELOG.md).
+Исправление структуры и безопасное обновление локальной копии: [MIGRATION.md](MIGRATION.md).
 
-## Docker (Kali)
+## Запуск из main
+
+Перед обновлением завершите активные опыты и сохраните их журналы.
 
 ```bash
+cd ~/Desktop/adaptive-mutation
+git switch main && git pull --ff-only origin main
 cd experiments/article2-attack-state-lab-v02
-docker compose up -d
-docker compose exec agent python /lab/lab.py pilot \
-  --gateway-url http://gateway:8080 \
-  --state-file /state/active_backend.txt \
-  --results-dir /results \
-  --repeat 3 --phase-seconds 1.0 --window-seconds 0.2
-docker compose down
+mkdir -p results
+docker compose build
+docker compose run --rm lab python -m unittest discover -s tests -v
+
+RUN="article2_$(date -u +%Y%m%dT%H%M%SZ)"
+docker compose run --rm --user "$(id -u):$(id -g)" lab \
+  python experiment.py --output "/data/$RUN" \
+  --train-repeats 3 --validation-repeats 1 --test-repeats 2 \
+  --duration 18 --stage-seconds 2 --action-interval 0.08 \
+  --window 0.2 --context-seconds 1.0 --seed 852105 --online
+
+docker compose run --rm lab python verify_saved.py "/data/$RUN"
+docker compose version > "results/$RUN/compose_version.txt"
+docker version > "results/$RUN/docker_version.txt"
+docker compose config > "results/$RUN/compose_resolved.yaml"
+docker image inspect adaptive-mutation-lab02:r04 > "results/$RUN/image_inspect.json"
+tar -czf "${RUN}.tar.gz" "results/$RUN"
 ```
 
-Gateway is bound to `127.0.0.1:18083`. Docker run is **not verified** until
-executed on Kali; manifest records `docker_verified: false` until then.
+Это команда следующей серии, а не сообщение о выполненном Docker-эксперименте.
+Актуальная конфигурация — compose.yaml. Старый запуск lab.py pilot относился к ранней
+реализации; старый docker-compose.yml не смешивается с новой конфигурацией.
+В Docker без установленного Git пропускаются только шесть тестов переноса локального
+каталога; 63 теста вычислительной реализации от Git не зависят.
 
-## Local loopback smoke-test (without Docker)
+## Данные и воспроизводимость
 
-```bash
-python3 lab.py local --results-dir ./results --repeat 1 --phase-seconds 0.9 --window-seconds 0.2
-python3 -m unittest discover -s tests -v
-```
+Каждый новый опыт создаёт отдельный каталог results; существующие каталоги не
+перезаписываются. plan.json, environment.json и source_snapshot фиксируют условия,
+models.json — параметры до теста. prediction_traces.jsonl сохраняет промежуточные
+вычисления; features и labels разделены. diagnostics, online_metrics и state_estimates
+содержат разбор ошибок, временные показатели и выходной интерфейс.
 
-For each run the controller records exact q0–q5 truth intervals separately from
-gateway-observed metadata. Cross-stage windows are excluded. Features never use
-`actor`, `run_id`, `scenario`, `mode`, `q_true` or `phase_index` as model input.
-`mutation_active` is controller context, not a label. Files:
+examples/pilot_summary_local.json — неизменённый исторический пример раннего пилота,
+а не результат r04. Результаты разных редакций не объединяются автоматически.
+Прежние исходники доступны в истории Git; дополнительные каталоги лабораторий
+ради хранения редакций не создаются. При этом игнорируемые локальные журналы не
+хранятся автоматически в Git: их необходимо сохранять отдельно.
 
-- `results/events.jsonl`: real HTTP metadata, isolated by `run_id`.
-- `results/truth_intervals.jsonl`: independent controller truth.
-- `results/mutations.jsonl`: real lab A→B events with timestamps.
-- `results/legit.jsonl`: measured concurrent legitimate traffic.
-- `results/windows.csv`: stage-labelled feature windows; **exclude q_true and
-  all metadata/context columns from feature matrix**.
-- `results/pilot_summary.json`: descriptive metrics and a **trivial B0 smoke
-  baseline**; not a scientific P0/P1 comparison.
-- `results/manifest.json`: run configuration/limitations.
+## Ограничения
 
-### Research limitations
-
-1. Stages q3–q5 are benign simulated markers; they do **not** prove ability to
-   detect genuine discovery, lateral movement or compromise.
-2. The B0 rules can recognize explicit marker paths; **100% smoke accuracy
-   would demonstrate nothing about real-world generalization**.
-3. No trained P0/P1, HMM or cross-validation in this version. Next phase must
-   compare B0/B1/B2/P0/P1/P1-noκ with held-out independent runs and missing
-   telemetry, plus statistical uncertainty per run.
-4. A→B changes the backend used for lab HTTP resources; the model does not
-   yet choose mutation times. No claim about actual real-world SLA is warranted.
-5. Explicit ethical scope: 127.0.0.1/Compose network only, no real scanning,
-   credentials, vulnerabilities, exfiltration, or public hosts.
-
-## Link to Article 2 manuscript
-
-Article 2 v0.4 documents this laboratory as **preliminary reproducibility
-infrastructure**, with actual local pilot measurements kept separate from planned
-scientific hypothesis testing. No claim of P1 superiority is made.
+Предоставленные тестовые учётные данные не являются эксплуатацией уязвимости.
+A/B, peer и registry работают на разных портах 127.0.0.1 в одном процессе;
+Docker запускает их внутри одного контейнера. HTTP 409 при переключении экземпляра
+не равнозначен сетевому отключению старого IP в первой лаборатории.
+Онлайн-таймер общий; удалённые датчики, распределённая доставка и синхронизация
+нескольких машин не проверены. Преимущество P1 не гарантировано. Перенос файлов
+не меняет экспериментальные результаты и не создаёт новый научный результат.

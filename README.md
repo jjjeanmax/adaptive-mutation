@@ -1,57 +1,52 @@
 # Adaptive Mutation
 
-Research repository for the dissertation direction:
+Исследование по направлению:
 
-**«Методы и алгоритмы адаптивной защиты информационных систем от автономных атакующих агентов на основе динамической мутации инфраструктуры»**
+**«Методы и алгоритмы адаптивной защиты информационных систем от автономных
+атакующих агентов на основе динамической мутации инфраструктуры»**.
 
-The first conference article is developed under the working title:
-
-**«Модель адаптивного управления динамической мутацией инфраструктуры информационной системы с учётом состояния автономной атаки»**
-
-## Repository structure
+## Структура репозитория
 
 ```text
 adaptive-mutation/
 ├── articles/
-│   ├── article_v0.1.docx
-│   ├── article_v0.2.docx
-│   ├── article_v0.3.docx
-│   └── README.md
 ├── experiments/
-│   ├── adaptive-mtd-lab-v01/           # lab01 / Article 1, historical path
-│   ├── article2-attack-state-lab-v02/  # lab02 / historical r02, preserved
-│   └── lab02/                        # lab02 / Article 2, current code r04
-├── CHANGELOG.md
-└── .gitignore
+│   ├── adaptive-mtd-lab-v01/          # статья 1
+│   ├── article2-attack-state-lab-v02/ # статья 2, текущий код r04
+│   ├── README.md
+│   └── labs.json
+└── CHANGELOG.md
 ```
 
-## Current research idea
+**Одна статья — один каталог непосредственно внутри experiments.** Сейчас статьи 1
+и 2 представлены двумя лабораториями. По рабочему плану 5–6 статей в конце будет
+5–6 соответствующих каталогов, а не отдельная папка для каждого изменения кода.
+Каталоги будущих лабораторий создаются при работе над соответствующими статьями,
+не как пустые места для ещё не выполненных этапов.
 
-The project studies a closed-loop adaptive defense in which observable attack behaviour is converted into an estimated attack state and risk level, after which the defense selects an infrastructure mutation intended to reduce the usefulness of previously collected attacker knowledge while preserving service availability.
+Все обновления размещаются в main. Редакции кода хранятся в истории Git и журнале
+изменений; нумерация рукописей независима от редакций программ.
+Реестр соответствия: [experiments/labs.json](experiments/labs.json).
 
-Conceptually:
+## Статья 1
 
-```text
-Telemetry -> Attack-state estimation -> Risk -> Mutation selection -> Infrastructure mutation
-    ^                                                                     |
-    +---------------------------------------------------------------------+
-```
+[Первая лаборатория](experiments/adaptive-mtd-lab-v01/README.md) проверяет механизм
+устаревания сохранённой адресной информации после изменения инфраструктуры.
 
-The current experimental MVP focuses on **knowledge staleness after infrastructure mutation** and measures the adaptation cost imposed on an attacker while also tracking the impact on legitimate workload/SLA.
+## Статья 2
 
-## Status
+[Вторая лаборатория](experiments/article2-attack-state-lab-v02/README.md) расширяет
+исследование оценкой состояния атаки: P0/P1, разбор промежуточных решений,
+сравнения компонентов и онлайн-наблюдение на общей временной шкале.
+Актуальный код перенесён обратно в исходный каталог; дубликата experiments/lab02 нет.
 
-Work in progress. Draft articles are research versions and should not be treated as final publication manuscripts.
+[Связь с первой лабораторией](experiments/article2-attack-state-lab-v02/LAB_LINKS.md)
+и [порядок обновления](experiments/article2-attack-state-lab-v02/MIGRATION.md).
 
-## Article 2 — lab02
+## Границы текущей реализации
 
-[Current lab02 code and instructions](experiments/lab02/README.md)
-
-- Lab number 02 is tied to Article 2. r02/r03/r04 are code revisions, not new labs/articles.
-- The previously delivered `article2_lab_v0.3.zip` is lab02/r03; its implementation is now developed in `experiments/lab02`.
-- lab02/r04 adds explicit state duration, per-stage error diagnostics, component comparisons, and an online common-clock observer.
-- [Links to lab01 and the output interface](experiments/lab02/LAB_LINKS.md).
-- [Technical verification and negative results](experiments/lab02/VERIFICATION.md).
-- The original lab01 and early lab02 directories and their recorded results are preserved unchanged.
-
-Online measurements currently use one process and loopback HTTP, not distributed corporate sensors. Docker configuration is supplied but was not executed in the preparation environment. No general P1 superiority or complete defense-controller evaluation is claimed.
+Целевой процесс: наблюдения → оценка состояния → выбор изменения → изменение
+инфраструктуры → наблюдение реакции. Полный управляющий цикл ещё не проверен.
+Вторая лаборатория использует контролируемое приложение, loopback HTTP и один
+процесс, а не независимые промышленные датчики. Преимущество P1 не заявляется.
+Исходные рукописи остаются рабочими; перенос каталогов не меняет научных результатов.
