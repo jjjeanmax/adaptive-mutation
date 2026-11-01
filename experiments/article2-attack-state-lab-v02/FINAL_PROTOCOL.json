@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "protocol_id": "article2-final-validation-1",
+  "lab_id": "lab02",
+  "article_id": "article2",
+  "code_revision": "r06",
+  "purpose": "independent_frozen_instance_validation",
+  "basis_code_commit": "5da8874ec1b702b91a607fd894302462a67d63a9",
+  "model_sha256": "79f1718de454bb5322161519951da608d2bf565dbbd5a91c737daada23c128e7",
+  "seed": 2026110106,
+  "repeats_per_scenario": 6,
+  "duration_s": 24.0,
+  "window_s": 0.2,
+  "stage_seconds": 2.0,
+  "action_interval": 0.08,
+  "episode_rest": 0.5,
+  "profiles": [
+    {
+      "name": "nominal",
+      "action_interval": 0.08,
+      "legit_interval": 0.08
+    },
+    {
+      "name": "slower_agent",
+      "action_interval": 0.12,
+      "legit_interval": 0.08
+    },
+    {
+      "name": "higher_legit",
+      "action_interval": 0.08,
+      "legit_interval": 0.04
+    }
+  ],
+  "bootstrap_replicates": 2000,
+  "target_half_width": 0.01,
+  "primary_comparison": {
+    "profile": "nominal",
+    "condition": "full",
+    "target": "P1-reaction",
+    "control": "P0-matched",
+    "metric": "macro_f1"
+  },
+  "sample_size_rationale": "Six families per scenario/profile give two per prespecified mutation-time stratum. This fixed resource-bounded plan doubles the three families in r05. It is not a power guarantee; report interval width and inconclusive results without optional stopping.",
+  "stopping_rule": "Complete the prespecified plan. No replacement of unfavorable runs, no threshold tuning, no increasing N after observing significance. Technical failures retain partial records; a corrected rerun is a new disclosed series.",
+  "claims_scope": "Controlled HTTP fixture and frozen fitted instance only. No claim about a new generator, distributed deployment, real exploitation, or the full defense controller."
+}

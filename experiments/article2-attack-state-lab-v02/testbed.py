@@ -170,7 +170,7 @@ class Testbed:
     def run(self, scenario: int, mode: str, seed: int, duration: float, run_id: str,
             stage_seconds: float = 2.0, action_interval: float = .08,
             observer_factory=None, *, planned_mutation_s=None,
-            repeat_episodes=False, episode_rest=0.5):
+            repeat_episodes=False, episode_rest=0.5, legit_interval=None):
         """Run an isolated access-gated scenario; observer receives a label-free feed.
 
         State residence has an explicit minimum independent of total duration.
@@ -184,6 +184,10 @@ class Testbed:
                 or (planned_mutation_s is not None and
                     (not math.isfinite(planned_mutation_s) or not 0<planned_mutation_s<duration))):
             raise ValueError('Invalid controlled scenario or timing.')
+        if legit_interval is None:
+            legit_interval = action_interval  # preserve all historical r05 calls
+        if not math.isfinite(legit_interval) or legit_interval <= 0:
+            raise ValueError('legit_interval must be finite and positive.')
         w=self.world;w.begin(seed)
         stop=threading.Event(); errors=[]
         schedule=(random.Random(seed+7351).uniform(.15,.85)*duration
@@ -223,7 +227,7 @@ class Testbed:
                         if ok==200:
                             client(target,'/relay/'+str(benign_rng.randint(0,50)),
                                    headers={**h,'X-Peer-Session':peer.get('session','')},actor='legit')
-                stop.wait(action_interval*1.7*benign_rng.uniform(1.0,1.8))
+                stop.wait(legit_interval*1.7*benign_rng.uniform(1.0,1.8))
         def mutation():
             if not stop.wait(max(0,schedule-w.now())): w.switch(schedule)
         def agent_episode():
@@ -326,7 +330,8 @@ class Testbed:
                         'duration_requested_s':duration,'observation_end_s':duration,
                         'end_s':end,'wall_start':w.wall_start,
                         'timing_plan':{'stage_min_s':dwell,'action_interval_s':pace,
-                                       'repeat_episodes':bool(repeat_episodes),'episode_rest_s':episode_rest},
+                                       'repeat_episodes':bool(repeat_episodes),'episode_rest_s':episode_rest,
+                                       'legit_interval_s':legit_interval},
                         'episodes':episodes[:],
                         'planned_mutation_s':schedule if mode=='mutated' else None,
                         'initial_target':w.initial,'events':w.events[:], 'truth':w.truth[:],
