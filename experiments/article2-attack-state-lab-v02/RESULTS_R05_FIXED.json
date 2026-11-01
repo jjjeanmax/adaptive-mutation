@@ -1,0 +1,77 @@
+{
+  "record_schema": 1,
+  "record_date": "2026-11-01",
+  "series_id": "article2_r05_20261031T203231Z",
+  "lab_id": "lab02",
+  "article_id": "article2",
+  "canonical_path": "experiments/article2-attack-state-lab-v02",
+  "series_code_revision": "r05",
+  "series_code_commit": "172c24018deb261a164a68bc2e235a3a85d8723d",
+  "raw_archive": {
+    "filename": "article2_r05_20261031T203231Z.tar.gz",
+    "sha256": "bd095c4a9902eda6640983aefee5cfc4b9cadc57e87b62472d3b68c9ad4f99e2",
+    "size_bytes": 53516012,
+    "included_in_git": false,
+    "storage": "Original user archive, preserved separately; digest alone is not a backup."
+  },
+  "run_counts": {"train": 36, "validation": 36, "test": 36},
+  "test_windows": 4320,
+  "http_events": 81214,
+  "all_telemetry_events": 109664,
+  "mutations": 54,
+  "model_sha256": "79f1718de454bb5322161519951da608d2bf565dbbd5a91c737daada23c128e7",
+  "plan_sha256": "54f18c86ff25e789199839a30252bad35187546d6a5a461c8ca9189bd7d2e576",
+  "source_manifest_sha256": "92859cdb2f0e748f5400a43a870396d3545e83d47de95d7065b82c2d7c582d74",
+  "checks_this_freeze": {
+    "checked_source_hashes": 1186,
+    "mismatches": 0,
+    "independently_recomputed_classification_metrics": 50,
+    "saved_decisions_checked": 216000,
+    "max_absolute_metric_difference": 3.885780586188048e-15,
+    "core_formula_replay": "All-variant formula replay not repeated; selected-profile replay recorded separately."
+  },
+  "main_variant": "P1-reaction",
+  "main_variant_selected_after_test_review": true,
+  "historical_primary_comparison": "P1 versus P0; preserved as originally reported.",
+  "selected_profile_sha256": "14de32a7baf469000c994046c3ae693fc373587b9d0d1502e45cd0eff1c0c05f",
+  "metrics_csv_sha256": "01453db8291744ab84a96774bce4130a9028dfb2b94de42f8d39140ff9103594",
+  "no_new_training_or_experiment": true,
+  "no_independent_online_validation_of_selected_variant": true,
+  "selected_settings": {
+    "horizon": 4.0,
+    "alpha": 0.5,
+    "lambda_min": 0.15,
+    "lambda_max": 0.6,
+    "theta_u": 0.35,
+    "theta_m": 0.05,
+    "theta_fast": 0.92,
+    "confirmations": 1,
+    "max_age": 2.0,
+    "min_context_pairs": 8,
+    "detection_horizon": 1.5,
+    "weight_rule": "constant"
+  },
+  "profile_mapping": {
+    "observation_model": "models.context",
+    "transition_matrix": "models.A0_global",
+    "initial_distribution": "models.b0"
+  },
+  "selected_profile_verification": {
+    "profile_id": "article2-main-reaction-r05-20261101",
+    "method": "P1-reaction",
+    "condition": "full",
+    "runs": 36,
+    "reproduced_rows": 4320,
+    "maximum_numeric_difference": 4.440892098500626e-16,
+    "predictions_equal": true,
+    "new_training": false,
+    "new_network_runs": false,
+    "timing": "replay; computation wall times not compared"
+  },
+  "full_condition_metrics": {
+    "B1": {"accuracy": 0.9083333333333333, "macro_f1": 0.8979353787202111, "brier": 0.1480606047736014, "unknown_fraction": 0.0, "missed_transitions": 55, "false_transitions": 411, "median_delay_replay_s": 0.1833671080021304},
+    "P0": {"accuracy": 0.9148148148148149, "macro_f1": 0.9098497942792733, "brier": 0.1378580219702858, "unknown_fraction": 0.009953703703703704, "missed_transitions": 43, "false_transitions": 259, "median_delay_replay_s": 0.19542397700424807},
+    "P1": {"accuracy": 0.9164351851851852, "macro_f1": 0.9119102155776188, "brier": 0.13582843866152056, "unknown_fraction": 0.009027777777777777, "missed_transitions": 41, "false_transitions": 256, "median_delay_replay_s": 0.19463694700534973},
+    "P1-reaction": {"accuracy": 0.9157407407407407, "macro_f1": 0.9158926439222276, "brier": 0.1351290854583157, "unknown_fraction": 0.010648148148148148, "missed_transitions": 40, "false_transitions": 137, "median_delay_replay_s": 0.23526590749970655}
+  }
+}
