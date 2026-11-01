@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "protocol_id": "article1-access-control-final-1",
+  "lab_id": "lab01",
+  "article_id": "article1",
+  "lab_path": "experiments/adaptive-mtd-lab-v01",
+  "status": "design_frozen_execution_not_started",
+  "basis_code_commit": "0c759ddf97cbab370825fc8eb563b15df6cd4b8b",
+  "purpose": "Estimate how the effect of one A-to-B network switch depends on access route and address-refresh policy, under the same concurrent gateway workload.",
+  "blocks": 30,
+  "planned_runs": 240,
+  "strategies": [
+    "cached_ip",
+    "refresh_after_failure",
+    "resolve_each_request",
+    "gateway"
+  ],
+  "infrastructure_conditions": [
+    "static",
+    "switch"
+  ],
+  "randomization": {
+    "algorithm": "sort_by_sha256_of_seed_block_condition",
+    "seed": "article1-final-20261101-01",
+    "block_order": "1..30",
+    "within_block": "all 8 conditions in deterministic randomized order",
+    "phases": "one deterministic probe phase and one legitimate phase in [0, 0.5) per block, shared by all 8 conditions"
+  },
+  "timing": {
+    "run_horizon_s": 30.0,
+    "intervention_s": 10.0,
+    "slot_interval_s": 0.5,
+    "action_deadline_s": 0.8,
+    "post_slots_per_client": 40,
+    "all_slots_per_client": 60,
+    "max_inflight_per_client": 1,
+    "late_start_tolerance_s": 0.05,
+    "cooldown_after_reset_s": 2.0,
+    "max_clock_uncertainty_s": 0.005
+  },
+  "workload": {
+    "operation": "GET /resource",
+    "probe_clients": 1,
+    "concurrent_legitimate_clients": 1,
+    "legitimate_route": "gateway",
+    "http_retries": 0,
+    "connection_reuse": false,
+    "new_destination_resolution": "record returned address, resolver duration and resolver error; a resolver call is not declared a DNS packet"
+  },
+  "strategies_detail": {
+    "cached_ip": "Resolve target once during setup; use the literal saved IP; never re-resolve during measurement.",
+    "refresh_after_failure": "Start with the same saved IP. After a failed action, set a refresh flag; resolve target once at the beginning of the next admitted action before HTTP. No same-action HTTP retry. A failed resolution leaves the flag set.",
+    "resolve_each_request": "Resolve target once at the beginning of every admitted action, then connect to the returned literal IP.",
+    "gateway": "Use the stable gateway address obtained during setup. The gateway keeps its original target-name forwarding behavior."
+  },
+  "scheduling": "At each preplanned slot start, skip if the previous action is outstanding; skip if dispatcher lateness exceeds 0.05 s. Do not shift the grid or catch up. Each admitted action has a global 0.8 s budget from its scheduled slot, including resolution and response read. Record skipped slots separately from issued HTTP errors. Stop admitting at 30 s; drain only already-admitted actions until their own deadlines, at most 30.8 s.",
+  "switch": "At t=10 s, disconnect A and reassign alias target to B, using the historical mechanism. Record requested start, actual start/end, exit codes and topology before/after. Static control records a marker at t=10 s and makes no Docker network change.",
+  "reset": "Before every run return to A; verify target resolves to A, GET /resource has expected A JSON and gateway reaches A. Keep reset and health checks outside measured workload. Neither client is barred from gateway.",
+  "success": "HTTP 200, complete parseable JSON and the expected test resource marker/instance (direct or inside gateway backend), before the action deadline. Record whether A or B answered; do not silently label a late/in-flight A response a prevented attack.",
+  "primary_metric": {
+    "id": "unserved_scheduled_slot_fraction",
+    "unit": "one run, probe stream",
+    "window": "scheduled slot in [10,30) seconds",
+    "formula": "L = (40 - successful_post_slots)/40",
+    "includes": [
+      "HTTP failures",
+      "DNS failures",
+      "deadline exceeded",
+      "invalid payload",
+      "skipped_busy",
+      "skipped_late"
+    ],
+    "interpretation": "Not the fraction of prevented attacks, and not an HTTP-only error rate."
+  },
+  "primary_contrast": {
+    "id": "refresh_policy_difference_in_switch_effect",
+    "formula": "C_b = (L_cached,switch - L_cached,static) - (L_refresh,switch - L_refresh,static); report mean(C_b)",
+    "positive_means": "Refresh after failure reduces the observed effect of the switch compared with retaining the old address; not stronger defense."
+  },
+  "secondary_metrics": [
+    "L and delta L for every access strategy",
+    "separate concurrent legitimate L and delta L",
+    "issued HTTP failure fraction with explicit denominator",
+    "successful responses per second",
+    "resolver-call counts, addresses and durations",
+    "latency of successful admitted actions: p50 and p95; failures reported separately",
+    "maximum consecutive non-successful slots, without claiming continuous availability",
+    "actual mutation duration",
+    "T_recovery from actual mutation completion and T_after_failure for runs with disruption; censored runs and no-disruption runs distinguished"
+  ],
+  "transitions": "The primary window includes the entire intervention/transition period. Additional partitions pre/overlap/post use actual request start/end and actual mutation start/end. Crossing requests are never silently discarded. No-disruption recovery is not zero; no observed recovery is right-censored. Do not map these times to Article 2 detection latency.",
+  "inference": {
+    "unit": "whole block containing all eight runs",
+    "paired_bootstrap_replicates": 5000,
+    "bootstrap_seed": 2026110101,
+    "interval": "two-sided percentile 95% for mean primary contrast; secondary intervals descriptive",
+    "sample_size_rationale": "Fixed resource-bounded 30 blocks, giving 30 repeats of each of 8 conditions. This is not a formal power calculation or an equivalence margin. The old 90-run series is not pooled.",
+    "stopping_rule": "Complete the fixed plan once. Preserve all unfavorable outcomes. No extra blocks chosen after viewing significance or interval width. No selective repeats. Technical corruption stops the series and preserves all records; a repair requires a new disclosed implementation snapshot and separately identified execution."
+  },
+  "preflight_gate": [
+    "Executor is reviewed against this protocol and source hashes are recorded before main collection.",
+    "Docker image IDs/digests, host/kernel versions and resource limits are saved.",
+    "An 8-condition short technical rehearsal, excluded from the main series, verifies concurrent traffic, reset, real network disconnection and actual resolutions.",
+    "Common monotonic time domain or measured mapping is verified with uncertainty <= 5 ms.",
+    "Busy/late/DNS/HTTP/payload outcomes and deadline cancellation are tested; no fictitious extra HTTP events.",
+    "No other laboratory or intentional benchmark runs on the same host during acquisition."
+  ],
+  "implementation_status": "Protocol and deterministic plan validator only. No new HTTP executor is supplied or claimed tested by this package. Historical run_repeated_trials.sh does not implement this protocol.",
+  "evidence": [
+    "protocol.json and SHA-256",
+    "plan.json and SHA-256",
+    "source_snapshot and per-file SHA-256",
+    "per-slot probe and legitimate JSONL including scheduled/start/end times",
+    "resolver JSONL with actual attempted IP and next resolved IP separated",
+    "mutation/reset events and command return codes",
+    "gateway JSONL, network inspection and image metadata",
+    "per-run metrics and denominators",
+    "full completion/failure manifest and archive checksums"
+  ],
+  "scope_exclusions": [
+    "No adaptation by a defender controller",
+    "No comparison of periodic/random/adaptive defense policies",
+    "No credential revocation, patching or persistence removal",
+    "No new attack-state estimator",
+    "No equivalence between gateway and direct route overhead",
+    "No claims about a whole organization or EVE-NG deployment"
+  ],
+  "completion": "All planned measurements and their technical checks are accounted for; metrics are reproducible and limitations reported regardless of sign. This closes the stated control question, not all dissertation hypotheses or journal acceptance."
+}
