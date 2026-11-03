@@ -19,11 +19,19 @@ def transition_matrix(rows):
   values.sort()
   for (_,a),(_,b) in zip(values,values[1:]):counts[a,b]+=1
  return counts/counts.sum(axis=1,keepdims=True)
-def causal_filter(rows,proba,trans):
+def initial_state_distribution(rows,alpha=0.5):
+ seq=defaultdict(list)
+ for r,f in rows:seq[r["family_id"]].append((int(r["window_index"]),int(r["state_label"])))
+ counts=np.full(6,float(alpha))
+ for values in seq.values():
+  values.sort()
+  if values:counts[values[0][1]]+=1.0
+ return counts/counts.sum()
+def causal_filter(rows,proba,trans,initial=None):
  out=np.zeros_like(proba); groups=defaultdict(list)
  for i,(r,f) in enumerate(rows):groups[r["family_id"]].append(i)
  for family,idx in groups.items():
-  idx.sort(key=lambda i:rows[i][0]["window_index"]); prior=np.ones(6)/6
+  idx.sort(key=lambda i:rows[i][0]["window_index"]); prior=(np.asarray(initial,dtype=float).copy() if initial is not None else np.ones(6)/6)
   for i in idx:
    predicted=prior@trans; post=predicted*np.maximum(proba[i],1e-12);post/=post.sum()
    out[i]=post;prior=post

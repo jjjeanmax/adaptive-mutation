@@ -13,7 +13,7 @@ from r07_scenarios import ATTACKS
 from dataset_builder import stratified_family_split
 from evaluation import evaluate_binary_attack,evaluate_multiclass
 from r07_features import P1,P2_BASE,P2,P3,vectorize_records
-from r07_models import X,y_state,fit_state,transition_matrix,causal_filter,choose_threshold,evaluate,detection_delay
+from r07_models import X,y_state,fit_state,transition_matrix,initial_state_distribution,causal_filter,choose_threshold,evaluate,detection_delay
 
 def split_families(records,seed):
  by=defaultdict(set)
@@ -54,12 +54,12 @@ def run(dataset,outdir,seed=20261107):
  "split_records":{k:len(v) for k,v in parts.items()},
  "split_families":{k:len(v) for k,v in ids.items()}},"models":{}}
  models={};probs={};thresholds={};uncertainty_thresholds={}
- transitions=transition_matrix(parts["train"])
+ transitions=transition_matrix(parts["train"]);initial_prior=initial_state_distribution(parts["train"])
  for name,cols in (("P1",P1),("P2",P2),("P3",P3)):
   m=fit_state(parts["train"],cols);models[name]=m
   pv=m.predict_proba(X(parts["validation"],cols));pt=m.predict_proba(X(parts["test"],cols))
   if name=="P3":
-   pv=causal_filter(parts["validation"],pv,transitions);pt=causal_filter(parts["test"],pt,transitions)
+   pv=causal_filter(parts["validation"],pv,transitions,initial_prior);pt=causal_filter(parts["test"],pt,transitions,initial_prior)
   th=choose_threshold(parts["validation"],pv,.05);probs[name]=pt;thresholds[name]=th
   met=evaluate(parts["test"],pt,th)
   ybin=(y_state(parts["test"])>0).astype(int)
@@ -123,7 +123,7 @@ def run(dataset,outdir,seed=20261107):
   boot[name]={"delta_macro_f1_vs_P1":float(np.mean(vals)),"ci95":[float(np.quantile(vals,.025)),float(np.quantile(vals,.975))],"replicates":500}
  report["paired_family_bootstrap"]=boot
  out=Path(outdir);out.mkdir(parents=True,exist_ok=False)
- joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier,"transition_matrix":transitions,"attack_thresholds":thresholds,"uncertainty_thresholds":uncertainty_thresholds,"feature_sets":{"P1":P1,"P2":P2,"P3":P3}},out/"models.joblib")
+ joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier,"transition_matrix":transitions,"initial_state_prior":initial_prior,"attack_thresholds":thresholds,"uncertainty_thresholds":uncertainty_thresholds,"feature_sets":{"P1":P1,"P2":P2,"P3":P3}},out/"models.joblib")
  report["models_sha256"]=sha(out/"models.joblib")
  (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
  with (out/"predictions.csv").open("w",newline="") as f:
