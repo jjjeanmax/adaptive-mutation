@@ -65,7 +65,7 @@ def run(dataset, output, seed):
     states={k:[int(r["state_label"]) for r in split["records"][k]] for k in vectors}
     taxonomy=Path(__file__).parent/"config/behavior_taxonomy_r07.json"
     clf=TechniqueClassifier(FEATURES,taxonomy_path=taxonomy).fit(vectors["train"],labels["train"])
-    anomaly=RobustAnomalyModel(FEATURES).fit(vectors["train"],[1-y for y in attack["train"]])
+    anomaly=RobustAnomalyModel(FEATURES).fit(vectors["train"],attack["train"])
     # Thresholds are fixed before test evaluation; validation is reported separately.
     def predict(part):
         technique=[clf.predict_one(row) for row in vectors[part]]
