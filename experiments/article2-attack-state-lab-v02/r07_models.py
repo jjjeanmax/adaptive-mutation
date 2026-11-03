@@ -56,4 +56,7 @@ def detection_delay(rows,proba,threshold):
   else:missed+=1
  return {"detected_families":len(delays),"missed_families":missed,
  "median_delay_windows":float(np.median(delays)) if delays else None,
- "mean_delay_windows":float(np.mean(delays)) if delays else None}
+ "mean_delay_windows":float(np.mean(delays)) if delays else None,
+ "window_duration_s":1.0,
+ "median_delay_s":float(np.median(delays)) if delays else None,
+ "mean_delay_s":float(np.mean(delays)) if delays else None}

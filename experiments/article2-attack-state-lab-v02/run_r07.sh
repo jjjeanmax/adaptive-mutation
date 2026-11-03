@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 cd "$(dirname "$0")"
-python3 -m pip install -r requirements.txt
+if [ ! -d .venv ]; then python3 -m venv .venv; fi
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python3 -m unittest discover -s tests -p 'test_r07*.py' -v
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 ROOT="results/r07_${STAMP}"
