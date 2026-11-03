@@ -1,15 +1,97 @@
 {
- "protocol_id":"lab02-r07-p1-p2-p3-v1",
- "data_kind":"synthetic controlled telemetry fixture; not captured enterprise traffic",
- "seed":20261107,"families_per_scenario":30,"windows_per_family":8,"window_duration_s":1.0,
- "scenarios":{"benign":["ordinary_user","high_legitimate_load","approved_monitoring","approved_scanner","qa_fuzzing","api_automation","auth_retries"],
- "attack":["active_network_scanning","network_service_discovery","brute_force","password_spraying","web_wordlist_scanning","vulnerability_scanning","exploit_public_facing_application","account_discovery","remote_system_discovery","remote_services","data_from_local_system","exfiltration_over_c2_channel","api_enumeration","idor_object_enumeration","application_fuzzing","mixed_low_rate_attack"]},
- "split":"60/20/20 by complete family, stratified by scenario; no family crosses splits",
- "models":{"P1":"r06-style aggregate baseline retrained on r07 train split; not the frozen r06 model","P2":"P1 plus behavioral/session features and train-only robust anomaly score","P3":"P2 plus causal sequence features and train-estimated first-order transition filtering"},
- "training":"P2/P3 and ATT&CK multi-label classifier fit on train only; anomaly profile fit on benign train windows only",
- "threshold":"selected on validation to maximize recall subject to FPR <= 0.05",
- "test":"single evaluation on held-out families",
- "metrics":["Precision","Recall","FPR","Macro-F1","binary Brier","multiclass Brier","Detection Delay","coverage","abstention","ATT&CK multilabel Macro-F1"],
- "bootstrap":{"unit":"complete held-out family","replicates":500,"seed":20261107},
- "limitations":["Synthetic traces validate pipeline and controlled scenario separability only.","No real enterprise or WAF-evasion effectiveness claim is supported by synthetic data.","MITRE ATT&CK is a taxonomy for scenario design and labels, not the telemetry training dataset.","Endpoint techniques require endpoint telemetry; HTTP/WAF alone cannot establish them."]
+  "protocol_id": "lab02-r07-p1-p2-p3-source-trust-v2",
+  "data_kind": "synthetic controlled telemetry fixture; not captured enterprise traffic",
+  "seed": 20261107,
+  "families_per_scenario": 30,
+  "windows_per_family": 8,
+  "window_duration_s": 1,
+  "source_trust_context": {
+    "fields": [
+      "allowlisted",
+      "corporate_vpn",
+      "identity_verified",
+      "managed_device",
+      "approved_ticket_active",
+      "scope_match",
+      "window_valid",
+      "principal_type"
+    ],
+    "approved_test_rule": "identity_verified AND (allowlisted OR corporate_vpn) AND approved_ticket_active AND scope_match AND window_valid",
+    "rule": "IP allowlist/VPN is contextual evidence only; it never overrides out-of-scope or out-of-window activity. Unknown external sources are not automatically attacks.",
+    "negative_controls": [
+      "anonymous_public_client",
+      "approved_scanner",
+      "approved_vulnerability_scanning",
+      "qa_fuzzing",
+      "api_automation",
+      "high_legitimate_load"
+    ],
+    "adversarial_control": "approved_source_offscope_activity is emitted from allowlisted/VPN identity with active ticket but outside scope and time window."
+  },
+  "scenarios": {
+    "benign": [
+      "ordinary_user",
+      "anonymous_public_client",
+      "high_legitimate_load",
+      "approved_monitoring",
+      "approved_scanner",
+      "approved_vulnerability_scanning",
+      "qa_fuzzing",
+      "api_automation",
+      "auth_retries"
+    ],
+    "attack": [
+      "active_network_scanning",
+      "network_service_discovery",
+      "brute_force",
+      "password_spraying",
+      "web_wordlist_scanning",
+      "vulnerability_scanning",
+      "exploit_public_facing_application",
+      "account_discovery",
+      "remote_system_discovery",
+      "remote_services",
+      "data_from_local_system",
+      "exfiltration_over_c2_channel",
+      "api_enumeration",
+      "idor_object_enumeration",
+      "application_fuzzing",
+      "mixed_low_rate_attack",
+      "approved_source_offscope_activity"
+    ]
+  },
+  "split": "60/20/20 by complete family, stratified by scenario; no family crosses splits",
+  "models": {
+    "P1": "r06-style aggregate-volume/error/auth baseline retrained on r07 train split; not frozen historical r06",
+    "P2": "P1 plus behavioral/session features, M2 source trust context and M4 robust anomaly score fit on benign train only",
+    "P3": "P2 plus causal sequence features and train-estimated first-order state transition filtering"
+  },
+  "training": "P2/P3 and ATT&CK multilabel classifier fit on train only; anomaly profile fit on benign train windows only; source trust metadata is contextual input, not a target label.",
+  "threshold": "selected on validation to maximize recall subject to FPR <= 0.05",
+  "test": "single evaluation on held-out families, plus source-context subgroup evaluation",
+  "metrics": [
+    "Precision",
+    "Recall",
+    "FPR",
+    "Macro-F1",
+    "binary Brier",
+    "multiclass Brier",
+    "Detection Delay",
+    "coverage",
+    "abstention",
+    "ATT&CK multilabel Macro-F1",
+    "FPR/Recall by source-context subgroup"
+  ],
+  "bootstrap": {
+    "unit": "complete held-out family",
+    "replicates": 500,
+    "seed": 20261107
+  },
+  "limitations": [
+    "Synthetic traces validate software integration and controlled scenario separability only.",
+    "No real enterprise or WAF-evasion effectiveness claim is supported by synthetic data.",
+    "MITRE ATT&CK is a taxonomy for scenario design and labels, not the telemetry training dataset.",
+    "Endpoint techniques require endpoint telemetry.",
+    "A known/allowlisted source can be compromised or act outside the approved ticket scope; a public unknown source can be a legitimate anonymous client."
+  ]
 }

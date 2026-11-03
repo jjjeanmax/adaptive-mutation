@@ -33,7 +33,19 @@ def normalize_events(events: Iterable[dict], *, available_sources=None, max_cloc
             rejected["invalid_time"] += 1; continue
         if occurred < 0 or received < 0 or received + 1e-9 < occurred - max_clock_skew_s:
             rejected["invalid_time_order"] += 1; continue
+        raw_context = raw.get("source_context", {})
+        if raw_context is None: raw_context = {}
+        if not isinstance(raw_context, dict):
+            rejected["invalid_source_context"] += 1; continue
+        context_keys = {"allowlisted","corporate_vpn","identity_verified","managed_device",
+                        "approved_ticket_active","scope_match","window_valid","principal_type"}
+        context = {k: raw_context.get(k, False if k != "principal_type" else "unknown")
+                   for k in context_keys}
+        if any(k != "principal_type" and not isinstance(v, bool) for k,v in context.items()):
+            rejected["invalid_source_context"] += 1; continue
         event = {"event_id": str(raw.get("event_id", index)), "source": source,
+                 "source_context": context,
+                 "source_context_present": bool(raw_context),
                  "occurred_s": occurred, "received_s": received,
                  "event_type": str(raw.get("event_type", raw.get("type", source))),
                  "subject_id": str(raw.get("subject_id", "unknown")),

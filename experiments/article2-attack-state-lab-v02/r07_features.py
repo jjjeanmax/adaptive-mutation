@@ -5,9 +5,15 @@ from telemetry_adapter import normalize_events
 from behavior_features import extract_behavior_features
 from session_analysis import analyze_sessions
 from sequence_model import extract_sequence_features
+from source_trust import aggregate_source_context
 
 P1=("event_count","http_event_count","auth_attempts","auth_failures","status_4xx_fraction","post_fraction","target_diversity","rate_per_s")
 P2_BASE=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_count","session_route_diversity","role_diversity","unknown_role_fraction")
+SOURCE_TRUST_FEATURES=("source_trust_score_mean","source_trust_score_min",
+ "source_identity_verified_fraction","source_allowlisted_fraction","source_corporate_vpn_fraction",
+ "source_ticket_active_fraction","source_authorized_test_fraction","source_known_principal_fraction",
+ "source_untrusted_external_fraction","source_out_of_scope_fraction","source_context_missing_fraction")
+P2_BASE=P2_BASE+SOURCE_TRUST_FEATURES
 P2=P2_BASE+("anomaly_score",)
 P3=P2+("previous_route_growth","previous_target_growth","previous_operation_change","rolling_route_diversity","rolling_target_diversity","transition_diversity","repeat_transition_fraction","inter_event_gap_mean_s","inter_event_gap_cv","operation_switches")
 def _entropy(xs):
@@ -25,7 +31,7 @@ def vectorize_records(records):
   ops=[e["operation"] for e in ev];routes={e["route"] for e in http};targets={e["target"] for e in ev}
   gaps=np.diff(sorted(e["occurred_s"] for e in ev))
   h=histories[r["family_id"]]
-  f={**b,"operation_entropy":_entropy(ops),"session_count":len(sessions),
+  f={**b,**aggregate_source_context(ev),"operation_entropy":_entropy(ops),"session_count":len(sessions),
      "session_route_diversity":sum(x["route_count"] for x in sessions),
      "role_diversity":len(set(e["role"] for e in ev)),
      "unknown_role_fraction":sum(e["role"]=="unknown" for e in ev)/max(1,len(ev)),

@@ -4,14 +4,14 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
+from state_estimator import SupervisedStateEstimator
 from sklearn.metrics import confusion_matrix,precision_recall_fscore_support
 from r07_features import P1,P2,P3
 
 def X(rows,features): return np.asarray([[float(f.get(k,0)) for k in features] for r,f in rows],dtype=float)
 def y_state(rows): return np.asarray([int(r["state_label"]) for r,f in rows],dtype=int)
 def fit_state(rows,features):
- m=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=1.0,random_state=17))
- m.fit(X(rows,features),y_state(rows));return m
+ return SupervisedStateEstimator(features,random_state=17,C=1.0).fit(rows)
 def transition_matrix(rows):
  seq=defaultdict(list); counts=np.ones((6,6),float)
  for r,f in rows:seq[r["family_id"]].append((int(r["window_index"]),int(r["state_label"])))

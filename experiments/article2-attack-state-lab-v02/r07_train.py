@@ -8,7 +8,7 @@ from sklearn.metrics import precision_recall_fscore_support
 from telemetry_adapter import normalize_events
 from anomaly_model import RobustAnomalyModel
 from technique_classifier import TechniqueClassifier
-from uncertainty import assess_uncertainty
+from uncertainty import assess_uncertainty,calibrate_uncertainty
 from r07_scenarios import ATTACKS
 from dataset_builder import stratified_family_split
 from evaluation import evaluate_binary_attack,evaluate_multiclass
@@ -53,7 +53,7 @@ def run(dataset,outdir,seed=20261107):
  "scenarios":len(set(r["scenario"] for r in raw)),
  "split_records":{k:len(v) for k,v in parts.items()},
  "split_families":{k:len(v) for k,v in ids.items()}},"models":{}}
- models={};probs={};thresholds={}
+ models={};probs={};thresholds={};uncertainty_thresholds={}
  transitions=transition_matrix(parts["train"])
  for name,cols in (("P1",P1),("P2",P2),("P3",P3)):
   m=fit_state(parts["train"],cols);models[name]=m
@@ -65,12 +65,20 @@ def run(dataset,outdir,seed=20261107):
   ybin=(y_state(parts["test"])>0).astype(int)
   met["m9_binary_crosscheck"]=evaluate_binary_attack(ybin,1-pt[:,0],th)
   met["m9_state_crosscheck"]=evaluate_multiclass(y_state(parts["test"]),np.argmax(pt,axis=1))
-  masks=[{s:True for s in ("http","auth","flow","application","endpoint")} for _ in parts["test"]]
-  decisions=[assess_uncertainty(p,mask) for p,mask in zip(pt,masks)]
+  def event_mask(row):
+   present={e.get("source") for e in row[0]["events"]}
+   return {source:source in present for source in ("http","waf","api","auth","dns","flow","application","endpoint","infrastructure")}
+  validation_masks=[event_mask(row) for row in parts["validation"]]
+  calibration=calibrate_uncertainty(pv,y_state(parts["validation"]),validation_masks,
+      max_selective_risk=.10,min_coverage=.70,min_sources=1)
+  uncertainty_thresholds[name]=calibration
+  masks=[event_mask(row) for row in parts["test"]]
+  decisions=[assess_uncertainty(p,mask,min_confidence=calibration["min_confidence"],
+      min_margin=calibration["min_margin"],min_sources=calibration["min_sources"]) for p,mask in zip(pt,masks)]
   accepted=[i for i,d in enumerate(decisions) if d["accepted"]]
   met["uncertainty"]={"coverage":len(accepted)/max(1,len(decisions)),
    "accepted_accuracy":float(np.mean([int(np.argmax(pt[i])==int(parts["test"][i][0]["state_label"])) for i in accepted])) if accepted else None,
-   "abstentions":len(decisions)-len(accepted)}
+   "abstentions":len(decisions)-len(accepted),"validation_calibration":calibration}
   report["models"][name]={"feature_count":len(cols),"validation_threshold_fpr_max_0_05":float(th),
    "test":met,"detection_delay":detection_delay(parts["test"],pt,th)}
  # M5: multilabel ATT&CK classifier; taxonomy is a label dictionary, telemetry is training data.
@@ -102,7 +110,7 @@ def run(dataset,outdir,seed=20261107):
   boot[name]={"delta_macro_f1_vs_P1":float(np.mean(vals)),"ci95":[float(np.quantile(vals,.025)),float(np.quantile(vals,.975))],"replicates":500}
  report["paired_family_bootstrap"]=boot
  out=Path(outdir);out.mkdir(parents=True,exist_ok=False)
- joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier,"transition_matrix":transitions,"attack_thresholds":thresholds,"feature_sets":{"P1":P1,"P2":P2,"P3":P3}},out/"models.joblib")
+ joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier,"transition_matrix":transitions,"attack_thresholds":thresholds,"uncertainty_thresholds":uncertainty_thresholds,"feature_sets":{"P1":P1,"P2":P2,"P3":P3}},out/"models.joblib")
  report["models_sha256"]=sha(out/"models.joblib")
  (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
  with (out/"predictions.csv").open("w",newline="") as f:
