@@ -13,7 +13,7 @@ python3 r07_scenarios.py --output "$ROOT/telemetry.jsonl" --seed 20261107 --fami
 python3 r07_train.py --dataset "$ROOT/telemetry.jsonl" --output "$ROOT/evaluation" --seed 20261107 | tee "$ROOT/console_report.json"
 (
  cd "$ROOT"
- sha256sum telemetry.jsonl console_report.json evaluation/report.json evaluation/predictions.csv evaluation/manifest.json > SHA256SUMS
+ sha256sum telemetry.jsonl console_report.json evaluation/report.json evaluation/predictions.csv evaluation/manifest.json evaluation/models.joblib evaluation/run.log > SHA256SUMS
 )
 tar -czf "results/r07_${STAMP}.tar.gz" -C results "r07_${STAMP}"
 echo "RESULT_DIR=$ROOT"

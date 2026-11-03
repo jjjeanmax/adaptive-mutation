@@ -16,14 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -p 'test_r07*.py' -v
-      - run: |
-          python r07_scenarios.py --output /tmp/r07-ci.jsonl --seed 20261107 --families 30
-          python r07_train.py --dataset /tmp/r07-ci.jsonl --output /tmp/r07-ci-out --seed 20261107
+      - run: bash run_r07.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: lab02-r07-ci-evidence
-          path: /tmp/r07-ci-out/
+          path: results/
           if-no-files-found: error
