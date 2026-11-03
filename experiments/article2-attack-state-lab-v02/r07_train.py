@@ -53,14 +53,14 @@ def run(dataset,outdir,seed=20261107):
  "scenarios":len(set(r["scenario"] for r in raw)),
  "split_records":{k:len(v) for k,v in parts.items()},
  "split_families":{k:len(v) for k,v in ids.items()}},"models":{}}
- models={};probs={}
+ models={};probs={};thresholds={}
+ transitions=transition_matrix(parts["train"])
  for name,cols in (("P1",P1),("P2",P2),("P3",P3)):
   m=fit_state(parts["train"],cols);models[name]=m
   pv=m.predict_proba(X(parts["validation"],cols));pt=m.predict_proba(X(parts["test"],cols))
   if name=="P3":
-   trans=transition_matrix(parts["train"])
-   pv=causal_filter(parts["validation"],pv,trans);pt=causal_filter(parts["test"],pt,trans)
-  th=choose_threshold(parts["validation"],pv,.05);probs[name]=pt
+   pv=causal_filter(parts["validation"],pv,transitions);pt=causal_filter(parts["test"],pt,transitions)
+  th=choose_threshold(parts["validation"],pv,.05);probs[name]=pt;thresholds[name]=th
   met=evaluate(parts["test"],pt,th)
   ybin=(y_state(parts["test"])>0).astype(int)
   met["m9_binary_crosscheck"]=evaluate_binary_attack(ybin,1-pt[:,0],th)
@@ -102,7 +102,7 @@ def run(dataset,outdir,seed=20261107):
   boot[name]={"delta_macro_f1_vs_P1":float(np.mean(vals)),"ci95":[float(np.quantile(vals,.025)),float(np.quantile(vals,.975))],"replicates":500}
  report["paired_family_bootstrap"]=boot
  out=Path(outdir);out.mkdir(parents=True,exist_ok=False)
- joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier},out/"models.joblib")
+ joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier,"transition_matrix":transitions,"attack_thresholds":thresholds,"feature_sets":{"P1":P1,"P2":P2,"P3":P3}},out/"models.joblib")
  report["models_sha256"]=sha(out/"models.joblib")
  (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
  with (out/"predictions.csv").open("w",newline="") as f:
