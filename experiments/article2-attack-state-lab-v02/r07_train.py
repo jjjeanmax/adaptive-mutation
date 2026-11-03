@@ -79,13 +79,26 @@ def run(dataset,outdir,seed=20261107):
   met["uncertainty"]={"coverage":len(accepted)/max(1,len(decisions)),
    "accepted_accuracy":float(np.mean([int(np.argmax(pt[i])==int(parts["test"][i][0]["state_label"])) for i in accepted])) if accepted else None,
    "abstentions":len(decisions)-len(accepted),"validation_calibration":calibration}
+  subgroup_metrics={}
+  for subgroup in ("anonymous_public_client","approved_scanner","approved_vulnerability_scanning","qa_fuzzing","api_automation","approved_source_offscope_activity"):
+   selected=[i for i,(r0,f0) in enumerate(parts["test"]) if r0["scenario"]==subgroup]
+   if selected:
+    subgroup_rows=[parts["test"][i] for i in selected]
+    yt=(y_state(subgroup_rows)>0).astype(int)
+    ys=1-pt[selected,0];yp=(ys>=th).astype(int)
+    tn,fp,fn,tp=__import__("sklearn.metrics",fromlist=["confusion_matrix"]).confusion_matrix(yt,yp,labels=[0,1]).ravel()
+    subgroup_metrics[subgroup]={"windows":len(selected),"attack_recall":float(tp/max(1,tp+fn)),
+      "benign_fpr":float(fp/max(1,fp+tn)),
+      "authorized_test_context_fraction":float(np.mean([subgroup_rows[j][1]["source_authorized_test_fraction"] for j in range(len(subgroup_rows))])),
+      "unknown_external_context_fraction":float(np.mean([subgroup_rows[j][1]["source_untrusted_external_fraction"] for j in range(len(subgroup_rows))]))}
   report["models"][name]={"feature_count":len(cols),"validation_threshold_fpr_max_0_05":float(th),
-   "test":met,"detection_delay":detection_delay(parts["test"],pt,th)}
+   "test":met,"detection_delay":detection_delay(parts["test"],pt,th),
+   "source_context_subgroups":subgroup_metrics}
  # M5: multilabel ATT&CK classifier; taxonomy is a label dictionary, telemetry is training data.
  classifier=TechniqueClassifier(P3)
  labels=classifier.labels
- ytr=np.asarray([[int(r["behavior_label"]==label) for label in labels] for r,f in parts["train"]])
- yte=np.asarray([[int(r["behavior_label"]==label) for label in labels] for r,f in parts["test"]])
+ ytr=np.asarray([[int(label in r.get("behavior_labels",([r["behavior_label"]] if r.get("behavior_label") else []))) for label in labels] for r,f in parts["train"]])
+ yte=np.asarray([[int(label in r.get("behavior_labels",([r["behavior_label"]] if r.get("behavior_label") else []))) for label in labels] for r,f in parts["test"]])
  classifier.fit([f for r,f in parts["train"]],ytr)
  # predict_one emits only positives; reconstruct the full fixed-width vector.
  ypred_full=[]
