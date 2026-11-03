@@ -67,7 +67,7 @@
     "P3": "P2 plus causal sequence features and train-estimated first-order state transition filtering"
   },
   "training": "P2/P3 and ATT&CK multilabel classifier fit on train only; anomaly profile fit on benign train windows only; source trust metadata is contextual input, not a target label.",
-  "threshold": "selected on validation to maximize recall subject to overall FPR <= 0.05 and FPR <= 0.05 in each benign source-context scenario group",
+  "threshold": "selected on validation to maximize recall subject to overall FPR <= 0.05 and FPR <= 0.05 for every benign source-context scenario group",
   "test": "single evaluation on held-out families, plus source-context subgroup evaluation",
   "metrics": [
     "Precision",
@@ -85,7 +85,12 @@
   "bootstrap": {
     "unit": "complete held-out family",
     "replicates": 500,
-    "seed": 20261107
+    "seed": 20261107,
+    "comparisons": [
+      "P2 vs P1",
+      "P3 vs P1",
+      "P3 vs P2"
+    ]
   },
   "limitations": [
     "Synthetic traces validate software integration and controlled scenario separability only.",
@@ -93,5 +98,6 @@
     "MITRE ATT&CK is a taxonomy for scenario design and labels, not the telemetry training dataset.",
     "Endpoint techniques require endpoint telemetry.",
     "A known/allowlisted source can be compromised or act outside the approved ticket scope; a public unknown source can be a legitimate anonymous client."
-  ]
+  ],
+  "reproducibility": "SHA-256 of dataset, all top-level Python modules, protocol, ATT&CK taxonomy and serialized trained models is written to evaluation/manifest.json; run_r07.sh also writes SHA256SUMS and a tar.gz archive."
 }

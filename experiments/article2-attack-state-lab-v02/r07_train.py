@@ -117,8 +117,13 @@ def run(dataset,outdir,seed=20261107):
     tn,fp,fn,tp=__import__("sklearn.metrics",fromlist=["confusion_matrix"]).confusion_matrix(yt,yp,labels=[0,1]).ravel()
     subgroup_metrics[subgroup]={"windows":len(selected),"attack_recall":float(tp/max(1,tp+fn)),
       "benign_fpr":float(fp/max(1,fp+tn)),
-      "authorized_test_context_fraction":float(np.mean([subgroup_rows[j][1]["source_authorized_test_fraction"] for j in range(len(subgroup_rows))])),
-      "unknown_external_context_fraction":float(np.mean([subgroup_rows[j][1]["source_untrusted_external_fraction"] for j in range(len(subgroup_rows))]))}
+      "authorized_test_context_fraction":float(np.mean([x[1]["source_authorized_test_fraction"] for x in subgroup_rows])),
+      "unknown_external_context_fraction":float(np.mean([x[1]["source_untrusted_external_fraction"] for x in subgroup_rows])),
+      "allowlisted_fraction":float(np.mean([x[1]["source_allowlisted_fraction"] for x in subgroup_rows])),
+      "corporate_vpn_fraction":float(np.mean([x[1]["source_corporate_vpn_fraction"] for x in subgroup_rows])),
+      "ticket_active_fraction":float(np.mean([x[1]["source_ticket_active_fraction"] for x in subgroup_rows])),
+      "scope_match_fraction":float(np.mean([x[1]["source_scope_match_fraction"] for x in subgroup_rows])),
+      "window_valid_fraction":float(np.mean([x[1]["source_window_valid_fraction"] for x in subgroup_rows]))}
   report["models"][name]={"feature_count":len(cols),"validation_threshold_fpr_max_0_05":float(th),"threshold_calibration":threshold_calibration,
    "test":met,"detection_delay":detection_delay(parts["test"],pt,th),
    "source_context_subgroups":subgroup_metrics}
@@ -141,14 +146,14 @@ def run(dataset,outdir,seed=20261107):
  fams=sorted(ids["test"]);index={f:[i for i,(r,x) in enumerate(parts["test"]) if r["family_id"]==f] for f in fams}
  rng=np.random.default_rng(seed);boot={};truth=y_state(parts["test"])
  from sklearn.metrics import f1_score
- for name in ("P2","P3"):
+ for candidate,baseline in (("P2","P1"),("P3","P1"),("P3","P2")):
   vals=[]
   for _ in range(500):
    sampled=rng.choice(fams,len(fams),replace=True);ix=np.asarray([i for f in sampled for i in index[f]],int)
-   a=f1_score(truth[ix],np.argmax(probs["P1"][ix],axis=1),labels=list(range(6)),average="macro",zero_division=0)
-   b=f1_score(truth[ix],np.argmax(probs[name][ix],axis=1),labels=list(range(6)),average="macro",zero_division=0)
+   a=f1_score(truth[ix],np.argmax(probs[baseline][ix],axis=1),labels=list(range(6)),average="macro",zero_division=0)
+   b=f1_score(truth[ix],np.argmax(probs[candidate][ix],axis=1),labels=list(range(6)),average="macro",zero_division=0)
    vals.append(b-a)
-  boot[name]={"delta_macro_f1_vs_P1":float(np.mean(vals)),"ci95":[float(np.quantile(vals,.025)),float(np.quantile(vals,.975))],"replicates":500}
+  boot[candidate+"_vs_"+baseline]={"delta_macro_f1":float(np.mean(vals)),"ci95":[float(np.quantile(vals,.025)),float(np.quantile(vals,.975))],"replicates":500}
  report["paired_family_bootstrap"]=boot
  out=Path(outdir);out.mkdir(parents=True,exist_ok=False)
  joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier,"transition_matrix":transitions,"initial_state_prior":initial_prior,"attack_thresholds":thresholds,"uncertainty_thresholds":uncertainty_thresholds,"feature_sets":{"P1":P1,"P2":P2,"P3":P3}},out/"models.joblib")
@@ -159,7 +164,9 @@ def run(dataset,outdir,seed=20261107):
   for i,(r,x) in enumerate(parts["test"]):
    w.writerow([r["family_id"],r["scenario"],r["window_index"],r["state_label"],*[int(np.argmax(probs[n][i])) for n in ("P1","P2","P3")]])
  manifest={"protocol_id":report["protocol_id"],"seed":seed,"dataset_sha256":sha(dataset),
-  "code_sha256":{p.name:sha(p) for p in Path(__file__).parent.glob("r07_*.py")},
+  "code_sha256":{p.name:sha(p) for p in sorted(Path(__file__).parent.glob("*.py"))},
+  "protocol_sha256":sha(Path(__file__).parent/"R07_PROTOCOL.json"),
+  "taxonomy_sha256":sha(Path(__file__).parent/"config"/"behavior_taxonomy_r07.json"),
   "models_sha256":sha(out/"models.joblib"),
   "feature_sets":{"P1":P1,"P2":P2,"P3":P3},"split_family_ids":{k:sorted(v) for k,v in ids.items()}}
  (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
