@@ -12,7 +12,10 @@ class SupervisedStateEstimator:
             max_iter=3000,class_weight="balanced",C=float(C),random_state=random_state))
         self.fitted_=False
     def _matrix(self, rows):
-        x=np.asarray([[float(f.get(k,0.0)) for k in self.feature_names] for r,f in rows],dtype=float)
+        if isinstance(rows,np.ndarray):
+            x=np.asarray(rows,dtype=float)
+        else:
+            x=np.asarray([[float(f.get(k,0.0)) for k in self.feature_names] for r,f in rows],dtype=float)
         if x.ndim!=2 or not np.isfinite(x).all():raise ValueError("non-finite or invalid feature matrix")
         return x
     def fit(self, rows):
