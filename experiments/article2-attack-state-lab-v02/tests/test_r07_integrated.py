@@ -1,0 +1,25 @@
+import tempfile,unittest
+from pathlib import Path
+from r07_scenarios import generate
+from r07_features import vectorize_records,P1,P2,P3
+from r07_train import split_families,read_jsonl,run
+class R07IntegratedTests(unittest.TestCase):
+ def test_scenario_generator_and_family_split(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";meta=generate(p,seed=11,families=8)
+   rows=read_jsonl(p);self.assertEqual(meta["scenarios"],19)
+   parts=split_families(rows,11);self.assertFalse(parts["train"]&parts["test"])
+   self.assertEqual(len(rows),meta["records"])
+ def test_feature_pipeline_no_label_fields(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=12,families=8)
+   rows=read_jsonl(p);features=vectorize_records(rows[:40])
+   self.assertTrue(all("state_label" not in f and "scenario" not in f for r,f in features))
+   self.assertTrue(set(P1)<=set(features[0][1]));self.assertTrue(set(P2)<=set(features[0][1]));self.assertTrue(set(P3)<=set(features[0][1]))
+ def test_full_pipeline_smoke(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=13,families=10)
+   result=run(p,Path(d)/"out",13)
+   self.assertEqual(set(result["models"]),{"P1","P2","P3"})
+   self.assertTrue((Path(d)/"out"/"manifest.json").exists())
+if __name__=="__main__":unittest.main()

@@ -1,0 +1,13 @@
+{
+ "protocol_id":"lab02-r07-p1-p2-p3-v1",
+ "purpose":"reproducible controlled telemetry benchmark and software integration validation",
+ "data_kind":"synthetic scenario telemetry fixture; not production traffic",
+ "seed":20261107,"families_per_scenario":30,"windows_per_family":8,
+ "split":"60/20/20 by complete family, stratified by scenario",
+ "models":{"P1":"legacy aggregate-volume/error/auth baseline","P2":"P1 plus behavioral, route, object, role and session features","P3":"P2 plus causal within-family sequence features and learned first-order transition filtering"},
+ "validation_rule":"attack threshold selected on validation to maximize recall subject to FPR <= 0.05",
+ "test_rule":"one evaluation of frozen models on held-out families",
+ "metrics":["Precision","Recall","FPR","Macro-F1","binary Brier","multiclass Brier","Detection Delay","per-state metrics"],
+ "bootstrap":{"unit":"complete held-out family","replicates":500,"seed":20261107},
+ "limitations":["Synthetic traces test pipeline and scenario separability only.","No claim of real enterprise generalization or WAF bypass detection from synthetic data.","ATT&CK guides scenario labels; it is not the training dataset.","Endpoint-only techniques require endpoint telemetry."]
+}

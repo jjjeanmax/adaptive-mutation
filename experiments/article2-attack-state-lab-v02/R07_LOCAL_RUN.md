@@ -1,6 +1,8 @@
-# r07 local verification
+# lab02 r07 integrated benchmark
 
-Run from the existing Kali checkout:
+This release integrates M0-M9 into a reproducible P1/P2/P3 training and evaluation pipeline.
+
+## Kali local verification
 
 ```bash
 cd ~/Desktop/adaptive-mutation
@@ -8,9 +10,9 @@ git status --short
 git switch main
 git pull --ff-only origin main
 cd experiments/article2-attack-state-lab-v02
-bash run_r07_fixture.sh
+bash run_r07.sh
 ```
 
-This command installs pinned requirements, runs the r07 module tests, generates a deterministic **synthetic** JSONL fixture and exercises the training/evaluation pipeline. It checks software integration only. Its scores must not be described as empirical attack-detection performance and must not be inserted into the results section as real experiments.
+The script installs pinned requirements, runs r07 tests, generates labeled synthetic telemetry scenarios, trains P1/P2/P3, selects attack thresholds on validation (FPR <= 5%), evaluates held-out families, computes detection delay and paired family bootstrap intervals, and writes logs/manifests/SHA256 archive under results/.
 
-The real r07 experiment requires independently generated and reviewed benign/attack traces with actual telemetry from the isolated testbed, a frozen train/validation/test split by family, and a separately frozen protocol. Do not use synthetic fixture metrics as the scientific result.
+**Interpretation:** this is a controlled synthetic benchmark for checking the complete pipeline. It is not empirical proof of detection in a real corporate network. A subsequent lab capture with real HTTP/WAF/auth/flow telemetry is required before claiming real-world effectiveness. Existing r05/r06 results remain unchanged.

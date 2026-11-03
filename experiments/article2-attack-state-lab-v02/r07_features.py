@@ -1,0 +1,43 @@
+"""Feature assembly for the integrated r07 pipeline. Ground truth never enters this module."""
+from collections import defaultdict
+import numpy as np
+from telemetry_adapter import normalize_events
+from behavior_features import extract_behavior_features
+from session_analysis import analyze_sessions
+from sequence_model import extract_sequence_features
+
+P1=("event_count","http_event_count","auth_attempts","auth_failures","status_4xx_fraction","post_fraction","target_diversity","rate_per_s")
+P2=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_count","session_route_diversity","role_diversity","unknown_role_fraction")
+P3=P2+("previous_route_growth","previous_target_growth","previous_operation_change","rolling_route_diversity","rolling_target_diversity","transition_diversity","repeat_transition_fraction","inter_event_gap_mean_s","inter_event_gap_cv","operation_switches")
+def _entropy(xs):
+ from collections import Counter
+ from math import log2
+ c=Counter(xs);n=sum(c.values())
+ return -sum(v/n*log2(v/n) for v in c.values()) if n else 0.0
+def vectorize_records(records):
+ histories=defaultdict(lambda:{"routes":set(),"targets":set(),"last_op":None})
+ result=[]
+ for r in sorted(records,key=lambda x:(x["family_id"],x["window_index"])):
+  norm=normalize_events(r["events"])
+  ev=norm["events"]; b=extract_behavior_features(ev); s=extract_sequence_features(ev); sessions=analyze_sessions(ev)
+  http=[e for e in ev if e["source"] in ("http","waf","api")]
+  ops=[e["operation"] for e in ev];routes={e["route"] for e in http};targets={e["target"] for e in ev}
+  gaps=np.diff(sorted(e["occurred_s"] for e in ev))
+  h=histories[r["family_id"]]
+  f={**b,"operation_entropy":_entropy(ops),"session_count":len(sessions),
+     "session_route_diversity":sum(x["route_count"] for x in sessions),
+     "role_diversity":len(set(e["role"] for e in ev)),
+     "unknown_role_fraction":sum(e["role"]=="unknown" for e in ev)/max(1,len(ev)),
+     "previous_route_growth":len(routes-h["routes"]),
+     "previous_target_growth":len(targets-h["targets"]),
+     "previous_operation_change":float(h["last_op"] is not None and bool(ops) and h["last_op"]!=ops[0]),
+     "rolling_route_diversity":len(routes|h["routes"]),
+     "rolling_target_diversity":len(targets|h["targets"]),
+     "transition_diversity":s["unique_transition_count"],
+     "repeat_transition_fraction":s["repeated_transition_fraction"],
+     "inter_event_gap_mean_s":float(np.mean(gaps)) if len(gaps) else 0.0,
+     "inter_event_gap_cv":float(np.std(gaps)/(np.mean(gaps)+1e-9)) if len(gaps)>1 else 0.0,
+     "operation_switches":sum(a!=b for a,b in zip(ops,ops[1:]))}
+  h["routes"]|=routes;h["targets"]|=targets;h["last_op"]=ops[-1] if ops else h["last_op"]
+  result.append((r,f))
+ return result
