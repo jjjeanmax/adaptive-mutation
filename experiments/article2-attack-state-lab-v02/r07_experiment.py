@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse, json
 from pathlib import Path
 import numpy as np
+from telemetry_adapter import normalize_events
 from behavior_features import extract_behavior_features
 from sequence_model import extract_sequence_features
 from session_analysis import analyze_sessions
