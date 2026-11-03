@@ -44,11 +44,13 @@ def aggregate_source_context(events):
     if not rows:
         return {k:0.0 for k in (
           "source_trust_score_mean","source_trust_score_min","source_identity_verified_fraction",
-          "source_allowlisted_fraction","source_corporate_vpn_fraction","source_ticket_active_fraction",
+          "source_allowlisted_fraction","source_corporate_vpn_fraction","source_managed_device_fraction",
+          "source_ticket_active_fraction","source_scope_match_fraction","source_window_valid_fraction",
           "source_authorized_test_fraction","source_known_principal_fraction",
           "source_untrusted_external_fraction","source_out_of_scope_fraction","source_context_missing_fraction")}
-    keys=("source_identity_verified","source_allowlisted","source_corporate_vpn","source_ticket_active",
-          "source_authorized_test","source_known_principal","source_untrusted_external",
+    keys=("source_identity_verified","source_allowlisted","source_corporate_vpn","source_managed_device",
+          "source_ticket_active","source_scope_match","source_window_valid","source_authorized_test",
+          "source_known_principal","source_untrusted_external",
           "source_out_of_scope","source_context_missing")
     result={"source_trust_score_mean":sum(x["source_trust_score"] for x in rows)/len(rows),
             "source_trust_score_min":min(x["source_trust_score"] for x in rows)}

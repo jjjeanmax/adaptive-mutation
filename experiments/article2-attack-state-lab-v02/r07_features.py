@@ -11,7 +11,8 @@ P1=("event_count","http_event_count","auth_attempts","auth_failures","status_4xx
 P2_BASE=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_count","session_route_diversity","role_diversity","unknown_role_fraction")
 SOURCE_TRUST_FEATURES=("source_trust_score_mean","source_trust_score_min",
  "source_identity_verified_fraction","source_allowlisted_fraction","source_corporate_vpn_fraction",
- "source_ticket_active_fraction","source_authorized_test_fraction","source_known_principal_fraction",
+ "source_managed_device_fraction","source_ticket_active_fraction","source_scope_match_fraction",
+ "source_window_valid_fraction","source_authorized_test_fraction","source_known_principal_fraction",
  "source_untrusted_external_fraction","source_out_of_scope_fraction","source_context_missing_fraction")
 P2_BASE=P2_BASE+SOURCE_TRUST_FEATURES
 P2=P2_BASE+("anomaly_score",)
