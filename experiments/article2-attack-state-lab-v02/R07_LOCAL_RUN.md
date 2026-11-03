@@ -1,8 +1,6 @@
-# lab02 r07 integrated benchmark
+# lab02 r07 integrated P1/P2/P3 benchmark
 
-This release integrates M0-M9 into a reproducible P1/P2/P3 training and evaluation pipeline.
-
-## Kali local verification
+## Kali run
 
 ```bash
 cd ~/Desktop/adaptive-mutation
@@ -13,6 +11,8 @@ cd experiments/article2-attack-state-lab-v02
 bash run_r07.sh
 ```
 
-The script installs pinned requirements, runs r07 tests, generates labeled synthetic telemetry scenarios, trains P1/P2/P3, selects attack thresholds on validation (FPR <= 5%), evaluates held-out families, computes detection delay and paired family bootstrap intervals, and writes logs/manifests/SHA256 archive under results/.
+The script installs pinned dependencies, runs r07 tests, generates 23 labeled benign/attack scenarios, extracts M0-M3 features, fits the M4 robust normal profile on benign TRAIN data, trains P1/P2/P3 and the M5 ATT&CK multi-label classifier, uses M6 supervised state estimation and M7 uncertainty gating, performs M8 family-stratified train/validation/test separation, and reports M9 metrics with family-level bootstrap intervals.
 
-**Interpretation:** this is a controlled synthetic benchmark for checking the complete pipeline. It is not empirical proof of detection in a real corporate network. A subsequent lab capture with real HTTP/WAF/auth/flow telemetry is required before claiming real-world effectiveness. Existing r05/r06 results remain unchanged.
+P1 is an r06-style aggregate baseline retrained on the r07 train split; it is not the frozen historical r06 model. P2 adds behavior/session/anomaly features. P3 adds causal sequence features and a transition filter.
+
+**Evidence boundary:** the included scenario generator creates synthetic telemetry. This validates the integrated pipeline and controlled scenario separability; it is not proof of performance against real corporate traffic or WAF-evasive attacks. The run writes JSON/CSV, logs, SHA-256 manifests and a tar.gz archive under results/.

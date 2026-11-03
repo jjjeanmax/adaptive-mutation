@@ -7,7 +7,8 @@ from session_analysis import analyze_sessions
 from sequence_model import extract_sequence_features
 
 P1=("event_count","http_event_count","auth_attempts","auth_failures","status_4xx_fraction","post_fraction","target_diversity","rate_per_s")
-P2=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_count","session_route_diversity","role_diversity","unknown_role_fraction")
+P2_BASE=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_count","session_route_diversity","role_diversity","unknown_role_fraction")
+P2=P2_BASE+("anomaly_score",)
 P3=P2+("previous_route_growth","previous_target_growth","previous_operation_change","rolling_route_diversity","rolling_target_diversity","transition_diversity","repeat_transition_fraction","inter_event_gap_mean_s","inter_event_gap_cv","operation_switches")
 def _entropy(xs):
  from collections import Counter

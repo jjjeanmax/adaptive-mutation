@@ -15,4 +15,4 @@ python3 r07_train.py --dataset "$ROOT/telemetry.jsonl" --output "$ROOT/evaluatio
 tar -czf "results/r07_${STAMP}.tar.gz" -C results "r07_${STAMP}"
 echo "RESULT_DIR=$ROOT"
 echo "ARCHIVE=results/r07_${STAMP}.tar.gz"
-echo "NOTICE: generated telemetry is synthetic; this run validates the pipeline, not real-world detection efficacy."
+echo "NOTICE: generated telemetry is synthetic; this is pipeline validation, not production detection evidence."

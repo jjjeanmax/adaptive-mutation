@@ -45,7 +45,7 @@ def normalize_events(events: Iterable[dict], *, available_sources=None, max_cloc
                  "method": str(raw.get("method", "unknown")).upper(),
                  "status": int(raw.get("status", 0)),
                  "object_id": str(raw.get("object_id", "unknown")),
-                 "role": str(raw.get("role", "unknown")),
+                 "role": str(raw.get("role", "unknown")),\n                 "bytes": int(raw.get("bytes", 0)),\n                 "latency_ms": float(raw.get("latency_ms", 0.0)),\n                 "parameter_count": int(raw.get("parameter_count", 0)),
                  "source_available": source in available}
         key = (event["event_id"], source, occurred, received)
         if key in seen:
