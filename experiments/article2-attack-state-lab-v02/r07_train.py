@@ -1,5 +1,6 @@
 """Integrated M0-M9 r07 training and independent-family evaluation."""
 import argparse,csv,hashlib,json,random
+import joblib
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
@@ -101,6 +102,8 @@ def run(dataset,outdir,seed=20261107):
   boot[name]={"delta_macro_f1_vs_P1":float(np.mean(vals)),"ci95":[float(np.quantile(vals,.025)),float(np.quantile(vals,.975))],"replicates":500}
  report["paired_family_bootstrap"]=boot
  out=Path(outdir);out.mkdir(parents=True,exist_ok=False)
+ joblib.dump({"state_models":models,"anomaly_model":anomaly,"technique_classifier":classifier},out/"models.joblib")
+ report["models_sha256"]=sha(out/"models.joblib")
  (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
  with (out/"predictions.csv").open("w",newline="") as f:
   w=csv.writer(f);w.writerow(["family_id","scenario","window","q_true","P1_q","P2_q","P3_q"])
@@ -108,6 +111,7 @@ def run(dataset,outdir,seed=20261107):
    w.writerow([r["family_id"],r["scenario"],r["window_index"],r["state_label"],*[int(np.argmax(probs[n][i])) for n in ("P1","P2","P3")]])
  manifest={"protocol_id":report["protocol_id"],"seed":seed,"dataset_sha256":sha(dataset),
   "code_sha256":{p.name:sha(p) for p in Path(__file__).parent.glob("r07_*.py")},
+  "models_sha256":sha(out/"models.joblib"),
   "feature_sets":{"P1":P1,"P2":P2,"P3":P3},"split_family_ids":{k:sorted(v) for k,v in ids.items()}}
  (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
  (out/"run.log").write_text("Synthetic controlled telemetry benchmark; not production validation.\n"+json.dumps(report["counts"],indent=2)+"\n")
