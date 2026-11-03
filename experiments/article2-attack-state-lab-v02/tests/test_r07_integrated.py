@@ -63,8 +63,9 @@ class R07IntegratedTests(unittest.TestCase):
    self.assertIn("anonymous_public_client",result["models"]["P2"]["source_context_subgroups"])
    self.assertIn("approved_source_offscope_activity",result["models"]["P2"]["source_context_subgroups"])
    offscope=result["models"]["P2"]["source_context_subgroups"]["approved_source_offscope_activity"]
-   self.assertEqual(offscope["allowlisted_fraction"],1.0)
-   self.assertEqual(offscope["corporate_vpn_fraction"],1.0)
+   self.assertEqual(offscope["allowlisted_fraction"],0.75)
+   self.assertEqual(offscope["corporate_vpn_fraction"],0.75)
+   self.assertEqual(offscope["ticket_active_fraction"],0.75)
    self.assertEqual(offscope["scope_match_fraction"],0.0)
    self.assertEqual(offscope["window_valid_fraction"],0.0)
    self.assertIn("P3_vs_P2",result["paired_family_bootstrap"])
