@@ -80,7 +80,8 @@
     "coverage",
     "abstention",
     "ATT&CK multilabel Macro-F1",
-    "FPR/Recall by source-context subgroup"
+    "FPR/Recall by source-context subgroup",
+    "per-behavior technique confusion matrices and Precision/Recall/F1"
   ],
   "bootstrap": {
     "unit": "complete held-out family",
@@ -97,7 +98,16 @@
     "No real enterprise or WAF-evasion effectiveness claim is supported by synthetic data.",
     "MITRE ATT&CK is a taxonomy for scenario design and labels, not the telemetry training dataset.",
     "Endpoint techniques require endpoint telemetry.",
-    "A known/allowlisted source can be compromised or act outside the approved ticket scope; a public unknown source can be a legitimate anonymous client."
+    "A known/allowlisted source can be compromised or act outside the approved ticket scope; a public unknown source can be a legitimate anonymous client.",
+    "Synthetic variation improves scenario diversity but remains generator-defined; no claim of real traffic generalization follows."
   ],
-  "reproducibility": "SHA-256 of dataset, all top-level Python modules, protocol, ATT&CK taxonomy and serialized trained models is written to evaluation/manifest.json; run_r07.sh also writes SHA256SUMS and a tar.gz archive."
+  "reproducibility": "SHA-256 of dataset, all top-level Python modules, protocol, ATT&CK taxonomy and serialized trained models is written to evaluation/manifest.json; run_r07.sh also writes SHA256SUMS and a tar.gz archive.",
+  "data_variation": "Seeded within-scenario variation in event counts, targets, routes, statuses, account/object identifiers and request patterns; complete families remain disjoint across splits.",
+  "technique_labels": {
+    "count": 15,
+    "behavior_label_rule": "Single-label behavior_label is populated only for one behavior. Composite cases use behavior_labels arrays; a null singular label is not a missing multi-label target.",
+    "local_behavior_policy": "Local behavior labels are retained when no one-to-one ATT&CK technique mapping is defensible. ATT&CK mapping is conditional on observed semantics and evidence.",
+    "mixed_scenario": "mixed_low_rate_attack has behavior_labels [brute_force, idor_object_enumeration]; attack_ids contains T1110 only and mapping status is partial.",
+    "reporting": "M5 must report per-behavior TP/FP/FN/TN, precision, recall, F1 and positive support, plus exact-set results for composite scenarios."
+  }
 }

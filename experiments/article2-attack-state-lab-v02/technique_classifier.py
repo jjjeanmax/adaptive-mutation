@@ -23,5 +23,5 @@ class TechniqueClassifier:
         for label,score in zip(self.labels,p):
             if score>=self.threshold:
                 meta=next(m for m in self.taxonomy["mappings"] if m["behavior"]==label)
-                out.append({"behavior":label,"score":float(score),"attack_id":meta.get("attack_id"),"name":meta["name"]})
+                out.append({"behavior":label,"score":float(score),"attack_ids":meta.get("attack_ids",[]),"mapping_status":meta.get("mapping_status"),"name":meta["name"]})
         return out

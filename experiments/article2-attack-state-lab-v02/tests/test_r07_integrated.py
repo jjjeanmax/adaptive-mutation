@@ -34,6 +34,28 @@ class R07IntegratedTests(unittest.TestCase):
    families={}
    for r in rows:families.setdefault(r["scenario"],set()).add(r["family_id"])
    self.assertTrue(all(len(x)==8 for x in families.values()))
+ def test_behavior_labels_and_attack_mapping_are_explicit(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=21,families=8)
+   rows=read_jsonl(p)
+   mixed=[r for r in rows if r["scenario"]=="mixed_low_rate_attack" and r["attack_binary"]]
+   self.assertTrue(mixed)
+   self.assertEqual(set(mixed[0]["behavior_labels"]),{"brute_force","idor_object_enumeration"})
+   self.assertEqual(mixed[0]["attack_ids"],["T1110"])
+   self.assertEqual(mixed[0]["attack_mapping_status"],"partial_composite_mapping")
+   api=[r for r in rows if r["scenario"]=="api_enumeration" and r["attack_binary"]][0]
+   self.assertEqual(api["behavior_labels"],["api_enumeration"])
+   self.assertEqual(api["attack_ids"],[])
+   self.assertEqual(api["attack_mapping_status"],"no_direct_attack_mapping")
+   self.assertNotIn("attack_id",api)
+ def test_scenario_variation_is_not_a_single_fixed_trace(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=22,families=20)
+   rows=[r for r in read_jsonl(p) if r["scenario"]=="active_network_scanning" and r["attack_binary"]]
+   counts={len(r["events"]) for r in rows}
+   targets={tuple(sorted({e["target"] for e in r["events"]})) for r in rows}
+   self.assertGreater(len(counts),1)
+   self.assertGreater(len(targets),1)
  def test_feature_extraction_excludes_ground_truth_and_has_context(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"data.jsonl";generate(p,seed=12,families=8)
@@ -69,5 +91,9 @@ class R07IntegratedTests(unittest.TestCase):
    self.assertEqual(offscope["scope_match_fraction"],0.0)
    self.assertEqual(offscope["window_valid_fraction"],0.0)
    self.assertIn("P3_vs_P2",result["paired_family_bootstrap"])
+   self.assertEqual(result["protocol_id"],"lab02-r07-p1-p2-p3-source-trust-v2")
+   self.assertEqual(len(result["technique_classifier"]["per_behavior"]),15)
+   self.assertTrue(all(x["support_positive"]>0 for x in result["technique_classifier"]["per_behavior"]))
+   self.assertIn("mixed_low_rate_attack",result["technique_classifier"]["composite_scenarios"])
    self.assertTrue((Path(d)/"out"/"manifest.json").exists())
 if __name__=="__main__":unittest.main()

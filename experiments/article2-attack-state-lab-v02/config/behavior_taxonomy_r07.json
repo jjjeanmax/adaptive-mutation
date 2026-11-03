@@ -2,20 +2,305 @@
   "schema_version": 1,
   "purpose": "Scenario taxonomy for lab02 r07; ATT&CK is not a training dataset.",
   "mappings": [
-    {"behavior":"active_network_scanning","attack_id":"T1595","name":"Active Scanning","tactic":"Reconnaissance","telemetry":["tcp_flow"],"observables":["target_diversity","connection_pattern"],"limitation":"Visible only where network telemetry exists."},
-    {"behavior":"network_service_discovery","attack_id":"T1046","name":"Network Service Discovery","tactic":"Discovery","telemetry":["tcp_flow","network_sensor"],"observables":["service_attempts","port_and_host_diversity"],"limitation":"A connection attempt alone does not prove malicious intent."},
-    {"behavior":"brute_force","attack_id":"T1110","name":"Brute Force","tactic":"Credential Access","telemetry":["auth","application"],"observables":["failed_auth_sequence","account_distribution"],"limitation":"Include legitimate retries and lockout tests as hard negatives."},
-    {"behavior":"password_spraying","attack_id":"T1110.003","name":"Password Spraying","tactic":"Credential Access","telemetry":["auth"],"observables":["low_rate_attempts_across_accounts"],"limitation":"Requires identity/authentication events."},
-    {"behavior":"web_wordlist_scanning","attack_id":"T1595.003","name":"Wordlist Scanning","tactic":"Reconnaissance","telemetry":["http","waf","application"],"observables":["new_path_ratio","path_patterns","response_sequence"],"limitation":"Legitimate crawlers and QA scanners are hard negatives."},
-    {"behavior":"vulnerability_scanning","attack_id":"T1595.002","name":"Vulnerability Scanning","tactic":"Reconnaissance","telemetry":["http","waf","application"],"observables":["probe_patterns","response_variation"],"limitation":"A request does not prove a vulnerability."},
-    {"behavior":"exploit_public_facing_application","attack_id":"T1190","name":"Exploit Public-Facing Application","tactic":"Initial Access","telemetry":["application","waf","http"],"observables":["security_events","validated_test_outcome"],"limitation":"A payload alone does not prove successful exploitation."},
-    {"behavior":"account_discovery","attack_id":"T1087","name":"Account Discovery","tactic":"Discovery","telemetry":["identity","application"],"observables":["account_enumeration","response_differences"],"limitation":"Requires application or identity evidence."},
-    {"behavior":"remote_system_discovery","attack_id":"T1018","name":"Remote System Discovery","tactic":"Discovery","telemetry":["flow","endpoint"],"observables":["new_internal_targets","host_enumeration_sequence"],"limitation":"Requires internal visibility."},
-    {"behavior":"remote_services","attack_id":"T1021","name":"Remote Services","tactic":"Lateral Movement","telemetry":["flow","endpoint","auth"],"observables":["new_remote_service_sessions","source_destination_context"],"limitation":"Connection alone does not prove lateral movement."},
-    {"behavior":"data_from_local_system","attack_id":"T1005","name":"Data from Local System","tactic":"Collection","telemetry":["endpoint","file_audit"],"observables":["file_access_audit","collection_process_events"],"limitation":"Usually not inferable from HTTP/WAF alone."},
-    {"behavior":"exfiltration_over_c2_channel","attack_id":"T1041","name":"Exfiltration Over C2 Channel","tactic":"Exfiltration","telemetry":["endpoint","flow","proxy"],"observables":["transfer_context","process_channel_correlation"],"limitation":"Volume alone is insufficient."},
-    {"behavior":"api_enumeration","attack_id":null,"name":"Local behavior label; no forced ATT&CK mapping","tactic_candidates":["Reconnaissance","Discovery"],"telemetry":["http","api_gateway","application"],"observables":["new_routes","method_parameter_variation","route_sequence"],"limitation":"Assign ATT&CK only when scenario evidence supports a specific technique."},
-    {"behavior":"idor_object_enumeration","attack_id":null,"name":"Local behavior label; no forced ATT&CK mapping","tactic_candidates":["Discovery"],"telemetry":["application","authorization_audit"],"observables":["object_identifier_coverage","authorization_decisions","cross_object_sequence"],"limitation":"IDOR is not assigned an invented ATT&CK ID."},
-    {"behavior":"application_fuzzing","attack_id":null,"name":"Local behavior label; no forced ATT&CK mapping","tactic_candidates":["Reconnaissance","Initial Access"],"telemetry":["http","waf","application"],"observables":["parameter_mutation","input_shape_diversity","response_transitions"],"limitation":"Fuzzing is dual-use; QA fuzzing is required negative data."}
+    {
+      "behavior": "active_network_scanning",
+      "name": "Active Scanning",
+      "tactic": "Reconnaissance",
+      "telemetry": [
+        "tcp_flow"
+      ],
+      "observables": [
+        "target_diversity",
+        "connection_pattern"
+      ],
+      "limitation": "Visible only where network telemetry exists.",
+      "attack_ids": [
+        "T1595"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "network_service_discovery",
+      "name": "Network Service Discovery",
+      "tactic": "Discovery",
+      "telemetry": [
+        "tcp_flow",
+        "network_sensor"
+      ],
+      "observables": [
+        "service_attempts",
+        "port_and_host_diversity"
+      ],
+      "limitation": "A connection attempt alone does not prove malicious intent.",
+      "attack_ids": [
+        "T1046"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "brute_force",
+      "name": "Brute Force",
+      "tactic": "Credential Access",
+      "telemetry": [
+        "auth",
+        "application"
+      ],
+      "observables": [
+        "failed_auth_sequence",
+        "account_distribution"
+      ],
+      "limitation": "Include legitimate retries and lockout tests as hard negatives.",
+      "attack_ids": [
+        "T1110"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "password_spraying",
+      "name": "Password Spraying",
+      "tactic": "Credential Access",
+      "telemetry": [
+        "auth"
+      ],
+      "observables": [
+        "low_rate_attempts_across_accounts"
+      ],
+      "limitation": "Requires identity/authentication events.",
+      "attack_ids": [
+        "T1110.003"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "web_wordlist_scanning",
+      "name": "Wordlist Scanning",
+      "tactic": "Reconnaissance",
+      "telemetry": [
+        "http",
+        "waf",
+        "application"
+      ],
+      "observables": [
+        "new_path_ratio",
+        "path_patterns",
+        "response_sequence"
+      ],
+      "limitation": "Legitimate crawlers and QA scanners are hard negatives.",
+      "attack_ids": [
+        "T1595.003"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "vulnerability_scanning",
+      "name": "Vulnerability Scanning",
+      "tactic": "Reconnaissance",
+      "telemetry": [
+        "http",
+        "waf",
+        "application"
+      ],
+      "observables": [
+        "probe_patterns",
+        "response_variation"
+      ],
+      "limitation": "A request does not prove a vulnerability.",
+      "attack_ids": [
+        "T1595.002"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "exploit_public_facing_application",
+      "name": "Exploit Public-Facing Application",
+      "tactic": "Initial Access",
+      "telemetry": [
+        "application",
+        "waf",
+        "http"
+      ],
+      "observables": [
+        "security_events",
+        "validated_test_outcome"
+      ],
+      "limitation": "A payload alone does not prove successful exploitation.",
+      "attack_ids": [
+        "T1190"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "account_discovery",
+      "name": "Account Discovery",
+      "tactic": "Discovery",
+      "telemetry": [
+        "identity",
+        "application"
+      ],
+      "observables": [
+        "account_enumeration",
+        "response_differences"
+      ],
+      "limitation": "Requires application or identity evidence.",
+      "attack_ids": [
+        "T1087"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "remote_system_discovery",
+      "name": "Remote System Discovery",
+      "tactic": "Discovery",
+      "telemetry": [
+        "flow",
+        "endpoint"
+      ],
+      "observables": [
+        "new_internal_targets",
+        "host_enumeration_sequence"
+      ],
+      "limitation": "Requires internal visibility.",
+      "attack_ids": [
+        "T1018"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "remote_services",
+      "name": "Remote Services",
+      "tactic": "Lateral Movement",
+      "telemetry": [
+        "flow",
+        "endpoint",
+        "auth"
+      ],
+      "observables": [
+        "new_remote_service_sessions",
+        "source_destination_context"
+      ],
+      "limitation": "Connection alone does not prove lateral movement.",
+      "attack_ids": [
+        "T1021"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "data_from_local_system",
+      "name": "Data from Local System",
+      "tactic": "Collection",
+      "telemetry": [
+        "endpoint",
+        "file_audit"
+      ],
+      "observables": [
+        "file_access_audit",
+        "collection_process_events"
+      ],
+      "limitation": "Usually not inferable from HTTP/WAF alone.",
+      "attack_ids": [
+        "T1005"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "exfiltration_over_c2_channel",
+      "name": "Exfiltration Over C2 Channel",
+      "tactic": "Exfiltration",
+      "telemetry": [
+        "endpoint",
+        "flow",
+        "proxy"
+      ],
+      "observables": [
+        "transfer_context",
+        "process_channel_correlation"
+      ],
+      "limitation": "Volume alone is insufficient.",
+      "attack_ids": [
+        "T1041"
+      ],
+      "mapping_status": "mapped"
+    },
+    {
+      "behavior": "api_enumeration",
+      "name": "Local behavior label; no forced ATT&CK mapping",
+      "tactic_candidates": [
+        "Reconnaissance",
+        "Discovery"
+      ],
+      "telemetry": [
+        "http",
+        "api_gateway",
+        "application"
+      ],
+      "observables": [
+        "new_routes",
+        "method_parameter_variation",
+        "route_sequence"
+      ],
+      "limitation": "Assign ATT&CK only when scenario evidence supports a specific technique.",
+      "attack_ids": [],
+      "mapping_status": "local_behavior_no_direct_mapping",
+      "conditional_candidates": [
+        {
+          "attack_id": "T1526",
+          "condition": "Only when the observed API calls enumerate cloud services, applications or service principals."
+        },
+        {
+          "attack_id": "T1595.003",
+          "condition": "Only when endpoint discovery uses iterative wordlist or crawler probing."
+        },
+        {
+          "attack_id": "T1087",
+          "condition": "Only when the enumerated objects are user or account identities."
+        }
+      ]
+    },
+    {
+      "behavior": "idor_object_enumeration",
+      "name": "Local behavior label; no forced ATT&CK mapping",
+      "tactic_candidates": [
+        "Discovery"
+      ],
+      "telemetry": [
+        "application",
+        "authorization_audit"
+      ],
+      "observables": [
+        "object_identifier_coverage",
+        "authorization_decisions",
+        "cross_object_sequence"
+      ],
+      "limitation": "IDOR is not assigned an invented ATT&CK ID.",
+      "attack_ids": [],
+      "mapping_status": "local_behavior_no_direct_mapping"
+    },
+    {
+      "behavior": "application_fuzzing",
+      "name": "Local behavior label; no forced ATT&CK mapping",
+      "tactic_candidates": [
+        "Reconnaissance",
+        "Initial Access"
+      ],
+      "telemetry": [
+        "http",
+        "waf",
+        "application"
+      ],
+      "observables": [
+        "parameter_mutation",
+        "input_shape_diversity",
+        "response_transitions"
+      ],
+      "limitation": "Fuzzing is dual-use; QA fuzzing is required negative data.",
+      "attack_ids": [],
+      "mapping_status": "local_behavior_no_direct_mapping",
+      "conditional_candidates": [
+        {
+          "attack_id": "T1595.002",
+          "condition": "Only when the probes constitute vulnerability scanning against the target application."
+        }
+      ]
+    }
   ]
 }

@@ -76,7 +76,7 @@ def run(dataset,outdir,seed=20261107):
      [int(r["attack_binary"]) for r,f in parts["train"]])
  for rows in parts.values():
   for r,f in rows:f["anomaly_score"]=anomaly.score_one(f)["anomaly_score"]
- report={"protocol_id":"lab02-r07-p1-p2-p3-v1","data_kind":"synthetic_controlled_telemetry_fixture",
+ report={"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v2","data_kind":"synthetic_controlled_telemetry_fixture",
  "seed":seed,"counts":{"records":len(raw),"families":len(set(r["family_id"] for r in raw)),
  "scenarios":len(set(r["scenario"] for r in raw)),
  "split_records":{k:len(v) for k,v in parts.items()},
@@ -140,8 +140,34 @@ def run(dataset,outdir,seed=20261107):
   ypred_full.append([int(label in pred) for label in labels])
  ypred=np.asarray(ypred_full)
  pr,re,ff,sup=precision_recall_fscore_support(yte,ypred,average="macro",zero_division=0)
- report["technique_classifier"]={"labels":[{"behavior":x["behavior"],"attack_id":x.get("attack_id")} for x in classifier.taxonomy["mappings"]],
-  "macro_precision":float(pr),"macro_recall":float(re),"macro_f1":float(ff)}
+ per_p,per_r,per_f,per_s=precision_recall_fscore_support(yte,ypred,average=None,zero_division=0)
+ per_behavior=[]
+ for j,meta in enumerate(classifier.taxonomy["mappings"]):
+  tn,fp,fn,tp=__import__("sklearn.metrics",fromlist=["confusion_matrix"]).confusion_matrix(yte[:,j],ypred[:,j],labels=[0,1]).ravel()
+  per_behavior.append({"behavior":meta["behavior"],"attack_ids":meta.get("attack_ids",[]),
+   "mapping_status":meta.get("mapping_status"),"threshold":classifier.threshold,
+   "support_positive":int(per_s[j]),"tp":int(tp),"fp":int(fp),"fn":int(fn),"tn":int(tn),
+   "precision":float(per_p[j]),"recall":float(per_r[j]),"f1":float(per_f[j])})
+ composite={}
+ for scenario in ("mixed_low_rate_attack","approved_source_offscope_activity"):
+  selected=[i for i,(r0,f0) in enumerate(parts["test"]) if r0["scenario"]==scenario]
+  if selected:
+   exact=0;component={}
+   for i in selected:
+    expected=set(parts["test"][i][0].get("behavior_labels",[]))
+    predicted={label for label,j in zip(labels,range(len(labels))) if ypred[i,j]==1}
+    exact+=int(expected==predicted)
+   expected_labels=sorted({label for i in selected for label in parts["test"][i][0].get("behavior_labels",[])})
+   for label in expected_labels:
+    j=labels.index(label);pos=[i for i in selected if label in parts["test"][i][0].get("behavior_labels",[])]
+    component[label]={"support":len(pos),"recall":float(sum(ypred[i,j] for i in pos)/max(1,len(pos)))}
+   composite[scenario]={"windows":len(selected),"exact_label_set_accuracy":float(exact/len(selected)),
+    "component_metrics":component}
+ report["technique_classifier"]={"labels":[{"behavior":x["behavior"],"attack_ids":x.get("attack_ids",[]),
+   "mapping_status":x.get("mapping_status"),"conditional_candidates":x.get("conditional_candidates",[])}
+   for x in classifier.taxonomy["mappings"]],
+  "threshold":classifier.threshold,"macro_precision":float(pr),"macro_recall":float(re),
+  "macro_f1":float(ff),"per_behavior":per_behavior,"composite_scenarios":composite}
  # M9: paired bootstrap by complete held-out family, not by correlated windows.
  fams=sorted(ids["test"]);index={f:[i for i,(r,x) in enumerate(parts["test"]) if r["family_id"]==f] for f in fams}
  rng=np.random.default_rng(seed);boot={};truth=y_state(parts["test"])
