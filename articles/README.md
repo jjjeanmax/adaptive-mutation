@@ -44,3 +44,11 @@ A GitHub-readable copy of the notation tables is maintained in:
 The timing values are configuration-dependent because the adaptive client uses a 0.8 s request timeout and a 0.5 s inter-action delay. For methodological comparison, `N_fail` and `N_recon` are treated as more structural adaptation-cost measures.
 
 The legitimate-client runs were performed as a separate scenario, not concurrently with the attacking-agent workload. Therefore the current evidence supports service continuity in this controlled configuration, but does not yet demonstrate SLA preservation under simultaneous adversarial and legitimate load.
+
+## Article 3 — mutation selection (2026-11-03)
+
+- [Редактируемая рукопись v0.3](article3_v0.3.docx) и [PDF для просмотра](article3_v0.3.pdf).
+- [Протокол лаборатории r03](lab03_protocol_v0.3.docx).
+- [Воспроизводимые исходники и журнал lab03](../experiments/article3-mutation-selection-lab-v03/README.md); [команды локального запуска](../experiments/article3-mutation-selection-lab-v03/LOCAL_RUN_R03.md).
+
+Этот раздел относится к статье 3; историческое описание версий `article_v0.x` выше относится к ранней статье 1. Результаты lab03 пока не доказывают превосходства PI над Prule или переноса точности оценивателя lab02.

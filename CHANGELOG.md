@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-03 — Article 3 / lab03 r03
+- Published the third article's unique experiment folder with exact frozen lab03 source, pinned lab02 model and method, and 63-test suite.
+- Added immutable 60-episode pilot, 24 cadence sensitivity episodes and 12 r03 transfer-gate episodes as 12 content-addressed evidence pieces; the reconstruction verifies SHA-256 before extraction and never overwrites differing raw files.
+- Added independent method replay and local reproduction instructions; unchanged original lab03 files retain published SHA-256 values.
+- Published article3 v0.3 DOCX/PDF and lab03 r03 protocol DOCX.
+- Limitations: PI and Prule are equivalent on the present dependency catalog; validation of transferred attack-state accuracy, phase-conditioned ranking and defensive superiority remains pending.
+
+
 ## Article v0.7
 - Added a consolidated "Основные обозначения и сокращения" section before the main article text.
 - Added separate reference tables for mathematical notation, telemetry-vector features, experimental metrics/parameters, and technical abbreviations.
