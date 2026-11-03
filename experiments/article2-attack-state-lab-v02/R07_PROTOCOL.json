@@ -67,7 +67,7 @@
     "P3": "P2 plus causal sequence features and train-estimated first-order state transition filtering"
   },
   "training": "P2/P3 and ATT&CK multilabel classifier fit on train only; anomaly profile fit on benign train windows only; source trust metadata is contextual input, not a target label.",
-  "threshold": "selected on validation to maximize recall subject to FPR <= 0.05",
+  "threshold": "selected on validation to maximize recall subject to overall FPR <= 0.05 and FPR <= 0.05 in each benign source-context scenario group",
   "test": "single evaluation on held-out families, plus source-context subgroup evaluation",
   "metrics": [
     "Precision",

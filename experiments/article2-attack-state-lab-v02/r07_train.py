@@ -34,6 +34,34 @@ def sha(path):
  with open(path,"rb") as f:
   for b in iter(lambda:f.read(1<<20),b""):h.update(b)
  return h.hexdigest()
+BENIGN_CALIBRATION_GROUPS=("ordinary_user","anonymous_public_client","high_legitimate_load",
+ "approved_monitoring","approved_scanner","approved_vulnerability_scanning","qa_fuzzing",
+ "api_automation","auth_retries")
+def choose_threshold_context_aware(rows,proba,max_fpr=.05,max_group_fpr=.05):
+    """Validation-only threshold selection with overall and benign subgroup FPR constraints."""
+    y=(y_state(rows)>0).astype(int);score=1-proba[:,0]
+    candidates=np.unique(np.r_[0.0,score,1.0,1.000001]);best=None
+    benign=(y==0)
+    for threshold in candidates:
+        pred=(score>=threshold).astype(int)
+        overall=float(np.mean(pred[benign])) if np.any(benign) else 0.0
+        if overall>max_fpr:continue
+        group_values={};valid=True
+        for group in BENIGN_CALIBRATION_GROUPS:
+            ix=np.asarray([r["scenario"]==group for r,f in rows],dtype=bool)
+            ix &= benign
+            if np.any(ix):
+                value=float(np.mean(pred[ix]));group_values[group]=value
+                if value>max_group_fpr:valid=False;break
+        if not valid:continue
+        recall=float(np.sum((pred==1)&(y==1))/max(1,np.sum(y==1)))
+        candidate=(recall,-overall,float(threshold))
+        if best is None or candidate>best[0]:best=(candidate,float(threshold),group_values)
+    if best is None:
+        return 1.000001,{"calibrated":False,"reason":"no_threshold_met_overall_and_subgroup_fpr_constraints"}
+    return best[1],{"calibrated":True,"max_overall_fpr":max_fpr,"max_benign_subgroup_fpr":max_group_fpr,
+      "validation_group_fpr":best[2],"validation_recall":best[0][0]}
+
 def run(dataset,outdir,seed=20261107):
  raw=read_jsonl(dataset)
  # M0 validation and M1-M3 extraction are performed by vectorize_records.
@@ -60,7 +88,7 @@ def run(dataset,outdir,seed=20261107):
   pv=m.predict_proba(X(parts["validation"],cols));pt=m.predict_proba(X(parts["test"],cols))
   if name=="P3":
    pv=causal_filter(parts["validation"],pv,transitions,initial_prior);pt=causal_filter(parts["test"],pt,transitions,initial_prior)
-  th=choose_threshold(parts["validation"],pv,.05);probs[name]=pt;thresholds[name]=th
+  th,threshold_calibration=choose_threshold_context_aware(parts["validation"],pv,.05,.05);probs[name]=pt;thresholds[name]=th
   met=evaluate(parts["test"],pt,th)
   ybin=(y_state(parts["test"])>0).astype(int)
   met["m9_binary_crosscheck"]=evaluate_binary_attack(ybin,1-pt[:,0],th)
@@ -91,7 +119,7 @@ def run(dataset,outdir,seed=20261107):
       "benign_fpr":float(fp/max(1,fp+tn)),
       "authorized_test_context_fraction":float(np.mean([subgroup_rows[j][1]["source_authorized_test_fraction"] for j in range(len(subgroup_rows))])),
       "unknown_external_context_fraction":float(np.mean([subgroup_rows[j][1]["source_untrusted_external_fraction"] for j in range(len(subgroup_rows))]))}
-  report["models"][name]={"feature_count":len(cols),"validation_threshold_fpr_max_0_05":float(th),
+  report["models"][name]={"feature_count":len(cols),"validation_threshold_fpr_max_0_05":float(th),"threshold_calibration":threshold_calibration,
    "test":met,"detection_delay":detection_delay(parts["test"],pt,th),
    "source_context_subgroups":subgroup_metrics}
  # M5: multilabel ATT&CK classifier; taxonomy is a label dictionary, telemetry is training data.

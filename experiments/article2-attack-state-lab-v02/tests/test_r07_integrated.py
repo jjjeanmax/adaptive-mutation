@@ -2,7 +2,7 @@ import tempfile,unittest
 from pathlib import Path
 from r07_scenarios import generate
 from r07_features import vectorize_records,P1,P2,P3
-from r07_train import read_jsonl,run
+from r07_train import read_jsonl,run,choose_threshold_context_aware
 from source_trust import assess_source_context,aggregate_source_context
 
 class R07SourceTrustTests(unittest.TestCase):
@@ -42,6 +42,19 @@ class R07IntegratedTests(unittest.TestCase):
    self.assertTrue(set(P1)<=set(features[0][1]));self.assertTrue(set(P2)-{"anomaly_score"}<=set(features[0][1]))
    self.assertTrue(set(P3)-{"anomaly_score"}<=set(features[0][1]))
    self.assertIn("source_trust_score_mean",features[0][1])
+ def test_context_aware_threshold_constrains_benign_subgroup_fpr(self):
+  rows=[]
+  for i in range(20):
+   rows.append(({"scenario":"anonymous_public_client","state_label":0},{}))
+  for i in range(20):
+   rows.append(({"scenario":"active_network_scanning","state_label":1},{}))
+  probs=[]
+  for i in range(20):probs.append([.8,.2,0,0,0,0])
+  for i in range(20):probs.append([.1,.9,0,0,0,0])
+  threshold,meta=choose_threshold_context_aware(rows,__import__("numpy").asarray(probs),.05,.05)
+  self.assertTrue(meta["calibrated"])
+  self.assertLessEqual(meta["validation_group_fpr"]["anonymous_public_client"],.05)
+  self.assertGreaterEqual(threshold,.2)
  def test_full_pipeline_smoke_and_context_subgroups(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"data.jsonl";generate(p,seed=13,families=10)
