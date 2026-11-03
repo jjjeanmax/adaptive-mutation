@@ -42,7 +42,7 @@ FEATURES=("event_count","http_event_count","route_diversity","new_route_count",
 "new_object_count","auth_attempts","auth_failures","target_diversity","rate_per_s",
 "sequence_length","unique_transition_count","repeated_transition_fraction",
 "ngram2_unique","ngram3_unique","inter_event_gap_mean_s","session_count",
-"session_new_routes","session_outside_scope")
+"session_new_routes","session_outside_scope","duration_s")
 
 def load_jsonl(path):
     rows=[]

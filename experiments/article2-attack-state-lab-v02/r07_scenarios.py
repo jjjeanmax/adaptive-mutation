@@ -18,7 +18,6 @@ ATTACKS = {
  "idor_object_enumeration": (None, 2),
  "application_fuzzing": (None, 1),
  "exploit_public_facing_application": ("T1190", 2),
- "mixed_low_rate_attack": (None, 2)
 }
 BENIGN = ("ordinary_user","high_legitimate_load","approved_monitoring","approved_scanner","qa_fuzzing","api_automation","auth_retries")
 def _event(fam,wi,n,source,op,result="success",route="unknown",method="NA",status=0,target="app",obj="unknown",role="user",subject="user",params=0):

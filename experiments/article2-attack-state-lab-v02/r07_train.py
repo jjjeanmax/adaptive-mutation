@@ -83,6 +83,7 @@ def run(dataset,outdir,seed=20261107):
  for r,f in parts["test"]:
   pred={x["behavior"] for x in classifier.predict_one(f)}
   ypred_full.append([int(label in pred) for label in labels])
+ ypred=np.asarray(ypred_full)
  pr,re,ff,sup=precision_recall_fscore_support(yte,ypred,average="macro",zero_division=0)
  report["technique_classifier"]={"labels":[{"behavior":x["behavior"],"attack_id":x.get("attack_id")} for x in classifier.taxonomy["mappings"]],
   "macro_precision":float(pr),"macro_recall":float(re),"macro_f1":float(ff)}
