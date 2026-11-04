@@ -15,8 +15,11 @@ results or establish the effectiveness of the attack-state estimator.
 
 Keep EVE connection settings in
 `F:\Recherche\tools\eveng-mcp\connection.env`, outside Git. Use the actual
-management address, matching port/protocol, a dedicated API account and
-`EVENG_SSL_VERIFY=true` with a trusted certificate. Credentials stay in that
+management address, matching port/protocol, an account supported by the installed
+edition and `EVENG_SSL_VERIFY=true` with a trusted certificate. The official
+[release notes](https://www.eve-ng.net/index.php/documentation/release-notes/)
+describe Freemium as admin-only; do not assume a separate API user is available.
+Use a dedicated account only when the edition supports it. Credentials stay in that
 local file; do not put them in chat, command arguments, topology exports or
 experiment telemetry. The upstream example credentials are not a deployment
 configuration.
