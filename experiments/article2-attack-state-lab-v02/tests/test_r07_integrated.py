@@ -93,6 +93,18 @@ class R07IntegratedTests(unittest.TestCase):
   self.assertTrue(meta["calibrated"])
   self.assertLessEqual(meta["validation_group_fpr"]["anonymous_public_client"],.05)
   self.assertGreaterEqual(threshold,.2)
+ def test_technique_threshold_ties_do_not_exceed_fpr(self):
+  import numpy as np
+  from technique_classifier import TechniqueClassifier
+  model=TechniqueClassifier(["x"])
+  class Dummy:
+   def predict_proba(self,x):
+    return np.asarray([[0.9,0.1],[0.8,0.2],[0.8,0.2],[0.1,0.9],[0.1,0.9]])
+  model.model=Dummy()
+  rows=[{"x":0.0} for _ in range(5)]
+  targets=np.asarray([[0]*15,[0]*15,[0]*15,[1]*15,[1]*15])
+  result=model.calibrate_thresholds(rows,targets,max_fpr=0.2,min_benign=3)
+  self.assertTrue(all(x["observed_validation_fpr"]<=0.2 for x in result))
  def test_full_pipeline_smoke_and_context_subgroups(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"data.jsonl";generate(p,seed=13,families=10)
