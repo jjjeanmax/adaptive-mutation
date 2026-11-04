@@ -1,0 +1,609 @@
+{
+  "kind": "frozen_model_development_replay_not_accuracy_benchmark",
+  "status": "four_modes_measured_first_receipts_scored_without_fitting",
+  "scored_at_utc": "2026-11-04T18:20:07.761966+00:00",
+  "source_commit": "87636720a4c4dc226004b3ebeca2510d82dd563a",
+  "runtime_source_sha256": {
+    "anomaly_model.py": "dd4011cc6ab2ec5dde37bface305af0d4185e6c2cb9b4a73495b0e911bce451b",
+    "behavior_features.py": "27837c695e14128c452ade0df705fc3463bc27fc1b61320bcbbae11f8e074520",
+    "enterprise_applicability.py": "e097b8364b4afbad30e0a7b8989b7b80d5b9f45fc45626976954ec3f13e9d21a",
+    "enterprise_context.py": "b894d8e6e11a3f01d0de52197f7ea56d2a42275a68a7ae5cf08724f646dae169",
+    "evaluator_runtime.py": "f78eb537fda2588adb1fd99e981d3623bc9167c5632f974cb018ba7449c7ec68",
+    "q2_support.py": "8d26b4c42ac34cbedb8fad1ecd7094d81b79a217e3bc6a2fa7ffc883db893fbb",
+    "r07_features.py": "1795837d9c2c8b5ac9a76b06fcf0b68c0f21cce2198df72b5e5a04f8f636218a",
+    "r07_models.py": "65ca8b818f38f39ab5c3a8d618812d87b3edd482c921bf3c70f026ac213f04ac",
+    "sequence_model.py": "17ca3e237c3bd8904d0b788d00fe3149de429d67ccf1a3dde9a6a40fb7c296de",
+    "session_analysis.py": "a45b03f379eaaf9a1d731b0ee2d0ebce0c9cf5f423f2ce311979f73fc8c7bc3e",
+    "source_trust.py": "0855d74e6699b66e37be3753e62b043d96679d8fbfc30d381d1747638b0a9167",
+    "state_estimator.py": "bd97c7869f61602c417cd881e446bd348702691bcfc63d3c4ab6725647f6d83f",
+    "technique_classifier.py": "91dd1439c206e79e18fecfe3d56f46197c7406f770fc2c5c448b180a16ba9bfe",
+    "telemetry_adapter.py": "0a7d84ac9a0e2c56e0d383c0ad29573b5089ff533c6e69d1f049451842ad7ecf",
+    "uncertainty.py": "3e642288b85c55edbd29acce17742ff18d35539701ad9924dba6d6ceba466d68"
+  },
+  "model_sha256": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "profile_sha256": {
+    "v4": "d3c475918cc49e7cad99b9b4940cfb7e02dd61794268524ab919203bc494ebfc",
+    "v5_negative": "ea32084199a83f09f237a7747fb67ea41280b7969083b0ea4cf284bc680b84f0"
+  },
+  "input_sha256": "ac22579c3bcc852e6c079a1ed7a0a66e1da4c293b9fa44ebc0efd4386649d3bc",
+  "prepared_manifest_sha256": "797ac3260fbbe52f3e34d20865f1f92ca5fde311fd71d25ebaf780806512d2d0",
+  "prepared_directory": "F:\\Recherche\\EVE-NG\\captures\\https-four-modes-20261104T181723Z-prepared",
+  "evaluation_time_s_supplied": false,
+  "results": {
+    "v4": {
+      "P1": {
+        "windows": 6,
+        "accepted": 0,
+        "predicted_state_counts": {
+          "abstain": 6
+        },
+        "output_sha256": "016ec7b2b7c9c1109ae6470a5137720fc1a81e21fda768d5b9b4de8594aa4033",
+        "outputs": [
+          {
+            "family_id": "enterprise-3e01d339c70e5b488b6270ad",
+            "window_index": 6291,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9006888592526625,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf",
+            "max_reported_delivery_lag_s": 0.9945516586303711
+          },
+          {
+            "family_id": "enterprise-6df8cfa6a073b36a3ba60cf8",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q0",
+            "confidence": 0.9631606298173468,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 1.2409031391143799
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q0",
+            "confidence": 0.9920932452867578,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 1.1901154518127441
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q0",
+            "confidence": 0.9925752033117917,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 0.8926756381988525
+          },
+          {
+            "family_id": "enterprise-beab1e5ac3c7d1a1eae060b8",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.4998932504896854,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 0.964385986328125
+          },
+          {
+            "family_id": "enterprise-d5974a6c4bb99340edaa1bc6",
+            "window_index": 6293,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9999797629358425,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 1.0413529872894287
+          }
+        ]
+      },
+      "P2": {
+        "windows": 6,
+        "accepted": 4,
+        "predicted_state_counts": {
+          "abstain": 2,
+          "q0": 2,
+          "q2": 2
+        },
+        "output_sha256": "faab3c796ec8df8d01e0c414c259a003f6e52f9f1e8858ccc077fa5878e8564a",
+        "outputs": [
+          {
+            "family_id": "enterprise-3e01d339c70e5b488b6270ad",
+            "window_index": 6291,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9997939894471836,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf",
+            "max_reported_delivery_lag_s": 0.9945516586303711
+          },
+          {
+            "family_id": "enterprise-6df8cfa6a073b36a3ba60cf8",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9998495165271533,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf",
+            "max_reported_delivery_lag_s": 1.2409031391143799
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6286,
+            "q": "q0",
+            "raw_candidate": "q0",
+            "confidence": 0.9921360230975126,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 1.1901154518127441
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6289,
+            "q": "q0",
+            "raw_candidate": "q0",
+            "confidence": 0.9915048487273763,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 0.8926756381988525
+          },
+          {
+            "family_id": "enterprise-beab1e5ac3c7d1a1eae060b8",
+            "window_index": 6289,
+            "q": "q2",
+            "raw_candidate": "q2",
+            "confidence": 0.9999658549460477,
+            "alert": "confirmed",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 0.964385986328125
+          },
+          {
+            "family_id": "enterprise-d5974a6c4bb99340edaa1bc6",
+            "window_index": 6293,
+            "q": "q2",
+            "raw_candidate": "q2",
+            "confidence": 0.9999999999961471,
+            "alert": "confirmed",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 1.0413529872894287
+          }
+        ]
+      },
+      "P3": {
+        "windows": 6,
+        "accepted": 1,
+        "predicted_state_counts": {
+          "abstain": 5,
+          "q0": 1
+        },
+        "output_sha256": "f56d3322b6171ab4a3b29abed008334df01723b10d3b7512d77a215d59386563",
+        "outputs": [
+          {
+            "family_id": "enterprise-3e01d339c70e5b488b6270ad",
+            "window_index": 6291,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|endpoint,missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 0.9945516586303711
+          },
+          {
+            "family_id": "enterprise-6df8cfa6a073b36a3ba60cf8",
+            "window_index": 6286,
+            "q": "q0",
+            "raw_candidate": "q0",
+            "confidence": 0.9999947117297736,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 1.2409031391143799
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 1.1901154518127441
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.999999999999945,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 0.8926756381988525
+          },
+          {
+            "family_id": "enterprise-beab1e5ac3c7d1a1eae060b8",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 0.964385986328125
+          },
+          {
+            "family_id": "enterprise-d5974a6c4bb99340edaa1bc6",
+            "window_index": 6293,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 1.0413529872894287
+          }
+        ]
+      }
+    },
+    "v5_negative": {
+      "P1": {
+        "windows": 6,
+        "accepted": 0,
+        "predicted_state_counts": {
+          "abstain": 6
+        },
+        "output_sha256": "a43687b1b84eb105d6ebbd6930c6c27bc9cd4e3eb4b4943664c81b418b42dc5b",
+        "outputs": [
+          {
+            "family_id": "enterprise-3e01d339c70e5b488b6270ad",
+            "window_index": 6291,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9006888592526625,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf,missing_q2_attack_specific_support,q2_credential_pattern_uncalibrated,q2_target_evidence_format_unavailable",
+            "max_reported_delivery_lag_s": 0.9945516586303711
+          },
+          {
+            "family_id": "enterprise-6df8cfa6a073b36a3ba60cf8",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q0",
+            "confidence": 0.9631606298173468,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 1.2409031391143799
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q0",
+            "confidence": 0.9920932452867578,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 1.1901154518127441
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q0",
+            "confidence": 0.9925752033117917,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "uncalibrated_uncertainty_gate",
+            "max_reported_delivery_lag_s": 0.8926756381988525
+          },
+          {
+            "family_id": "enterprise-beab1e5ac3c7d1a1eae060b8",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.4998932504896854,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_q2_attack_specific_support,q2_credential_pattern_uncalibrated,q2_target_evidence_format_unavailable",
+            "max_reported_delivery_lag_s": 0.964385986328125
+          },
+          {
+            "family_id": "enterprise-d5974a6c4bb99340edaa1bc6",
+            "window_index": 6293,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9999797629358425,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_q2_attack_specific_support,q2_credential_pattern_uncalibrated,q2_target_evidence_format_unavailable",
+            "max_reported_delivery_lag_s": 1.0413529872894287
+          }
+        ]
+      },
+      "P2": {
+        "windows": 6,
+        "accepted": 2,
+        "predicted_state_counts": {
+          "abstain": 4,
+          "q0": 2
+        },
+        "output_sha256": "fdb49d76adeffeee2e654c062244d38bb5b0a8295c4bfd24920f4b812feb0893",
+        "outputs": [
+          {
+            "family_id": "enterprise-3e01d339c70e5b488b6270ad",
+            "window_index": 6291,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9997939894471836,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf,missing_q2_attack_specific_support,q2_credential_pattern_uncalibrated,q2_target_evidence_format_unavailable",
+            "max_reported_delivery_lag_s": 0.9945516586303711
+          },
+          {
+            "family_id": "enterprise-6df8cfa6a073b36a3ba60cf8",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9998495165271533,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf,missing_q2_attack_specific_support,q2_credential_pattern_uncalibrated,q2_target_evidence_format_unavailable",
+            "max_reported_delivery_lag_s": 1.2409031391143799
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6286,
+            "q": "q0",
+            "raw_candidate": "q0",
+            "confidence": 0.9921360230975126,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 1.1901154518127441
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6289,
+            "q": "q0",
+            "raw_candidate": "q0",
+            "confidence": 0.9915048487273763,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 0.8926756381988525
+          },
+          {
+            "family_id": "enterprise-beab1e5ac3c7d1a1eae060b8",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9999658549460477,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_q2_attack_specific_support,q2_credential_pattern_uncalibrated,q2_target_evidence_format_unavailable",
+            "max_reported_delivery_lag_s": 0.964385986328125
+          },
+          {
+            "family_id": "enterprise-d5974a6c4bb99340edaa1bc6",
+            "window_index": 6293,
+            "q": null,
+            "raw_candidate": "q2",
+            "confidence": 0.9999999999961471,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_q2_attack_specific_support,q2_credential_pattern_uncalibrated,q2_target_evidence_format_unavailable",
+            "max_reported_delivery_lag_s": 1.0413529872894287
+          }
+        ]
+      },
+      "P3": {
+        "windows": 6,
+        "accepted": 1,
+        "predicted_state_counts": {
+          "abstain": 5,
+          "q0": 1
+        },
+        "output_sha256": "eb2308772f79a22008963a0f16db4adfa1afbf5badf3e8015bec4c938f12f27e",
+        "outputs": [
+          {
+            "family_id": "enterprise-3e01d339c70e5b488b6270ad",
+            "window_index": 6291,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|endpoint,missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 0.9945516586303711
+          },
+          {
+            "family_id": "enterprise-6df8cfa6a073b36a3ba60cf8",
+            "window_index": 6286,
+            "q": "q0",
+            "raw_candidate": "q0",
+            "confidence": 0.9999947117297736,
+            "alert": "no_alert",
+            "observed_sources": [
+              "http"
+            ],
+            "reason": "accepted",
+            "max_reported_delivery_lag_s": 1.2409031391143799
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6286,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 1.1901154518127441
+          },
+          {
+            "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.999999999999945,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 0.8926756381988525
+          },
+          {
+            "family_id": "enterprise-beab1e5ac3c7d1a1eae060b8",
+            "window_index": 6289,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 0.964385986328125
+          },
+          {
+            "family_id": "enterprise-d5974a6c4bb99340edaa1bc6",
+            "window_index": 6293,
+            "q": null,
+            "raw_candidate": "q4",
+            "confidence": 0.9999999990589998,
+            "alert": "no_alert",
+            "observed_sources": [
+              "auth",
+              "http"
+            ],
+            "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+            "max_reported_delivery_lag_s": 1.0413529872894287
+          }
+        ]
+      }
+    }
+  },
+  "no_model_fitting_or_threshold_calibration": true,
+  "independent_window_ground_truth_available": false,
+  "accuracy_metrics_computed": false,
+  "retained_estimate_files_verified_byte_identical": [
+    "estimates-v4-P1.json"
+  ],
+  "initial_summary_failure": "Summary referenced absent top-level timing; full P1 estimate retained and checked identical, no traffic rerun or retuning.",
+  "limits": [
+    "One development execution per closed stimulus; no held-out campaign or statistical performance claim.",
+    "Mode names and operator receipt labels were not passed to the evaluator.",
+    "The v5 comparison is a negative q2 policy boundary only, not a positive calibrated corporate model.",
+    "First measured polling receipts and original occurrence times were preserved; exact sensor delivery is not known.",
+    "Current local runtime source replay, not proof of this source revision executing on SOC."
+  ]
+}

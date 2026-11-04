@@ -1,0 +1,47 @@
+[Unit]
+Description=Lab02 bounded native data-plane command session
+After=network-online.target auditd.service lab02-guest-boundary-verify.service
+Wants=network-online.target
+Requires=auditd.service lab02-guest-boundary-verify.service
+
+[Service]
+Type=simple
+User=lab02data
+Group=lab02data
+WorkingDirectory=/opt/lab02/native-state-sensor
+ExecStart=/usr/bin/python3 /opt/lab02/native-state-sensor/service.py serve
+Environment=LANG=C.UTF-8
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadOnlyPaths=/etc/lab02-native /srv/lab02-native /opt/lab02/native-state-sensor
+TasksMax=3
+MemoryMax=128M
+LimitNOFILE=32
+LimitCORE=0
+TimeoutStopSec=3
+KillMode=control-group
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

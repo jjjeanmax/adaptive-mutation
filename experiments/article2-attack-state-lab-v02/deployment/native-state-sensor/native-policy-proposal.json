@@ -1,0 +1,23 @@
+{
+  "proposal_id": "lab02-native-command-data-plane-v1-review-only",
+  "status": "NOT_ACTIVE_SEPARATE_PROPOSAL",
+  "base_profile": "config/enterprise_profile_r07.json",
+  "base_profile_must_remain_unchanged": true,
+  "native_outcome_evidence": {
+    "policy_id": "lab02-target-native-command-sessions-v1",
+    "collector_id": "lab02-target-native-collector",
+    "max_age_s": 30.0,
+    "protected_assets": ["DMZ", "INTERNAL"],
+    "sensors": {
+      "dmz-native-endpoint": {"asset_id": "DMZ", "source": "endpoint", "execution_units": ["lab02-data-agent.service"]},
+      "dmz-native-auth": {"asset_id": "DMZ", "source": "auth", "execution_units": ["lab02-data-agent.service"]},
+      "internal-native-endpoint": {"asset_id": "INTERNAL", "source": "endpoint", "execution_units": ["lab02-data-agent.service"]},
+      "internal-native-auth": {"asset_id": "INTERNAL", "source": "auth", "execution_units": ["lab02-data-agent.service"]}
+    }
+  },
+  "excluded_execution_units": ["lab02-api.service", "apache2.service", "ssh.service"],
+  "no_automatic_state_assignment": true,
+  "q5_completion_supported": false,
+  "clock_requirement": "Boot-specific measured offset/uncertainty bracket for each producer; raw times and calibration retained.",
+  "interpretation": "Apply only to a NEW reviewed deployment profile and capture. Native outcomes support candidate gates; they are not labels, initial compromise proof, or a benign oracle for trusted identities. Do not overwrite old v4 configuration or frozen models."
+}

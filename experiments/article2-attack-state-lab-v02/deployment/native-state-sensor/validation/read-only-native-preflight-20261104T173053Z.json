@@ -1,0 +1,367 @@
+{
+  "agent_forwarding": false,
+  "captured_at_utc": "2026-11-04T17:30:48.501589+00:00",
+  "kind": "read_only_native_preflight_not_estimator_input",
+  "mutations": [],
+  "name_available_on_both": true,
+  "private_key_copied": false,
+  "proposed_dedicated_uid_gid": 62020,
+  "schema_version": 1,
+  "soc_ssh_public_fingerprint": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc",
+  "targets": {
+    "DMZ": {
+      "account": {
+        "gid_candidates": {
+          "62020": {
+            "present": false,
+            "returncode": 2
+          },
+          "62021": {
+            "present": false,
+            "returncode": 2
+          },
+          "62120": {
+            "present": false,
+            "returncode": 2
+          }
+        },
+        "group": {
+          "present": false,
+          "returncode": 2
+        },
+        "name": {
+          "present": false,
+          "returncode": 2
+        },
+        "uid_candidates": {
+          "62020": {
+            "present": false,
+            "returncode": 2
+          },
+          "62021": {
+            "present": false,
+            "returncode": 2
+          },
+          "62120": {
+            "present": false,
+            "returncode": 2
+          }
+        }
+      },
+      "architecture": "x86_64",
+      "audit_rules": {
+        "count": 0,
+        "owned_native_rules": [],
+        "returncode": 0,
+        "sha256": "61501e69a61dbbc1a41605ea15c34807e6b1d3992bee195dde36a7ebdd95dd87",
+        "stderr_present": false
+      },
+      "audit_status": {
+        "fields": {
+          "backlog": "0",
+          "backlog_limit": "8192",
+          "backlog_wait_time": "60000",
+          "backlog_wait_time_actual": "0",
+          "enabled": "1",
+          "failure": "1",
+          "loginuid_immutable": "0 unlocked",
+          "lost": "0",
+          "pid": "492",
+          "rate_limit": "0"
+        },
+        "returncode": 0,
+        "stderr_present": false
+      },
+      "auditd_log_config": {
+        "flush": "INCREMENTAL_ASYNC",
+        "log_file": "/var/log/audit/audit.log",
+        "log_format": "ENRICHED",
+        "max_log_file_action": "ROTATE",
+        "name_format": "NONE",
+        "write_logs": "yes"
+      },
+      "auditd_package": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "1:3.1.2-2.1ubuntu0.1"
+      },
+      "auditd_systemd": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "MainPID=492\nResult=success\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/usr/lib/systemd/system/auditd.service\nUnitFileState=enabled\n"
+      },
+      "auditd_version": {
+        "returncode": 2,
+        "stderr_present": true,
+        "stdout": ""
+      },
+      "boot_id": "b33e2260-02ab-428d-b78f-3c7beda638a8",
+      "clock_query": {
+        "classification": "preflight_only_not_run_calibration",
+        "native": {
+          "boot_id": "b33e2260-02ab-428d-b78f-3c7beda638a8",
+          "native_epoch": 1793813451.4344559,
+          "native_monotonic_ns": 8575566471913
+        },
+        "reference_after_epoch": 1793813451.7500434,
+        "reference_before_epoch": 1793813451.694624
+      },
+      "clock_ticks": 100,
+      "euid": 0,
+      "hostname": "DMZ",
+      "interface_addresses": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "[{\"ifindex\":1,\"ifname\":\"lo\",\"flags\":[\"LOOPBACK\",\"UP\",\"LOWER_UP\"],\"mtu\":65536,\"qdisc\":\"noqueue\",\"operstate\":\"UNKNOWN\",\"group\":\"default\",\"txqlen\":1000,\"addr_info\":[{\"family\":\"inet\",\"local\":\"127.0.0.1\",\"prefixlen\":8,\"scope\":\"host\",\"label\":\"lo\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":2,\"ifname\":\"mgmt\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"altnames\":[\"enp0s3\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.40.4\",\"prefixlen\":24,\"broadcast\":\"10.10.40.255\",\"scope\":\"global\",\"label\":\"mgmt\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":3,\"ifname\":\"dmz\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"altnames\":[\"enp0s4\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.10.10\",\"prefixlen\":24,\"broadcast\":\"10.10.10.255\",\"scope\":\"global\",\"label\":\"dmz\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n"
+      },
+      "kernel": "6.8.0-147-generic",
+      "kernel_audit_cmdline": [],
+      "kernel_audit_config": {
+        "CONFIG_AUDIT": "y",
+        "CONFIG_AUDITSYSCALL": "y",
+        "CONFIG_SECURITY": "y",
+        "CONFIG_SECURITYFS": "y"
+      },
+      "machine_id_sha256": "a232101f85dce2b8552a8230c1db9a376ce0e33e540d069d1211029627c12f69",
+      "native_epoch": 1793813451.1686835,
+      "native_monotonic_ns": 8575300700554,
+      "native_unit": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "MainPID=0\nResult=success\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\n"
+      },
+      "paths": {
+        "/etc/audit/rules.d": {
+          "bytes": 4096,
+          "exists": true,
+          "gid": 0,
+          "group_or_other_writable": false,
+          "mode": "0o750",
+          "root_owned": true,
+          "symlink": false,
+          "type": "directory",
+          "uid": 0
+        },
+        "/etc/audit/rules.d/73-lab02-native.rules": {
+          "exists": false
+        },
+        "/etc/lab02-native": {
+          "exists": false
+        },
+        "/etc/systemd/system/lab02-data-agent.service": {
+          "exists": false
+        },
+        "/opt/lab02": {
+          "exists": false
+        },
+        "/opt/lab02/native-state-sensor": {
+          "exists": false
+        },
+        "/srv/lab02-native": {
+          "exists": false
+        },
+        "/var/log/audit/audit.log": {
+          "bytes": 290370,
+          "exists": true,
+          "gid": 4,
+          "group_or_other_writable": false,
+          "mode": "0o640",
+          "root_owned": true,
+          "symlink": false,
+          "type": "regular",
+          "uid": 0
+        }
+      },
+      "port9443_listeners": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": ""
+      },
+      "python_realpath": "/usr/bin/python3.12",
+      "read_only": true,
+      "ssh_public_fingerprint": "SHA256:sFUH6PhpLehU5ohWdUOUSgALc7TzGbVBpP3rlAnLbTw",
+      "systemd_version": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "systemd 255 (255.4-1ubuntu8.18)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n"
+      }
+    },
+    "INTERNAL": {
+      "account": {
+        "gid_candidates": {
+          "62020": {
+            "present": false,
+            "returncode": 2
+          },
+          "62021": {
+            "present": false,
+            "returncode": 2
+          },
+          "62120": {
+            "present": false,
+            "returncode": 2
+          }
+        },
+        "group": {
+          "present": false,
+          "returncode": 2
+        },
+        "name": {
+          "present": false,
+          "returncode": 2
+        },
+        "uid_candidates": {
+          "62020": {
+            "present": false,
+            "returncode": 2
+          },
+          "62021": {
+            "present": false,
+            "returncode": 2
+          },
+          "62120": {
+            "present": false,
+            "returncode": 2
+          }
+        }
+      },
+      "architecture": "x86_64",
+      "audit_rules": {
+        "count": 0,
+        "owned_native_rules": [],
+        "returncode": 0,
+        "sha256": "61501e69a61dbbc1a41605ea15c34807e6b1d3992bee195dde36a7ebdd95dd87",
+        "stderr_present": false
+      },
+      "audit_status": {
+        "fields": {
+          "backlog": "0",
+          "backlog_limit": "8192",
+          "backlog_wait_time": "60000",
+          "backlog_wait_time_actual": "0",
+          "enabled": "1",
+          "failure": "1",
+          "loginuid_immutable": "0 unlocked",
+          "lost": "0",
+          "pid": "522",
+          "rate_limit": "0"
+        },
+        "returncode": 0,
+        "stderr_present": false
+      },
+      "auditd_log_config": {
+        "flush": "INCREMENTAL_ASYNC",
+        "log_file": "/var/log/audit/audit.log",
+        "log_format": "ENRICHED",
+        "max_log_file_action": "ROTATE",
+        "name_format": "NONE",
+        "write_logs": "yes"
+      },
+      "auditd_package": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "1:3.1.2-2.1ubuntu0.1"
+      },
+      "auditd_systemd": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "MainPID=522\nResult=success\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/usr/lib/systemd/system/auditd.service\nUnitFileState=enabled\n"
+      },
+      "auditd_version": {
+        "returncode": 2,
+        "stderr_present": true,
+        "stdout": ""
+      },
+      "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+      "clock_query": {
+        "classification": "preflight_only_not_run_calibration",
+        "native": {
+          "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+          "native_epoch": 1793813453.7227852,
+          "native_monotonic_ns": 8125002587765
+        },
+        "reference_after_epoch": 1793813453.7655118,
+        "reference_before_epoch": 1793813453.7117372
+      },
+      "clock_ticks": 100,
+      "euid": 0,
+      "hostname": "INTERNAL",
+      "interface_addresses": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "[{\"ifindex\":1,\"ifname\":\"lo\",\"flags\":[\"LOOPBACK\",\"UP\",\"LOWER_UP\"],\"mtu\":65536,\"qdisc\":\"noqueue\",\"operstate\":\"UNKNOWN\",\"group\":\"default\",\"txqlen\":1000,\"addr_info\":[{\"family\":\"inet\",\"local\":\"127.0.0.1\",\"prefixlen\":8,\"scope\":\"host\",\"label\":\"lo\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":2,\"ifname\":\"mgmt\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"altnames\":[\"enp0s3\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.40.5\",\"prefixlen\":24,\"broadcast\":\"10.10.40.255\",\"scope\":\"global\",\"label\":\"mgmt\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":3,\"ifname\":\"servers\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"altnames\":[\"enp0s4\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.30.10\",\"prefixlen\":24,\"broadcast\":\"10.10.30.255\",\"scope\":\"global\",\"label\":\"servers\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n"
+      },
+      "kernel": "6.8.0-147-generic",
+      "kernel_audit_cmdline": [],
+      "kernel_audit_config": {
+        "CONFIG_AUDIT": "y",
+        "CONFIG_AUDITSYSCALL": "y",
+        "CONFIG_SECURITY": "y",
+        "CONFIG_SECURITYFS": "y"
+      },
+      "machine_id_sha256": "b0e73a04209e9d6dc00e9bc667eb799fc1154f2d660e8acb5f40354097169f80",
+      "native_epoch": 1793813453.4080484,
+      "native_monotonic_ns": 8124687851437,
+      "native_unit": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "MainPID=0\nResult=success\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\n"
+      },
+      "paths": {
+        "/etc/audit/rules.d": {
+          "bytes": 4096,
+          "exists": true,
+          "gid": 0,
+          "group_or_other_writable": false,
+          "mode": "0o750",
+          "root_owned": true,
+          "symlink": false,
+          "type": "directory",
+          "uid": 0
+        },
+        "/etc/audit/rules.d/73-lab02-native.rules": {
+          "exists": false
+        },
+        "/etc/lab02-native": {
+          "exists": false
+        },
+        "/etc/systemd/system/lab02-data-agent.service": {
+          "exists": false
+        },
+        "/opt/lab02": {
+          "exists": false
+        },
+        "/opt/lab02/native-state-sensor": {
+          "exists": false
+        },
+        "/srv/lab02-native": {
+          "exists": false
+        },
+        "/var/log/audit/audit.log": {
+          "bytes": 309475,
+          "exists": true,
+          "gid": 4,
+          "group_or_other_writable": false,
+          "mode": "0o640",
+          "root_owned": true,
+          "symlink": false,
+          "type": "regular",
+          "uid": 0
+        }
+      },
+      "port9443_listeners": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": ""
+      },
+      "python_realpath": "/usr/bin/python3.12",
+      "read_only": true,
+      "ssh_public_fingerprint": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc",
+      "systemd_version": {
+        "returncode": 0,
+        "stderr_present": false,
+        "stdout": "systemd 255 (255.4-1ubuntu8.18)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n"
+      }
+    }
+  }
+}

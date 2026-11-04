@@ -1,0 +1,448 @@
+{
+  "kind": "additive_owned_audit_and_native_start_no_probe_no_enable",
+  "private_key_copied": false,
+  "probes_sent": false,
+  "rebooted": false,
+  "schema_version": 1,
+  "service_enabled": false,
+  "status": "both_owned_native_listeners_running_no_probes_no_enable",
+  "targets": {
+    "DMZ": {
+      "after": {
+        "asset_id": "DMZ",
+        "audit_rules": [
+          "-a always,exit -F arch=b64 -S read,connect,accept,bind,execve,uname,openat,accept4,execveat -F uid=62020 -F key=lab02_native_uid"
+        ],
+        "audit_status": {
+          "backlog": "0",
+          "backlog_limit": "8192",
+          "backlog_wait_time": "60000",
+          "backlog_wait_time_actual": "0",
+          "enabled": "1",
+          "failure": "1",
+          "loginuid_immutable": "0 unlocked",
+          "lost": "0",
+          "pid": "492",
+          "rate_limit": "0"
+        },
+        "boot_id": "b33e2260-02ab-428d-b78f-3c7beda638a8",
+        "boundary": {
+          "candidate_batch_sha256": "ed5738f289be5181e15cf1f13ad6989de5408eb6632d32bf096dfad8d600d1ce",
+          "helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+          "kernel_fingerprint": "cf06a3c7254ca21e60f9ab13e1a597e4c52045ca55d56692dfbb718272c17638",
+          "rollback_timers_inactive": true,
+          "verify": {
+            "forwarding_changed": false,
+            "kernel_fingerprint": "cf06a3c7254ca21e60f9ab13e1a597e4c52045ca55d56692dfbb718272c17638",
+            "kind": "guest_boundary_control_not_observation",
+            "phase": "verify",
+            "role": "dmz",
+            "routing_profile": "nonrouting-v1",
+            "status": "existing_verified_without_rule_changes"
+          }
+        },
+        "business": {
+          "apache2.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "2374932140",
+            "InvocationID": "23eabde695b74a1098bda152878130d1",
+            "LoadState": "loaded",
+            "MainPID": "1853",
+            "SubState": "running"
+          },
+          "auditd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "4194045",
+            "InvocationID": "01b114b29fea4b189fdad777644d13a0",
+            "LoadState": "loaded",
+            "MainPID": "492",
+            "SubState": "running"
+          },
+          "ssh.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "7606192",
+            "InvocationID": "19b57e5268de42169fea32880b7e7b1a",
+            "LoadState": "loaded",
+            "MainPID": "910",
+            "SubState": "running"
+          },
+          "systemd-networkd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "5739590",
+            "InvocationID": "4f10e8632483434bb38ee654d572e490",
+            "LoadState": "loaded",
+            "MainPID": "676",
+            "SubState": "running"
+          }
+        },
+        "installed_role_manifest_sha256": "be634f1602c1ab356f568586bccaa20cb170bc33c7bb2aa5a40e3dbf37a772e2",
+        "machine_id_sha256": "a232101f85dce2b8552a8230c1db9a376ce0e33e540d069d1211029627c12f69",
+        "native9443_listeners": [
+          "LISTEN 0      1      10.10.10.10:9443 0.0.0.0:* users:((\"python3\",pid=5160,fd=3))"
+        ],
+        "native_process": {
+          "cgroup": "0::/system.slice/lab02-data-agent.service",
+          "commandline": [
+            "/usr/bin/python3",
+            "/opt/lab02/native-state-sensor/service.py",
+            "serve"
+          ],
+          "exe": "/usr/bin/python3.12",
+          "pid": 5160,
+          "uids": [
+            62020,
+            62020,
+            62020,
+            62020
+          ]
+        },
+        "native_unit": {
+          "ActiveState": "active",
+          "ControlGroup": "/system.slice/lab02-data-agent.service",
+          "ExecMainStartTimestampMonotonic": "9831087280",
+          "Group": "lab02data",
+          "LoadState": "loaded",
+          "MainPID": "5160",
+          "SubState": "running",
+          "UnitFileState": "disabled",
+          "User": "lab02data"
+        },
+        "public_certificate_der_sha256": {
+          "/etc/lab02-native/ca.crt": "f6abf4dcd66343c007b68fb644a5c5825687d9b9bfdabfdee123910c30864aac",
+          "/etc/lab02-native/remote-client.crt": "3f4cf7ac36065eb584d5978fa8b9dba9b66c91bffd5fbd9ca88c7b8e51c02bb2",
+          "/etc/lab02-native/server.crt": "9a128bb26d23dd82a0ddcf17945a7b5face2345803579e39b04f91a3af21816d"
+        }
+      },
+      "before": {
+        "asset_id": "DMZ",
+        "audit_rules": [],
+        "audit_status": {
+          "backlog": "0",
+          "backlog_limit": "8192",
+          "backlog_wait_time": "60000",
+          "backlog_wait_time_actual": "0",
+          "enabled": "1",
+          "failure": "1",
+          "loginuid_immutable": "0 unlocked",
+          "lost": "0",
+          "pid": "492",
+          "rate_limit": "0"
+        },
+        "boot_id": "b33e2260-02ab-428d-b78f-3c7beda638a8",
+        "boundary": {
+          "candidate_batch_sha256": "ed5738f289be5181e15cf1f13ad6989de5408eb6632d32bf096dfad8d600d1ce",
+          "helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+          "kernel_fingerprint": "cf06a3c7254ca21e60f9ab13e1a597e4c52045ca55d56692dfbb718272c17638",
+          "rollback_timers_inactive": true,
+          "verify": {
+            "forwarding_changed": false,
+            "kernel_fingerprint": "cf06a3c7254ca21e60f9ab13e1a597e4c52045ca55d56692dfbb718272c17638",
+            "kind": "guest_boundary_control_not_observation",
+            "phase": "verify",
+            "role": "dmz",
+            "routing_profile": "nonrouting-v1",
+            "status": "existing_verified_without_rule_changes"
+          }
+        },
+        "business": {
+          "apache2.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "2374932140",
+            "InvocationID": "23eabde695b74a1098bda152878130d1",
+            "LoadState": "loaded",
+            "MainPID": "1853",
+            "SubState": "running"
+          },
+          "auditd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "4194045",
+            "InvocationID": "01b114b29fea4b189fdad777644d13a0",
+            "LoadState": "loaded",
+            "MainPID": "492",
+            "SubState": "running"
+          },
+          "ssh.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "7606192",
+            "InvocationID": "19b57e5268de42169fea32880b7e7b1a",
+            "LoadState": "loaded",
+            "MainPID": "910",
+            "SubState": "running"
+          },
+          "systemd-networkd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "5739590",
+            "InvocationID": "4f10e8632483434bb38ee654d572e490",
+            "LoadState": "loaded",
+            "MainPID": "676",
+            "SubState": "running"
+          }
+        },
+        "installed_role_manifest_sha256": "be634f1602c1ab356f568586bccaa20cb170bc33c7bb2aa5a40e3dbf37a772e2",
+        "machine_id_sha256": "a232101f85dce2b8552a8230c1db9a376ce0e33e540d069d1211029627c12f69",
+        "native9443_listeners": [],
+        "native_process": null,
+        "native_unit": {
+          "ActiveState": "inactive",
+          "ControlGroup": "",
+          "ExecMainStartTimestampMonotonic": "0",
+          "Group": "lab02data",
+          "LoadState": "loaded",
+          "MainPID": "0",
+          "SubState": "dead",
+          "UnitFileState": "disabled",
+          "User": "lab02data"
+        },
+        "public_certificate_der_sha256": {
+          "/etc/lab02-native/ca.crt": "f6abf4dcd66343c007b68fb644a5c5825687d9b9bfdabfdee123910c30864aac",
+          "/etc/lab02-native/remote-client.crt": "3f4cf7ac36065eb584d5978fa8b9dba9b66c91bffd5fbd9ca88c7b8e51c02bb2",
+          "/etc/lab02-native/server.crt": "9a128bb26d23dd82a0ddcf17945a7b5face2345803579e39b04f91a3af21816d"
+        }
+      },
+      "fresh_ssh_public_fingerprint": "SHA256:sFUH6PhpLehU5ohWdUOUSgALc7TzGbVBpP3rlAnLbTw",
+      "status": "fresh_pinned_native_running_disabled_audit_owned"
+    },
+    "INTERNAL": {
+      "after": {
+        "asset_id": "INTERNAL",
+        "audit_rules": [
+          "-a always,exit -F arch=b64 -S read,connect,accept,bind,execve,uname,openat,accept4,execveat -F uid=62020 -F key=lab02_native_uid"
+        ],
+        "audit_status": {
+          "backlog": "0",
+          "backlog_limit": "8192",
+          "backlog_wait_time": "60000",
+          "backlog_wait_time_actual": "0",
+          "enabled": "1",
+          "failure": "1",
+          "loginuid_immutable": "0 unlocked",
+          "lost": "0",
+          "pid": "522",
+          "rate_limit": "0"
+        },
+        "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+        "boundary": {
+          "candidate_batch_sha256": "2646f9bf7b12a103d33e7d1043767aabb9e9a55e2fc28d5d18fbcac2e89d16e9",
+          "helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+          "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+          "rollback_timers_inactive": true,
+          "verify": {
+            "forwarding_changed": false,
+            "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+            "kind": "guest_boundary_control_not_observation",
+            "phase": "verify",
+            "role": "internal",
+            "routing_profile": "nonrouting-v1",
+            "status": "existing_verified_without_rule_changes"
+          }
+        },
+        "business": {
+          "auditd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "4395601",
+            "InvocationID": "0349b5f5592047f8bd24e76d838c7bab",
+            "LoadState": "loaded",
+            "MainPID": "522",
+            "SubState": "running"
+          },
+          "lab02-api.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849935407",
+            "InvocationID": "3fefb63e39744c07b43c2ca48fdfa582",
+            "LoadState": "loaded",
+            "MainPID": "1901",
+            "SubState": "running"
+          },
+          "lab02-db.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849606997",
+            "InvocationID": "df5d323430a54434af044502f6f2f7f0",
+            "LoadState": "loaded",
+            "MainPID": "1830",
+            "SubState": "running"
+          },
+          "lab02-dns.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849932661",
+            "InvocationID": "cbbfcb36667f42658c54fddb6e860cbe",
+            "LoadState": "loaded",
+            "MainPID": "1900",
+            "SubState": "running"
+          },
+          "lab02-ldap.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849928544",
+            "InvocationID": "56cbb8f2df34406d806000942870c852",
+            "LoadState": "loaded",
+            "MainPID": "1899",
+            "SubState": "running"
+          },
+          "ssh.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "9214508",
+            "InvocationID": "a4c2695104da42d09916f8b1fc2c414e",
+            "LoadState": "loaded",
+            "MainPID": "910",
+            "SubState": "running"
+          },
+          "systemd-networkd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "6178261",
+            "InvocationID": "1fa2ace41cb948feb81b8b3bc7ded9f3",
+            "LoadState": "loaded",
+            "MainPID": "706",
+            "SubState": "running"
+          }
+        },
+        "installed_role_manifest_sha256": "0d2838330dde9e786e829f498fdffff09bce211a2a26e2573e4f32f59c9c5fd2",
+        "machine_id_sha256": "b0e73a04209e9d6dc00e9bc667eb799fc1154f2d660e8acb5f40354097169f80",
+        "native9443_listeners": [
+          "LISTEN 0      1      10.10.30.10:9443 0.0.0.0:* users:((\"python3\",pid=5334,fd=3))"
+        ],
+        "native_process": {
+          "cgroup": "0::/system.slice/lab02-data-agent.service",
+          "commandline": [
+            "/usr/bin/python3",
+            "/opt/lab02/native-state-sensor/service.py",
+            "serve"
+          ],
+          "exe": "/usr/bin/python3.12",
+          "pid": 5334,
+          "uids": [
+            62020,
+            62020,
+            62020,
+            62020
+          ]
+        },
+        "native_unit": {
+          "ActiveState": "active",
+          "ControlGroup": "/system.slice/lab02-data-agent.service",
+          "ExecMainStartTimestampMonotonic": "9380884436",
+          "Group": "lab02data",
+          "LoadState": "loaded",
+          "MainPID": "5334",
+          "SubState": "running",
+          "UnitFileState": "disabled",
+          "User": "lab02data"
+        },
+        "public_certificate_der_sha256": {
+          "/etc/lab02-native/ca.crt": "f6abf4dcd66343c007b68fb644a5c5825687d9b9bfdabfdee123910c30864aac",
+          "/etc/lab02-native/server.crt": "22fb325b4759572fdd62688c28560b820b0f6598984b8d314b2e22bcc17558f4"
+        }
+      },
+      "before": {
+        "asset_id": "INTERNAL",
+        "audit_rules": [],
+        "audit_status": {
+          "backlog": "0",
+          "backlog_limit": "8192",
+          "backlog_wait_time": "60000",
+          "backlog_wait_time_actual": "0",
+          "enabled": "1",
+          "failure": "1",
+          "loginuid_immutable": "0 unlocked",
+          "lost": "0",
+          "pid": "522",
+          "rate_limit": "0"
+        },
+        "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+        "boundary": {
+          "candidate_batch_sha256": "2646f9bf7b12a103d33e7d1043767aabb9e9a55e2fc28d5d18fbcac2e89d16e9",
+          "helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+          "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+          "rollback_timers_inactive": true,
+          "verify": {
+            "forwarding_changed": false,
+            "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+            "kind": "guest_boundary_control_not_observation",
+            "phase": "verify",
+            "role": "internal",
+            "routing_profile": "nonrouting-v1",
+            "status": "existing_verified_without_rule_changes"
+          }
+        },
+        "business": {
+          "auditd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "4395601",
+            "InvocationID": "0349b5f5592047f8bd24e76d838c7bab",
+            "LoadState": "loaded",
+            "MainPID": "522",
+            "SubState": "running"
+          },
+          "lab02-api.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849935407",
+            "InvocationID": "3fefb63e39744c07b43c2ca48fdfa582",
+            "LoadState": "loaded",
+            "MainPID": "1901",
+            "SubState": "running"
+          },
+          "lab02-db.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849606997",
+            "InvocationID": "df5d323430a54434af044502f6f2f7f0",
+            "LoadState": "loaded",
+            "MainPID": "1830",
+            "SubState": "running"
+          },
+          "lab02-dns.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849932661",
+            "InvocationID": "cbbfcb36667f42658c54fddb6e860cbe",
+            "LoadState": "loaded",
+            "MainPID": "1900",
+            "SubState": "running"
+          },
+          "lab02-ldap.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "1849928544",
+            "InvocationID": "56cbb8f2df34406d806000942870c852",
+            "LoadState": "loaded",
+            "MainPID": "1899",
+            "SubState": "running"
+          },
+          "ssh.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "9214508",
+            "InvocationID": "a4c2695104da42d09916f8b1fc2c414e",
+            "LoadState": "loaded",
+            "MainPID": "910",
+            "SubState": "running"
+          },
+          "systemd-networkd.service": {
+            "ActiveState": "active",
+            "ExecMainStartTimestampMonotonic": "6178261",
+            "InvocationID": "1fa2ace41cb948feb81b8b3bc7ded9f3",
+            "LoadState": "loaded",
+            "MainPID": "706",
+            "SubState": "running"
+          }
+        },
+        "installed_role_manifest_sha256": "0d2838330dde9e786e829f498fdffff09bce211a2a26e2573e4f32f59c9c5fd2",
+        "machine_id_sha256": "b0e73a04209e9d6dc00e9bc667eb799fc1154f2d660e8acb5f40354097169f80",
+        "native9443_listeners": [],
+        "native_process": null,
+        "native_unit": {
+          "ActiveState": "inactive",
+          "ControlGroup": "",
+          "ExecMainStartTimestampMonotonic": "0",
+          "Group": "lab02data",
+          "LoadState": "loaded",
+          "MainPID": "0",
+          "SubState": "dead",
+          "UnitFileState": "disabled",
+          "User": "lab02data"
+        },
+        "public_certificate_der_sha256": {
+          "/etc/lab02-native/ca.crt": "f6abf4dcd66343c007b68fb644a5c5825687d9b9bfdabfdee123910c30864aac",
+          "/etc/lab02-native/server.crt": "22fb325b4759572fdd62688c28560b820b0f6598984b8d314b2e22bcc17558f4"
+        }
+      },
+      "fresh_ssh_public_fingerprint": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc",
+      "status": "fresh_pinned_native_running_disabled_audit_owned"
+    }
+  },
+  "timestamp_utc": "20261104T175144Z"
+}

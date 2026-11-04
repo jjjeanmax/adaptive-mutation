@@ -159,8 +159,18 @@ one allowlisted console command. Its nonce frame stays below the canonical
 TTY line limit. No guest file or sealed image is overwritten; the enrolled
 `normal_client.py` and its hash remain unchanged.
 
-These source fixtures have not run the four live modes. Before running them,
-freeze the intended development capture plan and take its baseline. Keep mode
+The four live modes ran once each on 2026-11-04 in a declared development pilot.
+The frozen operator plan, baseline and four subsequent snapshots are retained
+outside Git. Independent target journal increments confirmed 25 HTTP requests
+and 11 IAM attempts with the predeclared statuses. The first-receipt polling
+adapter produced 36 events in six windows; see
+[`four-modes-polling-20261104T181723Z.json`](../corporate-services/validation/four-modes-polling-20261104T181723Z.json)
+and the separate source-count and frozen-model replay receipts beside it.
+This pilot supplies no independent per-window state ground truth, model fitting,
+calibration, accuracy or statistical superiority result.
+
+Before another run, freeze the intended development capture plan and take its
+baseline. Keep mode
 names and operator receipts outside collector input. A route sequence can be
 authorized QA or unauthorized activity: the mode is not an intent label,
 identity binding, Source Trust assertion, q-state or proof of autonomy. Future

@@ -1,0 +1,94 @@
+{
+  "kind": "actual_native_development_replay_not_heldout_accuracy",
+  "source_manifest_sha256": "2daa4d507a781f435bb6d2cfd0fb091da04f217edf1030e1222d44c52462a6f9",
+  "windows_sha256": "8a88405d97c7f0345167b83e02b1b63d3c760ebd18f76fd38688b836fbddd2f2",
+  "facts": 8,
+  "windows": 2,
+  "model_sha256": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "evaluation_time_s": 15.51168704032898,
+  "inference_executed_utc_epoch": 1793816840.0096822,
+  "evaluation_mode": "offline_replay_at_actual_first_receipt_watermark_not_live_latency",
+  "results": {
+    "P1": {
+      "accepted": 0,
+      "abstained": 2,
+      "outputs": [
+        {
+          "q": null,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "reason": "uncalibrated_uncertainty_gate",
+          "sources": [
+            "auth",
+            "endpoint"
+          ]
+        },
+        {
+          "q": null,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "reason": "uncalibrated_uncertainty_gate",
+          "sources": [
+            "endpoint"
+          ]
+        }
+      ]
+    },
+    "P2": {
+      "accepted": 2,
+      "abstained": 0,
+      "outputs": [
+        {
+          "q": 4,
+          "raw_candidate": "q4",
+          "alert": "confirmed",
+          "reason": "accepted",
+          "sources": [
+            "auth",
+            "endpoint"
+          ]
+        },
+        {
+          "q": 5,
+          "raw_candidate": "q5",
+          "alert": "confirmed",
+          "reason": "accepted",
+          "sources": [
+            "endpoint"
+          ]
+        }
+      ]
+    },
+    "P3": {
+      "accepted": 1,
+      "abstained": 1,
+      "outputs": [
+        {
+          "q": 4,
+          "raw_candidate": "q4",
+          "alert": "confirmed",
+          "reason": "accepted",
+          "sources": [
+            "auth",
+            "endpoint"
+          ]
+        },
+        {
+          "q": null,
+          "raw_candidate": "q4",
+          "alert": "no_alert",
+          "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_remote_session",
+          "sources": [
+            "endpoint"
+          ]
+        }
+      ]
+    }
+  },
+  "prediction_directory": "F:\\Recherche\\EVE-NG\\operator-journal\\native-first-replay-20261104T183114Z",
+  "prediction_files_sha256": {
+    "frozen-replay-P1.json": "cff4b1fc4021a67521a9b6c507e6d36472878fa94bcf18fd8a73923f667caa6c",
+    "frozen-replay-P2.json": "a4f33693c16cff52b363143e1450458bba182709d3848091acfa21ca6be52111",
+    "frozen-replay-P3.json": "1b1b10d48386664ad219d438d8170e92ee535a3abf854e8b36e34920d547b45d"
+  }
+}

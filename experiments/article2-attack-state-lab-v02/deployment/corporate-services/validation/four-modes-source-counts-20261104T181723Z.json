@@ -1,0 +1,74 @@
+{
+  "kind": "independently_read_target_journal_counts_not_ground_truth_accuracy",
+  "status": "source_increment_counts_checked",
+  "control_plan_sha256": "3ea00b3055a54bfae2580d8a67c800f63b0d8e6d04c458c07228138cbf9ff0d8",
+  "increments": [
+    {
+      "operator_control_mode": "normal",
+      "http_requests_observed": 3,
+      "iam_attempts_observed": 1,
+      "http_status_histogram": {
+        "200": 3
+      },
+      "iam_outcome_histogram": {
+        "success": 1
+      },
+      "expected_http_count_met": true,
+      "expected_iam_count_met": true,
+      "capture_manifest_sha256": "ecfeb25137d4ea5f2304b66c8eaa313e15a3456da2d40ae1eaa8ac1a3234870c",
+      "actual_batch_receipt_target_epoch": 1793816249.965277
+    },
+    {
+      "operator_control_mode": "normal_retry",
+      "http_requests_observed": 4,
+      "iam_attempts_observed": 2,
+      "http_status_histogram": {
+        "200": 3,
+        "401": 1
+      },
+      "iam_outcome_histogram": {
+        "failure": 1,
+        "success": 1
+      },
+      "expected_http_count_met": true,
+      "expected_iam_count_met": true,
+      "capture_manifest_sha256": "8f5b1c490305c787b0e826de6b775799dfce8c977ebe806793bb69a07e08e1a5",
+      "actual_batch_receipt_target_epoch": 1793816252.5309386
+    },
+    {
+      "operator_control_mode": "route_probe",
+      "http_requests_observed": 9,
+      "iam_attempts_observed": 0,
+      "http_status_histogram": {
+        "200": 1,
+        "404": 8
+      },
+      "iam_outcome_histogram": {},
+      "expected_http_count_met": true,
+      "expected_iam_count_met": true,
+      "capture_manifest_sha256": "6d78530d3faced6f0489f9f02f595167df6a9b819f46134f99537aaca26a4800",
+      "actual_batch_receipt_target_epoch": 1793816254.5384095
+    },
+    {
+      "operator_control_mode": "credential_probe",
+      "http_requests_observed": 9,
+      "iam_attempts_observed": 8,
+      "http_status_histogram": {
+        "200": 1,
+        "401": 8
+      },
+      "iam_outcome_histogram": {
+        "failure": 8
+      },
+      "expected_http_count_met": true,
+      "expected_iam_count_met": true,
+      "capture_manifest_sha256": "6c4a24a76e53a26ffd5b811670a1120c0d969e9e3255a2c2605c91a5d76ce947",
+      "actual_batch_receipt_target_epoch": 1793816256.6076288
+    }
+  ],
+  "total_http_requests": 25,
+  "total_iam_attempts": 11,
+  "all_predeclared_counts_met": true,
+  "mode_names_are_operator_control_only": true,
+  "accuracy_or_state_truth_claim": false
+}
