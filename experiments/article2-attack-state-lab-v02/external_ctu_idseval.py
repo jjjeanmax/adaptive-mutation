@@ -109,12 +109,16 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
  benign_rows=[r for r in rows if r["capture"]==benign_capture]
  groups=sorted({r["source_group"] for r in benign_rows})
  if len(groups)<4: raise RuntimeError("insufficient independent source groups in benign calibration capture")
- # Deterministic source-group holdout: no source IP appears in both calibration and benign test.
+ # Deterministic three-way source-group split. Benign train, calibration and test
+ # groups are disjoint at source-IP level.
  rng=np.random.default_rng(20261104)
  shuffled=np.asarray(groups,dtype=object);rng.shuffle(shuffled)
- cut=max(1,min(len(groups)-1,int(len(groups)*0.5)))
- calibration_groups=set(shuffled[:cut].tolist())
- benign_test_groups=set(shuffled[cut:].tolist())
+ n=len(shuffled); n_train=max(1,int(n*0.4)); n_cal=max(1,int(n*0.3))
+ if n_train+n_cal>=n: n_train=max(1,n-2); n_cal=1
+ benign_train_groups=set(shuffled[:n_train].tolist())
+ calibration_groups=set(shuffled[n_train:n_train+n_cal].tolist())
+ benign_test_groups=set(shuffled[n_train+n_cal:].tolist())
+ benign_train_rows=[r for r in benign_rows if r["source_group"] in benign_train_groups]
  calibration_rows=[r for r in benign_rows if r["source_group"] in calibration_groups]
  benign_test_rows=[r for r in benign_rows if r["source_group"] in benign_test_groups]
  malicious_captures=[c for c in captures if c!=benign_capture]
@@ -124,6 +128,7 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
  folds=[]
  for held in test_captures:
   train=[r for r in rows if r["capture"] not in {benign_capture,held}]
+  train.extend(benign_train_rows)
   if held==benign_capture:
    test=benign_test_rows
   else:
@@ -176,16 +181,20 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}}
  report={
-  "protocol_id":"ctu-idseval6-leave-one-capture-out-benign-source-group-calibration-v2",
+  "protocol_id":"ctu-idseval6-leave-one-capture-out-benign-source-group-calibration-v3",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
   "task":"binary malicious-vs-benign network-flow window classification only",
   "window_seconds":window_s,"target_calibration_fpr":target_fpr,
   "grouping":f"source IP + fixed {window_s}-second window; source IP is group key, never a model feature",
   "split":"leave-one-complete-malicious-capture-out; pure benign capture split by source IP into disjoint calibration and test groups",
   "calibration_design":{"capture":benign_capture,"source_groups_total":len(groups),
+   "training_source_groups":len(benign_train_groups),
    "calibration_source_groups":len(calibration_groups),"test_source_groups":len(benign_test_groups),
-   "calibration_windows":len(calibration_rows),"test_windows":len(benign_test_rows),
-   "source_group_overlap":len(calibration_groups & benign_test_groups)},
+   "training_windows":len(benign_train_rows),"calibration_windows":len(calibration_rows),
+   "test_windows":len(benign_test_rows),
+   "source_group_overlap":len((benign_train_groups & calibration_groups) |
+                               (benign_train_groups & benign_test_groups) |
+                               (calibration_groups & benign_test_groups))},
   "features":list(FEATURES),"excluded_fields":["source/destination IP","UID","timestamp","capture filename","label","detailedlabel"],
   "labels":"only homogeneous Benign/Malicious windows; Background and mixed-label windows excluded and counted",
   "capture_stats":stats,"capture_count":len(stats),"mixed_windows_excluded":mixed,
