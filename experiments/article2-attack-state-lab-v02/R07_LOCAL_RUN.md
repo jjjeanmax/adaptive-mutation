@@ -50,3 +50,17 @@ The profile is an evidence-policy example, not a validated company-specific
 detector. It rejects unresolved identity and insufficient modality/latency
 evidence. The output exposes accepted adjacent state transitions for Lab03;
 it does not select a mutation or assert a confirmed compromise transition.
+
+When the base decision accepts an attack and unresolved identity is the sole
+failed evidence requirement, `alert_decision=candidate_unattributed` preserves
+the signal for review. It keeps `predicted_state=null` and
+`attack_detected=false`; it is not a confirmed state estimate. Missing required
+sources, stale telemetry or a rejected base decision produce no such candidate.
+
+`state_estimate` includes the accepted q, confidence, margin, the SHA256 of the
+loaded model file, sources, evidence requirements and timing metadata. Windows
+from the importer declare a run-relative clock and their boundaries. Observation
+age remains null unless `--evaluation-time-s` and
+`--evaluation-clock-domain run_relative` are supplied in that same clock.
+Reported event-delivery lag comes from the input timestamps; an offline replay
+does not establish the collection latency of a live system.

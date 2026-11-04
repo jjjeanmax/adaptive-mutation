@@ -46,10 +46,11 @@ resolve storage first. Shut down the guest and VMware before unplugging F:.
 The [official download page](https://www.eve-ng.net/index.php/download/) currently
 lists **EVE-NG BASE/RBL Freemium 7.4.0-2**, supplied as the PRO full ISO. Free use
 has edition limits; the [feature comparison](https://www.eve-ng.net/index.php/features-compare/)
-lists seven simultaneously running nodes for Freemium. The planned full
-corporate topology has more nodes, so it needs a suitable license or an
-explicitly scoped reduced pilot. Installing the host alone does not satisfy
-the full topology requirement. CE 6.2.0-4 reached end of support in June 2026.
+lists seven simultaneously running nodes for Freemium. The initial
+[seven-node pilot](TOPOLOGY.md) fits that limit by keeping separate services
+inside INTERNAL and SOC. The extended topology in the build specification has
+more nodes and requires a suitable edition/license. Installing the host alone
+does not establish a running pilot. CE 6.2.0-4 reached end of support in June 2026.
 
 ```text
 URL: https://customers.eve-ng.net/eve-pro-prod-bm-7.4.0-2-full.iso
@@ -77,6 +78,20 @@ After reviewing the reported storage state, download the roughly 10 GB ISO:
 ```
 
 Rerun that same Download command to resume an interrupted `.partial` download.
+An optional range downloader can use four or eight connections:
+
+```powershell
+.\download-eve-iso-parallel.ps1 -Connections 8
+```
+
+Stop the sequential transfer before switching. The range helper first checks
+the server's exact byte-range response, preserves the sequential partial under
+a separate name, and resumes its own parts on a later run with the same number
+of connections. It publishes the final ISO only after checking its length and
+SHA256. Parts and failed assemblies are retained; do not run both downloaders
+at once. A local HTTP integration suite checks range validation, resume and
+checksum refusal without downloading an ISO.
+
 The explicit warning switch is appropriate only while the recorded read-only
 storage check remains applicable. Prepare the VM independently (this can run
 while the download is in progress; it cannot boot an unverified image):
@@ -105,10 +120,9 @@ Do not assume unattended installation options. Installer screens, first-boot
 credentials and edition activation must be verified in the actual VM. After
 installation, detach the virtual ISO in VMware settings before normal boot.
 
-The [official EVE cookbook](https://eve-ng.net/wp-content/uploads/2024/04/EVE-CE-BOOK-6.0-2024.pdf)
-documents Workstation, Ubuntu 64-bit, nested virtualization and NAT management.
-Its CE-specific package/version instructions are not a substitute for the
-current PRO/Freemium installer instructions.
+The [current Professional cookbook](https://www.eve-ng.net/index.php/documentation/professional-cookbook/)
+is linked from the official VM installation guide. Use its Workstation section
+for this PRO/Freemium installer.
 
 ## Keep the lab inside EVE
 

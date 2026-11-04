@@ -4,7 +4,7 @@ Input JSONL records: {family_id, window_index, events:[normalized observations]}
 Ground truth, scenario identifiers and labels are forbidden at runtime.
 """
 from __future__ import annotations
-import argparse, json
+import argparse, hashlib, json, math
 from pathlib import Path
 import joblib
 import numpy as np
@@ -18,17 +18,46 @@ FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_l
            "attack_id","attack_ids","attack_mapping_status","ground_truth","q_true","truth"}
 
 def load_bundle(path):
-    bundle=joblib.load(path)
+    # Hash the actual artifact being loaded, not a user-provided model identifier.
+    digest=hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda:handle.read(1024*1024),b""):digest.update(chunk)
+        handle.seek(0)
+        bundle=joblib.load(handle)
     required={"state_models","anomaly_model","technique_classifier","transition_matrix",
               "initial_state_prior","attack_thresholds","uncertainty_thresholds","feature_sets"}
     missing=required-set(bundle)
     if missing: raise ValueError(f"model bundle missing keys: {sorted(missing)}")
     if tuple(bundle["feature_sets"]["P3"])!=tuple(P3):
         raise ValueError("runtime feature schema does not match trained P3 schema")
+    bundle["_runtime_model_sha256"]=digest.hexdigest()
     return bundle
 
-def evaluate_windows(records,bundle,*,enterprise_profile=None):
+def _timing(record,events,evaluation_time_s,evaluation_clock_domain):
+    clock=record.get("clock_domain")
+    if evaluation_time_s is not None and (clock is None or clock!=evaluation_clock_domain):
+        raise ValueError("evaluation time requires the same explicit clock domain as every window")
+    latest_observed=max((e["occurred_s"] for e in events),default=None)
+    latest_received=max((e["received_s"] for e in events),default=None)
+    if evaluation_time_s is not None and latest_received is not None and evaluation_time_s<latest_received:
+        raise ValueError("evaluation time cannot precede an observed receipt")
+    return {"clock_domain":clock,"window_start_s":record.get("window_start_s"),
+            "window_end_s":record.get("window_end_s"),"window_seconds":record.get("window_seconds"),
+            "latest_observed_s":latest_observed,"latest_received_s":latest_received,
+            "max_reported_delivery_lag_s":max((e["received_s"]-e["occurred_s"] for e in events),default=None),
+            "delivery_lag_basis":"supplied event timestamps; replay does not measure live collection latency",
+            "evaluation_time_s":evaluation_time_s,
+            "observation_age_s":evaluation_time_s-latest_observed
+                if evaluation_time_s is not None and latest_observed is not None else None}
+
+def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None):
     if not records: raise ValueError("no windows supplied")
+    if evaluation_time_s is not None:
+        if (isinstance(evaluation_time_s,bool) or not isinstance(evaluation_time_s,(int,float))
+                or not math.isfinite(evaluation_time_s) or evaluation_time_s<0):
+            raise ValueError("evaluation_time_s must be finite and nonnegative")
+        if evaluation_clock_domain!="run_relative":
+            raise ValueError("evaluation time requires explicit run_relative clock domain")
     for i,r in enumerate(records):
         if FORBIDDEN.intersection(r):
             raise ValueError(f"ground-truth field present in runtime input window {i}")
@@ -57,6 +86,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None):
     for i,((row,features),proba,techniques) in enumerate(zip(rows,probabilities,technique_classifier)):
         present={e.get("source") for e in row["events"]}
         decision=window_decision(proba,observed_source_mask(row),threshold,uncertainty_cfg)
+        base_attack_detected=decision["attack_detected"]
         applicability=None
         if enterprise_profile is not None:
             applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile)
@@ -64,10 +94,24 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None):
                 decision={**decision,"predicted_state":None,"decision":"abstain","attack_detected":False,
                   "uncertainty":{**decision["uncertainty"],"accepted":False,
                     "reason":"enterprise_evidence_contract:"+",".join(applicability["reasons"])}}
+        # Keep a review candidate when only identity attribution is unresolved.
+        # Missing modalities, stale data or model uncertainty cannot create one.
+        unattributed=bool(base_attack_detected and applicability is not None and
+            applicability["reasons"]==["identity_correlation_unverified_or_ambiguous"])
+        timing=_timing(row,row["events"],evaluation_time_s,evaluation_clock_domain)
         results.append({
           "family_id":row["family_id"],"window_index":int(row["window_index"]),
           "state_distribution":{f"q{k}":float(v) for k,v in enumerate(proba)},
           **decision,
+          "alert_decision":"confirmed" if decision["attack_detected"] else
+              "candidate_unattributed" if unattributed else "no_alert",
+          "unattributed_attack_candidate":unattributed,
+          "state_estimate":{"q":f"q{decision['predicted_state']}" if decision["predicted_state"] is not None else None,
+              "confidence":decision["uncertainty"]["confidence"],"margin":decision["uncertainty"]["margin"],
+              "model_sha256":bundle.get("_runtime_model_sha256"),"observed_sources":sorted(present),
+              "evidence":{"normalization_counts":row["normalization_counts"],
+                  "identity_basis":row.get("correlation",{}).get("basis","unknown"),
+                  "applicability":applicability},"timing":timing},
           "anomaly_score":float(features["anomaly_score"]),
           "detected_behaviors":techniques,
           "observed_sources":sorted(present),
@@ -78,6 +122,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None):
     attach_transitions(results,bundle["transition_matrix"])
     return {"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v4",
             "data_kind":"runtime_observations_no_ground_truth",
+            "model_sha256":bundle.get("_runtime_model_sha256"),
             "window_count":len(results),"accepted":sum(x["decision"]=="accepted" for x in results),
             "abstained":sum(x["decision"]=="abstain" for x in results),
             "results":results}
@@ -88,11 +133,14 @@ def main():
     ap.add_argument("--input",required=True,help="JSONL windows; no labels or scenario fields")
     ap.add_argument("--output",required=True)
     ap.add_argument("--enterprise-profile",help="JSON evidence contract; unresolved identity/source evidence causes abstention")
+    ap.add_argument("--evaluation-time-s",type=float,help="Optional decision time in the same run-relative clock as input windows")
+    ap.add_argument("--evaluation-clock-domain",choices=["run_relative"])
     a=ap.parse_args()
     records=[json.loads(line) for line in Path(a.input).read_text().splitlines() if line.strip()]
     bundle=load_bundle(a.models)
     profile=json.loads(Path(a.enterprise_profile).read_text(encoding="utf-8")) if a.enterprise_profile else None
-    result=evaluate_windows(records,bundle,enterprise_profile=profile)
+    result=evaluate_windows(records,bundle,enterprise_profile=profile,
+        evaluation_time_s=a.evaluation_time_s,evaluation_clock_domain=a.evaluation_clock_domain)
     Path(a.output).write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps({k:result[k] for k in ("protocol_id","window_count","accepted","abstained")},indent=2))
 if __name__=="__main__":main()

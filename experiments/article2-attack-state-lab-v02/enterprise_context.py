@@ -195,6 +195,8 @@ def build_windows(events,*,window_seconds=1,identity_enrichment=None,trusted_pro
             metadata[key]["reasons"]=sorted(set(metadata[key]["reasons"]+correlation["reasons"]))
             metadata[key]["forwarded_address_used"] |= correlation["forwarded_address_used"]
     return [{"family_id":family,"window_index":index,
+             "clock_domain":"run_relative","window_seconds":width,
+             "window_start_s":index*width,"window_end_s":(index+1)*width,
              "events":sorted(grouped[(family,index)],key=lambda e:(e["received_s"],str(e.get("event_id","")))),
              "correlation":metadata[(family,index)]}
             for family,index in sorted(grouped)]
