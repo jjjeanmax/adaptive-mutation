@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "scope": "one_reviewed_eve7_boot_no_rule_mutation",
+  "observed_at_utc": "2026-11-04T15:29:11.454793+00:00",
+  "guard_source_sha256": "8ab78b612247db05aa795c89be2070304623d42b94013aebabdaf899c9c123fd",
+  "bpftool": {
+    "path": "/usr/lib/linux-tools/6.8.0-100-generic/bpftool",
+    "sha256": "e6c6cc5213b8ccd04a4e664a5e81d497703d93deb538f7dc3c66f0e0e59a836d"
+  },
+  "program": {
+    "id": 34, "type": "sched_cls", "name": "n0", "tag": "dcd9781558dc9e2a",
+    "gpl_compatible": true, "loaded_at": 1793802932, "uid": 0, "orphaned": false,
+    "bytes_xlated": 144, "jited": true, "bytes_jited": 93, "bytes_memlock": 4096,
+    "map_ids": [5]
+  },
+  "program_xlated_sha256": "c870d6e6aa4f3a9495901309595734ded9d8f8ba0e11bed2008dd44136804a93",
+  "map": {
+    "id": 5, "type": "hash", "name": "n0p", "flags": 0, "bytes_key": 4,
+    "bytes_value": 4, "max_entries": 65536, "bytes_memlock": 5244640, "frozen": 0
+  },
+  "vendor_tables": {
+    "filter": "9986abe0c3635924dd109bfea2b682d47694fde0a0f19aa8537fb9c0fe2d9a6b",
+    "eve_l2_manager": "aa70534a00d3eae7f26295a13add2b4a031c49f35e1ab1e4a476574bd12ccd5a"
+  },
+  "sysctls": {
+    "/proc/sys/net/ipv4/ip_forward": "1",
+    "/proc/sys/net/ipv6/conf/all/forwarding": "0",
+    "/proc/sys/net/ipv6/conf/all/disable_ipv6": "1",
+    "/proc/sys/net/ipv4/conf/all/arp_ignore": "0",
+    "/proc/sys/net/ipv4/conf/default/arp_ignore": "0",
+    "/proc/sys/net/bridge/bridge-nf-call-iptables": "0",
+    "/proc/sys/net/bridge/bridge-nf-call-ip6tables": "0",
+    "/proc/sys/net/bridge/bridge-nf-call-arptables": "0",
+    "/proc/sys/net/bridge/bridge-nf-filter-vlan-tagged": "0",
+    "/proc/sys/net/bridge/bridge-nf-filter-pppoe-tagged": "0",
+    "/proc/net/eb_tables_names": null,
+    "/proc/net/ip_tables_names": null
+  },
+  "tc_ingress": [
+    {"block": 910001, "protocol": "all", "pref": 100, "kind": "bpf", "chain": 0},
+    {"block": 910001, "protocol": "all", "pref": 100, "kind": "bpf", "chain": 0,
+     "options": {"handle": "0x64", "direct-action": true, "not_in_hw": true,
+                 "prog": {"id": 34, "name": "n0", "tag": "dcd9781558dc9e2a", "jited": 1}}}
+  ],
+  "qdiscs": {
+    "tap": [
+      {"kind": "fq_codel", "handle": "0:", "root": true,
+       "options": {"limit": 10240, "flows": 1024, "quantum": 1514, "target": 4999,
+                   "interval": 99999, "memory_limit": 33554432, "ecn": true, "drop_batch": 64}},
+      {"kind": "clsact", "handle": "ffff:", "parent": "ffff:fff1", "ingress_block": 910001, "egress_block": 1001, "options": {}}
+    ],
+    "pun": [
+      {"kind": "noqueue", "handle": "0:", "root": true, "options": {}},
+      {"kind": "clsact", "handle": "ffff:", "parent": "ffff:fff1", "ingress_block": 910001, "egress_block": 1001, "options": {}}
+    ],
+    "bun": [{"kind": "noqueue", "handle": "0:", "root": true, "options": {}}]
+  }
+}

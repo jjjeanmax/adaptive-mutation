@@ -72,7 +72,7 @@ def render(output):
     write("operator-only/ca.key", ca_key.private_bytes(pem, fmt, no_encryption))
     write("operator-only/ca.crt", ca_pem)
 
-    def certificate(common_name, dns, address, usage):
+    def certificate(common_name, dns, address, usage, key_format=fmt):
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         names = [x509.DNSName(dns)]
         if address:
@@ -84,11 +84,15 @@ def render(output):
                 .add_extension(x509.SubjectAlternativeName(names), critical=False)
                 .add_extension(x509.ExtendedKeyUsage([usage]), critical=False)
                 .sign(ca_key, hashes.SHA256()))
-        return cert.public_bytes(pem), key.private_bytes(pem, fmt, no_encryption)
+        return cert.public_bytes(pem), key.private_bytes(pem, key_format, no_encryption)
 
     dmz_cert, dmz_key = certificate("api.lab.test", "api.lab.test", "10.10.10.10", ExtendedKeyUsageOID.SERVER_AUTH)
     api_cert, api_key = certificate("api-backend.lab.test", "api-backend.lab.test", "10.10.30.10", ExtendedKeyUsageOID.SERVER_AUTH)
-    client_cert, client_key = certificate("dmz-proxy.lab.test", "dmz-proxy.lab.test", None, ExtendedKeyUsageOID.CLIENT_AUTH)
+    # mod_ssl SSLProxyMachineCertificateFile requires traditional RSA PKCS1.
+    # Keep CA and server key serialization unchanged.
+    client_cert, client_key = certificate("dmz-proxy.lab.test", "dmz-proxy.lab.test", None,
+                                          ExtendedKeyUsageOID.CLIENT_AUTH,
+                                          serialization.PrivateFormat.TraditionalOpenSSL)
     for name, value in {"server.crt": api_cert, "server.key": api_key, "ca.crt": ca_pem}.items():
         write("internal/etc/lab02-api/" + name, value)
     for name, value in {"server.crt": dmz_cert, "server.key": dmz_key, "ca.crt": ca_pem,
@@ -232,7 +236,7 @@ WantedBy=multi-user.target
  SSLProxyCheckPeerName On
  SSLProxyCACertificateFile /etc/lab02-proxy/ca.crt
  SSLProxyMachineCertificateFile /etc/lab02-proxy/proxy-client.pem
- ProxyPreserveHost On
+ ProxyPreserveHost Off
  ProxyAddHeaders Off
  RequestHeader unset Forwarded
  RequestHeader unset X-Real-IP

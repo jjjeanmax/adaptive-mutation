@@ -1,0 +1,307 @@
+{
+  "recorded_at_utc": "2026-11-04T15:35:05.823579+00:00",
+  "status": "pinned_management_preflight",
+  "soc": "192.168.125.20",
+  "transport": "strict pinned SOC plus key-only direct-tcpip; no agent forwarding/private-key transfer",
+  "first_use_basis": "Authenticated operator-key session, expected hostname and MGMT MAC/IP plus SOC neighbor correlation, then pin and independent strict reconnect. This is not an independent out-of-band identity check.",
+  "nodes": [
+    {
+      "role": "edge",
+      "address": "10.10.40.1",
+      "hostname": "EDGE",
+      "mgmt_mac": "52:54:20:02:03:00",
+      "host_key_type": "ssh-ed25519",
+      "host_key_fingerprint": "SHA256:c/ksCJ84ASn9NZKspmkq3NfNdFxGOypyRftAdy1EUUA",
+      "new_pin_saved": true,
+      "fresh_strict_reconnect_verified": true,
+      "neighbor": [
+        {
+          "dst": "10.10.40.1",
+          "lladdr": "52:54:20:02:03:00",
+          "state": [
+            "DELAY"
+          ]
+        }
+      ],
+      "preflight": {
+        "role": "edge",
+        "interfaces": {
+          "exit": 0,
+          "stdout": "[{\"ifindex\":1,\"ifname\":\"lo\",\"flags\":[\"LOOPBACK\",\"UP\",\"LOWER_UP\"],\"mtu\":65536,\"qdisc\":\"noqueue\",\"operstate\":\"UNKNOWN\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"loopback\",\"address\":\"00:00:00:00:00:00\",\"broadcast\":\"00:00:00:00:00:00\",\"addr_info\":[{\"family\":\"inet\",\"local\":\"127.0.0.1\",\"prefixlen\":8,\"scope\":\"host\",\"label\":\"lo\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"::1\",\"prefixlen\":128,\"scope\":\"host\",\"noprefixroute\":true,\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":2,\"ifname\":\"mgmt\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:03:00\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s3\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.40.1\",\"prefixlen\":24,\"broadcast\":\"10.10.40.255\",\"scope\":\"global\",\"label\":\"mgmt\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:300\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":3,\"ifname\":\"ext\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:03:01\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s4\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"198.18.0.1\",\"prefixlen\":24,\"broadcast\":\"198.18.0.255\",\"scope\":\"global\",\"label\":\"ext\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:301\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":4,\"ifname\":\"dmz\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:03:02\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s5\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.10.1\",\"prefixlen\":24,\"broadcast\":\"10.10.10.255\",\"scope\":\"global\",\"label\":\"dmz\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:302\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":5,\"ifname\":\"users\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:03:03\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s6\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.20.1\",\"prefixlen\":24,\"broadcast\":\"10.10.20.255\",\"scope\":\"global\",\"label\":\"users\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:303\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":6,\"ifname\":\"servers\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:03:04\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s7\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.30.1\",\"prefixlen\":24,\"broadcast\":\"10.10.30.255\",\"scope\":\"global\",\"label\":\"servers\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:304\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":7,\"ifname\":\"soc\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:03:05\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s8\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.50.1\",\"prefixlen\":24,\"broadcast\":\"10.10.50.255\",\"scope\":\"global\",\"label\":\"soc\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:305\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n",
+          "stderr": ""
+        },
+        "routes": {
+          "exit": 0,
+          "stdout": "[{\"dst\":\"10.10.10.0/24\",\"dev\":\"dmz\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.10.1\",\"flags\":[]},{\"dst\":\"10.10.20.0/24\",\"dev\":\"users\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.20.1\",\"flags\":[]},{\"dst\":\"10.10.30.0/24\",\"dev\":\"servers\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.30.1\",\"flags\":[]},{\"dst\":\"10.10.40.0/24\",\"dev\":\"mgmt\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.40.1\",\"flags\":[]},{\"dst\":\"10.10.50.0/24\",\"dev\":\"soc\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.50.1\",\"flags\":[]},{\"dst\":\"198.18.0.0/24\",\"dev\":\"ext\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"198.18.0.1\",\"flags\":[]}]\n",
+          "stderr": ""
+        },
+        "forwarding": {
+          "exit": 0,
+          "stdout": "net.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0\n",
+          "stderr": ""
+        },
+        "core_services": {
+          "exit": 0,
+          "stdout": "active\nactive\nactive\n",
+          "stderr": ""
+        },
+        "listeners": {
+          "exit": 0,
+          "stdout": "udp UNCONN 0      0         127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=506,fd=16))\nudp UNCONN 0      0      127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=506,fd=14))\ntcp LISTEN 0      4096   127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=506,fd=15))\ntcp LISTEN 0      4096      127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=506,fd=17))\ntcp LISTEN 0      128       10.10.40.1:22 0.0.0.0:* users:((\"sshd\",pid=949,fd=3))            \n",
+          "stderr": ""
+        },
+        "nft_tables": {
+          "exit": 0,
+          "stdout": "{\"nftables\": [{\"metainfo\": {\"version\": \"1.0.9\", \"release_name\": \"Old Doc Yak #3\", \"json_schema_version\": 1}}]}\n",
+          "stderr": ""
+        },
+        "packages": {
+          "exit": 0,
+          "stdout": "conntrack=1:1.4.8-1ubuntu1\nsuricata=1:7.0.3-1build3\nwireguard-tools=1.0.20210914-1ubuntu4\n",
+          "stderr": ""
+        },
+        "business_unit_states": {
+          "exit": 1,
+          "stdout": "masked\nmasked\nmasked\n",
+          "stderr": ""
+        },
+        "path_presence": {}
+      }
+    },
+    {
+      "role": "dmz",
+      "address": "10.10.40.4",
+      "hostname": "DMZ",
+      "mgmt_mac": "52:54:20:02:04:00",
+      "host_key_type": "ssh-ed25519",
+      "host_key_fingerprint": "SHA256:sFUH6PhpLehU5ohWdUOUSgALc7TzGbVBpP3rlAnLbTw",
+      "new_pin_saved": true,
+      "fresh_strict_reconnect_verified": true,
+      "neighbor": [
+        {
+          "dst": "10.10.40.4",
+          "lladdr": "52:54:20:02:04:00",
+          "state": [
+            "DELAY"
+          ]
+        }
+      ],
+      "preflight": {
+        "role": "dmz",
+        "interfaces": {
+          "exit": 0,
+          "stdout": "[{\"ifindex\":1,\"ifname\":\"lo\",\"flags\":[\"LOOPBACK\",\"UP\",\"LOWER_UP\"],\"mtu\":65536,\"qdisc\":\"noqueue\",\"operstate\":\"UNKNOWN\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"loopback\",\"address\":\"00:00:00:00:00:00\",\"broadcast\":\"00:00:00:00:00:00\",\"addr_info\":[{\"family\":\"inet\",\"local\":\"127.0.0.1\",\"prefixlen\":8,\"scope\":\"host\",\"label\":\"lo\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"::1\",\"prefixlen\":128,\"scope\":\"host\",\"noprefixroute\":true,\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":2,\"ifname\":\"mgmt\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:04:00\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s3\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.40.4\",\"prefixlen\":24,\"broadcast\":\"10.10.40.255\",\"scope\":\"global\",\"label\":\"mgmt\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:400\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":3,\"ifname\":\"dmz\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:04:01\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s4\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.10.10\",\"prefixlen\":24,\"broadcast\":\"10.10.10.255\",\"scope\":\"global\",\"label\":\"dmz\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:401\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n",
+          "stderr": ""
+        },
+        "routes": {
+          "exit": 0,
+          "stdout": "[{\"dst\":\"default\",\"gateway\":\"10.10.10.1\",\"dev\":\"dmz\",\"protocol\":\"static\",\"flags\":[]},{\"dst\":\"10.10.10.0/24\",\"dev\":\"dmz\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.10.10\",\"flags\":[]},{\"dst\":\"10.10.40.0/24\",\"dev\":\"mgmt\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.40.4\",\"flags\":[]}]\n",
+          "stderr": ""
+        },
+        "forwarding": {
+          "exit": 0,
+          "stdout": "net.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0\n",
+          "stderr": ""
+        },
+        "core_services": {
+          "exit": 0,
+          "stdout": "active\nactive\nactive\n",
+          "stderr": ""
+        },
+        "listeners": {
+          "exit": 0,
+          "stdout": "udp UNCONN 0      0         127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=16))\nudp UNCONN 0      0      127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=14))\ntcp LISTEN 0      4096      127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=17))\ntcp LISTEN 0      128       10.10.40.4:22 0.0.0.0:* users:((\"sshd\",pid=910,fd=3))            \ntcp LISTEN 0      4096   127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=15))\n",
+          "stderr": ""
+        },
+        "nft_tables": {
+          "exit": 0,
+          "stdout": "{\"nftables\": [{\"metainfo\": {\"version\": \"1.0.9\", \"release_name\": \"Old Doc Yak #3\", \"json_schema_version\": 1}}]}\n",
+          "stderr": ""
+        },
+        "packages": {
+          "exit": 0,
+          "stdout": "apache2=2.4.58-1ubuntu8.17\nlibapache2-mod-security2=2.9.7-1build3\nmodsecurity-crs=3.3.5-2\n",
+          "stderr": ""
+        },
+        "business_unit_states": {
+          "exit": 1,
+          "stdout": "masked\n",
+          "stderr": ""
+        },
+        "path_presence": {
+          "/usr/sbin/apache2ctl": true,
+          "/usr/lib/apache2/modules/mod_security2.so": true,
+          "/usr/share/modsecurity-crs/owasp-crs.load": true,
+          "/etc/lab02-proxy": false,
+          "/etc/apache2/sites-available/lab02-api.conf": false,
+          "/etc/apache2/ports.conf.before-lab02": false,
+          "/var/log/apache2/lab02-waf-audit.log": false
+        }
+      }
+    },
+    {
+      "role": "internal",
+      "address": "10.10.40.5",
+      "hostname": "INTERNAL",
+      "mgmt_mac": "52:54:20:02:05:00",
+      "host_key_type": "ssh-ed25519",
+      "host_key_fingerprint": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc",
+      "new_pin_saved": true,
+      "fresh_strict_reconnect_verified": true,
+      "neighbor": [
+        {
+          "dst": "10.10.40.5",
+          "lladdr": "52:54:20:02:05:00",
+          "state": [
+            "DELAY"
+          ]
+        }
+      ],
+      "preflight": {
+        "role": "internal",
+        "interfaces": {
+          "exit": 0,
+          "stdout": "[{\"ifindex\":1,\"ifname\":\"lo\",\"flags\":[\"LOOPBACK\",\"UP\",\"LOWER_UP\"],\"mtu\":65536,\"qdisc\":\"noqueue\",\"operstate\":\"UNKNOWN\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"loopback\",\"address\":\"00:00:00:00:00:00\",\"broadcast\":\"00:00:00:00:00:00\",\"addr_info\":[{\"family\":\"inet\",\"local\":\"127.0.0.1\",\"prefixlen\":8,\"scope\":\"host\",\"label\":\"lo\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"::1\",\"prefixlen\":128,\"scope\":\"host\",\"noprefixroute\":true,\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":2,\"ifname\":\"mgmt\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:05:00\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s3\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.40.5\",\"prefixlen\":24,\"broadcast\":\"10.10.40.255\",\"scope\":\"global\",\"label\":\"mgmt\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:500\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":3,\"ifname\":\"servers\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:05:01\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s4\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.30.10\",\"prefixlen\":24,\"broadcast\":\"10.10.30.255\",\"scope\":\"global\",\"label\":\"servers\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:501\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n",
+          "stderr": ""
+        },
+        "routes": {
+          "exit": 0,
+          "stdout": "[{\"dst\":\"default\",\"gateway\":\"10.10.30.1\",\"dev\":\"servers\",\"protocol\":\"static\",\"flags\":[]},{\"dst\":\"10.10.30.0/24\",\"dev\":\"servers\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.30.10\",\"flags\":[]},{\"dst\":\"10.10.40.0/24\",\"dev\":\"mgmt\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.40.5\",\"flags\":[]}]\n",
+          "stderr": ""
+        },
+        "forwarding": {
+          "exit": 0,
+          "stdout": "net.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0\n",
+          "stderr": ""
+        },
+        "core_services": {
+          "exit": 0,
+          "stdout": "active\nactive\nactive\n",
+          "stderr": ""
+        },
+        "listeners": {
+          "exit": 0,
+          "stdout": "udp UNCONN 0      0         127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=16))\nudp UNCONN 0      0      127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=14))\ntcp LISTEN 0      128       10.10.40.5:22 0.0.0.0:* users:((\"sshd\",pid=910,fd=3))            \ntcp LISTEN 0      4096   127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=15))\ntcp LISTEN 0      4096      127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=17))\n",
+          "stderr": ""
+        },
+        "nft_tables": {
+          "exit": 0,
+          "stdout": "{\"nftables\": [{\"metainfo\": {\"version\": \"1.0.9\", \"release_name\": \"Old Doc Yak #3\", \"json_schema_version\": 1}}]}\n",
+          "stderr": ""
+        },
+        "packages": {
+          "exit": 0,
+          "stdout": "bind9=1:9.18.39-0ubuntu0.24.04.9\npostgresql=16+257build1.1\npython3-ldap3=2.9.1-2\npython3-psycopg2=2.9.9-1build1\nsamba=2:4.19.5+dfsg-4ubuntu9.8\nslapd=2.6.10+dfsg-0ubuntu0.24.04.1\n",
+          "stderr": ""
+        },
+        "business_unit_states": {
+          "exit": 1,
+          "stdout": "masked\nmasked\nmasked\nmasked\nmasked\nmasked\nmasked\nmasked\n",
+          "stderr": ""
+        },
+        "path_presence": {
+          "/usr/lib/postgresql/16/bin/postgres": true,
+          "/usr/sbin/slapd": true,
+          "/usr/sbin/named": true,
+          "/etc/postgresql/16/lab02": false,
+          "/etc/lab02-api": false,
+          "/var/lib/ldap/lab02": false,
+          "/etc/systemd/system/lab02-db.service": false
+        },
+        "clusters": {
+          "exit": 0,
+          "stdout": "16 main 5432 down postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log\n",
+          "stderr": ""
+        },
+        "native_python_modules": {
+          "exit": 0,
+          "stdout": "available\n",
+          "stderr": ""
+        },
+        "/usr/lib/systemd/system/named.service": [
+          "ExecStart=/usr/sbin/named -f $OPTIONS"
+        ],
+        "/etc/apparmor.d/usr.sbin.named": [
+          "  capability net_bind_service,",
+          "  capability setgid,",
+          "  capability setuid,",
+          "  capability sys_chroot,",
+          "  capability sys_resource,",
+          "  /etc/bind/** r,",
+          "  /var/cache/bind/** lrw,",
+          "  /var/cache/bind/ rw,",
+          "  /var/cache/bind/_default.nzd-lock rwk,",
+          "  /etc/bind/krb5.keytab kr,",
+          "  /etc/ldap/ldap.conf r,"
+        ],
+        "/etc/apparmor.d/usr.sbin.slapd": [
+          "  capability dac_override,",
+          "  capability net_bind_service,",
+          "  capability setgid,",
+          "  capability setuid,",
+          "  /etc/ldap/** kr,",
+          "  /etc/ldap/slapd.d/** rw,",
+          "  /var/lib/ldap/ r,",
+          "  /var/lib/ldap/** rwk,",
+          "  /var/lib/ldap/alock kw,"
+        ]
+      }
+    },
+    {
+      "role": "mtd",
+      "address": "10.10.40.7",
+      "hostname": "MTD-CONTROLLER",
+      "mgmt_mac": "52:54:20:02:07:00",
+      "host_key_type": "ssh-ed25519",
+      "host_key_fingerprint": "SHA256:X7isi/Hgh4iNNPaQaPKusmVE0UzoCPOEVC/MPPa0aWE",
+      "new_pin_saved": false,
+      "fresh_strict_reconnect_verified": true,
+      "neighbor": [
+        {
+          "dst": "10.10.40.7",
+          "lladdr": "52:54:20:02:07:00",
+          "state": [
+            "DELAY"
+          ]
+        }
+      ],
+      "preflight": {
+        "role": "mtd",
+        "interfaces": {
+          "exit": 0,
+          "stdout": "[{\"ifindex\":1,\"ifname\":\"lo\",\"flags\":[\"LOOPBACK\",\"UP\",\"LOWER_UP\"],\"mtu\":65536,\"qdisc\":\"noqueue\",\"operstate\":\"UNKNOWN\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"loopback\",\"address\":\"00:00:00:00:00:00\",\"broadcast\":\"00:00:00:00:00:00\",\"addr_info\":[{\"family\":\"inet\",\"local\":\"127.0.0.1\",\"prefixlen\":8,\"scope\":\"host\",\"label\":\"lo\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"::1\",\"prefixlen\":128,\"scope\":\"host\",\"noprefixroute\":true,\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]},{\"ifindex\":2,\"ifname\":\"mgmt\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"52:54:20:02:07:00\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp0s3\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.10.40.7\",\"prefixlen\":24,\"broadcast\":\"10.10.40.255\",\"scope\":\"global\",\"label\":\"mgmt\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::5054:20ff:fe02:700\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n",
+          "stderr": ""
+        },
+        "routes": {
+          "exit": 0,
+          "stdout": "[{\"dst\":\"10.10.40.0/24\",\"dev\":\"mgmt\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.40.7\",\"flags\":[]}]\n",
+          "stderr": ""
+        },
+        "forwarding": {
+          "exit": 0,
+          "stdout": "net.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0\n",
+          "stderr": ""
+        },
+        "core_services": {
+          "exit": 0,
+          "stdout": "active\nactive\nactive\n",
+          "stderr": ""
+        },
+        "listeners": {
+          "exit": 0,
+          "stdout": "udp UNCONN 0      0         127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=476,fd=16))\nudp UNCONN 0      0      127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=476,fd=14))\ntcp LISTEN 0      4096      127.0.0.54:53 0.0.0.0:* users:((\"systemd-resolve\",pid=476,fd=17))\ntcp LISTEN 0      4096   127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=476,fd=15))\ntcp LISTEN 0      128       10.10.40.7:22 0.0.0.0:* users:((\"sshd\",pid=786,fd=3))            \n",
+          "stderr": ""
+        },
+        "nft_tables": {
+          "exit": 0,
+          "stdout": "{\"nftables\": [{\"metainfo\": {\"version\": \"1.0.9\", \"release_name\": \"Old Doc Yak #3\", \"json_schema_version\": 1}}]}\n",
+          "stderr": ""
+        },
+        "path_presence": {}
+      }
+    }
+  ],
+  "activation_performed": false,
+  "firewall_changes": false,
+  "known_hosts_backup": "F:\\Recherche\\EVE-NG\\bootstrap\\lab02-known-hosts.before-managed-20261104T153505Z"
+}

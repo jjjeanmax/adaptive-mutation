@@ -1,8 +1,12 @@
 # Bounded operator path for USERS
 
-Status: source and failure-boundary fixtures only. No console port, guest file,
-credential, VM or service was changed by preparing these helpers. Native EVE
-argv/chroot/listener formats and first-boot behavior still need verification.
+Status: source, failure-boundary fixtures and a reviewed provisioning plan.
+Read-only inspection of the existing EVE 7.4 host found that running nodes1–5
+use VNC with no explicit serial device. Their native VNC sockets bind wildcard
+IPv4/IPv6; the wrapper's native Telnet listener also binds a wildcard IPv6
+address. This is not the loopback serial transport required below. Nodes6/7
+were stopped during that inspection; their proposed serial path still needs
+actual boot verification. Preparing the plan changed no EVE configuration.
 
 The actor nodes keep **one data NIC and no guest SSH**. The controller connects
 to the pinned EVE host over SSH, discovers the actual running node6/7 QEMU
@@ -14,6 +18,39 @@ ports from node IDs. Wildcard listeners, missing serial data, extra NICs,
 duplicate processes and changed process identity cause refusal. If EVE binds
 the console to `0.0.0.0`, stop and review its native console binding first;
 connecting to that port via localhost does not turn it into a loopback listener.
+
+## Explicit serial provisioning plan
+
+[`operator-serial-plan.json`](operator-serial-plan.json) freezes the reviewed
+append-only options for the existing stopped USERS6 and ATTACKER7. Keep their
+EVE Console setting `vnc`, preserve the existing QEMU machine/CPU/boot/display
+options, and append exactly one corresponding line through the authorized UI:
+
+```text
+USERS6:
+-chardev socket,id=lab02opusers,host=127.0.0.1,port=43123,server=on,wait=off,telnet=on -serial chardev:lab02opusers
+
+ATTACKER7:
+-chardev socket,id=lab02opattacker,host=127.0.0.1,port=43137,server=on,wait=off,telnet=on -serial chardev:lab02opattacker
+```
+
+These ports are explicit new operator assignments, not calculated or inferred
+ports of existing VMs. Before editing and boot, verify that both ports have no
+listening owner in either TCP family and that the existing options contain no
+serial/chardev arguments. Do not duplicate these options or replace the existing
+prefix. The loopback listener is provisioned by QEMU during a separately
+authorized boot; running the operator helper creates no listener.
+
+After boot, verify actual argv, runtime, MAC, PID/start ticks, shared host netns
+and the QEMU-owned socket. The existing guard must still discover and validate
+exactly one serial device and one `127.0.0.1` listener. The plan file is not read
+as a substitute for this discovery. Wildcard/missing/duplicate serial devices
+remain refused. No new guest NIC, SSH service or permissive guard is needed.
+
+This plan applies no host firewall change and does not contain native wildcard
+VNC exposure. That requires a separate audit of the real HTML/guacd proxy path;
+do not install a broad non-loopback DROP rule that might break that path. The
+native wildcard Telnet wrapper is not selected as the operator transport.
 
 `inventory` performs read-only discovery. `health` performs a fixed hostname,
 unprivileged account, MAC and IPv4 check. `normal` is allowed only on USERS6
@@ -45,6 +82,16 @@ host-key acceptance. Raw terminal output and transport exception text are not
 printed or published. Output is a sanitized **operator/control receipt**;
 retain it in the private operator journal, outside observations and model input.
 Only actual target service logs are observations.
+
+## Graceful actor maintenance
+
+The fixed `poweroff` action uses the same process/socket and guest identity
+checks as `health`, then schedules exactly one guest-local poweroff after three
+seconds. It accepts no command, unit, delay, destination or root filesystem
+argument. The receipt confirms the request only; verify absence of the same
+QEMU process/open COW users separately before offline staging. It neither stops
+another EVE node nor reports successful shutdown merely from the request.
+The short delay lets the bounded console receipt complete before shutdown.
 
 ## Offline normal-client staging
 

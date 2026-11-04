@@ -9,9 +9,21 @@ The second attempt was confirmed within one second. The exact cause of the old
 transport stall has not been independently established.
 
 This is management-access validation, not proof of isolation by packet tests.
-No boot-persistence unit was installed. EDGE remains a source candidate pending
-native validation and its own apply. The separate EVE host guard is not provided
-by these guest rules. Ten source fixture tests passed.
+No boot-persistence unit was installed. EDGE services-candidate separately passed
+native inventory/syntax checks and a fresh pinned SSH confirmation; see its
+[preflight](edge-native-preflight-20261104.json) and
+[apply receipt](edge-live-boundary-20261104.json). A separate EDGE-only
+[routing rollout](edge-services-routing-live-20261104T162547Z.json) then enabled
+IPv4 forwarding, after checking that exact filter and its approved source batch.
+The [routing source](99-edge-services-routing.conf) sets forwarding first, then
+redirect/source-route protection, strict reverse-path filtering and ARP controls
+for all/default and each of the six actual interfaces. All 73 runtime values,
+unchanged connected-only routes/filter, and fresh pinned SSH passed; the
+90-second rollback was cancelled only after confirmation. EDGE retains only the
+six observed IPv6 link-local addresses, with IPv6 forwarding/RA/redirects off.
+No NAT or default route was installed. This is point-in-time configuration and
+management-connectivity evidence, not a service workload or reboot test.
+The separate EVE host guard is not provided by these guest rules.
 
 The [build specification](../../../EVE_NG_BUILD_SPEC.md), existing
 [role assignments](../../eve-ng/role-profiles/ROLE_NETWORK_PLAN.md) and
@@ -20,8 +32,8 @@ are the configuration basis. SOC interface names/MACs are recorded observations;
 its static uplink `.20` is a separate migration assignment in
 [`soc-static-network.json`](../../eve-ng/soc-static-network.json), outside the
 VMware DHCP pool `.128`–`.254`. Verify it after migration before any apply.
-EDGE's `mgmt/ext/dmz/users/servers/soc` names and MACs remain assigned seed values
-until its real NICs and attachments have been checked. No bridge names are
+EDGE's `mgmt/ext/dmz/users/servers/soc` names, MACs, addresses and connected routes
+were checked on the live guest before its initial apply. No bridge names are
 invented or required here.
 
 ## Default behavior and permitted flows

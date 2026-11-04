@@ -96,6 +96,9 @@ def validate_process(process, node):
         raise Refused("runtime_lab_or_node_mismatch")
     if any(type(process.get(key)) is not int or process[key] <= 0 for key in ("pid", "start_ticks")):
         raise Refused("process_identity_missing")
+    netns = process.get("netns")
+    if not isinstance(netns, str) or not re.fullmatch(r"net:\[[0-9]+\]", netns) or netns != process.get("host_netns"):
+        raise Refused("serial_process_outside_host_network_namespace")
     macs = []
     for index, item in enumerate(argv[:-1]):
         if item == "-device":
@@ -114,7 +117,7 @@ def validate_process(process, node):
         raise Refused("serial_listener_not_exclusively_loopback")
     return {"node": node, "hostname": TARGETS[node]["hostname"], "pid": process["pid"],
             "start_ticks": process["start_ticks"], "runtime": runtime,
-            "expected_mac": TARGETS[node]["mac"], "serial": endpoint}
+            "expected_mac": TARGETS[node]["mac"], "netns": netns, "serial": endpoint}
 
 
 def select_process(processes, node):

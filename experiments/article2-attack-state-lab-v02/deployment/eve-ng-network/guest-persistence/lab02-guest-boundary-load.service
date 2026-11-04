@@ -1,0 +1,27 @@
+[Unit]
+Description=Restore only the enrolled Lab02 guest nft boundary
+DefaultDependencies=no
+After=local-fs.target systemd-sysctl.service systemd-udev-settle.service
+Wants=network-pre.target systemd-udev-settle.service
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary.py load
+RemainAfterExit=yes
+RuntimeDirectory=lab02-guest-boundary
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=90
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=network-pre.target

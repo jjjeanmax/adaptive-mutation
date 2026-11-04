@@ -19,6 +19,7 @@ def process(node=6, port=47193):
     runtime = f"{contract.RUNTIME_ROOT}/{node}"
     return {"pid": 91001, "start_ticks": 123456,
             "root": runtime, "cwd": runtime, "exe": runtime + contract.QEMU,
+            "netns": "net:[4026531840]", "host_netns": "net:[4026531840]",
             "argv": [contract.QEMU, "-serial", f"telnet:127.0.0.1:{port},server,nowait",
                      "-device", "virtio-net-pci,netdev=net0,mac=" + contract.TARGETS[node]["mac"]],
             "listeners": [{"host": "127.0.0.1", "port": port}]}
@@ -31,6 +32,13 @@ class OperatorBoundaryTests(unittest.TestCase):
             self.assertEqual(selected["serial"], {"host": "127.0.0.1", "port": port})
             self.assertEqual(selected["node"], node)
         with self.assertRaises(contract.Refused):contract.validate_process(process(), 1)
+
+    def test_private_namespace_owned_loopback_socket_cannot_authorize_host_loopback_connection(self):
+        for value in (None, "", "net:[4026532851]", "net:[]"):
+            bad = process()
+            bad["netns"] = value
+            with self.assertRaisesRegex(contract.Refused, "outside_host_network_namespace"):
+                contract.select_process([bad], 6)
 
     def test_wrong_runtime_mac_extra_nic_or_listener_fails_closed(self):
         for change in ("lab", "node", "mac", "extra_nic", "wildcard", "other_listener", "missing_serial"):
@@ -50,6 +58,41 @@ class OperatorBoundaryTests(unittest.TestCase):
         value["argv"][1:3] = ["-chardev", "socket,id=serial0,host=127.0.0.1,port=47193,server=on,wait=off,telnet=on",
                                 "-serial", "chardev:serial0"]
         self.assertEqual(contract.validate_process(value, 6)["serial"]["port"], 47193)
+
+    def test_reviewed_serial_assignments_pass_the_existing_guard_only_with_actual_owned_socket(self):
+        plan = json.loads(Path(__file__).with_name("operator-serial-plan.json").read_text())
+        self.assertEqual(plan["status"], "reviewed_plan_not_boot_verified")
+        self.assertEqual(plan["lab_uuid"], contract.LAB_UUID)
+        self.assertEqual(plan["qemu"], contract.QEMU)
+        self.assertEqual(plan["console"], "vnc")
+        self.assertIs(plan["host_firewall_changes"], False)
+        self.assertIs(plan["guest_nic_changes"], False)
+        self.assertEqual([(a["node"], a["port"]) for a in plan["assignments"]], [(6, 43123), (7, 43137)])
+        for assignment in plan["assignments"]:
+            with self.subTest(node=assignment["node"]):
+                node, port = assignment["node"], assignment["port"]
+                self.assertEqual(assignment["hostname"], contract.TARGETS[node]["hostname"])
+                self.assertEqual(assignment["host"], "127.0.0.1")
+                value = process(node, port)
+                value["argv"][1:3] = ["-vnc", ":99"]
+                extra = shlex.split(assignment["append_options"])
+                self.assertEqual(extra, ["-chardev", "socket,id=" + assignment["chardev_id"] +
+                    f",host=127.0.0.1,port={port},server=on,wait=off,telnet=on",
+                    "-serial", "chardev:" + assignment["chardev_id"]])
+                value["argv"] += extra
+                # Existing VNC exposure is separate from the serial endpoint;
+                # it must not be reported as fixed by this provisioning plan.
+                value["listeners"].append({"host": "0.0.0.0", "port": 5999})
+                self.assertEqual(contract.validate_process(value, node)["serial"],
+                                 {"host": "127.0.0.1", "port": port})
+                for changed_listeners in ([], [{"host": "0.0.0.0", "port": port}],
+                                          [{"host": "::", "port": port}]):
+                    invalid = copy.deepcopy(value)
+                    invalid["listeners"] = changed_listeners
+                    with self.assertRaises(contract.Refused):contract.validate_process(invalid, node)
+                invalid = copy.deepcopy(value)
+                invalid["argv"] += extra
+                with self.assertRaises(contract.Refused):contract.validate_process(invalid, node)
 
     def test_process_reuse_is_refused_before_console_connection(self):
         first, changed = process(), process()
@@ -79,6 +122,24 @@ class OperatorBoundaryTests(unittest.TestCase):
         allowed = "/usr/bin/python3 -c " + shlex.quote(controller.IDENTITY_PROGRAM)
         with self.assertRaisesRegex(contract.Refused, "deadline_limit"):
             console.execute(allowed, 3600)
+        channel.sendall.assert_not_called()
+
+    def test_poweroff_cannot_bypass_process_reuse_or_expand_command_scope(self):
+        first, changed = process(), process()
+        changed["start_ticks"] += 1
+        ssh = mock.Mock()
+        args = SimpleNamespace(action="poweroff", node=6, username="alice")
+        with mock.patch.object(controller, "connect", return_value=ssh), \
+                mock.patch.object(controller, "inventory", side_effect=[[first], [changed]]):
+            with self.assertRaisesRegex(contract.Refused, "qemu_changed"):
+                controller.run(args)
+        ssh.get_transport.assert_not_called()
+        channel = mock.Mock()
+        console = controller.Console(channel)
+        for altered in (controller.POWEROFF_COMMAND + "; id", "/sbin/poweroff",
+                        controller.POWEROFF_COMMAND.replace("--on-active=3s", "--on-active=0s")):
+            with self.assertRaisesRegex(contract.Refused, "not_allowlisted"):
+                console.execute(altered, 10)
         channel.sendall.assert_not_called()
 
     def test_telnet_negotiation_is_removed_from_shell_payload_across_chunks(self):

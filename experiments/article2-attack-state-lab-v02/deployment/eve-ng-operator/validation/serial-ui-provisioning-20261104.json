@@ -1,0 +1,57 @@
+{
+  "recorded_at_utc": "2026-11-04T15:49:33.480927+00:00",
+  "status": "actor_serial_options_saved_in_native_ui_not_boot_verified",
+  "lab_uuid": "94871580-6c4a-417b-bd0b-ef8751df3ce3",
+  "ui": "Chrome DevTools native Edit Node forms; no REST mutation or UNL editing",
+  "qemu_version": "9.2.2",
+  "console": "vnc",
+  "baseline_options": "-machine type=pc,accel=kvm -vga std -boot order=c -cpu host",
+  "assignments": [
+    {
+      "node": 6,
+      "hostname": "USERS-QA",
+      "chardev_id": "lab02opusers",
+      "host": "127.0.0.1",
+      "port": 43123,
+      "append_options": "-chardev socket,id=lab02opusers,host=127.0.0.1,port=43123,server=on,wait=off,telnet=on -serial chardev:lab02opusers"
+    },
+    {
+      "node": 7,
+      "hostname": "EXT-ATTACKER",
+      "chardev_id": "lab02opattacker",
+      "host": "127.0.0.1",
+      "port": 43137,
+      "append_options": "-chardev socket,id=lab02opattacker,host=127.0.0.1,port=43137,server=on,wait=off,telnet=on -serial chardev:lab02opattacker"
+    }
+  ],
+  "pre_edit_tcp_inventory": {
+    "both_assigned_ports_without_listener": true,
+    "families": [
+      "IPv4",
+      "IPv6"
+    ]
+  },
+  "ui_table_after_save": {
+    "USERS-QA": {
+      "image": "linux-lab02-users",
+      "cpu": 1,
+      "ram_mb": 1024,
+      "ethernets": 1,
+      "console": "vnc",
+      "left": 1037,
+      "top": 527
+    },
+    "EXT-ATTACKER": {
+      "image": "linux-lab02-attacker",
+      "cpu": 1,
+      "ram_mb": 1024,
+      "ethernets": 1,
+      "console": "vnc",
+      "left": 95,
+      "top": 527
+    }
+  },
+  "actors_started": false,
+  "loopback_listener_runtime_proven": false,
+  "native_vnc_exposure_changed": false
+}

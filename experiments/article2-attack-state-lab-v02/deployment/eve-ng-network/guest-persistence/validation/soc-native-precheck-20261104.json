@@ -1,0 +1,113 @@
+{
+  "role": "soc",
+  "status": "native_precheck_passed",
+  "hostname": "SOC-LAB02",
+  "management_mac": "50:00:00:01:00:00",
+  "boot_id": "7fe02a93-4c10-4ee5-8829-e32fce0cd0f6",
+  "fresh_ssh_transport": [
+    "192.168.125.1",
+    "11556",
+    "192.168.125.20",
+    "22"
+  ],
+  "current_socket_verified": true,
+  "stage": "/root/lab02-guest-persistence-precheck-20261104T163200Z",
+  "staged_sources_sha256": {
+    "guest_boundary.py": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+    "install_persistence.py": "c81cc4033649a08b809ead97d85b66de26beff60e1a09fb0df1b89167027ad8b",
+    "lab02-guest-boundary-load.service": "d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1",
+    "lab02-guest-boundary-verify.service": "36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793"
+  },
+  "original_receipt_path": "/root/lab02-soc-boundary-20261104T153300Z/pending2.json",
+  "original_receipt_sha256": "377798816ff6869068de554e5323a8334323a760975c4a4aa11d2608c50adba1",
+  "original_kernel_algorithm": "json_sort_default_spaces_recursive_strip",
+  "old_kernel_fingerprint_matched": "d6056d88a70a80d5e421df7ecd29f235445cf06d2e2ff1b3a54790d438d72c1c",
+  "normalized_kernel_fingerprint": "7f528d49eee258803af3f0d2981abda8a2704ae8978493b7f306e183e4f04e55",
+  "batch_path": "/root/lab02-soc-boundary-20261104T153300Z/initial.nft",
+  "batch_sha256": "bdd4c743a852c6e194d3e1d822fb72c4102634e4dd703aaa59c690a015f3ddf7",
+  "confirmation_path": "/root/lab02-guest-persistence-precheck-20261104T163200Z/current-boot-confirmation.json",
+  "confirmation_sha256": "eb32a465c046903e9a8486cc1243a087d60a05f71be49112f4795f3deb289d37",
+  "rollback_timer": {
+    "code": 0,
+    "stdout": "LoadState=not-found\nActiveState=inactive\nSubState=dead\n",
+    "stderr": ""
+  },
+  "lab02_timers": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "cli_check": {
+    "code": 0,
+    "stdout": "{\"kind\": \"guest_boundary_control_not_observation\", \"role\": \"soc\", \"status\": \"installation_check_only\", \"files\": {\"/usr/local/libexec/lab02-guest-boundary.py\": \"4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8\", \"/etc/lab02/guest-boundary/enrollment.json\": \"aaf7e2bd7f385d6915a0d5291a793fe76172dc6da9d690dc90983990feba98e5\", \"/etc/lab02/guest-boundary/confirmation.json\": \"eb32a465c046903e9a8486cc1243a087d60a05f71be49112f4795f3deb289d37\", \"/etc/lab02/guest-boundary/policy.nft\": \"bdd4c743a852c6e194d3e1d822fb72c4102634e4dd703aaa59c690a015f3ddf7\", \"/etc/systemd/system/lab02-guest-boundary-load.service\": \"d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1\", \"/etc/systemd/system/lab02-guest-boundary-verify.service\": \"36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793\", \"/etc/systemd/system/systemd-networkd.service.d/50-lab02-guest-boundary.conf\": \"f6b7e3c6cd99e7eca8c4ba6d3d9ce168970f56ab6a529f169ed56f5e88b61b43\", \"/etc/systemd/system/ssh.service.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\", \"/etc/systemd/system/ssh.socket.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\"}, \"nft_rule_changes\": false, \"services_started_or_restarted\": false}\n",
+    "stderr": ""
+  },
+  "diagnostic": {
+    "status": "not_needed"
+  },
+  "native_unit_graph": {
+    "systemd-networkd.service": {
+      "code": 0,
+      "stdout": "Requires=-.mount system.slice\nWants=systemd-networkd.socket network.target netplan-ovs-cleanup.service\nBefore=update-notifier-download.timer apt-daily.service ua-timer.service multi-user.target ubuntu-advantage.service systemd-networkd-wait-online.service shutdown.target initrd-switch-root.target network.target update-notifier-motd.timer apt-daily-upgrade.service\nAfter=systemd-sysusers.service systemd-sysctl.service -.mount systemd-udevd.service system.slice network-pre.target systemd-networkd.socket systemd-journald.socket\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "systemd-networkd-wait-online.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice\nWants=\nBefore=network-online.target shutdown.target cloud-init.service\nAfter=systemd-networkd.service systemd-journald.socket system.slice\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "network-online.target": {
+      "code": 0,
+      "stdout": "Requires=\nWants=systemd-networkd-wait-online.service\nBefore=iscsid.service pollinate.service shutdown.target open-iscsi.service cloud-config.service apt-daily.service update-notifier-motd.timer ssh.service fwupd-refresh.service ubuntu-advantage.service cloud-final.service ua-timer.service rc-local.service motd-news.service apt-daily-upgrade.service update-notifier-download.timer\nAfter=systemd-networkd-wait-online.service cloud-init.service network.target\nLoadState=loaded\nActiveState=active\nUnitFileState=static\n",
+      "stderr": ""
+    },
+    "ssh.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice sysinit.target -.mount\nWants=network-online.target\nBefore=multi-user.target shutdown.target\nAfter=network-online.target sysinit.target network.target cloud-init.service system.slice -.mount auditd.service basic.target pollinate.service systemd-journald.socket\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "ssh.socket": {
+      "code": 0,
+      "stdout": "Requires=\nWants=\nBefore=\nAfter=\nLoadState=masked\nActiveState=inactive\nUnitFileState=masked\n",
+      "stderr": ""
+    }
+  },
+  "staged_unit_verify": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "firewall_managers": {
+    "nftables.service": {
+      "code": 0,
+      "stdout": "LoadState=loaded\nActiveState=inactive\nUnitFileState=disabled\n",
+      "stderr": ""
+    },
+    "ufw.service": {
+      "code": 0,
+      "stdout": "LoadState=loaded\nActiveState=inactive\nUnitFileState=disabled\n",
+      "stderr": ""
+    },
+    "firewalld.service": {
+      "code": 0,
+      "stdout": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "stderr": ""
+    },
+    "docker.service": {
+      "code": 0,
+      "stdout": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "stderr": ""
+    }
+  },
+  "nft_changes": false,
+  "sysctl_changes": false,
+  "services_installed_started_enabled_restarted": false,
+  "rebooted": false,
+  "checked_at_utc": "2026-11-04T16:27:44.445052+00:00",
+  "pinned_host_fingerprint": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc",
+  "original_fresh_ssh_proof_source": {
+    "path": "deployment/eve-ng-network/guest-policies/soc-live-boundary-20261104.json",
+    "sha256": "a3841c752dbc49575eb79a405218dbdd8ec16f759b865613328d922806a7fcb1",
+    "status": "applied_and_fresh_ssh_confirmed"
+  }
+}

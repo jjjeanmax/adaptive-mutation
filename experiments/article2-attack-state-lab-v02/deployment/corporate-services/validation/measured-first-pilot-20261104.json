@@ -1,0 +1,158 @@
+{
+  "status": "measured_batch_pilot_scored_all_three_variants",
+  "scored_at_utc": "2026-11-04T16:39:37.232789+00:00",
+  "model_sha256": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "runtime_release": "r07-eb06f78ea23a1a0b",
+  "source_commit": "8a7dfad",
+  "input_sha256": "d2938fb77d7ae6775a60514a9dd9f48dfa4ae66fb5fa3eabca6d22ba62fb8044",
+  "remote_directory": "/home/lab02/lab02-pilot-20261104T163751Z",
+  "local_directory": "F:\\Recherche\\EVE-NG\\captures\\pilot-first-https-20261104T163751Z-prepared",
+  "results": {
+    "P1": {
+      "windows": 5,
+      "accepted": 0,
+      "abstained": 5,
+      "outputs": [
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:identity_correlation_unverified_or_ambiguous,stale_observations"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:stale_observations"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "uncalibrated_uncertainty_gate"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "reason": "uncalibrated_uncertainty_gate"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:identity_correlation_unverified_or_ambiguous,stale_observations"
+        }
+      ]
+    },
+    "P2": {
+      "windows": 5,
+      "accepted": 1,
+      "abstained": 4,
+      "outputs": [
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:identity_correlation_unverified_or_ambiguous,stale_observations,missing_state_evidence:application|auth|waf"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:stale_observations,missing_state_evidence:application|auth|waf"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf"
+        },
+        {
+          "q": "q2",
+          "alert": "confirmed",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "reason": "accepted"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:identity_correlation_unverified_or_ambiguous,stale_observations,missing_state_evidence:application|auth|waf"
+        }
+      ]
+    },
+    "P3": {
+      "windows": 5,
+      "accepted": 1,
+      "abstained": 4,
+      "outputs": [
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:identity_correlation_unverified_or_ambiguous,stale_observations"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:stale_observations"
+        },
+        {
+          "q": "q0",
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "accepted"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot"
+        },
+        {
+          "q": null,
+          "alert": "no_alert",
+          "sources": [
+            "http"
+          ],
+          "reason": "enterprise_evidence_contract:identity_correlation_unverified_or_ambiguous,stale_observations"
+        }
+      ]
+    }
+  },
+  "ground_truth_copied_to_soc": false,
+  "scope": "Deployment pilot of real emulated-service HTTP/IAM logs, including setup rows; batch replay only, no state accuracy/production transferability claim."
+}

@@ -1,0 +1,123 @@
+{
+  "role": "soc",
+  "status": "native_precheck_refused",
+  "hostname": "SOC-LAB02",
+  "management_mac": "50:00:00:01:00:00",
+  "boot_id": "7fe02a93-4c10-4ee5-8829-e32fce0cd0f6",
+  "fresh_ssh_transport": [
+    "192.168.125.1",
+    "51293",
+    "192.168.125.20",
+    "22"
+  ],
+  "current_socket_verified": true,
+  "stage": "/root/lab02-guest-persistence-precheck-20261104T162700Z",
+  "staged_sources_sha256": {
+    "guest_boundary.py": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+    "install_persistence.py": "c81cc4033649a08b809ead97d85b66de26beff60e1a09fb0df1b89167027ad8b",
+    "lab02-guest-boundary-load.service": "d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1",
+    "lab02-guest-boundary-verify.service": "36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793"
+  },
+  "original_receipt_path": "/root/lab02-soc-boundary-20261104T153300Z/pending2.json",
+  "original_receipt_sha256": "377798816ff6869068de554e5323a8334323a760975c4a4aa11d2608c50adba1",
+  "original_kernel_algorithm": "json_sort_default_spaces_recursive_strip",
+  "old_kernel_fingerprint_matched": "d6056d88a70a80d5e421df7ecd29f235445cf06d2e2ff1b3a54790d438d72c1c",
+  "normalized_kernel_fingerprint": "7f528d49eee258803af3f0d2981abda8a2704ae8978493b7f306e183e4f04e55",
+  "batch_path": "/root/lab02-soc-boundary-20261104T153300Z/initial.nft",
+  "batch_sha256": "bdd4c743a852c6e194d3e1d822fb72c4102634e4dd703aaa59c690a015f3ddf7",
+  "confirmation_path": "/root/lab02-guest-persistence-precheck-20261104T162700Z/current-boot-confirmation.json",
+  "confirmation_sha256": "55ca555e48aa1f809b319b01a90c7da96dc82e66931a4cb32245382d593ce7d4",
+  "rollback_timer": {
+    "code": 0,
+    "stdout": "LoadState=not-found\nActiveState=inactive\nSubState=dead\n",
+    "stderr": ""
+  },
+  "lab02_timers": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "cli_check": {
+    "code": 2,
+    "stdout": "",
+    "stderr": "Refused installation; preserve any partial files and current rules for console review.\n"
+  },
+  "diagnostic": {
+    "status": "refused",
+    "reason": "another_firewall_manager_requires_separate_review"
+  },
+  "native_unit_graph": {
+    "systemd-networkd.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice -.mount\nWants=systemd-networkd.socket network.target netplan-ovs-cleanup.service\nBefore=update-notifier-download.timer apt-daily-upgrade.service update-notifier-motd.timer initrd-switch-root.target shutdown.target network.target ubuntu-advantage.service systemd-networkd-wait-online.service multi-user.target ua-timer.service apt-daily.service\nAfter=-.mount systemd-udevd.service systemd-networkd.socket system.slice network-pre.target systemd-journald.socket systemd-sysusers.service systemd-sysctl.service\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "systemd-networkd-wait-online.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice\nWants=\nBefore=network-online.target shutdown.target cloud-init.service\nAfter=system.slice systemd-networkd.service systemd-journald.socket\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "network-online.target": {
+      "code": 0,
+      "stdout": "Requires=\nWants=systemd-networkd-wait-online.service\nBefore=cloud-final.service update-notifier-download.timer pollinate.service iscsid.service rc-local.service ubuntu-advantage.service ua-timer.service apt-daily-upgrade.service update-notifier-motd.timer cloud-config.service motd-news.service ssh.service fwupd-refresh.service shutdown.target apt-daily.service open-iscsi.service\nAfter=cloud-init.service systemd-networkd-wait-online.service network.target\nLoadState=loaded\nActiveState=active\nUnitFileState=static\n",
+      "stderr": ""
+    },
+    "ssh.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice -.mount sysinit.target\nWants=network-online.target\nBefore=multi-user.target shutdown.target\nAfter=sysinit.target network.target system.slice -.mount pollinate.service network-online.target systemd-journald.socket cloud-init.service basic.target auditd.service\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "ssh.socket": {
+      "code": 0,
+      "stdout": "Requires=\nWants=\nBefore=\nAfter=\nLoadState=masked\nActiveState=inactive\nUnitFileState=masked\n",
+      "stderr": ""
+    }
+  },
+  "staged_unit_verify": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "firewall_managers": {
+    "nftables.service": {
+      "code": 0,
+      "stdout": "LoadState=loaded\nActiveState=inactive\nUnitFileState=disabled\n",
+      "stderr": ""
+    },
+    "ufw.service": {
+      "code": 0,
+      "stdout": "LoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "firewalld.service": {
+      "code": 0,
+      "stdout": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "stderr": ""
+    },
+    "docker.service": {
+      "code": 0,
+      "stdout": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "stderr": ""
+    }
+  },
+  "nft_changes": false,
+  "sysctl_changes": false,
+  "services_installed_started_enabled_restarted": false,
+  "rebooted": false,
+  "checked_at_utc": "2026-11-04T16:25:11.593035+00:00",
+  "pinned_host_fingerprint": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc",
+  "prior_precheck_finding": {
+    "stage": "/root/lab02-guest-persistence-precheck-20261104T162200Z",
+    "status": "native_precheck_refused",
+    "reason": "invalid_enrolled_guest_identity",
+    "source_expected_hostname": "SOC",
+    "actual_hostname": "SOC-LAB02",
+    "guest_hostname_changed": false,
+    "source_pin_corrected_after_parent_review": true
+  },
+  "original_fresh_ssh_proof_source": {
+    "path": "deployment/eve-ng-network/guest-policies/soc-live-boundary-20261104.json",
+    "sha256": "a3841c752dbc49575eb79a405218dbdd8ec16f759b865613328d922806a7fcb1",
+    "status": "applied_and_fresh_ssh_confirmed"
+  }
+}

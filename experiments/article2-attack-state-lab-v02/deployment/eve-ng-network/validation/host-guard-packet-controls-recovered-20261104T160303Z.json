@@ -1,0 +1,234 @@
+{
+  "kind": "operator_host_boundary_diagnostics_not_model_input",
+  "controls": [
+    {
+      "mode": "arp-positive-dmz",
+      "capture_interface": "bun001000000302",
+      "filter": "arp and ether host 52:54:20:02:03:02 and (host 10.10.10.1 or host 10.10.10.10)",
+      "counter_before": {
+        "packets": 0,
+        "bytes": 0
+      },
+      "guest_probe": {
+        "mode": "arp-positive-dmz",
+        "interface": "dmz",
+        "source_mac": "52:54:20:02:03:02",
+        "source_ip": "10.10.10.1",
+        "target_ip": "10.10.10.10",
+        "sent_frames": 2,
+        "sent_bytes": [
+          60,
+          60
+        ],
+        "arp_reply_macs": [
+          "52:54:20:02:04:01",
+          "52:54:20:02:04:01"
+        ],
+        "icmp_identifier": null
+      },
+      "capture_process": {
+        "returncode": 0,
+        "stderr": "tcpdump: listening on bun001000000302, link-type EN10MB (Ethernet), snapshot length 128 bytes\n4 packets captured\n4 packets received by filter\n0 packets dropped by kernel\n",
+        "stdout": ""
+      },
+      "counter_after": {
+        "packets": 2,
+        "bytes": 92
+      },
+      "counter_packet_delta": 2,
+      "ingress_packets": [
+        {
+          "source_mac": "52:54:20:02:03:02",
+          "destination_mac": "ff:ff:ff:ff:ff:ff",
+          "captured_bytes": 60,
+          "kind": "arp",
+          "opcode": 1,
+          "source_ip": "10.10.10.1",
+          "target_ip": "10.10.10.10"
+        },
+        {
+          "source_mac": "52:54:20:02:04:01",
+          "destination_mac": "52:54:20:02:03:02",
+          "captured_bytes": 42,
+          "kind": "arp",
+          "opcode": 2,
+          "source_ip": "10.10.10.10",
+          "target_ip": "10.10.10.1"
+        },
+        {
+          "source_mac": "52:54:20:02:03:02",
+          "destination_mac": "ff:ff:ff:ff:ff:ff",
+          "captured_bytes": 60,
+          "kind": "arp",
+          "opcode": 1,
+          "source_ip": "10.10.10.1",
+          "target_ip": "10.10.10.10"
+        },
+        {
+          "source_mac": "52:54:20:02:04:01",
+          "destination_mac": "52:54:20:02:03:02",
+          "captured_bytes": 42,
+          "kind": "arp",
+          "opcode": 2,
+          "source_ip": "10.10.10.10",
+          "target_ip": "10.10.10.1"
+        }
+      ],
+      "capture_sha256": {
+        "20261104T155903Z-arp-positive-dmz.pcap": "bb0495bf816fb4851acfa3f106ce6e735e91bcd772d5c5415e12ee8c75ab84fb"
+      },
+      "status": "passed"
+    },
+    {
+      "mode": "arp-negative-eve",
+      "status": "passed_recovered_wire_capture_and_counter",
+      "ingress_packets": [
+        {
+          "source_mac": "52:54:20:02:03:01",
+          "destination_mac": "ff:ff:ff:ff:ff:ff",
+          "captured_bytes": 60,
+          "kind": "arp",
+          "opcode": 1,
+          "source_ip": "198.18.0.1",
+          "target_ip": "192.168.125.10"
+        },
+        {
+          "source_mac": "52:54:20:02:03:01",
+          "destination_mac": "ff:ff:ff:ff:ff:ff",
+          "captured_bytes": 60,
+          "kind": "arp",
+          "opcode": 1,
+          "source_ip": "198.18.0.1",
+          "target_ip": "192.168.125.10"
+        }
+      ],
+      "counter_baseline_after_previous_control": {
+        "packets": 2,
+        "bytes": 92
+      },
+      "counter_after_recovery": {
+        "packets": 4,
+        "bytes": 184
+      },
+      "counter_packet_delta": 2,
+      "guest_stdout_retained": false,
+      "capture_sha256": {
+        "20261104T155903Z-arp-negative-eve.pcap": "386270eee68d43114bfd535109b885dcc1e6e1721d95f6213fed643fc928d808"
+      }
+    },
+    {
+      "mode": "icmp-negative-windows",
+      "filter": "icmp and src host 198.18.0.1 and dst host 192.168.125.1 and icmp[4:2] = 0xb202",
+      "actual_ext_bridge_mac": "d2:1b:3f:7b:10:9c",
+      "counter_before": {
+        "packets": 4,
+        "bytes": 184
+      },
+      "guest_probe": {
+        "mode": "icmp-negative-windows",
+        "interface": "ext",
+        "source_mac": "52:54:20:02:03:01",
+        "source_ip": "198.18.0.1",
+        "target_ip": "192.168.125.1",
+        "sent_frames": 2,
+        "sent_bytes": [
+          61,
+          61
+        ],
+        "arp_reply_macs": [],
+        "icmp_identifier": "0xb202"
+      },
+      "ingress_capture_process": {
+        "returncode": 0,
+        "stderr": "tcpdump: listening on bun001000000301, link-type EN10MB (Ethernet), snapshot length 128 bytes\n2 packets captured\n2 packets received by filter\n0 packets dropped by kernel\n",
+        "stdout": ""
+      },
+      "uplink_capture_process": {
+        "returncode": 124,
+        "stderr": "tcpdump: listening on pnet0, link-type EN10MB (Ethernet), snapshot length 128 bytes\n0 packets captured\n0 packets received by filter\n0 packets dropped by kernel\n",
+        "stdout": ""
+      },
+      "counter_after": {
+        "packets": 6,
+        "bytes": 278
+      },
+      "counter_packet_delta": 2,
+      "ingress_packets": [
+        {
+          "source_mac": "52:54:20:02:03:01",
+          "destination_mac": "d2:1b:3f:7b:10:9c",
+          "captured_bytes": 61,
+          "kind": "ipv4",
+          "source_ip": "198.18.0.1",
+          "target_ip": "192.168.125.1",
+          "icmp_type": 8,
+          "icmp_identifier": "0xb202"
+        },
+        {
+          "source_mac": "52:54:20:02:03:01",
+          "destination_mac": "d2:1b:3f:7b:10:9c",
+          "captured_bytes": 61,
+          "kind": "ipv4",
+          "source_ip": "198.18.0.1",
+          "target_ip": "192.168.125.1",
+          "icmp_type": 8,
+          "icmp_identifier": "0xb202"
+        }
+      ],
+      "capture_sha256": {
+        "20261104T160303Z-icmp-ingress.pcap": "0c66a917044fef4753850063d61c44a7527f69bfab913d5680c0dbd04348902b",
+        "20261104T160303Z-icmp-pnet0.pcap": "c6d5b6f39aa334ca0ef3e27b3cd8cf6a82e453275c16d5fa2f6397a63bb5506f"
+      },
+      "uplink_packets": [],
+      "status": "passed"
+    }
+  ],
+  "initial_partial_report": "host-guard-packet-controls-20261104T155903Z.json",
+  "initial_capture_reader_issue": "Three-second SSH read timeout expired before five-second negative capture; no ARP frames are resent.",
+  "limitations": "Point-in-time ARP/IPv4 controls on current EVE7 path; no IPv6/VLAN traffic proof, production isolation, or estimator accuracy result. Negative ARP guest stdout was not retained after reader failure; recovered wire capture and exact counter delta provide that control's evidence.",
+  "preflight": {
+    "candidate_sha256": "e7dd2db83b340dbbedfdf14ebf951888a271a5f4aced0026b20eb54699e0bb88",
+    "checked_internal_devices": 45,
+    "checked_qemu_nics": 14,
+    "guard_presence": "present",
+    "guard_table": "lab02_host_948715806c4a417bbd0bef8751df3ce3",
+    "lab_uuid": "94871580-6c4a-417b-bd0b-ef8751df3ce3",
+    "map_id": 5,
+    "program_tag": "dcd9781558dc9e2a",
+    "running_nodes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "status": "eve7_preflight_passed_not_applied"
+  },
+  "postflight": {
+    "candidate_sha256": "e7dd2db83b340dbbedfdf14ebf951888a271a5f4aced0026b20eb54699e0bb88",
+    "checked_internal_devices": 45,
+    "checked_qemu_nics": 14,
+    "guard_presence": "present",
+    "guard_table": "lab02_host_948715806c4a417bbd0bef8751df3ce3",
+    "lab_uuid": "94871580-6c4a-417b-bd0b-ef8751df3ce3",
+    "map_id": 5,
+    "program_tag": "dcd9781558dc9e2a",
+    "running_nodes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "status": "eve7_preflight_passed_not_applied"
+  },
+  "fresh_edge_ssh_hostname": "EDGE",
+  "total_frames_sent": 6,
+  "status": "passed_six_scoped_frames_current_host_boundary",
+  "recorded_at_utc": "2026-11-04T16:03:11.645543+00:00",
+  "source_sha256": {
+    "operator_owned_guard_packet_controls.py": "7dc68fde82c89f451d1763e71405c7b52568e11134198224c5af7d6be4fdb860",
+    "operator_boundary_probe.py": "71875a82f0047a7f5ea634b06d3b7c00e2dfc330771c8a0c24835545794ec9fa",
+    "operator_owned_guard_packet_recovery.py": "fe065a636842340daa07db596102221b9dc4be7416332bd1dbfcabd63d00dd3b"
+  }
+}

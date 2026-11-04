@@ -1,0 +1,194 @@
+{
+  "status": "three_managed_target_policies_fresh_ssh_confirmed",
+  "recorded_at_utc": "2026-11-04T15:42:34.054614+00:00",
+  "nodes": [
+    {
+      "role": "dmz",
+      "address": "10.10.40.4",
+      "policy": "services-candidate",
+      "status": "fresh_ssh_confirmed",
+      "receipt": {
+        "schema_version": 1,
+        "role": "dmz",
+        "policy": "services-candidate",
+        "table": "lab02_dmz_filter",
+        "rollback_unit": "lab02-dmz-firewall-rollback",
+        "created_epoch": 1793806946.6512353,
+        "boot_id": "b33e2260-02ab-428d-b78f-3c7beda638a8",
+        "first_ssh_transport": [
+          "10.10.40.20",
+          "49642",
+          "10.10.40.4",
+          "22"
+        ],
+        "batch_sha256": "cda1b1eb16f65c12c6019eb05c95867bb3463189532252636fb36ddcca7a2d7c",
+        "kernel_fingerprint": "77af4804816c9d1dba952ebd547bf1fcb81772e226f0b68a555873f70fda8df4",
+        "confirmed_epoch": 1793806947.2741606
+      },
+      "clock": {
+        "samples": [
+          {
+            "windows_before_epoch": 1793806947.6720302,
+            "windows_after_epoch": 1793806947.7652493,
+            "guest_epoch": 1793806947.4399285,
+            "windows_midpoint_epoch": 1793806947.7186399,
+            "rtt_s": 0.094015899929218,
+            "offset_guest_minus_windows_s": -0.27871131896972656,
+            "transport_uncertainty_s": 0.04660952091217041,
+            "wall_vs_monotonic_delta_s": -0.0007968581048771739
+          },
+          {
+            "windows_before_epoch": 1793806947.7652493,
+            "windows_after_epoch": 1793806947.858283,
+            "guest_epoch": 1793806947.5344067,
+            "windows_midpoint_epoch": 1793806947.8117661,
+            "rtt_s": 0.09234550001565367,
+            "offset_guest_minus_windows_s": -0.2773594856262207,
+            "transport_uncertainty_s": 0.04651689529418945,
+            "wall_vs_monotonic_delta_s": 0.0006882905727252364
+          },
+          {
+            "windows_before_epoch": 1793806947.858283,
+            "windows_after_epoch": 1793806947.9520855,
+            "guest_epoch": 1793806947.6267583,
+            "windows_midpoint_epoch": 1793806947.9051843,
+            "rtt_s": 0.09373939991928637,
+            "offset_guest_minus_windows_s": -0.278425931930542,
+            "transport_uncertainty_s": 0.04690122604370117,
+            "wall_vs_monotonic_delta_s": 6.305216811597347e-05
+          }
+        ],
+        "best_rtt_offset_s": -0.2773594856262207,
+        "best_transport_uncertainty_s": 0.04651689529418945,
+        "native_timedatectl": "Timezone=Etc/UTC\nLocalRTC=no\nNTP=yes\nNTPSynchronized=no\n",
+        "method": "Three read-only date samples against Windows midpoint; uncertainty bounds transport/execution interval only, not absolute NTP correctness. No clock service changes."
+      }
+    },
+    {
+      "role": "internal",
+      "address": "10.10.40.5",
+      "policy": "services-candidate",
+      "status": "fresh_ssh_confirmed",
+      "receipt": {
+        "schema_version": 1,
+        "role": "internal",
+        "policy": "services-candidate",
+        "table": "lab02_internal_filter",
+        "rollback_unit": "lab02-internal-firewall-rollback",
+        "created_epoch": 1793806949.847881,
+        "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+        "first_ssh_transport": [
+          "10.10.40.20",
+          "35178",
+          "10.10.40.5",
+          "22"
+        ],
+        "batch_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366",
+        "kernel_fingerprint": "f09c56ce2061f30a82f4c1aebd108b2b709129f9529bf5da767600916b91b23b",
+        "confirmed_epoch": 1793806950.4842937
+      },
+      "clock": {
+        "samples": [
+          {
+            "windows_before_epoch": 1793806950.6390584,
+            "windows_after_epoch": 1793806950.7316546,
+            "guest_epoch": 1793806950.6776385,
+            "windows_midpoint_epoch": 1793806950.6853566,
+            "rtt_s": 0.09244590008165687,
+            "offset_guest_minus_windows_s": -0.007718086242675781,
+            "transport_uncertainty_s": 0.04629814624786377,
+            "wall_vs_monotonic_delta_s": 0.00015039241407066584
+          },
+          {
+            "windows_before_epoch": 1793806950.7316546,
+            "windows_after_epoch": 1793806950.8248231,
+            "guest_epoch": 1793806950.772451,
+            "windows_midpoint_epoch": 1793806950.7782388,
+            "rtt_s": 0.0931540000019595,
+            "offset_guest_minus_windows_s": -0.005787849426269531,
+            "transport_uncertainty_s": 0.046584248542785645,
+            "wall_vs_monotonic_delta_s": 1.4497083611786366e-05
+          },
+          {
+            "windows_before_epoch": 1793806950.8248231,
+            "windows_after_epoch": 1793806950.916794,
+            "guest_epoch": 1793806950.8633776,
+            "windows_midpoint_epoch": 1793806950.8708086,
+            "rtt_s": 0.09214059996884316,
+            "offset_guest_minus_windows_s": -0.0074310302734375,
+            "transport_uncertainty_s": 0.04598546028137207,
+            "wall_vs_monotonic_delta_s": -0.00016967940609902143
+          }
+        ],
+        "best_rtt_offset_s": -0.0074310302734375,
+        "best_transport_uncertainty_s": 0.04598546028137207,
+        "native_timedatectl": "Timezone=Etc/UTC\nLocalRTC=no\nNTP=yes\nNTPSynchronized=no\n",
+        "method": "Three read-only date samples against Windows midpoint; uncertainty bounds transport/execution interval only, not absolute NTP correctness. No clock service changes."
+      }
+    },
+    {
+      "role": "mtd",
+      "address": "10.10.40.7",
+      "policy": "bootstrap",
+      "status": "fresh_ssh_confirmed",
+      "receipt": {
+        "schema_version": 1,
+        "role": "mtd",
+        "policy": "bootstrap",
+        "table": "lab02_mtd_filter",
+        "rollback_unit": "lab02-mtd-firewall-rollback",
+        "created_epoch": 1793806953.3508925,
+        "boot_id": "dc1d85d3-149f-43bd-9831-df1233d6ecc0",
+        "first_ssh_transport": [
+          "10.10.40.20",
+          "33616",
+          "10.10.40.7",
+          "22"
+        ],
+        "batch_sha256": "35331094aca2ba4ba348831dbc05c84f568be99fa2a857e38065b003ce4e23d4",
+        "kernel_fingerprint": "f6ff3bad185e726534b44d9c981ddbd921401cb08bcd150899d0a70adf502de9",
+        "confirmed_epoch": 1793806953.9620082
+      },
+      "clock": {
+        "samples": [
+          {
+            "windows_before_epoch": 1793806953.6792197,
+            "windows_after_epoch": 1793806953.7724893,
+            "guest_epoch": 1793806954.1638615,
+            "windows_midpoint_epoch": 1793806953.7258544,
+            "rtt_s": 0.09329530003014952,
+            "offset_guest_minus_windows_s": 0.438007116317749,
+            "transport_uncertainty_s": 0.046634793281555176,
+            "wall_vs_monotonic_delta_s": -2.571346703916788e-05
+          },
+          {
+            "windows_before_epoch": 1793806953.7724893,
+            "windows_after_epoch": 1793806953.8666286,
+            "guest_epoch": 1793806954.2563612,
+            "windows_midpoint_epoch": 1793806953.819559,
+            "rtt_s": 0.09390059998258948,
+            "offset_guest_minus_windows_s": 0.4368021488189697,
+            "transport_uncertainty_s": 0.047069668769836426,
+            "wall_vs_monotonic_delta_s": 0.0002387375570833683
+          },
+          {
+            "windows_before_epoch": 1793806953.8666286,
+            "windows_after_epoch": 1793806953.9597404,
+            "guest_epoch": 1793806954.3513405,
+            "windows_midpoint_epoch": 1793806953.9131846,
+            "rtt_s": 0.09315139998216182,
+            "offset_guest_minus_windows_s": 0.4381558895111084,
+            "transport_uncertainty_s": 0.04655587673187256,
+            "wall_vs_monotonic_delta_s": -3.964651841670275e-05
+          }
+        ],
+        "best_rtt_offset_s": 0.4381558895111084,
+        "best_transport_uncertainty_s": 0.04655587673187256,
+        "native_timedatectl": "Timezone=Etc/UTC\nLocalRTC=no\nNTP=yes\nNTPSynchronized=no\n",
+        "method": "Three read-only date samples against Windows midpoint; uncertainty bounds transport/execution interval only, not absolute NTP correctness. No clock service changes."
+      }
+    }
+  ],
+  "edge_soc_host_rules_changed": false,
+  "services_activated": false
+}

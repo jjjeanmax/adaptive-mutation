@@ -1,0 +1,83 @@
+{
+  "kind": "operator_host_boundary_diagnostics_not_model_input",
+  "applied": true,
+  "checks": [
+    {
+      "argv": [
+        "python3",
+        "/root/lab02-host-guard-review-20261104T152910Z/eve7_preflight.py",
+        "/root/lab02-host-guard-review-20261104T152910Z/inventory.json",
+        "/root/lab02-host-guard-review-20261104T152910Z/eve7-reviewed-boot-20261104.json",
+        "--expected-nodes",
+        "1,2,3,4,5"
+      ],
+      "returncode": 0,
+      "stdout": "{\"candidate_sha256\": \"e7dd2db83b340dbbedfdf14ebf951888a271a5f4aced0026b20eb54699e0bb88\", \"checked_internal_devices\": 45, \"checked_qemu_nics\": 14, \"guard_presence\": \"absent\", \"guard_table\": \"lab02_host_948715806c4a417bbd0bef8751df3ce3\", \"lab_uuid\": \"94871580-6c4a-417b-bd0b-ef8751df3ce3\", \"map_id\": 5, \"program_tag\": \"dcd9781558dc9e2a\", \"running_nodes\": [1, 2, 3, 4, 5], \"status\": \"eve7_preflight_passed_not_applied\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "nft",
+        "--check",
+        "--file",
+        "/root/lab02-host-guard-review-20261104T152910Z/guard-candidate-checked-eve7.nft"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "nft",
+        "--file",
+        "/root/lab02-host-guard-review-20261104T152910Z/guard-candidate-checked-eve7.nft"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/root/lab02-host-guard-review-20261104T152910Z/eve7_preflight.py",
+        "/root/lab02-host-guard-review-20261104T152910Z/inventory.json",
+        "/root/lab02-host-guard-review-20261104T152910Z/eve7-reviewed-boot-20261104.json",
+        "--expected-nodes",
+        "1,2,3,4,5",
+        "--expect-guard",
+        "present"
+      ],
+      "returncode": 0,
+      "stdout": "{\"candidate_sha256\": \"e7dd2db83b340dbbedfdf14ebf951888a271a5f4aced0026b20eb54699e0bb88\", \"checked_internal_devices\": 45, \"checked_qemu_nics\": 14, \"guard_presence\": \"present\", \"guard_table\": \"lab02_host_948715806c4a417bbd0bef8751df3ce3\", \"lab_uuid\": \"94871580-6c4a-417b-bd0b-ef8751df3ce3\", \"map_id\": 5, \"program_tag\": \"dcd9781558dc9e2a\", \"running_nodes\": [1, 2, 3, 4, 5], \"status\": \"eve7_preflight_passed_not_applied\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "true"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "hostname"
+      ],
+      "returncode": 0,
+      "stdout": "EDGE\n",
+      "stderr": ""
+    }
+  ],
+  "eve_host_key": "SHA256:49MyLUVS9RX/M+gGUD2DQgXBnCS+r3ZSQ7F/5VpbQiU",
+  "stage_sha256": {
+    "render_host_guard.py": "8ab78b612247db05aa795c89be2070304623d42b94013aebabdaf899c9c123fd",
+    "eve7_preflight.py": "ea7b98aac8db513c9276eb4cfc835dbca5dc6d786b4c5735f049aaa5dbcd4d9c",
+    "eve7-reviewed-boot-20261104.json": "65beee876e1d566acee28019d9657e97559c33da63a27bec6c9391efcb6230aa",
+    "inventory.json": "f14bd68c1abc834f11847103a0d3ffd810e95e7c608e703a7a63497d7d826b06",
+    "guard-candidate-checked-eve7.nft": "e7dd2db83b340dbbedfdf14ebf951888a271a5f4aced0026b20eb54699e0bb88"
+  },
+  "soc_host_key": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc",
+  "edge_host_key": "SHA256:c/ksCJ84ASn9NZKspmkq3NfNdFxGOypyRftAdy1EUUA",
+  "status": "owned_guard_applied_present_preflight_and_fresh_ssh_passed_packets_pending",
+  "recorded_at_utc": "2026-11-04T15:56:21.045713+00:00"
+}

@@ -1,0 +1,39 @@
+{
+  "kind": "operator_guest_persistence_first_reboot_not_model_observation",
+  "role": "mtd",
+  "node_id": 2,
+  "status": "first_reboot_restored_before_network_and_verified_before_ssh",
+  "proof_receipt": "mtd-first-reboot-proof-20261104T165757Z.json",
+  "proof_receipt_sha256": "5bb8bb3cd8559998e6afb7ff142891fd8a5dd4ad757bd7f33fce3c96d192b2ff",
+  "old_boot_id": "dc1d85d3-149f-43bd-9831-df1233d6ecc0",
+  "new_boot_id": "b0eec5e4-3242-4567-81d1-bca14101cb6f",
+  "new_boot_helper_results": {
+    "lab02-guest-boundary-load.service": "created_and_verified",
+    "lab02-guest-boundary-verify.service": "existing_verified_without_rule_changes"
+  },
+  "normalized_kernel_fingerprint": "f6ff3bad185e726534b44d9c981ddbd921401cb08bcd150899d0a70adf502de9",
+  "monotonic_ordering_us": {
+    "load_completed": 5718371,
+    "networkd_started": 6102488,
+    "verify_completed": 7397666,
+    "ssh_started": 8272380
+  },
+  "elapsed_seconds": 34.141,
+  "original_ssh_disconnect_observed": true,
+  "fresh_separate_pinned_soc_and_mtd_ssh": true,
+  "exact_policy_network_identity_installed_files_role_sysctls_preserved": true,
+  "expected_forwarding": {
+    "ipv4": "0",
+    "ipv6": "0"
+  },
+  "ssh_socket": "masked_inactive",
+  "normal_boot_loader_restored_owned_table": true,
+  "operator_fallback_reapply_or_flush": false,
+  "other_guests_eve_soc_kali_power_changes": false,
+  "remaining": [
+    "Approved and prohibited packet-path rechecks after this guest reboot.",
+    "SOC, DMZ, INTERNAL and EDGE reboot persistence remain unverified.",
+    "EVE outer-host reboot persistence is outside this guest proof."
+  ],
+  "recorded_at_utc": "2026-11-04T16:59:31.752977+00:00"
+}

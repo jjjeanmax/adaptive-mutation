@@ -1,0 +1,139 @@
+{
+  "recorded_at_utc": "2026-11-04T15:49:22.821370+00:00",
+  "status": "internal_and_dmz_services_active_local_native_checks_passed",
+  "nodes": [
+    {
+      "role": "internal",
+      "service_states": {
+        "exit": 0,
+        "stdout": "active\nactive\nactive\nactive\n",
+        "stderr": ""
+      },
+      "listeners": {
+        "exit": 0,
+        "stdout": "udp UNCONN 0      0        10.10.30.10:53   0.0.0.0:* users:((\"named\",pid=1900,fd=28))         \nudp UNCONN 0      0        10.10.30.10:53   0.0.0.0:* users:((\"named\",pid=1900,fd=29))         \nudp UNCONN 0      0         127.0.0.54:53   0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=16))\nudp UNCONN 0      0      127.0.0.53%lo:53   0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=14))\ntcp LISTEN 0      5          127.0.0.1:953  0.0.0.0:* users:((\"named\",pid=1900,fd=35))         \ntcp LISTEN 0      5          127.0.0.1:953  0.0.0.0:* users:((\"named\",pid=1900,fd=34))         \ntcp LISTEN 0      128       10.10.40.5:22   0.0.0.0:* users:((\"sshd\",pid=910,fd=3))            \ntcp LISTEN 0      4096   127.0.0.53%lo:53   0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=15))\ntcp LISTEN 0      5        10.10.30.10:8443 0.0.0.0:* users:((\"python3\",pid=1901,fd=3))        \ntcp LISTEN 0      2048       127.0.0.1:389  0.0.0.0:* users:((\"slapd\",pid=1899,fd=7))          \ntcp LISTEN 0      10       10.10.30.10:53   0.0.0.0:* users:((\"named\",pid=1900,fd=32))         \ntcp LISTEN 0      10       10.10.30.10:53   0.0.0.0:* users:((\"named\",pid=1900,fd=30))         \ntcp LISTEN 0      4096      127.0.0.54:53   0.0.0.0:* users:((\"systemd-resolve\",pid=528,fd=17))\ntcp LISTEN 0      5              [::1]:953     [::]:* users:((\"named\",pid=1900,fd=36))         \ntcp LISTEN 0      5              [::1]:953     [::]:* users:((\"named\",pid=1900,fd=37))         \n",
+        "stderr": ""
+      },
+      "ipv4_routes": {
+        "exit": 0,
+        "stdout": "[{\"dst\":\"default\",\"gateway\":\"10.10.30.1\",\"dev\":\"servers\",\"protocol\":\"static\",\"flags\":[]},{\"dst\":\"10.10.30.0/24\",\"dev\":\"servers\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.30.10\",\"flags\":[]},{\"dst\":\"10.10.40.0/24\",\"dev\":\"mgmt\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.40.5\",\"flags\":[]}]\n",
+        "stderr": ""
+      },
+      "forwarding": {
+        "exit": 0,
+        "stdout": "net.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0\n",
+        "stderr": ""
+      },
+      "clusters": {
+        "exit": 0,
+        "stdout": "16 lab02 55432 online postgres /var/lib/postgresql/16/lab02 /var/log/postgresql/postgresql-16-lab02.log\n16 main  5432  down   postgres /var/lib/postgresql/16/main  /var/log/postgresql/postgresql-16-main.log\n",
+        "stderr": ""
+      },
+      "postgres_listen_addresses": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": ""
+      },
+      "peer_authenticated_item_count": {
+        "exit": 0,
+        "stdout": "2\n",
+        "stderr": ""
+      },
+      "ldap_anonymous_protocol_check": {
+        "exit": 0,
+        "stdout": "anonymous\n",
+        "stderr": ""
+      },
+      "dns_local_udp_actual_response": {
+        "name": "api.lab.test",
+        "answers": [
+          "10.10.10.10"
+        ],
+        "server": "10.10.30.10",
+        "rcode": 0
+      },
+      "api_without_client_certificate_rejected": true,
+      "vendor_masks": {
+        "exit": 1,
+        "stdout": "masked\nmasked\nmasked\nmasked\nmasked\nmasked\nmasked\n",
+        "stderr": ""
+      }
+    },
+    {
+      "role": "dmz",
+      "service_states": {
+        "exit": 0,
+        "stdout": "active\n",
+        "stderr": ""
+      },
+      "listeners": {
+        "exit": 0,
+        "stdout": "udp UNCONN 0      0         127.0.0.54:53  0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=16))\nudp UNCONN 0      0      127.0.0.53%lo:53  0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=14))\ntcp LISTEN 0      4096      127.0.0.54:53  0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=17))\ntcp LISTEN 0      128       10.10.40.4:22  0.0.0.0:* users:((\"sshd\",pid=910,fd=3))            \ntcp LISTEN 0      4096   127.0.0.53%lo:53  0.0.0.0:* users:((\"systemd-resolve\",pid=498,fd=15))\ntcp LISTEN 0      511      10.10.10.10:443 0.0.0.0:* users:((\"apache2\",pid=1857,fd=3),(\"apache2\",pid=1856,fd=3),(\"apache2\",pid=1853,fd=3))\n",
+        "stderr": ""
+      },
+      "ipv4_routes": {
+        "exit": 0,
+        "stdout": "[{\"dst\":\"default\",\"gateway\":\"10.10.10.1\",\"dev\":\"dmz\",\"protocol\":\"static\",\"flags\":[]},{\"dst\":\"10.10.10.0/24\",\"dev\":\"dmz\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.10.10\",\"flags\":[]},{\"dst\":\"10.10.40.0/24\",\"dev\":\"mgmt\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.10.40.4\",\"flags\":[]}]\n",
+        "stderr": ""
+      },
+      "forwarding": {
+        "exit": 0,
+        "stdout": "net.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0\n",
+        "stderr": ""
+      },
+      "front_end_tls_local": {
+        "hostname_verified": true,
+        "tls_version": "TLSv1.3",
+        "certificate_der_sha256": "d44ed46828ac1c7ff4d3cd4a78f539d90eee36de2e3d2337420f86a6223b4cfe"
+      },
+      "native_apache_configtest": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 127.0.1.1. Set the 'ServerName' directive globally to suppress this message\nSyntax OK\n"
+      },
+      "native_apache_modules": {
+        "exit": 0,
+        "stdout": "Loaded Modules:\n core_module (static)\n so_module (static)\n watchdog_module (static)\n http_module (static)\n log_config_module (static)\n logio_module (static)\n version_module (static)\n unixd_module (static)\n access_compat_module (shared)\n alias_module (shared)\n auth_basic_module (shared)\n authn_core_module (shared)\n authn_file_module (shared)\n authz_core_module (shared)\n authz_host_module (shared)\n authz_user_module (shared)\n autoindex_module (shared)\n deflate_module (shared)\n dir_module (shared)\n env_module (shared)\n filter_module (shared)\n headers_module (shared)\n mime_module (shared)\n mpm_event_module (shared)\n negotiation_module (shared)\n proxy_module (shared)\n proxy_http_module (shared)\n reqtimeout_module (shared)\n security2_module (shared)\n setenvif_module (shared)\n socache_shmcb_module (shared)\n ssl_module (shared)\n status_module (shared)\n unique_id_module (shared)\n",
+        "stderr": "AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 127.0.1.1. Set the 'ServerName' directive globally to suppress this message\n"
+      }
+    }
+  ],
+  "edge_clock_read_only": {
+    "samples": [
+      {
+        "windows_before_epoch": 1793807361.3609684,
+        "windows_after_epoch": 1793807362.5429685,
+        "guest_epoch": 1793807362.8194616,
+        "windows_midpoint_epoch": 1793807361.9519684,
+        "rtt_s": 1.1816600000020117,
+        "offset_guest_minus_windows_s": 0.8674931526184082,
+        "transport_uncertainty_s": 0.5910000801086426
+      },
+      {
+        "windows_before_epoch": 1793807362.5429685,
+        "windows_after_epoch": 1793807362.6361558,
+        "guest_epoch": 1793807362.9087076,
+        "windows_midpoint_epoch": 1793807362.5895622,
+        "rtt_s": 0.09339769999496639,
+        "offset_guest_minus_windows_s": 0.31914544105529785,
+        "transport_uncertainty_s": 0.046593666076660156
+      },
+      {
+        "windows_before_epoch": 1793807362.6361558,
+        "windows_after_epoch": 1793807362.7291,
+        "guest_epoch": 1793807363.0002537,
+        "windows_midpoint_epoch": 1793807362.682628,
+        "rtt_s": 0.09277969994582236,
+        "offset_guest_minus_windows_s": 0.3176257610321045,
+        "transport_uncertainty_s": 0.04647207260131836
+      }
+    ],
+    "native_timedatectl": "Timezone=Etc/UTC\nLocalRTC=no\nNTP=yes\nNTPSynchronized=no\n",
+    "method": "Windows midpoint/RTT interval only; no clock or NTP changes"
+  },
+  "cross_segment_https_checked": false,
+  "edge_forwarding_changed": false,
+  "host_or_soc_guard_changed": false,
+  "normal_user_experiment_run": false,
+  "credentials_or_private_keys_included": false
+}

@@ -1,0 +1,39 @@
+{
+  "recorded_at_utc": "2026-11-04T15:44:00.695608+00:00",
+  "status": "internal_and_dmz_active_after_scoped_ldap_validation_fix",
+  "roles": [
+    {
+      "role": "internal",
+      "address": "10.10.40.5",
+      "bundle_destination": "/root/lab02-internal-services-20261104T154357Z",
+      "operator_directory": "/root/lab02-service-operator-20261104T154357Z",
+      "installer_sha256": "7a44a69c290988ace9b740a96c02c5b1f299e0107839d9dfc3da5216df7bba29",
+      "role_manifest_sha256": "002490c7467984ec76fe0ae2f7b6b9d0fccb7bf48601d63749177a4a132c1a1e",
+      "transferred_role_files": 12,
+      "operator_only_transferred": false,
+      "activation_exit": 1,
+      "private_log": "/root/lab02-service-operator-20261104T154357Z/activation.log",
+      "unit_summary": "Result=success\nExecMainStatus=0\nId=lab02-db.service\nActiveState=inactive\nSubState=dead\n\nResult=success\nExecMainStatus=0\nId=lab02-ldap.service\nActiveState=inactive\nSubState=dead\n\nResult=success\nExecMainStatus=0\nId=lab02-dns.service\nActiveState=inactive\nSubState=dead\n\nResult=success\nExecMainStatus=0\nId=lab02-api.service\nActiveState=inactive\nSubState=dead\n",
+      "resume_exit": 0,
+      "resume_log": "/root/lab02-service-operator-20261104T154357Z/activation-resume-after-ldap-check.log",
+      "ldap_validation_fix": "Fresh MDB: slapd -Tt -u before slapadd, complete backend test after initialization",
+      "all_four_own_services_active": true
+    },
+    {
+      "role": "dmz",
+      "address": "10.10.40.4",
+      "activation_exit": 0,
+      "private_log": "/root/lab02-service-operator-20261104T154727Z/activation.log",
+      "operator_directory": "/root/lab02-service-operator-20261104T154727Z",
+      "bundle_destination": "/root/lab02-dmz-services-20261104T154727Z",
+      "installer_sha256": "a3eaa962eddd4b8b6c1213aa9fb1687f99eba285e3eda6c0f194bac0d51dbe82",
+      "role_manifest_sha256": "fc651564f721787b9812862789ee73c6038719c5b995211320c23790bc8ab1d0",
+      "operator_only_transferred": false,
+      "unit_summary": "Result=success\nExecMainStatus=0\nId=apache2.service\nActiveState=active\nSubState=running\n"
+    }
+  ],
+  "host_or_edge_or_soc_rules_changed": false,
+  "actors_started": false,
+  "private_keys_or_passwords_in_report": false,
+  "local_native_verification": "target-services-local-20261104.json"
+}

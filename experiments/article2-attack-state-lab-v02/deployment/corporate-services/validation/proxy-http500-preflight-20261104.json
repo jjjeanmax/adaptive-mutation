@@ -1,0 +1,191 @@
+{
+  "status": "private_logs_sanitized_diagnosis",
+  "nodes": [
+    {
+      "role": "dmz",
+      "service": {
+        "apache2.service": [
+          "Result=success",
+          "ExecMainPID=1853",
+          "ActiveState=active",
+          "SubState=running"
+        ]
+      },
+      "logs": {
+        "journal:apache2.service": {
+          "ah_codes": {
+            "AH00558": 1
+          },
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 0,
+            "tls_handshake_error": 0,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        },
+        "/var/log/apache2/lab02-error.log": {
+          "size": 1274,
+          "mode": "0o640",
+          "uid": 0,
+          "gid": 4,
+          "ah_codes": {
+            "AH01084": 2,
+            "AH00898": 2,
+            "AH01097": 2
+          },
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 0,
+            "tls_handshake_error": 2,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        },
+        "/var/log/apache2/error.log": {
+          "size": 1322,
+          "mode": "0o640",
+          "uid": 0,
+          "gid": 4,
+          "ah_codes": {
+            "AH00489": 1,
+            "AH00094": 1
+          },
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 0,
+            "tls_handshake_error": 0,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        },
+        "/var/log/apache2/lab02-waf-audit.log": {
+          "size": 0,
+          "mode": "0o640",
+          "uid": 0,
+          "gid": 4,
+          "ah_codes": {},
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 0,
+            "tls_handshake_error": 0,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        }
+      }
+    },
+    {
+      "role": "internal",
+      "service": {
+        "lab02-api.service": [
+          "Result=success",
+          "ExecMainPID=1901",
+          "ActiveState=active",
+          "SubState=running"
+        ],
+        "lab02-db.service": [
+          "Result=success",
+          "ExecMainPID=1830",
+          "ActiveState=active",
+          "SubState=running"
+        ],
+        "lab02-ldap.service": [
+          "Result=success",
+          "ExecMainPID=1899",
+          "ActiveState=active",
+          "SubState=running"
+        ],
+        "lab02-dns.service": [
+          "Result=success",
+          "ExecMainPID=1900",
+          "ActiveState=active",
+          "SubState=running"
+        ]
+      },
+      "logs": {
+        "journal:lab02-api.service": {
+          "ah_codes": {},
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 0,
+            "tls_handshake_error": 0,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        },
+        "journal:lab02-db.service": {
+          "ah_codes": {},
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 0,
+            "tls_handshake_error": 0,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        },
+        "journal:lab02-ldap.service": {
+          "ah_codes": {},
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 0,
+            "tls_handshake_error": 0,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        },
+        "journal:lab02-dns.service": {
+          "ah_codes": {},
+          "modsecurity_rule_ids": {},
+          "exception_classes": {},
+          "categories": {
+            "permission_denied": 26,
+            "tls_handshake_error": 0,
+            "modsec_audit_open_failed": 0,
+            "dbm_failure": 0,
+            "proxy_connect_failed": 0,
+            "modsec_intervention500": 0,
+            "modsec_audit_write_failure": 0
+          }
+        },
+        "api-access.jsonl": {
+          "status": "not_created"
+        },
+        "api-bindings.jsonl": {
+          "status": "not_created"
+        },
+        "iam-observations.jsonl": {
+          "status": "not_created"
+        }
+      }
+    }
+  ]
+}

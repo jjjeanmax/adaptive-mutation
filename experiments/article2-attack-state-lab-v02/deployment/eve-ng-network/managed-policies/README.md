@@ -1,8 +1,11 @@
 # Managed guest boundaries: DMZ, INTERNAL, MTD
 
-Status: **source and six fixture tests only; no rules applied by this component**.
-Run native `nft --check` and live positive/negative path tests on each actual
-guest before claiming isolation. No boot-persistence unit is installed here.
+Status: **DMZ/INTERNAL service candidates and MTD bootstrap are applied and
+confirmed through fresh pinned SSH sessions**. Native `nft --check`, runtime
+inventory and the confirmation guard passed; see the
+[live record](validation/target-live-20261104.json). Six source fixtures also pass.
+Complete positive/negative data-path tests remain necessary before claiming
+isolation. No boot-persistence unit is installed here.
 
 Both policies drop input, output and forwarding by default. They permit
 loopback and management SSH **only from SOC `10.10.40.20`** to the role's MGMT

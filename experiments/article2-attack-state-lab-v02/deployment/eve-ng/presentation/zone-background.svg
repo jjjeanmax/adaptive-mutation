@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Lab02: фон сегментов для существующей топологии EVE-NG</title>
+  <desc id="desc">Только восемь фоновых зон и подписи. Узлы, подключения, состояния и результаты здесь не изображены. Координаты зон равны layout.json минус 30 по обеим осям, для размещения нативного Text object в EVE-NG в точке 30,30. Наличие зоны не подтверждает готовность служб или поток телеметрии.</desc>
+  <rect width="1200" height="675" fill="#FFFFFF"/>
+  <g id="uplink">
+    <rect x="25" y="5" width="200" height="100" rx="12" fill="#F8FAFC" stroke="#CBD4DF" stroke-width="1"/>
+    <text x="37" y="21" fill="#263B50" font-family="Arial, sans-serif" font-size="10.4" font-weight="700">ДОСТУП ОПЕРАТОРА</text>
+  </g>
+  <g id="management">
+    <rect x="370" y="5" width="590" height="100" rx="12" fill="#F1F4F8" stroke="#CBD4DF" stroke-width="1"/>
+    <text x="382" y="21" fill="#263B50" font-family="Arial, sans-serif" font-size="10.4" font-weight="700">ПЛОСКОСТЬ УПРАВЛЕНИЯ</text>
+    <text x="382" y="95" fill="#52647A" font-family="Arial, sans-serif" font-size="9.4">MTD: фиксированная политика · развитие в lab03</text>
+  </g>
+  <g id="soc">
+    <rect x="40" y="140" width="300" height="270" rx="12" fill="#F6F2FC" stroke="#D8CBEB" stroke-width="1"/>
+    <text x="52" y="158" fill="#263B50" font-family="Arial, sans-serif" font-size="10.4" font-weight="700">SOC / ОЦЕНИВАТЕЛЬ</text>
+    <text x="52" y="290" fill="#52647A" font-family="Arial, sans-serif" font-size="9.4">SOC-NET: резерв</text>
+    <text x="52" y="303" fill="#52647A" font-family="Arial, sans-serif" font-size="9.4">пассивный сегмент</text>
+  </g>
+  <g id="dmz">
+    <rect x="365" y="140" width="160" height="270" rx="12" fill="#F0F8F2" stroke="#C3DCC9" stroke-width="1"/>
+    <text x="377" y="158" fill="#263B50" font-family="Arial, sans-serif" font-size="10.4" font-weight="700">DMZ</text>
+    <text x="377" y="400" fill="#52647A" font-family="Arial, sans-serif" font-size="10">HTTPS · WAF</text>
+  </g>
+  <g id="servers">
+    <rect x="825" y="140" width="290" height="270" rx="12" fill="#EFF5FC" stroke="#C3D3E7" stroke-width="1"/>
+    <text x="837" y="158" fill="#263B50" font-family="Arial, sans-serif" font-size="10.4" font-weight="700">SERVERS / IAM</text>
+    <text x="837" y="400" fill="#52647A" font-family="Arial, sans-serif" font-size="10">IAM · DNS · API · DB</text>
+  </g>
+  <g id="ext">
+    <rect x="25" y="475" width="375" height="125" rx="12" fill="#FFF4EC" stroke="#E8CCB6" stroke-width="1"/>
+    <text x="37" y="493" fill="#263B50" font-family="Arial, sans-serif" font-size="10.4" font-weight="700">EXT / ИЗОЛИРОВАННЫЙ СЕГМЕНТ</text>
+  </g>
+  <g id="gateway">
+    <rect x="490" y="445" width="160" height="155" rx="12" fill="#F5F7FA" stroke="#CCD4DE" stroke-width="1"/>
+    <text x="500" y="580" fill="#263B50" font-family="Arial, sans-serif" font-size="8.8" font-weight="700">МЕЖСЕГМЕНТНЫЙ ШЛЮЗ</text>
+    <text x="500" y="594" fill="#52647A" font-family="Arial, sans-serif" font-size="10">FW / ROUTER</text>
+  </g>
+  <g id="users">
+    <rect x="745" y="475" width="370" height="125" rx="12" fill="#EFF8FA" stroke="#C0D9DF" stroke-width="1"/>
+    <text x="757" y="493" fill="#263B50" font-family="Arial, sans-serif" font-size="10.4" font-weight="700">USERS / ШТАТНЫЕ И QA</text>
+  </g>
+</svg>

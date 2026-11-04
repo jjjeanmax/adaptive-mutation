@@ -1,0 +1,26 @@
+[Unit]
+Description=Verify enrolled guest addresses and nft boundary before managed services
+Requires=lab02-guest-boundary-load.service
+Wants=network-online.target
+After=lab02-guest-boundary-load.service network-online.target
+Before=ssh.service ssh.socket
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary.py verify
+RemainAfterExit=yes
+RuntimeDirectory=lab02-guest-boundary
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=90
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

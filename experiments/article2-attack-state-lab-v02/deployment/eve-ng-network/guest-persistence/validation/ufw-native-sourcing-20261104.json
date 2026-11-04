@@ -1,0 +1,599 @@
+{
+  "head": [
+    [
+      1,
+      "#!/bin/sh"
+    ],
+    [
+      2,
+      "#"
+    ],
+    [
+      3,
+      "# ufw-init-functions: functions used by ufw-init and distribution initscripts"
+    ],
+    [
+      4,
+      "#"
+    ],
+    [
+      5,
+      "# Copyright 2008-2015 Canonical Ltd."
+    ],
+    [
+      6,
+      "#"
+    ],
+    [
+      7,
+      "#    This program is free software: you can redistribute it and/or modify"
+    ],
+    [
+      8,
+      "#    it under the terms of the GNU General Public License version 3,"
+    ],
+    [
+      9,
+      "#    as published by the Free Software Foundation."
+    ],
+    [
+      10,
+      "#"
+    ],
+    [
+      11,
+      "#    This program is distributed in the hope that it will be useful,"
+    ],
+    [
+      12,
+      "#    but WITHOUT ANY WARRANTY; without even the implied warranty of"
+    ],
+    [
+      13,
+      "#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the"
+    ],
+    [
+      14,
+      "#    GNU General Public License for more details."
+    ],
+    [
+      15,
+      "#"
+    ],
+    [
+      16,
+      "#    You should have received a copy of the GNU General Public License"
+    ],
+    [
+      17,
+      "#    along with this program.  If not, see <http://www.gnu.org/licenses/>."
+    ],
+    [
+      18,
+      "#"
+    ],
+    [
+      19,
+      "set -e"
+    ],
+    [
+      20,
+      ""
+    ],
+    [
+      21,
+      "PATH=\"/sbin:/bin:/usr/sbin:/usr/bin\""
+    ],
+    [
+      22,
+      ""
+    ],
+    [
+      23,
+      "for s in \"${DATA_DIR}/etc/default/ufw\" \"${DATA_DIR}/etc/ufw/ufw.conf\" ; do"
+    ],
+    [
+      24,
+      "    if [ -s \"$s\" ]; then"
+    ],
+    [
+      25,
+      "        . \"$s\""
+    ],
+    [
+      26,
+      "    else"
+    ],
+    [
+      27,
+      "        echo \"Could not find $s (aborting)\""
+    ],
+    [
+      28,
+      "        exit 1"
+    ],
+    [
+      29,
+      "    fi"
+    ],
+    [
+      30,
+      "done"
+    ],
+    [
+      31,
+      ""
+    ],
+    [
+      32,
+      "RULES_PATH=\"${DATA_DIR}/etc/ufw\""
+    ],
+    [
+      33,
+      "USER_PATH=\"${DATA_DIR}/etc/ufw\""
+    ],
+    [
+      34,
+      ""
+    ],
+    [
+      35,
+      "flush_builtins() {"
+    ],
+    [
+      36,
+      "    error=\"\""
+    ],
+    [
+      37,
+      "    execs=\"iptables\""
+    ],
+    [
+      38,
+      "    if ip6tables -L INPUT -n >/dev/null 2>&1; then"
+    ],
+    [
+      39,
+      "        execs=\"$execs ip6tables\""
+    ],
+    [
+      40,
+      "    fi"
+    ],
+    [
+      41,
+      ""
+    ],
+    [
+      42,
+      "    for exe in $execs"
+    ],
+    [
+      43,
+      "    do"
+    ],
+    [
+      44,
+      "        $exe -F || error=\"yes\""
+    ],
+    [
+      45,
+      "        $exe -X || error=\"yes\""
+    ],
+    [
+      46,
+      "        $exe -P INPUT ACCEPT || error=\"yes\""
+    ],
+    [
+      47,
+      "        $exe -P OUTPUT ACCEPT || error=\"yes\""
+    ],
+    [
+      48,
+      "        $exe -P FORWARD ACCEPT || error=\"yes\""
+    ],
+    [
+      49,
+      ""
+    ],
+    [
+      50,
+      "        # now handle the mangle table"
+    ],
+    [
+      51,
+      "        if $exe -t mangle -L -n >/dev/null 2>&1; then"
+    ],
+    [
+      52,
+      "            for i in INPUT OUTPUT FORWARD PREROUTING POSTROUTING ; do"
+    ],
+    [
+      53,
+      "                $exe -t mangle -F $i || error=\"yes\""
+    ],
+    [
+      54,
+      "                $exe -t mangle -P $i ACCEPT || error=\"yes\""
+    ],
+    [
+      55,
+      "            done"
+    ],
+    [
+      56,
+      "        fi"
+    ],
+    [
+      57,
+      "    done"
+    ],
+    [
+      58,
+      ""
+    ],
+    [
+      59,
+      "    # now handle the nat table"
+    ],
+    [
+      60,
+      "    if iptables -t nat -L -n >/dev/null 2>&1; then"
+    ],
+    [
+      61,
+      "        for i in OUTPUT PREROUTING POSTROUTING ; do"
+    ],
+    [
+      62,
+      "            iptables -t nat -F $i || error=\"yes\""
+    ],
+    [
+      63,
+      "            iptables -t nat -P $i ACCEPT || error=\"yes\""
+    ],
+    [
+      64,
+      "        done"
+    ],
+    [
+      65,
+      "    fi"
+    ],
+    [
+      66,
+      ""
+    ],
+    [
+      67,
+      "    if [ \"$error\" = \"yes\" ]; then"
+    ],
+    [
+      68,
+      "        return 1"
+    ],
+    [
+      69,
+      "    fi"
+    ],
+    [
+      70,
+      "}"
+    ],
+    [
+      71,
+      ""
+    ],
+    [
+      72,
+      "chains_command() {"
+    ],
+    [
+      73,
+      "    flag=\"$1\""
+    ],
+    [
+      74,
+      "    type=\"\""
+    ],
+    [
+      75,
+      "    exe=\"iptables\""
+    ],
+    [
+      76,
+      "    if [ \"$2\" = \"6\" ]; then"
+    ],
+    [
+      77,
+      "        type=\"$2\""
+    ],
+    [
+      78,
+      "        exe=\"ip6tables\""
+    ],
+    [
+      79,
+      "    fi"
+    ],
+    [
+      80,
+      ""
+    ],
+    [
+      81,
+      "    for c in ufw$type-logging-deny ufw$type-logging-allow ufw$type-not-local ufw$type-user-logging-input ufw$type-user-limit-accept ufw$type-user-limit ufw$type-skip-to-policy-input ufw$type-reject-input ufw$type-after-logging-input ufw$type-after-input ufw$type-user-input ufw$type-before-input ufw$type-before-logging-input ufw$type-skip-to-policy-forward ufw$type-reject-forward ufw$type-after-logging-forward ufw$type-after-forward ufw$type-user-logging-forward ufw$type-user-forward ufw$type-before-forward ufw$type-before-logging-forward ufw$type-track-forward ufw$type-track-output ufw$type-track-input ufw$type-skip-to-policy-output ufw$type-reject-output ufw$type-after-logging-output ufw$type-after-output ufw$type-user-logging-output ufw$type-user-output ufw$type-before-output ufw$type-before-logging-output; do"
+    ],
+    [
+      82,
+      "        if [ \"$UFW_INIT_DEBUG\" = \"yes\" ]; then"
+    ],
+    [
+      83,
+      "            echo \"$exe $flag $c\" >&2"
+    ],
+    [
+      84,
+      "            $exe $flag $c || true"
+    ],
+    [
+      85,
+      "        else"
+    ],
+    [
+      86,
+      "            $exe $flag $c 2>/dev/null || true"
+    ],
+    [
+      87,
+      "        fi"
+    ],
+    [
+      88,
+      "    done"
+    ],
+    [
+      89,
+      "}"
+    ],
+    [
+      90,
+      ""
+    ],
+    [
+      91,
+      "delete_chains() {"
+    ],
+    [
+      92,
+      "    chains_command -F $1"
+    ],
+    [
+      93,
+      "    chains_command -Z $1"
+    ],
+    [
+      94,
+      ""
+    ],
+    [
+      95,
+      "    # Delete the secondary chains to reduce clutter, but keep the primary ones"
+    ],
+    [
+      96,
+      "    # so that the primary chains don't leave the built-in chains just to come"
+    ],
+    [
+      97,
+      "    # back later in a different place. This means that some (empty) chains will"
+    ],
+    [
+      98,
+      "    # linger until the next boot after disabling ufw."
+    ],
+    [
+      99,
+      "    for c in ufw$type-logging-deny ufw$type-logging-allow ufw$type-not-local ufw$type-user-logging-input ufw$type-user-logging-output ufw$type-user-logging-forward ufw$type-user-limit-accept ufw$type-user-limit ufw$type-user-input ufw$type-user-forward ufw$type-user-output ufw$type-skip-to-policy-input ufw$type-skip-to-policy-output ufw$type-skip-to-policy-forward ; do"
+    ],
+    [
+      100,
+      "        if [ \"$UFW_INIT_DEBUG\" = \"yes\" ]; then"
+    ],
+    [
+      101,
+      "            echo \"$exe $flag $c\" >&2"
+    ],
+    [
+      102,
+      "            $exe -X $c || true"
+    ],
+    [
+      103,
+      "        else"
+    ],
+    [
+      104,
+      "            $exe -X $c 2>/dev/null || true"
+    ],
+    [
+      105,
+      "        fi"
+    ],
+    [
+      106,
+      "    done"
+    ],
+    [
+      107,
+      "}"
+    ],
+    [
+      108,
+      ""
+    ]
+  ],
+  "tail": [
+    [
+      467,
+      "        if [ -x \"$RULES_PATH/before.init\" ]; then"
+    ],
+    [
+      468,
+      "            \"$RULES_PATH/before.init\" stop || return 1"
+    ],
+    [
+      469,
+      "        fi"
+    ],
+    [
+      470,
+      "        ufw_stop || return \"$?\""
+    ],
+    [
+      471,
+      "        if [ -x \"$RULES_PATH/after.init\" ]; then"
+    ],
+    [
+      472,
+      "            \"$RULES_PATH/after.init\" stop || return 1"
+    ],
+    [
+      473,
+      "        fi"
+    ],
+    [
+      474,
+      ""
+    ],
+    [
+      475,
+      "        if [ -x \"$RULES_PATH/before.init\" ]; then"
+    ],
+    [
+      476,
+      "            \"$RULES_PATH/before.init\" start || return 1"
+    ],
+    [
+      477,
+      "        fi"
+    ],
+    [
+      478,
+      "        ufw_start || return \"$?\""
+    ],
+    [
+      479,
+      "        if [ -x \"$RULES_PATH/after.init\" ]; then"
+    ],
+    [
+      480,
+      "            \"$RULES_PATH/after.init\" start || return 1"
+    ],
+    [
+      481,
+      "        fi"
+    ],
+    [
+      482,
+      "    else"
+    ],
+    [
+      483,
+      "        echo \"Skipping $1 (not enabled)\""
+    ],
+    [
+      484,
+      "    fi"
+    ],
+    [
+      485,
+      "    return 0"
+    ],
+    [
+      486,
+      "}"
+    ],
+    [
+      487,
+      ""
+    ],
+    [
+      488,
+      "ufw_status() {"
+    ],
+    [
+      489,
+      "    err=\"\""
+    ],
+    [
+      490,
+      "    iptables -L ufw-user-input -n >/dev/null 2>&1 || {"
+    ],
+    [
+      491,
+      "        echo \"Firewall is not running\""
+    ],
+    [
+      492,
+      "        return 3"
+    ],
+    [
+      493,
+      "    }"
+    ],
+    [
+      494,
+      ""
+    ],
+    [
+      495,
+      "    if [ \"$IPV6\" = \"yes\" ] || [ \"$IPV6\" = \"YES\" ]; then"
+    ],
+    [
+      496,
+      "        ip6tables -L ufw6-user-input -n >/dev/null 2>&1 || {"
+    ],
+    [
+      497,
+      "            # unknown state: ipv4 ok, but ipv6 isn't"
+    ],
+    [
+      498,
+      "            echo \"Firewall in inconsistent state (IPv6 enabled but not running)\""
+    ],
+    [
+      499,
+      "            return 4"
+    ],
+    [
+      500,
+      "        }"
+    ],
+    [
+      501,
+      "    fi"
+    ],
+    [
+      502,
+      ""
+    ],
+    [
+      503,
+      "    echo \"Firewall is running\""
+    ],
+    [
+      504,
+      "    return 0"
+    ],
+    [
+      505,
+      "}"
+    ],
+    [
+      506,
+      ""
+    ]
+  ],
+  "default": "# /etc/default/ufw\n#\n\n# Set to yes to apply rules to support IPv6 (no means only IPv6 on loopback\n# accepted). You will need to 'disable' and then 'enable' the firewall for\n# the changes to take affect.\nIPV6=yes\n\n# Set the default input policy to ACCEPT, DROP, or REJECT. Please note that if\n# you change this you will most likely want to adjust your rules.\nDEFAULT_INPUT_POLICY=\"DROP\"\n\n# Set the default output policy to ACCEPT, DROP, or REJECT. Please note that if\n# you change this you will most likely want to adjust your rules.\nDEFAULT_OUTPUT_POLICY=\"ACCEPT\"\n\n# Set the default forward policy to ACCEPT, DROP or REJECT.  Please note that\n# if you change this you will most likely want to adjust your rules\nDEFAULT_FORWARD_POLICY=\"DROP\"\n\n# Set the default application policy to ACCEPT, DROP, REJECT or SKIP. Please\n# note that setting this to ACCEPT may be a security risk. See 'man ufw' for\n# details\nDEFAULT_APPLICATION_POLICY=\"SKIP\"\n\n# By default, ufw only touches its own chains. Set this to 'yes' to have ufw\n# manage the built-in chains too. Warning: setting this to 'yes' will break\n# non-ufw managed firewall rules\nMANAGE_BUILTINS=no\n\n#\n# IPT backend\n#\n# only enable if using iptables backend\nIPT_SYSCTL=/etc/ufw/sysctl.conf\n\n# Extra connection tracking modules to load. IPT_MODULES should typically be\n# empty for new installations and modules added only as needed. See\n# 'CONNECTION HELPERS' from 'man ufw-framework' for details. Complete list can\n# be found in net/netfilter/Kconfig of your kernel source. Some common modules:\n# nf_conntrack_irc, nf_nat_irc: DCC (Direct Client to Client) support\n# nf_conntrack_netbios_ns: NetBIOS (samba) client support\n# nf_conntrack_pptp, nf_nat_pptp: PPTP over stateful firewall/NAT\n# nf_conntrack_ftp, nf_nat_ftp: active FTP support\n# nf_conntrack_tftp, nf_nat_tftp: TFTP support (server side)\n# nf_conntrack_sane: sane support\nIPT_MODULES=\"\"\n"
+}

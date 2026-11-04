@@ -1,0 +1,1293 @@
+{
+  "kind": "operator_edge_routing_diagnostics_not_model_input",
+  "status": "edge_services_routing_v1_applied_and_fresh_ssh_confirmed",
+  "scope": "EDGE guest only; no host/nft/route/NAT/image mutation",
+  "source_sha256": {
+    "99-edge-services-routing.conf": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b",
+    "operator_edge_services_routing.py": "e8b774a4f5818988229cc32002af8f1ba391e82a091b0ed7b901a838d8743e27"
+  },
+  "expected_filter_semantics_sha256": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+  "soc_host_key": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc",
+  "edge_host_key": "SHA256:c/ksCJ84ASn9NZKspmkq3NfNdFxGOypyRftAdy1EUUA",
+  "pending": {
+    "status": "pending_fresh_pinned_ssh",
+    "before": {
+      "hostname": "EDGE",
+      "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "loopback",
+          "address": "00:00:00:00:00:00",
+          "broadcast": "00:00:00:00:00:00",
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "::1",
+              "prefixlen": 128,
+              "scope": "host",
+              "noprefixroute": true,
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "ifname": "mgmt",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:00",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s3"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.40.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.40.255",
+              "scope": "global",
+              "label": "mgmt",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:300",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "ifname": "ext",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:01",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s4"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.0.1",
+              "prefixlen": 24,
+              "broadcast": "198.18.0.255",
+              "scope": "global",
+              "label": "ext",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:301",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 4,
+          "ifname": "dmz",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:02",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s5"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.10.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.10.255",
+              "scope": "global",
+              "label": "dmz",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:302",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 5,
+          "ifname": "users",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:03",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s6"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.20.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.20.255",
+              "scope": "global",
+              "label": "users",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:303",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 6,
+          "ifname": "servers",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:04",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s7"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.30.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.30.255",
+              "scope": "global",
+              "label": "servers",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:304",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 7,
+          "ifname": "soc",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:05",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s8"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.50.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.50.255",
+              "scope": "global",
+              "label": "soc",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:305",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.10.0/24",
+          "dev": "dmz",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.10.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.20.0/24",
+          "dev": "users",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.20.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.50.0/24",
+          "dev": "soc",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.50.1",
+          "flags": []
+        },
+        {
+          "dst": "198.18.0.0/24",
+          "dev": "ext",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.0.1",
+          "flags": []
+        }
+      ],
+      "ip_rules": "0:\tfrom all lookup local\n32766:\tfrom all lookup main\n32767:\tfrom all lookup default\n",
+      "filter_semantics_sha256": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "approved_batch_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+      "matching_batch_files": [
+        "/root/lab02-edge-boundary-20261104T154100Z/initial.nft"
+      ],
+      "runtime_values": {
+        "net.ipv4.ip_forward": "0",
+        "net.ipv4.conf.all.accept_redirects": "1",
+        "net.ipv4.conf.all.send_redirects": "1",
+        "net.ipv4.conf.all.accept_source_route": "0",
+        "net.ipv4.conf.all.rp_filter": "2",
+        "net.ipv4.conf.all.arp_ignore": "0",
+        "net.ipv4.conf.all.arp_announce": "0",
+        "net.ipv6.conf.all.forwarding": "0",
+        "net.ipv6.conf.all.accept_ra": "1",
+        "net.ipv6.conf.all.accept_redirects": "1",
+        "net.ipv4.conf.default.accept_redirects": "1",
+        "net.ipv4.conf.default.send_redirects": "1",
+        "net.ipv4.conf.default.accept_source_route": "1",
+        "net.ipv4.conf.default.rp_filter": "2",
+        "net.ipv4.conf.default.arp_ignore": "0",
+        "net.ipv4.conf.default.arp_announce": "0",
+        "net.ipv6.conf.default.forwarding": "0",
+        "net.ipv6.conf.default.accept_ra": "1",
+        "net.ipv6.conf.default.accept_redirects": "1",
+        "net.ipv4.conf.mgmt.accept_redirects": "1",
+        "net.ipv4.conf.mgmt.send_redirects": "1",
+        "net.ipv4.conf.mgmt.accept_source_route": "1",
+        "net.ipv4.conf.mgmt.rp_filter": "2",
+        "net.ipv4.conf.mgmt.arp_ignore": "0",
+        "net.ipv4.conf.mgmt.arp_announce": "0",
+        "net.ipv6.conf.mgmt.forwarding": "0",
+        "net.ipv6.conf.mgmt.accept_ra": "0",
+        "net.ipv6.conf.mgmt.accept_redirects": "1",
+        "net.ipv4.conf.ext.accept_redirects": "1",
+        "net.ipv4.conf.ext.send_redirects": "1",
+        "net.ipv4.conf.ext.accept_source_route": "1",
+        "net.ipv4.conf.ext.rp_filter": "2",
+        "net.ipv4.conf.ext.arp_ignore": "0",
+        "net.ipv4.conf.ext.arp_announce": "0",
+        "net.ipv6.conf.ext.forwarding": "0",
+        "net.ipv6.conf.ext.accept_ra": "0",
+        "net.ipv6.conf.ext.accept_redirects": "1",
+        "net.ipv4.conf.dmz.accept_redirects": "1",
+        "net.ipv4.conf.dmz.send_redirects": "1",
+        "net.ipv4.conf.dmz.accept_source_route": "1",
+        "net.ipv4.conf.dmz.rp_filter": "2",
+        "net.ipv4.conf.dmz.arp_ignore": "0",
+        "net.ipv4.conf.dmz.arp_announce": "0",
+        "net.ipv6.conf.dmz.forwarding": "0",
+        "net.ipv6.conf.dmz.accept_ra": "0",
+        "net.ipv6.conf.dmz.accept_redirects": "1",
+        "net.ipv4.conf.users.accept_redirects": "1",
+        "net.ipv4.conf.users.send_redirects": "1",
+        "net.ipv4.conf.users.accept_source_route": "1",
+        "net.ipv4.conf.users.rp_filter": "2",
+        "net.ipv4.conf.users.arp_ignore": "0",
+        "net.ipv4.conf.users.arp_announce": "0",
+        "net.ipv6.conf.users.forwarding": "0",
+        "net.ipv6.conf.users.accept_ra": "0",
+        "net.ipv6.conf.users.accept_redirects": "1",
+        "net.ipv4.conf.servers.accept_redirects": "1",
+        "net.ipv4.conf.servers.send_redirects": "1",
+        "net.ipv4.conf.servers.accept_source_route": "1",
+        "net.ipv4.conf.servers.rp_filter": "2",
+        "net.ipv4.conf.servers.arp_ignore": "0",
+        "net.ipv4.conf.servers.arp_announce": "0",
+        "net.ipv6.conf.servers.forwarding": "0",
+        "net.ipv6.conf.servers.accept_ra": "0",
+        "net.ipv6.conf.servers.accept_redirects": "1",
+        "net.ipv4.conf.soc.accept_redirects": "1",
+        "net.ipv4.conf.soc.send_redirects": "1",
+        "net.ipv4.conf.soc.accept_source_route": "1",
+        "net.ipv4.conf.soc.rp_filter": "2",
+        "net.ipv4.conf.soc.arp_ignore": "0",
+        "net.ipv4.conf.soc.arp_announce": "0",
+        "net.ipv6.conf.soc.forwarding": "0",
+        "net.ipv6.conf.soc.accept_ra": "0",
+        "net.ipv6.conf.soc.accept_redirects": "1"
+      },
+      "role_file_sha256": "3faf2793ca6795ed169e0ec5f5e6ef60710cc36f16e10e6072a6a8e4d62e5c52"
+    },
+    "after": {
+      "hostname": "EDGE",
+      "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "loopback",
+          "address": "00:00:00:00:00:00",
+          "broadcast": "00:00:00:00:00:00",
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "::1",
+              "prefixlen": 128,
+              "scope": "host",
+              "noprefixroute": true,
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "ifname": "mgmt",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:00",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s3"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.40.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.40.255",
+              "scope": "global",
+              "label": "mgmt",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:300",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "ifname": "ext",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:01",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s4"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.0.1",
+              "prefixlen": 24,
+              "broadcast": "198.18.0.255",
+              "scope": "global",
+              "label": "ext",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:301",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 4,
+          "ifname": "dmz",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:02",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s5"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.10.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.10.255",
+              "scope": "global",
+              "label": "dmz",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:302",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 5,
+          "ifname": "users",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:03",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s6"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.20.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.20.255",
+              "scope": "global",
+              "label": "users",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:303",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 6,
+          "ifname": "servers",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:04",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s7"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.30.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.30.255",
+              "scope": "global",
+              "label": "servers",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:304",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 7,
+          "ifname": "soc",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:05",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s8"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.50.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.50.255",
+              "scope": "global",
+              "label": "soc",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:305",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.10.0/24",
+          "dev": "dmz",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.10.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.20.0/24",
+          "dev": "users",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.20.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.50.0/24",
+          "dev": "soc",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.50.1",
+          "flags": []
+        },
+        {
+          "dst": "198.18.0.0/24",
+          "dev": "ext",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.0.1",
+          "flags": []
+        }
+      ],
+      "ip_rules": "0:\tfrom all lookup local\n32766:\tfrom all lookup main\n32767:\tfrom all lookup default\n",
+      "filter_semantics_sha256": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "approved_batch_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+      "matching_batch_files": [
+        "/root/lab02-edge-boundary-20261104T154100Z/initial.nft"
+      ],
+      "runtime_values": {
+        "net.ipv4.ip_forward": "1",
+        "net.ipv4.conf.all.accept_redirects": "0",
+        "net.ipv4.conf.all.send_redirects": "0",
+        "net.ipv4.conf.all.accept_source_route": "0",
+        "net.ipv4.conf.all.rp_filter": "1",
+        "net.ipv4.conf.all.arp_ignore": "1",
+        "net.ipv4.conf.all.arp_announce": "2",
+        "net.ipv6.conf.all.forwarding": "0",
+        "net.ipv6.conf.all.accept_ra": "0",
+        "net.ipv6.conf.all.accept_redirects": "0",
+        "net.ipv4.conf.default.accept_redirects": "0",
+        "net.ipv4.conf.default.send_redirects": "0",
+        "net.ipv4.conf.default.accept_source_route": "0",
+        "net.ipv4.conf.default.rp_filter": "1",
+        "net.ipv4.conf.default.arp_ignore": "1",
+        "net.ipv4.conf.default.arp_announce": "2",
+        "net.ipv6.conf.default.forwarding": "0",
+        "net.ipv6.conf.default.accept_ra": "0",
+        "net.ipv6.conf.default.accept_redirects": "0",
+        "net.ipv4.conf.mgmt.accept_redirects": "0",
+        "net.ipv4.conf.mgmt.send_redirects": "0",
+        "net.ipv4.conf.mgmt.accept_source_route": "0",
+        "net.ipv4.conf.mgmt.rp_filter": "1",
+        "net.ipv4.conf.mgmt.arp_ignore": "1",
+        "net.ipv4.conf.mgmt.arp_announce": "2",
+        "net.ipv6.conf.mgmt.forwarding": "0",
+        "net.ipv6.conf.mgmt.accept_ra": "0",
+        "net.ipv6.conf.mgmt.accept_redirects": "0",
+        "net.ipv4.conf.ext.accept_redirects": "0",
+        "net.ipv4.conf.ext.send_redirects": "0",
+        "net.ipv4.conf.ext.accept_source_route": "0",
+        "net.ipv4.conf.ext.rp_filter": "1",
+        "net.ipv4.conf.ext.arp_ignore": "1",
+        "net.ipv4.conf.ext.arp_announce": "2",
+        "net.ipv6.conf.ext.forwarding": "0",
+        "net.ipv6.conf.ext.accept_ra": "0",
+        "net.ipv6.conf.ext.accept_redirects": "0",
+        "net.ipv4.conf.dmz.accept_redirects": "0",
+        "net.ipv4.conf.dmz.send_redirects": "0",
+        "net.ipv4.conf.dmz.accept_source_route": "0",
+        "net.ipv4.conf.dmz.rp_filter": "1",
+        "net.ipv4.conf.dmz.arp_ignore": "1",
+        "net.ipv4.conf.dmz.arp_announce": "2",
+        "net.ipv6.conf.dmz.forwarding": "0",
+        "net.ipv6.conf.dmz.accept_ra": "0",
+        "net.ipv6.conf.dmz.accept_redirects": "0",
+        "net.ipv4.conf.users.accept_redirects": "0",
+        "net.ipv4.conf.users.send_redirects": "0",
+        "net.ipv4.conf.users.accept_source_route": "0",
+        "net.ipv4.conf.users.rp_filter": "1",
+        "net.ipv4.conf.users.arp_ignore": "1",
+        "net.ipv4.conf.users.arp_announce": "2",
+        "net.ipv6.conf.users.forwarding": "0",
+        "net.ipv6.conf.users.accept_ra": "0",
+        "net.ipv6.conf.users.accept_redirects": "0",
+        "net.ipv4.conf.servers.accept_redirects": "0",
+        "net.ipv4.conf.servers.send_redirects": "0",
+        "net.ipv4.conf.servers.accept_source_route": "0",
+        "net.ipv4.conf.servers.rp_filter": "1",
+        "net.ipv4.conf.servers.arp_ignore": "1",
+        "net.ipv4.conf.servers.arp_announce": "2",
+        "net.ipv6.conf.servers.forwarding": "0",
+        "net.ipv6.conf.servers.accept_ra": "0",
+        "net.ipv6.conf.servers.accept_redirects": "0",
+        "net.ipv4.conf.soc.accept_redirects": "0",
+        "net.ipv4.conf.soc.send_redirects": "0",
+        "net.ipv4.conf.soc.accept_source_route": "0",
+        "net.ipv4.conf.soc.rp_filter": "1",
+        "net.ipv4.conf.soc.arp_ignore": "1",
+        "net.ipv4.conf.soc.arp_announce": "2",
+        "net.ipv6.conf.soc.forwarding": "0",
+        "net.ipv6.conf.soc.accept_ra": "0",
+        "net.ipv6.conf.soc.accept_redirects": "0"
+      },
+      "role_file_sha256": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b"
+    },
+    "apply_output": "net.ipv4.ip_forward = 1\nnet.ipv4.conf.all.accept_redirects = 0\nnet.ipv4.conf.all.send_redirects = 0\nnet.ipv4.conf.all.accept_source_route = 0\nnet.ipv4.conf.all.rp_filter = 1\nnet.ipv4.conf.all.arp_ignore = 1\nnet.ipv4.conf.all.arp_announce = 2\nnet.ipv6.conf.all.forwarding = 0\nnet.ipv6.conf.all.accept_ra = 0\nnet.ipv6.conf.all.accept_redirects = 0\nnet.ipv4.conf.default.accept_redirects = 0\nnet.ipv4.conf.default.send_redirects = 0\nnet.ipv4.conf.default.accept_source_route = 0\nnet.ipv4.conf.default.rp_filter = 1\nnet.ipv4.conf.default.arp_ignore = 1\nnet.ipv4.conf.default.arp_announce = 2\nnet.ipv6.conf.default.forwarding = 0\nnet.ipv6.conf.default.accept_ra = 0\nnet.ipv6.conf.default.accept_redirects = 0\nnet.ipv4.conf.mgmt.accept_redirects = 0\nnet.ipv4.conf.mgmt.send_redirects = 0\nnet.ipv4.conf.mgmt.accept_source_route = 0\nnet.ipv4.conf.mgmt.rp_filter = 1\nnet.ipv4.conf.mgmt.arp_ignore = 1\nnet.ipv4.conf.mgmt.arp_announce = 2\nnet.ipv6.conf.mgmt.forwarding = 0\nnet.ipv6.conf.mgmt.accept_ra = 0\nnet.ipv6.conf.mgmt.accept_redirects = 0\nnet.ipv4.conf.ext.accept_redirects = 0\nnet.ipv4.conf.ext.send_redirects = 0\nnet.ipv4.conf.ext.accept_source_route = 0\nnet.ipv4.conf.ext.rp_filter = 1\nnet.ipv4.conf.ext.arp_ignore = 1\nnet.ipv4.conf.ext.arp_announce = 2\nnet.ipv6.conf.ext.forwarding = 0\nnet.ipv6.conf.ext.accept_ra = 0\nnet.ipv6.conf.ext.accept_redirects = 0\nnet.ipv4.conf.dmz.accept_redirects = 0\nnet.ipv4.conf.dmz.send_redirects = 0\nnet.ipv4.conf.dmz.accept_source_route = 0\nnet.ipv4.conf.dmz.rp_filter = 1\nnet.ipv4.conf.dmz.arp_ignore = 1\nnet.ipv4.conf.dmz.arp_announce = 2\nnet.ipv6.conf.dmz.forwarding = 0\nnet.ipv6.conf.dmz.accept_ra = 0\nnet.ipv6.conf.dmz.accept_redirects = 0\nnet.ipv4.conf.users.accept_redirects = 0\nnet.ipv4.conf.users.send_redirects = 0\nnet.ipv4.conf.users.accept_source_route = 0\nnet.ipv4.conf.users.rp_filter = 1\nnet.ipv4.conf.users.arp_ignore = 1\nnet.ipv4.conf.users.arp_announce = 2\nnet.ipv6.conf.users.forwarding = 0\nnet.ipv6.conf.users.accept_ra = 0\nnet.ipv6.conf.users.accept_redirects = 0\nnet.ipv4.conf.servers.accept_redirects = 0\nnet.ipv4.conf.servers.send_redirects = 0\nnet.ipv4.conf.servers.accept_source_route = 0\nnet.ipv4.conf.servers.rp_filter = 1\nnet.ipv4.conf.servers.arp_ignore = 1\nnet.ipv4.conf.servers.arp_announce = 2\nnet.ipv6.conf.servers.forwarding = 0\nnet.ipv6.conf.servers.accept_ra = 0\nnet.ipv6.conf.servers.accept_redirects = 0\nnet.ipv4.conf.soc.accept_redirects = 0\nnet.ipv4.conf.soc.send_redirects = 0\nnet.ipv4.conf.soc.accept_source_route = 0\nnet.ipv4.conf.soc.rp_filter = 1\nnet.ipv4.conf.soc.arp_ignore = 1\nnet.ipv4.conf.soc.arp_announce = 2\nnet.ipv6.conf.soc.forwarding = 0\nnet.ipv6.conf.soc.accept_ra = 0\nnet.ipv6.conf.soc.accept_redirects = 0\n",
+    "rollback_timer": "lab02-edge-routing-rollback-20261104t162547z.timer",
+    "backup_directory": "/root/lab02-edge-routing-20261104T162547Z",
+    "pending_epoch": 1793809548.9116666
+  },
+  "confirmation": {
+    "status": "fresh_pinned_ssh_and_all_runtime_checks_passed",
+    "final": {
+      "hostname": "EDGE",
+      "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+      "addresses": [
+        {
+          "ifindex": 1,
+          "ifname": "lo",
+          "flags": [
+            "LOOPBACK",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 65536,
+          "qdisc": "noqueue",
+          "operstate": "UNKNOWN",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "loopback",
+          "address": "00:00:00:00:00:00",
+          "broadcast": "00:00:00:00:00:00",
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "127.0.0.1",
+              "prefixlen": 8,
+              "scope": "host",
+              "label": "lo",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "::1",
+              "prefixlen": 128,
+              "scope": "host",
+              "noprefixroute": true,
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 2,
+          "ifname": "mgmt",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:00",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s3"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.40.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.40.255",
+              "scope": "global",
+              "label": "mgmt",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:300",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 3,
+          "ifname": "ext",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:01",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s4"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "198.18.0.1",
+              "prefixlen": 24,
+              "broadcast": "198.18.0.255",
+              "scope": "global",
+              "label": "ext",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:301",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 4,
+          "ifname": "dmz",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:02",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s5"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.10.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.10.255",
+              "scope": "global",
+              "label": "dmz",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:302",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 5,
+          "ifname": "users",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:03",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s6"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.20.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.20.255",
+              "scope": "global",
+              "label": "users",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:303",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 6,
+          "ifname": "servers",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:04",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s7"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.30.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.30.255",
+              "scope": "global",
+              "label": "servers",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:304",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        },
+        {
+          "ifindex": 7,
+          "ifname": "soc",
+          "flags": [
+            "BROADCAST",
+            "MULTICAST",
+            "UP",
+            "LOWER_UP"
+          ],
+          "mtu": 1500,
+          "qdisc": "fq_codel",
+          "operstate": "UP",
+          "group": "default",
+          "txqlen": 1000,
+          "link_type": "ether",
+          "address": "52:54:20:02:03:05",
+          "broadcast": "ff:ff:ff:ff:ff:ff",
+          "altnames": [
+            "enp0s8"
+          ],
+          "addr_info": [
+            {
+              "family": "inet",
+              "local": "10.10.50.1",
+              "prefixlen": 24,
+              "broadcast": "10.10.50.255",
+              "scope": "global",
+              "label": "soc",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            },
+            {
+              "family": "inet6",
+              "local": "fe80::5054:20ff:fe02:305",
+              "prefixlen": 64,
+              "scope": "link",
+              "valid_life_time": 4294967295,
+              "preferred_life_time": 4294967295
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.10.0/24",
+          "dev": "dmz",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.10.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.20.0/24",
+          "dev": "users",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.20.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.50.0/24",
+          "dev": "soc",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.50.1",
+          "flags": []
+        },
+        {
+          "dst": "198.18.0.0/24",
+          "dev": "ext",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.0.1",
+          "flags": []
+        }
+      ],
+      "ip_rules": "0:\tfrom all lookup local\n32766:\tfrom all lookup main\n32767:\tfrom all lookup default\n",
+      "filter_semantics_sha256": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "approved_batch_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+      "matching_batch_files": [
+        "/root/lab02-edge-boundary-20261104T154100Z/initial.nft"
+      ],
+      "runtime_values": {
+        "net.ipv4.ip_forward": "1",
+        "net.ipv4.conf.all.accept_redirects": "0",
+        "net.ipv4.conf.all.send_redirects": "0",
+        "net.ipv4.conf.all.accept_source_route": "0",
+        "net.ipv4.conf.all.rp_filter": "1",
+        "net.ipv4.conf.all.arp_ignore": "1",
+        "net.ipv4.conf.all.arp_announce": "2",
+        "net.ipv6.conf.all.forwarding": "0",
+        "net.ipv6.conf.all.accept_ra": "0",
+        "net.ipv6.conf.all.accept_redirects": "0",
+        "net.ipv4.conf.default.accept_redirects": "0",
+        "net.ipv4.conf.default.send_redirects": "0",
+        "net.ipv4.conf.default.accept_source_route": "0",
+        "net.ipv4.conf.default.rp_filter": "1",
+        "net.ipv4.conf.default.arp_ignore": "1",
+        "net.ipv4.conf.default.arp_announce": "2",
+        "net.ipv6.conf.default.forwarding": "0",
+        "net.ipv6.conf.default.accept_ra": "0",
+        "net.ipv6.conf.default.accept_redirects": "0",
+        "net.ipv4.conf.mgmt.accept_redirects": "0",
+        "net.ipv4.conf.mgmt.send_redirects": "0",
+        "net.ipv4.conf.mgmt.accept_source_route": "0",
+        "net.ipv4.conf.mgmt.rp_filter": "1",
+        "net.ipv4.conf.mgmt.arp_ignore": "1",
+        "net.ipv4.conf.mgmt.arp_announce": "2",
+        "net.ipv6.conf.mgmt.forwarding": "0",
+        "net.ipv6.conf.mgmt.accept_ra": "0",
+        "net.ipv6.conf.mgmt.accept_redirects": "0",
+        "net.ipv4.conf.ext.accept_redirects": "0",
+        "net.ipv4.conf.ext.send_redirects": "0",
+        "net.ipv4.conf.ext.accept_source_route": "0",
+        "net.ipv4.conf.ext.rp_filter": "1",
+        "net.ipv4.conf.ext.arp_ignore": "1",
+        "net.ipv4.conf.ext.arp_announce": "2",
+        "net.ipv6.conf.ext.forwarding": "0",
+        "net.ipv6.conf.ext.accept_ra": "0",
+        "net.ipv6.conf.ext.accept_redirects": "0",
+        "net.ipv4.conf.dmz.accept_redirects": "0",
+        "net.ipv4.conf.dmz.send_redirects": "0",
+        "net.ipv4.conf.dmz.accept_source_route": "0",
+        "net.ipv4.conf.dmz.rp_filter": "1",
+        "net.ipv4.conf.dmz.arp_ignore": "1",
+        "net.ipv4.conf.dmz.arp_announce": "2",
+        "net.ipv6.conf.dmz.forwarding": "0",
+        "net.ipv6.conf.dmz.accept_ra": "0",
+        "net.ipv6.conf.dmz.accept_redirects": "0",
+        "net.ipv4.conf.users.accept_redirects": "0",
+        "net.ipv4.conf.users.send_redirects": "0",
+        "net.ipv4.conf.users.accept_source_route": "0",
+        "net.ipv4.conf.users.rp_filter": "1",
+        "net.ipv4.conf.users.arp_ignore": "1",
+        "net.ipv4.conf.users.arp_announce": "2",
+        "net.ipv6.conf.users.forwarding": "0",
+        "net.ipv6.conf.users.accept_ra": "0",
+        "net.ipv6.conf.users.accept_redirects": "0",
+        "net.ipv4.conf.servers.accept_redirects": "0",
+        "net.ipv4.conf.servers.send_redirects": "0",
+        "net.ipv4.conf.servers.accept_source_route": "0",
+        "net.ipv4.conf.servers.rp_filter": "1",
+        "net.ipv4.conf.servers.arp_ignore": "1",
+        "net.ipv4.conf.servers.arp_announce": "2",
+        "net.ipv6.conf.servers.forwarding": "0",
+        "net.ipv6.conf.servers.accept_ra": "0",
+        "net.ipv6.conf.servers.accept_redirects": "0",
+        "net.ipv4.conf.soc.accept_redirects": "0",
+        "net.ipv4.conf.soc.send_redirects": "0",
+        "net.ipv4.conf.soc.accept_source_route": "0",
+        "net.ipv4.conf.soc.rp_filter": "1",
+        "net.ipv4.conf.soc.arp_ignore": "1",
+        "net.ipv4.conf.soc.arp_announce": "2",
+        "net.ipv6.conf.soc.forwarding": "0",
+        "net.ipv6.conf.soc.accept_ra": "0",
+        "net.ipv6.conf.soc.accept_redirects": "0"
+      },
+      "role_file_sha256": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b"
+    },
+    "rollback_timer_state": "inactive",
+    "rollback_executed": false,
+    "backup_directory": "/root/lab02-edge-routing-20261104T162547Z"
+  },
+  "limitations": [
+    "Point-in-time configuration and management connectivity proof; no reboot proof.",
+    "No benign corpus or attack effectiveness measurement is asserted."
+  ],
+  "recorded_at_utc": "2026-11-04T16:25:49.007070+00:00"
+}

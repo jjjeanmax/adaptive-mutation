@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "reviewed_plan_not_boot_verified",
+  "lab_uuid": "94871580-6c4a-417b-bd0b-ef8751df3ce3",
+  "qemu": "/opt/qemu-9.2.2/bin/qemu-system-x86_64",
+  "console": "vnc",
+  "options_mode": "append_once_to_reviewed_existing_options_without_serial_or_chardev",
+  "port_origin": "explicit_operator_assignment_not_discovery_or_node_id_formula",
+  "host_firewall_changes": false,
+  "guest_nic_changes": false,
+  "assignments": [
+    {
+      "node": 6,
+      "hostname": "USERS-QA",
+      "chardev_id": "lab02opusers",
+      "host": "127.0.0.1",
+      "port": 43123,
+      "append_options": "-chardev socket,id=lab02opusers,host=127.0.0.1,port=43123,server=on,wait=off,telnet=on -serial chardev:lab02opusers"
+    },
+    {
+      "node": 7,
+      "hostname": "EXT-ATTACKER",
+      "chardev_id": "lab02opattacker",
+      "host": "127.0.0.1",
+      "port": 43137,
+      "append_options": "-chardev socket,id=lab02opattacker,host=127.0.0.1,port=43137,server=on,wait=off,telnet=on -serial chardev:lab02opattacker"
+    }
+  ],
+  "verification": [
+    "Before the reviewed UI edit and boot, confirm both assigned ports have no listening owner in either TCP family.",
+    "Keep actor nodes stopped while editing and append exactly once without replacing the existing machine, CPU, boot or display options.",
+    "After operator-authorized boot, rediscover actual QEMU argv, runtime, start ticks, MAC, netns and the PID-owned serial listener.",
+    "Require exactly one explicit serial chardev and its exclusively loopback socket; a planned port alone never authorizes a connection.",
+    "Do not connect an HTML/serial client concurrently with the exclusive idle operator shell."
+  ],
+  "limits": [
+    "This file is an operator provisioning plan, not observed runtime evidence or a command runner.",
+    "The operator still discovers the actual endpoint through the existing strict process/socket guard.",
+    "Native wildcard VNC exposure is unchanged and requires a separate review of the real GUI proxy path."
+  ]
+}

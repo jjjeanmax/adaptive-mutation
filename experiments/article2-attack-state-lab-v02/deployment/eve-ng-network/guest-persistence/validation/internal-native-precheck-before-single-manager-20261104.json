@@ -1,0 +1,129 @@
+{
+  "role": "internal",
+  "status": "native_precheck_refused",
+  "hostname": "INTERNAL",
+  "management_mac": "52:54:20:02:05:00",
+  "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+  "fresh_ssh_transport": [
+    "10.10.40.20",
+    "32992",
+    "10.10.40.5",
+    "22"
+  ],
+  "current_socket_verified": true,
+  "stage": "/root/lab02-guest-persistence-precheck-20261104T162200Z",
+  "staged_sources_sha256": {
+    "guest_boundary.py": "ed43533a0dbdf64dee0a21277478d582578fe7b6d003479ee97f827485d40305",
+    "install_persistence.py": "c81cc4033649a08b809ead97d85b66de26beff60e1a09fb0df1b89167027ad8b",
+    "lab02-guest-boundary-load.service": "d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1",
+    "lab02-guest-boundary-verify.service": "36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793"
+  },
+  "original_receipt_path": "/var/lib/lab02/managed-firewall/internal/confirmed.json",
+  "original_receipt_sha256": "21ffc4a42df8692fe35064fd1bbf57af410bbd4f2a909685459a15777268fffb",
+  "original_kernel_algorithm": "json_sort_compact_recursive_strip",
+  "old_kernel_fingerprint_matched": "f09c56ce2061f30a82f4c1aebd108b2b709129f9529bf5da767600916b91b23b",
+  "normalized_kernel_fingerprint": "f09c56ce2061f30a82f4c1aebd108b2b709129f9529bf5da767600916b91b23b",
+  "batch_path": "/var/lib/lab02/managed-firewall/internal/first-apply.nft",
+  "batch_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366",
+  "confirmation_path": "/root/lab02-guest-persistence-precheck-20261104T162200Z/current-boot-confirmation.json",
+  "confirmation_sha256": "06e859ec9a52c300e108bf0528ba0625f9665cf38c87c546cf8f5b3a2fe8ddea",
+  "rollback_timer": {
+    "code": 0,
+    "stdout": "LoadState=not-found\nActiveState=inactive\nSubState=dead\n",
+    "stderr": ""
+  },
+  "lab02_timers": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "cli_check": {
+    "code": 2,
+    "stdout": "",
+    "stderr": "Refused installation; preserve any partial files and current rules for console review.\n"
+  },
+  "diagnostic": {
+    "status": "refused",
+    "reason": "another_firewall_manager_requires_separate_review"
+  },
+  "native_unit_graph": {
+    "systemd-networkd.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice -.mount\nWants=network.target netplan-ovs-cleanup.service systemd-networkd.socket\nBefore=update-notifier-motd.timer systemd-networkd-wait-online.service apt-daily-upgrade.service shutdown.target ua-timer.service update-notifier-download.timer multi-user.target network.target apt-daily.service ubuntu-advantage.service initrd-switch-root.target\nAfter=systemd-udevd.service systemd-sysusers.service systemd-journald.socket system.slice systemd-sysctl.service systemd-networkd.socket network-pre.target -.mount\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "systemd-networkd-wait-online.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice\nWants=\nBefore=cloud-init.service shutdown.target network-online.target\nAfter=systemd-networkd.service system.slice systemd-journald.socket\nLoadState=loaded\nActiveState=inactive\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "network-online.target": {
+      "code": 0,
+      "stdout": "Requires=\nWants=systemd-networkd-wait-online.service\nBefore=shutdown.target ssh.service apt-daily.service update-notifier-download.timer iscsid.service open-iscsi.service lab02-api.service cloud-final.service fwupd-refresh.service update-notifier-motd.timer apt-daily-upgrade.service lab02-dns.service ubuntu-advantage.service cloud-config.service rc-local.service motd-news.service pollinate.service ua-timer.service\nAfter=systemd-networkd-wait-online.service network.target cloud-init.service\nLoadState=loaded\nActiveState=active\nUnitFileState=static\n",
+      "stderr": ""
+    },
+    "ssh.service": {
+      "code": 0,
+      "stdout": "Requires=system.slice -.mount sysinit.target\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=network.target network-online.target system.slice basic.target auditd.service systemd-journald.socket sysinit.target pollinate.service cloud-init.service -.mount\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "ssh.socket": {
+      "code": 0,
+      "stdout": "Requires=\nWants=\nBefore=\nAfter=\nLoadState=masked\nActiveState=inactive\nUnitFileState=masked\n",
+      "stderr": ""
+    },
+    "lab02-api.service": {
+      "code": 0,
+      "stdout": "Requires=lab02-ldap.service lab02-db.service sysinit.target -.mount system.slice\nWants=tmp.mount network-online.target\nBefore=shutdown.target multi-user.target\nAfter=tmp.mount -.mount system.slice lab02-ldap.service systemd-tmpfiles-setup.service lab02-db.service sysinit.target systemd-journald.socket network-online.target basic.target\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "lab02-db.service": {
+      "code": 0,
+      "stdout": "Requires=-.mount sysinit.target system.slice\nWants=\nBefore=multi-user.target shutdown.target lab02-api.service\nAfter=network.target systemd-journald.socket -.mount system.slice basic.target sysinit.target\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "lab02-ldap.service": {
+      "code": 0,
+      "stdout": "Requires=-.mount sysinit.target system.slice\nWants=\nBefore=multi-user.target shutdown.target lab02-api.service\nAfter=basic.target network.target system.slice -.mount sysinit.target systemd-journald.socket\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "lab02-dns.service": {
+      "code": 0,
+      "stdout": "Requires=sysinit.target -.mount system.slice\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=network-online.target systemd-journald.socket sysinit.target basic.target -.mount system.slice\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    }
+  },
+  "staged_unit_verify": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "firewall_managers": {
+    "nftables.service": {
+      "code": 0,
+      "stdout": "LoadState=loaded\nActiveState=inactive\nUnitFileState=disabled\n",
+      "stderr": ""
+    },
+    "ufw.service": {
+      "code": 0,
+      "stdout": "LoadState=loaded\nActiveState=active\nUnitFileState=enabled\n",
+      "stderr": ""
+    },
+    "firewalld.service": {
+      "code": 0,
+      "stdout": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "stderr": ""
+    },
+    "docker.service": {
+      "code": 0,
+      "stdout": "LoadState=not-found\nActiveState=inactive\nUnitFileState=\n",
+      "stderr": ""
+    }
+  },
+  "nft_changes": false,
+  "sysctl_changes": false,
+  "services_installed_started_enabled_restarted": false,
+  "rebooted": false,
+  "checked_at_utc": "2026-11-04T16:22:24.000343+00:00",
+  "pinned_host_fingerprint": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc"
+}

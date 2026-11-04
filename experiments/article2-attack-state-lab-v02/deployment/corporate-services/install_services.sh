@@ -73,9 +73,11 @@ if [[ $ROLE == internal ]]; then
   install_file etc/bind/lab02.named.conf 0644
   install_file etc/bind/lab02.db.lab.test 0644
   for unit in api ldap dns; do install_file "etc/systemd/system/lab02-$unit.service" 0644; done
-  /usr/sbin/slapd -Tt -f /etc/ldap/lab02/slapd.conf
+  # A fresh MDB does not exist until slapadd; first validate configuration only.
+  /usr/sbin/slapd -Tt -u -f /etc/ldap/lab02/slapd.conf
   /usr/sbin/slapadd -f /etc/ldap/lab02/slapd.conf -l "$BUNDLE/bootstrap/directory.ldif"
   chown -R openldap:openldap /var/lib/ldap/lab02
+  /usr/sbin/slapd -Tt -f /etc/ldap/lab02/slapd.conf
   named-checkconf /etc/bind/lab02.named.conf
   named-checkzone lab.test /etc/bind/lab02.db.lab.test
   install -d -o postgres -g postgres -m 0755 /run/lab02-db

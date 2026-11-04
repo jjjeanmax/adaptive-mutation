@@ -22,6 +22,8 @@ from operator_contract import Refused, TARGETS, select_process, validate_guest_i
 # interpolated, and raw argv remain internal to validation rather than output.
 REMOTE_INVENTORY = r'''import ipaddress,json,os,pathlib
 records=[]
+host_netns=os.readlink('/proc/1/ns/net')
+if os.readlink('/proc/self/ns/net')!=host_netns:raise SystemExit('Inventory is not in the host network namespace')
 for entry in pathlib.Path('/proc').iterdir():
  if not entry.name.isdigit():continue
  try:
@@ -47,6 +49,7 @@ for entry in pathlib.Path('/proc').iterdir():
     listeners.append({'host':str(ipaddress.ip_address(octets)),'port':int(port,16)})
   records.append({'pid':int(entry.name),'start_ticks':int(stat[19]),'argv':argv,
     'exe':os.readlink(entry/'exe'),'root':os.readlink(entry/'root'),'cwd':os.readlink(entry/'cwd'),
+    'netns':os.readlink(entry/'ns/net'),'host_netns':host_netns,
     'listeners':listeners})
  except FileNotFoundError:continue
  if len(records)>24:raise SystemExit('Too many QEMU processes')
@@ -55,6 +58,27 @@ print(json.dumps(records))
 
 IDENTITY_PROGRAM = "import json,os,pathlib,pwd,subprocess; print(json.dumps({'hostname':pathlib.Path('/etc/hostname').read_text().strip(),'user':pwd.getpwuid(os.geteuid()).pw_name,'uid':os.geteuid(),'interfaces':json.loads(subprocess.check_output(['ip','-j','address']))}))"
 NORMAL_COMMAND = "/usr/bin/timeout --signal=TERM --kill-after=2 30s /usr/bin/python3 /opt/lab02-operator/normal_client.py --credentials /home/lab02/.config/lab02-normal/users.json --ca /opt/lab02-operator/client-trust-ca.crt --username "
+POWEROFF_PROGRAM = "import json,subprocess; subprocess.run(['sudo','-n','systemd-run','--quiet','--unit=lab02-operator-poweroff','--on-active=3s','/sbin/poweroff'],check=True); print(json.dumps({'shutdown_scheduled':True,'delay_s':3}))"
+POWEROFF_COMMAND = "/usr/bin/python3 -c " + shlex.quote(POWEROFF_PROGRAM)
+READINESS_PROGRAM = """import hashlib,importlib.util,json,os,pathlib,socket,sys
+result={'python':sys.version.split()[0],'requests_available':importlib.util.find_spec('requests') is not None,'files':{},'dns':{}}
+for name in ['/opt/lab02-operator/normal_client.py','/opt/lab02-operator/client-trust-ca.crt','/home/lab02/.config/lab02-normal/users.json']:
+ p=pathlib.Path(name)
+ try:
+  s=p.stat();v={'mode':oct(s.st_mode & 0o777),'uid':s.st_uid,'readable':os.access(p,os.R_OK),'symlink':p.is_symlink()}
+  if name.startswith('/opt/') and v['readable']:v['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+ except OSError as e:v={'error':type(e).__name__}
+ result['files'][name]=v
+try:result['dns']={'addresses':sorted({r[4][0] for r in socket.getaddrinfo('api.lab.test',443,type=socket.SOCK_STREAM)})}
+except OSError as e:result['dns']={'error':type(e).__name__}
+try:
+ import requests
+ session=requests.Session();session.trust_env=False
+ response=session.get('https://api.lab.test/api/session',verify='/opt/lab02-operator/client-trust-ca.crt',timeout=4)
+ result['https_probe']={'method':'GET','route':'/api/session','status':response.status_code}
+except Exception as e:result['https_probe']={'error':type(e).__name__}
+print(json.dumps(result))"""
+READINESS_COMMAND = "/usr/bin/timeout --signal=TERM --kill-after=2 8s /usr/bin/python3 -c " + shlex.quote(READINESS_PROGRAM)
 ANSI = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))")
 
 
@@ -135,7 +159,7 @@ class Console:
 
     def execute(self, command, timeout):
         allowed = {"/usr/bin/python3 -c " + shlex.quote(IDENTITY_PROGRAM),
-                   NORMAL_COMMAND + "alice", NORMAL_COMMAND + "bob"}
+                   NORMAL_COMMAND + "alice", NORMAL_COMMAND + "bob", POWEROFF_COMMAND, READINESS_COMMAND}
         if command not in allowed:raise Refused("operator_command_not_allowlisted")
         if not 0 < timeout <= 35:raise Refused("operator_deadline_limit")
         if self.commands >= 2:raise Refused("operator_command_limit")
@@ -177,10 +201,11 @@ def connect(args):
 
 
 def run(args):
-    if args.action not in ("inventory", "health", "normal") or args.node not in TARGETS:
+    if args.action not in ("inventory", "health", "normal", "poweroff", "readiness") or args.node not in TARGETS:
         raise Refused("unsupported_operator_action")
     if args.username not in ("alice", "bob"):raise Refused("unsupported_normal_user")
     if args.action == "normal" and args.node != 6:raise Refused("normal_traffic_only_from_users")
+    if args.action == "readiness" and args.node != 6:raise Refused("client_readiness_only_from_users")
     ssh = connect(args)
     try:
         selected = select_process(inventory(ssh), args.node)
@@ -197,6 +222,13 @@ def run(args):
             result["guest"] = validate_guest_identity(value, args.node)
             if args.action == "normal":
                 result["transactions"] = validate_normal_result(console.execute(NORMAL_COMMAND + args.username, 35))
+            if args.action == "readiness":
+                result["client_readiness"] = console.execute(READINESS_COMMAND, 12)
+            if args.action == "poweroff":
+                requested = console.execute(POWEROFF_COMMAND, 10)
+                if requested != {"shutdown_scheduled": True, "delay_s": 3}:raise Refused("unexpected_poweroff_request")
+                result["shutdown_request"] = requested
+                result["stopped_process_verified"] = False
             result["completed_utc"] = datetime.now(timezone.utc).isoformat()
             return result
         finally:channel.close()
@@ -205,7 +237,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("inventory", "health", "normal"))
+    parser.add_argument("action", choices=("inventory", "health", "normal", "poweroff", "readiness"))
     parser.add_argument("--node", required=True, type=int, choices=(6, 7))
     parser.add_argument("--host", choices=("192.168.125.10", "192.168.125.129"), default="192.168.125.10")
     parser.add_argument("--known-hosts", required=True)

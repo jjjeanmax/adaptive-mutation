@@ -1,15 +1,38 @@
 # Lab02 host delivery boundary
 
-Status: source and fixture tests only. No host rules have been applied or packet
-tests run by this component. This protects the EVE host boundary; EDGE still
-needs its own reviewed routing, firewall and NAT policy.
+Status: the owned bridge INPUT guard was applied and native-checked on EVE7 on
+2026-11-04. The [apply receipt](validation/host-guard-apply-20261104T155621Z.json),
+[packet controls](validation/host-guard-packet-controls-recovered-20261104T160303Z.json)
+and [USERS lifecycle check](validation/host-guard-users6-present-20261104T160508Z.json)
+record the actual scope. Two permitted DMZ ARP exchanges succeeded; two EXT ARP
+requests for the EVE management IP received no replies; two host-directed ICMP
+frames were observed at ingress with zero matching pnet0 egress and increased
+owned drop counters. The initial capture-reader timeout and recovery from the
+existing PCAP are retained. No extra probe frames were sent.
+
+These are bounded ARP/IPv4 checks, not complete IPv6/VLAN coverage or a corporate
+traffic experiment. No vendor table, host forwarding or route was changed.
+Guest boundaries and EDGE forwarding are separate controls. Persistence across
+an EVE host reboot remains unverified; actors must not automatically start.
+
+## Explicit EVE7 datapath review
+
+The original `render_host_guard.py --check-runtime` still refuses this host's
+veth members and existing vendor bridge tables. It was not weakened or reported
+as passing. The separate `eve7_preflight.py` checks the reviewed boot fingerprint
+in `eve7-reviewed-boot-20261104.json`: actual QEMU MAC/TAP bindings, the native
+n0 BPF consume/drop/redirect program and reciprocal map, PUN/BUN veth peers and
+bridge masters, TC hooks, vendor rules, sysctls and absence of host addresses.
+It permits only explicitly selected running nodes and independently checks the
+exact owned guard when present. Re-observe membership after node lifecycle
+changes; source tests do not replace this native check.
 
 ## Selected layout
 
 All six internal networks must use separate Linux bridges: EXT, DMZ, USERS,
 SERVERS, MGMT and SOC-NET. The EVE host must have **no IPv4 or IPv6 address on
-any of them**. This is the required layout; the complete runtime bridge
-inventory and isolation have not yet been verified.
+any of them**. This layout and the actual BPF/veth attachments were checked in
+the recorded EVE7 snapshots; refresh that inventory after lifecycle changes.
 Cloud0/pnet0 is the EVE management uplink and is outside this guard. Attacker and
 USERS have no Cloud0 or MGMT NIC. Operator access to them uses their EVE serial
 console, rather than an extra management NIC in the traffic generators.
@@ -19,8 +42,9 @@ interfaces. The operator uses SOC as an SSH bastion through `direct-tcpip`;
 the private operator key stays on Windows, and SSH agent forwarding is not
 needed. SOC's IPv4/IPv6 forwarding sysctls are verified disabled. A guest
 firewall still needs to enforce default-drop forwarding and an input policy
-that permits operator SSH only on the Cloud0 interface; that firewall has not
-been applied or verified. Enable explicit MGMT collector ports only when those
+that permits operator SSH only on the Cloud0 interface; the SOC filter now has
+its separate fresh-SSH confirmation receipt under `guest-policies/`. Enable
+explicit MGMT collector ports only when those
 services exist.
 There is no EVE host address such as `10.10.40.254` to expose on MGMT.
 
@@ -110,7 +134,9 @@ edits vendor firewall files. The table is `lab02_host_` followed by the lab
 UUID's 32 hexadecimal digits. Its ownership comment includes the full UUID.
 The batch is installed using nft's
 [atomic file transaction](https://wiki.nftables.org/wiki-nftables/index.php/Atomic_rule_replacement).
-These syntax and live behavior checks have not yet been executed here.
+The legacy validator above refuses the current EVE7 indirect datapath. Use the
+separately reviewed EVE7 preflight and retain its native receipts; do not skip
+that refusal or flush vendor tables to make this example run.
 
 Keep the created table listing, generated-file hash, inventory, kernel/nft
 versions and packet-test results. The renderer is initial-apply readiness,

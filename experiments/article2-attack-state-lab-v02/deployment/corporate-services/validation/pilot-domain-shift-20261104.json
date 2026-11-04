@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "kind": "frozen_model_pilot_domain_diagnostic_not_benchmark",
+  "recorded_at_utc": "2026-11-04T16:58:39.549363+00:00",
+  "model_variant": "P2",
+  "model_sha256": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "windows_sha256": "d2938fb77d7ae6775a60514a9dd9f48dfa4ae66fb5fa3eabca6d22ba62fb8044",
+  "feature_source_sha256": "3b4fcf88ce3a7cf5871fc3ed446d15d0f8ca8189f1f977ebc6943047c9602ee9",
+  "feature_count": 42,
+  "training_scaler_population": "all frozen supervised training rows across q0-q5, not a benign-only traffic baseline",
+  "frozen_benign_profile_fit_samples": 7632,
+  "interpretation": "Additive centered q2-versus-q0 linear-score association for these fixed inputs. Not causal feature importance, not the full multiclass/gated decision explanation, not a validated OOD detector. No data/model/threshold fitting or input retiming.",
+  "artifact_or_input_changes": false,
+  "accuracy_claim": false,
+  "independent_test_claim": false,
+  "records": [
+    {
+      "family_id": "enterprise-2e1afc9b090f156af3d830dc",
+      "window_index": 312,
+      "event_count": 1,
+      "auth_attempts": 0,
+      "auth_failures": 0,
+      "anomaly_score": 4.1723064501767215,
+      "raw_p2_distribution": {
+        "q0": 7.203777499657608e-06,
+        "q1": 7.067917774373754e-08,
+        "q2": 0.9998219199471373,
+        "q3": 1.2967386975772785e-06,
+        "q4": 0.00016672642595445946,
+        "q5": 2.7824315331025805e-06
+      },
+      "q2_minus_q0_intercept": -4.520981904190191,
+      "all_feature_contribution": 16.361708825073354,
+      "remaining_feature_contribution": -13.052035245643836,
+      "q2_minus_q0_logit": 11.840726920883164,
+      "top_centered_contributions": [
+        {
+          "feature": "source_untrusted_external_fraction",
+          "observed_value": 1.0,
+          "supervised_training_mean": 0.3389423076923077,
+          "supervised_training_scale": 0.4733502083536975,
+          "standardized_value": 1.3965509693274196,
+          "q2_minus_q0_coefficient": 8.299515472354146,
+          "centered_logit_contribution": 11.5906963778641,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "rate_per_s",
+          "observed_value": 0.0,
+          "supervised_training_mean": 95.48341340467634,
+          "supervised_training_scale": 41.30762271168664,
+          "standardized_value": -2.3115204201199995,
+          "q2_minus_q0_coefficient": -4.78225011713907,
+          "centered_logit_contribution": 11.05426879988822,
+          "frozen_benign_anomaly_profile": {
+            "median": 107.69230769230778,
+            "robust_scale": 9.7753846153838
+          }
+        },
+        {
+          "feature": "route_entropy_bits",
+          "observed_value": -0.0,
+          "supervised_training_mean": 1.0135966959313985,
+          "supervised_training_scale": 1.2068130924040381,
+          "standardized_value": -0.8398953427926922,
+          "q2_minus_q0_coefficient": -8.1679953328012,
+          "centered_logit_contribution": 6.860261239972173,
+          "frozen_benign_anomaly_profile": {
+            "median": 1.4353713907745331,
+            "robust_scale": 1.6549253917948163
+          }
+        },
+        {
+          "feature": "source_context_missing_fraction",
+          "observed_value": 1.0,
+          "supervised_training_mean": 0.21153846153846154,
+          "supervised_training_scale": 0.4083992419537679,
+          "standardized_value": 1.9306145983267882,
+          "q2_minus_q0_coefficient": -1.7216973498141868,
+          "centered_logit_contribution": -3.323934037451812,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "event_count",
+          "observed_value": 1.0,
+          "supervised_training_mean": 9.419070512820513,
+          "supervised_training_scale": 6.7893652378289,
+          "standardized_value": -1.2400379443296468,
+          "q2_minus_q0_coefficient": -2.606736112572701,
+          "centered_logit_contribution": 3.232451690444507,
+          "frozen_benign_anomaly_profile": {
+            "median": 8.0,
+            "robust_scale": 8.8956
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "enterprise-45fb495b4923678876725e13",
+      "window_index": 312,
+      "event_count": 1,
+      "auth_attempts": 0,
+      "auth_failures": 0,
+      "anomaly_score": 3.5535409536556952,
+      "raw_p2_distribution": {
+        "q0": 3.599058683240386e-07,
+        "q1": 1.4597227218994117e-07,
+        "q2": 0.9998495165271533,
+        "q3": 1.2171882094124077e-06,
+        "q4": 0.0001470361064622996,
+        "q5": 1.7243000346431977e-06
+      },
+      "q2_minus_q0_intercept": -4.520981904190191,
+      "all_feature_contribution": 19.358254725958535,
+      "remaining_feature_contribution": -9.716260447468581,
+      "q2_minus_q0_logit": 14.837272821768344,
+      "top_centered_contributions": [
+        {
+          "feature": "source_untrusted_external_fraction",
+          "observed_value": 1.0,
+          "supervised_training_mean": 0.3389423076923077,
+          "supervised_training_scale": 0.4733502083536975,
+          "standardized_value": 1.3965509693274196,
+          "q2_minus_q0_coefficient": 8.299515472354146,
+          "centered_logit_contribution": 11.5906963778641,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "rate_per_s",
+          "observed_value": 0.0,
+          "supervised_training_mean": 95.48341340467634,
+          "supervised_training_scale": 41.30762271168664,
+          "standardized_value": -2.3115204201199995,
+          "q2_minus_q0_coefficient": -4.78225011713907,
+          "centered_logit_contribution": 11.05426879988822,
+          "frozen_benign_anomaly_profile": {
+            "median": 107.69230769230778,
+            "robust_scale": 9.7753846153838
+          }
+        },
+        {
+          "feature": "route_entropy_bits",
+          "observed_value": -0.0,
+          "supervised_training_mean": 1.0135966959313985,
+          "supervised_training_scale": 1.2068130924040381,
+          "standardized_value": -0.8398953427926922,
+          "q2_minus_q0_coefficient": -8.1679953328012,
+          "centered_logit_contribution": 6.860261239972173,
+          "frozen_benign_anomaly_profile": {
+            "median": 1.4353713907745331,
+            "robust_scale": 1.6549253917948163
+          }
+        },
+        {
+          "feature": "anomaly_score",
+          "observed_value": 3.5535409536556952,
+          "supervised_training_mean": 5.412698369249101,
+          "supervised_training_scale": 1.48774807167957,
+          "standardized_value": -1.24964532032264,
+          "q2_minus_q0_coefficient": 2.9313621034455677,
+          "centered_logit_contribution": -3.6631629347418846,
+          "frozen_benign_anomaly_profile": null
+        },
+        {
+          "feature": "event_count",
+          "observed_value": 1.0,
+          "supervised_training_mean": 9.419070512820513,
+          "supervised_training_scale": 6.7893652378289,
+          "standardized_value": -1.2400379443296468,
+          "q2_minus_q0_coefficient": -2.606736112572701,
+          "centered_logit_contribution": 3.232451690444507,
+          "frozen_benign_anomaly_profile": {
+            "median": 8.0,
+            "robust_scale": 8.8956
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "enterprise-8f95efc5fa92595953540bf8",
+      "window_index": 312,
+      "event_count": 1,
+      "auth_attempts": 0,
+      "auth_failures": 0,
+      "anomaly_score": 3.5535409536556952,
+      "raw_p2_distribution": {
+        "q0": 3.599058683240386e-07,
+        "q1": 1.4597227218994117e-07,
+        "q2": 0.9998495165271533,
+        "q3": 1.2171882094124077e-06,
+        "q4": 0.0001470361064622996,
+        "q5": 1.7243000346431977e-06
+      },
+      "q2_minus_q0_intercept": -4.520981904190191,
+      "all_feature_contribution": 19.358254725958535,
+      "remaining_feature_contribution": -9.716260447468581,
+      "q2_minus_q0_logit": 14.837272821768344,
+      "top_centered_contributions": [
+        {
+          "feature": "source_untrusted_external_fraction",
+          "observed_value": 1.0,
+          "supervised_training_mean": 0.3389423076923077,
+          "supervised_training_scale": 0.4733502083536975,
+          "standardized_value": 1.3965509693274196,
+          "q2_minus_q0_coefficient": 8.299515472354146,
+          "centered_logit_contribution": 11.5906963778641,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "rate_per_s",
+          "observed_value": 0.0,
+          "supervised_training_mean": 95.48341340467634,
+          "supervised_training_scale": 41.30762271168664,
+          "standardized_value": -2.3115204201199995,
+          "q2_minus_q0_coefficient": -4.78225011713907,
+          "centered_logit_contribution": 11.05426879988822,
+          "frozen_benign_anomaly_profile": {
+            "median": 107.69230769230778,
+            "robust_scale": 9.7753846153838
+          }
+        },
+        {
+          "feature": "route_entropy_bits",
+          "observed_value": -0.0,
+          "supervised_training_mean": 1.0135966959313985,
+          "supervised_training_scale": 1.2068130924040381,
+          "standardized_value": -0.8398953427926922,
+          "q2_minus_q0_coefficient": -8.1679953328012,
+          "centered_logit_contribution": 6.860261239972173,
+          "frozen_benign_anomaly_profile": {
+            "median": 1.4353713907745331,
+            "robust_scale": 1.6549253917948163
+          }
+        },
+        {
+          "feature": "anomaly_score",
+          "observed_value": 3.5535409536556952,
+          "supervised_training_mean": 5.412698369249101,
+          "supervised_training_scale": 1.48774807167957,
+          "standardized_value": -1.24964532032264,
+          "q2_minus_q0_coefficient": 2.9313621034455677,
+          "centered_logit_contribution": -3.6631629347418846,
+          "frozen_benign_anomaly_profile": null
+        },
+        {
+          "feature": "event_count",
+          "observed_value": 1.0,
+          "supervised_training_mean": 9.419070512820513,
+          "supervised_training_scale": 6.7893652378289,
+          "standardized_value": -1.2400379443296468,
+          "q2_minus_q0_coefficient": -2.606736112572701,
+          "centered_logit_contribution": 3.232451690444507,
+          "frozen_benign_anomaly_profile": {
+            "median": 8.0,
+            "robust_scale": 8.8956
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "enterprise-a25e65a57886e4bf4f3ae2b6",
+      "window_index": 312,
+      "event_count": 3,
+      "auth_attempts": 1,
+      "auth_failures": 0,
+      "anomaly_score": 5.998330491820449,
+      "raw_p2_distribution": {
+        "q0": 0.4228251309145411,
+        "q1": 1.2339603670103936e-09,
+        "q2": 0.5726786290184368,
+        "q3": 1.3368574871083674e-05,
+        "q4": 0.004482293277683711,
+        "q5": 5.769805070356004e-07
+      },
+      "q2_minus_q0_intercept": -4.520981904190191,
+      "all_feature_contribution": 4.824347915225731,
+      "remaining_feature_contribution": -4.2509321533050795,
+      "q2_minus_q0_logit": 0.30336601103554006,
+      "top_centered_contributions": [
+        {
+          "feature": "rate_per_s",
+          "observed_value": 9.614935309058566,
+          "supervised_training_mean": 95.48341340467634,
+          "supervised_training_scale": 41.30762271168664,
+          "standardized_value": -2.0787562309007943,
+          "q2_minus_q0_coefficient": -4.78225011713907,
+          "centered_logit_contribution": 9.941132228728897,
+          "frozen_benign_anomaly_profile": {
+            "median": 107.69230769230778,
+            "robust_scale": 9.7753846153838
+          }
+        },
+        {
+          "feature": "source_untrusted_external_fraction",
+          "observed_value": 0.0,
+          "supervised_training_mean": 0.3389423076923077,
+          "supervised_training_scale": 0.4733502083536975,
+          "standardized_value": -0.716049769727877,
+          "q2_minus_q0_coefficient": 8.299515472354146,
+          "centered_logit_contribution": -5.942866142832139,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "operation_entropy",
+          "observed_value": 0.9182958340544896,
+          "supervised_training_mean": 0.19665506005110148,
+          "supervised_training_scale": 0.45012096919619937,
+          "standardized_value": 1.6032151874462848,
+          "q2_minus_q0_coefficient": 3.129463978407161,
+          "centered_logit_contribution": 5.0172041787484325,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "event_count",
+          "observed_value": 3.0,
+          "supervised_training_mean": 9.419070512820513,
+          "supervised_training_scale": 6.7893652378289,
+          "standardized_value": -0.9454595957004664,
+          "q2_minus_q0_coefficient": -2.606736112572701,
+          "centered_logit_contribution": 2.4645636710907914,
+          "frozen_benign_anomaly_profile": {
+            "median": 8.0,
+            "robust_scale": 8.8956
+          }
+        },
+        {
+          "feature": "post_fraction",
+          "observed_value": 0.5,
+          "supervised_training_mean": 0.0673076923076923,
+          "supervised_training_scale": 0.2505541196306418,
+          "standardized_value": 1.7269415020202732,
+          "q2_minus_q0_coefficient": -1.3924929503355816,
+          "centered_logit_contribution": -2.404753867205171,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "enterprise-eb769e7a02a696f97d7dcc8e",
+      "window_index": 312,
+      "event_count": 1,
+      "auth_attempts": 0,
+      "auth_failures": 0,
+      "anomaly_score": 4.1723064501767215,
+      "raw_p2_distribution": {
+        "q0": 7.203777499657582e-06,
+        "q1": 7.067917774373729e-08,
+        "q2": 0.9998219199471373,
+        "q3": 1.2967386975772761e-06,
+        "q4": 0.00016672642595445917,
+        "q5": 2.7824315331025708e-06
+      },
+      "q2_minus_q0_intercept": -4.520981904190191,
+      "all_feature_contribution": 16.361708825073354,
+      "remaining_feature_contribution": -13.052035245643836,
+      "q2_minus_q0_logit": 11.840726920883164,
+      "top_centered_contributions": [
+        {
+          "feature": "source_untrusted_external_fraction",
+          "observed_value": 1.0,
+          "supervised_training_mean": 0.3389423076923077,
+          "supervised_training_scale": 0.4733502083536975,
+          "standardized_value": 1.3965509693274196,
+          "q2_minus_q0_coefficient": 8.299515472354146,
+          "centered_logit_contribution": 11.5906963778641,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "rate_per_s",
+          "observed_value": 0.0,
+          "supervised_training_mean": 95.48341340467634,
+          "supervised_training_scale": 41.30762271168664,
+          "standardized_value": -2.3115204201199995,
+          "q2_minus_q0_coefficient": -4.78225011713907,
+          "centered_logit_contribution": 11.05426879988822,
+          "frozen_benign_anomaly_profile": {
+            "median": 107.69230769230778,
+            "robust_scale": 9.7753846153838
+          }
+        },
+        {
+          "feature": "route_entropy_bits",
+          "observed_value": -0.0,
+          "supervised_training_mean": 1.0135966959313985,
+          "supervised_training_scale": 1.2068130924040381,
+          "standardized_value": -0.8398953427926922,
+          "q2_minus_q0_coefficient": -8.1679953328012,
+          "centered_logit_contribution": 6.860261239972173,
+          "frozen_benign_anomaly_profile": {
+            "median": 1.4353713907745331,
+            "robust_scale": 1.6549253917948163
+          }
+        },
+        {
+          "feature": "source_context_missing_fraction",
+          "observed_value": 1.0,
+          "supervised_training_mean": 0.21153846153846154,
+          "supervised_training_scale": 0.4083992419537679,
+          "standardized_value": 1.9306145983267882,
+          "q2_minus_q0_coefficient": -1.7216973498141868,
+          "centered_logit_contribution": -3.323934037451812,
+          "frozen_benign_anomaly_profile": {
+            "median": 0.0,
+            "robust_scale": 1e-06
+          }
+        },
+        {
+          "feature": "event_count",
+          "observed_value": 1.0,
+          "supervised_training_mean": 9.419070512820513,
+          "supervised_training_scale": 6.7893652378289,
+          "standardized_value": -1.2400379443296468,
+          "q2_minus_q0_coefficient": -2.606736112572701,
+          "centered_logit_contribution": 3.232451690444507,
+          "frozen_benign_anomaly_profile": {
+            "median": 8.0,
+            "robust_scale": 8.8956
+          }
+        }
+      ]
+    }
+  ]
+}

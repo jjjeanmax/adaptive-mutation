@@ -1,0 +1,84 @@
+{
+  "status": "four_native_prechecks_passed_after_explicit_unused_ufw_manager_migration",
+  "nodes": [
+    {
+      "role": "mtd",
+      "status": "native_precheck_passed",
+      "hostname": "MTD-CONTROLLER",
+      "boot_id": "dc1d85d3-149f-43bd-9831-df1233d6ecc0",
+      "stage": "/root/lab02-guest-persistence-precheck-20261104T163200Z",
+      "pinned_host_fingerprint": "SHA256:X7isi/Hgh4iNNPaQaPKusmVE0UzoCPOEVC/MPPa0aWE",
+      "old_kernel_fingerprint_matched": "f6ff3bad185e726534b44d9c981ddbd921401cb08bcd150899d0a70adf502de9",
+      "normalized_kernel_fingerprint": "f6ff3bad185e726534b44d9c981ddbd921401cb08bcd150899d0a70adf502de9",
+      "batch_sha256": "35331094aca2ba4ba348831dbc05c84f568be99fa2a857e38065b003ce4e23d4",
+      "diagnostic": {
+        "status": "not_needed"
+      }
+    },
+    {
+      "role": "dmz",
+      "status": "native_precheck_passed",
+      "hostname": "DMZ",
+      "boot_id": "b33e2260-02ab-428d-b78f-3c7beda638a8",
+      "stage": "/root/lab02-guest-persistence-precheck-20261104T163200Z",
+      "pinned_host_fingerprint": "SHA256:sFUH6PhpLehU5ohWdUOUSgALc7TzGbVBpP3rlAnLbTw",
+      "old_kernel_fingerprint_matched": "77af4804816c9d1dba952ebd547bf1fcb81772e226f0b68a555873f70fda8df4",
+      "normalized_kernel_fingerprint": "77af4804816c9d1dba952ebd547bf1fcb81772e226f0b68a555873f70fda8df4",
+      "batch_sha256": "cda1b1eb16f65c12c6019eb05c95867bb3463189532252636fb36ddcca7a2d7c",
+      "diagnostic": {
+        "status": "not_needed"
+      }
+    },
+    {
+      "role": "internal",
+      "status": "native_precheck_passed",
+      "hostname": "INTERNAL",
+      "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+      "stage": "/root/lab02-guest-persistence-precheck-20261104T163200Z",
+      "pinned_host_fingerprint": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc",
+      "old_kernel_fingerprint_matched": "f09c56ce2061f30a82f4c1aebd108b2b709129f9529bf5da767600916b91b23b",
+      "normalized_kernel_fingerprint": "f09c56ce2061f30a82f4c1aebd108b2b709129f9529bf5da767600916b91b23b",
+      "batch_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366",
+      "diagnostic": {
+        "status": "not_needed"
+      }
+    },
+    {
+      "role": "soc",
+      "status": "native_precheck_passed",
+      "hostname": "SOC-LAB02",
+      "boot_id": "7fe02a93-4c10-4ee5-8829-e32fce0cd0f6",
+      "stage": "/root/lab02-guest-persistence-precheck-20261104T163200Z",
+      "pinned_host_fingerprint": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc",
+      "old_kernel_fingerprint_matched": "d6056d88a70a80d5e421df7ecd29f235445cf06d2e2ff1b3a54790d438d72c1c",
+      "normalized_kernel_fingerprint": "7f528d49eee258803af3f0d2981abda8a2704ae8978493b7f306e183e4f04e55",
+      "batch_sha256": "bdd4c743a852c6e194d3e1d822fb72c4102634e4dd703aaa59c690a015f3ddf7",
+      "diagnostic": {
+        "status": "not_needed"
+      }
+    }
+  ],
+  "staged_only": [
+    "four_reviewed_source_files",
+    "separate_root_current_boot_confirmation"
+  ],
+  "guest_boundary_installed_started_enabled_rebooted": false,
+  "nft_sysctl_network_ssh_mutations": false,
+  "ufw_manager_change": "ENABLED=no unchanged; vendor non-force stop disabled guard then systemctl disable; unit inactive/disabled on all4; fresh pinned SSH and exact kernel/network snapshot match",
+  "ufw_migration_reports": [
+    "mtd-ufw-manager-migration-20261104.json",
+    "dmz-ufw-manager-migration-20261104.json",
+    "internal-ufw-manager-migration-20261104.json",
+    "soc-ufw-manager-migration-20261104.json"
+  ],
+  "prior_refusals_preserved": [
+    "mtd-native-precheck-before-single-manager-20261104.json",
+    "dmz-native-precheck-before-single-manager-20261104.json",
+    "internal-native-precheck-before-single-manager-20261104.json",
+    "soc-native-precheck-before-single-manager-20261104.json"
+  ],
+  "soc_source_change": "Pin actual SOC-LAB02, retain CLI role soc; guest hostname unchanged",
+  "fixtures": "18 passed after actual hostname regression",
+  "staged_systemd_verify": "code0 on all4; installed dependency graph not yet verified",
+  "edge_touched": false
+}
