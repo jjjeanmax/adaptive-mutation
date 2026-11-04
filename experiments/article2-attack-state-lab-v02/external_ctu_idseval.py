@@ -99,7 +99,7 @@ def load_archive(archive,window_s=1):
  if len(capture_stats)<3: raise RuntimeError(f"expected >=3 labeled capture files, found {len(capture_stats)}")
  return samples,capture_stats,mixed_total
 
-def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100):
+def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100,group_ids=None,min_group_windows=20):
  scores=np.asarray(scores,dtype=float)
  if scores.ndim!=1 or not np.isfinite(scores).all() or not 0<target_fpr<1:
   raise ValueError("invalid benign calibration scores or target FPR")
@@ -107,12 +107,31 @@ def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100):
   return {"threshold":1.000001,"calibrated":False,
           "reason":"insufficient_independent_benign_calibration_windows",
           "support":int(len(scores)),"observed_fpr":None}
- max_fp=int(np.floor(target_fpr*len(scores)))
- ordered=np.sort(scores)
- boundary=ordered[len(ordered)-max_fp-1]
- threshold=float(np.nextafter(boundary,np.inf))
+ def threshold_for(values):
+  values=np.sort(np.asarray(values,dtype=float))
+  max_fp=int(np.floor(target_fpr*len(values)))
+  return float(np.nextafter(values[len(values)-max_fp-1],np.inf))
+ pooled_threshold=threshold_for(scores)
+ group_thresholds={}
+ if group_ids is not None:
+  groups=np.asarray(group_ids,dtype=object)
+  if len(groups)!=len(scores): raise ValueError("group_ids length mismatch")
+  for group in sorted(set(groups.tolist())):
+   selected=scores[groups==group]
+   if len(selected)<min_group_windows:
+    return {"threshold":1.000001,"calibrated":False,
+      "reason":"insufficient_per_source_group_calibration_support",
+      "support":int(len(scores)),"observed_fpr":None,"group":str(group),
+      "group_support":int(len(selected))}
+   group_thresholds[str(group)]=threshold_for(selected)
+ threshold=max([pooled_threshold,*group_thresholds.values()])
+ observed=float(np.mean(scores>=threshold))
+ group_fpr={name:float(np.mean(scores[np.asarray(group_ids,dtype=object)==name]>=threshold))
+            for name in group_thresholds} if group_ids is not None else {}
  return {"threshold":threshold,"calibrated":True,"reason":None,
-         "support":int(len(scores)),"observed_fpr":float(np.mean(scores>=threshold))}
+         "support":int(len(scores)),"observed_fpr":observed,
+         "pooled_threshold":pooled_threshold,"per_group_thresholds":group_thresholds,
+         "per_group_fpr":group_fpr,"method":"max of pooled and per-source-group empirical thresholds"}
 
 def evaluate(archive,out,window_s=1,target_fpr=0.01):
  rows,stats,mixed=load_archive(archive,window_s=window_s)
@@ -158,7 +177,8 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
   model.fit(xtr,ytr)
   cal_scores=model.predict_proba(xcal)[:,1]
-  calibration=calibrate_benign_threshold(cal_scores,target_fpr,min_windows=100)
+  calibration=calibrate_benign_threshold(cal_scores,target_fpr,min_windows=100,
+   group_ids=[r["source_group"] for r in calibration_rows],min_group_windows=20)
   threshold=calibration["threshold"]
   calibration_fpr=calibration["observed_fpr"]
   calibrated=calibration["calibrated"]
@@ -229,7 +249,7 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}}
  report={
-  "protocol_id":"ctu-idseval6-capture-and-source-group-disjoint-calibration-v5",
+  "protocol_id":"ctu-idseval6-capture-and-source-group-disjoint-calibration-v6",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
   "task":"binary malicious-vs-benign network-flow window classification only",
   "window_seconds":window_s,"target_calibration_fpr":target_fpr,
