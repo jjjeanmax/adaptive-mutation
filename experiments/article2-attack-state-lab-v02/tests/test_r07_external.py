@@ -22,7 +22,9 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
         from eve_telemetry_ingest import ingest
         with tempfile.TemporaryDirectory() as d:
             src=Path(d)/"conn.log"
-            src.write_text("#separator \x09\n#fields\tts\tid.orig_h\tid.resp_h\tid.resp_p\tproto\tservice\tconn_state\torig_bytes\tresp_bytes\tuid\n1700000000.0\t10.0.20.5\t10.0.30.10\t443\ttcp\tssl\tSF\t100\t200\tC1\n")
+            fields=["ts","id.orig_h","id.resp_h","id.resp_p","proto","service","conn_state","orig_bytes","resp_bytes","uid"]
+            values=["1700000000.0","10.0.20.5","10.0.30.10","443","tcp","ssl","SF","100","200","C1"]
+            src.write_text("#fields"+"\t".join(fields)+"\n"+"\t".join(values)+"\n")
             out=Path(d)/"observations.jsonl"
             meta=ingest([src],out)
             row=__import__("json").loads(out.read_text().strip())
