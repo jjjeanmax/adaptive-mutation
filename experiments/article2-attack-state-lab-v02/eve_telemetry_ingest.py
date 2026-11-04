@@ -10,17 +10,21 @@ This module emits observations only. It never reads scenario IDs, ground-truth
 labels, ATT&CK labels or evaluator predictions.
 """
 from __future__ import annotations
-import argparse, hashlib, json, re
+import argparse, hashlib, json, math, re
 from datetime import datetime, timezone
 from pathlib import Path
 
 def _epoch(value):
-    if value is None: return None
-    try: return float(value)
-    except (TypeError,ValueError): pass
+    if value is None or isinstance(value,bool): return None
+    try:
+        result=float(value)
+        return result if math.isfinite(result) and result>=0 else None
+    except (TypeError,ValueError,OverflowError): pass
     s=str(value).replace("Z","+00:00")
-    try: return datetime.fromisoformat(s).replace(tzinfo=datetime.fromisoformat(s).tzinfo or timezone.utc).timestamp()
-    except ValueError: return None
+    try:
+        result=datetime.fromisoformat(s).replace(tzinfo=datetime.fromisoformat(s).tzinfo or timezone.utc).timestamp()
+        return result if math.isfinite(result) and result>=0 else None
+    except (ValueError,OverflowError): return None
 
 def _num(value):
     try: return float(value) if value not in (None,"","-","(empty)") else 0.0
@@ -50,6 +54,7 @@ def parse_zeek(path):
             yield {"event_id":_event_id("zeek",path,n,r),"source":"flow","occurred_epoch":ts,
               "operation":"connection","result":r.get("conn_state","unknown"),
               "target":target,"subject_id":src,"session_id":r.get("uid","unknown"),
+              "peer_ip":src,"sensor_id":"zeek","asset_id":dst,
               "protocol":r.get("proto","unknown"),"service":r.get("service","unknown"),
               "bytes":int(_num(r.get("orig_bytes"))+_num(r.get("resp_bytes"))),
               "source_context":_context(src,None)}
@@ -78,6 +83,7 @@ def parse_suricata(path):
             yield {"event_id":_event_id("suricata",path,n,r),"source":source,"occurred_epoch":ts,
               "operation":op,"result":"observed","route":str(route),"method":str(method),
               "status":int(status or 0),"target":str(target),"subject_id":src,
+              "peer_ip":src,"sensor_id":"suricata","asset_id":dst,
               "session_id":r.get("flow_id",r.get("tx_id","unknown")),
               "bytes":int(_num((r.get("flow") or {}).get("bytes_toserver"))+_num((r.get("flow") or {}).get("bytes_toclient"))),
               "source_context":{}}
@@ -97,6 +103,9 @@ def parse_nginx_json(path):
               "route":route,"method":str(r.get("request_method","unknown")).upper(),
               "status":int(r.get("status",0) or 0),"target":str(r.get("host","web")),
               "subject_id":ip,"session_id":str(r.get("request_id","unknown")),
+              "peer_ip":ip,"sensor_id":str(r.get("sensor_id","nginx")),
+              "request_id":str(r.get("request_id","unknown")),"asset_id":str(r.get("host","web")),
+              "forwarded_for":r.get("http_x_forwarded_for",r.get("x_forwarded_for")),
               "bytes":int(r.get("body_bytes_sent",0) or 0),"latency_ms":float(r.get("request_time",0) or 0)*1000,
               "source_context":{}}
 
@@ -120,11 +129,19 @@ def parse_journald_json(path):
               "operation":"auth_attempt","result":"success" if success else "failure",
               "target":"identity","object_id":user_match.group(1) if user_match else "unknown",
               "subject_id":ip,"session_id":str(r.get("_SYSTEMD_SESSION","unknown")),
+              "peer_ip":ip,"sensor_id":"journald","asset_id":str(r.get("_HOSTNAME","identity")),
               "status":0 if success else 401,"source_context":{}}
 
 PARSERS={".zeek":parse_zeek,".log":parse_zeek,".jsonl":None,".json":None}
 
-def ingest(paths,output,*,run_start_epoch=None,ingest_lag_s=0.05,source_contexts=None):
+def ingest(paths,output,*,run_start_epoch=None,ingest_lag_s=0.05,source_contexts=None,
+           windows_output=None,window_seconds=1,identity_enrichment=None,trusted_proxies=()):
+    if not math.isfinite(float(ingest_lag_s)) or float(ingest_lag_s)<0:
+        raise ValueError("ingest_lag_s must be finite and nonnegative")
+    if run_start_epoch is not None and _epoch(run_start_epoch) is None:
+        raise ValueError("run_start_epoch must be finite and nonnegative")
+    if windows_output is not None and Path(windows_output).resolve()==Path(output).resolve():
+        raise ValueError("events and windows outputs must be different files")
     records=[]
     for path0 in paths:
         path=Path(path0); name=path.name.lower()
@@ -144,21 +161,36 @@ def ingest(paths,output,*,run_start_epoch=None,ingest_lag_s=0.05,source_contexts
         records.extend(iterator)
     if not records: raise ValueError("no supported telemetry records were parsed")
     origin=float(run_start_epoch) if run_start_epoch is not None else min(r["occurred_epoch"] for r in records)
+    if any(r["occurred_epoch"]<origin for r in records):
+        raise ValueError("observation precedes the declared run start; timestamps cannot be clamped")
     out=Path(output);out.parent.mkdir(parents=True,exist_ok=True)
     if out.exists():raise FileExistsError(out)
-    count=0
+    count=0;emitted=[]
     with out.open("x",encoding="utf-8") as f:
         for r in sorted(records,key=lambda x:(x["occurred_epoch"],x["event_id"])):
             ip=r.get("subject_id","unknown")
             ctx=_context(ip,source_contexts)
             if not ctx:ctx=r.get("source_context",{})
-            row={k:v for k,v in r.items() if k not in {"occurred_epoch","protocol","service"}}
-            row["occurred_s"]=max(0.0,float(r["occurred_epoch"])-origin)
+            row={k:v for k,v in r.items() if k not in {"protocol","service"}}
+            row["occurred_s"]=float(r["occurred_epoch"])-origin
             row["received_s"]=row["occurred_s"]+float(ingest_lag_s)
             row["source_context"]=ctx
-            f.write(json.dumps(row,separators=(",",":"),ensure_ascii=False)+"\n");count+=1
-    return {"records":count,"run_start_epoch":origin,"output":str(out),
-            "sources":dict(__import__("collections").Counter(r["source"] for r in records))}
+            f.write(json.dumps(row,separators=(",",":"),ensure_ascii=False,allow_nan=False)+"\n");count+=1
+            if windows_output is not None:emitted.append(row)
+    metadata={"records":count,"run_start_epoch":origin,"output":str(out),
+              "timing":"received_s uses declared simulated ingest lag, not measured sensor delivery",
+              "sources":dict(__import__("collections").Counter(r["source"] for r in records))}
+    if windows_output is not None:
+        from enterprise_context import build_windows
+        windows=build_windows(emitted,window_seconds=window_seconds,
+                              identity_enrichment=identity_enrichment,trusted_proxies=trusted_proxies)
+        target=Path(windows_output);target.parent.mkdir(parents=True,exist_ok=True)
+        with target.open("x",encoding="utf-8") as handle:
+            for row in windows:handle.write(json.dumps(row,ensure_ascii=False,allow_nan=False)+"\n")
+        metadata.update(windows=len(windows),windows_output=str(target),
+            identity_correlated_windows=sum(not w["correlation"]["ambiguous"] for w in windows),
+            ambiguous_windows=sum(w["correlation"]["ambiguous"] for w in windows))
+    return metadata
 
 def main():
     ap=argparse.ArgumentParser()
@@ -166,6 +198,13 @@ def main():
     ap.add_argument("--output",required=True)
     ap.add_argument("--run-start-epoch",type=float)
     ap.add_argument("--ingest-lag-s",type=float,default=0.05)
+    ap.add_argument("--windows-output",help="optional runtime-window JSONL output")
+    ap.add_argument("--window-seconds",type=float,default=1)
+    ap.add_argument("--identity-context",help="trusted identity binding JSON; never client headers")
+    ap.add_argument("--trusted-proxy",action="append",default=[])
     a=ap.parse_args()
-    print(json.dumps(ingest(a.input,a.output,run_start_epoch=a.run_start_epoch,ingest_lag_s=a.ingest_lag_s),indent=2))
+    enrichment=json.loads(Path(a.identity_context).read_text(encoding="utf-8")) if a.identity_context else None
+    print(json.dumps(ingest(a.input,a.output,run_start_epoch=a.run_start_epoch,ingest_lag_s=a.ingest_lag_s,
+        windows_output=a.windows_output,window_seconds=a.window_seconds,
+        identity_enrichment=enrichment,trusted_proxies=a.trusted_proxy),indent=2))
 if __name__=="__main__":main()

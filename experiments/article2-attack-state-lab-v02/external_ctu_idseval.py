@@ -6,7 +6,7 @@ identity, endpoint inference, or production-company effectiveness. Labels are
 the dataset's high-level rule-derived flow labels.
 """
 from __future__ import annotations
-import argparse, csv, json, math, statistics, urllib.request, zipfile, hashlib
+import argparse, csv, json, math, shutil, statistics, tempfile, urllib.request, zipfile, hashlib
 from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
@@ -16,6 +16,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support, accuracy_score
 
 URL = "https://zenodo.org/records/21027042/files/zeek.zip?download=1"
+# Dataset bytes used by baseline CI run 41784009204. A changed/corrupted cache
+# must not silently create a different benchmark under the same protocol name.
+EXPECTED_ARCHIVE_SHA256 = "7350b5acfffbfd259266bf2f6ca1c3c7c721d80e59bc58502a8c82334a6f8065"
 FEATURES = (
  "flow_count","dst_host_diversity","dst_port_diversity","protocol_diversity",
  "service_diversity","conn_state_diversity","duration_mean","duration_std",
@@ -80,13 +83,56 @@ def capture_windows(capture,rows,window_s=1):
    "label":int(next(iter(labels))=="Malicious"),"features":x,"flow_count":len(flows)})
  return out,mixed
 
+def verify_archive(archive,expected_sha256=EXPECTED_ARCHIVE_SHA256):
+ digest=hashlib.sha256()
+ with Path(archive).open("rb") as source:
+  for chunk in iter(lambda:source.read(1<<20),b""):digest.update(chunk)
+ actual=digest.hexdigest()
+ if actual!=expected_sha256:
+  raise ValueError(f"CTU-IDSEVAL-6 archive SHA-256 mismatch: expected {expected_sha256}, got {actual}")
+ return actual
+
+def ensure_archive(archive,download=False):
+ """Verify cached bytes too; publish a new download only after verification."""
+ archive=Path(archive)
+ if archive.exists():return verify_archive(archive)
+ if not download:raise FileNotFoundError(archive)
+ archive.parent.mkdir(parents=True,exist_ok=True)
+ temporary=None
+ try:
+  req=urllib.request.Request(URL,headers={"User-Agent":"lab02-research/1.0"})
+  with urllib.request.urlopen(req,timeout=180) as response, tempfile.NamedTemporaryFile(
+      mode="wb",dir=archive.parent,prefix=archive.name+".",suffix=".part",delete=False) as dst:
+   temporary=Path(dst.name)
+   for chunk in iter(lambda:response.read(1<<20),b""):dst.write(chunk)
+  actual=verify_archive(temporary)
+  temporary.replace(archive)
+  return actual
+ finally:
+  if temporary is not None:temporary.unlink(missing_ok=True)
+
+def held_out_fpr_assessment(fp,tn,target_fpr,calibrated=True):
+ """Describe test performance without fitting or changing a threshold on test."""
+ support=int(fp+tn)
+ observed=float(fp/support) if support else None
+ target_met=bool(observed<=target_fpr) if observed is not None else None
+ status=("insufficient_benign_test_support" if observed is None else
+         "uncalibrated" if not calibrated else
+         "target_met" if target_met else "target_exceeded")
+ return {"target_fpr":target_fpr,"observed_fpr":observed,
+         "benign_test_support":support,"false_positives":int(fp),
+         "calibrated":bool(calibrated),"target_met":target_met,"status":status,
+         "interpretation":"held-out empirical result; no threshold is retuned on test"}
+
 def load_archive(archive,window_s=1):
  samples=[]; capture_stats={}; mixed_total=0
- with zipfile.ZipFile(archive) as z:
+ with zipfile.ZipFile(archive) as z, tempfile.TemporaryDirectory(prefix="lab02-ctu-") as tmpdir:
   names=[n for n in z.namelist() if n.lower().endswith((".log",".zeek",".tsv"))]
-  for name in names:
-   tmp=Path("/tmp")/("ctu_"+Path(name).name)
-   with z.open(name) as src,open(tmp,"wb") as dst: dst.write(src.read())
+  for index,name in enumerate(names):
+   if Path(name).name in capture_stats:
+    raise ValueError(f"duplicate capture filename in CTU archive: {Path(name).name}")
+   tmp=Path(tmpdir)/(str(index)+"_"+Path(name).name)
+   with z.open(name) as src,open(tmp,"wb") as dst: shutil.copyfileobj(src,dst,1<<20)
    raw=parse_zeek_file(tmp)
    if raw:
     rows,mixed=capture_windows(Path(name).name,raw,window_s=window_s)
@@ -135,9 +181,11 @@ def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100,group_ids=
          "pooled_threshold":pooled_threshold,"per_group_thresholds":group_thresholds,
          "per_group_fpr":group_fpr,"eligible_source_groups":len(group_thresholds),
          "excluded_small_source_groups":len(set(groups.tolist())-set(group_thresholds)) if group_ids is not None else 0,
-         "method":"max of pooled and per-source-group empirical thresholds"}
+         "method":("max of pooled and per-source-group empirical thresholds" if group_ids is not None
+                   else "pooled empirical threshold")}
 
 def evaluate(archive,out,window_s=1,target_fpr=0.01):
+ archive_sha256=verify_archive(archive)
  rows,stats,mixed=load_archive(archive,window_s=window_s)
  captures=sorted(stats)
  benign_captures=[name for name,s in stats.items() if s["benign"]>0]
@@ -210,7 +258,12 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
     "calibration":{"calibration_source_groups":len(calibration_groups),
      "calibration_benign_windows":calibration_support,"target_fpr":target_fpr,
      "calibrated":calibrated,"reason":calibration["reason"],
-     "observed_calibration_fpr":calibration_fpr},
+     "observed_calibration_fpr":calibration_fpr,
+     "method":calibration.get("method"),
+     "eligible_source_groups":calibration.get("eligible_source_groups",0),
+     "excluded_small_source_groups":calibration.get("excluded_small_source_groups",0),
+     "per_group_fpr":calibration.get("per_group_fpr",{})},
+    "held_out_fpr_assessment":held_out_fpr_assessment(fp2,tn2,target_fpr,calibrated),
     "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}}})
  # Add one independent benign-only fold once to avoid multiplying its weight by
  # the number of malicious capture folds.
@@ -242,7 +295,9 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
     "threshold":threshold,"calibration":{"calibration_source_groups":len(calibration_groups),
     "calibration_benign_windows":calibration["support"],"target_fpr":target_fpr,
     "calibrated":calibration["calibrated"],"reason":calibration["reason"],
-    "observed_calibration_fpr":calibration["observed_fpr"]},
+    "observed_calibration_fpr":calibration["observed_fpr"],
+    "method":calibration.get("method")},
+    "held_out_fpr_assessment":held_out_fpr_assessment(fp2,tn2,target_fpr,calibration["calibrated"]),
     "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}}})
  def pooled(y,pred,scores):
   tn,fp,fn,tp=confusion_matrix(y,pred,labels=[0,1]).ravel()
@@ -252,6 +307,10 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    "macro_f1":float(np.mean(f)),"fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
    "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}}
+ pooled_calibrated=pooled(y_cal,pred_cal,scores_cal)
+ all_calibrated=all(f["benign_calibrated"]["calibration"]["calibrated"] for f in folds)
+ pooled_assessment=held_out_fpr_assessment(pooled_calibrated["confusion"]["fp"],
+   pooled_calibrated["confusion"]["tn"],target_fpr,all_calibrated)
  report={
   "protocol_id":"ctu-idseval6-capture-and-source-group-disjoint-calibration-v6",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
@@ -270,18 +329,25 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   "features":list(FEATURES),"excluded_fields":["source/destination IP","UID","timestamp","capture filename","label","detailedlabel"],
   "labels":"only homogeneous Benign/Malicious windows; Background and mixed-label windows excluded and counted",
   "capture_stats":stats,"capture_count":len(stats),"mixed_windows_excluded":mixed,
-  "dataset_archive_sha256":hashlib.sha256(Path(archive).read_bytes()).hexdigest(),
+  "dataset_archive_sha256":archive_sha256,
+  "dataset_archive_expected_sha256":EXPECTED_ARCHIVE_SHA256,
+  "dataset_archive_verified":True,
   "pooled_out_of_capture_fixed_threshold_0_5":pooled(y_fixed,pred_fixed,scores_fixed),
-  "pooled_out_of_capture_benign_calibrated":pooled(y_cal,pred_cal,scores_cal),
+  "pooled_out_of_capture_benign_calibrated":pooled_calibrated,
+  "held_out_fpr_assessment":pooled_assessment,
+  "held_out_fpr_target_met":pooled_assessment["target_met"],
+  "evaluation_status":("uncalibrated" if not all_calibrated else
+    "held_out_fpr_target_met" if pooled_assessment["target_met"] else "held_out_fpr_target_not_met"),
   "calibration_diagnostics":{"calibration_fpr_by_fold":[f["benign_calibrated"]["calibration"]["observed_calibration_fpr"] for f in folds],
    "max_observed_calibration_fpr":max((f["benign_calibrated"]["calibration"]["observed_calibration_fpr"] or 0.0) for f in folds),
    "uncalibrated_folds":sum(not f["benign_calibrated"]["calibration"]["calibrated"] for f in folds),
-   "policy":"One independent pure-benign capture is split by source IP. Half calibrates a fold-specific threshold; disjoint source groups provide a benign test fold. This is a single-environment calibration check, not proof of arbitrary enterprise-domain transfer."},
+   "policy":"All benign source-IP groups are split globally: 50% train, 25% calibration and the remainder test (rounded to whole groups). Fold-specific thresholds use calibration only; disjoint source groups provide benign test observations. This is a single-environment calibration check, not proof of arbitrary enterprise-domain transfer."},
   "folds":folds,
   "limitations":["Flow-only benchmark; cannot validate API, IAM, VPN identity, endpoint, q0-q5 or multi-stage state estimation.",
    "Only one pure benign capture is available; source-group holdout tests unseen sources within that capture, not a new organization or capture domain.",
    "The other captures include capture-specific traffic and rule-derived flow labels; results do not establish production enterprise effectiveness.",
    "Background and mixed-label windows are excluded and counted, not silently relabeled.",
+   "The same held-out benign source windows are reused for each independently fitted detector fold; pooled window counts are not independent sample counts. Inspect per-fold and benign-only holdout FPR.",
    "Only this external flow subproblem is evaluated; no claim of full M0-M9 effectiveness follows."]
  }
  out=Path(out);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2))
@@ -294,14 +360,8 @@ def main():
  ap.add_argument("--window-seconds",type=int,default=1)
  ap.add_argument("--target-fpr",type=float,default=0.01)
  ap.add_argument("--download",action="store_true")
- a=ap.parse_args(); archive=Path(a.archive);archive.parent.mkdir(parents=True,exist_ok=True)
- if a.download and not archive.exists():
-  req=urllib.request.Request(URL,headers={"User-Agent":"lab02-research/1.0"})
-  with urllib.request.urlopen(req,timeout=180) as response,open(archive,"wb") as dst:
-   while True:
-    chunk=response.read(1<<20)
-    if not chunk:break
-    dst.write(chunk)
+ a=ap.parse_args(); archive=Path(a.archive)
+ ensure_archive(archive,download=a.download)
  report=evaluate(archive,a.output,window_s=a.window_seconds,target_fpr=a.target_fpr)
  print(json.dumps(report,indent=2))
 if __name__=="__main__": main()

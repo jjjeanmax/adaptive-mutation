@@ -1,0 +1,512 @@
+{
+  "protocol_id": "ctu-idseval6-capture-and-source-group-disjoint-calibration-v6",
+  "dataset": "CTU-IDSEVAL-6",
+  "dataset_url": "https://zenodo.org/records/21027042",
+  "task": "binary malicious-vs-benign network-flow window classification only",
+  "window_seconds": 1,
+  "target_calibration_fpr": 0.01,
+  "grouping": "source IP + fixed 1-second window; source IP is group key, never a model feature",
+  "split": "leave-one-complete-malicious-capture-out; all benign observations split globally by source IP into disjoint train, calibration and test groups",
+  "calibration_design": {
+    "source_groups_total": 36,
+    "training_source_groups": 18,
+    "calibration_source_groups": 9,
+    "test_source_groups": 9,
+    "training_windows": 37942,
+    "calibration_windows": 17393,
+    "test_windows": 15348,
+    "source_group_overlap": 0
+  },
+  "features": [
+    "flow_count",
+    "dst_host_diversity",
+    "dst_port_diversity",
+    "protocol_diversity",
+    "service_diversity",
+    "conn_state_diversity",
+    "duration_mean",
+    "duration_std",
+    "orig_bytes_sum",
+    "resp_bytes_sum",
+    "orig_pkts_sum",
+    "resp_pkts_sum",
+    "failed_conn_fraction",
+    "syn_history_fraction",
+    "dst_port_entropy",
+    "bytes_per_flow",
+    "packets_per_flow",
+    "out_in_byte_ratio"
+  ],
+  "excluded_fields": [
+    "source/destination IP",
+    "UID",
+    "timestamp",
+    "capture filename",
+    "label",
+    "detailedlabel"
+  ],
+  "labels": "only homogeneous Benign/Malicious windows; Background and mixed-label windows excluded and counted",
+  "capture_stats": {
+    "ctu-idseval-6-malicious-portscan-3.conn-labeled.log": {
+      "raw_flows": 131150,
+      "windows": 105,
+      "benign": 0,
+      "malicious": 105,
+      "mixed_windows_excluded": 0
+    },
+    "ctu-idseval-6-malicious-portscan-2.conn-labeled.log": {
+      "raw_flows": 202,
+      "windows": 2,
+      "benign": 0,
+      "malicious": 2,
+      "mixed_windows_excluded": 0
+    },
+    "ctu-idseval-6-benign-user-traffic-1.conn-labeled.log": {
+      "raw_flows": 35064,
+      "windows": 2182,
+      "benign": 2182,
+      "malicious": 0,
+      "mixed_windows_excluded": 0
+    },
+    "ctu-idseval-6-malicious-malware-2.conn-labeled.log": {
+      "raw_flows": 28225,
+      "windows": 24590,
+      "benign": 535,
+      "malicious": 24055,
+      "mixed_windows_excluded": 1
+    },
+    "ctu-idseval-6-malicious-portscan-1.conn-labeled.log": {
+      "raw_flows": 2001,
+      "windows": 5,
+      "benign": 0,
+      "malicious": 5,
+      "mixed_windows_excluded": 0
+    },
+    "ctu-idseval-6-malicious-malware-1.conn-labeled.log": {
+      "raw_flows": 90060,
+      "windows": 79186,
+      "benign": 67966,
+      "malicious": 11220,
+      "mixed_windows_excluded": 14
+    }
+  },
+  "capture_count": 6,
+  "mixed_windows_excluded": 15,
+  "dataset_archive_sha256": "7350b5acfffbfd259266bf2f6ca1c3c7c721d80e59bc58502a8c82334a6f8065",
+  "dataset_archive_expected_sha256": "7350b5acfffbfd259266bf2f6ca1c3c7c721d80e59bc58502a8c82334a6f8065",
+  "dataset_archive_verified": true,
+  "pooled_out_of_capture_fixed_threshold_0_5": {
+    "windows": 127475,
+    "accuracy": 0.9597646597372034,
+    "precision_malicious": 0.9632839294463498,
+    "recall_malicious": 0.8889422669341849,
+    "f1_malicious": 0.9246211954205429,
+    "macro_f1": 0.9485898702896827,
+    "fpr": 0.013020154634697247,
+    "brier": 0.04011101134444521,
+    "confusion": {
+      "tn": 90889,
+      "fp": 1199,
+      "fn": 3930,
+      "tp": 31457
+    }
+  },
+  "pooled_out_of_capture_benign_calibrated": {
+    "windows": 127475,
+    "accuracy": 0.9495901157089626,
+    "precision_malicious": 0.9254090895737243,
+    "recall_malicious": 0.8901574024359228,
+    "f1_malicious": 0.9074410163339383,
+    "macro_f1": 0.936401994120269,
+    "fpr": 0.027571453392407262,
+    "brier": 0.04011101134444521,
+    "confusion": {
+      "tn": 89549,
+      "fp": 2539,
+      "fn": 3887,
+      "tp": 31500
+    }
+  },
+  "held_out_fpr_assessment": {
+    "target_fpr": 0.01,
+    "observed_fpr": 0.027571453392407262,
+    "benign_test_support": 92088,
+    "false_positives": 2539,
+    "calibrated": true,
+    "target_met": false,
+    "status": "target_exceeded",
+    "interpretation": "held-out empirical result; no threshold is retuned on test"
+  },
+  "held_out_fpr_target_met": false,
+  "evaluation_status": "held_out_fpr_target_not_met",
+  "calibration_diagnostics": {
+    "calibration_fpr_by_fold": [
+      0.009774047030414535,
+      0.009774047030414535,
+      0.009774047030414535,
+      0.009774047030414535,
+      0.00868165353877997,
+      0.009946530213304203
+    ],
+    "max_observed_calibration_fpr": 0.009946530213304203,
+    "uncalibrated_folds": 0,
+    "policy": "All benign source-IP groups are split globally: 50% train, 25% calibration and the remainder test (rounded to whole groups). Fold-specific thresholds use calibration only; disjoint source groups provide benign test observations. This is a single-environment calibration check, not proof of arbitrary enterprise-domain transfer."
+  },
+  "folds": [
+    {
+      "held_out_capture": "ctu-idseval-6-malicious-portscan-3.conn-labeled.log",
+      "windows": 15453,
+      "benign": 15348,
+      "malicious": 105,
+      "test_scope": "held-out complete malicious capture plus globally held-out benign source groups",
+      "fixed_0_5": {
+        "accuracy": 0.9867986798679867,
+        "precision_malicious": 0.33980582524271846,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.5072463768115942,
+        "fpr": 0.013291634089132134,
+        "confusion": {
+          "tn": 15144,
+          "fp": 204,
+          "fn": 0,
+          "tp": 105
+        }
+      },
+      "benign_calibrated": {
+        "accuracy": 0.9749563191613279,
+        "precision_malicious": 0.21341463414634146,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.35175879396984927,
+        "fpr": 0.02521501172791243,
+        "threshold": 0.0008051530888991742,
+        "calibration": {
+          "calibration_source_groups": 9,
+          "calibration_benign_windows": 17393,
+          "target_fpr": 0.01,
+          "calibrated": true,
+          "reason": null,
+          "observed_calibration_fpr": 0.009774047030414535,
+          "method": "max of pooled and per-source-group empirical thresholds",
+          "eligible_source_groups": 3,
+          "excluded_small_source_groups": 6,
+          "per_group_fpr": {
+            "::": 0.0,
+            "fd2d:ab8c:225::4f7": 0.0,
+            "fe80::5dd3:6bb3:7720:1e83": 0.009968335874281694
+          }
+        },
+        "held_out_fpr_assessment": {
+          "target_fpr": 0.01,
+          "observed_fpr": 0.02521501172791243,
+          "benign_test_support": 15348,
+          "false_positives": 387,
+          "calibrated": true,
+          "target_met": false,
+          "status": "target_exceeded",
+          "interpretation": "held-out empirical result; no threshold is retuned on test"
+        },
+        "confusion": {
+          "tn": 14961,
+          "fp": 387,
+          "fn": 0,
+          "tp": 105
+        }
+      }
+    },
+    {
+      "held_out_capture": "ctu-idseval-6-malicious-portscan-2.conn-labeled.log",
+      "windows": 15350,
+      "benign": 15348,
+      "malicious": 2,
+      "test_scope": "held-out complete malicious capture plus globally held-out benign source groups",
+      "fixed_0_5": {
+        "accuracy": 0.9869706840390879,
+        "precision_malicious": 0.009900990099009901,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.0196078431372549,
+        "fpr": 0.013031013812874642,
+        "confusion": {
+          "tn": 15148,
+          "fp": 200,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "benign_calibrated": {
+        "accuracy": 0.9749185667752444,
+        "precision_malicious": 0.00516795865633075,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.010282776349614395,
+        "fpr": 0.025084701589783685,
+        "threshold": 0.0007807507498694043,
+        "calibration": {
+          "calibration_source_groups": 9,
+          "calibration_benign_windows": 17393,
+          "target_fpr": 0.01,
+          "calibrated": true,
+          "reason": null,
+          "observed_calibration_fpr": 0.009774047030414535,
+          "method": "max of pooled and per-source-group empirical thresholds",
+          "eligible_source_groups": 3,
+          "excluded_small_source_groups": 6,
+          "per_group_fpr": {
+            "::": 0.0,
+            "fd2d:ab8c:225::4f7": 0.0,
+            "fe80::5dd3:6bb3:7720:1e83": 0.009968335874281694
+          }
+        },
+        "held_out_fpr_assessment": {
+          "target_fpr": 0.01,
+          "observed_fpr": 0.025084701589783685,
+          "benign_test_support": 15348,
+          "false_positives": 385,
+          "calibrated": true,
+          "target_met": false,
+          "status": "target_exceeded",
+          "interpretation": "held-out empirical result; no threshold is retuned on test"
+        },
+        "confusion": {
+          "tn": 14963,
+          "fp": 385,
+          "fn": 0,
+          "tp": 2
+        }
+      }
+    },
+    {
+      "held_out_capture": "ctu-idseval-6-malicious-malware-2.conn-labeled.log",
+      "windows": 39403,
+      "benign": 15348,
+      "malicious": 24055,
+      "test_scope": "held-out complete malicious capture plus globally held-out benign source groups",
+      "fixed_0_5": {
+        "accuracy": 0.9948734867903459,
+        "precision_malicious": 0.9916725069052232,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.9958188441795,
+        "fpr": 0.013161323951003388,
+        "confusion": {
+          "tn": 15146,
+          "fp": 202,
+          "fn": 0,
+          "tp": 24055
+        }
+      },
+      "benign_calibrated": {
+        "accuracy": 0.9901784128112072,
+        "precision_malicious": 0.9841665984780297,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.9920201249561829,
+        "fpr": 0.02521501172791243,
+        "threshold": 0.0008984320655765833,
+        "calibration": {
+          "calibration_source_groups": 9,
+          "calibration_benign_windows": 17393,
+          "target_fpr": 0.01,
+          "calibrated": true,
+          "reason": null,
+          "observed_calibration_fpr": 0.009774047030414535,
+          "method": "max of pooled and per-source-group empirical thresholds",
+          "eligible_source_groups": 3,
+          "excluded_small_source_groups": 6,
+          "per_group_fpr": {
+            "::": 0.0,
+            "fd2d:ab8c:225::4f7": 0.0,
+            "fe80::5dd3:6bb3:7720:1e83": 0.009968335874281694
+          }
+        },
+        "held_out_fpr_assessment": {
+          "target_fpr": 0.01,
+          "observed_fpr": 0.02521501172791243,
+          "benign_test_support": 15348,
+          "false_positives": 387,
+          "calibrated": true,
+          "target_met": false,
+          "status": "target_exceeded",
+          "interpretation": "held-out empirical result; no threshold is retuned on test"
+        },
+        "confusion": {
+          "tn": 14961,
+          "fp": 387,
+          "fn": 0,
+          "tp": 24055
+        }
+      }
+    },
+    {
+      "held_out_capture": "ctu-idseval-6-malicious-portscan-1.conn-labeled.log",
+      "windows": 15353,
+      "benign": 15348,
+      "malicious": 5,
+      "test_scope": "held-out complete malicious capture plus globally held-out benign source groups",
+      "fixed_0_5": {
+        "accuracy": 0.9869732299876246,
+        "precision_malicious": 0.024390243902439025,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.047619047619047616,
+        "fpr": 0.013031013812874642,
+        "confusion": {
+          "tn": 15148,
+          "fp": 200,
+          "fn": 0,
+          "tp": 5
+        }
+      },
+      "benign_calibrated": {
+        "accuracy": 0.9745977984758679,
+        "precision_malicious": 0.012658227848101266,
+        "recall_malicious": 1.0,
+        "f1_malicious": 0.025,
+        "fpr": 0.02541047693510555,
+        "threshold": 0.0007446070234016636,
+        "calibration": {
+          "calibration_source_groups": 9,
+          "calibration_benign_windows": 17393,
+          "target_fpr": 0.01,
+          "calibrated": true,
+          "reason": null,
+          "observed_calibration_fpr": 0.009774047030414535,
+          "method": "max of pooled and per-source-group empirical thresholds",
+          "eligible_source_groups": 3,
+          "excluded_small_source_groups": 6,
+          "per_group_fpr": {
+            "::": 0.0,
+            "fd2d:ab8c:225::4f7": 0.0,
+            "fe80::5dd3:6bb3:7720:1e83": 0.009968335874281694
+          }
+        },
+        "held_out_fpr_assessment": {
+          "target_fpr": 0.01,
+          "observed_fpr": 0.02541047693510555,
+          "benign_test_support": 15348,
+          "false_positives": 390,
+          "calibrated": true,
+          "target_met": false,
+          "status": "target_exceeded",
+          "interpretation": "held-out empirical result; no threshold is retuned on test"
+        },
+        "confusion": {
+          "tn": 14958,
+          "fp": 390,
+          "fn": 0,
+          "tp": 5
+        }
+      }
+    },
+    {
+      "held_out_capture": "ctu-idseval-6-malicious-malware-1.conn-labeled.log",
+      "windows": 26568,
+      "benign": 15348,
+      "malicious": 11220,
+      "test_scope": "held-out complete malicious capture plus globally held-out benign source groups",
+      "fixed_0_5": {
+        "accuracy": 0.8448133092442035,
+        "precision_malicious": 0.974208205265268,
+        "recall_malicious": 0.6497326203208557,
+        "f1_malicious": 0.7795540822327969,
+        "fpr": 0.012574928329424029,
+        "confusion": {
+          "tn": 15155,
+          "fp": 193,
+          "fn": 3930,
+          "tp": 7290
+        }
+      },
+      "benign_calibrated": {
+        "accuracy": 0.8313384522734116,
+        "precision_malicious": 0.9250662293427526,
+        "recall_malicious": 0.6535650623885918,
+        "f1_malicious": 0.7659685590431922,
+        "fpr": 0.038702111024237686,
+        "threshold": 0.0006061150273599681,
+        "calibration": {
+          "calibration_source_groups": 9,
+          "calibration_benign_windows": 17393,
+          "target_fpr": 0.01,
+          "calibrated": true,
+          "reason": null,
+          "observed_calibration_fpr": 0.00868165353877997,
+          "method": "max of pooled and per-source-group empirical thresholds",
+          "eligible_source_groups": 3,
+          "excluded_small_source_groups": 6,
+          "per_group_fpr": {
+            "::": 0.00390625,
+            "fd2d:ab8c:225::4f7": 0.0,
+            "fe80::5dd3:6bb3:7720:1e83": 0.008619678667761229
+          }
+        },
+        "held_out_fpr_assessment": {
+          "target_fpr": 0.01,
+          "observed_fpr": 0.038702111024237686,
+          "benign_test_support": 15348,
+          "false_positives": 594,
+          "calibrated": true,
+          "target_met": false,
+          "status": "target_exceeded",
+          "interpretation": "held-out empirical result; no threshold is retuned on test"
+        },
+        "confusion": {
+          "tn": 14754,
+          "fp": 594,
+          "fn": 3887,
+          "tp": 7333
+        }
+      }
+    },
+    {
+      "held_out_capture": "BENIGN_SOURCE_GROUP_HOLDOUT",
+      "windows": 15348,
+      "benign": 15348,
+      "malicious": 0,
+      "test_scope": "independent benign source-IP groups",
+      "fixed_0_5": {
+        "accuracy": 0.9869689861871254,
+        "fpr": 0.013031013812874642,
+        "confusion": {
+          "tn": 15148,
+          "fp": 200,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "benign_calibrated": {
+        "accuracy": 0.9741985926505082,
+        "fpr": 0.02580140734949179,
+        "threshold": 0.0007744928567480238,
+        "calibration": {
+          "calibration_source_groups": 9,
+          "calibration_benign_windows": 17393,
+          "target_fpr": 0.01,
+          "calibrated": true,
+          "reason": null,
+          "observed_calibration_fpr": 0.009946530213304203,
+          "method": "pooled empirical threshold"
+        },
+        "held_out_fpr_assessment": {
+          "target_fpr": 0.01,
+          "observed_fpr": 0.02580140734949179,
+          "benign_test_support": 15348,
+          "false_positives": 396,
+          "calibrated": true,
+          "target_met": false,
+          "status": "target_exceeded",
+          "interpretation": "held-out empirical result; no threshold is retuned on test"
+        },
+        "confusion": {
+          "tn": 14952,
+          "fp": 396,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Flow-only benchmark; cannot validate API, IAM, VPN identity, endpoint, q0-q5 or multi-stage state estimation.",
+    "Only one pure benign capture is available; source-group holdout tests unseen sources within that capture, not a new organization or capture domain.",
+    "The other captures include capture-specific traffic and rule-derived flow labels; results do not establish production enterprise effectiveness.",
+    "Background and mixed-label windows are excluded and counted, not silently relabeled.",
+    "The same held-out benign source windows are reused for each independently fitted detector fold; pooled window counts are not independent sample counts. Inspect per-fold and benign-only holdout FPR.",
+    "Only this external flow subproblem is evaluated; no claim of full M0-M9 effectiveness follows."
+  ]
+}

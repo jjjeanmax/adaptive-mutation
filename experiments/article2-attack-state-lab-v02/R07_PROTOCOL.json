@@ -129,14 +129,22 @@
     "protocol": "leave-one-complete-capture-out",
     "task": "binary malicious-vs-benign flow-window classification only",
     "window_seconds": 1,
-    "calibration": "global cross-fitted benign threshold is reported alongside fixed 0.5 baseline; capture-level FPR and recall are primary diagnostics",
+    "calibration": "global source-IP disjoint 50/25/25 benign train/calibration/test partition; per-detector threshold from calibration only, reported alongside fixed 0.5 baseline; reused benign test windows are not independent pooled samples",
     "scope_limit": "cannot validate q0-q5, API/IAM/VPN/endpoint inference or full M0-M9 effectiveness"
   },
   "technique_calibration": {
-    "method": "per-behavior thresholds selected only on validation benign scores at target FPR <= 0.01",
+    "method": "per-behavior thresholds selected only on validation negative scores (all windows without that behavior, including other attacks) at target FPR <= 0.01",
     "minimum_benign_validation_windows": 100,
     "failure_policy": "if benign validation support is insufficient, that technique is uncalibrated and prediction threshold is set above 1 (fail closed)",
     "reporting": "per-technique TP/FP/FN/TN, Precision/Recall/F1 and validation calibration details"
+  },
+  "implementation_review_20261104": {
+    "report_schema": "raw predictions and deployed decisions are reported separately; abstention remains in true-state and attack denominators",
+    "sequence_initialization": "the first observation uses the learned initial-state prior without an extra transition",
+    "source_context_augmentation": "optional fixed train-only original plus missing, approved-in-scope and trusted-without-ticket variants; P1, validation/test and transition estimation remain original",
+    "design_provenance": "augmentation was chosen after exploratory context diagnostics; new-seed confirmation remains synthetic, not real-enterprise validation",
+    "enterprise_runtime": "optional configurable identity/source/latency evidence contract; unresolved or unsupported state estimates abstain rather than imply benign",
+    "historical_reference": "HISTORICAL_BASELINE.json retains the preliminary user handoff unchanged"
   },
   "feature_semantics": {
     "network_service_discovery": "Vertical probing: small host set and broad destination-port diversity.",

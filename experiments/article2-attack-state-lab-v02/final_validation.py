@@ -22,7 +22,7 @@ import numpy as np
 import scipy
 import sklearn
 from method import Settings, Estimator, load_observation, windows, labels, metrics
-from online import OnlineObserver
+from online import OnlineObserver, wait_until
 from testbed import Testbed
 from design import mutation_fraction
 from diagnostics import transitions, mutation_coverage
@@ -99,7 +99,7 @@ class FinalObserver(OnlineObserver):
         count = int(math.floor((self.duration+1e-10)/self.h))
         for k in range(count):
             boundary = (k+1)*self.h
-            if self.cancel_event.wait(max(0, boundary-self.clock())):
+            if not wait_until(self.cancel_event, self.clock, boundary):
                 return
             begin = self.clock(); snapshot = self.snapshot()
             if set(snapshot) & {'truth', 'scenario', 'clients', 'actor'}:

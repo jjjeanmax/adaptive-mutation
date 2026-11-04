@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import shutil
@@ -51,7 +52,12 @@ class Migration(unittest.TestCase):
     def test_symlink_is_rejected(self):
         other = Path(self.tmp.name) / 'other'
         other.mkdir()
-        self.old.symlink_to(other, target_is_directory=True)
+        try:
+            self.old.symlink_to(other, target_is_directory=True)
+        except OSError as exc:
+            if os.name == 'nt' and getattr(exc, 'winerror', None) == 1314:
+                self.skipTest('Windows account lacks the privilege to create symlinks.')
+            raise
         with self.assertRaisesRegex(ValueError, 'symlink'):
             archive(self.repo, True)
         self.assertTrue(self.old.is_symlink())

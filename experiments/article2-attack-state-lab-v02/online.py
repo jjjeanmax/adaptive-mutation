@@ -14,6 +14,21 @@ import numpy as np
 from method import Estimator, Settings, windows, load_observation
 
 
+def wait_until(cancel_event, clock, deadline):
+    """Wait for the measured common clock, rechecking after early wakeups.
+
+    Timed waits and the measurement clock need not have identical resolution.
+    A timeout alone cannot certify that an observation boundary has elapsed.
+    """
+    while not cancel_event.is_set():
+        remaining = deadline-clock()
+        if remaining <= 0:
+            return True
+        if cancel_event.wait(max(.001, remaining)):
+            return False
+    return False
+
+
 class OnlineObserver:
     def __init__(self, snapshot, clock, duration, models, step):
         self.snapshot,self.clock,self.duration,self.h=snapshot,clock,duration,step
@@ -39,7 +54,7 @@ class OnlineObserver:
         count=int(math.floor((self.duration+1e-10)/self.h))
         for k in range(count):
             boundary=(k+1)*self.h
-            if self.cancel_event.wait(max(0,boundary-self.clock())): return
+            if not wait_until(self.cancel_event,self.clock,boundary): return
             begin=self.clock();snap=self.snapshot()
             # Do not expose w.truth, scenario, actor, client log, or credentials.
             if set(snap)&{'truth','scenario','clients','actor'}:

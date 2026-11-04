@@ -5,8 +5,8 @@
 ```bash
 cd ~/Desktop/adaptive-mutation
 git status --short
-git switch main
-git pull --ff-only origin main
+git switch lab02-calibration-guard-v4
+git pull --ff-only origin lab02-calibration-guard-v4
 cd experiments/article2-attack-state-lab-v02
 bash run_r07.sh
 ```
@@ -18,3 +18,35 @@ The generated fixture includes hard negatives: anonymous public client, normal/h
 P1/P2/P3 are trained and evaluated on disjoint scenario families. Thresholds are selected on validation to maximize recall under overall FPR <= 5% and FPR <= 5% in each benign source-context subgroup. Test reports include Macro-F1, FPR, Recall, Brier scores, detection delay, paired family bootstrap for P2/P1, P3/P1 and P3/P2, per-source-context subgroup metrics, and SHA-256 manifests for the dataset, code, protocol, taxonomy and trained models.
 
 **Evidence boundary:** scenario data are synthetic. This is a complete software/pipeline check and controlled benchmark, not field evidence for a real enterprise. Use actual lab captures before claiming operational efficacy.
+
+## Review of 2026-11-04
+
+The active continuation is `lab02-calibration-guard-v4`, not the older/diverged
+`main`. Historical handoff metrics are retained in `HISTORICAL_BASELINE.json`.
+
+Use `r07_train.py --augment-source-context` for the fixed train-only robustness
+variant. Keep a separately named unaugmented output as its control. This adds
+three source-context variants to TRAIN only; validation/test families and
+transition fitting are untouched. It is an exploratory method-development
+change followed by a separate-seed synthetic confirmation, not external proof.
+
+Every new report distinguishes raw Macro-F1 from `test.runtime_decisions`,
+which counts rejected attack windows as missed alerts and includes an abstain
+column in the state confusion matrix. P1 can fail the risk/coverage contract;
+in that case deployed recall is zero, regardless of its raw recall.
+
+## Corporate observations
+
+`eve_telemetry_ingest.py --windows-output <windows.jsonl>` converts real sensor
+logs to the observation-only runtime contract. Use `--identity-context` for
+time-bounded, server-verified identity bindings and `--trusted-proxy` only for
+known proxy addresses. Unresolved NAT sources remain ambiguous.
+
+```powershell
+..\..\.venv\Scripts\python.exe evaluator_runtime.py --models <models.joblib> --input <windows.jsonl> --enterprise-profile config/enterprise_profile_r07.json --output <predictions.json>
+```
+
+The profile is an evidence-policy example, not a validated company-specific
+detector. It rejects unresolved identity and insufficient modality/latency
+evidence. The output exposes accepted adjacent state transitions for Lab03;
+it does not select a mutation or assert a confirmed compromise transition.

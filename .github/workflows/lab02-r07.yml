@@ -4,10 +4,17 @@ on:
     paths:
       - "experiments/article2-attack-state-lab-v02/**"
       - ".github/workflows/lab02-r07.yml"
+  pull_request:
+    paths:
+      - "experiments/article2-attack-state-lab-v02/**"
+      - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   r07:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: experiments/article2-attack-state-lab-v02
@@ -18,9 +25,13 @@ jobs:
           python-version: "3.12"
       - run: bash run_r07.sh
       - name: External capture-held-out validation (CTU-IDSEVAL-6)
-        run: .venv/bin/python external_ctu_idseval.py --download --archive data/ctu-idseval6-zeek.zip --window-seconds 1 --target-fpr 0.01 --output results/external_ctu_idseval6/report.json
+        shell: bash
+        run: |
+          mkdir -p results/external_ctu_idseval6
+          .venv/bin/python external_ctu_idseval.py --download --archive data/ctu-idseval6-zeek.zip --window-seconds 1 --target-fpr 0.01 --output results/external_ctu_idseval6/report.json 2>&1 | tee results/external_ctu_idseval6/pipeline.log
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: lab02-r07-ci-evidence
           path: experiments/article2-attack-state-lab-v02/results/

@@ -1,0 +1,126 @@
+# EVE-NG VM for the existing Lab 02
+
+This is a reviewed deployment helper for Windows/VMware Workstation. It prepares
+the EVE host for the existing Lab 02; it does not replace the lab, install node
+images, import a topology or assert that the corporate network already runs.
+
+The dedicated destination is `F:\Recherche\EVE-NG` on the external Kingston
+XS1000. Existing documents and other folders on that drive are outside the
+helper's target. No host disk is attached to the guest.
+
+## Host and VM settings
+
+Discovery on 2026-11-04 found VMware Workstation **17.6.4 build 24832109** at
+`C:\Program Files (x86)\VMware\VMware Workstation` with `vmware.exe`,
+`vmware-vdiskmanager.exe` and `vmrun.exe`. The host has Intel Core Ultra 9 285HX,
+24 logical processors and approximately 63.4 GiB RAM. Firmware virtualization is
+enabled; a Windows hypervisor was not running at inspection time.
+
+| Setting | Planned value |
+|---|---|
+| EVE VM | `EVE-NG-Lab02` |
+| CPU | 12 vCPU, 6 cores per virtual socket |
+| RAM | 32 GiB, leaving about half the host RAM for Windows |
+| Disk | 120 GiB growing SCSI VMDK, split sparse extents (`-t 1`) |
+| Nested virtualization | `vhv.enable = TRUE`, virtual IOMMU enabled |
+| Firmware | VMware BIOS; Secure Boot is not enabled |
+| Guest OS family | Ubuntu 64-bit |
+| Management NIC | VMXNET3, VMware NAT |
+| Extra host-facing NICs | Disabled |
+
+The 120 GiB virtual capacity is a starting allocation. Images, captures and
+results must be monitored against actual free space. Split files keep sparse
+growth and transport manageable on the external exFAT volume; they do not make
+an unhealthy filesystem reliable.
+
+The external physical disk reported Healthy, while the exFAT volume reported
+Warning/Full RepairNeeded. A separately performed **read-only** `chkdsk F:` found
+no filesystem problems and zero bad sectors. The helper preserves and prints
+these status fields; `-AllowFilesystemWarning` records the operator's decision
+to proceed after reviewing that check. It performs no repair or format. If a
+new check reports actual filesystem errors/bad sectors, stop VM writes and
+resolve storage first. Shut down the guest and VMware before unplugging F:.
+
+## Verified installation source
+
+The [official download page](https://www.eve-ng.net/index.php/download/) currently
+lists **EVE-NG BASE/RBL Freemium 7.4.0-2**, supplied as the PRO full ISO. Free use
+has edition limits; the [feature comparison](https://www.eve-ng.net/index.php/features-compare/)
+lists seven simultaneously running nodes for Freemium. The planned full
+corporate topology has more nodes, so it needs a suitable license or an
+explicitly scoped reduced pilot. Installing the host alone does not satisfy
+the full topology requirement. CE 6.2.0-4 reached end of support in June 2026.
+
+```text
+URL: https://customers.eve-ng.net/eve-pro-prod-bm-7.4.0-2-full.iso
+SHA256: d87d6546ebe29cdaf1c7cb3441f73630124f23a9c44366311564164c6abbb1c0
+```
+
+The helper uses resumable HTTPS download to `.partial`, verifies the published
+checksum and only then renames the file to `.iso`. An existing final ISO is
+checked and reused, never overwritten. A failed or mismatched partial file is
+retained for inspection. No credentials or fixed installation passwords are
+embedded.
+
+## Run one action at a time
+
+From this directory, start with inspection (no writes or downloads):
+
+```powershell
+.\prepare-eve-ng.ps1 -Action Inspect
+```
+
+After reviewing the reported storage state, download the roughly 10 GB ISO:
+
+```powershell
+.\prepare-eve-ng.ps1 -Action Download -AllowFilesystemWarning
+```
+
+Rerun that same Download command to resume an interrupted `.partial` download.
+The explicit warning switch is appropriate only while the recorded read-only
+storage check remains applicable. Prepare the VM independently (this can run
+while the download is in progress; it cannot boot an unverified image):
+
+```powershell
+.\prepare-eve-ng.ps1 -Action Prepare -AllowFilesystemWarning
+```
+
+The helper calls VMware's native disk manager with
+`-c -s 120GB -a lsilogic -t 1`, validates the descriptor/extents, and renders the
+adjacent VMX template. A second Prepare run validates existing files without
+replacing them. Unexpected existing settings or orphaned extents stop the run
+for inspection; the helper never removes them.
+
+Boot is a separate, visible action after storage and VM preparation are checked:
+
+```powershell
+.\prepare-eve-ng.ps1 -Action Start -AllowFilesystemWarning
+```
+
+The VMware window must show the EVE/Ubuntu installer. Complete the interactive
+installation according to the [official VM installation guide](https://www.eve-ng.net/index.php/documentation/installation/virtual-machine-install/)
+and its current PRO cookbook. Choose the EVE server installation, configure
+management connectivity/DNS and install onto the **120 GiB virtual disk**.
+Do not assume unattended installation options. Installer screens, first-boot
+credentials and edition activation must be verified in the actual VM. After
+installation, detach the virtual ISO in VMware settings before normal boot.
+
+The [official EVE cookbook](https://eve-ng.net/wp-content/uploads/2024/04/EVE-CE-BOOK-6.0-2024.pdf)
+documents Workstation, Ubuntu 64-bit, nested virtualization and NAT management.
+Its CE-specific package/version instructions are not a substitute for the
+current PRO/Freemium installer instructions.
+
+## Keep the lab inside EVE
+
+NAT supplies EVE host management and installation downloads. Create the Lab 02
+EXT, DMZ, USERS, SERVERS, MANAGEMENT and SOC segments as **internal EVE bridge
+networks**. Do not attach attack/data-plane nodes to `Cloud0/pnet0`, VMware NAT
+or the physical LAN. Add management reachability only to designated management
+roles after checking firewall boundaries. NAT by itself does not isolate lab
+nodes that are deliberately connected to EVE's management cloud.
+
+Once EVE is installed, check `/dev/kvm` and nested virtualization, enumerate the
+actual QEMU/Docker images/templates, import or build the existing topology from
+[`EVE_NG_BUILD_SPEC.md`](../../EVE_NG_BUILD_SPEC.md), then export its real `.unl`.
+Verify interfaces, routing, SPAN/TAP and telemetry delivery before collecting
+new evidence for Article 2. Ground truth stays separate from evaluator input.

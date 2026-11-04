@@ -11,7 +11,8 @@ import numpy as np
 from telemetry_adapter import normalize_events
 from r07_features import vectorize_records, P3
 from r07_models import X, causal_filter
-from uncertainty import assess_uncertainty
+from uncertainty import window_decision, observed_source_mask
+from enterprise_applicability import assess_applicability, attach_transitions
 
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
            "attack_id","attack_ids","attack_mapping_status","ground_truth","q_true","truth"}
@@ -26,7 +27,7 @@ def load_bundle(path):
         raise ValueError("runtime feature schema does not match trained P3 schema")
     return bundle
 
-def evaluate_windows(records,bundle):
+def evaluate_windows(records,bundle,*,enterprise_profile=None):
     if not records: raise ValueError("no windows supplied")
     for i,r in enumerate(records):
         if FORBIDDEN.intersection(r):
@@ -36,6 +37,7 @@ def evaluate_windows(records,bundle):
         norm=normalize_events(r["events"])
         r["events"]=norm["events"]
         r["available_sources"]=norm["available_sources"]
+        r["normalization_counts"]=norm["counts"]
     rows=vectorize_records(records)
     anomaly=bundle["anomaly_model"]
     for row,features in rows:
@@ -54,27 +56,26 @@ def evaluate_windows(records,bundle):
     results=[]
     for i,((row,features),proba,techniques) in enumerate(zip(rows,probabilities,technique_classifier)):
         present={e.get("source") for e in row["events"]}
-        mask={s:s in present for s in ("http","waf","api","auth","dns","flow",
-                                         "application","endpoint","infrastructure")}
-        decision=assess_uncertainty(proba,mask,
-            min_confidence=uncertainty_cfg["min_confidence"],
-            min_margin=uncertainty_cfg["min_margin"],
-            min_sources=uncertainty_cfg["min_sources"])
-        attack_score=float(1.0-proba[0])
-        accepted=bool(decision["accepted"])
+        decision=window_decision(proba,observed_source_mask(row),threshold,uncertainty_cfg)
+        applicability=None
+        if enterprise_profile is not None:
+            applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile)
+            if not applicability["applicable"]:
+                decision={**decision,"predicted_state":None,"decision":"abstain","attack_detected":False,
+                  "uncertainty":{**decision["uncertainty"],"accepted":False,
+                    "reason":"enterprise_evidence_contract:"+",".join(applicability["reasons"])}}
         results.append({
           "family_id":row["family_id"],"window_index":int(row["window_index"]),
           "state_distribution":{f"q{k}":float(v) for k,v in enumerate(proba)},
-          "predicted_state":int(np.argmax(proba)) if accepted else None,
-          "decision":"accepted" if accepted else "abstain",
-          "uncertainty":decision,
-          "attack_score":attack_score,"attack_threshold":threshold,
-          "attack_detected":bool(accepted and attack_score>=threshold),
+          **decision,
           "anomaly_score":float(features["anomaly_score"]),
           "detected_behaviors":techniques,
           "observed_sources":sorted(present),
+          "applicability":applicability,
+          "normalization_counts":row["normalization_counts"],
           "source_context":{k:float(v) for k,v in features.items() if k.startswith("source_")}
         })
+    attach_transitions(results,bundle["transition_matrix"])
     return {"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v4",
             "data_kind":"runtime_observations_no_ground_truth",
             "window_count":len(results),"accepted":sum(x["decision"]=="accepted" for x in results),
@@ -86,10 +87,12 @@ def main():
     ap.add_argument("--models",required=True)
     ap.add_argument("--input",required=True,help="JSONL windows; no labels or scenario fields")
     ap.add_argument("--output",required=True)
+    ap.add_argument("--enterprise-profile",help="JSON evidence contract; unresolved identity/source evidence causes abstention")
     a=ap.parse_args()
     records=[json.loads(line) for line in Path(a.input).read_text().splitlines() if line.strip()]
     bundle=load_bundle(a.models)
-    result=evaluate_windows(records,bundle)
+    profile=json.loads(Path(a.enterprise_profile).read_text(encoding="utf-8")) if a.enterprise_profile else None
+    result=evaluate_windows(records,bundle,enterprise_profile=profile)
     Path(a.output).write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps({k:result[k] for k in ("protocol_id","window_count","accepted","abstained")},indent=2))
 if __name__=="__main__":main()

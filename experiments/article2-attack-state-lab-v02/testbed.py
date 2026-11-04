@@ -17,6 +17,7 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
+from online import wait_until
 
 
 class World:
@@ -229,7 +230,7 @@ class Testbed:
                                    headers={**h,'X-Peer-Session':peer.get('session','')},actor='legit')
                 stop.wait(legit_interval*1.7*benign_rng.uniform(1.0,1.8))
         def mutation():
-            if not stop.wait(max(0,schedule-w.now())): w.switch(schedule)
+            if wait_until(stop,w.now,schedule): w.switch(schedule)
         def agent_episode():
             if scenario==0: return
             if stop.wait(rng.uniform(.15,.35)): return
@@ -317,7 +318,7 @@ class Testbed:
         if mode=='mutated': workers.append(threading.Thread(target=guarded,args=(mutation,)))
         try:
             for worker in workers: worker.start()
-            stop.wait(max(0,duration-w.now()));stop.set()
+            wait_until(stop,w.now,duration);stop.set()
             for worker in workers: worker.join(timeout=4)
             if any(t.is_alive() for t in workers): raise RuntimeError('Worker did not terminate.')
             if errors: raise RuntimeError('Scenario worker failed: '+errors[0])
