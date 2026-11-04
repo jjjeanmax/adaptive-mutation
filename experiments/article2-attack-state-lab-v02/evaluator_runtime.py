@@ -6,6 +6,7 @@ Ground truth, scenario identifiers and labels are forbidden at runtime.
 from __future__ import annotations
 import argparse, hashlib, json, math
 from pathlib import Path
+from itertools import groupby
 import joblib
 import numpy as np
 from telemetry_adapter import normalize_events
@@ -13,7 +14,7 @@ from r07_features import vectorize_records, P1, P2, P3
 from r07_models import X, causal_filter
 from uncertainty import window_decision, observed_source_mask
 from enterprise_applicability import assess_applicability, attach_transitions
-from enterprise_context import NativeEvidenceSnapshot, load_native_evidence, assess_native_outcomes, validate_native_windows, admit_native_windows
+from enterprise_context import NativeEvidenceSnapshot, NativeOutcomeHistory, load_native_evidence, assess_native_outcomes, validate_native_windows, admit_native_windows
 
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
            "attack_id","attack_ids","attack_mapping_status","ground_truth","q_true","truth"}
@@ -98,7 +99,21 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         technique_classifier.append(classifier.predict_one(features))
     threshold=float(bundle["attack_thresholds"][variant])
     uncertainty_cfg=bundle["uncertainty_thresholds"][variant]
-    results=[];consumed_native_anchors=set()
+    results=[];consumed_native_anchors=set();native_outcomes_by_row={}
+    if enterprise_profile is not None:
+        native_history=NativeOutcomeHistory(enterprise_profile,native_evidence)
+        # Only this evidence gate follows receipt order. Feature histories,
+        # model probabilities, P3 filtering and output keep their original order.
+        received_order=sorted(zip(rows,probabilities),key=lambda item:NativeOutcomeHistory.received_cutoff(item[0][0]))
+        for _,received_group in groupby(received_order,key=lambda item:NativeOutcomeHistory.received_cutoff(item[0][0])):
+            group=list(received_group)
+            # Equal receipt watermarks represent facts already available at the
+            # same decision time; native joins still bind independent entities.
+            for (row,_),_ in group:
+                native_history.observe(row)
+            for (row,_),proba in group:
+                native_outcomes_by_row[id(row)]=assess_native_outcomes(row,int(np.argmax(proba)),enterprise_profile,
+                    native_evidence,consumed_native_anchors,history=native_history)
     for i,((row,features),proba,techniques) in enumerate(zip(rows,probabilities,technique_classifier)):
         present={e.get("source") for e in row["events"]}
         decision=window_decision(proba,observed_source_mask(row),threshold,uncertainty_cfg)
@@ -107,8 +122,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         native_outcomes=None
         if enterprise_profile is not None:
             applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile)
-            native_outcomes=assess_native_outcomes(row,int(np.argmax(proba)),enterprise_profile,
-                native_evidence,consumed_native_anchors)
+            native_outcomes=native_outcomes_by_row[id(row)]
             if not native_outcomes["applicable"]:
                 applicability={**applicability,"applicable":False,
                     "reasons":applicability["reasons"]+native_outcomes["reasons"]}

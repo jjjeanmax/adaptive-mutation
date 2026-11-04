@@ -285,6 +285,9 @@ def validate_native_projection(event,native,origin):
             if key not in native or key!="occurred_epoch" and event[key]!=native[key]:
                 raise ValueError("native observation provenance mismatch")
     instant=_finite(event.get("occurred_s"),"native relative event time")
+    receipt=_finite(event.get("received_s"),"native received_s")
+    if instant<0 or receipt<instant:
+        raise ValueError("native received_s precedes its observation")
     if abs(origin+instant-native["occurred_epoch"])>1e-6:
         raise ValueError("native absolute time/run origin mismatch")
     if "occurred_epoch" in event and abs(_finite(event["occurred_epoch"],"occurred_epoch")-native["occurred_epoch"])>1e-6:
@@ -543,7 +546,81 @@ def load_native_evidence(manifest_path, profile):
     return NativeEvidenceSnapshot(facts, policy_hash, hashlib.sha256(raw_manifest).hexdigest(), origin, _token=_NATIVE_SNAPSHOT_TOKEN)
 
 
-def assess_native_outcomes(record, state, profile, snapshot, consumed):
+class NativeOutcomeHistory:
+    """Bounded, received-time evidence for one evaluator invocation.
+
+    Observe admitted rows in received-time order, including rows whose model
+    candidate is not q3/q4. Facts stay outside feature events. This is neither
+    a snapshot search nor persistent CLI state: separate calls must replay the
+    admitted input prefix; consumed-anchor protection also remains per call.
+    Cross-entity history is usable only through an exact native remote join.
+    """
+    MAX_FACTS = 16384
+
+    def __init__(self, profile, snapshot):
+        self._profile = profile
+        policy = _native_policy(profile)
+        self._snapshot = snapshot
+        self._policy_hash = hashlib.sha256(json.dumps(policy, sort_keys=True).encode()).hexdigest() if policy else None
+        if snapshot is not None and (not isinstance(snapshot, NativeEvidenceSnapshot) or snapshot.policy_hash != self._policy_hash):
+            raise ValueError("native history snapshot policy mismatch")
+        self._max_age = float(policy["max_age_s"]) if policy else 0.
+        self._facts = {}
+        self._last_received = None
+
+    def observe(self, record):
+        """Retain only exact pinned facts with a validated received projection."""
+        if not record.get("native_observations"):
+            return
+        # Keep this class safe for direct callers, too. Runtime performs the
+        # same batch admission before vectorization, before creating history.
+        validate_native_windows([record])
+        admit_native_windows([record], self._profile, self._snapshot)
+        if self._snapshot is None or self._policy_hash is None:
+            return
+        family = record.get("family_id")
+        if not _native_text(family):
+            raise ValueError("native history requires an explicit entity")
+        cutoff = self.received_cutoff(record)
+        if self._last_received is not None and cutoff < self._last_received:
+            raise ValueError("native history rows must follow received-time order")
+        self._last_received = cutoff
+        self._facts = {key: entry for key, entry in self._facts.items()
+                       if 0 <= cutoff-entry[1]["occurred_s"] <= self._max_age}
+        events = {event["event_id"]: event for event in record["events"]}
+        for item in record["native_observations"]:
+            fact = self._snapshot.by_event[item["event_id"]]
+            receipt = _finite(events[item["event_id"]].get("received_s"), "native received_s")
+            if receipt < fact["occurred_s"]:
+                raise ValueError("native receipt precedes its observation")
+            prior = self._facts.get(fact["evidence_ref"])
+            if prior is not None and prior[0] != family:
+                raise ValueError("native history cannot rebind an event to another entity")
+            if 0 <= cutoff-fact["occurred_s"] <= self._max_age:
+                # Re-delivery never moves the original receipt forward.
+                self._facts[fact["evidence_ref"]] = (family, fact, min(receipt, prior[2]) if prior else receipt)
+        if len(self._facts) > self.MAX_FACTS:
+            raise ValueError("native history evidence capacity exceeded")
+
+    @staticmethod
+    def received_cutoff(record):
+        """Window decision time: latest observed receipt, never occurred time."""
+        return max((_finite(event.get("received_s"), "native received_s")
+                    for event in record.get("events", [])), default=0.)
+
+    def supports(self, record, anchor, snapshot):
+        if snapshot is not self._snapshot:
+            raise ValueError("native history belongs to another snapshot")
+        cutoff = self.received_cutoff(record)
+        remote_keys = ("source_asset_id", "target_asset_id", "connection_id", "auth_session_id")
+        remote = anchor["operation"] == "remote_session_open"
+        return [fact for family, fact, receipt in self._facts.values()
+                if receipt <= cutoff and 0 <= cutoff-fact["occurred_s"] <= self._max_age
+                and (family == record.get("family_id") or remote and
+                     all(fact.get(key) == anchor.get(key) for key in remote_keys))]
+
+
+def assess_native_outcomes(record, state, profile, snapshot, consumed, *, history=None):
     """q3/q4 prerequisites after input admission; never assign an attack label.
 
     evaluate_windows admits ALL native observations before vectorization. This
@@ -559,6 +636,8 @@ def assess_native_outcomes(record, state, profile, snapshot, consumed):
     expected_hash = hashlib.sha256(json.dumps(policy, sort_keys=True).encode()).hexdigest()
     if not isinstance(snapshot, NativeEvidenceSnapshot) or snapshot.policy_hash != expected_hash:
         raise ValueError("native snapshot does not match the enrolled deployment policy")
+    if history is not None and not isinstance(history, NativeOutcomeHistory):
+        raise ValueError("native history requires admitted received observations")
     if record.get("clock_domain") != "run_relative":
         return {**result, "applicable": False, "reasons": ["native_outcome_clock_domain_unknown"]}
     if record.get("run_start_epoch")!=snapshot.run_start_epoch:
@@ -591,7 +670,13 @@ def assess_native_outcomes(record, state, profile, snapshot, consumed):
         if max((event["received_s"] for event in record["events"]), default=anchor["occurred_s"]) - anchor["occurred_s"] > max_age:
             missing.add("stale_native_outcome")
             continue
-        recent = [fact for fact in snapshot.facts if 0 <= anchor["occurred_s"] - fact["occurred_s"] <= max_age]
+        # A pinned snapshot proves provenance, not that a fact has already
+        # reached this evaluator. Current facts or explicitly observed history
+        # are the only causal support; anchors always come from this row.
+        cutoff = NativeOutcomeHistory.received_cutoff(record)
+        candidates = matches + (history.supports(record, anchor, snapshot) if history is not None else [])
+        recent = [fact for fact in candidates if 0 <= anchor["occurred_s"] - fact["occurred_s"] <= max_age
+                  and 0 <= cutoff-fact["occurred_s"] <= max_age]
         if state == 3:
             supports = [fact for fact in recent if fact["operation"] == "execution_context" and fact["result"] == "success" and
                         all(fact[key] == anchor[key] for key in ("asset_id", "boot_id", "process_ref", "session_id"))]
@@ -602,7 +687,7 @@ def assess_native_outcomes(record, state, profile, snapshot, consumed):
                       all(fact.get(key) == anchor[key] for key in ("source_asset_id", "target_asset_id", "connection_id", "auth_session_id"))]
             connection = [fact for fact in joined if fact["operation"] == "remote_connection"]
             authentication = [fact for fact in joined if fact["operation"] == "remote_authentication" and
-                              fact["boot_id"] == anchor["boot_id"] and fact["session_id"] == anchor["session_id"]]
+                              all(fact[key] == anchor[key] for key in ("boot_id", "process_ref", "session_id"))]
             proof = [connection[0], authentication[0], anchor] if anchor["result"] == "success" and connection and authentication else []
             if not connection:missing.add("missing_native_remote_connection")
             if not authentication:missing.add("missing_native_remote_authentication")
