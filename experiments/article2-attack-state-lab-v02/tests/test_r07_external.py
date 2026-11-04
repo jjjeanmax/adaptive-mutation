@@ -15,5 +15,39 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
         self.assertTrue(result["calibrated"])
         self.assertLessEqual(result["observed_fpr"],0.05)
 
+
+    def test_real_zeek_log_maps_to_observation_without_ground_truth(self):
+        import tempfile
+        from pathlib import Path
+        from eve_telemetry_ingest import ingest
+        with tempfile.TemporaryDirectory() as d:
+            src=Path(d)/"conn.log"
+            src.write_text("#separator \\x09\\n#fields\\tts\\tid.orig_h\\tid.resp_h\\tid.resp_p\\tproto\\tservice\\tconn_state\\torig_bytes\\tresp_bytes\\tuid\\n1700000000.0\\t10.0.20.5\\t10.0.30.10\\t443\\ttcp\\tssl\\tSF\\t100\\t200\\tC1\\n")
+            out=Path(d)/"observations.jsonl"
+            meta=ingest([src],out)
+            row=__import__("json").loads(out.read_text().strip())
+            self.assertEqual(meta["records"],1)
+            self.assertEqual(row["source"],"flow")
+            self.assertEqual(row["target"],"10.0.30.10:port-443")
+            self.assertNotIn("state_label",row)
+            self.assertNotIn("attack_ids",row)
+
+    def test_real_nginx_json_maps_to_http_observation(self):
+        import tempfile,json
+        from pathlib import Path
+        from eve_telemetry_ingest import ingest
+        with tempfile.TemporaryDirectory() as d:
+            src=Path(d)/"access.jsonl"
+            src.write_text(json.dumps({"time":"2026-11-04T01:00:00Z","remote_addr":"10.0.20.8",
+              "uri":"/api/v1/items?id=3","request_method":"GET","status":200,
+              "host":"api.corp","request_id":"r1","body_bytes_sent":42,"request_time":0.02})+"\\n")
+            out=Path(d)/"observations.jsonl"
+            ingest([src],out)
+            row=json.loads(out.read_text().strip())
+            self.assertEqual(row["source"],"http")
+            self.assertEqual(row["route"],"/api/v1/items")
+            self.assertEqual(row["status"],200)
+            self.assertNotIn("scenario",row)
+
 if __name__=="__main__":
     unittest.main()
