@@ -117,18 +117,16 @@ def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100):
 def evaluate(archive,out,window_s=1,target_fpr=0.01):
  rows,stats,mixed=load_archive(archive,window_s=window_s)
  captures=sorted(stats)
- benign_captures=[name for name,s in stats.items() if s["benign"]>0 and s["malicious"]==0]
- if len(benign_captures)!=1:
-  raise RuntimeError(f"expected exactly one pure benign calibration capture, found {len(benign_captures)}")
- benign_capture=benign_captures[0]
- benign_rows=[r for r in rows if r["capture"]==benign_capture]
+ benign_captures=[name for name,s in stats.items() if s["benign"]>0]
+ benign_rows=[r for r in rows if r["label"]==0]
+ malicious_captures=[name for name,s in stats.items() if s["malicious"]>0]
+ # Global source-IP grouping across all captures. Capture name and source IP
+ # are split metadata only; neither is a model feature.
  groups=sorted({r["source_group"] for r in benign_rows})
- if len(groups)<4: raise RuntimeError("insufficient independent source groups in benign calibration capture")
- # Deterministic three-way source-group split. Benign train, calibration and test
- # groups are disjoint at source-IP level.
+ if len(groups)<4: raise RuntimeError("insufficient independent benign source groups across CTU-IDSEVAL-6")
  rng=np.random.default_rng(20261104)
  shuffled=np.asarray(groups,dtype=object);rng.shuffle(shuffled)
- n=len(shuffled); n_train=max(1,int(n*0.4)); n_cal=max(1,int(n*0.3))
+ n=len(shuffled); n_train=max(1,int(n*0.5)); n_cal=max(1,int(n*0.25))
  if n_train+n_cal>=n: n_train=max(1,n-2); n_cal=1
  benign_train_groups=set(shuffled[:n_train].tolist())
  calibration_groups=set(shuffled[n_train:n_train+n_cal].tolist())
@@ -136,18 +134,20 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
  benign_train_rows=[r for r in benign_rows if r["source_group"] in benign_train_groups]
  calibration_rows=[r for r in benign_rows if r["source_group"] in calibration_groups]
  benign_test_rows=[r for r in benign_rows if r["source_group"] in benign_test_groups]
- malicious_captures=[c for c in captures if c!=benign_capture]
- test_captures=malicious_captures+[benign_capture]
+ if len(calibration_rows)<100:
+  raise RuntimeError(f"insufficient benign calibration support after source-group split: {len(calibration_rows)} windows from {len(calibration_groups)} groups")
+ if len(benign_test_rows)<100:
+  raise RuntimeError(f"insufficient independent benign test support after source-group split: {len(benign_test_rows)} windows from {len(benign_test_groups)} groups")
  y_fixed=[];pred_fixed=[];scores_fixed=[]
  y_cal=[];pred_cal=[];scores_cal=[]
  folds=[]
- for held in test_captures:
-  train=[r for r in rows if r["capture"] not in {benign_capture,held}]
+ for held in malicious_captures:
+  # All training malicious observations come from other captures. Benign
+  # training, calibration and test observations are disjoint by source IP.
+  train=[r for r in rows if r["capture"]!=held and r["label"]==1]
   train.extend(benign_train_rows)
-  if held==benign_capture:
-   test=benign_test_rows
-  else:
-   test=[r for r in rows if r["capture"]==held]
+  test=[r for r in rows if r["capture"]==held and r["label"]==1]
+  test.extend(benign_test_rows)
   if len({r["label"] for r in train})<2 or not test:
    raise RuntimeError(f"invalid train/test fold for {held}")
   xtr=np.asarray([[r["features"][k] for k in FEATURES] for r in train],float)
@@ -174,7 +174,7 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   p2,r2,f2,s2=precision_recall_fscore_support(yte,yp_cal,labels=[0,1],zero_division=0)
   folds.append({
    "held_out_capture":held,"windows":len(test),"benign":int((yte==0).sum()),"malicious":int((yte==1).sum()),
-   "test_scope":"held-out source groups from benign capture" if held==benign_capture else "complete capture holdout",
+   "test_scope":"held-out complete malicious capture plus globally held-out benign source groups",
    "fixed_0_5":{"accuracy":float(accuracy_score(yte,yp_fixed)),"precision_malicious":float(p[1]),
     "recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
     "fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
@@ -183,10 +183,42 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
     "recall_malicious":float(r2[1]),"f1_malicious":float(f2[1]),
     "fpr":float(fp2/max(1,fp2+tn2)) if tn2+fp2 else None,
     "threshold":threshold,
-    "calibration":{"calibration_capture":benign_capture,"calibration_source_groups":len(calibration_groups),
-     "calibration_benign_windows":len(cal_scores),"target_fpr":target_fpr,
-     "calibrated":calibrated,"reason":None if calibrated else "insufficient_independent_benign_calibration_windows",
+    "calibration":{"calibration_source_groups":len(calibration_groups),
+     "calibration_benign_windows":calibration_support,"target_fpr":target_fpr,
+     "calibrated":calibrated,"reason":calibration["reason"],
      "observed_calibration_fpr":calibration_fpr},
+    "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}}})
+ # Add one independent benign-only fold once to avoid multiplying its weight by
+ # the number of malicious capture folds.
+ benign_test=benign_test_rows
+ if benign_test:
+  # A separate calibration-only detector fit uses training benign groups and
+  # malicious rows from all capture families; test contains unseen benign IPs.
+  train=benign_train_rows+[r for r in rows if r["label"]==1]
+  xtr=np.asarray([[r["features"][k] for k in FEATURES] for r in train],float)
+  ytr=np.asarray([r["label"] for r in train],int)
+  xcal=np.asarray([[r["features"][k] for k in FEATURES] for r in calibration_rows],float)
+  xte=np.asarray([[r["features"][k] for k in FEATURES] for r in benign_test],float)
+  yte=np.zeros(len(benign_test),dtype=int)
+  model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
+  model.fit(xtr,ytr)
+  cal_scores=model.predict_proba(xcal)[:,1]
+  calibration=calibrate_benign_threshold(cal_scores,target_fpr,min_windows=100)
+  threshold=calibration["threshold"]; prob=model.predict_proba(xte)[:,1]
+  yp_fixed=(prob>=0.5).astype(int); yp_cal=(prob>=threshold).astype(int)
+  y_fixed.extend(yte.tolist());pred_fixed.extend(yp_fixed.tolist());scores_fixed.extend(prob.tolist())
+  y_cal.extend(yte.tolist());pred_cal.extend(yp_cal.tolist());scores_cal.extend(prob.tolist())
+  tn,fp,fn,tp=confusion_matrix(yte,yp_fixed,labels=[0,1]).ravel()
+  tn2,fp2,fn2,tp2=confusion_matrix(yte,yp_cal,labels=[0,1]).ravel()
+  folds.append({"held_out_capture":"BENIGN_SOURCE_GROUP_HOLDOUT","windows":len(benign_test),
+   "benign":len(benign_test),"malicious":0,"test_scope":"independent benign source-IP groups",
+   "fixed_0_5":{"accuracy":float(accuracy_score(yte,yp_fixed)),"fpr":float(fp/max(1,fp+tn)),
+    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}},
+   "benign_calibrated":{"accuracy":float(accuracy_score(yte,yp_cal)),"fpr":float(fp2/max(1,fp2+tn2)),
+    "threshold":threshold,"calibration":{"calibration_source_groups":len(calibration_groups),
+    "calibration_benign_windows":calibration["support"],"target_fpr":target_fpr,
+    "calibrated":calibration["calibrated"],"reason":calibration["reason"],
+    "observed_calibration_fpr":calibration["observed_fpr"]},
     "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}}})
  def pooled(y,pred,scores):
   tn,fp,fn,tp=confusion_matrix(y,pred,labels=[0,1]).ravel()
@@ -197,13 +229,13 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}}
  report={
-  "protocol_id":"ctu-idseval6-leave-one-capture-out-benign-source-group-calibration-v4",
+  "protocol_id":"ctu-idseval6-capture-and-source-group-disjoint-calibration-v5",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
   "task":"binary malicious-vs-benign network-flow window classification only",
   "window_seconds":window_s,"target_calibration_fpr":target_fpr,
   "grouping":f"source IP + fixed {window_s}-second window; source IP is group key, never a model feature",
-  "split":"leave-one-complete-malicious-capture-out; pure benign capture split by source IP into disjoint calibration and test groups",
-  "calibration_design":{"capture":benign_capture,"source_groups_total":len(groups),
+  "split":"leave-one-complete-malicious-capture-out; all benign observations split globally by source IP into disjoint train, calibration and test groups",
+  "calibration_design":{"source_groups_total":len(groups),
    "training_source_groups":len(benign_train_groups),
    "calibration_source_groups":len(calibration_groups),"test_source_groups":len(benign_test_groups),
    "training_windows":len(benign_train_rows),"calibration_windows":len(calibration_rows),
