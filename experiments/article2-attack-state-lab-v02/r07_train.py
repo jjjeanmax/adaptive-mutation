@@ -131,8 +131,10 @@ def run(dataset,outdir,seed=20261107):
  classifier=TechniqueClassifier(P3)
  labels=classifier.labels
  ytr=np.asarray([[int(label in r.get("behavior_labels",([r["behavior_label"]] if r.get("behavior_label") else []))) for label in labels] for r,f in parts["train"]])
+ yval=np.asarray([[int(label in r.get("behavior_labels",([r["behavior_label"]] if r.get("behavior_label") else []))) for label in labels] for r,f in parts["validation"]])
  yte=np.asarray([[int(label in r.get("behavior_labels",([r["behavior_label"]] if r.get("behavior_label") else []))) for label in labels] for r,f in parts["test"]])
  classifier.fit([f for r,f in parts["train"]],ytr)
+ technique_calibration=classifier.calibrate_thresholds([f for r,f in parts["validation"]],yval,max_fpr=.01,min_benign=100)
  # predict_one emits only positives; reconstruct the full fixed-width vector.
  ypred_full=[]
  for r,f in parts["test"]:
