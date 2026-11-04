@@ -1,34 +1,89 @@
-# EVE-NG MCP deployment for Lab 02
+# EVE-NG MCP for the existing Lab 02
 
-This service runs the upstream `moimran/eveng-mcp` MCP server in Docker. It does **not** run EVE-NG itself. EVE-NG remains a separate VM or appliance; this container controls it through the EVE-NG API.
+The Windows installation uses **native Python and stdio** at
+`F:\Recherche\tools\eveng-mcp\src`, pinned to upstream commit
+[`b05f078bcd3dc72484debd72ea6f0fe75122bcc4`](https://github.com/moimran/eveng-mcp/tree/b05f078bcd3dc72484debd72ea6f0fe75122bcc4).
+The repository launcher is [`run_eveng_stdio.py`](run_eveng_stdio.py). The client
+runs it with the installed environment's Python; this mode needs no MCP network
+listener or Docker service.
 
-## Deploy
+This component controls a separate EVE-NG VM through its API. It does not install
+EVE-NG, supply node images, create a validated topology, collect experiment
+results or establish the effectiveness of the attack-state estimator.
 
-1. Copy `.env.example` to `.env`.
-2. Set the reachable EVE-NG management IP, port, protocol and dedicated API account.
-3. Keep `EVENG_SSL_VERIFY=true` when the EVE-NG certificate is trusted. Do not commit `.env`.
-4. Run:
+## Local connection and initial policy
 
-```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f eveng-mcp
+Keep EVE connection settings in
+`F:\Recherche\tools\eveng-mcp\connection.env`, outside Git. Use the actual
+management address, matching port/protocol, a dedicated API account and
+`EVENG_SSL_VERIFY=true` with a trusted certificate. Credentials stay in that
+local file; do not put them in chat, command arguments, topology exports or
+experiment telemetry. The upstream example credentials are not a deployment
+configuration.
+
+The client registration stays **disabled until EVE-NG is installed and its
+management address and account are ready**. The initial client policy permits
+inspection tools, such as lab/node/template lists and topology details. It
+excludes deletion, wipe, power changes and network changes. Upstream registers
+these mutating tools by default and has no built-in read-only mode; the Codex
+`enabled_tools` allow list supplies the restriction. The launcher handles local
+credentials and stdio transport. Another client needs its own tool policy.
+
+Use [`connection.env.example`](connection.env.example) as a template for the
+external connection file. The local installation manifest and catalog smoke
+report are in `F:\Recherche\tools\eveng-mcp`. To repeat the protocol check:
+
+```powershell
+& 'F:\Recherche\tools\eveng-mcp\src\.venv\Scripts\python.exe' .\smoke_eveng_mcp.py
 ```
 
-5. Verify the MCP endpoint from the host: `http://127.0.0.1:8000`. The upstream server uses SSE transport. Confirm the exact MCP endpoint path against the installed upstream version before registering it in an MCP client.
+Run this command from this deployment directory. It uses temporary credentials
+and a closed loopback port; it never tests a real EVE endpoint.
 
-## Network placement
+Pin the source commit and install from its `uv.lock` in the separate environment.
+Do not reuse the Lab02 estimator environment or replace its dependency versions.
+The [upstream lock](https://github.com/moimran/eveng-mcp/blob/b05f078bcd3dc72484debd72ea6f0fe75122bcc4/uv.lock)
+captures the dependency set; compatibility still needs testing against the
+installed EVE version.
 
-Run this container on a management host that can reach the EVE-NG API over HTTPS/HTTP. Host networking is used to avoid Docker bridge routing surprises on a management network. The container does not need privileged mode, KVM access, or direct access to EVE node disks.
+## What each check proves
 
-## Safety
+- A stdio initialization and tool/resource catalog smoke test proves the local
+  MCP protocol starts and exposes the selected interfaces.
+- A successful EVE login followed by actual lab and template queries proves
+  basic reachability, authentication and those API operations against the
+  installed server. It does not prove every write operation works.
+- Node startup, interface/routing checks and real telemetry delivery are needed
+  before claiming that the corporate Lab02 topology runs.
 
-- Use a dedicated EVE-NG account with the minimum required lab permissions.
-- Do not expose the MCP listener to the public Internet.
-- Bind the MCP listener to loopback or protect it behind an authenticated private reverse proxy.
-- Treat destructive operations (delete/wipe/start/stop) as explicit, reviewed actions.
-- Never put EVE-NG credentials in Git, chat logs, topology files or experiment telemetry.
+Upstream `get_server_info` currently uses a local connection-status stub with
+unknown version/uptime; it is not an independent server-health probe. See the
+[client implementation](https://github.com/moimran/eveng-mcp/blob/b05f078bcd3dc72484debd72ea6f0fe75122bcc4/eveng_mcp_server/core/eveng_client.py#L158).
+Until EVE is available, catalog smoke results must not be reported as a tested
+EVE-NG connection. Query actual installed templates before assigning node image
+names or exporting the real `.unl`.
 
-## Current boundary
+## Docker alternative: not validated
 
-This deployment provides the EVE-NG control plane only. It does not create or start a topology until connected to a real EVE-NG instance and its installed node templates have been queried. The topology must be generated against those actual templates; generic or guessed QEMU image names are not acceptable.
+`docker-compose.yml` is retained as an alternative deployment specification.
+It is not the selected Windows installation and has not passed a Docker build
+or a live EVE API test here. Its build source is fixed to the reviewed commit,
+the production stage is selected, and CLI arguments explicitly bind SSE to
+`127.0.0.1:8000`. Setting `MCP_HOST` alone is insufficient because the upstream
+[image command](https://github.com/moimran/eveng-mcp/blob/b05f078bcd3dc72484debd72ea6f0fe75122bcc4/Dockerfile#L82)
+sets a different host explicitly.
+
+The inherited `/health` image check is disabled: upstream does not register that
+route. The
+[upstream Dockerfile](https://github.com/moimran/eveng-mcp/blob/b05f078bcd3dc72484debd72ea6f0fe75122bcc4/Dockerfile)
+also installs the project before copying its package source and contains an
+unverified development-stage `uv` invocation. Selecting the production stage
+avoids that last stage, but does not establish that the remaining build works.
+Resolve and test the build before using this alternative; `docker compose up`
+is not a verified production procedure.
+
+If this alternative is later validated, keep `.env` local, check host-network
+reachability and inspect the actual listener. Upstream SSE has no configured
+MCP authentication, so it must remain accessible only to the intended local
+client. The service needs neither privileged mode, KVM access, physical disks
+nor direct access to EVE node disks.
