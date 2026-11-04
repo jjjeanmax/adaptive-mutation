@@ -9,6 +9,15 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
         self.assertEqual(result["threshold"],1.000001)
         self.assertIsNone(result["observed_fpr"])
 
+    def test_per_source_group_threshold_is_conservative(self):
+        scores=np.asarray([0.1]*98+[0.9]*2+[0.2]*90+[0.8]*10)
+        groups=np.asarray(["src-a"]*100+["src-b"]*100)
+        result=calibrate_benign_threshold(scores,target_fpr=0.05,min_windows=100,
+            group_ids=groups,min_group_windows=20)
+        self.assertTrue(result["calibrated"])
+        self.assertLessEqual(max(result["per_group_fpr"].values()),0.05)
+        self.assertEqual(result["method"],"max of pooled and per-source-group empirical thresholds")
+
     def test_tied_scores_respect_empirical_fpr_bound(self):
         scores=np.asarray([0.1]*90+[0.2]*10)
         result=calibrate_benign_threshold(scores,target_fpr=0.05,min_windows=100)
