@@ -143,11 +143,20 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
   model.fit(xtr,ytr)
   cal_scores=model.predict_proba(xcal)[:,1]
-  max_fp=int(np.floor(target_fpr*len(cal_scores)))
-  ordered=np.sort(cal_scores)
-  boundary=ordered[len(ordered)-max_fp-1]
-  threshold=float(np.nextafter(boundary,np.inf))
-  calibration_fpr=float(np.mean(cal_scores>=threshold))
+  calibration_support=len(cal_scores)
+  if calibration_support<100:
+   # A four-window calibration set cannot support a 1% tail estimate.
+   # Fail closed rather than publish a numerically meaningless threshold.
+   threshold=1.000001
+   calibration_fpr=None
+   calibrated=False
+  else:
+   max_fp=int(np.floor(target_fpr*calibration_support))
+   ordered=np.sort(cal_scores)
+   boundary=ordered[len(ordered)-max_fp-1]
+   threshold=float(np.nextafter(boundary,np.inf))
+   calibration_fpr=float(np.mean(cal_scores>=threshold))
+   calibrated=True
   prob=model.predict_proba(xte)[:,1]
   yp_fixed=(prob>=0.5).astype(int)
   yp_cal=(prob>=threshold).astype(int)
@@ -170,6 +179,7 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
     "threshold":threshold,
     "calibration":{"calibration_capture":benign_capture,"calibration_source_groups":len(calibration_groups),
      "calibration_benign_windows":len(cal_scores),"target_fpr":target_fpr,
+     "calibrated":calibrated,"reason":None if calibrated else "insufficient_independent_benign_calibration_windows",
      "observed_calibration_fpr":calibration_fpr},
     "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}}})
  def pooled(y,pred,scores):
@@ -181,7 +191,7 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}}
  report={
-  "protocol_id":"ctu-idseval6-leave-one-capture-out-benign-source-group-calibration-v3",
+  "protocol_id":"ctu-idseval6-leave-one-capture-out-benign-source-group-calibration-v4",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
   "task":"binary malicious-vs-benign network-flow window classification only",
   "window_seconds":window_s,"target_calibration_fpr":target_fpr,
@@ -202,7 +212,8 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   "pooled_out_of_capture_fixed_threshold_0_5":pooled(y_fixed,pred_fixed,scores_fixed),
   "pooled_out_of_capture_benign_calibrated":pooled(y_cal,pred_cal,scores_cal),
   "calibration_diagnostics":{"calibration_fpr_by_fold":[f["benign_calibrated"]["calibration"]["observed_calibration_fpr"] for f in folds],
-   "max_observed_calibration_fpr":max(f["benign_calibrated"]["calibration"]["observed_calibration_fpr"] for f in folds),
+   "max_observed_calibration_fpr":max((f["benign_calibrated"]["calibration"]["observed_calibration_fpr"] or 0.0) for f in folds),
+   "uncalibrated_folds":sum(not f["benign_calibrated"]["calibration"]["calibrated"] for f in folds),
    "policy":"One independent pure-benign capture is split by source IP. Half calibrates a fold-specific threshold; disjoint source groups provide a benign test fold. This is a single-environment calibration check, not proof of arbitrary enterprise-domain transfer."},
   "folds":folds,
   "limitations":["Flow-only benchmark; cannot validate API, IAM, VPN identity, endpoint, q0-q5 or multi-stage state estimation.",
