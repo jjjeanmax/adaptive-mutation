@@ -42,7 +42,10 @@ FEATURES=("event_count","http_event_count","route_diversity","new_route_count",
 "new_object_count","auth_attempts","auth_failures","target_diversity","rate_per_s",
 "sequence_length","unique_transition_count","repeated_transition_fraction",
 "ngram2_unique","ngram3_unique","inter_event_gap_mean_s","session_count",
-"session_new_routes","session_outside_scope","duration_s")
+"session_new_routes","session_outside_scope","duration_s",
+"flow_event_count","flow_host_diversity","flow_port_diversity","flow_ports_per_host",
+"flow_hosts_per_port","flow_port_entropy_bits","endpoint_event_count",
+"endpoint_target_diversity","endpoint_object_diversity","endpoint_external_target_fraction")
 
 def load_jsonl(path):
     rows=[]
