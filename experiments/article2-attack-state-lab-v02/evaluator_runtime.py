@@ -4,7 +4,7 @@ Input JSONL records: {family_id, window_index, events:[normalized observations]}
 Ground truth, scenario identifiers and labels are forbidden at runtime.
 """
 from __future__ import annotations
-import argparse, hashlib, json, math
+import argparse, copy, hashlib, json, math
 from pathlib import Path
 from itertools import groupby
 import joblib
@@ -18,6 +18,8 @@ from enterprise_applicability import assess_applicability, attach_transitions
 from q2_support import (Q2IAMSnapshot, Q2Calibration, validate_q2_support_profile,
     admit_q2_iam_windows, load_q2_iam_snapshot, load_q2_calibration)
 from enterprise_context import NativeEvidenceSnapshot, NativeOutcomeHistory, load_native_evidence, assess_native_outcomes, validate_native_windows, admit_native_windows
+from authorization_evidence import admit_authorization_windows
+from authz_context import assess_native_authorization
 
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
            "attack_id","attack_ids","attack_mapping_status","ground_truth","q_true","truth"}
@@ -75,8 +77,13 @@ def _timing(record,events,evaluation_time_s,evaluation_clock_domain):
             "observation_age_s":evaluation_time_s-latest_observed
                 if evaluation_time_s is not None and latest_observed is not None else None}
 
-def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None,variant="P3",q2_evidence=None,q2_calibration=None):
+def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None,variant="P3",q2_evidence=None,q2_calibration=None,authorization_evidence=None):
     if not records: raise ValueError("no windows supplied")
+    # Keep loader-bound inputs immutable when comparing several model variants.
+    # The existing normalization path adds derived fields to its working rows.
+    if authorization_evidence is not None or (isinstance(enterprise_profile,dict) and "native_authorization_contract" in enterprise_profile):
+        records=copy.deepcopy(records)
+    authorization_admission=admit_authorization_windows(records,enterprise_profile,authorization_evidence)
     behavior_status=_behavior_status(bundle)
     feature_schema_id,feature_sets=_feature_schema(bundle)
     if feature_schema_id==CORPORATE_FEATURE_SCHEMA_ID and (
@@ -156,6 +163,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         base_attack_detected=decision["attack_detected"]
         applicability=None
         native_outcomes=None
+        authorization_outcomes=None
         if enterprise_profile is not None:
             applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile,
                 q2_evidence=q2_evidence,q2_calibration=q2_calibration,decision_time_s=evaluation_time_s)
@@ -163,6 +171,11 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
             if not native_outcomes["applicable"]:
                 applicability={**applicability,"applicable":False,
                     "reasons":applicability["reasons"]+native_outcomes["reasons"]}
+            authorization_outcomes=assess_native_authorization(row,int(np.argmax(proba)),enterprise_profile,
+                authorization_evidence.assessments_by_event if authorization_evidence is not None else None)
+            if authorization_outcomes is not None and not authorization_outcomes["applicable"]:
+                applicability={**applicability,"applicable":False,
+                    "reasons":applicability["reasons"]+authorization_outcomes["reasons"]}
             if not applicability["applicable"]:
                 decision={**decision,"predicted_state":None,"decision":"abstain","attack_detected":False,
                   "uncertainty":{**decision["uncertainty"],"accepted":False,
@@ -184,13 +197,15 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
               "model_sha256":bundle.get("_runtime_model_sha256"),"observed_sources":sorted(present),
               "evidence":{"normalization_counts":row["normalization_counts"],
                   "identity_basis":row.get("correlation",{}).get("basis","unknown"),
-                  "applicability":applicability,"native_outcomes":native_outcomes},"timing":timing},
+                  "applicability":applicability,"native_outcomes":native_outcomes,
+                  "authorization_outcomes":authorization_outcomes},"timing":timing},
           "anomaly_score":float(features["anomaly_score"]),
           "detected_behaviors":techniques,
           "detected_behaviors_status":behavior_status,
           "observed_sources":sorted(present),
           "applicability":applicability,
           "native_outcomes":native_outcomes,
+          "authorization_outcomes":authorization_outcomes,
           "normalization_counts":row["normalization_counts"],
           "source_context":{k:float(v) for k,v in features.items() if k.startswith("source_")}
         })
@@ -202,6 +217,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
             "data_kind":"runtime_observations_no_ground_truth",
             "model_sha256":bundle.get("_runtime_model_sha256"),
             "native_snapshot_sha256":native_evidence.snapshot_hash if native_evidence is not None else None,
+            "authorization_admission":authorization_admission,
             "native_admission":native_admission,
             "q2_iam_admission":q2_admission,
             "window_count":len(results),"accepted":sum(x["decision"]=="accepted" for x in results),

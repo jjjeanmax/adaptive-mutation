@@ -226,10 +226,31 @@ pins and reject overlaps with fitted event/entity inventories. Persist all
 predictions before joining test states. Unknown test truth remains counted
 separately, and metrics use only independently known labels. The report includes
 raw six-class and uncertainty-gated 6×7 matrices. It explicitly reports that
-enterprise evidence gates were **not** applied: this is a state-model candidate
-evaluation, not the complete deployed corporate method or a production claim.
+enterprise evidence gates were **not** applied by the default scoring command:
+this is a state-model candidate evaluation, not the complete deployed corporate
+method or a production claim.
 Every output directory must be new; partial results are preserved and never
 overwritten. Frozen synthetic bundles, reports and article tables are untouched.
+
+`score-test --include-enterprise-gates` additionally requires complete API/native
+V2 source capsules for every test episode. It reruns registry signature, actual
+authentication/session, first-receipt and native-audit admission before feature
+extraction. Full runtime predictions are also saved before the state-label join.
+The report includes a separate 6×7 confusion matrix, coverage and binary counts
+after all evidence/freshness/authorization gates. Abstentions remain in each
+true-state denominator. Historical replay uses each episode's actual final
+first-receipt watermark; this is not a measurement of online inference latency.
+
+An approved native action can be observationally identical to misuse of the
+same compromised credential within the same scope. Both twins must abstain in
+the absence of independently observable abuse. Legitimate native cases retain
+their independently annotated q0 labels and count against coverage; they are
+not removed or relabeled to improve a metric. An off-scope effect still needs
+its state-specific audited prerequisite. Neither a signed ticket nor successful
+authentication proves an uncompromised user or benign intent.
+
+V2 input admission is source, not an accuracy result. No new measured cohort or
+trained corporate artifact is claimed by these fixture tests and interfaces.
 
 ```powershell
 python -m unittest discover -s tests -p test_corporate_train.py -v

@@ -1,0 +1,48 @@
+[Unit]
+Description=Lab02 bounded native sessions with protected authorization observations v2
+After=network-online.target auditd.service lab02-guest-boundary-verify.service lab02-data-agent.service
+Requires=auditd.service lab02-guest-boundary-verify.service
+Conflicts=lab02-data-agent.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lab02data
+Group=lab02data
+WorkingDirectory=/opt/lab02/native-state-sensor-v2
+ExecStart=/usr/bin/python3 -B /opt/lab02/native-state-sensor-v2/service.py serve
+Environment=LANG=C.UTF-8
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadOnlyPaths=/etc/lab02-native /etc/lab02-native-context-v2 /srv/lab02-native /opt/lab02/native-state-sensor /opt/lab02/native-state-sensor-v2
+TasksMax=4
+MemoryMax=192M
+LimitNOFILE=40
+LimitCORE=0
+TimeoutStopSec=3
+KillMode=control-group
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

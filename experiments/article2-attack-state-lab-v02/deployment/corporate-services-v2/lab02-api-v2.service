@@ -1,0 +1,29 @@
+[Unit]
+Description=Lab02 isolated corporate API authorization context V2
+Requires=lab02-guest-boundary-verify.service lab02-db.service lab02-ldap.service
+After=network-online.target lab02-guest-boundary-verify.service lab02-db.service lab02-ldap.service
+Wants=network-online.target
+Conflicts=lab02-api.service
+
+[Service]
+Type=simple
+User=lab02api
+Group=lab02api
+UMask=0077
+StateDirectory=lab02-api-v2
+StateDirectoryMode=0700
+# Root-controlled file supplies one new opaque LAB02_CASE_ID per case, the
+# fixed issuer and the independently pinned Ed25519 public key digest.
+EnvironmentFile=/etc/lab02-api-v2/case.env
+WorkingDirectory=/opt/lab02-services-v2/release-v2
+ExecStart=/usr/bin/python3 /opt/lab02-services-v2/release-v2/corporate_api_v2.py --case-id ${LAB02_CASE_ID} --registry /etc/lab02-api-v2/registry.json --public-key /etc/lab02-api-v2/issuer.pub --registry-issuer ${LAB02_REGISTRY_ISSUER} --public-key-sha256 ${LAB02_PUBLIC_KEY_SHA256}
+Restart=no
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lab02-api-v2
+RestrictAddressFamilies=AF_UNIX AF_INET
+
+[Install]
+WantedBy=multi-user.target

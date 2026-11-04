@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 
 import joblib
 import numpy as np
@@ -35,7 +36,10 @@ PARTITIONS = {"train", "validation", "test"}
 GROUPS = {"capture", "session", "identity", "campaign"}
 OBSERVATION_KINDS = {"measured_polling_first_receipts_not_continuous_sensor_delivery"}
 NATIVE_KIND = "measured_native_snapshot_first_receipts_not_continuous_sensor_delivery"
-PAYLOAD_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,159}")
+AUTHORIZATION_KINDS = {
+    "measured_api_authorization_snapshot_first_receipts_v2": "corporate-services-v2",
+    "measured_native_authorization_snapshot_first_receipts_v2": "native-state-sensor-v2"}
+PAYLOAD_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,159}(?:/[A-Za-z0-9][A-Za-z0-9_.-]{0,159}){0,5}")
 POLLING_OBSERVATIONS = {("http", "http_request"), ("auth", "auth_attempt")}
 FORBIDDEN = {"scenario", "state_label", "attack_binary", "behavior_label", "behavior_labels",
              "attack_id", "attack_ids", "ground_truth", "q_true", "truth", "campaign", "campaign_id"}
@@ -154,8 +158,8 @@ def load_index(path, expected):
         if "payload_artifacts" in entry:
             payload = entry["payload_artifacts"]
             if (not isinstance(payload, dict) or not 4 <= len(payload) <= 256 or
-                    not {"profile.json", "collector.json", "windows.jsonl"} <= set(payload) or "manifest.json" in payload or
-                    any(not isinstance(name, str) or PAYLOAD_NAME.fullmatch(name) is None or not _digest(pin) for name, pin in payload.items()) or
+                    not {"profile.json", "windows.jsonl"} <= set(payload) or "manifest.json" in payload or
+                    any(not isinstance(name, str) or len(name)>255 or PAYLOAD_NAME.fullmatch(name) is None or not _digest(pin) for name, pin in payload.items()) or
                     payload.get("windows.jsonl") != entry["windows_sha256"]):raise ValueError("complete independently reserved native payload inventory required")
     if {entry["partition"] for entry in entries} != PARTITIONS:raise ValueError("train/validation/test reservations required")
     value["_group_components"] = audit_groups(entries)
@@ -180,15 +184,42 @@ def _native_preparer():
     return module
 
 
+def _authorization_preparer(kind):
+    if kind not in AUTHORIZATION_KINDS:raise ValueError("unknown authorization preparation kind")
+    directory = Path(__file__).parent/"deployment"/AUTHORIZATION_KINDS[kind]
+    path = directory/"prepare_windows.py"
+    spec = importlib.util.spec_from_file_location("corporate_"+AUTHORIZATION_KINDS[kind].replace("-", "_"), path)
+    module = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(directory))
+    try:spec.loader.exec_module(module)
+    finally:sys.path.remove(str(directory))
+    return module
+
+
+def load_authorized_observations(entry):
+    """Rebuild source context and native proofs, rather than opening JSONL alone."""
+    manifest = strict_json(_read(entry["prepared_manifest"], entry["prepared_manifest_sha256"], 8*1024*1024))
+    if manifest.get("kind") not in AUTHORIZATION_KINDS or "payload_artifacts" not in entry:
+        raise ValueError("independently reserved complete V2 source payload required")
+    return _authorization_preparer(manifest["kind"]).load_prepared(Path(entry["prepared_manifest"]).parent,
+        entry["prepared_manifest_sha256"], expected_inventory=entry["payload_artifacts"],
+        expected_windows_sha256=entry["windows_sha256"])
+
+
 def load_observations(entry):
     manifest = strict_json(_read(entry["prepared_manifest"], entry["prepared_manifest_sha256"], 8 * 1024 * 1024))
     native = isinstance(manifest, dict) and manifest.get("kind") == NATIVE_KIND
-    if (not isinstance(manifest, dict) or type(manifest.get("schema_version")) is not int or manifest.get("schema_version") != 1 or manifest.get("kind") not in OBSERVATION_KINDS | {NATIVE_KIND} or
+    authorized = isinstance(manifest, dict) and manifest.get("kind") in AUTHORIZATION_KINDS
+    expected_schema = 2 if authorized else 1
+    if (not isinstance(manifest, dict) or type(manifest.get("schema_version")) is not int or manifest.get("schema_version") != expected_schema or manifest.get("kind") not in OBSERVATION_KINDS | {NATIVE_KIND} | AUTHORIZATION_KINDS.keys() or
             manifest.get("ground_truth_used") is not False or manifest.get("model_fitted") is not False or
             manifest.get("first_receipt_preserved") is not True or manifest.get("future_identity_enrichment_used") is not False or
             manifest.get("files_sha256", {}).get("windows.jsonl") != entry["windows_sha256"]):
         raise ValueError("first-receipt measured manifest required; legacy batch is not training data")
-    if native:
+    if authorized:
+        rows, _, _, manifest, _ = load_authorized_observations(entry)
+        native = manifest["kind"] == "measured_native_authorization_snapshot_first_receipts_v2"
+    elif native:
         if "payload_artifacts" not in entry:raise ValueError("native input requires independently reserved complete payload artifacts")
         rows, _, _, manifest = _native_preparer().load_prepared(Path(entry["prepared_manifest"]).parent,
             entry["prepared_manifest_sha256"], expected_inventory=entry["payload_artifacts"], expected_windows_sha256=entry["windows_sha256"])
@@ -203,7 +234,7 @@ def load_observations(entry):
     origin, width = manifest.get("run_start_epoch"), manifest.get("window_seconds")
     if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in (origin, width)) or width <= 0:
         raise ValueError("explicit finite measured origin/window duration required")
-    if not native:
+    if not native and not authorized:
         raw = _read(entry["windows"], entry["windows_sha256"])
         rows = [strict_json(line) for line in raw.splitlines() if line.strip()]
     if not rows or len(rows) > 200000 or manifest.get("window_count") != len(rows):raise ValueError("measured window count mismatch")
@@ -431,7 +462,40 @@ def fit(index_path, index_sha256, output):
             "training_manifest_sha256": manifest_sha, "behavior_claims": BEHAVIOR_UNAVAILABLE}
 
 
-def score_test(index_path, index_sha256, bundle_path, bundle_sha256, manifest_path, manifest_sha256, output):
+def _full_gate_predictions(index, bundle, bundle_sha256):
+    """Replay each independently acquired episode at its actual receipt watermark.
+
+    This is historical replay, not a live inference latency measurement. Native
+    facts and authorization association must be reloaded from protected-source
+    payloads; cached normalized training rows cannot supply those assertions.
+    """
+    from evaluator_runtime import evaluate_windows
+    bundle = copy.deepcopy(bundle)
+    bundle["_runtime_model_sha256"] = bundle_sha256
+    predictions, episodes = {}, []
+    for entry in index["entries"]:
+        if entry["partition"] != "test":continue
+        records, profile, native, manifest, context = load_authorized_observations(entry)
+        watermark = max(event["received_s"] for row in records for event in row["events"])
+        episode = {"capture_id": entry["capture_id"], "prepared_manifest_sha256": entry["prepared_manifest_sha256"],
+                   "evaluation_time_s": watermark, "clock_domain": "run_relative",
+                   "authorization_snapshot_sha256": context.snapshot_sha256,
+                   "native_snapshot_sha256": native.snapshot_hash if native is not None else None}
+        for tier in FEATURES:
+            result = evaluate_windows(copy.deepcopy(records), bundle, enterprise_profile=profile,
+                evaluation_time_s=watermark, evaluation_clock_domain="run_relative", native_evidence=native,
+                authorization_evidence=context, variant=tier)
+            for row in result["results"]:
+                key = _key(row)
+                models = predictions.setdefault(key, {})
+                if tier in models:raise ValueError("duplicate full-gate test prediction")
+                models[tier] = row
+        episodes.append(episode)
+    return predictions, episodes
+
+
+def score_test(index_path, index_sha256, bundle_path, bundle_sha256, manifest_path, manifest_sha256, output,
+               *, include_enterprise_gates=False):
     _check_output(output)
     index = load_index(index_path, index_sha256)
     trained = strict_json(_read(manifest_path, manifest_sha256, 64 * 1024 * 1024))
@@ -470,8 +534,14 @@ def score_test(index_path, index_sha256, bundle_path, bundle_sha256, manifest_pa
         decisions[tier] = [window_decision(value, observed_source_mask(row), bundle["attack_thresholds"][tier], bundle["uncertainty_thresholds"][tier]) for (row, _), value in zip(rows, p)]
     for i, (row, _) in enumerate(rows):predictions.append({"family_id": row["family_id"], "window_index": row["window_index"],
         "models": {tier: {"distribution": probabilities[tier][i].tolist(), **decisions[tier][i]} for tier in FEATURES}})
+    gated, episodes = _full_gate_predictions(index, bundle, bundle_sha256) if include_enterprise_gates else (None, None)
+    if gated is not None and set(gated) != {_key(row) for row, _ in rows}:
+        raise ValueError("full-gate and reserved test window inventory disagree")
     out = _new_output(output)
     prediction_sha = _json_file(out / "predictions-before-label-join.json", predictions)
+    gated_sha = (_json_file(out/"full-gate-predictions-before-label-join.json",
+        [{"family_id": family, "window_index": window, "models": models}
+         for (family, window), models in sorted(gated.items())]) if gated is not None else None)
     truth = {}
     for entry in index["entries"]:
         if entry["partition"] == "test":
@@ -484,13 +554,22 @@ def score_test(index_path, index_sha256, bundle_path, bundle_sha256, manifest_pa
     for tier in FEATURES:
         metrics[tier] = ({"raw": evaluate(known, probabilities[tier][known_indices], bundle["attack_thresholds"][tier]),
             "decisions_before_enterprise_evidence_gates": evaluate_decisions(known, probabilities[tier][known_indices], bundle["attack_thresholds"][tier], [decisions[tier][i] for i in known_indices])} if known else None)
+        if gated is not None and known:
+            gate_rows = [gated[_key(row)][tier] for row, _ in known]
+            gate_probabilities = np.asarray([[result["state_distribution"]["q"+str(q)] for q in range(6)] for result in gate_rows])
+            metrics[tier]["full_enterprise_evidence_decisions"] = evaluate_decisions(known, gate_probabilities,
+                bundle["attack_thresholds"][tier], gate_rows)
     report = {"kind": "held_out_measured_state_only_candidate_evaluation", "models_sha256": bundle_sha256,
         "cohort_index_sha256": index_sha256, "training_manifest_sha256": manifest_sha256,
         "predictions_saved_before_label_join_sha256": prediction_sha, "known_truth_windows": len(known),
         "unknown_truth_windows": len(rows)-len(known), "behavior_claims": BEHAVIOR_UNAVAILABLE, "feature_schema_id": CORPORATE_FEATURE_SCHEMA_ID,
         "metric_denominator": "known independent state annotations only; unknown truth is counted separately",
-        "enterprise_evidence_gates_applied": False, "metrics": metrics,
-        "scope": "State-model/uncertainty candidate only; not deployed full corporate gate, attack campaign efficacy or production-transfer proof."}
+        "enterprise_evidence_gates_applied": include_enterprise_gates,
+        "full_gate_predictions_saved_before_label_join_sha256": gated_sha,
+        "full_gate_episodes": episodes, "metrics": metrics,
+        "gate_timing": "historical replay at each episode's actual first-receipt watermark; not live inference latency" if include_enterprise_gates else None,
+        "scope": ("Held-out measured state decisions with source authorization/native/freshness gates; controlled lab only, not production-transfer proof."
+                  if include_enterprise_gates else "State-model/uncertainty candidate only; not deployed full corporate gate, attack campaign efficacy or production-transfer proof.")}
     report_sha = _json_file(out / "report.json", report)
     return {"status": "held_out_state_only_scored", "report_sha256": report_sha, "unknown_truth_windows": report["unknown_truth_windows"]}
 
@@ -504,12 +583,15 @@ def main():
         if action == "score-test":
             command.add_argument("--bundle", type=Path, required=True);command.add_argument("--bundle-sha256", required=True)
             command.add_argument("--training-manifest", type=Path, required=True);command.add_argument("--training-manifest-sha256", required=True)
+            command.add_argument("--include-enterprise-gates", action="store_true",
+                help="Require independently admitted V2 sources and report full runtime decisions, including abstentions")
     args = parser.parse_args()
     if args.action == "audit":
         index = load_index(args.cohort_index, args.cohort_sha256)
         result = {"status": "trusted_index_metadata_audited_only", "group_components": index["_group_components"], "observation_or_label_bodies_opened": False}
     elif args.action == "fit":result = fit(args.cohort_index, args.cohort_sha256, args.output)
-    else:result = score_test(args.cohort_index, args.cohort_sha256, args.bundle, args.bundle_sha256, args.training_manifest, args.training_manifest_sha256, args.output)
+    else:result = score_test(args.cohort_index, args.cohort_sha256, args.bundle, args.bundle_sha256, args.training_manifest, args.training_manifest_sha256, args.output,
+        include_enterprise_gates=args.include_enterprise_gates)
     print(json.dumps(result))
 
 

@@ -78,7 +78,7 @@ def _bindings(enrichment):
             if key in binding and not _identifier(binding[key]):
                 raise ValueError(f"trusted {key} must be a nonempty string")
         if "entity_kind" in binding:
-            if binding["entity_kind"] != "server_session":
+            if binding["entity_kind"] not in {"server_session", "authenticated_session"}:
                 raise ValueError("unsupported explicit entity_kind")
             if binding["authority"] not in {"application","trusted_proxy"}:
                 raise ValueError("server sessions require an application or trusted_proxy authority")
@@ -87,10 +87,26 @@ def _bindings(enrichment):
                     raise ValueError(f"server session requires a nonempty {key}")
             if "sensor_id" not in selector:
                 raise ValueError("server session selectors require an explicit sensor_id")
-            if any(key in binding for key in ("principal_id","device_id","vpn_session_id")):
+            authenticated=binding["entity_kind"]=="authenticated_session"
+            if not authenticated and any(key in binding for key in ("principal_id","device_id","vpn_session_id")):
                 raise ValueError("anonymous server sessions cannot assert a principal, device or VPN identity")
+            if authenticated:
+                principal=binding.get("principal_id")
+                if (not isinstance(principal,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.@:-]{0,127}",principal)
+                        or principal.lower() in UNKNOWN or context.get("identity_verified") is not True
+                        or any(key in binding for key in ("device_id","vpn_session_id"))):
+                    raise ValueError("authenticated sessions require a real verified principal and separate server session")
+                proof=binding.get("authentication_proof")
+                if (not isinstance(proof,dict) or set(proof)!={"method","sensor_id","evidence_ref"}
+                        or proof["method"] not in {"ldap_session","mutual_tls"}
+                        or proof["sensor_id"]!=binding["issuer_sensor_id"] or not _identifier(proof["evidence_ref"])):
+                    raise ValueError("authenticated session requires its issuer's actual authentication proof")
+            elif "authentication_proof" in binding:
+                raise ValueError("anonymous sessions cannot assert authentication proof")
         elif any(key in binding for key in ("server_session_id","issuer_sensor_id")):
             raise ValueError("server session identifiers require entity_kind=server_session")
+        elif "authentication_proof" in binding:
+            raise ValueError("session authentication proof requires entity_kind=authenticated_session")
         output.append((binding,selector,epoch,lo,hi))
     return output
 
@@ -134,6 +150,8 @@ def _entity(binding):
     if not _identifier(namespace):raise ValueError("identity namespace must be a nonempty string")
     if binding.get("entity_kind") == "server_session":
         return ("verified_server_session",namespace,binding["issuer_sensor_id"],binding["server_session_id"])
+    if binding.get("entity_kind") == "authenticated_session":
+        return ("verified_authenticated_session",namespace,binding["issuer_sensor_id"],binding["server_session_id"],principal)
     if _identifier(principal):
         return ("verified_principal_device",namespace,principal,device) if _identifier(device) else (
             "verified_principal",namespace,principal)
@@ -172,7 +190,7 @@ def _resolve(event,bindings,trusted_proxies):
         principal_types={c.get("principal_type","unknown") for c in contexts}
         context["principal_type"]=(next(iter(principal_types))
                                    if not anonymous and len(principal_types)==1 else "unknown")
-        scope=("session" if anonymous or entity[0]=="verified_session" and entity[2]=="vpn"
+        scope=("session" if entity[0] in {"verified_server_session","verified_authenticated_session"} or entity[0]=="verified_session" and entity[2]=="vpn"
                else "device" if entity[0]=="verified_session" else
                "principal_device" if entity[0]=="verified_principal_device" else "principal")
         return entity,{"basis":entity[0],"entity_verified":True,"entity_scope":scope,

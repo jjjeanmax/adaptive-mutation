@@ -30,6 +30,9 @@ jobs:
           .venv/bin/python -m unittest discover -s deployment/eve-ng-network/guest-policies -p test_guest_policy.py -v
           .venv/bin/python -m unittest discover -s deployment/eve-ng-network/guest-persistence -p test_guest_persistence.py -v
           .venv/bin/python -m unittest discover -s deployment/eve-ng-operator -p test_operator_console.py -v
+          .venv/bin/python -m unittest discover -s deployment/corporate-services-v2/tests -p test_api_v2.py -v
+          .venv/bin/python -m unittest discover -s deployment/corporate-cohort/tests -p test_traffic_client.py -v
+          .venv/bin/python -m unittest discover -s deployment/corporate-cohort/tests -p test_operator_client.py -v
       - name: External capture-held-out validation (CTU-IDSEVAL-6)
         shell: bash
         run: |

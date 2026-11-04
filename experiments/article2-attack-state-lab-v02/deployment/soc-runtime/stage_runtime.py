@@ -16,7 +16,7 @@ LAB = Path(__file__).resolve().parents[2]
 FROZEN = Path("results/published/r07_review_20261104/independent_candidate")
 MODEL_SHA256 = "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5"
 MODULES = (
-    "anomaly_model.py", "behavior_features.py", "enterprise_applicability.py",
+    "anomaly_model.py", "authz_context.py", "authorization_evidence.py", "behavior_features.py", "enterprise_applicability.py",
     "enterprise_context.py", "evaluator_runtime.py", "eve_telemetry_ingest.py", "q2_support.py", "r07_features.py", "r07_models.py",
     "sequence_model.py", "session_analysis.py", "source_trust.py", "state_estimator.py",
     "technique_classifier.py", "telemetry_adapter.py", "uncertainty.py")

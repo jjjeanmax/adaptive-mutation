@@ -1,0 +1,211 @@
+{
+  "accounts": {
+    "lab02api": {
+      "gid": 987,
+      "home": "/nonexistent",
+      "shell": "/usr/sbin/nologin",
+      "uid": 999
+    },
+    "lab02data": {
+      "gid": 62020,
+      "home": "/nonexistent",
+      "shell": "/usr/sbin/nologin",
+      "uid": 62020
+    },
+    "openldap": {
+      "gid": 114,
+      "home": "/var/lib/ldap",
+      "shell": "/bin/false",
+      "uid": 110
+    }
+  },
+  "audit_status": {
+    "output": "enabled 1\nfailure 1\npid 522\nrate_limit 0\nbacklog_limit 8192\nlost 0\nbacklog 0\nbacklog_wait_time 60000\nbacklog_wait_time_actual 0\nloginuid_immutable 0 unlocked",
+    "returncode": 0
+  },
+  "hostname": "INTERNAL",
+  "kind": "readonly_corporate_v2_rollout_preflight",
+  "ldap_config_valid": true,
+  "ldap_configuration": {
+    "has_rootdn": false,
+    "mdb_path_expected": true,
+    "suffix_lab_test": true
+  },
+  "listeners": {
+    "output": "LISTEN 0      5      10.10.30.10:8443 0.0.0.0:*\nLISTEN 0      2048     127.0.0.1:389  0.0.0.0:*\nLISTEN 0      1      10.10.30.10:9443 0.0.0.0:*",
+    "returncode": 0
+  },
+  "native_epoch": 1793819249.6184535,
+  "paths": {
+    "/etc/lab02-api-v2": {
+      "exists": false
+    },
+    "/etc/lab02-api/ca.crt": {
+      "exists": true,
+      "gid": 987,
+      "mode": "0o640",
+      "sha256": "290ca416f74e3d79907c98eb5515f25b385c457f5fcca8346dd821862d523aca",
+      "symlink": false,
+      "uid": 0
+    },
+    "/etc/lab02-api/server.crt": {
+      "exists": true,
+      "gid": 987,
+      "mode": "0o640",
+      "sha256": "c74bc578d46ba72b8c30a7aba038c2808256080dd72f0ed4c4fd3735755ffcd4",
+      "symlink": false,
+      "uid": 0
+    },
+    "/etc/lab02-api/server.key": {
+      "exists": true,
+      "gid": 987,
+      "mode": "0o640",
+      "symlink": false,
+      "uid": 0
+    },
+    "/etc/ldap/lab02/slapd.conf": {
+      "exists": true,
+      "gid": 114,
+      "mode": "0o640",
+      "sha256": "788042d27e8f508c74c0816987a1064d59c114859faef7066187cb073a44a78b",
+      "symlink": false,
+      "uid": 0
+    },
+    "/opt/lab02-services-v2": {
+      "exists": false
+    },
+    "/run/lab02-db": {
+      "exists": true,
+      "gid": 115,
+      "mode": "0o755",
+      "symlink": false,
+      "uid": 111
+    },
+    "/var/lib/ldap/lab02": {
+      "exists": true,
+      "gid": 114,
+      "mode": "0o700",
+      "symlink": false,
+      "uid": 110
+    },
+    "/var/log/lab02-api-v2": {
+      "exists": false
+    }
+  },
+  "transport": {
+    "agent_forwarding": false,
+    "internal_public_key": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc",
+    "private_key_copied": false,
+    "soc_public_key": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc"
+  },
+  "units": {
+    "auditd.service": {
+      "ActiveState": "active",
+      "After": "local-fs.target systemd-tmpfiles-setup.service system.slice systemd-journald.socket",
+      "Group": "",
+      "InvocationID": "0349b5f5592047f8bd24e76d838c7bab",
+      "LoadState": "loaded",
+      "MainPID": "522",
+      "Requires": "system.slice",
+      "SubState": "running",
+      "UnitFileState": "enabled",
+      "User": ""
+    },
+    "lab02-api-v2.service": {
+      "ActiveState": "inactive",
+      "After": "",
+      "Group": "",
+      "InvocationID": "",
+      "LoadState": "not-found",
+      "MainPID": "0",
+      "Requires": "",
+      "SubState": "dead",
+      "UnitFileState": "",
+      "User": ""
+    },
+    "lab02-api.service": {
+      "ActiveState": "active",
+      "After": "systemd-tmpfiles-setup.service sysinit.target tmp.mount basic.target systemd-journald.socket lab02-guest-boundary-verify.service network-online.target system.slice -.mount lab02-db.service lab02-ldap.service",
+      "Group": "lab02api",
+      "InvocationID": "3fefb63e39744c07b43c2ca48fdfa582",
+      "LoadState": "loaded",
+      "MainPID": "1901",
+      "Requires": "lab02-guest-boundary-verify.service system.slice lab02-db.service sysinit.target -.mount lab02-ldap.service",
+      "SubState": "running",
+      "UnitFileState": "enabled",
+      "User": "lab02api"
+    },
+    "lab02-data-agent.service": {
+      "ActiveState": "active",
+      "After": "sysinit.target systemd-tmpfiles-setup.service lab02-guest-boundary-verify.service system.slice tmp.mount network-online.target basic.target auditd.service -.mount systemd-journald.socket",
+      "Group": "lab02data",
+      "InvocationID": "badaaa8c503a408a97ad75d5454c9ee5",
+      "LoadState": "loaded",
+      "MainPID": "5697",
+      "Requires": "sysinit.target lab02-guest-boundary-verify.service -.mount system.slice auditd.service",
+      "SubState": "running",
+      "UnitFileState": "disabled",
+      "User": "lab02data"
+    },
+    "lab02-db.service": {
+      "ActiveState": "active",
+      "After": "system.slice -.mount basic.target network.target systemd-journald.socket lab02-guest-boundary-verify.service sysinit.target",
+      "Group": "postgres",
+      "InvocationID": "df5d323430a54434af044502f6f2f7f0",
+      "LoadState": "loaded",
+      "MainPID": "1830",
+      "Requires": "lab02-guest-boundary-verify.service system.slice sysinit.target -.mount",
+      "SubState": "running",
+      "UnitFileState": "enabled",
+      "User": "postgres"
+    },
+    "lab02-guest-boundary-verify.service": {
+      "ActiveState": "active",
+      "After": "-.mount lab02-guest-boundary-load.service sysinit.target system.slice tmp.mount network-online.target systemd-journald.socket systemd-tmpfiles-setup.service basic.target",
+      "Group": "",
+      "InvocationID": "3f7159978758439393142408a8d2fee2",
+      "LoadState": "loaded",
+      "MainPID": "0",
+      "Requires": "-.mount sysinit.target system.slice lab02-guest-boundary-load.service",
+      "SubState": "exited",
+      "UnitFileState": "enabled",
+      "User": ""
+    },
+    "lab02-ldap.service": {
+      "ActiveState": "active",
+      "After": "-.mount sysinit.target network.target lab02-guest-boundary-verify.service basic.target systemd-journald.socket system.slice",
+      "Group": "openldap",
+      "InvocationID": "56cbb8f2df34406d806000942870c852",
+      "LoadState": "loaded",
+      "MainPID": "1899",
+      "Requires": "-.mount sysinit.target system.slice lab02-guest-boundary-verify.service",
+      "SubState": "running",
+      "UnitFileState": "enabled",
+      "User": "openldap"
+    },
+    "ssh.service": {
+      "ActiveState": "active",
+      "After": "lab02-guest-boundary-verify.service system.slice cloud-init.service network-online.target pollinate.service network.target systemd-journald.socket -.mount basic.target sysinit.target auditd.service",
+      "Group": "",
+      "InvocationID": "a4c2695104da42d09916f8b1fc2c414e",
+      "LoadState": "loaded",
+      "MainPID": "910",
+      "Requires": "lab02-guest-boundary-verify.service -.mount sysinit.target system.slice",
+      "SubState": "running",
+      "UnitFileState": "enabled",
+      "User": ""
+    },
+    "systemd-networkd.service": {
+      "ActiveState": "active",
+      "After": "lab02-guest-boundary-load.service systemd-networkd.socket systemd-sysctl.service systemd-journald.socket systemd-udevd.service system.slice -.mount network-pre.target systemd-sysusers.service",
+      "Group": "",
+      "InvocationID": "1fa2ace41cb948feb81b8b3bc7ded9f3",
+      "LoadState": "loaded",
+      "MainPID": "706",
+      "Requires": "system.slice lab02-guest-boundary-load.service -.mount",
+      "SubState": "running",
+      "UnitFileState": "enabled",
+      "User": "systemd-network"
+    }
+  }
+}
