@@ -3,6 +3,7 @@ import dataclasses
 import json
 import math
 import tempfile
+import time
 import types
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ import numpy as np
 from method import (Observation, Settings, Estimator, load_observation, windows, labels,
                     completeness, fuse, replay)
 from diagnostics import stages, transitions
-from testbed import Testbed
+from testbed import Testbed, request
 from online import OnlineObserver
 from bridge_lab01 import convert
 from contracts import state_estimate
@@ -154,12 +155,35 @@ class LiveFixture(unittest.TestCase):
                 self.assertGreaterEqual(o['decision_online_s'],o['end_s'])
                 self.assertFalse({'truth','actor','scenario'}&set(o))
     def test_phase_duration_and_actual_access(self):
-        r=self.bed.run(5,'static',9,2.,'gating-unit',.17,.008)
-        phases=r['truth'];self.assertIn(5,[t['state'] for t in phases])
+        # This checks completed access gates, not a two-second performance SLA.
+        # A short observation horizon legitimately censors a slow HTTP episode.
+        r=self.bed.run(5,'static',9,5.,'gating-unit',.17,.008)
+        phases=r['truth'];self.assertIn(5,[t['state'] for t in phases],
+            msg=json.dumps({'truth':phases,'episodes':r['episodes'],
+                            'observation_end_s':r['observation_end_s']}))
+        q5=next(t for t in phases if t['state']==5)
+        self.assertLess(q5['time_s'],r['observation_end_s'])
+        self.assertFalse(r['episodes'][0]['right_censored'])
+        self.assertEqual(phases[-1]['reason'],'agent_stopped')
         for a,b in zip(phases,phases[1:]):
             if a['state'] in range(1,6) and b['reason']!='observation_horizon':
                 self.assertGreaterEqual(b['time_s']-a['time_s']+1e-5,r['timing_plan']['stage_min_s'][a['state']])
         self.assertTrue(any(e['source']=='auth' and e['success'] for e in r['events']))
+        self.assertTrue(any(e['source']=='http' and e.get('target')=='peer'
+                            and e.get('path','').startswith('/records/') and e.get('status')==200
+                            and q5['time_s']<=e['occurred_s']<=phases[-1]['time_s']
+                            for e in r['events']))
+    def test_slow_real_http_is_censored_without_inventing_q5(self):
+        def slow_request(*args,**kwargs):
+            time.sleep(.08)
+            return request(*args,**kwargs)
+        with patch('testbed.request',side_effect=slow_request):
+            r=self.bed.run(5,'static',9,1.,'censored-gating-unit',.17,.008)
+        self.assertEqual(r['observation_end_s'],1.)
+        self.assertTrue(r['episodes'][0]['right_censored'])
+        self.assertEqual(r['truth'][-1]['reason'],'observation_horizon')
+        self.assertNotIn(5,[t['state'] for t in r['truth']])
+        self.assertTrue(any(e['source']=='http' for e in r['events']))
     def test_worker_error_not_silent(self):
         with patch('testbed.request',side_effect=RuntimeError('injected test failure')):
             with self.assertRaisesRegex(RuntimeError,'Scenario worker failed'):
