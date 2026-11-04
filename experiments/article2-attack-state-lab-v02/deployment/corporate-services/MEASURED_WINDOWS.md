@@ -64,6 +64,23 @@ interval or generate state labels, campaigns, model fitting or accuracy claims.
 
 Offline fixtures:
 
+`prepare_measured_stream.py` accepts an explicit ordered JSON index of a baseline
+and subsequent capture directories with independently retained manifest hashes.
+It verifies every capture, requires an unchanged producer and append-only journal
+prefixes, excludes already-seen baseline events, and assigns each new event its
+first measured polling receipt. Later snapshots cannot replace that receipt or
+retroactively supply identity bindings. Empty polling samples create no traffic.
+Clock-order conflicts, producer changes and duplicate entity/window indices stop
+the series. This enables causal replay of polling observations; it does not
+measure continuous sensor arrival or make a fitted model accurate.
+
+The Windows operator now uses `GetSystemTimePreciseAsFileTime` for wall time and
+QPC-backed `perf_counter_ns` for intervals. The previous Python 3.12
+`GetTickCount64`-backed monotonic clock had a 15.625ms quantum, which could trigger
+the existing 5ms step check. The check remains unchanged. The original pilot's
+explicit collector digest remains enrolled separately; its recorded timestamps
+and precision are preserved.
+
 ```powershell
 & '..\..\.venv\Scripts\python.exe' -m unittest discover -s tests -p test_measured_windows.py
 ```

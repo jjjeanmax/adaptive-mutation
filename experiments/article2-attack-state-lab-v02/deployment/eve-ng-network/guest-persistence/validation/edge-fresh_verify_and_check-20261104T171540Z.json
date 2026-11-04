@@ -1,0 +1,426 @@
+{
+  "kind": "operator_edge_guest_persistence_control_not_model_observation",
+  "phase": "fresh_verify_and_check",
+  "role": "edge",
+  "status": "fresh_pinned_ssh_and_explicit_edge_precheck_passed",
+  "before": {
+    "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+    "identity": {
+      "hostname": "EDGE",
+      "machine_id": "6f4749e4bdd447558229175972d8cbce"
+    },
+    "tables": [
+      [
+        "inet",
+        "lab02_edge_filter"
+      ]
+    ],
+    "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+    "approved_old_semantics_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+    "network": {
+      "interfaces": [
+        {
+          "name": "dmz",
+          "mac": "52:54:20:02:03:02",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.10.1/24"
+          ]
+        },
+        {
+          "name": "ext",
+          "mac": "52:54:20:02:03:01",
+          "mtu": 1500,
+          "ipv4": [
+            "198.18.0.1/24"
+          ]
+        },
+        {
+          "name": "mgmt",
+          "mac": "52:54:20:02:03:00",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.40.1/24"
+          ]
+        },
+        {
+          "name": "servers",
+          "mac": "52:54:20:02:03:04",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.30.1/24"
+          ]
+        },
+        {
+          "name": "soc",
+          "mac": "52:54:20:02:03:05",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.50.1/24"
+          ]
+        },
+        {
+          "name": "users",
+          "mac": "52:54:20:02:03:03",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.20.1/24"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.10.0/24",
+          "dev": "dmz",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.10.1",
+          "flags": []
+        },
+        {
+          "dst": "198.18.0.0/24",
+          "dev": "ext",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.0.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.50.0/24",
+          "dev": "soc",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.50.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.20.0/24",
+          "dev": "users",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.20.1",
+          "flags": []
+        }
+      ]
+    },
+    "rolefile_sha256": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b",
+    "runtime_tunables": {
+      "net.ipv4.ip_forward": "1",
+      "net.ipv4.conf.all.accept_redirects": "0",
+      "net.ipv4.conf.all.send_redirects": "0",
+      "net.ipv4.conf.all.accept_source_route": "0",
+      "net.ipv4.conf.all.rp_filter": "1",
+      "net.ipv4.conf.all.arp_ignore": "1",
+      "net.ipv4.conf.all.arp_announce": "2",
+      "net.ipv6.conf.all.forwarding": "0",
+      "net.ipv6.conf.all.accept_ra": "0",
+      "net.ipv6.conf.all.accept_redirects": "0",
+      "net.ipv4.conf.default.accept_redirects": "0",
+      "net.ipv4.conf.default.send_redirects": "0",
+      "net.ipv4.conf.default.accept_source_route": "0",
+      "net.ipv4.conf.default.rp_filter": "1",
+      "net.ipv4.conf.default.arp_ignore": "1",
+      "net.ipv4.conf.default.arp_announce": "2",
+      "net.ipv6.conf.default.forwarding": "0",
+      "net.ipv6.conf.default.accept_ra": "0",
+      "net.ipv6.conf.default.accept_redirects": "0",
+      "net.ipv4.conf.mgmt.accept_redirects": "0",
+      "net.ipv4.conf.mgmt.send_redirects": "0",
+      "net.ipv4.conf.mgmt.accept_source_route": "0",
+      "net.ipv4.conf.mgmt.rp_filter": "1",
+      "net.ipv4.conf.mgmt.arp_ignore": "1",
+      "net.ipv4.conf.mgmt.arp_announce": "2",
+      "net.ipv6.conf.mgmt.forwarding": "0",
+      "net.ipv6.conf.mgmt.accept_ra": "0",
+      "net.ipv6.conf.mgmt.accept_redirects": "0",
+      "net.ipv4.conf.ext.accept_redirects": "0",
+      "net.ipv4.conf.ext.send_redirects": "0",
+      "net.ipv4.conf.ext.accept_source_route": "0",
+      "net.ipv4.conf.ext.rp_filter": "1",
+      "net.ipv4.conf.ext.arp_ignore": "1",
+      "net.ipv4.conf.ext.arp_announce": "2",
+      "net.ipv6.conf.ext.forwarding": "0",
+      "net.ipv6.conf.ext.accept_ra": "0",
+      "net.ipv6.conf.ext.accept_redirects": "0",
+      "net.ipv4.conf.dmz.accept_redirects": "0",
+      "net.ipv4.conf.dmz.send_redirects": "0",
+      "net.ipv4.conf.dmz.accept_source_route": "0",
+      "net.ipv4.conf.dmz.rp_filter": "1",
+      "net.ipv4.conf.dmz.arp_ignore": "1",
+      "net.ipv4.conf.dmz.arp_announce": "2",
+      "net.ipv6.conf.dmz.forwarding": "0",
+      "net.ipv6.conf.dmz.accept_ra": "0",
+      "net.ipv6.conf.dmz.accept_redirects": "0",
+      "net.ipv4.conf.users.accept_redirects": "0",
+      "net.ipv4.conf.users.send_redirects": "0",
+      "net.ipv4.conf.users.accept_source_route": "0",
+      "net.ipv4.conf.users.rp_filter": "1",
+      "net.ipv4.conf.users.arp_ignore": "1",
+      "net.ipv4.conf.users.arp_announce": "2",
+      "net.ipv6.conf.users.forwarding": "0",
+      "net.ipv6.conf.users.accept_ra": "0",
+      "net.ipv6.conf.users.accept_redirects": "0",
+      "net.ipv4.conf.servers.accept_redirects": "0",
+      "net.ipv4.conf.servers.send_redirects": "0",
+      "net.ipv4.conf.servers.accept_source_route": "0",
+      "net.ipv4.conf.servers.rp_filter": "1",
+      "net.ipv4.conf.servers.arp_ignore": "1",
+      "net.ipv4.conf.servers.arp_announce": "2",
+      "net.ipv6.conf.servers.forwarding": "0",
+      "net.ipv6.conf.servers.accept_ra": "0",
+      "net.ipv6.conf.servers.accept_redirects": "0",
+      "net.ipv4.conf.soc.accept_redirects": "0",
+      "net.ipv4.conf.soc.send_redirects": "0",
+      "net.ipv4.conf.soc.accept_source_route": "0",
+      "net.ipv4.conf.soc.rp_filter": "1",
+      "net.ipv4.conf.soc.arp_ignore": "1",
+      "net.ipv4.conf.soc.arp_announce": "2",
+      "net.ipv6.conf.soc.forwarding": "0",
+      "net.ipv6.conf.soc.accept_ra": "0",
+      "net.ipv6.conf.soc.accept_redirects": "0"
+    },
+    "batch_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+    "original_receipt_sha256": "1bf623d98cfad056ebfef4395856d65e05d44868987d13dfb0b2ee8326012ea2"
+  },
+  "ufw_unit": {
+    "ExecStart": "{ path=/usr/lib/ufw/ufw-init ; argv[]=/usr/lib/ufw/ufw-init start quiet ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+    "ExecStop": "{ path=/usr/lib/ufw/ufw-init ; argv[]=/usr/lib/ufw/ufw-init stop ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+    "LoadState": "loaded",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "FragmentPath": "/usr/lib/systemd/system/ufw.service",
+    "DropInPaths": "",
+    "UnitFileState": "disabled"
+  },
+  "cli_check": {
+    "code": 0,
+    "stdout": "{\"kind\": \"guest_boundary_control_not_observation\", \"role\": \"edge\", \"status\": \"installation_check_only\", \"files\": {\"/usr/local/libexec/lab02-guest-boundary.py\": \"4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8\", \"/etc/lab02/guest-boundary/enrollment.json\": \"4045ec1cee7901444a05e6d418b1d6480ab203f1ab51a8fd87ad778dcf9ea803\", \"/etc/lab02/guest-boundary/confirmation.json\": \"88d92b37ff9715f37c28e058b0361ecd9dae3296a150e05f8399fe6467ab21cf\", \"/etc/lab02/guest-boundary/policy.nft\": \"de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd\", \"/etc/systemd/system/lab02-guest-boundary-load.service\": \"d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1\", \"/etc/systemd/system/lab02-guest-boundary-verify.service\": \"36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793\", \"/etc/systemd/system/systemd-networkd.service.d/50-lab02-guest-boundary.conf\": \"f6b7e3c6cd99e7eca8c4ba6d3d9ce168970f56ab6a529f169ed56f5e88b61b43\", \"/etc/systemd/system/ssh.service.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\", \"/etc/systemd/system/ssh.socket.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\"}, \"nft_rule_changes\": false, \"services_started_or_restarted\": false}\n",
+    "stderr": ""
+  },
+  "staged_unit_verify": {
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "after": {
+    "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+    "identity": {
+      "hostname": "EDGE",
+      "machine_id": "6f4749e4bdd447558229175972d8cbce"
+    },
+    "tables": [
+      [
+        "inet",
+        "lab02_edge_filter"
+      ]
+    ],
+    "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+    "approved_old_semantics_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+    "network": {
+      "interfaces": [
+        {
+          "name": "dmz",
+          "mac": "52:54:20:02:03:02",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.10.1/24"
+          ]
+        },
+        {
+          "name": "ext",
+          "mac": "52:54:20:02:03:01",
+          "mtu": 1500,
+          "ipv4": [
+            "198.18.0.1/24"
+          ]
+        },
+        {
+          "name": "mgmt",
+          "mac": "52:54:20:02:03:00",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.40.1/24"
+          ]
+        },
+        {
+          "name": "servers",
+          "mac": "52:54:20:02:03:04",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.30.1/24"
+          ]
+        },
+        {
+          "name": "soc",
+          "mac": "52:54:20:02:03:05",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.50.1/24"
+          ]
+        },
+        {
+          "name": "users",
+          "mac": "52:54:20:02:03:03",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.20.1/24"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.10.0/24",
+          "dev": "dmz",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.10.1",
+          "flags": []
+        },
+        {
+          "dst": "198.18.0.0/24",
+          "dev": "ext",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.0.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.50.0/24",
+          "dev": "soc",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.50.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.20.0/24",
+          "dev": "users",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.20.1",
+          "flags": []
+        }
+      ]
+    },
+    "rolefile_sha256": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b",
+    "runtime_tunables": {
+      "net.ipv4.ip_forward": "1",
+      "net.ipv4.conf.all.accept_redirects": "0",
+      "net.ipv4.conf.all.send_redirects": "0",
+      "net.ipv4.conf.all.accept_source_route": "0",
+      "net.ipv4.conf.all.rp_filter": "1",
+      "net.ipv4.conf.all.arp_ignore": "1",
+      "net.ipv4.conf.all.arp_announce": "2",
+      "net.ipv6.conf.all.forwarding": "0",
+      "net.ipv6.conf.all.accept_ra": "0",
+      "net.ipv6.conf.all.accept_redirects": "0",
+      "net.ipv4.conf.default.accept_redirects": "0",
+      "net.ipv4.conf.default.send_redirects": "0",
+      "net.ipv4.conf.default.accept_source_route": "0",
+      "net.ipv4.conf.default.rp_filter": "1",
+      "net.ipv4.conf.default.arp_ignore": "1",
+      "net.ipv4.conf.default.arp_announce": "2",
+      "net.ipv6.conf.default.forwarding": "0",
+      "net.ipv6.conf.default.accept_ra": "0",
+      "net.ipv6.conf.default.accept_redirects": "0",
+      "net.ipv4.conf.mgmt.accept_redirects": "0",
+      "net.ipv4.conf.mgmt.send_redirects": "0",
+      "net.ipv4.conf.mgmt.accept_source_route": "0",
+      "net.ipv4.conf.mgmt.rp_filter": "1",
+      "net.ipv4.conf.mgmt.arp_ignore": "1",
+      "net.ipv4.conf.mgmt.arp_announce": "2",
+      "net.ipv6.conf.mgmt.forwarding": "0",
+      "net.ipv6.conf.mgmt.accept_ra": "0",
+      "net.ipv6.conf.mgmt.accept_redirects": "0",
+      "net.ipv4.conf.ext.accept_redirects": "0",
+      "net.ipv4.conf.ext.send_redirects": "0",
+      "net.ipv4.conf.ext.accept_source_route": "0",
+      "net.ipv4.conf.ext.rp_filter": "1",
+      "net.ipv4.conf.ext.arp_ignore": "1",
+      "net.ipv4.conf.ext.arp_announce": "2",
+      "net.ipv6.conf.ext.forwarding": "0",
+      "net.ipv6.conf.ext.accept_ra": "0",
+      "net.ipv6.conf.ext.accept_redirects": "0",
+      "net.ipv4.conf.dmz.accept_redirects": "0",
+      "net.ipv4.conf.dmz.send_redirects": "0",
+      "net.ipv4.conf.dmz.accept_source_route": "0",
+      "net.ipv4.conf.dmz.rp_filter": "1",
+      "net.ipv4.conf.dmz.arp_ignore": "1",
+      "net.ipv4.conf.dmz.arp_announce": "2",
+      "net.ipv6.conf.dmz.forwarding": "0",
+      "net.ipv6.conf.dmz.accept_ra": "0",
+      "net.ipv6.conf.dmz.accept_redirects": "0",
+      "net.ipv4.conf.users.accept_redirects": "0",
+      "net.ipv4.conf.users.send_redirects": "0",
+      "net.ipv4.conf.users.accept_source_route": "0",
+      "net.ipv4.conf.users.rp_filter": "1",
+      "net.ipv4.conf.users.arp_ignore": "1",
+      "net.ipv4.conf.users.arp_announce": "2",
+      "net.ipv6.conf.users.forwarding": "0",
+      "net.ipv6.conf.users.accept_ra": "0",
+      "net.ipv6.conf.users.accept_redirects": "0",
+      "net.ipv4.conf.servers.accept_redirects": "0",
+      "net.ipv4.conf.servers.send_redirects": "0",
+      "net.ipv4.conf.servers.accept_source_route": "0",
+      "net.ipv4.conf.servers.rp_filter": "1",
+      "net.ipv4.conf.servers.arp_ignore": "1",
+      "net.ipv4.conf.servers.arp_announce": "2",
+      "net.ipv6.conf.servers.forwarding": "0",
+      "net.ipv6.conf.servers.accept_ra": "0",
+      "net.ipv6.conf.servers.accept_redirects": "0",
+      "net.ipv4.conf.soc.accept_redirects": "0",
+      "net.ipv4.conf.soc.send_redirects": "0",
+      "net.ipv4.conf.soc.accept_source_route": "0",
+      "net.ipv4.conf.soc.rp_filter": "1",
+      "net.ipv4.conf.soc.arp_ignore": "1",
+      "net.ipv4.conf.soc.arp_announce": "2",
+      "net.ipv6.conf.soc.forwarding": "0",
+      "net.ipv6.conf.soc.accept_ra": "0",
+      "net.ipv6.conf.soc.accept_redirects": "0"
+    },
+    "batch_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+    "original_receipt_sha256": "1bf623d98cfad056ebfef4395856d65e05d44868987d13dfb0b2ee8326012ea2"
+  },
+  "fresh_ssh_transport": [
+    "10.10.40.20",
+    "35576",
+    "10.10.40.1",
+    "22"
+  ],
+  "pinned_host_fingerprint": "SHA256:c/ksCJ84ASn9NZKspmkq3NfNdFxGOypyRftAdy1EUUA",
+  "stage": "/root/lab02-edge-guest-persistence-20261104T170800Z",
+  "backup": "/root/lab02-edge-ufw-manager-migration-20261104T170800Z",
+  "recorded_at_utc": "2026-11-04T17:15:40.270832+00:00"
+}

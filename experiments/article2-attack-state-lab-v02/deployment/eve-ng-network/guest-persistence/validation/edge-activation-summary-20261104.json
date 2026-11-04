@@ -1,0 +1,87 @@
+{
+  "kind": "operator_edge_guest_persistence_not_model_observation",
+  "role": "edge",
+  "status": "installed_active_enabled_explicit_services_routing_fresh_ssh_verified_reboot_unverified",
+  "receipts": {
+    "readonly_preflight": {
+      "file": "edge-readonly_preflight-20261104T171511Z.json",
+      "sha256": "8dd72037f6b3d8b7e7bfe4921017ec0c816b192179bb1515baba051293d01e99"
+    },
+    "stage": {
+      "file": "edge-stage-20261104T171525Z.json",
+      "sha256": "1059747033ae3ed5ce816b3870d7ecc234c42ca37755f51c97fb998e4e4c8625"
+    },
+    "ufw_migration": {
+      "file": "edge-migrate-20261104T171533Z.json",
+      "sha256": "73a73f7835a83dfec1aa31ad49aca796a19e31e42ad7596abe9c3ddc55651cb0"
+    },
+    "fresh_precheck": {
+      "file": "edge-fresh_verify_and_check-20261104T171540Z.json",
+      "sha256": "ad080023750b2285b0d5e35a8f6cda8ac7518e636fd3233c2484faac1d1b3ced"
+    },
+    "activation": {
+      "file": "edge-activation-20261104T171607Z.json",
+      "sha256": "dad7762a0b6ca1682375412a70392fbef1400cc2ba76d372fd05635525d457b4"
+    },
+    "final_readonly": {
+      "file": "edge-final_readonly_verify-20261104T171628Z.json",
+      "sha256": "068523b1e0bb7445f3bd61ac8e3887084b9740d4bc1607af410f72880652d1b7"
+    }
+  },
+  "routing_profile": "edge-services-routing-v1",
+  "batch_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+  "normalized_kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+  "boot_id_unchanged": "83059890-0fb9-4efb-a386-4ef2112688d4",
+  "owned_units": {
+    "lab02-guest-boundary-load.service": {
+      "ActiveState": "active",
+      "SubState": "exited",
+      "UnitFileState": "enabled",
+      "Result": "success",
+      "ExecMainStatus": "0"
+    },
+    "lab02-guest-boundary-verify.service": {
+      "ActiveState": "active",
+      "SubState": "exited",
+      "UnitFileState": "enabled",
+      "Result": "success",
+      "ExecMainStatus": "0"
+    }
+  },
+  "helper_results": {
+    "load": "existing_verified_without_rule_changes",
+    "verify": "existing_verified_without_rule_changes"
+  },
+  "reviewed_helper_sha256": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+  "ufw": {
+    "enabled_config": [
+      "ENABLED=no"
+    ],
+    "vendor_code_matched_reviewed_sha256": {
+      "/usr/lib/ufw/ufw-init": "c98f19dd0a68e94f729acdcba34fe48244dbfacdfa8943f257215d2ae351f80a",
+      "/usr/lib/ufw/ufw-init-functions": "5865fbffc0c644d97e5fc6906c648ce6e4f23710ea0ff57c573ed680999d2cc4"
+    },
+    "single_native_nonforce_execstop_no_dropins": true,
+    "manager_stopped_and_disabled": true,
+    "config_or_nft_force_disable_command_used": false,
+    "backup_directory": "/root/lab02-edge-ufw-manager-migration-20261104T170800Z"
+  },
+  "forwarding_preserved": {
+    "ipv4": "1",
+    "ipv6": "0"
+  },
+  "role_file_sha256": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b",
+  "all_reviewed_routing_tunables_preserved": true,
+  "fresh_separate_pinned_soc_and_edge_ssh": true,
+  "native_installed_graph_verify_passed": true,
+  "exact_policy_network_identity_installed_files_preserved": true,
+  "ssh_network_business_process_tokens_unchanged": true,
+  "nft_sysctl_writes": false,
+  "rebooted": false,
+  "outer_vm_kali_other_guest_mutations": false,
+  "remaining": [
+    "Separate authorised EDGE first reboot and current-boot early/late ordering proof.",
+    "Approved and prohibited packet-path checks after a future reboot."
+  ],
+  "recorded_at_utc": "2026-11-04T17:17:15.256634+00:00"
+}

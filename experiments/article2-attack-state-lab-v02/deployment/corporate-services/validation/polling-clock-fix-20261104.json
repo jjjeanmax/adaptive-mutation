@@ -1,0 +1,54 @@
+{
+  "status": "measured_operator_clock_regression_diagnostic_not_source_UTC_accuracy",
+  "old_default_monotonic": {
+    "implementation": "GetTickCount64()",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 0.015625
+  },
+  "new_wall": "GetSystemTimePreciseAsFileTime",
+  "new_interval": {
+    "implementation": "QueryPerformanceCounter()",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-07
+  },
+  "step_guard_ns": 5000000,
+  "samples": [
+    {
+      "wall_elapsed_ns": 17253800,
+      "qpc_elapsed_ns": 17260100
+    },
+    {
+      "wall_elapsed_ns": 17352400,
+      "qpc_elapsed_ns": 17358600
+    },
+    {
+      "wall_elapsed_ns": 17467800,
+      "qpc_elapsed_ns": 17471300
+    },
+    {
+      "wall_elapsed_ns": 17493100,
+      "qpc_elapsed_ns": 17498100
+    },
+    {
+      "wall_elapsed_ns": 17488900,
+      "qpc_elapsed_ns": 17492200
+    },
+    {
+      "wall_elapsed_ns": 17503600,
+      "qpc_elapsed_ns": 17508400
+    },
+    {
+      "wall_elapsed_ns": 17132700,
+      "qpc_elapsed_ns": 17136900
+    },
+    {
+      "wall_elapsed_ns": 17517300,
+      "qpc_elapsed_ns": 17523600
+    }
+  ],
+  "max_elapsed_disagreement_ns": 6300,
+  "prior_attempt_stopped_before_user_traffic": true,
+  "prior_failure_reason": "Operator wall clock stepped during timing sample"
+}

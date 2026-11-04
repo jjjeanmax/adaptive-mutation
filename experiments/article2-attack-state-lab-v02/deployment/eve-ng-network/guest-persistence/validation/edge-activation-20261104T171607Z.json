@@ -1,0 +1,1410 @@
+{
+  "kind": "operator_guest_persistence_activation_not_model_observation",
+  "role": "edge",
+  "reviewed_source_sha256": {
+    "guest_boundary.py": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+    "install_persistence.py": "c81cc4033649a08b809ead97d85b66de26beff60e1a09fb0df1b89167027ad8b",
+    "lab02-guest-boundary-load.service": "d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1",
+    "lab02-guest-boundary-verify.service": "36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793"
+  },
+  "status": "installed_active_enabled_fresh_ssh_verified_reboot_unverified",
+  "rebooted": false,
+  "nft_rule_changes": false,
+  "ssh_network_business_restarted": false,
+  "edge_touched": true,
+  "limitations": [
+    "Activation checks the existing live policy without nft writes.",
+    "A separate first reboot and permitted/prohibited packet proof are still required."
+  ],
+  "pinned_host_fingerprint": "SHA256:c/ksCJ84ASn9NZKspmkq3NfNdFxGOypyRftAdy1EUUA",
+  "activation": {
+    "role": "edge",
+    "phase": "install_activate",
+    "steps": [
+      {
+        "argv": [
+          "/usr/bin/ss",
+          "-H",
+          "-tn",
+          "state",
+          "established"
+        ],
+        "code": 0,
+        "stdout": "0      0      10.10.40.1:22 10.10.40.20:43466\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/root/lab02-edge-guest-persistence-20261104T170800Z/install_persistence.py",
+          "install",
+          "edge",
+          "--batch",
+          "/root/lab02-edge-boundary-20261104T154100Z/initial.nft",
+          "--batch-sha256",
+          "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+          "--kernel-fingerprint",
+          "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+          "--confirmation",
+          "/root/lab02-edge-guest-persistence-20261104T170800Z/current-boot-confirmation.json",
+          "--edge-routing"
+        ],
+        "code": 0,
+        "stdout": "{\"kind\": \"guest_boundary_control_not_observation\", \"role\": \"edge\", \"status\": \"installation_check_only\", \"files\": {\"/usr/local/libexec/lab02-guest-boundary.py\": \"4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8\", \"/etc/lab02/guest-boundary/enrollment.json\": \"4045ec1cee7901444a05e6d418b1d6480ab203f1ab51a8fd87ad778dcf9ea803\", \"/etc/lab02/guest-boundary/confirmation.json\": \"88d92b37ff9715f37c28e058b0361ecd9dae3296a150e05f8399fe6467ab21cf\", \"/etc/lab02/guest-boundary/policy.nft\": \"de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd\", \"/etc/systemd/system/lab02-guest-boundary-load.service\": \"d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1\", \"/etc/systemd/system/lab02-guest-boundary-verify.service\": \"36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793\", \"/etc/systemd/system/systemd-networkd.service.d/50-lab02-guest-boundary.conf\": \"f6b7e3c6cd99e7eca8c4ba6d3d9ce168970f56ab6a529f169ed56f5e88b61b43\", \"/etc/systemd/system/ssh.service.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\", \"/etc/systemd/system/ssh.socket.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\"}, \"nft_rule_changes\": false, \"services_started_or_restarted\": false}\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "systemd-networkd.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=710\nResult=success\nExecMainStartTimestampMonotonic=5916152\nExecMainStatus=0\nRequires=system.slice -.mount\nWants=network.target netplan-ovs-cleanup.service systemd-networkd.socket\nBefore=ubuntu-advantage.service initrd-switch-root.target multi-user.target ua-timer.service update-notifier-motd.timer shutdown.target apt-daily.service apt-daily-upgrade.service systemd-networkd-wait-online.service update-notifier-download.timer network.target\nAfter=systemd-journald.socket systemd-networkd.socket systemd-udevd.service systemd-sysctl.service -.mount network-pre.target system.slice systemd-sysusers.service\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=5943184\nInvocationID=1475abd993244fe49b879604fa0911de\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=949\nResult=success\nExecMainStartTimestampMonotonic=7485458\nExecMainStatus=0\nRequires=system.slice -.mount sysinit.target\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=network-online.target pollinate.service auditd.service network.target systemd-journald.socket system.slice cloud-init.service basic.target sysinit.target -.mount\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7492089\nInvocationID=ccea0106177847278f0257fc33f401f6\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.socket",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "Result=success\nRequires=\nWants=\nBefore=\nAfter=\nLoadState=masked\nActiveState=inactive\nSubState=dead\nUnitFileState=masked\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/root/lab02-edge-guest-persistence-20261104T170800Z/install_persistence.py",
+          "install",
+          "edge",
+          "--batch",
+          "/root/lab02-edge-boundary-20261104T154100Z/initial.nft",
+          "--batch-sha256",
+          "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+          "--kernel-fingerprint",
+          "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+          "--confirmation",
+          "/root/lab02-edge-guest-persistence-20261104T170800Z/current-boot-confirmation.json",
+          "--edge-routing"
+        ],
+        "code": 0,
+        "stdout": "{\"kind\": \"guest_boundary_control_not_observation\", \"role\": \"edge\", \"status\": \"files_installed_not_enabled_or_reboot_verified\", \"files\": {\"/usr/local/libexec/lab02-guest-boundary.py\": \"4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8\", \"/etc/lab02/guest-boundary/enrollment.json\": \"4045ec1cee7901444a05e6d418b1d6480ab203f1ab51a8fd87ad778dcf9ea803\", \"/etc/lab02/guest-boundary/confirmation.json\": \"88d92b37ff9715f37c28e058b0361ecd9dae3296a150e05f8399fe6467ab21cf\", \"/etc/lab02/guest-boundary/policy.nft\": \"de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd\", \"/etc/systemd/system/lab02-guest-boundary-load.service\": \"d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1\", \"/etc/systemd/system/lab02-guest-boundary-verify.service\": \"36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793\", \"/etc/systemd/system/systemd-networkd.service.d/50-lab02-guest-boundary.conf\": \"f6b7e3c6cd99e7eca8c4ba6d3d9ce168970f56ab6a529f169ed56f5e88b61b43\", \"/etc/systemd/system/ssh.service.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\", \"/etc/systemd/system/ssh.socket.d/50-lab02-guest-boundary.conf\": \"dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24\"}, \"nft_rule_changes\": false, \"services_started_or_restarted\": false}\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemd-analyze",
+          "verify",
+          "/etc/systemd/system/lab02-guest-boundary-load.service",
+          "/etc/systemd/system/lab02-guest-boundary-verify.service",
+          "systemd-networkd.service",
+          "ssh.service"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "daemon-reload"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "systemd-networkd.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=710\nResult=success\nExecMainStartTimestampMonotonic=5916152\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service system.slice\nWants=network.target netplan-ovs-cleanup.service systemd-networkd.socket\nBefore=update-notifier-download.timer ubuntu-advantage.service initrd-switch-root.target shutdown.target multi-user.target systemd-networkd-wait-online.service apt-daily.service apt-daily-upgrade.service network.target update-notifier-motd.timer ua-timer.service\nAfter=system.slice systemd-sysusers.service lab02-guest-boundary-load.service network-pre.target systemd-journald.socket systemd-udevd.service -.mount systemd-sysctl.service systemd-networkd.socket\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=5943184\nInvocationID=1475abd993244fe49b879604fa0911de\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=949\nResult=success\nExecMainStartTimestampMonotonic=7485458\nExecMainStatus=0\nRequires=system.slice sysinit.target -.mount lab02-guest-boundary-verify.service\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=auditd.service network.target systemd-journald.socket lab02-guest-boundary-verify.service network-online.target -.mount system.slice pollinate.service cloud-init.service basic.target sysinit.target\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7492089\nInvocationID=ccea0106177847278f0257fc33f401f6\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.socket",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "Result=success\nRequires=lab02-guest-boundary-verify.service\nWants=\nBefore=\nAfter=lab02-guest-boundary-verify.service\nLoadState=masked\nActiveState=inactive\nSubState=dead\nUnitFileState=masked\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-load.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=0\nExecMainStatus=0\nRequires=-.mount system.slice\nWants=tmp.mount network-pre.target systemd-udev-settle.service\nBefore=lab02-guest-boundary-verify.service network-pre.target shutdown.target systemd-networkd.service\nAfter=systemd-sysctl.service systemd-tmpfiles-setup.service systemd-journald.socket local-fs.target -.mount system.slice tmp.mount systemd-udev-settle.service\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-verify.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=0\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service sysinit.target system.slice\nWants=tmp.mount network-online.target\nBefore=ssh.socket ssh.service shutdown.target\nAfter=-.mount network-online.target systemd-journald.socket basic.target lab02-guest-boundary-load.service systemd-tmpfiles-setup.service tmp.mount sysinit.target system.slice\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "start",
+          "lab02-guest-boundary-load.service"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-load.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692110613\nExecMainStatus=0\nRequires=-.mount system.slice\nWants=tmp.mount network-pre.target systemd-udev-settle.service\nBefore=lab02-guest-boundary-verify.service network-pre.target shutdown.target systemd-networkd.service\nAfter=systemd-sysctl.service systemd-tmpfiles-setup.service systemd-journald.socket local-fs.target -.mount system.slice tmp.mount systemd-udev-settle.service\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=7692168272\nInvocationID=97d323ece80d4b83893032858a65939b\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/journalctl",
+          "--no-pager",
+          "-o",
+          "json",
+          "_SYSTEMD_INVOCATION_ID=97d323ece80d4b83893032858a65939b"
+        ],
+        "code": 0,
+        "stdout": "{\"__SEQNUM\":\"2762\",\"_EXE\":\"/usr/bin/python3.12\",\"_BOOT_ID\":\"830598900fb94efba3864ef2112688d4\",\"__SEQNUM_ID\":\"de3b369b94164142adeaf585e471e3bd\",\"_SELINUX_CONTEXT\":\"unconfined\\n\",\"MESSAGE\":\"{\\\"kind\\\": \\\"guest_boundary_control_not_observation\\\", \\\"role\\\": \\\"edge\\\", \\\"phase\\\": \\\"load\\\", \\\"status\\\": \\\"existing_verified_without_rule_changes\\\", \\\"kernel_fingerprint\\\": \\\"844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce\\\", \\\"routing_profile\\\": \\\"edge-services-routing-v1\\\", \\\"forwarding_changed\\\": false}\",\"_GID\":\"0\",\"SYSLOG_FACILITY\":\"3\",\"_HOSTNAME\":\"EDGE\",\"_STREAM_ID\":\"074dddc881ba4289be532f00bab5be66\",\"_SYSTEMD_INVOCATION_ID\":\"97d323ece80d4b83893032858a65939b\",\"_CMDLINE\":\"/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary.py load\",\"SYSLOG_IDENTIFIER\":\"python3\",\"__CURSOR\":\"s=de3b369b94164142adeaf585e471e3bd;i=aca;b=830598900fb94efba3864ef2112688d4;m=1ca7d1a03;t=65f7688d882d7;x=582c044678eaa6b5\",\"_MACHINE_ID\":\"6f4749e4bdd447558229175972d8cbce\",\"_RUNTIME_SCOPE\":\"system\",\"_SYSTEMD_CGROUP\":\"/system.slice/lab02-guest-boundary-load.service\",\"_SYSTEMD_UNIT\":\"lab02-guest-boundary-load.service\",\"_SYSTEMD_SLICE\":\"system.slice\",\"_TRANSPORT\":\"stdout\",\"_UID\":\"0\",\"_PID\":\"3228\",\"_COMM\":\"python3\",\"__MONOTONIC_TIMESTAMP\":\"7692163587\",\"_CAP_EFFECTIVE\":\"1000\",\"__REALTIME_TIMESTAMP\":\"1793812566934231\",\"PRIORITY\":\"6\"}\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "start",
+          "lab02-guest-boundary-verify.service"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-verify.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692185393\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service sysinit.target system.slice\nWants=tmp.mount network-online.target\nBefore=ssh.socket ssh.service shutdown.target\nAfter=-.mount network-online.target systemd-journald.socket basic.target lab02-guest-boundary-load.service systemd-tmpfiles-setup.service tmp.mount sysinit.target system.slice\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=7692244726\nInvocationID=aced1d7ff30d47dca7988036b6d93d39\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/journalctl",
+          "--no-pager",
+          "-o",
+          "json",
+          "_SYSTEMD_INVOCATION_ID=aced1d7ff30d47dca7988036b6d93d39"
+        ],
+        "code": 0,
+        "stdout": "{\"_CMDLINE\":\"/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary.py verify\",\"_UID\":\"0\",\"_EXE\":\"/usr/bin/python3.12\",\"_MACHINE_ID\":\"6f4749e4bdd447558229175972d8cbce\",\"_SYSTEMD_SLICE\":\"system.slice\",\"__REALTIME_TIMESTAMP\":\"1793812567010305\",\"_SELINUX_CONTEXT\":\"unconfined\\n\",\"_PID\":\"3242\",\"SYSLOG_IDENTIFIER\":\"python3\",\"_SYSTEMD_CGROUP\":\"/system.slice/lab02-guest-boundary-verify.service\",\"PRIORITY\":\"6\",\"_COMM\":\"python3\",\"SYSLOG_FACILITY\":\"3\",\"__CURSOR\":\"s=de3b369b94164142adeaf585e471e3bd;i=acd;b=830598900fb94efba3864ef2112688d4;m=1ca7e432e;t=65f7688d9ac01;x=fd53cc30e31c05ab\",\"_SYSTEMD_INVOCATION_ID\":\"aced1d7ff30d47dca7988036b6d93d39\",\"_GID\":\"0\",\"__SEQNUM\":\"2765\",\"MESSAGE\":\"{\\\"kind\\\": \\\"guest_boundary_control_not_observation\\\", \\\"role\\\": \\\"edge\\\", \\\"phase\\\": \\\"verify\\\", \\\"status\\\": \\\"existing_verified_without_rule_changes\\\", \\\"kernel_fingerprint\\\": \\\"844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce\\\", \\\"routing_profile\\\": \\\"edge-services-routing-v1\\\", \\\"forwarding_changed\\\": false}\",\"_RUNTIME_SCOPE\":\"system\",\"__SEQNUM_ID\":\"de3b369b94164142adeaf585e471e3bd\",\"_TRANSPORT\":\"stdout\",\"_CAP_EFFECTIVE\":\"1000\",\"_STREAM_ID\":\"6d0f1d4e8db2463989492f9f95d8b42b\",\"_BOOT_ID\":\"830598900fb94efba3864ef2112688d4\",\"_HOSTNAME\":\"EDGE\",\"__MONOTONIC_TIMESTAMP\":\"7692239662\",\"_SYSTEMD_UNIT\":\"lab02-guest-boundary-verify.service\"}\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "systemd-networkd.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=710\nResult=success\nExecMainStartTimestampMonotonic=5916152\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service system.slice\nWants=network.target netplan-ovs-cleanup.service systemd-networkd.socket\nBefore=update-notifier-download.timer ubuntu-advantage.service initrd-switch-root.target shutdown.target multi-user.target systemd-networkd-wait-online.service apt-daily.service apt-daily-upgrade.service network.target update-notifier-motd.timer ua-timer.service\nAfter=system.slice systemd-sysusers.service lab02-guest-boundary-load.service network-pre.target systemd-journald.socket systemd-udevd.service -.mount systemd-sysctl.service systemd-networkd.socket\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=5943184\nInvocationID=1475abd993244fe49b879604fa0911de\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=949\nResult=success\nExecMainStartTimestampMonotonic=7485458\nExecMainStatus=0\nRequires=system.slice sysinit.target -.mount lab02-guest-boundary-verify.service\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=auditd.service network.target systemd-journald.socket lab02-guest-boundary-verify.service network-online.target -.mount system.slice pollinate.service cloud-init.service basic.target sysinit.target\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7492089\nInvocationID=ccea0106177847278f0257fc33f401f6\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.socket",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "Result=success\nRequires=lab02-guest-boundary-verify.service\nWants=\nBefore=\nAfter=lab02-guest-boundary-verify.service\nLoadState=masked\nActiveState=inactive\nSubState=dead\nUnitFileState=masked\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      }
+    ],
+    "status": "activated_disabled_awaiting_fresh_ssh",
+    "nft_rule_changes": false,
+    "rebooted": false,
+    "ssh_network_business_restarted": false,
+    "ssh_transport": [
+      "10.10.40.20",
+      "43466",
+      "10.10.40.1",
+      "22"
+    ],
+    "before": {
+      "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+      "identity": {
+        "hostname": "EDGE",
+        "machine_id": "6f4749e4bdd447558229175972d8cbce"
+      },
+      "tables": [
+        [
+          "inet",
+          "lab02_edge_filter"
+        ]
+      ],
+      "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "network": {
+        "interfaces": [
+          {
+            "name": "dmz",
+            "mac": "52:54:20:02:03:02",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.10.1/24"
+            ]
+          },
+          {
+            "name": "ext",
+            "mac": "52:54:20:02:03:01",
+            "mtu": 1500,
+            "ipv4": [
+              "198.18.0.1/24"
+            ]
+          },
+          {
+            "name": "mgmt",
+            "mac": "52:54:20:02:03:00",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.40.1/24"
+            ]
+          },
+          {
+            "name": "servers",
+            "mac": "52:54:20:02:03:04",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.30.1/24"
+            ]
+          },
+          {
+            "name": "soc",
+            "mac": "52:54:20:02:03:05",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.50.1/24"
+            ]
+          },
+          {
+            "name": "users",
+            "mac": "52:54:20:02:03:03",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.20.1/24"
+            ]
+          }
+        ],
+        "routes": [
+          {
+            "dst": "10.10.10.0/24",
+            "dev": "dmz",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.10.1",
+            "flags": []
+          },
+          {
+            "dst": "198.18.0.0/24",
+            "dev": "ext",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "198.18.0.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.40.0/24",
+            "dev": "mgmt",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.40.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.30.0/24",
+            "dev": "servers",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.30.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.50.0/24",
+            "dev": "soc",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.50.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.20.0/24",
+            "dev": "users",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.20.1",
+            "flags": []
+          }
+        ]
+      }
+    },
+    "preinstall_check": {
+      "kind": "guest_boundary_control_not_observation",
+      "role": "edge",
+      "status": "installation_check_only",
+      "files": {
+        "/usr/local/libexec/lab02-guest-boundary.py": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+        "/etc/lab02/guest-boundary/enrollment.json": "4045ec1cee7901444a05e6d418b1d6480ab203f1ab51a8fd87ad778dcf9ea803",
+        "/etc/lab02/guest-boundary/confirmation.json": "88d92b37ff9715f37c28e058b0361ecd9dae3296a150e05f8399fe6467ab21cf",
+        "/etc/lab02/guest-boundary/policy.nft": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+        "/etc/systemd/system/lab02-guest-boundary-load.service": "d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1",
+        "/etc/systemd/system/lab02-guest-boundary-verify.service": "36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793",
+        "/etc/systemd/system/systemd-networkd.service.d/50-lab02-guest-boundary.conf": "f6b7e3c6cd99e7eca8c4ba6d3d9ce168970f56ab6a529f169ed56f5e88b61b43",
+        "/etc/systemd/system/ssh.service.d/50-lab02-guest-boundary.conf": "dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24",
+        "/etc/systemd/system/ssh.socket.d/50-lab02-guest-boundary.conf": "dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24"
+      },
+      "nft_rule_changes": false,
+      "services_started_or_restarted": false
+    },
+    "critical_services_before": {
+      "systemd-networkd.service": {
+        "MainPID": "710",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "5916152",
+        "ExecMainStatus": "0",
+        "Requires": "system.slice -.mount",
+        "Wants": "network.target netplan-ovs-cleanup.service systemd-networkd.socket",
+        "Before": "ubuntu-advantage.service initrd-switch-root.target multi-user.target ua-timer.service update-notifier-motd.timer shutdown.target apt-daily.service apt-daily-upgrade.service systemd-networkd-wait-online.service update-notifier-download.timer network.target",
+        "After": "systemd-journald.socket systemd-networkd.socket systemd-udevd.service systemd-sysctl.service -.mount network-pre.target system.slice systemd-sysusers.service",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "5943184",
+        "InvocationID": "1475abd993244fe49b879604fa0911de"
+      },
+      "ssh.service": {
+        "MainPID": "949",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7485458",
+        "ExecMainStatus": "0",
+        "Requires": "system.slice -.mount sysinit.target",
+        "Wants": "network-online.target",
+        "Before": "shutdown.target multi-user.target",
+        "After": "network-online.target pollinate.service auditd.service network.target systemd-journald.socket system.slice cloud-init.service basic.target sysinit.target -.mount",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "7492089",
+        "InvocationID": "ccea0106177847278f0257fc33f401f6"
+      },
+      "ssh.socket": {
+        "Result": "success",
+        "Requires": "",
+        "Wants": "",
+        "Before": "",
+        "After": "",
+        "LoadState": "masked",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "masked",
+        "ActiveEnterTimestampMonotonic": "0",
+        "InvocationID": ""
+      }
+    },
+    "installed": {
+      "kind": "guest_boundary_control_not_observation",
+      "role": "edge",
+      "status": "files_installed_not_enabled_or_reboot_verified",
+      "files": {
+        "/usr/local/libexec/lab02-guest-boundary.py": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+        "/etc/lab02/guest-boundary/enrollment.json": "4045ec1cee7901444a05e6d418b1d6480ab203f1ab51a8fd87ad778dcf9ea803",
+        "/etc/lab02/guest-boundary/confirmation.json": "88d92b37ff9715f37c28e058b0361ecd9dae3296a150e05f8399fe6467ab21cf",
+        "/etc/lab02/guest-boundary/policy.nft": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+        "/etc/systemd/system/lab02-guest-boundary-load.service": "d3d9056bbfa15efa7f0c93e6edfed5c5a7cba5cc1fcb38cfd24286b6edda5dd1",
+        "/etc/systemd/system/lab02-guest-boundary-verify.service": "36d6e1ffd9bebb8b3e14072654becf4a5b3a326b0ef077a984012ba2b7453793",
+        "/etc/systemd/system/systemd-networkd.service.d/50-lab02-guest-boundary.conf": "f6b7e3c6cd99e7eca8c4ba6d3d9ce168970f56ab6a529f169ed56f5e88b61b43",
+        "/etc/systemd/system/ssh.service.d/50-lab02-guest-boundary.conf": "dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24",
+        "/etc/systemd/system/ssh.socket.d/50-lab02-guest-boundary.conf": "dbc8961045b827fd0800590f96be2bf1fe53234c31336d17b35c45fba91c6a24"
+      },
+      "nft_rule_changes": false,
+      "services_started_or_restarted": false
+    },
+    "native_installed_graph_verify_passed": true,
+    "effective_graph": {
+      "systemd-networkd.service": {
+        "MainPID": "710",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "5916152",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount lab02-guest-boundary-load.service system.slice",
+        "Wants": "network.target netplan-ovs-cleanup.service systemd-networkd.socket",
+        "Before": "update-notifier-download.timer ubuntu-advantage.service initrd-switch-root.target shutdown.target multi-user.target systemd-networkd-wait-online.service apt-daily.service apt-daily-upgrade.service network.target update-notifier-motd.timer ua-timer.service",
+        "After": "system.slice systemd-sysusers.service lab02-guest-boundary-load.service network-pre.target systemd-journald.socket systemd-udevd.service -.mount systemd-sysctl.service systemd-networkd.socket",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "5943184",
+        "InvocationID": "1475abd993244fe49b879604fa0911de"
+      },
+      "ssh.service": {
+        "MainPID": "949",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7485458",
+        "ExecMainStatus": "0",
+        "Requires": "system.slice sysinit.target -.mount lab02-guest-boundary-verify.service",
+        "Wants": "network-online.target",
+        "Before": "shutdown.target multi-user.target",
+        "After": "auditd.service network.target systemd-journald.socket lab02-guest-boundary-verify.service network-online.target -.mount system.slice pollinate.service cloud-init.service basic.target sysinit.target",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "7492089",
+        "InvocationID": "ccea0106177847278f0257fc33f401f6"
+      },
+      "ssh.socket": {
+        "Result": "success",
+        "Requires": "lab02-guest-boundary-verify.service",
+        "Wants": "",
+        "Before": "",
+        "After": "lab02-guest-boundary-verify.service",
+        "LoadState": "masked",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "masked",
+        "ActiveEnterTimestampMonotonic": "0",
+        "InvocationID": ""
+      },
+      "lab02-guest-boundary-load.service": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "0",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount system.slice",
+        "Wants": "tmp.mount network-pre.target systemd-udev-settle.service",
+        "Before": "lab02-guest-boundary-verify.service network-pre.target shutdown.target systemd-networkd.service",
+        "After": "systemd-sysctl.service systemd-tmpfiles-setup.service systemd-journald.socket local-fs.target -.mount system.slice tmp.mount systemd-udev-settle.service",
+        "LoadState": "loaded",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "disabled",
+        "ActiveEnterTimestampMonotonic": "0",
+        "InvocationID": ""
+      },
+      "lab02-guest-boundary-verify.service": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "0",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount lab02-guest-boundary-load.service sysinit.target system.slice",
+        "Wants": "tmp.mount network-online.target",
+        "Before": "ssh.socket ssh.service shutdown.target",
+        "After": "-.mount network-online.target systemd-journald.socket basic.target lab02-guest-boundary-load.service systemd-tmpfiles-setup.service tmp.mount sysinit.target system.slice",
+        "LoadState": "loaded",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "disabled",
+        "ActiveEnterTimestampMonotonic": "0",
+        "InvocationID": ""
+      }
+    },
+    "load": {
+      "unit": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7692110613",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount system.slice",
+        "Wants": "tmp.mount network-pre.target systemd-udev-settle.service",
+        "Before": "lab02-guest-boundary-verify.service network-pre.target shutdown.target systemd-networkd.service",
+        "After": "systemd-sysctl.service systemd-tmpfiles-setup.service systemd-journald.socket local-fs.target -.mount system.slice tmp.mount systemd-udev-settle.service",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "exited",
+        "UnitFileState": "disabled",
+        "ActiveEnterTimestampMonotonic": "7692168272",
+        "InvocationID": "97d323ece80d4b83893032858a65939b"
+      },
+      "receipt": {
+        "kind": "guest_boundary_control_not_observation",
+        "role": "edge",
+        "phase": "load",
+        "status": "existing_verified_without_rule_changes",
+        "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+        "routing_profile": "edge-services-routing-v1",
+        "forwarding_changed": false
+      }
+    },
+    "verify": {
+      "unit": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7692185393",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount lab02-guest-boundary-load.service sysinit.target system.slice",
+        "Wants": "tmp.mount network-online.target",
+        "Before": "ssh.socket ssh.service shutdown.target",
+        "After": "-.mount network-online.target systemd-journald.socket basic.target lab02-guest-boundary-load.service systemd-tmpfiles-setup.service tmp.mount sysinit.target system.slice",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "exited",
+        "UnitFileState": "disabled",
+        "ActiveEnterTimestampMonotonic": "7692244726",
+        "InvocationID": "aced1d7ff30d47dca7988036b6d93d39"
+      },
+      "receipt": {
+        "kind": "guest_boundary_control_not_observation",
+        "role": "edge",
+        "phase": "verify",
+        "status": "existing_verified_without_rule_changes",
+        "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+        "routing_profile": "edge-services-routing-v1",
+        "forwarding_changed": false
+      }
+    },
+    "critical_services_after": {
+      "systemd-networkd.service": {
+        "MainPID": "710",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "5916152",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount lab02-guest-boundary-load.service system.slice",
+        "Wants": "network.target netplan-ovs-cleanup.service systemd-networkd.socket",
+        "Before": "update-notifier-download.timer ubuntu-advantage.service initrd-switch-root.target shutdown.target multi-user.target systemd-networkd-wait-online.service apt-daily.service apt-daily-upgrade.service network.target update-notifier-motd.timer ua-timer.service",
+        "After": "system.slice systemd-sysusers.service lab02-guest-boundary-load.service network-pre.target systemd-journald.socket systemd-udevd.service -.mount systemd-sysctl.service systemd-networkd.socket",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "5943184",
+        "InvocationID": "1475abd993244fe49b879604fa0911de"
+      },
+      "ssh.service": {
+        "MainPID": "949",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7485458",
+        "ExecMainStatus": "0",
+        "Requires": "system.slice sysinit.target -.mount lab02-guest-boundary-verify.service",
+        "Wants": "network-online.target",
+        "Before": "shutdown.target multi-user.target",
+        "After": "auditd.service network.target systemd-journald.socket lab02-guest-boundary-verify.service network-online.target -.mount system.slice pollinate.service cloud-init.service basic.target sysinit.target",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "7492089",
+        "InvocationID": "ccea0106177847278f0257fc33f401f6"
+      },
+      "ssh.socket": {
+        "Result": "success",
+        "Requires": "lab02-guest-boundary-verify.service",
+        "Wants": "",
+        "Before": "",
+        "After": "lab02-guest-boundary-verify.service",
+        "LoadState": "masked",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "masked",
+        "ActiveEnterTimestampMonotonic": "0",
+        "InvocationID": ""
+      }
+    },
+    "after": {
+      "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+      "identity": {
+        "hostname": "EDGE",
+        "machine_id": "6f4749e4bdd447558229175972d8cbce"
+      },
+      "tables": [
+        [
+          "inet",
+          "lab02_edge_filter"
+        ]
+      ],
+      "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "network": {
+        "interfaces": [
+          {
+            "name": "dmz",
+            "mac": "52:54:20:02:03:02",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.10.1/24"
+            ]
+          },
+          {
+            "name": "ext",
+            "mac": "52:54:20:02:03:01",
+            "mtu": 1500,
+            "ipv4": [
+              "198.18.0.1/24"
+            ]
+          },
+          {
+            "name": "mgmt",
+            "mac": "52:54:20:02:03:00",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.40.1/24"
+            ]
+          },
+          {
+            "name": "servers",
+            "mac": "52:54:20:02:03:04",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.30.1/24"
+            ]
+          },
+          {
+            "name": "soc",
+            "mac": "52:54:20:02:03:05",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.50.1/24"
+            ]
+          },
+          {
+            "name": "users",
+            "mac": "52:54:20:02:03:03",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.20.1/24"
+            ]
+          }
+        ],
+        "routes": [
+          {
+            "dst": "10.10.10.0/24",
+            "dev": "dmz",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.10.1",
+            "flags": []
+          },
+          {
+            "dst": "198.18.0.0/24",
+            "dev": "ext",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "198.18.0.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.40.0/24",
+            "dev": "mgmt",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.40.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.30.0/24",
+            "dev": "servers",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.30.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.50.0/24",
+            "dev": "soc",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.50.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.20.0/24",
+            "dev": "users",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.20.1",
+            "flags": []
+          }
+        ]
+      }
+    }
+  },
+  "fresh_ssh_and_enable": {
+    "role": "edge",
+    "phase": "fresh_verify_enable",
+    "steps": [
+      {
+        "argv": [
+          "/usr/bin/ss",
+          "-H",
+          "-tn",
+          "state",
+          "established"
+        ],
+        "code": 0,
+        "stdout": "0      0      10.10.40.1:22 10.10.40.20:43474\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "systemd-networkd.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=710\nResult=success\nExecMainStartTimestampMonotonic=5916152\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service system.slice\nWants=network.target netplan-ovs-cleanup.service systemd-networkd.socket\nBefore=update-notifier-download.timer ubuntu-advantage.service initrd-switch-root.target shutdown.target multi-user.target systemd-networkd-wait-online.service apt-daily.service apt-daily-upgrade.service network.target update-notifier-motd.timer ua-timer.service\nAfter=system.slice systemd-sysusers.service lab02-guest-boundary-load.service network-pre.target systemd-journald.socket systemd-udevd.service -.mount systemd-sysctl.service systemd-networkd.socket\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=5943184\nInvocationID=1475abd993244fe49b879604fa0911de\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=949\nResult=success\nExecMainStartTimestampMonotonic=7485458\nExecMainStatus=0\nRequires=system.slice sysinit.target -.mount lab02-guest-boundary-verify.service\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=auditd.service network.target systemd-journald.socket lab02-guest-boundary-verify.service network-online.target -.mount system.slice pollinate.service cloud-init.service basic.target sysinit.target\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7492089\nInvocationID=ccea0106177847278f0257fc33f401f6\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.socket",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "Result=success\nRequires=lab02-guest-boundary-verify.service\nWants=\nBefore=\nAfter=lab02-guest-boundary-verify.service\nLoadState=masked\nActiveState=inactive\nSubState=dead\nUnitFileState=masked\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "systemd-networkd.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=710\nResult=success\nExecMainStartTimestampMonotonic=5916152\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service system.slice\nWants=network.target netplan-ovs-cleanup.service systemd-networkd.socket\nBefore=update-notifier-download.timer ubuntu-advantage.service initrd-switch-root.target shutdown.target multi-user.target systemd-networkd-wait-online.service apt-daily.service apt-daily-upgrade.service network.target update-notifier-motd.timer ua-timer.service\nAfter=system.slice systemd-sysusers.service lab02-guest-boundary-load.service network-pre.target systemd-journald.socket systemd-udevd.service -.mount systemd-sysctl.service systemd-networkd.socket\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=5943184\nInvocationID=1475abd993244fe49b879604fa0911de\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=949\nResult=success\nExecMainStartTimestampMonotonic=7485458\nExecMainStatus=0\nRequires=system.slice sysinit.target -.mount lab02-guest-boundary-verify.service\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=auditd.service network.target systemd-journald.socket lab02-guest-boundary-verify.service network-online.target -.mount system.slice pollinate.service cloud-init.service basic.target sysinit.target\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7492089\nInvocationID=ccea0106177847278f0257fc33f401f6\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.socket",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "Result=success\nRequires=lab02-guest-boundary-verify.service\nWants=\nBefore=\nAfter=lab02-guest-boundary-verify.service\nLoadState=masked\nActiveState=inactive\nSubState=dead\nUnitFileState=masked\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-load.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692110613\nExecMainStatus=0\nRequires=-.mount system.slice\nWants=tmp.mount network-pre.target systemd-udev-settle.service\nBefore=lab02-guest-boundary-verify.service network-pre.target shutdown.target systemd-networkd.service\nAfter=systemd-sysctl.service systemd-tmpfiles-setup.service systemd-journald.socket local-fs.target -.mount system.slice tmp.mount systemd-udev-settle.service\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=7692168272\nInvocationID=97d323ece80d4b83893032858a65939b\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-verify.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692185393\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service sysinit.target system.slice\nWants=tmp.mount network-online.target\nBefore=ssh.socket ssh.service shutdown.target\nAfter=-.mount network-online.target systemd-journald.socket basic.target lab02-guest-boundary-load.service systemd-tmpfiles-setup.service tmp.mount sysinit.target system.slice\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=7692244726\nInvocationID=aced1d7ff30d47dca7988036b6d93d39\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-load.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692110613\nExecMainStatus=0\nRequires=-.mount system.slice\nWants=tmp.mount network-pre.target systemd-udev-settle.service\nBefore=lab02-guest-boundary-verify.service network-pre.target shutdown.target systemd-networkd.service\nAfter=systemd-sysctl.service systemd-tmpfiles-setup.service systemd-journald.socket local-fs.target -.mount system.slice tmp.mount systemd-udev-settle.service\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=7692168272\nInvocationID=97d323ece80d4b83893032858a65939b\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/journalctl",
+          "--no-pager",
+          "-o",
+          "json",
+          "_SYSTEMD_INVOCATION_ID=97d323ece80d4b83893032858a65939b"
+        ],
+        "code": 0,
+        "stdout": "{\"_CAP_EFFECTIVE\":\"1000\",\"__SEQNUM_ID\":\"de3b369b94164142adeaf585e471e3bd\",\"_EXE\":\"/usr/bin/python3.12\",\"_CMDLINE\":\"/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary.py load\",\"_UID\":\"0\",\"_SYSTEMD_UNIT\":\"lab02-guest-boundary-load.service\",\"PRIORITY\":\"6\",\"_HOSTNAME\":\"EDGE\",\"SYSLOG_FACILITY\":\"3\",\"_COMM\":\"python3\",\"_SYSTEMD_SLICE\":\"system.slice\",\"__REALTIME_TIMESTAMP\":\"1793812566934231\",\"__CURSOR\":\"s=de3b369b94164142adeaf585e471e3bd;i=aca;b=830598900fb94efba3864ef2112688d4;m=1ca7d1a03;t=65f7688d882d7;x=582c044678eaa6b5\",\"__SEQNUM\":\"2762\",\"_RUNTIME_SCOPE\":\"system\",\"__MONOTONIC_TIMESTAMP\":\"7692163587\",\"_TRANSPORT\":\"stdout\",\"_SYSTEMD_CGROUP\":\"/system.slice/lab02-guest-boundary-load.service\",\"_PID\":\"3228\",\"_MACHINE_ID\":\"6f4749e4bdd447558229175972d8cbce\",\"_SELINUX_CONTEXT\":\"unconfined\\n\",\"SYSLOG_IDENTIFIER\":\"python3\",\"MESSAGE\":\"{\\\"kind\\\": \\\"guest_boundary_control_not_observation\\\", \\\"role\\\": \\\"edge\\\", \\\"phase\\\": \\\"load\\\", \\\"status\\\": \\\"existing_verified_without_rule_changes\\\", \\\"kernel_fingerprint\\\": \\\"844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce\\\", \\\"routing_profile\\\": \\\"edge-services-routing-v1\\\", \\\"forwarding_changed\\\": false}\",\"_BOOT_ID\":\"830598900fb94efba3864ef2112688d4\",\"_STREAM_ID\":\"074dddc881ba4289be532f00bab5be66\",\"_SYSTEMD_INVOCATION_ID\":\"97d323ece80d4b83893032858a65939b\",\"_GID\":\"0\"}\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-verify.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692185393\nExecMainStatus=0\nRequires=-.mount lab02-guest-boundary-load.service sysinit.target system.slice\nWants=tmp.mount network-online.target\nBefore=ssh.socket ssh.service shutdown.target\nAfter=-.mount network-online.target systemd-journald.socket basic.target lab02-guest-boundary-load.service systemd-tmpfiles-setup.service tmp.mount sysinit.target system.slice\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=disabled\nActiveEnterTimestampMonotonic=7692244726\nInvocationID=aced1d7ff30d47dca7988036b6d93d39\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/journalctl",
+          "--no-pager",
+          "-o",
+          "json",
+          "_SYSTEMD_INVOCATION_ID=aced1d7ff30d47dca7988036b6d93d39"
+        ],
+        "code": 0,
+        "stdout": "{\"_SYSTEMD_SLICE\":\"system.slice\",\"_HOSTNAME\":\"EDGE\",\"_CMDLINE\":\"/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary.py verify\",\"_RUNTIME_SCOPE\":\"system\",\"_EXE\":\"/usr/bin/python3.12\",\"__CURSOR\":\"s=de3b369b94164142adeaf585e471e3bd;i=acd;b=830598900fb94efba3864ef2112688d4;m=1ca7e432e;t=65f7688d9ac01;x=fd53cc30e31c05ab\",\"_TRANSPORT\":\"stdout\",\"_MACHINE_ID\":\"6f4749e4bdd447558229175972d8cbce\",\"_GID\":\"0\",\"PRIORITY\":\"6\",\"__SEQNUM\":\"2765\",\"_CAP_EFFECTIVE\":\"1000\",\"__REALTIME_TIMESTAMP\":\"1793812567010305\",\"_SELINUX_CONTEXT\":\"unconfined\\n\",\"SYSLOG_FACILITY\":\"3\",\"__MONOTONIC_TIMESTAMP\":\"7692239662\",\"_COMM\":\"python3\",\"__SEQNUM_ID\":\"de3b369b94164142adeaf585e471e3bd\",\"_BOOT_ID\":\"830598900fb94efba3864ef2112688d4\",\"SYSLOG_IDENTIFIER\":\"python3\",\"_SYSTEMD_CGROUP\":\"/system.slice/lab02-guest-boundary-verify.service\",\"_PID\":\"3242\",\"_SYSTEMD_UNIT\":\"lab02-guest-boundary-verify.service\",\"_SYSTEMD_INVOCATION_ID\":\"aced1d7ff30d47dca7988036b6d93d39\",\"_UID\":\"0\",\"_STREAM_ID\":\"6d0f1d4e8db2463989492f9f95d8b42b\",\"MESSAGE\":\"{\\\"kind\\\": \\\"guest_boundary_control_not_observation\\\", \\\"role\\\": \\\"edge\\\", \\\"phase\\\": \\\"verify\\\", \\\"status\\\": \\\"existing_verified_without_rule_changes\\\", \\\"kernel_fingerprint\\\": \\\"844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce\\\", \\\"routing_profile\\\": \\\"edge-services-routing-v1\\\", \\\"forwarding_changed\\\": false}\"}\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "enable",
+          "lab02-guest-boundary-load.service",
+          "lab02-guest-boundary-verify.service"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "Created symlink /etc/systemd/system/network-pre.target.wants/lab02-guest-boundary-load.service \u2192 /etc/systemd/system/lab02-guest-boundary-load.service.\nCreated symlink /etc/systemd/system/multi-user.target.wants/lab02-guest-boundary-verify.service \u2192 /etc/systemd/system/lab02-guest-boundary-verify.service.\n"
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "systemd-networkd.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=710\nResult=success\nExecMainStartTimestampMonotonic=5916152\nExecMainStatus=0\nRequires=lab02-guest-boundary-load.service -.mount system.slice\nWants=netplan-ovs-cleanup.service network.target systemd-networkd.socket\nBefore=update-notifier-motd.timer update-notifier-download.timer ua-timer.service apt-daily.service systemd-networkd-wait-online.service multi-user.target initrd-switch-root.target apt-daily-upgrade.service shutdown.target ubuntu-advantage.service network.target\nAfter=systemd-udevd.service lab02-guest-boundary-load.service system.slice -.mount systemd-journald.socket systemd-sysusers.service network-pre.target systemd-networkd.socket systemd-sysctl.service\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=5943184\nInvocationID=1475abd993244fe49b879604fa0911de\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=949\nResult=success\nExecMainStartTimestampMonotonic=7485458\nExecMainStatus=0\nRequires=lab02-guest-boundary-verify.service -.mount system.slice sysinit.target\nWants=network-online.target\nBefore=shutdown.target multi-user.target\nAfter=-.mount pollinate.service cloud-init.service sysinit.target system.slice network-online.target network.target basic.target systemd-journald.socket lab02-guest-boundary-verify.service auditd.service\nLoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7492089\nInvocationID=ccea0106177847278f0257fc33f401f6\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "ssh.socket",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "Result=success\nRequires=lab02-guest-boundary-verify.service\nWants=\nBefore=\nAfter=lab02-guest-boundary-verify.service\nLoadState=masked\nActiveState=inactive\nSubState=dead\nUnitFileState=masked\nActiveEnterTimestampMonotonic=0\nInvocationID=\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-load.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692110613\nExecMainStatus=0\nRequires=-.mount system.slice\nWants=network-pre.target tmp.mount systemd-udev-settle.service\nBefore=shutdown.target lab02-guest-boundary-verify.service systemd-networkd.service network-pre.target\nAfter=tmp.mount systemd-sysctl.service systemd-tmpfiles-setup.service system.slice systemd-journald.socket -.mount local-fs.target systemd-udev-settle.service\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7692168272\nInvocationID=97d323ece80d4b83893032858a65939b\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "show",
+          "lab02-guest-boundary-verify.service",
+          "--property=LoadState,ActiveState,SubState,UnitFileState,Requires,Wants,After,Before,Result,ExecMainStatus,MainPID,InvocationID,ExecMainStartTimestampMonotonic,ActiveEnterTimestampMonotonic"
+        ],
+        "code": 0,
+        "stdout": "MainPID=0\nResult=success\nExecMainStartTimestampMonotonic=7692185393\nExecMainStatus=0\nRequires=-.mount sysinit.target lab02-guest-boundary-load.service system.slice\nWants=network-online.target tmp.mount\nBefore=ssh.service multi-user.target ssh.socket shutdown.target\nAfter=tmp.mount network-online.target system.slice -.mount lab02-guest-boundary-load.service systemd-tmpfiles-setup.service basic.target systemd-journald.socket sysinit.target\nLoadState=loaded\nActiveState=active\nSubState=exited\nUnitFileState=enabled\nActiveEnterTimestampMonotonic=7692244726\nInvocationID=aced1d7ff30d47dca7988036b6d93d39\n",
+        "stderr": ""
+      },
+      {
+        "argv": [
+          "/usr/bin/systemctl",
+          "is-enabled",
+          "lab02-guest-boundary-load.service",
+          "lab02-guest-boundary-verify.service"
+        ],
+        "code": 0,
+        "stdout": "enabled\nenabled\n",
+        "stderr": ""
+      }
+    ],
+    "status": "installed_active_enabled_fresh_ssh_verified_reboot_unverified",
+    "nft_rule_changes": false,
+    "rebooted": false,
+    "ssh_network_business_restarted": false,
+    "ssh_transport": [
+      "10.10.40.20",
+      "43474",
+      "10.10.40.1",
+      "22"
+    ],
+    "before": {
+      "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+      "identity": {
+        "hostname": "EDGE",
+        "machine_id": "6f4749e4bdd447558229175972d8cbce"
+      },
+      "tables": [
+        [
+          "inet",
+          "lab02_edge_filter"
+        ]
+      ],
+      "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "network": {
+        "interfaces": [
+          {
+            "name": "dmz",
+            "mac": "52:54:20:02:03:02",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.10.1/24"
+            ]
+          },
+          {
+            "name": "ext",
+            "mac": "52:54:20:02:03:01",
+            "mtu": 1500,
+            "ipv4": [
+              "198.18.0.1/24"
+            ]
+          },
+          {
+            "name": "mgmt",
+            "mac": "52:54:20:02:03:00",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.40.1/24"
+            ]
+          },
+          {
+            "name": "servers",
+            "mac": "52:54:20:02:03:04",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.30.1/24"
+            ]
+          },
+          {
+            "name": "soc",
+            "mac": "52:54:20:02:03:05",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.50.1/24"
+            ]
+          },
+          {
+            "name": "users",
+            "mac": "52:54:20:02:03:03",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.20.1/24"
+            ]
+          }
+        ],
+        "routes": [
+          {
+            "dst": "10.10.10.0/24",
+            "dev": "dmz",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.10.1",
+            "flags": []
+          },
+          {
+            "dst": "198.18.0.0/24",
+            "dev": "ext",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "198.18.0.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.40.0/24",
+            "dev": "mgmt",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.40.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.30.0/24",
+            "dev": "servers",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.30.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.50.0/24",
+            "dev": "soc",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.50.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.20.0/24",
+            "dev": "users",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.20.1",
+            "flags": []
+          }
+        ]
+      }
+    },
+    "load": {
+      "unit": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7692110613",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount system.slice",
+        "Wants": "tmp.mount network-pre.target systemd-udev-settle.service",
+        "Before": "lab02-guest-boundary-verify.service network-pre.target shutdown.target systemd-networkd.service",
+        "After": "systemd-sysctl.service systemd-tmpfiles-setup.service systemd-journald.socket local-fs.target -.mount system.slice tmp.mount systemd-udev-settle.service",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "exited",
+        "UnitFileState": "disabled",
+        "ActiveEnterTimestampMonotonic": "7692168272",
+        "InvocationID": "97d323ece80d4b83893032858a65939b"
+      },
+      "receipt": {
+        "kind": "guest_boundary_control_not_observation",
+        "role": "edge",
+        "phase": "load",
+        "status": "existing_verified_without_rule_changes",
+        "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+        "routing_profile": "edge-services-routing-v1",
+        "forwarding_changed": false
+      }
+    },
+    "verify": {
+      "unit": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7692185393",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount lab02-guest-boundary-load.service sysinit.target system.slice",
+        "Wants": "tmp.mount network-online.target",
+        "Before": "ssh.socket ssh.service shutdown.target",
+        "After": "-.mount network-online.target systemd-journald.socket basic.target lab02-guest-boundary-load.service systemd-tmpfiles-setup.service tmp.mount sysinit.target system.slice",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "exited",
+        "UnitFileState": "disabled",
+        "ActiveEnterTimestampMonotonic": "7692244726",
+        "InvocationID": "aced1d7ff30d47dca7988036b6d93d39"
+      },
+      "receipt": {
+        "kind": "guest_boundary_control_not_observation",
+        "role": "edge",
+        "phase": "verify",
+        "status": "existing_verified_without_rule_changes",
+        "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+        "routing_profile": "edge-services-routing-v1",
+        "forwarding_changed": false
+      }
+    },
+    "fresh_direct_verify": {
+      "kind": "guest_boundary_control_not_observation",
+      "role": "edge",
+      "phase": "verify",
+      "status": "existing_verified_without_rule_changes",
+      "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "routing_profile": "edge-services-routing-v1",
+      "forwarding_changed": false
+    },
+    "enabled_graph": {
+      "systemd-networkd.service": {
+        "MainPID": "710",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "5916152",
+        "ExecMainStatus": "0",
+        "Requires": "lab02-guest-boundary-load.service -.mount system.slice",
+        "Wants": "netplan-ovs-cleanup.service network.target systemd-networkd.socket",
+        "Before": "update-notifier-motd.timer update-notifier-download.timer ua-timer.service apt-daily.service systemd-networkd-wait-online.service multi-user.target initrd-switch-root.target apt-daily-upgrade.service shutdown.target ubuntu-advantage.service network.target",
+        "After": "systemd-udevd.service lab02-guest-boundary-load.service system.slice -.mount systemd-journald.socket systemd-sysusers.service network-pre.target systemd-networkd.socket systemd-sysctl.service",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "5943184",
+        "InvocationID": "1475abd993244fe49b879604fa0911de"
+      },
+      "ssh.service": {
+        "MainPID": "949",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7485458",
+        "ExecMainStatus": "0",
+        "Requires": "lab02-guest-boundary-verify.service -.mount system.slice sysinit.target",
+        "Wants": "network-online.target",
+        "Before": "shutdown.target multi-user.target",
+        "After": "-.mount pollinate.service cloud-init.service sysinit.target system.slice network-online.target network.target basic.target systemd-journald.socket lab02-guest-boundary-verify.service auditd.service",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "running",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "7492089",
+        "InvocationID": "ccea0106177847278f0257fc33f401f6"
+      },
+      "ssh.socket": {
+        "Result": "success",
+        "Requires": "lab02-guest-boundary-verify.service",
+        "Wants": "",
+        "Before": "",
+        "After": "lab02-guest-boundary-verify.service",
+        "LoadState": "masked",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "masked",
+        "ActiveEnterTimestampMonotonic": "0",
+        "InvocationID": ""
+      },
+      "lab02-guest-boundary-load.service": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7692110613",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount system.slice",
+        "Wants": "network-pre.target tmp.mount systemd-udev-settle.service",
+        "Before": "shutdown.target lab02-guest-boundary-verify.service systemd-networkd.service network-pre.target",
+        "After": "tmp.mount systemd-sysctl.service systemd-tmpfiles-setup.service system.slice systemd-journald.socket -.mount local-fs.target systemd-udev-settle.service",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "exited",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "7692168272",
+        "InvocationID": "97d323ece80d4b83893032858a65939b"
+      },
+      "lab02-guest-boundary-verify.service": {
+        "MainPID": "0",
+        "Result": "success",
+        "ExecMainStartTimestampMonotonic": "7692185393",
+        "ExecMainStatus": "0",
+        "Requires": "-.mount sysinit.target lab02-guest-boundary-load.service system.slice",
+        "Wants": "network-online.target tmp.mount",
+        "Before": "ssh.service multi-user.target ssh.socket shutdown.target",
+        "After": "tmp.mount network-online.target system.slice -.mount lab02-guest-boundary-load.service systemd-tmpfiles-setup.service basic.target systemd-journald.socket sysinit.target",
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "exited",
+        "UnitFileState": "enabled",
+        "ActiveEnterTimestampMonotonic": "7692244726",
+        "InvocationID": "aced1d7ff30d47dca7988036b6d93d39"
+      }
+    },
+    "after": {
+      "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+      "identity": {
+        "hostname": "EDGE",
+        "machine_id": "6f4749e4bdd447558229175972d8cbce"
+      },
+      "tables": [
+        [
+          "inet",
+          "lab02_edge_filter"
+        ]
+      ],
+      "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+      "network": {
+        "interfaces": [
+          {
+            "name": "dmz",
+            "mac": "52:54:20:02:03:02",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.10.1/24"
+            ]
+          },
+          {
+            "name": "ext",
+            "mac": "52:54:20:02:03:01",
+            "mtu": 1500,
+            "ipv4": [
+              "198.18.0.1/24"
+            ]
+          },
+          {
+            "name": "mgmt",
+            "mac": "52:54:20:02:03:00",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.40.1/24"
+            ]
+          },
+          {
+            "name": "servers",
+            "mac": "52:54:20:02:03:04",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.30.1/24"
+            ]
+          },
+          {
+            "name": "soc",
+            "mac": "52:54:20:02:03:05",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.50.1/24"
+            ]
+          },
+          {
+            "name": "users",
+            "mac": "52:54:20:02:03:03",
+            "mtu": 1500,
+            "ipv4": [
+              "10.10.20.1/24"
+            ]
+          }
+        ],
+        "routes": [
+          {
+            "dst": "10.10.10.0/24",
+            "dev": "dmz",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.10.1",
+            "flags": []
+          },
+          {
+            "dst": "198.18.0.0/24",
+            "dev": "ext",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "198.18.0.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.40.0/24",
+            "dev": "mgmt",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.40.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.30.0/24",
+            "dev": "servers",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.30.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.50.0/24",
+            "dev": "soc",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.50.1",
+            "flags": []
+          },
+          {
+            "dst": "10.10.20.0/24",
+            "dev": "users",
+            "protocol": "kernel",
+            "scope": "link",
+            "prefsrc": "10.10.20.1",
+            "flags": []
+          }
+        ]
+      }
+    }
+  },
+  "fresh_separate_ssh_transport": true,
+  "recorded_at_utc": "2026-11-04T17:16:07.342813+00:00"
+}

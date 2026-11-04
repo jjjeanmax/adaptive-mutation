@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "kind": "sanitized_measured_pilot_metadata_not_benchmark",
+  "status": "three_http200_transactions_seven_events_five_batch_windows",
+  "private_input_files_sha256": {
+    "prepared/manifest.json": "8836894c3e4195d83abc5240a65f621bcc8331475541113eac2dade7cc32c59e",
+    "operator-journal/normal-control.json": "24bea5dd734a26e78027ffdb48042cdbb10417df4e22b8514c0d1a5cd51c6f8d",
+    "operator-journal/frozen-plan.json": "57c160b7f096b7607a16d1e8c1ae74dce85f9442959769d04dc2d42ac38fd365"
+  },
+  "normal_transactions": {
+    "count": 3,
+    "http_statuses": [
+      200,
+      200,
+      200
+    ]
+  },
+  "prepared_input": {
+    "event_count": 7,
+    "window_count": 5,
+    "window_seconds": 1.0,
+    "windowing_basis": "build_windows buckets by actual batch receipt time, not reconstructed online arrivals",
+    "verified_observation_artifact_sha256": {
+      "events.jsonl": "53bb95f4c56cbbabe531536eb81244a5754aacd678017d0d9c3f0edb76bfea44",
+      "windows.jsonl": "d2938fb77d7ae6775a60514a9dd9f48dfa4ae66fb5fa3eabca6d22ba62fb8044"
+    },
+    "setup_rows_included": true
+  },
+  "frozen_model_sha256": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "pilot_source_commit": "8a7dfad",
+  "pilot_runtime_release": "r07-eb06f78ea23a1a0b",
+  "collector_source_sha256": "98be83acf7612947db6e443d9c06d8b2fea14459df81ef38647b307f02316a73",
+  "adapter_source_sha256": "13aad477fa81e5c297f9109a4f025b9fb86d2c555683484ad56387f1fc9bd669",
+  "raw_iam_bindings_or_credentials_copied": false,
+  "state_labels_assigned": false,
+  "online_latency_or_accuracy_or_fpr_claim": false,
+  "limits": [
+    "A single retrieved batch with a common measured receipt; not an online arrival trace.",
+    "Setup rows are retained; these metadata counts do not define an independent test cohort.",
+    "P1/P2/P3 outputs remain in measured-first-pilot-20261104.json, with no fitting or relabeling."
+  ],
+  "recorded_at_utc": "2026-11-04T17:20:30.100624+00:00",
+  "private_digest_method": "Original raw-byte SHA-256 values for the private inputs and captured artifacts; no text normalization or digest upgrade."
+}

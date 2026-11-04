@@ -1,0 +1,121 @@
+{
+  "profile_id": "lab02-r07-corporate-evidence-example-v5-q2-support",
+  "status": "conservative research safety boundary; q2 positive admission unavailable; no corporate calibration claim",
+  "require_verified_entity": true,
+  "max_delivery_lag_s": 30.0,
+  "max_rejected_event_fraction": 0.05,
+  "state_source_requirements": {
+    "q0": [
+      [
+        "http",
+        "api",
+        "auth",
+        "flow",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q1": [
+      [
+        "http",
+        "api",
+        "flow",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q2": [
+      [
+        "auth",
+        "application",
+        "waf"
+      ]
+    ],
+    "q3": [
+      [
+        "flow",
+        "endpoint"
+      ],
+      [
+        "auth",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q4": [
+      [
+        "endpoint",
+        "auth",
+        "application"
+      ]
+    ],
+    "q5": [
+      [
+        "endpoint"
+      ],
+      [
+        "flow",
+        "application"
+      ]
+    ]
+  },
+  "native_outcome_evidence": {
+    "policy_id": "lab02-target-native-v3-admission-and-q3-q4-outcomes",
+    "collector_id": "lab02-target-native-collector",
+    "max_age_s": 30.0,
+    "protected_assets": [
+      "DMZ",
+      "INTERNAL"
+    ],
+    "sensors": {
+      "dmz-native-endpoint": {
+        "asset_id": "DMZ",
+        "source": "endpoint",
+        "execution_units": [
+          "lab02-data-agent.service",
+          "lab02-data-sshd.service"
+        ]
+      },
+      "dmz-native-auth": {
+        "asset_id": "DMZ",
+        "source": "auth",
+        "execution_units": [
+          "lab02-data-sshd.service"
+        ]
+      },
+      "internal-native-endpoint": {
+        "asset_id": "INTERNAL",
+        "source": "endpoint",
+        "execution_units": [
+          "lab02-data-agent.service",
+          "lab02-data-sshd.service"
+        ]
+      },
+      "internal-native-auth": {
+        "asset_id": "INTERNAL",
+        "source": "auth",
+        "execution_units": [
+          "lab02-data-sshd.service"
+        ]
+      }
+    }
+  },
+  "interpretation": "Before vectorization, ALL native observations require enrolled sensor/asset/source/execution unit and exact correspondence to an independent pinned snapshot with matching absolute run origin. Unknown/missing native capture refuses the batch with a native_admission diagnostic, never features or q0. Native operations/fields and known snapshot IDs cannot bypass admission by dropping sidecar metadata. Ordinary HTTP/flow and legacy profiles retain their path. Separately, q3/q4 require linked native execution/session outcomes. Repeated stable IDs are rejected before aggregation/inference regardless of receipt. Named data services/sensors are future assignments, not running evidence. HTTPS-only stage must abstain on q3/q4. Collector/transport authentication is external; client verified flags are not proof. The optional v5 q2 contract is a negative safety boundary only. Every unsupported model q2 candidate abstains; no source, authentication outcome, whitelist/identity flag or predicted behavior label authorizes q2. Pattern numbers are disabled illustrative research candidates, not tuned or validated thresholds. Positive q2 admission, rolling authentication history and an enrolled target-finding format are unavailable in this version. This cannot establish corporate accuracy; preserve the v4 pilot and compare only as a policy regression.",
+  "q2_support_contract": {
+    "schema_version": 1,
+    "policy_id": "lab02-q2-support-v1-negative-boundary",
+    "mode": "require_attack_specific_support",
+    "credential_pattern": {
+      "enabled": false,
+      "calibrated": false,
+      "parameter_basis": "illustrative_not_fitted_or_validated",
+      "lookback_s": 60.0,
+      "min_unique_failed_attempts": 8,
+      "min_distinct_accounts": 1,
+      "min_failure_fraction": 0.8
+    },
+    "target_exploitation_evidence": {
+      "status": "unavailable_no_enrolled_format"
+    }
+  }
+}

@@ -8,6 +8,8 @@ from pathlib import Path
 import tempfile
 import unittest
 import uuid
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "deployment" / "corporate-services" / "capture_observations.py"
@@ -172,6 +174,21 @@ class CorporateCaptureTests(unittest.TestCase):
                            ("source_sha256", "0" * 64), ("unit", "ssh.service"), ("pid", 0)):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 capture.validate_producer({**identity, key: value})
+
+
+class OperatorClockTests(unittest.TestCase):
+    def test_ssh_timing_uses_precise_wall_and_qpc_without_coarse_tick_clock(self):
+        channel = SimpleNamespace(shutdown_write=lambda: None, recv_exit_status=lambda: 0)
+        client = SimpleNamespace(exec_command=lambda *a, **k: (
+            SimpleNamespace(channel=channel),
+            SimpleNamespace(channel=channel, read=lambda limit: b'{}'), None))
+        with patch.object(capture, 'operator_wall_ns', side_effect=[1_000_000_000, 1_017_000_000]), \
+             patch.object(capture.time, 'perf_counter_ns', side_effect=[2_000_000_000, 2_017_000_000]), \
+             patch.object(capture.time, 'monotonic_ns', side_effect=AssertionError('coarse tick clock must not be read')):
+            raw, measured = capture.ssh_read(client, 'fixed-read')
+        self.assertEqual(raw, b'{}')
+        self.assertEqual(measured['receive_wall_ns'] - measured['send_wall_ns'], 17_000_000)
+        self.assertEqual(measured['receive_monotonic_ns'] - measured['send_monotonic_ns'], 17_000_000)
 
 
 if __name__ == "__main__":

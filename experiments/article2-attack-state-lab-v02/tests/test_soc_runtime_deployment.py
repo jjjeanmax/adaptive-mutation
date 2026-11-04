@@ -16,7 +16,7 @@ class SocRuntimeDeploymentBoundaryTests(unittest.TestCase):
     def test_explicit_payload_excludes_raw_data_and_ground_truth_provenance(self):
         release, files, record = stage.payload()
         self.assertRegex(release, r"^r07-[a-f0-9]{16}$")
-        expected = {*stage.MODULES, *stage.CONFIGS, "requirements-lock.txt",
+        expected = {*stage.MODULES, *stage.CONFIGS, *stage.Q2_HELPERS, "requirements-lock.txt",
                     "install-runtime.sh", "verify_runtime.py", "models/models.joblib",
                     "models/provenance.json", "runtime-manifest.json"}
         self.assertEqual(set(files), expected)

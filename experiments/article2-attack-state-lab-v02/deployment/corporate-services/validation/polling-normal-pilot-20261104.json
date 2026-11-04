@@ -1,0 +1,172 @@
+{
+  "status": "two_normal_sessions_measured_polling_development_pilot_not_held_out_test",
+  "execution_host": "Windows operator local inference",
+  "input_sha256": "8870999b142f1558a667fb54ff557e5c4e952f042af277331ec799a9bb2a5bbe",
+  "prepared_manifest_sha256": "31b1f007ce75a73851efe321d05a721685195858921924635af760237fa22e2b",
+  "model_sha256": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "events": 8,
+  "windows": 4,
+  "results": {
+    "P1": {
+      "accepted": 0,
+      "abstained": 4,
+      "outputs": [
+        {
+          "q": null,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "uncalibrated_uncertainty_gate",
+          "sources": [
+            "http"
+          ],
+          "window_index": 3179
+        },
+        {
+          "q": null,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "uncalibrated_uncertainty_gate",
+          "sources": [
+            "http"
+          ],
+          "window_index": 3177
+        },
+        {
+          "q": null,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "uncalibrated_uncertainty_gate",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "window_index": 3177
+        },
+        {
+          "q": null,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "uncalibrated_uncertainty_gate",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "window_index": 3179
+        }
+      ]
+    },
+    "P2": {
+      "accepted": 2,
+      "abstained": 2,
+      "outputs": [
+        {
+          "q": null,
+          "raw_candidate": "q2",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf",
+          "sources": [
+            "http"
+          ],
+          "window_index": 3179
+        },
+        {
+          "q": null,
+          "raw_candidate": "q2",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "enterprise_evidence_contract:missing_state_evidence:application|auth|waf",
+          "sources": [
+            "http"
+          ],
+          "window_index": 3177
+        },
+        {
+          "q": 0,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "accepted",
+          "reason": "accepted",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "window_index": 3177
+        },
+        {
+          "q": 0,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "accepted",
+          "reason": "accepted",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "window_index": 3179
+        }
+      ]
+    },
+    "P3": {
+      "accepted": 2,
+      "abstained": 2,
+      "outputs": [
+        {
+          "q": 0,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "accepted",
+          "reason": "accepted",
+          "sources": [
+            "http"
+          ],
+          "window_index": 3179
+        },
+        {
+          "q": 0,
+          "raw_candidate": "q0",
+          "alert": "no_alert",
+          "decision": "accepted",
+          "reason": "accepted",
+          "sources": [
+            "http"
+          ],
+          "window_index": 3177
+        },
+        {
+          "q": null,
+          "raw_candidate": "q4",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "window_index": 3177
+        },
+        {
+          "q": null,
+          "raw_candidate": "q4",
+          "alert": "no_alert",
+          "decision": "abstain",
+          "reason": "enterprise_evidence_contract:missing_native_outcome:q4,missing_native_snapshot",
+          "sources": [
+            "auth",
+            "http"
+          ],
+          "window_index": 3179
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Development pilot, two normal sessions on one topology; not held-out test and no FPR/recall/accuracy estimate.",
+    "Same frozen model; first-seen polling receipts differ from the original batch pilot.",
+    "P2 and P3 accept different subsets; remaining abstentions are not correct q0 decisions."
+  ]
+}

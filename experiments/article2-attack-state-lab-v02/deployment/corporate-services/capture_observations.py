@@ -41,6 +41,23 @@ USERNAME = re.compile(r"[a-z][a-z0-9_]{0,31}\Z")
 ROUTE = re.compile(r"/(?:healthz|api/(?:session|login|items(?:/[1-9][0-9]{0,8})?|unmatched/[0-9a-f]{24})|unmatched/[0-9a-f]{24})\Z")
 
 
+def operator_wall_ns():
+    """Actual UTC clock; Python 3.12's Windows default may be coarse.
+
+    https://learn.microsoft.com/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimepreciseasfiletime
+    Precision is not absolute UTC accuracy. Step checks remain in force.
+    """
+    if sys.platform != "win32":
+        return time.time_ns()
+    import ctypes
+    value = ctypes.c_uint64()
+    function = ctypes.windll.kernel32.GetSystemTimePreciseAsFileTime
+    function.argtypes = [ctypes.POINTER(ctypes.c_uint64)]
+    function.restype = None
+    function(ctypes.byref(value))
+    return value.value * 100 - 11644473600000000000
+
+
 def fail(message):
     # Never include a raw row, command stderr or any credential-bearing value.
     raise ValueError(message)
@@ -381,7 +398,9 @@ def write_snapshot(output, reply, timing, clock, host_keys):
 
 
 def ssh_read(client, command_text, input_bytes=None, limit=MAX_REPLY):
-    send_wall, send_mono = time.time_ns(), time.monotonic_ns()
+    # perf_counter is monotonic and uses QPC on Windows. GetTickCount64-backed
+    # monotonic_ns in Python 3.12 has a ~15.6ms quantum and cannot test 5ms steps.
+    send_wall, send_mono = operator_wall_ns(), time.perf_counter_ns()
     stdin, stdout, stderr = client.exec_command(command_text, timeout=30)
     if input_bytes is not None:
         stdin.write(input_bytes)
@@ -392,7 +411,7 @@ def ssh_read(client, command_text, input_bytes=None, limit=MAX_REPLY):
     if len(raw) > limit or code:
         fail("Read-only remote command failed; output omitted")
     return raw, {"send_wall_ns": send_wall, "send_monotonic_ns": send_mono,
-                 "receive_wall_ns": time.time_ns(), "receive_monotonic_ns": time.monotonic_ns()}
+                 "receive_wall_ns": operator_wall_ns(), "receive_monotonic_ns": time.perf_counter_ns()}
 
 
 def collect(args):

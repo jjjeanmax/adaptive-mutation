@@ -4,10 +4,13 @@ These are configurable evidence requirements, not learned attack labels. A
 rejected observation is unknown; it is never relabeled as benign.
 """
 import math
+from q2_support import assess_q2_support
 
 
-def assess_applicability(record, candidate_state, profile):
+def assess_applicability(record, candidate_state, profile, *, q2_evidence=None, q2_calibration=None):
     reasons = []
+    q2_support = assess_q2_support(record, candidate_state, profile,
+                                   evidence=q2_evidence, calibration=q2_calibration)
     correlation = record.get('correlation', {})
     # Entity correlation is independent of Source Trust authentication. Retain
     # old profiles/windows, but an explicit new value takes precedence.
@@ -34,11 +37,16 @@ def assess_applicability(record, candidate_state, profile):
     for alternatives in requirements:
         if not sources.intersection(alternatives):
             reasons.append('missing_state_evidence:' + '|'.join(sorted(alternatives)))
-    return {'applicable': not reasons, 'reasons': reasons,
+    if q2_support is not None:
+        reasons.extend(q2_support['reasons'])
+    result = {'applicable': not reasons, 'reasons': reasons,
             'profile_id': profile.get('profile_id', 'custom'),
             'identity_basis': correlation.get('basis', 'unknown'),
             'observed_sources': sorted(sources),
             'interpretation': 'deployment evidence contract; not a guarantee of real-world accuracy'}
+    if q2_support is not None:
+        result['q2_support'] = q2_support
+    return result
 
 
 def attach_transitions(results, transition_matrix):

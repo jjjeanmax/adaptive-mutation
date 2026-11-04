@@ -17,10 +17,13 @@ FROZEN = Path("results/published/r07_review_20261104/independent_candidate")
 MODEL_SHA256 = "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5"
 MODULES = (
     "anomaly_model.py", "behavior_features.py", "enterprise_applicability.py",
-    "enterprise_context.py", "evaluator_runtime.py", "eve_telemetry_ingest.py", "r07_features.py", "r07_models.py",
+    "enterprise_context.py", "evaluator_runtime.py", "eve_telemetry_ingest.py", "q2_support.py", "r07_features.py", "r07_models.py",
     "sequence_model.py", "session_analysis.py", "source_trust.py", "state_estimator.py",
     "technique_classifier.py", "telemetry_adapter.py", "uncertainty.py")
-CONFIGS = ("config/behavior_taxonomy_r07.json", "config/enterprise_profile_r07.json")
+CONFIGS = ("config/behavior_taxonomy_r07.json", "config/enterprise_profile_r07.json",
+           "config/enterprise_profile_r07_v5_q2_support.json")
+Q2_HELPERS = ("deployment/corporate-services/capture_observations.py",
+              "deployment/corporate-services/prepare_measured_windows.py")
 REMOTE = "/opt/lab02/estimator"
 
 
@@ -36,7 +39,7 @@ def payload(lab=LAB):
     if sha256(model) != MODEL_SHA256 or manifest.get("models_sha256") != MODEL_SHA256:
         raise ValueError("Frozen selected model checksum mismatch; no deployment attempted")
     files = {name: (lab / name).read_bytes().replace(b"\r\n", b"\n")
-             for name in (*MODULES, *CONFIGS, "requirements-lock.txt")}
+             for name in (*MODULES, *CONFIGS, *Q2_HELPERS, "requirements-lock.txt")}
     for name in ("verify_runtime.py", "install-runtime.sh"):
         files[name] = (Path(__file__).parent / name).read_bytes().replace(b"\r\n", b"\n")
     provenance = {key: manifest[key] for key in
@@ -111,7 +114,7 @@ for item in (p,marker,p/'releases',p/'venvs',p/'logs'):
         if not sftp.stat(directory):raise
     if not stat.S_ISDIR(sftp.lstat(directory).st_mode) or sftp.normalize(directory)!=directory:
         raise RuntimeError("Unexpected release directory or symlink")
-    for sub in ("config", "models"):
+    for sub in ("config", "models", "deployment", "deployment/corporate-services"):
         try:sftp.mkdir(directory+"/"+sub)
         except OSError:pass
         path=directory+"/"+sub

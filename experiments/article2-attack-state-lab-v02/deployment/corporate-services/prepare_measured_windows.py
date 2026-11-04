@@ -19,6 +19,9 @@ from enterprise_context import build_windows
 
 PROXY = "10.10.10.10/32"
 SHA = re.compile(r"[a-f0-9]{64}\Z")
+# Explicitly retained v1 collector revision for the already published pilot.
+# Its timestamps stay unchanged; accepting it does not upgrade their precision.
+LEGACY_COLLECTOR_SHA256 = frozenset({"98be83acf7612947db6e443d9c06d8b2fea14459df81ef38647b307f02316a73"})
 MANIFEST_KEYS = {"schema_version", "kind", "producer", "capture_source_sha256", "target_clock",
                  "target_finished", "transport", "operator_timing", "clock_estimate", "files", "limitations"}
 FILE_KEYS = {"records", "bytes", "sha256", "dropped_incomplete_tail_bytes", "first_event_epoch",
@@ -112,7 +115,7 @@ def load_capture(root, expected_sha):
             or manifest["kind"] != "readonly_target_journal_snapshot_not_benchmark"):
         raise ValueError("Unsupported capture manifest")
     capture.validate_producer(manifest["producer"])
-    if manifest["capture_source_sha256"] != digest(Path(capture.__file__).read_bytes()):
+    if manifest["capture_source_sha256"] not in LEGACY_COLLECTOR_SHA256 | {digest(Path(capture.__file__).read_bytes())}:
         raise ValueError("Capture was not produced by the enrolled collector source revision")
     capture.fields(manifest["transport"], {"route", "host_key_fingerprints", "agent_forwarding"})
     transport = manifest["transport"]

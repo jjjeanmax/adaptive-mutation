@@ -1,14 +1,20 @@
 # Confirmed guest boundary persistence
 
-Status: both owned units were installed, started and enabled on MTD, SOC, DMZ
-and INTERNAL on 2026-11-04; see the
+Status: both owned units were installed, started and enabled on MTD, SOC, DMZ,
+INTERNAL and EDGE on 2026-11-04. The first four nodes use `nonrouting-v1`; see the
 [activation summary](validation/activation-summary-20261104.json) and
 [precheck summary](validation/precheck-summary-20261104.json). Native installed
 unit graphs passed verification. Both helper executions reported
 `existing_verified_without_rule_changes`; a separate fresh pinned SSH connection
 confirmed exact kernel policy, network, identity and installed file hashes before
 enabling only the two owned units. SSH, network and business service process IDs,
-invocation IDs and start timestamps remained unchanged. EDGE was not enrolled.
+invocation IDs and start timestamps remained unchanged. The separate
+[EDGE activation](validation/edge-activation-summary-20261104.json) uses only
+the explicitly selected `edge-services-routing-v1` profile and frozen services
+batch below. Its guarded unused-UFW migration, new pinned SSH connections,
+native installed graph and both helper executions passed. Its filter, routes,
+owned sysctl file, all reviewed routing tunables and installed bytes were
+verified unchanged, retaining IPv4/IPv6 forwarding=1/0. EDGE was not rebooted.
 No guest was rebooted in that activation step. A separate authorised
 [first reboot of MTD](validation/mtd-first-reboot-summary-20261104.json) then
 passed with a new boot ID, current-boot loader restoration and verifier receipts,
@@ -43,7 +49,9 @@ through its non-force disabled guard and disabled its unit. The guard returns
 before hooks or iptables operations. Separate migration receipts preserve
 unit/config/link metadata and prove unchanged owned table sets, fingerprints,
 network inventories and fresh pinned SSH. The helper's competing-manager check
-was retained. EDGE was not touched by this four-node precheck/migration.
+was retained. EDGE underwent the same separately recorded guarded migration
+later, also requiring an exact single native non-force `ExecStop` and no unit
+drop-ins. Its reviewed routing settings remained in effect throughout.
 
 ## What is pinned
 

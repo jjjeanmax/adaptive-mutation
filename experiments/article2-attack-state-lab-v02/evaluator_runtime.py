@@ -14,6 +14,8 @@ from r07_features import vectorize_records, P1, P2, P3
 from r07_models import X, causal_filter
 from uncertainty import window_decision, observed_source_mask
 from enterprise_applicability import assess_applicability, attach_transitions
+from q2_support import (Q2IAMSnapshot, Q2Calibration, validate_q2_support_profile,
+    admit_q2_iam_windows, load_q2_iam_snapshot, load_q2_calibration)
 from enterprise_context import NativeEvidenceSnapshot, NativeOutcomeHistory, load_native_evidence, assess_native_outcomes, validate_native_windows, admit_native_windows
 
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
@@ -53,8 +55,16 @@ def _timing(record,events,evaluation_time_s,evaluation_clock_domain):
             "observation_age_s":evaluation_time_s-latest_observed
                 if evaluation_time_s is not None and latest_observed is not None else None}
 
-def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None,variant="P3"):
+def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None,variant="P3",q2_evidence=None,q2_calibration=None):
     if not records: raise ValueError("no windows supplied")
+    policy=validate_q2_support_profile(enterprise_profile) if enterprise_profile is not None else None
+    if q2_evidence is not None or q2_calibration is not None:
+        if policy is None or policy["schema_version"]!=2:
+            raise ValueError("q2 artifacts require the explicit schema2 deployment profile")
+        if q2_evidence is not None and not isinstance(q2_evidence,Q2IAMSnapshot):
+            raise ValueError("q2 evidence requires the enrolled raw batch snapshot loader")
+        if q2_calibration is not None and not isinstance(q2_calibration,Q2Calibration):
+            raise ValueError("q2 calibration requires the independently pinned artifact loader")
     if variant not in FEATURE_SETS:
         raise ValueError("runtime variant must be P1, P2 or P3")
     features_schema=FEATURE_SETS[variant]
@@ -68,6 +78,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         raise ValueError("native evidence must come from the enrolled collector snapshot loader")
     validate_native_windows(records)
     native_admission=admit_native_windows(records,enterprise_profile if enterprise_profile is not None else {},native_evidence)
+    q2_admission=admit_q2_iam_windows(records,enterprise_profile if enterprise_profile is not None else {},q2_evidence)
     if evaluation_time_s is not None:
         if (isinstance(evaluation_time_s,bool) or not isinstance(evaluation_time_s,(int,float))
                 or not math.isfinite(evaluation_time_s) or evaluation_time_s<0):
@@ -121,7 +132,8 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         applicability=None
         native_outcomes=None
         if enterprise_profile is not None:
-            applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile)
+            applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile,
+                q2_evidence=q2_evidence,q2_calibration=q2_calibration)
             native_outcomes=native_outcomes_by_row[id(row)]
             if not native_outcomes["applicable"]:
                 applicability={**applicability,"applicable":False,
@@ -163,6 +175,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
             "model_sha256":bundle.get("_runtime_model_sha256"),
             "native_snapshot_sha256":native_evidence.snapshot_hash if native_evidence is not None else None,
             "native_admission":native_admission,
+            "q2_iam_admission":q2_admission,
             "window_count":len(results),"accepted":sum(x["decision"]=="accepted" for x in results),
             "abstained":sum(x["decision"]=="abstain" for x in results),
             "results":results}
@@ -175,6 +188,9 @@ def main():
     ap.add_argument("--variant",choices=("P1","P2","P3"),default="P3",help="Frozen model variant; P3 alone uses the causal state filter")
     ap.add_argument("--enterprise-profile",help="JSON evidence contract; unresolved identity/source evidence causes abstention")
     ap.add_argument("--native-evidence-manifest",help="Explicit trusted collector snapshot; SHA256-pinned target-native captures, never client assertions")
+    ap.add_argument("--q2-iam-capture",help="Optional raw BATCH capture directory; first-receipt polling streams are not supported by this loader")
+    ap.add_argument("--q2-iam-manifest-sha256",help="Independent operator SHA256 pin for the raw IAM batch capture")
+    ap.add_argument("--q2-calibration-artifact",help="External disjoint validation artifact, independently SHA-pinned by the schema2 profile")
     ap.add_argument("--evaluation-time-s",type=float,help="Optional decision time in the same run-relative clock as input windows")
     ap.add_argument("--evaluation-clock-domain",choices=["run_relative"])
     a=ap.parse_args()
@@ -184,9 +200,15 @@ def main():
     if a.native_evidence_manifest and profile is None:
         raise ValueError("--native-evidence-manifest requires --enterprise-profile")
     native=load_native_evidence(a.native_evidence_manifest,profile) if a.native_evidence_manifest else None
+    if bool(a.q2_iam_capture)!=bool(a.q2_iam_manifest_sha256):
+        raise ValueError("q2 IAM capture and its independent SHA256 pin are required together")
+    if (a.q2_iam_capture or a.q2_calibration_artifact) and profile is None:
+        raise ValueError("q2 artifacts require --enterprise-profile with schema2 enrollment")
+    iam=load_q2_iam_snapshot(a.q2_iam_capture,a.q2_iam_manifest_sha256,profile) if a.q2_iam_capture else None
+    calibration=load_q2_calibration(a.q2_calibration_artifact,profile) if a.q2_calibration_artifact else None
     result=evaluate_windows(records,bundle,enterprise_profile=profile,
         evaluation_time_s=a.evaluation_time_s,evaluation_clock_domain=a.evaluation_clock_domain,
-        native_evidence=native,variant=a.variant)
+        native_evidence=native,variant=a.variant,q2_evidence=iam,q2_calibration=calibration)
     Path(a.output).write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps({k:result[k] for k in ("protocol_id","window_count","accepted","abstained")},indent=2))
 if __name__=="__main__":main()
