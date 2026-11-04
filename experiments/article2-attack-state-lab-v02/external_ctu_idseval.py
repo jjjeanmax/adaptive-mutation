@@ -114,6 +114,7 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   # Cross-fitted calibration: each training capture is scored by a model that
   # did not train on that capture. Only out-of-fold BENIGN scores set threshold.
   benign_oof=[]
+  benign_oof_by_capture=defaultdict(list)
   train_captures=sorted({r["capture"] for r in train})
   for cal_capture in train_captures:
    inner_train=[r for r in train if r["capture"]!=cal_capture]
@@ -123,13 +124,36 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    yi=np.asarray([r["label"] for r in inner_train],int)
    xc=np.asarray([[r["features"][k] for k in FEATURES] for r in inner_cal],float)
    inner=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
-   inner.fit(xi,yi); benign_oof.extend(inner.predict_proba(xc)[:,1].tolist())
+   inner.fit(xi,yi)
+   oof_scores=inner.predict_proba(xc)[:,1].tolist()
+   benign_oof.extend(oof_scores)
+   benign_oof_by_capture[cal_capture].extend(oof_scores)
   if len(benign_oof)>=100:
-   threshold=float(np.quantile(np.asarray(benign_oof),1-target_fpr,method="higher"))
-   calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,"threshold":threshold,"calibrated":True}
+   # Do not pool away capture-specific score shifts. Accept a threshold only
+   # when every independent benign calibration capture stays within target.
+   max_fp=int(np.floor(target_fpr*len(benign_oof)))
+   ordered=np.sort(np.asarray(benign_oof,dtype=float))
+   boundary=ordered[len(ordered)-max_fp-1]
+   candidate=float(np.nextafter(boundary,np.inf))
+   capture_fpr={name:float(np.mean(np.asarray(scores)>=candidate))
+                for name,scores in benign_oof_by_capture.items() if scores}
+   failing={name:value for name,value in capture_fpr.items() if value>target_fpr}
+   if failing:
+    threshold=1.000001
+    calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,
+      "threshold":threshold,"calibrated":False,
+      "reason":"cross_capture_benign_score_shift_exceeds_target_fpr",
+      "candidate_threshold":candidate,"calibration_capture_fpr":capture_fpr,
+      "failing_calibration_captures":failing,"decision":"abstain"}
+   else:
+    threshold=candidate
+    calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,
+      "threshold":threshold,"calibrated":True,"calibration_capture_fpr":capture_fpr}
   else:
-   threshold=0.5
-   calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,"threshold":threshold,"calibrated":False,"reason":"insufficient independent benign calibration windows"}
+   threshold=1.000001
+   calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,
+      "threshold":threshold,"calibrated":False,
+      "reason":"insufficient_independent_benign_calibration_windows","decision":"abstain"}
   model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
   model.fit(xtr,ytr); prob=model.predict_proba(xte)[:,1]
   yp_fixed=(prob>=0.5).astype(int); yp_cal=(prob>=threshold).astype(int)
@@ -139,7 +163,8 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   tn2,fp2,fn2,tp2=confusion_matrix(yte,yp_cal,labels=[0,1]).ravel()
   p2,r2,f2,s2=precision_recall_fscore_support(yte,yp_cal,labels=[0,1],zero_division=0)
   folds.append({"held_out_capture":held,"windows":len(test),"benign":int((yte==0).sum()),
-   "malicious":int((yte==1).sum()),
+   "malicious":int((yte==1).sum()),"calibration_status":"calibrated" if calibration["calibrated"] else "abstain",
+   "abstained_windows":0 if calibration["calibrated"] else len(test),
    "fixed_0_5":{"accuracy":float(accuracy_score(yte,yp_fixed)),"precision_malicious":float(p[1]),
     "recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
     "fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
@@ -173,6 +198,12 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    "precision_malicious":float(p2[1]),"recall_malicious":float(r2[1]),"f1_malicious":float(f2[1]),
    "macro_f1":float(np.mean(f2)),"fpr":float(fp2/max(1,fp2+tn2)) if tn2+fp2 else None,
    "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}},
+  "crossfit_calibration_diagnostics":{
+   "calibrated_capture_folds":sum(f["calibration_status"]=="calibrated" for f in folds),
+   "abstained_capture_folds":sum(f["calibration_status"]=="abstain" for f in folds),
+   "abstained_windows":sum(f["abstained_windows"] for f in folds),
+   "policy":"Fail closed when pooled benign support is insufficient or any independent benign calibration capture exceeds target FPR. Pooled metrics below include abstentions as negative for backward compatibility and must not be interpreted as accepted-decision performance."
+  },
   "folds":folds,
   "limitations":["Flow-only benchmark; cannot validate API, IAM, VPN identity, endpoint, q0-q5 or multi-stage state estimation.",
    "Dataset has six correlated captures and rule-derived flow labels; capture holdout is required but does not make it production enterprise traffic.",
