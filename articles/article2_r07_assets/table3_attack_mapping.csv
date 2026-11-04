@@ -1,0 +1,16 @@
+﻿behavior,attack_ids,tactic,telemetry,condition_or_limitation
+active_network_scanning,[T1595](https://attack.mitre.org/techniques/T1595/),Reconnaissance,tcp_flow,Visible only where network telemetry exists.
+network_service_discovery,[T1046](https://attack.mitre.org/techniques/T1046/),Discovery,tcp_flow; network_sensor,A connection attempt alone does not prove malicious intent.
+brute_force,[T1110](https://attack.mitre.org/techniques/T1110/),Credential Access,auth; application,Include legitimate retries and lockout tests as hard negatives.
+password_spraying,[T1110.003](https://attack.mitre.org/techniques/T1110/003/),Credential Access,auth,Requires identity/authentication events.
+web_wordlist_scanning,[T1595.003](https://attack.mitre.org/techniques/T1595/003/),Reconnaissance,http; waf; application,Legitimate crawlers and QA scanners are hard negatives.
+vulnerability_scanning,[T1595.002](https://attack.mitre.org/techniques/T1595/002/),Reconnaissance,http; waf; application,A request does not prove a vulnerability.
+exploit_public_facing_application,[T1190](https://attack.mitre.org/techniques/T1190/),Initial Access,application; waf; http,A payload alone does not prove successful exploitation.
+account_discovery,[T1087](https://attack.mitre.org/techniques/T1087/),Discovery,identity; application,Requires application or identity evidence.
+remote_system_discovery,[T1018](https://attack.mitre.org/techniques/T1018/),Discovery,flow; endpoint,Requires internal visibility.
+remote_services,[T1021](https://attack.mitre.org/techniques/T1021/),Lateral Movement,flow; endpoint; auth,Connection alone does not prove lateral movement.
+data_from_local_system,[T1005](https://attack.mitre.org/techniques/T1005/),Collection,endpoint; file_audit,Usually not inferable from HTTP/WAF alone.
+exfiltration_over_c2_channel,[T1041](https://attack.mitre.org/techniques/T1041/),Exfiltration,endpoint; flow; proxy,Volume alone is insufficient.
+api_enumeration,Локальная метка; ID не назначен,Reconnaissance/Discovery,http; api_gateway; application,"[T1526](https://attack.mitre.org/techniques/T1526/): Only when the observed API calls enumerate cloud services, applications or service principals.; [T1595.003](https://attack.mitre.org/techniques/T1595/003/): Only when endpoint discovery uses iterative wordlist or crawler probing.; [T1087](https://attack.mitre.org/techniques/T1087/): Only when the enumerated objects are user or account identities."
+idor_object_enumeration,Локальная метка; ID не назначен,Discovery,application; authorization_audit,IDOR is not assigned an invented ATT&CK ID.
+application_fuzzing,Локальная метка; ID не назначен,Reconnaissance/Initial Access,http; waf; application,[T1595.002](https://attack.mitre.org/techniques/T1595/002/): Only when the probes constitute vulnerability scanning against the target application.

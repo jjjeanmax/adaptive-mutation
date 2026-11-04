@@ -94,14 +94,36 @@ def make_events(rng,scenario,fam,wi,active):
     elif scenario=="auth_retries":
         for k in range(rng.randint(3,7)):add("auth","auth_attempt","failure" if k<3 else "success",status=401 if k<3 else 200,target="identity",obj=f"acct-{k%3}",role="user",subject="employee")
     if active:
-        if scenario in {"active_network_scanning","network_service_discovery","remote_system_discovery","approved_source_offscope_activity"}:
-            for k in range(rng.randint(5,14)):add("flow","connection","attempt",target=f"host-{rng.randint(1,18)}:port-{rng.choice([22,53,80,443,445,8080,8443])}",role="unknown",subject="agent")
+        if scenario=="network_service_discovery":
+            # Vertical discovery: a small host set, many distinct service ports.
+            hosts=[f"host-{rng.randint(1,3)}" for _ in range(rng.randint(1,2))]
+            ports=[22,53,80,443,445,8080,8443,3306,5432,6379]
+            rng.shuffle(ports)
+            for port in ports[:rng.randint(6,10)]:
+                add("flow","connection","attempt",target=f"{rng.choice(hosts)}:port-{port}",role="unknown",subject="agent")
+        elif scenario=="remote_system_discovery":
+            # Horizontal discovery: many hosts, a narrow and repeated service set.
+            port=rng.choice([445,3389,22])
+            hosts=list(range(1,rng.randint(10,19)))
+            rng.shuffle(hosts)
+            for host in hosts[:rng.randint(8,14)]:
+                add("flow","connection","attempt",target=f"host-{host}:port-{port}",role="unknown",subject="agent")
+        elif scenario in {"active_network_scanning","approved_source_offscope_activity"}:
+            # Broad host and service coverage, unlike vertical or horizontal discovery.
+            for k in range(rng.randint(8,16)):
+                add("flow","connection","attempt",target=f"host-{rng.randint(1,18)}:port-{rng.choice([22,53,80,443,445,8080,8443])}",role="unknown",subject="agent")
         elif scenario=="remote_services":
             for k in range(rng.randint(3,9)):add("flow","connection","attempt",target=f"internal-{rng.randint(1,16)}:service-{rng.choice([22,3389,445,5985,5986])}",role="unknown",subject="agent")
-        elif scenario in {"data_from_local_system","exfiltration_over_c2_channel"}:
-            for k in range(rng.randint(3,9)):add("endpoint","endpoint_activity",
-                "success",target="host-local" if scenario=="data_from_local_system" else "external-destination",
-                obj=f"artifact-{k}",role="unknown",subject="agent")
+        elif scenario=="data_from_local_system":
+            for k in range(rng.randint(3,9)):
+                add("endpoint","endpoint_activity","success",target="host-local",
+                    obj=f"artifact-{k}",role="unknown",subject="agent")
+        elif scenario=="exfiltration_over_c2_channel":
+            for k in range(rng.randint(3,9)):
+                add("endpoint","endpoint_activity","success",target="external-destination",
+                    obj=f"artifact-{k}",role="unknown",subject="agent")
+                add("flow","connection","attempt",target="external-destination:port-443",
+                    role="unknown",subject="agent")
         elif scenario=="brute_force":
             for k in range(rng.randint(5,13)):add("auth","auth_attempt","failure",status=401,target="identity",obj=rng.choice(["acct-fixed","acct-admin","acct-service"]),role="unknown",subject="agent")
         elif scenario=="password_spraying":

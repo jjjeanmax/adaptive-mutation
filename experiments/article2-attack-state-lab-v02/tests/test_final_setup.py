@@ -1,5 +1,6 @@
 """Read-only version checks, independent of Docker and scientific timing."""
 import hashlib
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -32,7 +33,13 @@ class FinalSetupTests(unittest.TestCase):
 
     def test_source_symlink_is_refused(self):
         p = self.root / 'source.py'; target = self.root / 'other.py'
-        target.write_bytes(b'x'); p.symlink_to(target)
+        target.write_bytes(b'x')
+        try:
+            p.symlink_to(target)
+        except OSError as exc:
+            if os.name == 'nt' and getattr(exc, 'winerror', None) == 1314:
+                self.skipTest('Windows account lacks the privilege to create symlinks.')
+            raise
         self.assertEqual(len(inspect_sources(self.root, {'source.py': git_blob_id(b'x')})), 1)
         self.assertEqual(target.read_bytes(), b'x')
 

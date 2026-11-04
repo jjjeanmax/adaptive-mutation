@@ -8,9 +8,17 @@ approved channel, active ticket, scope and time window all agree.
 from __future__ import annotations
 
 KNOWN_PRINCIPALS={"customer","employee","service","tester","monitor"}
+CONTEXT_FLAGS=("identity_verified","allowlisted","corporate_vpn","managed_device",
+               "approved_ticket_active","scope_match","window_valid")
 
 def assess_source_context(context, *, context_present=None):
     c=context if isinstance(context,dict) else {}
+    # Strings such as "false" and numeric 1 must never confer authorization.
+    # The telemetry adapter applies the same contract before feature extraction.
+    if any(key in c and not isinstance(c[key],bool) for key in CONTEXT_FLAGS):
+        raise ValueError("source context flags must be booleans")
+    if context_present is not None and not isinstance(context_present,bool):
+        raise ValueError("source context presence must be a boolean")
     identity=bool(c.get("identity_verified",False))
     allowlisted=bool(c.get("allowlisted",False))
     vpn=bool(c.get("corporate_vpn",False))

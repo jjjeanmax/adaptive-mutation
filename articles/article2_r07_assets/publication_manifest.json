@@ -1,0 +1,88 @@
+{
+  "article_title": "Метод оценки состояния автономной атаки для адаптивного управления защитой информационной системы",
+  "date": "2026-11-04",
+  "historical_reference": {
+    "macro_f1": {
+      "P1": 0.6144,
+      "P2": 0.7844,
+      "P3": 0.8063
+    },
+    "binary_recall_P2_P3": 0.9984,
+    "fpr": 0.0,
+    "coverage": 0.8462,
+    "provenance": "Передано пользователем 2026-11-04; исходные report/dataset/hash отсутствуют",
+    "status": "preliminary_unpaired_historical_reference"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.3.5",
+    "matplotlib": "3.10.8"
+  },
+  "inputs": {
+    "baseline": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/baseline/report.json",
+      "sha256": "ded03d618704c783df8700c5ba27563bccba2f1b124dd1275a956b099cd4448a"
+    },
+    "candidate": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/candidate/report.json",
+      "sha256": "13289ff2a1757800b1fe6c333ce0fe4f55f2e2cde063436ea0f02372d96940d0"
+    },
+    "external": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/external_report.json",
+      "sha256": "3d404c8a63e6e366cb497ea76b33e7e542a80ba2b4952dfebf42106858e877c5"
+    },
+    "baseline_stress": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/baseline_stress.json",
+      "sha256": "cc523bb8d91ec731129fc4ff0135e73fbc427ee89d3bcc5e94fbe44cc192a0fe"
+    },
+    "candidate_stress": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/candidate_stress.json",
+      "sha256": "5b22462b8b8fae9084cda79d689d5156e48b5fe24ad0912ab8251725404f3673"
+    },
+    "taxonomy": {
+      "path": "experiments/article2-attack-state-lab-v02/config/behavior_taxonomy_r07.json",
+      "sha256": "d90efce9d064fa8defef088eab9dc7007cf56fe779deb3f33e521a60248954ed"
+    },
+    "builder": {
+      "path": "experiments/article2-attack-state-lab-v02/build_article2_r07.py",
+      "sha256": "f4508a5eba864810a1d0254c717f8922d4bbc8be0d8e8b3f3436f495412c92aa"
+    },
+    "architecture": {
+      "path": "experiments/article2-attack-state-lab-v02/deployment/eve-ng/TOPOLOGY.md",
+      "sha256": "7df1fd73e0a796201544f9b43d210a0b77cd0ed29a5ce6b2324e76aee7f65ad1"
+    },
+    "eve_specification": {
+      "path": "experiments/article2-attack-state-lab-v02/EVE_NG_BUILD_SPEC.md",
+      "sha256": "256cdd4016feb9a54a6a642f99bfc42cf8ef5365f5269fb37fad1ded7a923f20"
+    },
+    "independent": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/independent_candidate/report.json",
+      "sha256": "af2b3dc149369ea86df2b1acde5c169b42c265edebda50ae1763013eed182513"
+    },
+    "independent_stress": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/independent_candidate_stress.json",
+      "sha256": "388bf3d9627386c4e6950d01f3f34ae14d0517d1ac5d3c5ffc39b55ee77ec1ab"
+    },
+    "independent_baseline_stress": {
+      "path": "experiments/article2-attack-state-lab-v02/results/published/r07_review_20261104/independent_baseline_stress.json",
+      "sha256": "c1f8f15fc428347428b64bdff27eabeb0b577ddf4aacd5062dac656674229b41"
+    }
+  },
+  "artifacts": {
+    "figure1_state_confusion.pdf": "cbadbca0efb02583b70634b18074140b2d6a828f6779380601a61269639a0f65",
+    "figure1_state_confusion.png": "10d45eddfc280f08391c7a2f8774476864176ba52906f152e3a592fffa17c043",
+    "figure2_context_stress.pdf": "4e2347f42c00e9a2552560b310f79740883ec79a976ee966668a24fd88a03e54",
+    "figure2_context_stress.png": "eccf24c3140a695e2405cdcc7a5806abe428c09a152880eb2b24b0a0ec23430b",
+    "figure3_models_and_coverage.pdf": "770264371273ae8d60870d836965d212219c89b87b77009d9200a29307076753",
+    "figure3_models_and_coverage.png": "f42bdfcb005b0be7df601564a7e3b11482907f86f758852f92f17517d15f5970",
+    "independent_context_stress.csv": "131072599b09381c32ddd092d5449bee88fdca9e8cc105fa8d3214115cda6317",
+    "table1_historical.csv": "affedc6d5d49e13edc33290ac7db344b9a09bd53ed35c20efc8038a8ae072cbe",
+    "table2_models.csv": "0f72a804dc536f5005da3949704e28c073d8b6bb8b90e065680f7f3fb6602d29",
+    "table3_attack_mapping.csv": "8987a0049c1e28ee86c7e9fe5add45cabd2508a532723d01947e5d39302165c5",
+    "table4_context_stress.csv": "1b483172bfb581189c6eb902e0febeea1a70612c19032b06aa77f25e03f37b49",
+    "table5_external.csv": "e25fe6f5fa9513a139a51b2377b6a855620fbda243f868ba13ed5df408b207b3",
+    "table6_independent.csv": "b81b0a17cddf5954ca80d01cc234d6c947675647dc8c4330d5c6698068532c97"
+  },
+  "article_sha256": "dfcd665ab14e484b09ffba7a5a5e84dff1d8f2247d0b172e1a8a8dabbd37927e",
+  "evidence_boundary": "synthetic method development plus external flow-only binary validation"
+}
