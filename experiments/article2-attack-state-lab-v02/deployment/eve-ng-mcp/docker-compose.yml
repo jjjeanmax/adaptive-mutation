@@ -1,0 +1,36 @@
+services:
+  eveng-mcp:
+    build:
+      context: https://github.com/moimran/eveng-mcp.git#master
+      dockerfile: Dockerfile
+    container_name: lab02-eveng-mcp
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      EVENG_HOST: ${EVENG_HOST:?Set EVENG_HOST in .env}
+      EVENG_PORT: ${EVENG_PORT:-80}
+      EVENG_PROTOCOL: ${EVENG_PROTOCOL:-https}
+      EVENG_USERNAME: ${EVENG_USERNAME:?Set EVENG_USERNAME in .env}
+      EVENG_PASSWORD: ${EVENG_PASSWORD:?Set EVENG_PASSWORD in .env}
+      EVENG_SSL_VERIFY: ${EVENG_SSL_VERIFY:-true}
+      EVENG_TIMEOUT: ${EVENG_TIMEOUT:-30}
+      MCP_TRANSPORT: sse
+      MCP_HOST: 127.0.0.1
+      MCP_PORT: 8000
+      MCP_LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/logs
+    cap_drop:
+      - ALL
