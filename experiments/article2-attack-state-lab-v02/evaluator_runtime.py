@@ -9,7 +9,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 from telemetry_adapter import normalize_events
-from r07_features import vectorize_records, P3
+from r07_features import vectorize_records, P1, P2, P3
 from r07_models import X, causal_filter
 from uncertainty import window_decision, observed_source_mask
 from enterprise_applicability import assess_applicability, attach_transitions
@@ -17,6 +17,7 @@ from enterprise_context import NativeEvidenceSnapshot, load_native_evidence, ass
 
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
            "attack_id","attack_ids","attack_mapping_status","ground_truth","q_true","truth"}
+FEATURE_SETS={"P1":P1,"P2":P2,"P3":P3}
 
 def load_bundle(path):
     # Hash the actual artifact being loaded, not a user-provided model identifier.
@@ -51,8 +52,15 @@ def _timing(record,events,evaluation_time_s,evaluation_clock_domain):
             "observation_age_s":evaluation_time_s-latest_observed
                 if evaluation_time_s is not None and latest_observed is not None else None}
 
-def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None):
+def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None,variant="P3"):
     if not records: raise ValueError("no windows supplied")
+    if variant not in FEATURE_SETS:
+        raise ValueError("runtime variant must be P1, P2 or P3")
+    features_schema=FEATURE_SETS[variant]
+    if tuple(bundle.get("feature_sets",{}).get(variant,()))!=tuple(features_schema):
+        raise ValueError("runtime feature schema does not match trained "+variant+" schema")
+    if variant not in bundle.get("state_models",{}):
+        raise ValueError("selected runtime state model is missing: "+variant)
     if native_evidence is not None and (enterprise_profile is None or "native_outcome_evidence" not in enterprise_profile):
         raise ValueError("native evidence requires the matching corporate deployment profile")
     if native_evidence is not None and not isinstance(native_evidence,NativeEvidenceSnapshot):
@@ -78,17 +86,18 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
     anomaly=bundle["anomaly_model"]
     for row,features in rows:
         features["anomaly_score"]=float(anomaly.score_one(features)["anomaly_score"])
-    x=X(rows,P3)
-    state_model=bundle["state_models"]["P3"]
+    x=X(rows,features_schema)
+    state_model=bundle["state_models"][variant]
     probabilities=state_model.predict_proba(x)
-    probabilities=causal_filter(rows,probabilities,bundle["transition_matrix"],
-                                bundle["initial_state_prior"])
+    if variant=="P3":
+        probabilities=causal_filter(rows,probabilities,bundle["transition_matrix"],
+                                    bundle["initial_state_prior"])
     classifier=bundle["technique_classifier"]
     technique_classifier=[]
     for row,features in rows:
         technique_classifier.append(classifier.predict_one(features))
-    threshold=float(bundle["attack_thresholds"]["P3"])
-    uncertainty_cfg=bundle["uncertainty_thresholds"]["P3"]
+    threshold=float(bundle["attack_thresholds"][variant])
+    uncertainty_cfg=bundle["uncertainty_thresholds"][variant]
     results=[];consumed_native_anchors=set()
     for i,((row,features),proba,techniques) in enumerate(zip(rows,probabilities,technique_classifier)):
         present={e.get("source") for e in row["events"]}
@@ -135,6 +144,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         })
     attach_transitions(results,bundle["transition_matrix"])
     return {"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v4",
+            "model_variant":variant,
             "data_kind":"runtime_observations_no_ground_truth",
             "model_sha256":bundle.get("_runtime_model_sha256"),
             "native_snapshot_sha256":native_evidence.snapshot_hash if native_evidence is not None else None,
@@ -148,6 +158,7 @@ def main():
     ap.add_argument("--models",required=True)
     ap.add_argument("--input",required=True,help="JSONL windows; no labels or scenario fields")
     ap.add_argument("--output",required=True)
+    ap.add_argument("--variant",choices=("P1","P2","P3"),default="P3",help="Frozen model variant; P3 alone uses the causal state filter")
     ap.add_argument("--enterprise-profile",help="JSON evidence contract; unresolved identity/source evidence causes abstention")
     ap.add_argument("--native-evidence-manifest",help="Explicit trusted collector snapshot; SHA256-pinned target-native captures, never client assertions")
     ap.add_argument("--evaluation-time-s",type=float,help="Optional decision time in the same run-relative clock as input windows")
@@ -161,7 +172,7 @@ def main():
     native=load_native_evidence(a.native_evidence_manifest,profile) if a.native_evidence_manifest else None
     result=evaluate_windows(records,bundle,enterprise_profile=profile,
         evaluation_time_s=a.evaluation_time_s,evaluation_clock_domain=a.evaluation_clock_domain,
-        native_evidence=native)
+        native_evidence=native,variant=a.variant)
     Path(a.output).write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps({k:result[k] for k in ("protocol_id","window_count","accepted","abstained")},indent=2))
 if __name__=="__main__":main()

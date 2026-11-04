@@ -1,5 +1,6 @@
 """Deployment-only load and missing-evidence safety check; no accuracy metric."""
 import hashlib
+import copy
 import importlib.metadata
 import json
 import platform
@@ -23,10 +24,14 @@ def main():
                 "window_end_s": 1, "window_seconds": 1, "events": [],
                 "correlation": {"entity_verified": False, "identity_verified": False,
                                 "ambiguous": True}}]
-    result = evaluate_windows(fixture, bundle, enterprise_profile=profile)
-    row = result["results"][0]
-    if row["predicted_state"] is not None or row["attack_detected"] or row["decision"] != "abstain":
-        raise AssertionError("Missing evidence must abstain, never become q0 or a confirmed alert")
+    checks = {}
+    for tier in ("P1", "P2", "P3"):
+        result = evaluate_windows(copy.deepcopy(fixture), bundle, enterprise_profile=profile, variant=tier)
+        row = result["results"][0]
+        if row["predicted_state"] is not None or row["attack_detected"] or row["decision"] != "abstain":
+            raise AssertionError("Missing evidence must abstain for "+tier+", never become q0 or a confirmed alert")
+        checks[tier] = {"decision": row["decision"], "q": row["predicted_state"],
+                        "confirmed_alert": row["attack_detected"]}
     print(json.dumps({
         "status": "deployment_verification_passed", "model_sha256": digest,
         "python": platform.python_version(), "platform": platform.platform(),
@@ -37,6 +42,7 @@ def main():
         "verification_fixture": "empty evidence; deployment safety check only",
         "fixture_decision": row["decision"], "fixture_state": row["predicted_state"],
         "fixture_confirmed_alert": row["attack_detected"],
+        "variant_missing_evidence": checks,
         "enterprise_observations_processed": 0, "accuracy_measured": False,
         "training_or_threshold_changes": False, "public_listener_started": False,
         "limitation": "Frozen synthetic-trained candidate; enterprise transferability is unvalidated."

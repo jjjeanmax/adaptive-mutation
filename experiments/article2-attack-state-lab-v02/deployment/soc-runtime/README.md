@@ -7,8 +7,11 @@ Its SHA256 is
 `a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5`.
 
 The selected artifact path is fixed in `stage_runtime.py`; selection did not use
-enterprise test results. It contains P1/P2/P3 models; the existing observation
-runtime currently executes P3. This is a synthetic-trained candidate, with no
+enterprise test results. It contains P1/P2/P3 models. The runtime source supports
+explicit `--variant P1`, `P2` or `P3`, with P3 as the unchanged default. Each tier
+uses its frozen feature schema, model and decision thresholds; only P3 applies
+the causal state filter. The same admission and corporate evidence gates apply
+to all three. This is a synthetic-trained candidate, with no
 new accuracy or enterprise-transferability result established by deployment.
 
 The [verification record](validation/soc-runtime-20261104.json) reports actual
