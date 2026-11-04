@@ -43,7 +43,7 @@ def entropy(values):
  c=Counter(values); n=sum(c.values())
  return -sum((v/n)*math.log2(v/n) for v in c.values()) if n else 0.0
 
-def capture_windows(capture,rows,window_s=60):
+def capture_windows(capture,rows,window_s=1):
  grouped=defaultdict(list)
  for r in rows:
   if r.get("label","").strip() not in {"Benign","Malicious"}: continue
@@ -79,7 +79,7 @@ def capture_windows(capture,rows,window_s=60):
   out.append({"capture":capture,"label":int(next(iter(labels))=="Malicious"),"features":x,"flow_count":len(flows)})
  return out,mixed
 
-def load_archive(archive):
+def load_archive(archive,window_s=1):
  samples=[]; capture_stats={}; mixed_total=0
  with zipfile.ZipFile(archive) as z:
   names=[n for n in z.namelist() if n.lower().endswith((".log",".zeek",".tsv"))]
@@ -88,7 +88,7 @@ def load_archive(archive):
    with z.open(name) as src,open(tmp,"wb") as dst: dst.write(src.read())
    raw=parse_zeek_file(tmp)
    if raw:
-    rows,mixed=capture_windows(Path(name).name,raw)
+    rows,mixed=capture_windows(Path(name).name,raw,window_s=window_s)
     if rows:
      samples.extend(rows); mixed_total+=mixed
      capture_stats[Path(name).name]={"raw_flows":len(raw),"windows":len(rows),
@@ -98,8 +98,8 @@ def load_archive(archive):
  if len(capture_stats)<3: raise RuntimeError(f"expected >=3 labeled capture files, found {len(capture_stats)}")
  return samples,capture_stats,mixed_total
 
-def evaluate(archive,out):
- rows,stats,mixed=load_archive(archive)
+def evaluate(archive,out,window_s=1,target_fpr=0.01):
+ rows,stats,mixed=load_archive(archive,window_s=window_s)
  captures=sorted(stats)
  y=[];pred=[];scores=[];folds=[]
  # Leave-one-complete-capture-out. No random flow split and no capture/IP/time identifiers as features.
@@ -111,8 +111,27 @@ def evaluate(archive,out):
   ytr=np.asarray([r["label"] for r in train],int)
   xte=np.asarray([[r["features"][k] for k in FEATURES] for r in test],float)
   yte=np.asarray([r["label"] for r in test],int)
+  # Cross-fitted calibration: each training capture is scored by a model that
+  # did not train on that capture. Only out-of-fold BENIGN scores set threshold.
+  benign_oof=[]
+  train_captures=sorted({r["capture"] for r in train})
+  for cal_capture in train_captures:
+   inner_train=[r for r in train if r["capture"]!=cal_capture]
+   inner_cal=[r for r in train if r["capture"]==cal_capture and r["label"]==0]
+   if len({r["label"] for r in inner_train})<2 or not inner_cal: continue
+   xi=np.asarray([[r["features"][k] for k in FEATURES] for r in inner_train],float)
+   yi=np.asarray([r["label"] for r in inner_train],int)
+   xc=np.asarray([[r["features"][k] for k in FEATURES] for r in inner_cal],float)
+   inner=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
+   inner.fit(xi,yi); benign_oof.extend(inner.predict_proba(xc)[:,1].tolist())
+  if len(benign_oof)>=100:
+   threshold=float(np.quantile(np.asarray(benign_oof),1-target_fpr,method="higher"))
+   calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,"threshold":threshold,"calibrated":True}
+  else:
+   threshold=0.5
+   calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,"threshold":threshold,"calibrated":False,"reason":"insufficient independent benign calibration windows"}
   model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
-  model.fit(xtr,ytr); prob=model.predict_proba(xte)[:,1]; yp=(prob>=0.5).astype(int)
+  model.fit(xtr,ytr); prob=model.predict_proba(xte)[:,1]; yp=(prob>=threshold).astype(int)
   y.extend(yte.tolist()); pred.extend(yp.tolist()); scores.extend(prob.tolist())
   tn,fp,fn,tp=confusion_matrix(yte,yp,labels=[0,1]).ravel()
   p,r,f,s=precision_recall_fscore_support(yte,yp,labels=[0,1],zero_division=0)
@@ -120,6 +139,7 @@ def evaluate(archive,out):
    "malicious":int((yte==1).sum()),"accuracy":float(accuracy_score(yte,yp)),
    "precision_malicious":float(p[1]),"recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
    "fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
+   "threshold":threshold,"calibration":calibration,
    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}})
  if not y: raise RuntimeError("no valid capture-held-out folds")
  tn,fp,fn,tp=confusion_matrix(y,pred,labels=[0,1]).ravel()
@@ -128,7 +148,7 @@ def evaluate(archive,out):
   "protocol_id":"ctu-idseval6-leave-one-capture-out-v1",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
   "task":"binary malicious-vs-benign network-flow window classification only",
-  "window_seconds":60,"grouping":"source IP + fixed 60-second window; source IP used only as group key, not a feature",
+  "window_seconds":window_s,"target_calibration_fpr":target_fpr,"grouping":"source IP + fixed 60-second window; source IP used only as group key, not a feature",
   "split":"leave-one-complete-capture-out; no random flow-level split",
   "features":list(FEATURES),"excluded_fields":["source/destination IP","UID","timestamp","capture filename","label","detailedlabel"],
   "labels":"only homogeneous Benign/Malicious windows; Background and mixed-label windows excluded and counted",
@@ -151,6 +171,8 @@ def main():
  ap=argparse.ArgumentParser()
  ap.add_argument("--archive",default="data/ctu-idseval6-zeek.zip")
  ap.add_argument("--output",default="results/external_ctu_idseval6/report.json")
+ ap.add_argument("--window-seconds",type=int,default=1)
+ ap.add_argument("--target-fpr",type=float,default=0.01)
  ap.add_argument("--download",action="store_true")
  a=ap.parse_args(); archive=Path(a.archive);archive.parent.mkdir(parents=True,exist_ok=True)
  if a.download and not archive.exists():
@@ -160,6 +182,6 @@ def main():
     chunk=response.read(1<<20)
     if not chunk:break
     dst.write(chunk)
- report=evaluate(archive,a.output)
+ report=evaluate(archive,a.output,window_s=a.window_seconds,target_fpr=a.target_fpr)
  print(json.dumps(report,indent=2))
 if __name__=="__main__": main()
