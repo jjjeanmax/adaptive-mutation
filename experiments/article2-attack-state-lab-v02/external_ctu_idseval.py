@@ -99,6 +99,21 @@ def load_archive(archive,window_s=1):
  if len(capture_stats)<3: raise RuntimeError(f"expected >=3 labeled capture files, found {len(capture_stats)}")
  return samples,capture_stats,mixed_total
 
+def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100):
+ scores=np.asarray(scores,dtype=float)
+ if scores.ndim!=1 or not np.isfinite(scores).all() or not 0<target_fpr<1:
+  raise ValueError("invalid benign calibration scores or target FPR")
+ if len(scores)<min_windows:
+  return {"threshold":1.000001,"calibrated":False,
+          "reason":"insufficient_independent_benign_calibration_windows",
+          "support":int(len(scores)),"observed_fpr":None}
+ max_fp=int(np.floor(target_fpr*len(scores)))
+ ordered=np.sort(scores)
+ boundary=ordered[len(ordered)-max_fp-1]
+ threshold=float(np.nextafter(boundary,np.inf))
+ return {"threshold":threshold,"calibrated":True,"reason":None,
+         "support":int(len(scores)),"observed_fpr":float(np.mean(scores>=threshold))}
+
 def evaluate(archive,out,window_s=1,target_fpr=0.01):
  rows,stats,mixed=load_archive(archive,window_s=window_s)
  captures=sorted(stats)
@@ -143,20 +158,11 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
   model.fit(xtr,ytr)
   cal_scores=model.predict_proba(xcal)[:,1]
-  calibration_support=len(cal_scores)
-  if calibration_support<100:
-   # A four-window calibration set cannot support a 1% tail estimate.
-   # Fail closed rather than publish a numerically meaningless threshold.
-   threshold=1.000001
-   calibration_fpr=None
-   calibrated=False
-  else:
-   max_fp=int(np.floor(target_fpr*calibration_support))
-   ordered=np.sort(cal_scores)
-   boundary=ordered[len(ordered)-max_fp-1]
-   threshold=float(np.nextafter(boundary,np.inf))
-   calibration_fpr=float(np.mean(cal_scores>=threshold))
-   calibrated=True
+  calibration=calibrate_benign_threshold(cal_scores,target_fpr,min_windows=100)
+  threshold=calibration["threshold"]
+  calibration_fpr=calibration["observed_fpr"]
+  calibrated=calibration["calibrated"]
+  calibration_support=calibration["support"]
   prob=model.predict_proba(xte)[:,1]
   yp_fixed=(prob>=0.5).astype(int)
   yp_cal=(prob>=threshold).astype(int)
