@@ -100,7 +100,7 @@ class R07IntegratedTests(unittest.TestCase):
   class Dummy:
    def predict_proba(self,x):
     base=np.asarray([0.1,0.2,0.2,0.9,0.9])
-   return np.tile(base[:,None],(1,15))
+     return np.tile(base[:,None],(1,15))
   model.model=Dummy()
   rows=[{"x":0.0} for _ in range(5)]
   targets=np.asarray([[0]*15,[0]*15,[0]*15,[1]*15,[1]*15])
