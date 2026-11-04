@@ -17,8 +17,11 @@ import hashlib
 import ipaddress
 import json
 import math
+import re
+import stat
 from collections import defaultdict
 from pathlib import Path
+from types import MappingProxyType
 
 AUTHORITIES={"iam","vpn","endpoint","trusted_proxy","application"}
 SELECTORS={"event_id","session_id","request_id","sensor_id","source_ip","client_ip","asset_id"}
@@ -205,7 +208,7 @@ def build_windows(events,*,window_seconds=1,identity_enrichment=None,trusted_pro
     width=_finite(window_seconds,"window_seconds")
     if width<=0:raise ValueError("window_seconds must be positive")
     bindings=_bindings(identity_enrichment);_proxy_networks(trusted_proxies)
-    grouped=defaultdict(list);metadata={}
+    grouped=defaultdict(list);metadata={};native_windows={};native_seen=set();native_event_ids=set()
     for event in events:
         if not isinstance(event,dict):raise ValueError("event must be an object")
         context=event.get("source_context") or {}
@@ -220,6 +223,17 @@ def build_windows(events,*,window_seconds=1,identity_enrichment=None,trusted_pro
         family="enterprise-"+hashlib.sha256(json.dumps(entity,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()[:24]
         index=int(received//width)
         key=(family,index)
+        if "native_observation" in event:
+            native=canonical_native_observation(event["native_observation"])
+            origin=_finite(event.get("run_start_epoch"),"native run_start_epoch")
+            validate_native_projection(event,native,origin)
+            stable=(native["sensor_id"],native["asset_id"],native["boot_id"],native["native_record_id"])
+            if stable in native_seen or native["event_id"] in native_event_ids:
+                raise ValueError("replayed native observation before aggregation")
+            native_seen.add(stable);native_event_ids.add(native["event_id"])
+            if key in native_windows and native_windows[key]["run_start_epoch"]!=origin:
+                raise ValueError("conflicting native run origins")
+            native_windows.setdefault(key,{"run_start_epoch":origin,"native_observations":[]})["native_observations"].append(native)
         clean={k:v for k,v in event.items() if k in EVENT_FIELDS}
         clean.update(occurred_s=occurred,received_s=received,source_context=context,
                      source_context_present=bool(event.get("source_context")) or correlation["identity_verified"])
@@ -232,8 +246,373 @@ def build_windows(events,*,window_seconds=1,identity_enrichment=None,trusted_pro
              "clock_domain":"run_relative","window_seconds":width,
              "window_start_s":index*width,"window_end_s":(index+1)*width,
              "events":sorted(grouped[(family,index)],key=lambda e:(e["received_s"],str(e.get("event_id","")))),
-             "correlation":metadata[(family,index)]}
+             "correlation":metadata[(family,index)],**native_windows.get((family,index),{})}
             for family,index in sorted(grouped)]
+
+
+_NATIVE_SNAPSHOT_TOKEN = object()
+NATIVE_OPERATIONS = {"execution_context", "discovery_action", "remote_connection",
+                     "remote_authentication", "remote_session_open"}
+NATIVE_REQUIRED = frozenset({"schema_version", "event_id", "sensor_id", "asset_id", "source", "occurred_epoch",
+                            "native_record_id", "boot_id", "execution_unit", "operation", "result", "session_id", "process_ref"})
+NATIVE_REMOTE = frozenset({"connection_id", "auth_session_id", "source_asset_id", "target_asset_id"})
+
+
+def canonical_native_observation(item):
+    """Full provenance outside feature events, never a small lossy projection."""
+    if not isinstance(item,dict) or not NATIVE_REQUIRED<=set(item) or set(item)-NATIVE_REQUIRED-NATIVE_REMOTE:
+        raise ValueError("invalid canonical native observation fields")
+    if type(item["schema_version"]) is not int or item["schema_version"]!=1:
+        raise ValueError("invalid native observation schema")
+    if any(not _native_text(item[key]) for key in set(item)-{"schema_version","occurred_epoch"}):
+        raise ValueError("native observation references must be bounded strings")
+    if item["source"] not in {"endpoint","auth"} or item["operation"] not in NATIVE_OPERATIONS or item["result"] not in {"success","failure"}:
+        raise ValueError("invalid canonical native source/action/outcome")
+    instant=_finite(item["occurred_epoch"],"native occurred_epoch")
+    if instant<0:raise ValueError("negative native absolute event time")
+    return {**item,"occurred_epoch":instant}
+
+
+def validate_native_projection(event,native,origin):
+    if origin<0:raise ValueError("negative native run origin")
+    target=native.get("target_asset_id",native["asset_id"])
+    if any(event.get(key)!=native[key] for key in ("event_id","source","operation","result","session_id")) or event.get("target")!=target:
+        raise ValueError("native observation projection mismatch")
+    # Check any source metadata still present BEFORE normalization, too. A
+    # management-unit record cannot borrow the ID of a data-unit fact.
+    for key in NATIVE_REQUIRED|NATIVE_REMOTE:
+        if key in event:
+            if key not in native or key!="occurred_epoch" and event[key]!=native[key]:
+                raise ValueError("native observation provenance mismatch")
+    instant=_finite(event.get("occurred_s"),"native relative event time")
+    if abs(origin+instant-native["occurred_epoch"])>1e-6:
+        raise ValueError("native absolute time/run origin mismatch")
+    if "occurred_epoch" in event and abs(_finite(event["occurred_epoch"],"occurred_epoch")-native["occurred_epoch"])>1e-6:
+        raise ValueError("native absolute event time mismatch")
+
+
+def validate_native_windows(records):
+    """Reject stable proof replays before normalization/vectorization.
+
+    Receipt timestamps and window boundaries do not make a repeated native
+    record independent. This validates metadata, not collector authentication.
+    """
+    seen=set();event_ids=set()
+    for record in records:
+        metadata=record.get("native_observations",[])
+        if not isinstance(metadata,list):raise ValueError("native observations must be a list")
+        if not metadata:continue
+        origin=_finite(record.get("run_start_epoch"),"native run_start_epoch")
+        for item in metadata:
+            native=canonical_native_observation(item)
+            stable=(native["sensor_id"],native["asset_id"],native["boot_id"],native["native_record_id"])
+            if stable in seen or native["event_id"] in event_ids:
+                raise ValueError("replayed native observation before inference")
+            seen.add(stable);event_ids.add(native["event_id"])
+            matching=[event for event in record.get("events",[]) if event.get("event_id")==native["event_id"]]
+            if len(matching)!=1:
+                raise ValueError("replayed or missing native event before inference")
+            validate_native_projection(matching[0],native,origin)
+    # A repeated event cannot evade batch deduplication by dropping the proof
+    # metadata from its second window while changing only the receipt time.
+    occurrences=defaultdict(int)
+    for record in records:
+        for event in record.get("events",[]):
+            if event.get("event_id") in event_ids:occurrences[event["event_id"]]+=1
+    if any(count!=1 for count in occurrences.values()):
+        raise ValueError("replayed or missing native event before inference")
+
+
+class NativeEvidenceSnapshot:
+    """A validated, hash-pinned collector snapshot, never an event-side flag.
+
+    The explicit manifest is a trusted operator/collector input. File hashes
+    detect changed bytes, not malicious collectors or fabricated source logs.
+    Authenticate the collector and source transport outside this module.
+    """
+    def __init__(self, facts, policy_hash, snapshot_hash, run_start_epoch, *, _token=None):
+        if _token is not _NATIVE_SNAPSHOT_TOKEN:
+            raise ValueError("native evidence requires the enrolled snapshot loader")
+        self.facts = tuple(MappingProxyType(dict(fact)) for fact in facts)
+        self.policy_hash = policy_hash
+        self.snapshot_hash = snapshot_hash
+        self.run_start_epoch = run_start_epoch
+        self.by_event = MappingProxyType({fact["event_id"]: fact for fact in self.facts})
+
+
+def _native_text(value):
+    return isinstance(value, str) and 0 < len(value) <= 256 and value.strip().lower() not in UNKNOWN
+
+
+def _native_policy(profile):
+    policy = profile.get("native_outcome_evidence")
+    if policy is None:
+        return None
+    expected = {"policy_id", "collector_id", "protected_assets", "max_age_s", "sensors"}
+    if not isinstance(policy, dict) or set(policy) != expected:
+        raise ValueError("invalid native-outcome policy fields")
+    if not _native_text(policy["policy_id"]) or not _native_text(policy["collector_id"]):
+        raise ValueError("native-outcome policy requires explicit identifiers")
+    age = _finite(policy["max_age_s"], "native evidence max_age_s")
+    if age < 0:
+        raise ValueError("native evidence max_age_s must be nonnegative")
+    assets = policy["protected_assets"]
+    if not isinstance(assets, list) or not assets or any(not _native_text(a) for a in assets) or len(set(assets)) != len(assets):
+        raise ValueError("native evidence requires distinct enrolled target assets")
+    if not isinstance(policy["sensors"], dict) or not policy["sensors"]:
+        raise ValueError("native evidence requires enrolled sensors")
+    for sensor, source in policy["sensors"].items():
+        if not _native_text(sensor) or not isinstance(source, dict) or set(source) != {"asset_id", "source", "execution_units"}:
+            raise ValueError("invalid enrolled native sensor")
+        units = source["execution_units"]
+        if source["asset_id"] not in assets or source["source"] not in {"endpoint", "auth"}:
+            raise ValueError("native sensor must belong to an enrolled target and source class")
+        if not isinstance(units, list) or not units or len(set(units)) != len(units) or any(not _native_text(u) for u in units):
+            raise ValueError("native execution-unit inventory is incomplete")
+        if any(u in {"ssh.service", "sshd.service", "ssh.socket", "serial-getty@ttyS0.service"} or
+               any(term in u.lower() for term in ("ground-truth", "orchestrat", "operator", "gt-controller")) for u in units):
+            raise ValueError("management/control execution units cannot supply state evidence")
+    return policy
+
+
+def admit_native_windows(records,profile,snapshot):
+    """Corporate input admission before *any* feature vector or state proposal.
+
+    Unknown native observations refuse the batch rather than affecting model
+    features or silently disappearing into an empty/benign window. Ordinary
+    HTTP/flow observations and profiles without this policy retain their path.
+    This input boundary is independent of q3/q4 outcome prerequisites.
+    """
+    policy=_native_policy(profile)
+    if policy is None:return None
+    policy_hash=hashlib.sha256(json.dumps(policy,sort_keys=True).encode()).hexdigest()
+    if snapshot is not None and (not isinstance(snapshot,NativeEvidenceSnapshot) or snapshot.policy_hash!=policy_hash):
+        raise ValueError("native_admission_snapshot_policy_mismatch")
+    admitted=0
+    specific_fields={"native_record_id","boot_id","execution_unit","process_ref","auth_session_id",
+                     "source_asset_id","target_asset_id","native_observation"}
+    for record in records:
+        metadata=record.get("native_observations",[])
+        native_by_id={item["event_id"]:canonical_native_observation(item) for item in metadata}
+        for event in record.get("events",[]):
+            identifier=event.get("event_id")
+            native_marker=(identifier in native_by_id or event.get("operation") in NATIVE_OPERATIONS or
+                           bool(specific_fields.intersection(event)) or
+                           snapshot is not None and identifier in snapshot.by_event)
+            if native_marker and identifier not in native_by_id:
+                raise ValueError("native_admission_missing_observation_metadata")
+        if not native_by_id:continue
+        if snapshot is None:
+            raise ValueError("native_admission_missing_snapshot")
+        if record.get("clock_domain")!="run_relative" or record.get("run_start_epoch")!=snapshot.run_start_epoch:
+            raise ValueError("native_admission_run_origin_mismatch")
+        for identifier,native in native_by_id.items():
+            enrolled=policy["sensors"].get(native["sensor_id"])
+            if enrolled is None:
+                raise ValueError("native_admission_unenrolled_sensor")
+            if native["asset_id"] not in policy["protected_assets"] or native["asset_id"]!=enrolled["asset_id"]:
+                raise ValueError("native_admission_asset_mismatch")
+            if native["source"]!=enrolled["source"]:
+                raise ValueError("native_admission_source_mismatch")
+            if native["execution_unit"] not in enrolled["execution_units"]:
+                raise ValueError("native_admission_unenrolled_execution_unit")
+            fact=snapshot.by_event.get(identifier)
+            if fact is None:
+                raise ValueError("native_admission_unknown_event_id")
+            pinned=canonical_native_observation({key:fact[key] for key in NATIVE_REQUIRED|NATIVE_REMOTE if key in fact})
+            if native!=pinned:
+                raise ValueError("native_admission_pinned_fact_mismatch")
+            admitted+=1
+    return {"policy_id":policy["policy_id"],"admitted_native_observations":admitted,
+            "snapshot_sha256":snapshot.snapshot_hash if snapshot is not None else None,
+            "interpretation":"pre-vectorization native admission; not an attack-state decision"}
+
+
+def _native_json(raw):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("duplicate native evidence JSON field")
+            result[key] = value
+        return result
+    return json.loads(raw, object_pairs_hook=pairs)
+
+
+def _native_bytes(path, limit):
+    if path.is_symlink():
+        raise ValueError("native snapshots cannot use symbolic links")
+    metadata = path.stat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+        raise ValueError("native snapshot must be a single regular file")
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("native snapshot exceeds its size limit")
+    return raw
+
+
+def load_native_evidence(manifest_path, profile):
+    """Load target-native facts from an explicitly trusted collector manifest.
+
+    Captures are sibling files, pinned by SHA256. Source/asset/execution-unit
+    enrollment comes from the deployment profile, not self-reported booleans.
+    No facts are learned from HTTP status, client fields or scenario labels.
+    """
+    policy = _native_policy(profile)
+    if policy is None:
+        raise ValueError("native evidence requires an explicit deployment policy")
+    path = Path(manifest_path)
+    raw_manifest = _native_bytes(path, 65536)
+    manifest = _native_json(raw_manifest)
+    if not isinstance(manifest, dict) or set(manifest) != {"schema_version", "collector_id", "run_start_epoch", "captures"}:
+        raise ValueError("invalid collector snapshot manifest fields")
+    if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1 or manifest["collector_id"] != policy["collector_id"]:
+        raise ValueError("collector snapshot is not enrolled")
+    origin = _finite(manifest["run_start_epoch"], "run_start_epoch")
+    if origin < 0 or not isinstance(manifest["captures"], list) or len(manifest["captures"]) > 32:
+        raise ValueError("invalid collector capture inventory")
+    facts, event_ids, native_ids, captures, connections, processes = [], set(), set(), set(), {}, {}
+    for capture in manifest["captures"]:
+        if not isinstance(capture, dict) or set(capture) != {"sensor_id", "asset_id", "source", "path", "sha256", "captured_at_epoch"}:
+            raise ValueError("invalid native capture descriptor")
+        sensor = capture["sensor_id"]
+        enrolled = policy["sensors"].get(sensor)
+        if enrolled is None or any(capture[k] != enrolled[k] for k in ("asset_id", "source")):
+            raise ValueError("native capture source/asset is not enrolled")
+        name = capture["path"]
+        digest = capture["sha256"]
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,159}", name) or name in captures:
+            raise ValueError("native capture requires a unique sibling filename")
+        captures.add(name)
+        if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+            raise ValueError("native capture requires a SHA256 pin")
+        receipt = _finite(capture["captured_at_epoch"], "captured_at_epoch")
+        if receipt < origin:
+            raise ValueError("capture receipt precedes its declared run")
+        data = _native_bytes(path.parent / name, 16 * 1024 * 1024)
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("native capture checksum mismatch")
+        for line in data.decode("utf-8").splitlines():
+            if not line.strip():
+                continue
+            item = _native_json(line)
+            required = {"schema_version", "event_id", "sensor_id", "asset_id", "source", "occurred_epoch",
+                        "native_record_id", "boot_id", "execution_unit", "operation", "result", "session_id", "process_ref"}
+            remote_fields = {"connection_id", "auth_session_id", "source_asset_id", "target_asset_id"}
+            if not isinstance(item, dict) or not required <= set(item) or set(item) - required - remote_fields:
+                raise ValueError("invalid native outcome fields; labels and arbitrary assertions are forbidden")
+            if type(item["schema_version"]) is not int or item["schema_version"] != 1 or any(item[k] != capture[k] for k in ("sensor_id", "asset_id", "source")):
+                raise ValueError("native record source differs from its capture")
+            if any(not _native_text(item[k]) for k in required - {"schema_version", "occurred_epoch"}):
+                raise ValueError("native outcome identifiers must be explicit")
+            if item["execution_unit"] not in enrolled["execution_units"] or item["operation"] not in NATIVE_OPERATIONS or item["result"] not in {"success", "failure"}:
+                raise ValueError("native action or execution unit is not enrolled")
+            if item["operation"] in {"execution_context", "discovery_action", "remote_connection"} and item["source"] != "endpoint":
+                raise ValueError("actual execution/connection evidence requires an endpoint source")
+            if item["operation"] == "remote_authentication" and item["source"] != "auth":
+                raise ValueError("remote authentication requires an auth source")
+            if item["operation"].startswith("remote_"):
+                if not remote_fields <= set(item) or any(not _native_text(item[k]) for k in remote_fields):
+                    raise ValueError("remote action requires native connection and session bindings")
+                if item["source_asset_id"] == item["target_asset_id"] or any(item[k] not in policy["protected_assets"] for k in ("source_asset_id", "target_asset_id")):
+                    raise ValueError("remote action requires distinct enrolled target assets")
+                vantage = item["source_asset_id"] if item["operation"] == "remote_connection" else item["target_asset_id"]
+                if item["asset_id"] != vantage:
+                    raise ValueError("remote observation is not from the stated native vantage")
+                binding = tuple(item[k] for k in ("source_asset_id", "target_asset_id", "auth_session_id"))
+                if item["connection_id"] in connections and connections[item["connection_id"]] != binding:
+                    raise ValueError("conflicting native connection binding")
+                connections[item["connection_id"]] = binding
+            elif remote_fields & set(item):
+                raise ValueError("local action cannot assert remote bindings")
+            process_key = (item["asset_id"], item["boot_id"], item["process_ref"])
+            if process_key in processes and processes[process_key] != item["session_id"]:
+                raise ValueError("conflicting native process/session binding")
+            processes[process_key] = item["session_id"]
+            instant = _finite(item["occurred_epoch"], "occurred_epoch")
+            if not origin <= instant <= receipt:
+                raise ValueError("native event time is outside its declared run/capture interval")
+            native_key = (sensor, item["boot_id"], item["native_record_id"])
+            if item["event_id"] in event_ids or native_key in native_ids:
+                raise ValueError("replayed or conflicting native record")
+            event_ids.add(item["event_id"]); native_ids.add(native_key)
+            facts.append({**item, "occurred_s": instant - origin,
+                          "evidence_ref": f'{digest}:{sensor}:{item["native_record_id"]}'})
+    policy_hash = hashlib.sha256(json.dumps(policy, sort_keys=True).encode()).hexdigest()
+    return NativeEvidenceSnapshot(facts, policy_hash, hashlib.sha256(raw_manifest).hexdigest(), origin, _token=_NATIVE_SNAPSHOT_TOKEN)
+
+
+def assess_native_outcomes(record, state, profile, snapshot, consumed):
+    """q3/q4 prerequisites after input admission; never assign an attack label.
+
+    evaluate_windows admits ALL native observations before vectorization. This
+    later outcome gate is not the input/source authorization boundary.
+    """
+    policy = _native_policy(profile)
+    result = {"required": policy is not None and state in (3, 4), "applicable": True,
+              "policy_id": policy["policy_id"] if policy else None, "reasons": [], "evidence_refs": []}
+    if not result["required"]:
+        return result
+    if snapshot is None:
+        return {**result, "applicable": False, "reasons": [f"missing_native_outcome:q{state}", "missing_native_snapshot"]}
+    expected_hash = hashlib.sha256(json.dumps(policy, sort_keys=True).encode()).hexdigest()
+    if not isinstance(snapshot, NativeEvidenceSnapshot) or snapshot.policy_hash != expected_hash:
+        raise ValueError("native snapshot does not match the enrolled deployment policy")
+    if record.get("clock_domain") != "run_relative":
+        return {**result, "applicable": False, "reasons": ["native_outcome_clock_domain_unknown"]}
+    if record.get("run_start_epoch")!=snapshot.run_start_epoch:
+        return {**result,"applicable":False,"reasons":["native_snapshot_run_origin_mismatch"]}
+    observations={item["event_id"]:canonical_native_observation(item) for item in record.get("native_observations",[])}
+    max_age = float(policy["max_age_s"])
+    matches, replay = [], False
+    for event in record.get("events", []):
+        fact = snapshot.by_event.get(event["event_id"])
+        if fact is None:
+            continue
+        observed=observations.get(event["event_id"])
+        if observed is None:
+            return {**result,"applicable":False,"reasons":["missing_native_observation_metadata"]}
+        pinned=canonical_native_observation({key:fact[key] for key in NATIVE_REQUIRED|NATIVE_REMOTE if key in fact})
+        if observed!=pinned:
+            return {**result,"applicable":False,"reasons":["native_outcome_provenance_mismatch"]}
+        target = fact.get("target_asset_id", fact["asset_id"])
+        if any(event.get(key) != fact.get(key) for key in ("source", "operation", "result", "session_id")) or event.get("target") != target or abs(event["occurred_s"] - fact["occurred_s"]) > 1e-6:
+            return {**result, "applicable": False, "reasons": ["native_outcome_event_mismatch"]}
+        if fact["evidence_ref"] in consumed:
+            replay = True
+        else:
+            matches.append(fact)
+    if replay:
+        return {**result, "applicable": False, "reasons": ["replayed_native_outcome"]}
+    anchors = [fact for fact in matches if fact["operation"] == ("discovery_action" if state == 3 else "remote_session_open")]
+    missing = {"missing_native_discovery_anchor" if state == 3 else "missing_native_remote_session"} if not anchors else set()
+    for anchor in anchors:
+        if max((event["received_s"] for event in record["events"]), default=anchor["occurred_s"]) - anchor["occurred_s"] > max_age:
+            missing.add("stale_native_outcome")
+            continue
+        recent = [fact for fact in snapshot.facts if 0 <= anchor["occurred_s"] - fact["occurred_s"] <= max_age]
+        if state == 3:
+            supports = [fact for fact in recent if fact["operation"] == "execution_context" and fact["result"] == "success" and
+                        all(fact[key] == anchor[key] for key in ("asset_id", "boot_id", "process_ref", "session_id"))]
+            proof = [supports[0], anchor] if supports else []
+            if not proof:missing.add("missing_native_execution_context")
+        else:
+            joined = [fact for fact in recent if fact["result"] == "success" and
+                      all(fact.get(key) == anchor[key] for key in ("source_asset_id", "target_asset_id", "connection_id", "auth_session_id"))]
+            connection = [fact for fact in joined if fact["operation"] == "remote_connection"]
+            authentication = [fact for fact in joined if fact["operation"] == "remote_authentication" and
+                              fact["boot_id"] == anchor["boot_id"] and fact["session_id"] == anchor["session_id"]]
+            proof = [connection[0], authentication[0], anchor] if anchor["result"] == "success" and connection and authentication else []
+            if not connection:missing.add("missing_native_remote_connection")
+            if not authentication:missing.add("missing_native_remote_authentication")
+            if anchor["result"] != "success":missing.add("native_remote_session_not_opened")
+        if proof:
+            consumed.add(anchor["evidence_ref"])
+            return {**result, "evidence_refs": [fact["evidence_ref"] for fact in proof],
+                    "snapshot_sha256": snapshot.snapshot_hash,
+                    "interpretation": "native outcome prerequisites only; not proof of attack intent or compromise"}
+    return {**result, "applicable": False, "reasons": [f"missing_native_outcome:q{state}"]+sorted(missing)}
 
 
 def main():

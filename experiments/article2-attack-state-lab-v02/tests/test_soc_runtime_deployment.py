@@ -20,6 +20,9 @@ class SocRuntimeDeploymentBoundaryTests(unittest.TestCase):
                     "install-runtime.sh", "verify_runtime.py", "models/models.joblib",
                     "models/provenance.json", "runtime-manifest.json"}
         self.assertEqual(set(files), expected)
+        self.assertIn("eve_telemetry_ingest.py", files)
+        self.assertNotIn("run_r07.py", files)
+        self.assertNotIn("generate_r07.py", files)
         self.assertFalse(any(name.endswith((".csv", ".jsonl")) for name in files))
         self.assertNotIn("manifest.json", files)
         provenance = json.loads(files["models/provenance.json"])

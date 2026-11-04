@@ -22,7 +22,7 @@ out-of-band identity check.
 
 ## Deployment boundary
 
-`stage_runtime.py` copies an explicit allowlist of 14 runtime/import modules,
+`stage_runtime.py` copies an explicit allowlist of 15 runtime/import modules,
 two configuration files, the existing lock and selected model. It verifies the
 model against its frozen manifest before connecting. A reduced provenance
 record preserves the original manifest hash without copying split/family IDs,
@@ -35,6 +35,12 @@ venv under `/opt/lab02/estimator/venvs/`; system Python packages are unchanged.
 must succeed before the `current` and `current-venv` pointers are updated.
 Files from an incomplete or differing release are retained rather than silently
 overwritten. No model fitting or threshold calibration is performed.
+
+The allowlist includes `eve_telemetry_ingest.py`, so the SOC can normalize the
+explicitly supported raw sensor formats before constructing windows. Unknown
+JSONL formats and operator management logs are not inferred to be observations.
+Installing this module does not enroll a sensor or authorize native-outcome
+evidence; those checks remain separate in the corporate runtime profile.
 
 To stage the same trusted artifact from the repository's Lab02 directory, use
 an environment containing Paramiko and supply paths to the operator's existing

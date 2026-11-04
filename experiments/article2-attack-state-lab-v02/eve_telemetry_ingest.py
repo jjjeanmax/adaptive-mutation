@@ -5,6 +5,9 @@ Supported inputs:
 - Suricata eve.json (JSON Lines)
 - Nginx JSON access logs
 - journald JSON authentication records
+- Lab02 password-free IAM observations (*.iam.jsonl or iam-observations.jsonl)
+- Canonical target-native observations (*.native.jsonl); proof requires a
+  separate enrolled, hash-pinned collector snapshot at runtime
 
 This module emits observations only. It never reads scenario IDs, ground-truth
 labels, ATT&CK labels or evaluator predictions.
@@ -13,6 +16,8 @@ from __future__ import annotations
 import argparse, hashlib, json, math, re
 from datetime import datetime, timezone
 from pathlib import Path
+
+DATA_AUTH_UNITS = frozenset({"lab02-data-sshd.service"})
 
 def _epoch(value):
     if value is None or isinstance(value,bool): return None
@@ -110,11 +115,13 @@ def parse_nginx_json(path):
               "source_context":{}}
 
 def parse_journald_json(path):
+    """Only the separately enrolled data SSH daemon, never operator SSH/sudo."""
     with open(path,encoding="utf-8",errors="replace") as f:
         for n,line in enumerate(f,1):
             if not line.strip():continue
             try:r=json.loads(line)
             except json.JSONDecodeError:continue
+            if r.get("_SYSTEMD_UNIT") not in DATA_AUTH_UNITS:continue
             ts=_epoch(r.get("__REALTIME_TIMESTAMP"))
             if ts is not None and ts>1e12:ts/=1e6
             if ts is None:ts=_epoch(r.get("timestamp"))
@@ -132,6 +139,54 @@ def parse_journald_json(path):
               "peer_ip":ip,"sensor_id":"journald","asset_id":str(r.get("_HOSTNAME","identity")),
               "status":0 if success else 401,"source_context":{}}
 
+
+def parse_iam_json(path):
+    """An attempted account name is an object, never authenticated identity."""
+    with open(path,encoding="utf-8",errors="strict") as stream:
+        for n,line in enumerate(stream,1):
+            if not line.strip():continue
+            record=json.loads(line)
+            allowed={"timestamp","sensor_id","request_id","session_id","principal_id",
+                     "operation","result","asset_id","peer_ip"}
+            required={"timestamp","sensor_id","request_id","session_id","principal_id","operation","result"}
+            if not isinstance(record,dict) or not required<=set(record) or set(record)-allowed:
+                raise ValueError("invalid password-free IAM observation fields")
+            instant=_epoch(record["timestamp"])
+            if instant is None or record["operation"]!="auth_attempt" or record["result"] not in {"success","failure"}:
+                raise ValueError("invalid native IAM time/action/outcome")
+            if any(not isinstance(record[key],str) or not record[key] or len(record[key])>256 for key in required-{"timestamp"}):
+                raise ValueError("native IAM identifiers must be bounded strings")
+            peer=record.get("peer_ip","unknown")
+            yield {"event_id":_event_id("iam",path,n,record),"source":"auth","occurred_epoch":instant,
+              "operation":"auth_attempt","result":record["result"],
+              "object_id":record["principal_id"],"target":"identity",
+              "subject_id":peer,"peer_ip":peer,"sensor_id":record["sensor_id"],
+              "session_id":record["session_id"],"request_id":record["request_id"],
+              "asset_id":record.get("asset_id","unknown"),"source_context":{}}
+
+
+def parse_native_outcomes(path):
+    """Read observations; a parsed native-looking record is not trusted proof."""
+    from enterprise_context import NATIVE_OPERATIONS, _native_json, canonical_native_observation
+    required={"schema_version","event_id","sensor_id","asset_id","source","occurred_epoch",
+              "native_record_id","boot_id","execution_unit","operation","result","session_id","process_ref"}
+    optional={"connection_id","auth_session_id","source_asset_id","target_asset_id"}
+    with open(path,encoding="utf-8",errors="strict") as stream:
+        for line in stream:
+            if not line.strip():continue
+            record=_native_json(line)
+            if not isinstance(record,dict) or not required<=set(record) or set(record)-required-optional:
+                raise ValueError("invalid canonical native observation fields")
+            instant=_epoch(record["occurred_epoch"])
+            if type(record["schema_version"]) is not int or record["schema_version"]!=1 or instant is None or record["source"] not in {"auth","endpoint"} or record["operation"] not in NATIVE_OPERATIONS or record["result"] not in {"success","failure"}:
+                raise ValueError("invalid canonical native observation")
+            yield {"event_id":record["event_id"],"source":record["source"],"occurred_epoch":instant,
+              "operation":record["operation"],"result":record["result"],
+              "session_id":record["session_id"],"target":record.get("target_asset_id",record["asset_id"]),
+              "sensor_id":record["sensor_id"],"asset_id":record["asset_id"],
+              "subject_id":"unknown","source_context":{},
+              "native_observation":canonical_native_observation(record)}
+
 PARSERS={".zeek":parse_zeek,".log":parse_zeek,".jsonl":None,".json":None}
 
 def ingest(paths,output,*,run_start_epoch=None,ingest_lag_s=0.05,source_contexts=None,
@@ -145,7 +200,11 @@ def ingest(paths,output,*,run_start_epoch=None,ingest_lag_s=0.05,source_contexts
     records=[]
     for path0 in paths:
         path=Path(path0); name=path.name.lower()
-        if "conn.log" in name or name.endswith(".zeek"):
+        if name.endswith(".native.jsonl"):
+            iterator=parse_native_outcomes(path)
+        elif name=="iam-observations.jsonl" or name.endswith(".iam.jsonl"):
+            iterator=parse_iam_json(path)
+        elif "conn.log" in name or name.endswith(".zeek"):
             iterator=parse_zeek(path)
         elif "eve" in name and path.suffix==".json":
             iterator=parse_suricata(path)
@@ -153,11 +212,8 @@ def ingest(paths,output,*,run_start_epoch=None,ingest_lag_s=0.05,source_contexts
             iterator=parse_nginx_json(path)
         elif "journal" in name or "auth" in name:
             iterator=parse_journald_json(path)
-        elif path.suffix in {".json",".jsonl"}:
-            # Try Suricata first, then Nginx JSON.
-            iterator=parse_suricata(path)
         else:
-            raise ValueError(f"unsupported telemetry file: {path}")
+            raise ValueError(f"unsupported telemetry file (explicit source format required): {path}")
         records.extend(iterator)
     if not records: raise ValueError("no supported telemetry records were parsed")
     origin=float(run_start_epoch) if run_start_epoch is not None else min(r["occurred_epoch"] for r in records)
@@ -173,6 +229,7 @@ def ingest(paths,output,*,run_start_epoch=None,ingest_lag_s=0.05,source_contexts
             if not ctx:ctx=r.get("source_context",{})
             row={k:v for k,v in r.items() if k not in {"protocol","service"}}
             row["occurred_s"]=float(r["occurred_epoch"])-origin
+            row["run_start_epoch"]=origin
             row["received_s"]=row["occurred_s"]+float(ingest_lag_s)
             row["source_context"]=ctx
             f.write(json.dumps(row,separators=(",",":"),ensure_ascii=False,allow_nan=False)+"\n");count+=1

@@ -17,7 +17,7 @@ FROZEN = Path("results/published/r07_review_20261104/independent_candidate")
 MODEL_SHA256 = "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5"
 MODULES = (
     "anomaly_model.py", "behavior_features.py", "enterprise_applicability.py",
-    "enterprise_context.py", "evaluator_runtime.py", "r07_features.py", "r07_models.py",
+    "enterprise_context.py", "evaluator_runtime.py", "eve_telemetry_ingest.py", "r07_features.py", "r07_models.py",
     "sequence_model.py", "session_analysis.py", "source_trust.py", "state_estimator.py",
     "technique_classifier.py", "telemetry_adapter.py", "uncertainty.py")
 CONFIGS = ("config/behavior_taxonomy_r07.json", "config/enterprise_profile_r07.json")

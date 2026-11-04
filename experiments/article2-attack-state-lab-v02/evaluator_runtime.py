@@ -13,6 +13,7 @@ from r07_features import vectorize_records, P3
 from r07_models import X, causal_filter
 from uncertainty import window_decision, observed_source_mask
 from enterprise_applicability import assess_applicability, attach_transitions
+from enterprise_context import NativeEvidenceSnapshot, load_native_evidence, assess_native_outcomes, validate_native_windows, admit_native_windows
 
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
            "attack_id","attack_ids","attack_mapping_status","ground_truth","q_true","truth"}
@@ -50,8 +51,14 @@ def _timing(record,events,evaluation_time_s,evaluation_clock_domain):
             "observation_age_s":evaluation_time_s-latest_observed
                 if evaluation_time_s is not None and latest_observed is not None else None}
 
-def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None):
+def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None):
     if not records: raise ValueError("no windows supplied")
+    if native_evidence is not None and (enterprise_profile is None or "native_outcome_evidence" not in enterprise_profile):
+        raise ValueError("native evidence requires the matching corporate deployment profile")
+    if native_evidence is not None and not isinstance(native_evidence,NativeEvidenceSnapshot):
+        raise ValueError("native evidence must come from the enrolled collector snapshot loader")
+    validate_native_windows(records)
+    native_admission=admit_native_windows(records,enterprise_profile if enterprise_profile is not None else {},native_evidence)
     if evaluation_time_s is not None:
         if (isinstance(evaluation_time_s,bool) or not isinstance(evaluation_time_s,(int,float))
                 or not math.isfinite(evaluation_time_s) or evaluation_time_s<0):
@@ -82,14 +89,20 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         technique_classifier.append(classifier.predict_one(features))
     threshold=float(bundle["attack_thresholds"]["P3"])
     uncertainty_cfg=bundle["uncertainty_thresholds"]["P3"]
-    results=[]
+    results=[];consumed_native_anchors=set()
     for i,((row,features),proba,techniques) in enumerate(zip(rows,probabilities,technique_classifier)):
         present={e.get("source") for e in row["events"]}
         decision=window_decision(proba,observed_source_mask(row),threshold,uncertainty_cfg)
         base_attack_detected=decision["attack_detected"]
         applicability=None
+        native_outcomes=None
         if enterprise_profile is not None:
             applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile)
+            native_outcomes=assess_native_outcomes(row,int(np.argmax(proba)),enterprise_profile,
+                native_evidence,consumed_native_anchors)
+            if not native_outcomes["applicable"]:
+                applicability={**applicability,"applicable":False,
+                    "reasons":applicability["reasons"]+native_outcomes["reasons"]}
             if not applicability["applicable"]:
                 decision={**decision,"predicted_state":None,"decision":"abstain","attack_detected":False,
                   "uncertainty":{**decision["uncertainty"],"accepted":False,
@@ -111,11 +124,12 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
               "model_sha256":bundle.get("_runtime_model_sha256"),"observed_sources":sorted(present),
               "evidence":{"normalization_counts":row["normalization_counts"],
                   "identity_basis":row.get("correlation",{}).get("basis","unknown"),
-                  "applicability":applicability},"timing":timing},
+                  "applicability":applicability,"native_outcomes":native_outcomes},"timing":timing},
           "anomaly_score":float(features["anomaly_score"]),
           "detected_behaviors":techniques,
           "observed_sources":sorted(present),
           "applicability":applicability,
+          "native_outcomes":native_outcomes,
           "normalization_counts":row["normalization_counts"],
           "source_context":{k:float(v) for k,v in features.items() if k.startswith("source_")}
         })
@@ -123,6 +137,8 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
     return {"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v4",
             "data_kind":"runtime_observations_no_ground_truth",
             "model_sha256":bundle.get("_runtime_model_sha256"),
+            "native_snapshot_sha256":native_evidence.snapshot_hash if native_evidence is not None else None,
+            "native_admission":native_admission,
             "window_count":len(results),"accepted":sum(x["decision"]=="accepted" for x in results),
             "abstained":sum(x["decision"]=="abstain" for x in results),
             "results":results}
@@ -133,14 +149,19 @@ def main():
     ap.add_argument("--input",required=True,help="JSONL windows; no labels or scenario fields")
     ap.add_argument("--output",required=True)
     ap.add_argument("--enterprise-profile",help="JSON evidence contract; unresolved identity/source evidence causes abstention")
+    ap.add_argument("--native-evidence-manifest",help="Explicit trusted collector snapshot; SHA256-pinned target-native captures, never client assertions")
     ap.add_argument("--evaluation-time-s",type=float,help="Optional decision time in the same run-relative clock as input windows")
     ap.add_argument("--evaluation-clock-domain",choices=["run_relative"])
     a=ap.parse_args()
     records=[json.loads(line) for line in Path(a.input).read_text().splitlines() if line.strip()]
     bundle=load_bundle(a.models)
     profile=json.loads(Path(a.enterprise_profile).read_text(encoding="utf-8")) if a.enterprise_profile else None
+    if a.native_evidence_manifest and profile is None:
+        raise ValueError("--native-evidence-manifest requires --enterprise-profile")
+    native=load_native_evidence(a.native_evidence_manifest,profile) if a.native_evidence_manifest else None
     result=evaluate_windows(records,bundle,enterprise_profile=profile,
-        evaluation_time_s=a.evaluation_time_s,evaluation_clock_domain=a.evaluation_clock_domain)
+        evaluation_time_s=a.evaluation_time_s,evaluation_clock_domain=a.evaluation_clock_domain,
+        native_evidence=native)
     Path(a.output).write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps({k:result[k] for k in ("protocol_id","window_count","accepted","abstained")},indent=2))
 if __name__=="__main__":main()

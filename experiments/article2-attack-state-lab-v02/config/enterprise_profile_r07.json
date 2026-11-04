@@ -1,5 +1,5 @@
 {
-  "profile_id": "lab02-r07-corporate-evidence-example-v1",
+  "profile_id": "lab02-r07-corporate-evidence-example-v4-native-admission",
   "status": "configurable example requiring validation on the target enterprise",
   "require_verified_entity": true,
   "max_delivery_lag_s": 30.0,
@@ -12,5 +12,17 @@
     "q4": [["endpoint", "auth", "application"]],
     "q5": [["endpoint"], ["flow", "application"]]
   },
-  "interpretation": "Each inner array is an OR clause; every clause must have observed evidence. Missing verified entity correlation or modality causes abstention, never q0. An anonymous server session can establish correlation without Source Trust identity or authorization; its state is session-scoped. State requirements are deployment policy, not a learned validation result or ATT&CK tactic mapping."
+  "native_outcome_evidence": {
+    "policy_id": "lab02-target-native-v3-admission-and-q3-q4-outcomes",
+    "collector_id": "lab02-target-native-collector",
+    "max_age_s": 30.0,
+    "protected_assets": ["DMZ", "INTERNAL"],
+    "sensors": {
+      "dmz-native-endpoint": {"asset_id": "DMZ", "source": "endpoint", "execution_units": ["lab02-data-agent.service", "lab02-data-sshd.service"]},
+      "dmz-native-auth": {"asset_id": "DMZ", "source": "auth", "execution_units": ["lab02-data-sshd.service"]},
+      "internal-native-endpoint": {"asset_id": "INTERNAL", "source": "endpoint", "execution_units": ["lab02-data-agent.service", "lab02-data-sshd.service"]},
+      "internal-native-auth": {"asset_id": "INTERNAL", "source": "auth", "execution_units": ["lab02-data-sshd.service"]}
+    }
+  },
+  "interpretation": "Before vectorization, ALL native observations require enrolled sensor/asset/source/execution unit and exact correspondence to an independent pinned snapshot with matching absolute run origin. Unknown/missing native capture refuses the batch with a native_admission diagnostic, never features or q0. Native operations/fields and known snapshot IDs cannot bypass admission by dropping sidecar metadata. Ordinary HTTP/flow and legacy profiles retain their path. Separately, q3/q4 require linked native execution/session outcomes. Repeated stable IDs are rejected before aggregation/inference regardless of receipt. Named data services/sensors are future assignments, not running evidence. HTTPS-only stage must abstain on q3/q4. Collector/transport authentication is external; client verified flags are not proof."
 }

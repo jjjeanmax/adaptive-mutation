@@ -1,0 +1,60 @@
+{
+  "status": "private_bundle_generated_verified_not_deployed",
+  "private_bundle": "/root/lab02-corporate-private-20261104T142610Z",
+  "python": "3.12.3",
+  "cryptography": "41.0.7",
+  "root_and_subdirs_mode": "0700",
+  "all_files_mode": "0600",
+  "all_owned_by_uid": 0,
+  "all_manifest_file_hashes_verified": true,
+  "all_certificate_signatures_and_key_pairs_verified": true,
+  "role_manifest_file_counts": {
+    "internal": 12,
+    "dmz": 6
+  },
+  "operator_only_secrets_excluded_from_role_manifests": true,
+  "top_manifest_sha256": "506d787b4e7431dd855a3a693e7c9a8429f08935e08c796a4772fc7788ff6936",
+  "public_certificates": {
+    "ca": {
+      "subject": "CN=Lab02 private service CA",
+      "sans": [],
+      "sha256": "f6abf4dcd66343c007b68fb644a5c5825687d9b9bfdabfdee123910c30864aac",
+      "not_after_utc": "2026-12-04T14:26:12+00:00"
+    },
+    "dmz_server": {
+      "subject": "CN=api.lab.test",
+      "sans": [
+        "api.lab.test",
+        "10.10.10.10"
+      ],
+      "sha256": "d44ed46828ac1c7ff4d3cd4a78f539d90eee36de2e3d2337420f86a6223b4cfe",
+      "not_after_utc": "2026-12-04T14:26:12+00:00"
+    },
+    "api_server": {
+      "subject": "CN=api-backend.lab.test",
+      "sans": [
+        "api-backend.lab.test",
+        "10.10.30.10"
+      ],
+      "sha256": "0a2ff349c7f965c1d7c3ea8c050a1ed72374e82946470e2e59e1f797b6f7cb45",
+      "not_after_utc": "2026-12-04T14:26:12+00:00"
+    },
+    "dmz_client": {
+      "subject": "CN=dmz-proxy.lab.test",
+      "sans": [
+        "dmz-proxy.lab.test"
+      ],
+      "sha256": "f25505b325187003451a352ee2cbae67c2431ed696f039e1ed756714035f68ca",
+      "not_after_utc": "2026-12-04T14:26:12+00:00"
+    }
+  },
+  "target_services_activated": false,
+  "host_services_or_network_changed": false,
+  "dependencies_installed": false,
+  "recorded_at_utc": "2026-11-04T14:26:12.478394+00:00",
+  "source_directory": "/root/lab02-corporate-prepare-src-20261104T142610Z",
+  "source_sha256": {
+    "prepare_bundle.py": "73a0b39dced3d0e6fc433452b5a11bfff2cd1b9066e9cdd125440b4baaf67f7a",
+    "corporate_api.py": "f197c2dd5fed016d59e913ff447e1076738be0d23abeb331b759dbbdb7f71cca"
+  }
+}

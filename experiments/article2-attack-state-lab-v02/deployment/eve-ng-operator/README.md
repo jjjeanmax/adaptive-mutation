@@ -1,0 +1,87 @@
+# Bounded operator path for USERS
+
+Status: source and failure-boundary fixtures only. No console port, guest file,
+credential, VM or service was changed by preparing these helpers. Native EVE
+argv/chroot/listener formats and first-boot behavior still need verification.
+
+The actor nodes keep **one data NIC and no guest SSH**. The controller connects
+to the pinned EVE host over SSH, discovers the actual running node6/7 QEMU
+process and its serial listener, and opens an SSH `direct-tcpip` channel to that
+**existing loopback listener**. It creates no listening socket or port forward
+visible to the network. It validates the exact lab UUID, node, MAC, executable,
+runtime root/cwd, start ticks and owned listening socket. It never calculates
+ports from node IDs. Wildcard listeners, missing serial data, extra NICs,
+duplicate processes and changed process identity cause refusal. If EVE binds
+the console to `0.0.0.0`, stop and review its native console binding first;
+connecting to that port via localhost does not turn it into a loopback listener.
+
+`inventory` performs read-only discovery. `health` performs a fixed hostname,
+unprivileged account, MAC and IPv4 check. `normal` is allowed only on USERS6
+and invokes precisely the existing three-request HTTPS client, with a 30-second
+guest timeout. There is no arbitrary command, URL, repeat count or attack action.
+The shell must be exclusively idle and already auto-logged-in as `lab02`;
+the controller sends no username/password or Ctrl-C and does not displace an
+HTML console client. Close that client before using the operator helper.
+
+Use the EVE host's newly verified address and its existing pinned host-key file.
+The two enrolled addresses are `.10` (selected static address) and `.129`
+(previous observed DHCP address); neither is assumed currently reachable.
+For example, from a Python environment already containing Paramiko:
+
+```powershell
+python operator_console.py inventory --node 6 --host 192.168.125.10 `
+  --known-hosts F:/Recherche/EVE-NG/bootstrap/known_hosts
+python operator_console.py health --node 6 --host 192.168.125.10 `
+  --known-hosts F:/Recherche/EVE-NG/bootstrap/known_hosts
+python operator_console.py normal --node 6 --username alice `
+  --known-hosts F:/Recherche/EVE-NG/bootstrap/known_hosts
+```
+
+SSH authentication uses an interactive hidden prompt, an explicitly selected
+operator key file, or the scoped `LAB02_EVE_OPERATOR_PASSWORD` environment
+variable via `--password-env LAB02_EVE_OPERATOR_PASSWORD`. No password is an
+argument or console command. Host trust uses `RejectPolicy`, never automatic
+host-key acceptance. Raw terminal output and transport exception text are not
+printed or published. Output is a sanitized **operator/control receipt**;
+retain it in the private operator journal, outside observations and model input.
+Only actual target service logs are observations.
+
+## Offline normal-client staging
+
+`stage_users_offline.py` runs locally as root on EVE. It requires an actual
+first-booted, subsequently stopped **node6 mutable runtime COW** at the fixed
+lab path. It never creates the EVE runtime or edits a sealed/shared source.
+Review/discover the directory and current COW SHA before invoking it. First
+boot is needed so the native `lab02` account and hostname exist; if the runtime
+has not been created by EVE, the helper refuses rather than guessing it.
+
+It rechecks absence of QEMU/open-file users, the exact four-layer qcow2 chain
+and enrolled source hashes; verifies a private COW backup; then customizes only
+that COW with networking disabled. Standard image locking remains enabled.
+Keep the node stopped throughout this explicit maintenance operation. On any
+failure, retain the private backup/logs and do not restart or silently retry.
+There is no automatic restore, overwrite, deletion, rebase or node start.
+
+The only credential deployed is the selected `alice` **or** `bob` entry from
+the SHA-verified private bundle. The public CA and exact reviewed normal-client
+revision are staged; CA keys, the other user's password, models, labels and GT
+are excluded. The credential file is owned by native `lab02`, mode0600. No
+secret content enters argv, console commands, stdout or the source repository.
+
+An explicit optional `--configure-lab-dns` stages one owned resolved drop-in to
+the authoritative INTERNAL DNS `10.10.30.10` for `lab.test`, with no fallback
+resolver. It changes no NIC, route, firewall or SSH setting. Check effective
+DNS and real routed UDP/TCP53 delivery after boot; configuration alone is not
+a DNS measurement. Existing owned destinations cause refusal.
+
+```bash
+sudo python3 stage_users_offline.py \
+  --runtime /opt/unetlab/tmp/0/94871580-6c4a-417b-bd0b-ef8751df3ce3/6 \
+  --expected-runtime-sha256 ACTUAL_REVIEWED_COW_SHA256 \
+  --operator-bundle /root/lab02-corporate-private-20261104T142610Z \
+  --normal-client /root/reviewed-deployment/corporate-services/normal_client.py \
+  --username alice --configure-lab-dns
+```
+
+These are deployment examples, not executed operations. Guest identity is an
+operator targeting guard, never a Source Trust or attack-state assertion.
