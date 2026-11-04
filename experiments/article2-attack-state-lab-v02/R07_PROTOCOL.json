@@ -1,5 +1,5 @@
 {
-  "protocol_id": "lab02-r07-p1-p2-p3-source-trust-v3",
+  "protocol_id": "lab02-r07-p1-p2-p3-source-trust-v4",
   "data_kind": "synthetic controlled telemetry fixture for pipeline integration; external flow benchmark reported separately",
   "seed": 20261107,
   "families_per_scenario": 30,
@@ -137,5 +137,12 @@
     "minimum_benign_validation_windows": 100,
     "failure_policy": "if benign validation support is insufficient, that technique is uncalibrated and prediction threshold is set above 1 (fail closed)",
     "reporting": "per-technique TP/FP/FN/TN, Precision/Recall/F1 and validation calibration details"
+  },
+  "feature_semantics": {
+    "network_service_discovery": "Vertical probing: small host set and broad destination-port diversity.",
+    "remote_system_discovery": "Horizontal probing: broad host set and narrow destination-port diversity.",
+    "active_network_scanning": "Broad host and service coverage.",
+    "exfiltration_over_c2_channel": "Endpoint collection events correlated with outbound flow to an external destination.",
+    "leakage_control": "Scenario IDs and labels remain excluded from features; semantics are derived only from observed event fields."
   }
 }
