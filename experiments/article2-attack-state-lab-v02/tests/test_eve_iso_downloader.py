@@ -24,6 +24,8 @@ class EveIsoDownloaderTests(unittest.TestCase):
         self.root = pathlib.Path(self.temp.name)
         self.mode = "valid"
         self.requests = []
+        self.stalled_once = False
+        self.release_stall = threading.Event()
         owner = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -41,6 +43,13 @@ class EveIsoDownloaderTests(unittest.TestCase):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 try:
+                    if owner.mode == "stall_once" and start == 0 and end != 0 and not owner.stalled_once:
+                        owner.stalled_once = True
+                        self.wfile.write(body[:4096])
+                        self.wfile.flush()
+                        owner.release_stall.wait(timeout=30)
+                        self.wfile.write(body[4096:])
+                        return
                     self.wfile.write(body)
                 except (BrokenPipeError, ConnectionResetError):
                     pass
@@ -53,17 +62,19 @@ class EveIsoDownloaderTests(unittest.TestCase):
         self.thread.start()
 
     def tearDown(self):
+        self.release_stall.set()
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(timeout=5)
         self.temp.cleanup()
 
-    def invoke(self, digest=DIGEST):
+    def invoke(self, digest=DIGEST, read_timeout=120):
         return subprocess.run(
             [POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HELPER),
              "-Connections", "8", "-IsoDirectory", str(self.root),
              "-Url", f"http://127.0.0.1:{self.server.server_port}/test.iso",
-             "-ExpectedBytes", str(len(PAYLOAD)), "-ExpectedSha256", digest],
+             "-ExpectedBytes", str(len(PAYLOAD)), "-ExpectedSha256", digest,
+             "-ReadTimeoutSeconds", str(read_timeout)],
             capture_output=True, text=True, timeout=90,
         )
 
@@ -110,6 +121,16 @@ class EveIsoDownloaderTests(unittest.TestCase):
         self.assertFalse((self.root / "eve-pro-prod-bm-7.4.0-2-full.iso").exists())
         self.assertEqual((self.root / "eve-pro-prod-bm-7.4.0-2-full.iso.assembling").read_bytes(), PAYLOAD)
         self.assertEqual(len(list(self.root.rglob("part-*.bin"))), 8)
+
+    def test_stalled_body_retries_from_saved_prefix_and_verifies_hash(self):
+        self.mode = "stall_once"
+        result = self.invoke(read_timeout=1)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(self.stalled_once)
+        chunk_size = (len(PAYLOAD) + 7) // 8
+        self.assertIn((4096, chunk_size - 1), self.requests)
+        final = self.root / "eve-pro-prod-bm-7.4.0-2-full.iso"
+        self.assertEqual(hashlib.sha256(final.read_bytes()).hexdigest(), DIGEST)
 
 
 if __name__ == "__main__":

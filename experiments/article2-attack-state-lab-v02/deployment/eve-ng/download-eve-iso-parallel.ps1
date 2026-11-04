@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet(4,8)][int]$Connections = 4,
+    [ValidateRange(1,3600)][int]$ReadTimeoutSeconds = 120,
     [string]$IsoDirectory = 'F:\Recherche\EVE-NG\ISO',
     [uri]$Url = 'https://customers.eve-ng.net/eve-pro-prod-bm-7.4.0-2-full.iso',
     [long]$ExpectedBytes = 10549059584,
@@ -76,9 +77,38 @@ try {
         Write-Output "Sequential bytes preserved: $preserved"
     }
     $worker = {
-        param([string]$Address,[long]$From,[long]$To,[long]$Total,[string]$PartPath)
+        param([string]$Address,[long]$From,[long]$To,[long]$Total,[string]$PartPath,[int]$ReadTimeoutSeconds)
         $ErrorActionPreference = 'Stop'
         Add-Type -AssemblyName System.Net.Http
+        # Some .NET Framework HTTP streams ignore ReadAsync cancellation while idle.
+        # Race every read against a separate timer and close the socket on inactivity.
+        Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+public static class EveIsoReadDeadline {
+    public static async Task<int> ReadAsync(Stream stream, byte[] buffer, int seconds, CancellationToken cancellation) {
+        using (var readCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+        using (var timerCancellation = new CancellationTokenSource()) {
+            Task<int> read = stream.ReadAsync(buffer, 0, buffer.Length, readCancellation.Token);
+            Task timer = Task.Delay(TimeSpan.FromSeconds(seconds), timerCancellation.Token);
+            try {
+                Task completed = await Task.WhenAny(read, timer).ConfigureAwait(false);
+                if (!Object.ReferenceEquals(completed, read)) {
+                    // Observe a later socket/cancellation failure without waiting on a stuck read.
+                    Task observer = read.ContinueWith(faulted => { var ignored = faulted.Exception; },
+                        CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                        TaskScheduler.Default);
+                    try { stream.Dispose(); } finally { readCancellation.Cancel(); }
+                    throw new TimeoutException("HTTP body read was inactive for " + seconds + " seconds; retained bytes will be resumed.");
+                }
+                return await read.ConfigureAwait(false);
+            } finally { timerCancellation.Cancel(); }
+        }
+    }
+}
+'@
         $wanted = $To-$From+1
         for ($attempt=1; $attempt -le 4; $attempt++) {
             $current = if (Test-Path -LiteralPath $PartPath) { (Get-Item -LiteralPath $PartPath).Length } else { [long]0 }
@@ -100,7 +130,7 @@ try {
                 $inputStream = $reply.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
                 $outputStream = [IO.File]::Open($PartPath,[IO.FileMode]::Append,[IO.FileAccess]::Write,[IO.FileShare]::Read)
                 $buffer = New-Object byte[] (1MB)
-                while (($count=$inputStream.ReadAsync($buffer,0,$buffer.Length,$cancellation.Token).GetAwaiter().GetResult()) -gt 0) {
+                while (($count=[EveIsoReadDeadline]::ReadAsync($inputStream,$buffer,$ReadTimeoutSeconds,$cancellation.Token).GetAwaiter().GetResult()) -gt 0) {
                     if ($outputStream.Length+$count -gt $wanted) { throw 'Range response exceeds expected extent.' }
                     $outputStream.Write($buffer,0,$count)
                 }
@@ -123,7 +153,7 @@ try {
         $partPath=Join-Path $partsRoot ('part-{0:D2}.bin' -f $index)
         if ((Test-Path -LiteralPath $partPath) -and ((Get-Item -LiteralPath $partPath).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Range part is a reparse point.' }
         $parts += [pscustomobject]@{path=$partPath;bytes=$to-$from+1}
-        $jobs += Start-Job -ScriptBlock $worker -ArgumentList @($Url.AbsoluteUri,$from,$to,$ExpectedBytes,$partPath)
+        $jobs += Start-Job -ScriptBlock $worker -ArgumentList @($Url.AbsoluteUri,$from,$to,$ExpectedBytes,$partPath,$ReadTimeoutSeconds)
     }
     $pending=@($jobs)
     while ($pending.Count -gt 0) {

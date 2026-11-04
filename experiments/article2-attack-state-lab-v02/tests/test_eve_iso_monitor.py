@@ -45,10 +45,34 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(self.monitor.sample(now=300)["state"], "stalled")
         self.part(0, b"x")
         sample = self.monitor.sample(now=301)
-        self.assertEqual(sample["state"], "downloading")
+        self.assertEqual(sample["state"], "stalled_ranges")
         self.assertEqual(sample["seconds_without_progress"], 0)
         self.assertEqual(sample["part_seconds_without_progress"][1], 301)
         self.assertIsNone(sample["estimated_seconds_remaining"])
+
+    def test_partial_stall_is_visible_despite_total_progress_and_clears_on_resume(self):
+        for index in range(8):
+            self.part(index, b"x" * 5)
+        self.monitor.sample(now=0)
+        self.part(0, b"x" * 13)  # Completed range must not be called stalled.
+        self.monitor.sample(now=1)
+        self.part(1, b"x" * 6)  # Other unfinished ranges remain stuck.
+        sample = self.monitor.sample(now=300)
+        self.assertEqual(sample["state"], "stalled_ranges")
+        self.assertEqual(sample["phase"], "downloading")
+        self.assertEqual(sample["stalled_range_indices"], [2, 3, 4, 5, 6, 7])
+        self.assertEqual(sample["seconds_without_progress"], 0)
+        self.assertIn("Часть загрузок не растёт 5 минут", MODULE.render_html(sample))
+        for index in range(1, 8):
+            self.part(index, b"x" * 7)
+        resumed = self.monitor.sample(now=301)
+        self.assertEqual(resumed["state"], "downloading")
+        self.assertEqual(resumed["stalled_range_indices"], [])
+        self.monitor.final.write_bytes(PAYLOAD)
+        final = self.monitor.sample(now=601)
+        self.assertEqual(final["state"], "verifying")
+        self.assertEqual(final["stalled_range_indices"], [])
+        self.assertEqual(self.monitor.verify(final)["state"], "verified")
 
     def test_complete_parts_are_not_a_verified_iso(self):
         for index in range(8):

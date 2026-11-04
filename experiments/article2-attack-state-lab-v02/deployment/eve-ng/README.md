@@ -90,7 +90,9 @@ a separate name, and resumes its own parts on a later run with the same number
 of connections. It publishes the final ISO only after checking its length and
 SHA256. Parts and failed assemblies are retained; do not run both downloaders
 at once. A local HTTP integration suite checks range validation, resume and
-checksum refusal without downloading an ISO.
+checksum refusal without downloading an ISO. Body reads have an explicit
+120-second inactivity limit (`-ReadTimeoutSeconds`); a timed-out connection is
+closed and its verified byte range resumes from the saved length.
 
 Monitor the eight-part transfer from the repository root (run only one monitor):
 

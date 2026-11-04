@@ -69,7 +69,11 @@ class Monitor:
             if unfinished and all(speed for _, speed in unfinished) else None
         phase = "verifying" if final_size is not None else "assembling" if assembled is not None else "downloading"
         stalled = now - self.last_progress >= self.stall_seconds
-        state = "invalid_extent" if invalid else "stalled" if stalled and phase != "verifying" else phase
+        stalled_ranges = [i for i, (length, expected) in enumerate(zip(lengths, expected_lengths))
+                          if length < expected and now - self.part_last_progress[i] >= self.stall_seconds] \
+            if phase == "downloading" else []
+        state = "invalid_extent" if invalid else "stalled" if stalled and phase != "verifying" else \
+            "stalled_ranges" if stalled_ranges else phase
         return {"time_utc": datetime.now(timezone.utc).isoformat(), "state": state,
                 "phase": phase, "downloaded_bytes": saved, "expected_bytes": self.expected_bytes,
                 "percent": round(100 * saved / self.expected_bytes, 3),
@@ -80,6 +84,7 @@ class Monitor:
                 "part_bytes": lengths, "assembly_bytes": assembled, "final_bytes": final_size,
                 "part_expected_bytes": expected_lengths, "part_bytes_per_second": part_rates,
                 "part_seconds_without_progress": [round(now - moment, 1) for moment in self.part_last_progress],
+                "stalled_range_indices": stalled_ranges,
                 "invalid_parts": invalid, "iso_path": str(self.final),
                 "expected_sha256": self.expected_sha256,
                 "installation_status": "not_assessed; verified ISO does not mean EVE is installed"}
@@ -103,6 +108,7 @@ class Monitor:
 def render_html(status):
     labels = {"downloading": "Загрузка", "assembling": "Сборка ISO", "verifying": "Проверка SHA256",
               "verified": "ISO проверен", "stalled": "Нет прогресса 5 минут", "read_error": "Ошибка чтения",
+              "stalled_ranges": "Часть загрузок не растёт 5 минут",
               "verification_failed": "Проверка не пройдена", "invalid_extent": "Некорректный размер части"}
     text = lambda value: escape(str(value))
     downloaded, expected = status.get("downloaded_bytes", 0), status.get("expected_bytes", EXPECTED_BYTES)
@@ -126,6 +132,7 @@ def render_html(status):
 <p>{downloaded / 1e9:.3f} / {expected / 1e9:.3f} GB · {percent:.1f}%</p><progress max="100" value="{percent}"></progress>
 <p>Скорость: {f"{speed / 1e6:.2f} MB/s" if speed is not None else "ожидает замера"}. Осталось примерно: {f"{eta / 60:.0f} мин" if eta is not None else "ожидает замера"}.</p>
 <p class="note">Оценка по самой медленной незавершённой части; время сборки и проверки не включено. Обновление каждые 30 секунд.</p>
+<p>Не растут части: {text(", ".join(str(i + 1) for i in status.get("stalled_range_indices", [])) or "нет")}. Номера соответствуют таблице.</p>
 <table><tr><th>Часть</th><th>GB</th><th>MB/s</th><th>Без роста, с</th></tr>{"".join(rows)}</table>
 <p>SHA256: <code>{text(status.get("actual_sha256", "ещё не проверен"))}</code></p>
 <p>Ожидается: <code>{text(status.get("expected_sha256", EXPECTED_SHA256))}</code></p>
