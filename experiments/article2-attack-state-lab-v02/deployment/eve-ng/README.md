@@ -92,6 +92,20 @@ SHA256. Parts and failed assemblies are retained; do not run both downloaders
 at once. A local HTTP integration suite checks range validation, resume and
 checksum refusal without downloading an ISO.
 
+Monitor the eight-part transfer from the repository root (run only one monitor):
+
+```powershell
+.\.venv\Scripts\python.exe -u experiments\article2-attack-state-lab-v02\deployment\eve-ng\monitor-eve-iso.py --interval 30
+```
+
+It updates `F:\Recherche\EVE-NG\status.html`, `iso-monitor.status.json` and
+`iso-monitor.history.jsonl` every 30 seconds. The HTML refreshes locally and
+shows progress, per-part speeds, stalls and an approximate time based on the
+slowest unfinished part. `--once` takes one sample. The monitor reads download
+files without starting transfers or changing processes; it checks final size
+and SHA256 independently before reporting `verified`. A verified ISO does not
+mean that EVE-NG or the corporate lab is installed.
+
 The explicit warning switch is appropriate only while the recorded read-only
 storage check remains applicable. Prepare the VM independently (this can run
 while the download is in progress; it cannot boot an unverified image):
