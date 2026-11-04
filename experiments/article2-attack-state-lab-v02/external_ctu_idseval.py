@@ -101,7 +101,7 @@ def load_archive(archive,window_s=1):
 def evaluate(archive,out,window_s=1,target_fpr=0.01):
  rows,stats,mixed=load_archive(archive,window_s=window_s)
  captures=sorted(stats)
- y=[];pred=[];scores=[];folds=[]
+ y=[];pred=[];cal_pred=[];scores=[];folds=[]
  # Leave-one-complete-capture-out. No random flow split and no capture/IP/time identifiers as features.
  for held in captures:
   train=[r for r in rows if r["capture"]!=held]
@@ -131,19 +131,29 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
    threshold=0.5
    calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,"threshold":threshold,"calibrated":False,"reason":"insufficient independent benign calibration windows"}
   model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
-  model.fit(xtr,ytr); prob=model.predict_proba(xte)[:,1]; yp=(prob>=threshold).astype(int)
-  y.extend(yte.tolist()); pred.extend(yp.tolist()); scores.extend(prob.tolist())
-  tn,fp,fn,tp=confusion_matrix(yte,yp,labels=[0,1]).ravel()
-  p,r,f,s=precision_recall_fscore_support(yte,yp,labels=[0,1],zero_division=0)
+  model.fit(xtr,ytr); prob=model.predict_proba(xte)[:,1]
+  yp_fixed=(prob>=0.5).astype(int); yp_cal=(prob>=threshold).astype(int)
+  y.extend(yte.tolist()); pred.extend(yp_fixed.tolist()); cal_pred.extend(yp_cal.tolist()); scores.extend(prob.tolist())
+  tn,fp,fn,tp=confusion_matrix(yte,yp_fixed,labels=[0,1]).ravel()
+  p,r,f,s=precision_recall_fscore_support(yte,yp_fixed,labels=[0,1],zero_division=0)
+  tn2,fp2,fn2,tp2=confusion_matrix(yte,yp_cal,labels=[0,1]).ravel()
+  p2,r2,f2,s2=precision_recall_fscore_support(yte,yp_cal,labels=[0,1],zero_division=0)
   folds.append({"held_out_capture":held,"windows":len(test),"benign":int((yte==0).sum()),
-   "malicious":int((yte==1).sum()),"accuracy":float(accuracy_score(yte,yp)),
-   "precision_malicious":float(p[1]),"recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
-   "fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
-   "threshold":threshold,"calibration":calibration,
-   "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}})
+   "malicious":int((yte==1).sum()),
+   "fixed_0_5":{"accuracy":float(accuracy_score(yte,yp_fixed)),"precision_malicious":float(p[1]),
+    "recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
+    "fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
+    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}},
+   "crossfit_calibrated":{"accuracy":float(accuracy_score(yte,yp_cal)),"precision_malicious":float(p2[1]),
+    "recall_malicious":float(r2[1]),"f1_malicious":float(f2[1]),
+    "fpr":float(fp2/max(1,fp2+tn2)) if tn2+fp2 else None,
+    "threshold":threshold,"calibration":calibration,
+    "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}}})
  if not y: raise RuntimeError("no valid capture-held-out folds")
  tn,fp,fn,tp=confusion_matrix(y,pred,labels=[0,1]).ravel()
  p,r,f,s=precision_recall_fscore_support(y,pred,labels=[0,1],zero_division=0)
+ tn2,fp2,fn2,tp2=confusion_matrix(y,cal_pred,labels=[0,1]).ravel()
+ p2,r2,f2,s2=precision_recall_fscore_support(y,cal_pred,labels=[0,1],zero_division=0)
  report={
   "protocol_id":"ctu-idseval6-leave-one-capture-out-v1",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
@@ -153,11 +163,15 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   "features":list(FEATURES),"excluded_fields":["source/destination IP","UID","timestamp","capture filename","label","detailedlabel"],
   "labels":"only homogeneous Benign/Malicious windows; Background and mixed-label windows excluded and counted",
   "capture_stats":stats,"capture_count":len(stats),"mixed_windows_excluded":mixed,\n  "dataset_archive_sha256":hashlib.sha256(Path(archive).read_bytes()).hexdigest(),
-  "pooled_out_of_capture":{"windows":len(y),"accuracy":float(accuracy_score(y,pred)),
+  "pooled_out_of_capture_fixed_threshold_0_5":{"windows":len(y),"accuracy":float(accuracy_score(y,pred)),
    "precision_malicious":float(p[1]),"recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
    "macro_f1":float(np.mean(f)),"fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
    "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
    "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}},
+  "pooled_out_of_capture_crossfit_calibrated":{"windows":len(y),"accuracy":float(accuracy_score(y,cal_pred)),
+   "precision_malicious":float(p2[1]),"recall_malicious":float(r2[1]),"f1_malicious":float(f2[1]),
+   "macro_f1":float(np.mean(f2)),"fpr":float(fp2/max(1,fp2+tn2)) if tn2+fp2 else None,
+   "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}},
   "folds":folds,
   "limitations":["Flow-only benchmark; cannot validate API, IAM, VPN identity, endpoint, q0-q5 or multi-stage state estimation.",
    "Dataset has six correlated captures and rule-derived flow labels; capture holdout is required but does not make it production enterprise traffic.",
