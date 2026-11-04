@@ -145,7 +145,7 @@ def run(dataset,outdir,seed=20261107):
  for j,meta in enumerate(classifier.taxonomy["mappings"]):
   tn,fp,fn,tp=__import__("sklearn.metrics",fromlist=["confusion_matrix"]).confusion_matrix(yte[:,j],ypred[:,j],labels=[0,1]).ravel()
   per_behavior.append({"behavior":meta["behavior"],"attack_ids":meta.get("attack_ids",[]),
-   "mapping_status":meta.get("mapping_status"),"threshold":classifier.threshold,
+   "mapping_status":meta.get("mapping_status"),"threshold":float(classifier.thresholds[j]),"validation_calibration":technique_calibration[j],
    "support_positive":int(per_s[j]),"tp":int(tp),"fp":int(fp),"fn":int(fn),"tn":int(tn),
    "precision":float(per_p[j]),"recall":float(per_r[j]),"f1":float(per_f[j])})
  composite={}
@@ -166,7 +166,8 @@ def run(dataset,outdir,seed=20261107):
  report["technique_classifier"]={"labels":[{"behavior":x["behavior"],"attack_ids":x.get("attack_ids",[]),
    "mapping_status":x.get("mapping_status"),"conditional_candidates":x.get("conditional_candidates",[])}
    for x in classifier.taxonomy["mappings"]],
-  "threshold":classifier.threshold,"macro_precision":float(pr),"macro_recall":float(re),
+  "thresholds":{label:float(classifier.thresholds[j]) for j,label in enumerate(labels)},
+  "validation_calibration":technique_calibration,"macro_precision":float(pr),"macro_recall":float(re),
   "macro_f1":float(ff),"per_behavior":per_behavior,"composite_scenarios":composite}
  # M9: paired bootstrap by complete held-out family, not by correlated windows.
  fams=sorted(ids["test"]);index={f:[i for i,(r,x) in enumerate(parts["test"]) if r["family_id"]==f] for f in fams}
