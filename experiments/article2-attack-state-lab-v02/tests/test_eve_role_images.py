@@ -3,9 +3,12 @@ import base64
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 DEPLOYMENT = Path(__file__).resolve().parents[1] / "deployment" / "eve-ng"
 spec = importlib.util.spec_from_file_location("role_image_config", DEPLOYMENT / "role_image_config.py")
@@ -18,7 +21,119 @@ def plan(role):
     return json.loads((DEPLOYMENT / "role-profiles" / f"{role}.network.json").read_text())
 
 
+def noble_layout(expanded=False):
+    # Actual pinned cloud-image layout: growing qcow2 to 12 GiB leaves a 2.5 GiB root.
+    end = 12 * 1024**3 - 1024**2 - 1 if expanded else 3758079487
+    spans = [(14, 1048576, 5242879), (15, 5242880, 116391935),
+             (16, 116391936, 1073742335), (1, 1074790400, end)]
+    return {"roots": ["/dev/sda1"], "mountpoints": {"/dev/sda1": "/"},
+            "partition_table": "gpt", "filesystem": "ext4", "disk_bytes": 12 * 1024**3,
+            "sector_bytes": 512,
+            "partitions": [{"part_num": n, "part_start": start, "part_end": finish,
+                            "part_size": finish - start + 1} for n, start, finish in spans],
+            "statvfs": {"frsize": 4096, "blocks": (end - 1074790400 + 1) // 4096 - 16384}}
+
+
 class RoleImageContractTests(unittest.TestCase):
+    def managed_ssh_fixture(self, root):
+        root = Path(root)
+        for directory in ("etc/lab02", "etc/systemd/system/ssh.service.requires", "usr/lib/systemd/system"):
+            (root / directory).mkdir(parents=True, exist_ok=True)
+        (root / "usr/lib/systemd/system/ssh.socket").write_text("[Socket]\nListenStream=22\n")
+        dependency = root / "etc/systemd/system/ssh.service.requires/ssh.socket"
+        mask = root / "etc/systemd/system/ssh.socket"
+        try:
+            dependency.symlink_to("/usr/lib/systemd/system/ssh.socket")
+            mask.symlink_to("/dev/null")
+        except OSError as error:
+            if os.name == "nt" and getattr(error, "winerror", None) == 1314:
+                self.skipTest("Native symlink regression runs on Linux; Windows lacks symlink privilege")
+            raise
+        return dependency, mask
+
+    def test_native_requires_mask_conflict_is_removed_without_unmasking_or_changing_units(self):
+        namespace = {"__name__": "fixture"}
+        exec(compile(config.managed_ssh_dependency_repair_script(), "managed-ssh-dependency-fix.py", "exec"), namespace)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); dependency, mask = self.managed_ssh_fixture(root)
+            other = dependency.parent / "other.service"; other.write_text("keep another native dependency")
+            vendor = root / "usr/lib/systemd/system/ssh.socket"; before = vendor.read_bytes()
+            self.assertTrue(dependency.is_symlink()); self.assertEqual(os.readlink(mask), "/dev/null")
+            record = namespace["repair"](root)
+            self.assertFalse(dependency.is_symlink()); self.assertFalse(dependency.exists())
+            self.assertEqual(os.readlink(mask), "/dev/null")
+            self.assertEqual(vendor.read_bytes(), before); self.assertTrue(other.exists())
+            self.assertEqual(record["original_target"], "/usr/lib/systemd/system/ssh.socket")
+            self.assertEqual(json.loads((root / "etc/lab02/ssh-socket-dependency-repair.json").read_text()), record)
+
+    def test_native_requires_fix_refuses_unknown_target_missing_link_or_unmasked_socket(self):
+        namespace = {"__name__": "fixture"}
+        exec(compile(config.managed_ssh_dependency_repair_script(), "managed-ssh-dependency-fix.py", "exec"), namespace)
+        for alteration in ("unknown-target", "missing-link", "unmasked-socket"):
+            with self.subTest(alteration=alteration), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory); dependency, mask = self.managed_ssh_fixture(root)
+                if alteration == "unknown-target":
+                    dependency.unlink(); dependency.symlink_to("/unreviewed/unit")
+                elif alteration == "missing-link":
+                    dependency.unlink()
+                else:
+                    mask.unlink(); mask.symlink_to("/usr/lib/systemd/system/ssh.socket")
+                with self.assertRaises(ValueError):
+                    namespace["repair"](root)
+                self.assertFalse((root / "etc/lab02/ssh-socket-dependency-repair.json").exists())
+                if alteration != "missing-link":
+                    self.assertTrue(dependency.is_symlink())
+
+    def test_only_managed_role_seeds_receive_native_ssh_dependency_repair(self):
+        for role in config.ROLES:
+            seed = config.render_seed(plan(role), role, PUBLIC)
+            self.assertEqual("managed-ssh-dependency-fix.py" in seed, role in ("edge", "dmz", "internal", "mtd"))
+
+    def test_guestfish_layout_capture_uses_observed_device_to_mountpoint_map(self):
+        layout = noble_layout()
+        partitions = "\n".join("[%d] = {\n%s\n}" % (index, "\n".join(f"  {k}: {v}" for k, v in part.items()))
+                               for index, part in enumerate(layout["partitions"]))
+        sections = {"roots": "/dev/sda1", "mountpoints": "/dev/sda1: /\n/dev/sda16: /boot\n/dev/sda15: /boot/efi",
+                    "partition_table": "gpt", "disk_bytes": str(layout["disk_bytes"]), "sector_bytes": "512",
+                    "filesystem": "ext4", "partitions": partitions,
+                    "statvfs": "frsize: 4096\nblocks: " + str(layout["statvfs"]["blocks"])}
+        stdout = "\n".join(f"__LAB02_{name}__\n{value}" for name, value in sections.items()) + "\n"
+        with patch.object(config.subprocess, "run", return_value=SimpleNamespace(stdout=stdout)) as run:
+            captured = config.capture_root_layout("/new-overlay.qcow2.partial")
+        self.assertEqual(captured["partitions"], layout["partitions"])
+        self.assertTrue(config.plan_root_growth(captured)["needs_growth"])
+        self.assertIn("--ro", run.call_args.args[0])
+        self.assertIn("\nmountpoints\n", run.call_args.kwargs["input"])
+
+    def test_virtual_disk_growth_does_not_count_as_root_filesystem_growth(self):
+        before = noble_layout()
+        measured = config.plan_root_growth(before)
+        self.assertEqual(before["disk_bytes"], 12 * 1024**3)
+        self.assertLess(measured["root_filesystem_bytes"], 3 * 1024**3)
+        self.assertTrue(measured["needs_growth"])
+        self.assertGreater(measured["target_partition_bytes"], 10 * 1024**3)
+        after = noble_layout(expanded=True)
+        config.verify_root_growth(before, after)
+        after["statvfs"] = before["statvfs"]
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            config.verify_root_growth(before, after)
+
+    def test_root_growth_rejects_unsupported_or_overlapping_layouts_and_boot_changes(self):
+        cases = []
+        layout = noble_layout(); layout["filesystem"] = "xfs"; cases.append(layout)
+        layout = noble_layout(); layout["partition_table"] = "msdos"; cases.append(layout)
+        layout = noble_layout(); layout["partitions"].reverse(); cases.append(layout)
+        layout = noble_layout(); layout["partitions"][-1]["part_start"] = 1024; cases.append(layout)
+        layout = noble_layout(); layout["statvfs"]["blocks"] = True; cases.append(layout)
+        for layout in cases:
+            with self.subTest(layout=layout), self.assertRaises(ValueError):
+                config.plan_root_growth(layout)
+        after = noble_layout(expanded=True)
+        after["partitions"][0]["part_end"] -= 512
+        after["partitions"][0]["part_size"] -= 512
+        with self.assertRaisesRegex(ValueError, "boot partitions"):
+            config.verify_root_growth(noble_layout(), after)
+
     def test_six_plans_are_isolated_mac_matched_and_have_no_live_topology_claim(self):
         all_macs, all_addresses = set(), set()
         for role in config.ROLES:

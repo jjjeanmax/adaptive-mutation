@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "status": "read_only_capacity_audit_with_unapplied_resize_plan",
+  "observed_at_utc": "2026-11-04T14:23:00.0359367Z",
+  "follow_up_observed_at_utc": "2026-11-04T14:23:45.6252359Z",
+  "windows": {
+    "total_physical_kib": 66499168,
+    "free_physical_kib_first_sample": 992712,
+    "available_mib_samples": [961, 851],
+    "committed_bytes": 89929457664,
+    "commit_limit_bytes": 93792075776,
+    "percent_committed_in_use": 95,
+    "pagefile_drive": "C:",
+    "pagefile_allocated_mib": 24506,
+    "pagefile_used_mib": 4412,
+    "pagefile_peak_used_mib": 5975,
+    "page_reads_per_second_samples": [7, 19],
+    "page_writes_per_second_samples": [0, 0],
+    "pages_per_second_samples": [120, 192],
+    "kernel_pool_nonpaged_mib": 2061.0,
+    "kernel_pool_paged_mib": 1872.3
+  },
+  "eve_host_guest": {
+    "configured_memory_mib": 24576,
+    "cpu_count": 12,
+    "active_vm_directory": "vm-recovered-20261104T114701Z",
+    "vmx_and_active_pointer_memory_match": true,
+    "memory_total_kib": 24660552,
+    "memory_available_kib": 21962244,
+    "cached_kib": 18270860,
+    "swap_total_kib": 8388604,
+    "swap_used_kib": 0,
+    "memory_psi_some_avg10": 0.0,
+    "memory_psi_full_avg10": 0.0,
+    "io_psi_some_avg300": 0.33,
+    "balloon_kib": 0,
+    "vmw_balloon_module_loaded": true,
+    "open_vm_tools_service": "active",
+    "vmware_guest_api_statistics": "unavailable: host Guest API disabled; toolbox stat commands returned exit 75",
+    "qemu_rss_kib": {"SOC": 806128, "MTD-CONTROLLER": 564168},
+    "image_filesystem_free_kib": 68651656
+  },
+  "running_node_idle_samples": {
+    "SOC": {
+      "configured_memory_mib": 4096,
+      "memory_total_kib": 4009856,
+      "memory_available_kib": 3582208,
+      "anonymous_pages_kib": 65128,
+      "swap_total_kib": 0
+    },
+    "MTD-CONTROLLER": {
+      "configured_memory_mib": 1024,
+      "memory_total_kib": 984556,
+      "memory_available_kib": 680544,
+      "anonymous_pages_kib": 64404,
+      "swap_total_kib": 0
+    }
+  },
+  "selected_plan": {
+    "applied_by_this_audit": false,
+    "outer_vm_memory_mib": 16384,
+    "outer_vm_cpu_count": 12,
+    "guest_memory_mib": {
+      "SOC": 3072,
+      "MTD-CONTROLLER": 768,
+      "EDGE": 2048,
+      "DMZ": 1536,
+      "INTERNAL": 3072,
+      "USERS-QA": 1024,
+      "EXT-ATTACKER": 1024
+    },
+    "guest_memory_total_mib": 12544,
+    "guest_cpu_total": 11,
+    "configured_remainder_before_eve_qemu_overhead_mib": 3840,
+    "separate_kali_vm": "left unchanged"
+  },
+  "limits": [
+    "Samples show Windows pressure and EVE idle availability, not complete-fleet peak capacity.",
+    "No cache flush, VM stop, VMX/pointer change, paging change or unrelated application action was performed by this audit.",
+    "Lower configured memory is a plan; Windows headroom must be measured again after the actual resize.",
+    "Service, database, WAF, IDS and collector load behavior has not been established by these readings."
+  ],
+  "credentials_private_keys_and_process_command_lines_included": false
+}

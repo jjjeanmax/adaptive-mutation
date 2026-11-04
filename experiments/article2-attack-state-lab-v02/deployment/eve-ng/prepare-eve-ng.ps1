@@ -87,8 +87,8 @@ function Resolve-ActiveVm {
         throw 'Active VM pointer has an unsupported schema version or status.'
     }
     if (($pointer.memory_mb -isnot [int] -and $pointer.memory_mb -isnot [long]) -or
-        $pointer.memory_mb -notin @(24576,32768)) {
-        throw 'Active VM pointer memory_mb must be the integer 24576 or 32768.'
+        $pointer.memory_mb -notin @(16384,24576,32768)) {
+        throw 'Active VM pointer memory_mb must be the integer 16384, 24576 or 32768.'
     }
     if ($pointer.vm_directory -isnot [string] -or
         $pointer.vm_directory -cnotmatch '^vm-recovered-[0-9]{8}T[0-9]{6}Z$') {

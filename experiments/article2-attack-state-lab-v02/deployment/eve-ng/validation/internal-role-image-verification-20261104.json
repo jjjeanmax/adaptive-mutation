@@ -1,0 +1,230 @@
+{
+  "running": false,
+  "manifest": {
+    "status": "verified_offline_role_packages_network_image",
+    "profile": "lab02-role-packages-network-v2",
+    "role": "internal",
+    "image": "/opt/unetlab/addons/qemu/linux-lab02-internal/virtioa.qcow2",
+    "image_sha256": "7a5353fca28943834cbfdb513670337c8ecdf43c54f70d487fe8ef9e6d0ac7ca",
+    "common": "/opt/unetlab/addons/qemu/.lab02-golden/common.qcow2",
+    "common_sha256": "660bca401cc0f596f649bd6734da68120741c9d5e99002cb8ab1e097ffe4d5b7",
+    "source_sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+    "package_requests": "bind9,slapd,ldap-utils,postgresql,samba,samba-vfs-modules,python3-flask,python3-psycopg2,python3-ldap3",
+    "package_versions": "/opt/unetlab/addons/qemu/linux-lab02-internal/packages.tsv",
+    "configured_network": "/opt/unetlab/addons/qemu/linux-lab02-internal/seed/configuration.json",
+    "operator_mode": "/opt/unetlab/addons/qemu/linux-lab02-internal/seed/operator-mode.txt",
+    "masked_services": "/opt/unetlab/addons/qemu/linux-lab02-internal/seed/masked-units.txt",
+    "built_utc": "2026-11-04T14:01:27Z",
+    "builder_sha256": "a93e8416cc592de122927920732d405ba7e2b40f7284cc6a2d7525ce52a4fe2f",
+    "config_helper_sha256": "848b4364e3e32c55c3699734cdcf6f4fee8a07710884609e7db3db5cafe19eb0",
+    "libguestfs_cachedir": "/tmp/lab02-role-guestfs.REQmAY",
+    "root_capacity_before": "/opt/unetlab/addons/qemu/linux-lab02-internal/root-before.json",
+    "root_capacity_after": "/opt/unetlab/addons/qemu/linux-lab02-internal/root-after.json",
+    "root_growth": "Offline GPT/root-partition/ext4 expansion on the new overlay only; verified before package installation.",
+    "scope": "Packages and configured static interfaces only; business services masked, forwarding off, actual MACs/boot/isolation/telemetry not verified."
+  },
+  "verified_sha256": "7a5353fca28943834cbfdb513670337c8ecdf43c54f70d487fe8ef9e6d0ac7ca",
+  "image_bytes": 802029568,
+  "mode": "0444",
+  "nlink": 1,
+  "requested_package_versions": {
+    "bind9": "1:9.18.39-0ubuntu0.24.04.9",
+    "slapd": "2.6.10+dfsg-0ubuntu0.24.04.1",
+    "ldap-utils": "2.6.10+dfsg-0ubuntu0.24.04.1",
+    "postgresql": "16+257build1.1",
+    "samba": "2:4.19.5+dfsg-4ubuntu9.8",
+    "samba-vfs-modules": "2:4.19.5+dfsg-4ubuntu9.8",
+    "python3-flask": "3.0.2-1ubuntu1.1",
+    "python3-psycopg2": "2.9.9-1build1",
+    "python3-ldap3": "2.9.1-2"
+  },
+  "qemu_check": {
+    "image-end-offset": 802029568,
+    "total-clusters": 196608,
+    "check-errors": 0,
+    "allocated-clusters": 12221,
+    "filename": "/opt/unetlab/addons/qemu/linux-lab02-internal/virtioa.qcow2.partial",
+    "format": "qcow2",
+    "fragmented-clusters": 946
+  },
+  "root_capacity_before": {
+    "roots": [
+      "/dev/sda1"
+    ],
+    "mountpoints": {
+      "/dev/sda1": "/",
+      "/dev/sda16": "/boot",
+      "/dev/sda15": "/boot/efi"
+    },
+    "partition_table": "gpt",
+    "disk_bytes": 12884901888,
+    "sector_bytes": 512,
+    "filesystem": "ext4",
+    "partitions": [
+      {
+        "part_num": 14,
+        "part_start": 1048576,
+        "part_end": 5242879,
+        "part_size": 4194304
+      },
+      {
+        "part_num": 15,
+        "part_start": 5242880,
+        "part_end": 116391935,
+        "part_size": 111149056
+      },
+      {
+        "part_num": 16,
+        "part_start": 116391936,
+        "part_end": 1073742335,
+        "part_size": 957350400
+      },
+      {
+        "part_num": 1,
+        "part_start": 1074790400,
+        "part_end": 3758079487,
+        "part_size": 2683289088
+      }
+    ],
+    "statvfs": {
+      "bsize": 4096,
+      "frsize": 4096,
+      "blocks": 616653,
+      "bfree": 50494,
+      "bavail": 46398,
+      "files": 327680,
+      "ffree": 238209,
+      "favail": 238209,
+      "fsid": 7125100922379459031,
+      "flag": 4097,
+      "namemax": 255
+    }
+  },
+  "root_capacity_after": {
+    "roots": [
+      "/dev/sda1"
+    ],
+    "mountpoints": {
+      "/dev/sda1": "/",
+      "/dev/sda16": "/boot",
+      "/dev/sda15": "/boot/efi"
+    },
+    "partition_table": "gpt",
+    "disk_bytes": 12884901888,
+    "sector_bytes": 512,
+    "filesystem": "ext4",
+    "partitions": [
+      {
+        "part_num": 14,
+        "part_start": 1048576,
+        "part_end": 5242879,
+        "part_size": 4194304
+      },
+      {
+        "part_num": 15,
+        "part_start": 5242880,
+        "part_end": 116391935,
+        "part_size": 111149056
+      },
+      {
+        "part_num": 16,
+        "part_start": 116391936,
+        "part_end": 1073742335,
+        "part_size": 957350400
+      },
+      {
+        "part_num": 1,
+        "part_start": 1074790400,
+        "part_end": 12883853311,
+        "part_size": 11809062912
+      }
+    ],
+    "statvfs": {
+      "bsize": 4096,
+      "frsize": 4096,
+      "blocks": 2773830,
+      "bfree": 2207671,
+      "bavail": 2203575,
+      "files": 1441792,
+      "ffree": 1352321,
+      "favail": 1352321,
+      "fsid": 7125100922379459031,
+      "flag": 4097,
+      "namemax": 255
+    }
+  },
+  "offline_content_verification": {
+    "role": "internal",
+    "verified_utc": "2026-11-04T14:03:01.465252+00:00",
+    "scope": "Read-only inspection of sealed unbooted image; no runtime service or network validation",
+    "image_sha256": "7a5353fca28943834cbfdb513670337c8ecdf43c54f70d487fe8ef9e6d0ac7ca",
+    "requested_package_state": {
+      "bind9": {
+        "version": "1:9.18.39-0ubuntu0.24.04.9",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "slapd": {
+        "version": "2.6.10+dfsg-0ubuntu0.24.04.1",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "ldap-utils": {
+        "version": "2.6.10+dfsg-0ubuntu0.24.04.1",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "postgresql": {
+        "version": "16+257build1.1",
+        "status": "install ok installed",
+        "architecture": "all"
+      },
+      "samba": {
+        "version": "2:4.19.5+dfsg-4ubuntu9.8",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "samba-vfs-modules": {
+        "version": "2:4.19.5+dfsg-4ubuntu9.8",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "python3-flask": {
+        "version": "3.0.2-1ubuntu1.1",
+        "status": "install ok installed",
+        "architecture": "all"
+      },
+      "python3-psycopg2": {
+        "version": "2.9.9-1build1",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "python3-ldap3": {
+        "version": "2.9.1-2",
+        "status": "install ok installed",
+        "architecture": "all"
+      }
+    },
+    "masked_unit_targets": {
+      "ssh.socket": "/dev/null",
+      "named.service": "/dev/null",
+      "bind9.service": "/dev/null",
+      "slapd.service": "/dev/null",
+      "postgresql.service": "/dev/null",
+      "postgresql@.service": "/dev/null",
+      "smbd.service": "/dev/null",
+      "nmbd.service": "/dev/null",
+      "samba-ad-dc.service": "/dev/null"
+    },
+    "forwarding_configuration": {
+      "ipv4": 0,
+      "ipv6": 0,
+      "runtime_verified": false
+    },
+    "configured_network_integrity_verified_offline": true,
+    "actual_interface_links_verified": false,
+    "filesystem_capacity_bytes": 11361607680,
+    "filesystem_available_bytes": 8609636352,
+    "qemu_check_stage": "Builder check ran on partial before atomic publication; final published image SHA rechecked."
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "manifest": {
+    "status": "verified_offline_role_packages_network_image",
+    "profile": "lab02-role-packages-network-v1",
+    "role": "dmz",
+    "image": "/opt/unetlab/addons/qemu/linux-lab02-dmz/virtioa.qcow2",
+    "image_sha256": "f395edfe4315dcfd453c6b7ab622dd6464189971937cec9f0cb9684a28992975",
+    "common": "/opt/unetlab/addons/qemu/.lab02-golden/common.qcow2",
+    "common_sha256": "660bca401cc0f596f649bd6734da68120741c9d5e99002cb8ab1e097ffe4d5b7",
+    "source_sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+    "package_requests": "apache2,libapache2-mod-security2,modsecurity-crs",
+    "package_versions": "/opt/unetlab/addons/qemu/linux-lab02-dmz/packages.tsv",
+    "configured_network": "/opt/unetlab/addons/qemu/linux-lab02-dmz/seed/configuration.json",
+    "operator_mode": "/opt/unetlab/addons/qemu/linux-lab02-dmz/seed/operator-mode.txt",
+    "masked_services": "/opt/unetlab/addons/qemu/linux-lab02-dmz/seed/masked-units.txt",
+    "built_utc": "2026-11-04T13:48:52Z",
+    "builder_sha256": "b00d58b0bf5ae4e28649f87a263135548bb74160b72a53a712de2e56a21bb057",
+    "config_helper_sha256": "83a060c1e95a7d3176389e20f62e5b3ec6c125aac2341dfc770e38f822b77979",
+    "libguestfs_cachedir": "/tmp/lab02-role-guestfs.hAOmD9",
+    "scope": "Packages and configured static interfaces only; business services masked, forwarding off, actual MACs/boot/isolation/telemetry not verified."
+  },
+  "verified_sha256": "f395edfe4315dcfd453c6b7ab622dd6464189971937cec9f0cb9684a28992975",
+  "image_bytes": 250085376,
+  "mode": "0444",
+  "nlink": 1,
+  "requested_package_versions": {
+    "apache2": "2.4.58-1ubuntu8.17",
+    "libapache2-mod-security2": "2.9.7-1build3",
+    "modsecurity-crs": "3.3.5-2"
+  },
+  "qemu_check": {
+    "image-end-offset": 250085376,
+    "total-clusters": 196608,
+    "check-errors": 0,
+    "allocated-clusters": 3807,
+    "filename": "/opt/unetlab/addons/qemu/linux-lab02-dmz/virtioa.qcow2.partial",
+    "format": "qcow2",
+    "fragmented-clusters": 208
+  },
+  "offline_content_verification": {
+    "role": "dmz",
+    "verified_utc": "2026-11-04T14:02:58.293911+00:00",
+    "scope": "Read-only inspection of sealed unbooted image; no runtime service or network validation",
+    "image_sha256": "f395edfe4315dcfd453c6b7ab622dd6464189971937cec9f0cb9684a28992975",
+    "requested_package_state": {
+      "apache2": {
+        "version": "2.4.58-1ubuntu8.17",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "libapache2-mod-security2": {
+        "version": "2.9.7-1build3",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "modsecurity-crs": {
+        "version": "3.3.5-2",
+        "status": "install ok installed",
+        "architecture": "all"
+      }
+    },
+    "masked_unit_targets": {
+      "ssh.socket": "/dev/null",
+      "apache2.service": "/dev/null"
+    },
+    "forwarding_configuration": {
+      "ipv4": 0,
+      "ipv6": 0,
+      "runtime_verified": false
+    },
+    "configured_network_integrity_verified_offline": true,
+    "actual_interface_links_verified": false,
+    "filesystem_capacity_bytes": 2525810688,
+    "filesystem_available_bytes": 174362624,
+    "qemu_check_stage": "Builder check ran on partial before atomic publication; final published image SHA rechecked."
+  }
+}

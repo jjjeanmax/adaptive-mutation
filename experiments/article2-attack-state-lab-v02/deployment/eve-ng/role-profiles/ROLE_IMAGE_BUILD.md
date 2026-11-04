@@ -3,8 +3,20 @@
 The new role builder extends the verified common Ubuntu image for the six
 remaining compute roles of the current Lab02. It does not change the SOC pilot.
 Local contract/syntax checks and the MTD pilot's successful offline build are
-recorded. Each remaining role needs its own successful build manifest; a
-prepared profile or an in-progress build does not establish a verified image.
+recorded. On 2026-11-04, the attacker, users, EDGE, DMZ and INTERNAL images also
+completed successful offline builds. Their hashes, installed package states,
+service masks and measured filesystem capacity are in the
+[offline verification summary](../validation/role-images-offline-summary-20261104.json)
+and per-role manifests. No role node was started during these builds; operating
+services and actual network links need separate runtime verification.
+
+Separate managed v3 revisions for EDGE, DMZ, INTERNAL and MTD subsequently
+completed builds and read-only content checks. Their
+[v3 verification summary](../validation/role-images-v3-offline-summary-20261104.json)
+records the repaired native SSH dependency and all four new image hashes. The
+original six role paths, previous manifests and checksums are preserved;
+EXT-ATTACKER and USERS+QA retain their original images. This revision fixes
+offline image preparation and does not establish running corporate services.
 
 Upload `build-role-image.sh` and `role_image_config.py` into the same canonical
 directory on the EVE host, together with the reviewed role network JSON. Supply
@@ -14,8 +26,13 @@ in these source files. For example, after live review of the package candidates:
 ```bash
 bash /root/lab02-role-build/build-role-image.sh edge \
   /root/lab02-management.pub \
-  /root/lab02-role-build/role-profiles/edge.network.json
+  /root/lab02-role-build/role-profiles/edge.network.json v3
 ```
+
+The optional fourth argument accepts only `v3` and selects a new
+`linux-lab02-ROLE-v3` directory. Three arguments retain the original role path
+for a clean host. Existing original paths and hashes remain valid; do not move
+or replace a backing image used by a stopped runtime overlay.
 
 Run one role build at a time while monitoring the storage used by EVE. An empty
 global lock serializes these role builds. The verified Canonical base and common
@@ -23,6 +40,24 @@ backing image are checked before and after customization; they remain read-only.
 An existing role destination or partial build stops the helper. Preserve and
 inspect failures before explicitly choosing a fresh build destination; the
 helper does not delete, resume or overwrite them.
+
+Starting with v2, the builder measures and expands the new overlay's GPT root partition and
+ext4 filesystem before package installation. A 12 GiB qcow2 virtual disk does
+not establish 12 GiB of usable root capacity: the pinned Noble source initially
+has a roughly 2.5 GiB root partition. The builder records `root-before.json` and
+`root-after.json`, verifies that boot partitions are unchanged, and rejects a
+partition expansion without a matching filesystem expansion. Base and common
+backing images stay sealed. Earlier v1 images retain their recorded hashes;
+their first-boot filesystem growth needs separate runtime verification.
+
+The first INTERNAL transaction failed when the original root filesystem filled;
+its [failure record](../validation/internal-role-image-failure-20261104.json)
+identifies the retained partial. A subsequent read-only layout guard rejected
+an incorrectly interpreted mountpoint map before any resize or installation;
+that [preflight failure](../validation/internal-role-image-preflight-failure-20261104.json)
+is retained separately. The corrected fresh v2 build measured a root partition
+increase from 2,683,289,088 to 11,809,062,912 bytes, preserved all boot partitions,
+and completed installation. Neither failed partial was resumed or overwritten.
 
 | Image suffix | Requested native Ubuntu packages | Business configuration still required |
 |---|---|---|
@@ -33,7 +68,8 @@ helper does not delete, resume or overwrite them.
 | internal | BIND9, slapd/LDAP tools, PostgreSQL, Samba with VFS modules, Python Flask/LDAP/PostgreSQL clients | DNS zone, directory, separate service accounts, DB/file/API services and audits |
 | mtd | Common Python/SSH/audit packages | Assessment receiver and fixed Lab02 configuration/schedule |
 
-These are **requested package names**, not a claim about installed versions.
+The table lists **requested package names**. Per-build inventories and read-only
+verification records establish the versions installed in each sealed image.
 The offline image build checks its own network, native APT availability and
 non-removal simulation, then records APT policy/plan and all installed package
 versions. Rebuilds against changing Ubuntu repositories are not claimed to be
@@ -58,6 +94,15 @@ console autologin to the local `lab02` account; select the EVE Linux **telnet**
 console and verify its actual console endpoint. Console access is an operator
 capability protected by the surrounding EVE management boundary. Do not expose
 it to data networks or real external networks.
+
+Managed v3 images also remove the inherited native
+`ssh.service.requires/ssh.socket` symlink. A hard `Requires` on a masked socket
+prevents the SSH service from starting, even when the service is enabled. The
+repair accepts only the observed `/usr/lib/systemd/system/ssh.socket` target,
+records its metadata, and unlinks only that dependency after enabling the
+service. The vendor socket unit and `/dev/null` socket mask are retained;
+unexpected links or a missing mask stop the build. Actor images retain their
+SSH service and socket masks and receive no dependency repair.
 
 Every MAC/IP in the JSON is an assigned value, not observed evidence. Set EVE's
 `firstmac` explicitly and compare every actual QEMU NIC/MAC and bridge attachment

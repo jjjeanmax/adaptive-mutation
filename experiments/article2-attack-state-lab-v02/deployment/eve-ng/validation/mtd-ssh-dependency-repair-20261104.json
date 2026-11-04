@@ -1,0 +1,55 @@
+{
+  "recorded_at_utc": "2026-11-04T14:09:37Z",
+  "status": "stopped_mutable_runtime_repaired_and_offline_verified",
+  "lab_uuid": "94871580-6c4a-417b-bd0b-ef8751df3ce3",
+  "node_id": 2,
+  "node": "MTD-CONTROLLER",
+  "observed_issue": "MGMT address 10.10.40.7 was reachable but TCP 22 refused connections",
+  "diagnosis": {
+    "cloud_init_datasource": "DataSourceNoCloud [seed=/var/lib/cloud/seed/nocloud]",
+    "cloud_init_errors": [],
+    "cloud_init_finished_utc": "2026-11-04T13:50:16Z",
+    "ssh_host_key_files": "Present with mode 0600; no key contents exported",
+    "ssh_service_enabled": true,
+    "inherited_hard_requirement": "/etc/systemd/system/ssh.service.requires/ssh.socket",
+    "inherited_link_target": "/usr/lib/systemd/system/ssh.socket",
+    "intended_socket_mask_target": "/dev/null",
+    "read_only_offline_verify_before": {
+      "command": "systemd-analyze --root=READ_ONLY_GUEST_MOUNT verify ssh.service",
+      "exit_code": 1,
+      "stderr": "ssh.service: Failed to create ssh.service/start: Unit ssh.socket is masked."
+    },
+    "journal_limit": "No ssh.service/ssh.socket unit entries were recorded; the read-only offline dependency verifier establishes the job-creation failure."
+  },
+  "repair": {
+    "qemu_absent_verified_before_read_and_before_write": true,
+    "runtime_image": "/opt/unetlab/tmp/0/94871580-6c4a-417b-bd0b-ef8751df3ce3/2/virtioa.qcow2",
+    "private_evidence_directory": "/root/lab02-mtd-ssh-diag-20261104T140238Z",
+    "private_backup": "virtioa.before-ssh-requires-fix.qcow2",
+    "before_sha256": "f950197be2f24bda40b6f71ac6e580e109857f82f748466702eedc6b9c5f907a",
+    "backup_sha256": "f950197be2f24bda40b6f71ac6e580e109857f82f748466702eedc6b9c5f907a",
+    "after_sha256_before_next_boot": "6bbb1e52fb7af04152386970093f7f9a1b001cd9ab2b241bc324aa14a9d7c777",
+    "targeted_change": "Remove only the inherited hard-requirement symlink after validating its exact target and the intended socket mask",
+    "tool": "virt-customize --no-network on stopped mutable runtime only",
+    "normal_tool_side_effects": "virt-customize also set its random seed and customization log; no host-key reset requested",
+    "private_evidence_note": "An initial empty repair-record.json was retained after a Paramiko exclusive-open mode error; repair-record-v2.json contains the verified backup and repair evidence."
+  },
+  "verification_after": {
+    "offline_service_verify_exit_code": 0,
+    "hard_requirement_absent": true,
+    "socket_mask_retained": true,
+    "ssh_auth_configuration_byte_identical": true,
+    "ssh_auth_configuration_sha256": "bc4ae4dd51e417512beb98fe8a6bbd94676bd38629c7bd8db5b54ebc209f5594",
+    "listen_address": "10.10.40.7",
+    "root_ssh_allowed": false,
+    "password_ssh_allowed": false,
+    "all_read_only_guest_mounts_unmounted": true,
+    "live_ssh_after_restart_verified_by_this_record": false
+  },
+  "unchanged_backing_chain": [
+    {"image": "/opt/unetlab/addons/qemu/linux-lab02-mtd/virtioa.qcow2", "sha256": "aadd55c539eaac05d8504377ea673e13c3d3c52c42abbb40c2c0941faecb8af2"},
+    {"image": "/opt/unetlab/addons/qemu/.lab02-golden/common.qcow2", "sha256": "660bca401cc0f596f649bd6734da68120741c9d5e99002cb8ab1e097ffe4d5b7"},
+    {"image": "/opt/unetlab/addons/qemu/.lab02-base/noble-server-cloudimg-amd64-20261017.img", "sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94"}
+  ],
+  "limits": "Offline verification proves corrected service dependency loading; root must still start the node via EVE UI and verify actual management-only SSH before fleet boot. No corporate observations or estimator accuracy results were produced."
+}

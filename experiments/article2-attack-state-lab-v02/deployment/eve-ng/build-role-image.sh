@@ -2,21 +2,21 @@
 # Prepare packages and static interfaces offline; business daemons remain masked.
 set -euo pipefail
 umask 077
-[[ $# == 3 && $EUID == 0 ]] || { echo "Usage (as root): $0 ROLE /absolute/key.pub /absolute/network.json" >&2; exit 1; }
-readonly ROLE=$1 PUBKEY=$2 NETWORK=$3 PROFILE=lab02-role-packages-network-v1
+[[ $EUID == 0 && ( $# == 3 || ( $# == 4 && ${4:-} == v3 ) ) ]] || { echo "Usage (as root): $0 ROLE /absolute/key.pub /absolute/network.json [v3]" >&2; exit 1; }
+readonly ROLE=$1 PUBKEY=$2 NETWORK=$3 REVISION=${4:-} PROFILE=lab02-role-packages-network-v3
 case "$ROLE" in attacker|users|edge|dmz|internal|mtd) ;; *) echo 'Unsupported fixed role.' >&2; exit 1 ;; esac
 readonly QEMU_ROOT=/opt/unetlab/addons/qemu
 readonly GOLDEN="$QEMU_ROOT/.lab02-golden" COMMON="$QEMU_ROOT/.lab02-golden/common.qcow2"
 readonly BASE="$QEMU_ROOT/.lab02-base/noble-server-cloudimg-amd64-20261017.img"
 readonly SOURCE_SHA=04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94
 readonly QEMU_IMG=/opt/qemu-9.2.2/bin/qemu-img
-readonly TARGET="$QEMU_ROOT/linux-lab02-$ROLE" LOCK="$QEMU_ROOT/.lab02-build-$ROLE.lock"
+readonly TARGET="$QEMU_ROOT/linux-lab02-$ROLE${REVISION:+-$REVISION}" LOCK="$QEMU_ROOT/.lab02-build-$ROLE${REVISION:+-$REVISION}.lock"
 readonly GLOBAL_LOCK="$QEMU_ROOT/.lab02-build-roles.lock"
 readonly PARTIAL="$TARGET/virtioa.qcow2.partial" FINAL="$TARGET/virtioa.qcow2"
 readonly SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd -P)
 readonly CONFIG_HELPER="$SCRIPT_DIR/role_image_config.py"
 fail() { echo "ERROR: $*; existing files retained." >&2; exit 1; }
-for command in python3 virt-customize virt-sysprep virt-cat sha256sum ssh-keygen flock stat realpath mkdir mktemp mv chmod tee date cat tr awk df head; do
+for command in python3 guestfish virt-customize virt-sysprep virt-cat sha256sum ssh-keygen flock stat realpath mkdir mktemp mv chmod tee date cat tr awk df head; do
   command -v "$command" >/dev/null || fail "Required command missing: $command"
 done
 [[ -x "$QEMU_IMG" ]] || fail 'Reviewed qemu-img is absent'
@@ -69,6 +69,16 @@ if any(p.get("format")!="qcow2" for p in chain) or chain[0].get("virtual-size")!
     raise SystemExit("Expected a 12 GiB qcow2 common image")
 PY
 "$QEMU_IMG" create -f qcow2 -F qcow2 -b "$COMMON" -o compat=1.1 "$PARTIAL" 12G
+# Extending qcow2 does not extend Noble's ~2.5 GiB root filesystem. Only the
+# new unbooted overlay is writable; the pinned base/common remain sealed.
+python3 "$CONFIG_HELPER" root-layout "$PARTIAL" "$TARGET/root-before.json"
+ROOT_END_SECTOR=$(python3 "$CONFIG_HELPER" root-plan "$TARGET/root-before.json")
+readonly ROOT_END_SECTOR
+guestfish --format=qcow2 -a "$PARTIAL" run : part-expand-gpt /dev/sda : \
+  part-resize /dev/sda 1 "$ROOT_END_SECTOR" : e2fsck-f /dev/sda1 : resize2fs /dev/sda1 \
+  >"$TARGET/root-grow.log" 2>&1
+python3 "$CONFIG_HELPER" root-layout "$PARTIAL" "$TARGET/root-after.json"
+python3 "$CONFIG_HELPER" root-verify "$TARGET/root-before.json" "$TARGET/root-after.json"
 # Pre-mask package services so the role never boots unreviewed default listeners.
 virt-customize --no-network --format qcow2 -a "$PARTIAL" --mkdir /etc/lab02 \
   --upload "$TARGET/seed/masked-units.txt:/etc/lab02/masked-units.txt" \
@@ -99,6 +109,16 @@ virt-customize --no-network --format qcow2 -a "$PARTIAL" \
   --upload "$TARGET/seed/configuration.json:/etc/lab02/configured-network.json" \
   --upload "$TARGET/seed/operator-mode.txt:/etc/lab02/operator-mode.txt" \
   --run-command 'set -eu; while IFS= read -r unit; do systemctl mask --force "$unit"; done </etc/lab02/masked-units.txt; systemctl enable auditd.service rsyslog.service; if test "$(cat /etc/lab02/operator-mode.txt)" = serial; then systemctl enable serial-getty@ttyS0.service; else systemctl enable ssh.service; fi; chmod 0600 /var/lib/cloud/seed/nocloud/*; dpkg-query -W > /var/log/lab02-role-packages.tsv'
+SSH_DEPENDENCY_REPAIR=not_applicable_actor_ssh_masked
+if [[ "$ROLE" != attacker && "$ROLE" != users ]]; then
+  virt-customize --no-network --format qcow2 -a "$PARTIAL" \
+    --upload "$TARGET/seed/managed-ssh-dependency-fix.py:/etc/lab02/managed-ssh-dependency-fix.py" \
+    --run-command 'python3 /etc/lab02/managed-ssh-dependency-fix.py'
+  virt-cat --format=qcow2 -a "$PARTIAL" /etc/lab02/ssh-socket-dependency-repair.json \
+    >"$TARGET/ssh-socket-dependency-repair.json"
+  SSH_DEPENDENCY_REPAIR="$TARGET/ssh-socket-dependency-repair.json"
+fi
+readonly SSH_DEPENDENCY_REPAIR
 # Clear clone identity after customization without deleting the newly written seed.
 virt-sysprep --format qcow2 -a "$PARTIAL" --operations machine-id,ssh-hostkeys
 virt-cat --format=qcow2 -a "$PARTIAL" /var/log/lab02-role-packages.tsv >"$TARGET/packages.tsv"
@@ -112,6 +132,7 @@ cat >"$TARGET/manifest.txt" <<EOF
 status=verified_offline_role_packages_network_image
 profile=$PROFILE
 role=$ROLE
+image_revision=${REVISION:-canonical}
 image=$FINAL
 image_sha256=$IMAGE_SHA
 common=$COMMON
@@ -126,6 +147,10 @@ built_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 builder_sha256=$(sha256sum -- "$0" | awk '{print $1}')
 config_helper_sha256=$(sha256sum -- "$CONFIG_HELPER" | awk '{print $1}')
 libguestfs_cachedir=$LIBGUESTFS_CACHEDIR
+root_capacity_before=$TARGET/root-before.json
+root_capacity_after=$TARGET/root-after.json
+root_growth=Offline GPT/root-partition/ext4 expansion on the new overlay only; verified before package installation.
+ssh_socket_dependency_repair=$SSH_DEPENDENCY_REPAIR
 scope=Packages and configured static interfaces only; business services masked, forwarding off, actual MACs/boot/isolation/telemetry not verified.
 EOF
 [[ ! -e "$FINAL" && ! -L "$FINAL" ]] || fail 'Final image appeared unexpectedly'

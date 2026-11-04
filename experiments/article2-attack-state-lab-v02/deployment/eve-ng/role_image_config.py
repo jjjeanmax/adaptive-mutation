@@ -12,12 +12,13 @@ import ipaddress
 import json
 from pathlib import Path
 import re
+import subprocess
 import uuid
 
 BASE = "/opt/unetlab/addons/qemu/.lab02-base/noble-server-cloudimg-amd64-20261017.img"
 COMMON = "/opt/unetlab/addons/qemu/.lab02-golden/common.qcow2"
 SOURCE_SHA = "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94"
-PROFILE = "lab02-role-packages-network-v1"
+PROFILE = "lab02-role-packages-network-v3"
 NETWORKS = {
     "EXT": "198.18.0.0/24", "DMZ": "10.10.10.0/24",
     "USERS": "10.10.20.0/24", "SERVERS": "10.10.30.0/24",
@@ -84,6 +85,99 @@ def validate_common(text, checksum):
     if not re.fullmatch(r"[a-f0-9]{64}", digest) or checksum.strip() != digest + "  common.qcow2":
         raise ValueError("Common-image checksum records differ")
     return digest
+
+
+def capture_root_layout(image):
+    """Read the pinned Noble image layout without changing its blocks."""
+    probes = {
+        "roots": "inspect-get-roots", "mountpoints": "mountpoints",
+        "partition_table": "part-get-parttype /dev/sda",
+        "disk_bytes": "blockdev-getsize64 /dev/sda", "sector_bytes": "blockdev-getss /dev/sda",
+        "filesystem": "vfs-type /dev/sda1", "partitions": "part-list /dev/sda",
+        "statvfs": "statvfs /",
+    }
+    commands = "\n".join(f"echo __LAB02_{name}__\n{command}" for name, command in probes.items()) + "\n"
+    result = subprocess.run(["guestfish", "--ro", "--format=qcow2", "-a", str(image), "-i"],
+                            input=commands, text=True, capture_output=True, check=True)
+    sections, current = {}, None
+    for line in result.stdout.splitlines():
+        match = re.fullmatch(r"__LAB02_([a-z_]+)__", line)
+        if match:
+            current = match[1]
+            if current not in probes or current in sections:
+                raise ValueError("Unexpected guestfish layout section")
+            sections[current] = []
+        elif current is not None:
+            sections[current].append(line)
+        elif line.strip():
+            raise ValueError("Unexpected guestfish layout preamble")
+    if set(sections) != set(probes):
+        raise ValueError("Incomplete guestfish layout probe")
+    scalar = lambda name: "\n".join(sections[name]).strip()
+    partition_text = scalar("partitions")
+    pattern = (r"\[\d+\] = \{\s*part_num: (\d+)\s+part_start: (\d+)\s+"
+               r"part_end: (\d+)\s+part_size: (\d+)\s*\}")
+    matches = list(re.finditer(pattern, partition_text))
+    if not matches or re.sub(pattern, "", partition_text).strip():
+        raise ValueError("Unexpected guestfish partition output")
+    partitions = [dict(zip(("part_num", "part_start", "part_end", "part_size"), map(int, item.groups())))
+                  for item in matches]
+    vfs = {}
+    for line in sections["statvfs"]:
+        match = re.fullmatch(r"([a-z]+): (\d+)", line)
+        if not match or match[1] in vfs:
+            raise ValueError("Unexpected guestfish filesystem-capacity output")
+        vfs[match[1]] = int(match[2])
+    return {"roots": sections["roots"], "mountpoints": dict(line.split(": ", 1) for line in sections["mountpoints"]),
+            "partition_table": scalar("partition_table"), "disk_bytes": int(scalar("disk_bytes")),
+            "sector_bytes": int(scalar("sector_bytes")), "filesystem": scalar("filesystem"),
+            "partitions": partitions, "statvfs": vfs}
+
+
+def plan_root_growth(layout):
+    """Fail closed for any layout other than the reviewed pinned Noble disk."""
+    if (layout.get("roots") != ["/dev/sda1"] or layout.get("mountpoints", {}).get("/dev/sda1") != "/"
+            or layout.get("partition_table") != "gpt" or layout.get("filesystem") != "ext4"
+            or layout.get("disk_bytes") != 12 * 1024**3 or layout.get("sector_bytes") != 512):
+        raise ValueError("Root growth requires the reviewed 12 GiB Noble GPT/ext4 layout")
+    parts = layout.get("partitions", [])
+    if [part.get("part_num") for part in parts] != [14, 15, 16, 1]:
+        raise ValueError("Unexpected partition order; root must be physically last")
+    previous_end = 0
+    for part in parts:
+        values = [part.get(key) for key in ("part_start", "part_end", "part_size")]
+        if (any(type(value) is not int for value in values) or values[0] <= previous_end
+                or values[1] < values[0] or values[2] != values[1] - values[0] + 1
+                or values[0] % 512 or (values[1] + 1) % 512):
+            raise ValueError("Overlapping, unaligned or malformed partitions")
+        previous_end = values[1]
+    root = parts[-1]
+    if root["part_start"] != 1074790400:
+        raise ValueError("Root partition start differs from the pinned source")
+    # Leave a full MiB for the backup GPT instead of assuming a GPT entry count.
+    end_sector = (layout["disk_bytes"] - 1024**2) // 512 - 1
+    end_byte = (end_sector + 1) * 512 - 1
+    if root["part_end"] > end_byte:
+        raise ValueError("Refusing to shrink a root partition")
+    vfs = layout.get("statvfs", {})
+    if any(type(vfs.get(key)) is not int or vfs[key] <= 0 for key in ("frsize", "blocks")):
+        raise ValueError("Missing measured filesystem capacity")
+    filesystem_bytes = vfs["frsize"] * vfs["blocks"]
+    if filesystem_bytes > root["part_size"]:
+        raise ValueError("Filesystem exceeds its measured partition")
+    return {"end_sector": end_sector, "needs_growth": root["part_end"] < end_byte,
+            "root_partition_bytes": root["part_size"], "root_filesystem_bytes": filesystem_bytes,
+            "target_partition_bytes": end_byte - root["part_start"] + 1}
+
+
+def verify_root_growth(before, after):
+    wanted, observed = plan_root_growth(before), plan_root_growth(after)
+    if (observed["needs_growth"] or before["partitions"][:-1] != after["partitions"][:-1]
+            or observed["root_partition_bytes"] != wanted["target_partition_bytes"]
+            or observed["root_filesystem_bytes"] < 10 * 1024**3
+            or observed["root_partition_bytes"] - observed["root_filesystem_bytes"] > 512 * 1024**2):
+        raise ValueError("Offline partition/filesystem expansion is incomplete or changed boot partitions")
+    return observed
 
 
 def validate_plan(plan, role):
@@ -161,6 +255,62 @@ def read_public_key(text):
     return " ".join(parts[:2])
 
 
+def managed_ssh_dependency_repair_script():
+    """Remove the one inherited Requires link that conflicts with a masked socket."""
+    return '''import json
+import os
+from pathlib import Path
+import stat
+
+
+def repair(root):
+    root = Path(root)
+    for name in ("etc", "etc/systemd", "etc/systemd/system",
+                 "etc/systemd/system/ssh.service.requires", "etc/lab02"):
+        directory = root / name
+        if not directory.is_dir() or directory.is_symlink():
+            raise ValueError("Unexpected directory in managed SSH dependency path")
+    dependency = root / "etc/systemd/system/ssh.service.requires/ssh.socket"
+    socket_mask = root / "etc/systemd/system/ssh.socket"
+    expected = "/usr/lib/systemd/system/ssh.socket"
+    if not dependency.is_symlink() or os.readlink(dependency) != expected:
+        raise ValueError("Refusing to remove an unknown managed SSH dependency")
+    if not socket_mask.is_symlink() or os.readlink(socket_mask) != "/dev/null":
+        raise ValueError("Managed SSH socket must remain masked")
+    vendor = root / expected.lstrip("/")
+    if not vendor.is_file() or vendor.is_symlink():
+        raise ValueError("Expected native SSH socket unit is absent")
+    metadata = dependency.lstat()
+    mask_metadata = socket_mask.lstat()
+    record = {
+        "status": "removed_inherited_ssh_service_requires_masked_socket",
+        "dependency": "/etc/systemd/system/ssh.service.requires/ssh.socket",
+        "original_target": expected,
+        "original_lstat": {"mode": oct(stat.S_IMODE(metadata.st_mode)),
+                           "uid": metadata.st_uid, "gid": metadata.st_gid,
+                           "mtime_ns": metadata.st_mtime_ns},
+        "socket_mask": "/etc/systemd/system/ssh.socket",
+        "socket_mask_target": "/dev/null",
+        "scope": "Only the known inherited Requires symlink; native unit and socket mask retained",
+    }
+    with (root / "etc/lab02/ssh-socket-dependency-repair.json").open("x", encoding="utf-8") as stream:
+        json.dump(record, stream, indent=2)
+        stream.write("\\n")
+    dependency.unlink()
+    if dependency.exists() or dependency.is_symlink():
+        raise ValueError("Inherited SSH dependency still exists")
+    after_mask = socket_mask.lstat()
+    stable = lambda item: (item.st_dev, item.st_ino, item.st_mode, item.st_uid, item.st_gid, item.st_mtime_ns)
+    if stable(after_mask) != stable(mask_metadata) or os.readlink(socket_mask) != "/dev/null":
+        raise ValueError("SSH socket mask changed unexpectedly")
+    return record
+
+
+if __name__ == "__main__":
+    print(json.dumps(repair(Path("/"))))
+'''
+
+
 def render_seed(plan, role, public_key, instance_id=None):
     validate_plan(plan, role)
     key = read_public_key(public_key)
@@ -208,6 +358,8 @@ def render_seed(plan, role, public_key, instance_id=None):
     if profile["serial"]:
         files["serial-console.conf"] = ("[Service]\nExecStart=\n"
             "ExecStart=-/sbin/agetty --autologin lab02 --noclear --keep-baud 115200,38400,9600 %I $TERM\n")
+    else:
+        files["managed-ssh-dependency-fix.py"] = managed_ssh_dependency_repair_script()
     return files
 
 
@@ -219,9 +371,25 @@ def main():
     prepare = sub.add_parser("prepare")
     prepare.add_argument("role", choices=ROLES); prepare.add_argument("network")
     prepare.add_argument("public_key"); prepare.add_argument("seed_dir")
+    layout = sub.add_parser("root-layout")
+    layout.add_argument("image"); layout.add_argument("output")
+    growth = sub.add_parser("root-plan")
+    growth.add_argument("layout")
+    verify = sub.add_parser("root-verify")
+    verify.add_argument("before"); verify.add_argument("after")
     args = parser.parse_args()
     if args.command == "common":
         print(validate_common(Path(args.manifest).read_text(), Path(args.checksum).read_text()))
+    elif args.command == "root-layout":
+        measured = capture_root_layout(args.image)
+        plan_root_growth(measured)
+        with Path(args.output).open("x", encoding="utf-8") as stream:
+            json.dump(measured, stream, indent=2)
+            stream.write("\n")
+    elif args.command == "root-plan":
+        print(plan_root_growth(load_json(args.layout))["end_sector"])
+    elif args.command == "root-verify":
+        print(json.dumps(verify_root_growth(load_json(args.before), load_json(args.after))))
     else:
         plan = validate_plan(load_json(args.network), args.role)
         rendered = render_seed(plan, args.role, Path(args.public_key).read_text())

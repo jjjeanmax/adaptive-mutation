@@ -31,8 +31,9 @@ followed by a second boot with `fsck.ext4 -f -n`. Its filesystem is clean and
 SSH, HTTPS/API and read-only MCP checks passed. See the
 [sanitized recovery evidence](validation/storage-recovery-20261104.json).
 
-The active VM has **24 GiB RAM and 12 vCPU**, leaving more host memory while
-the separate 32 GiB Kali VM remains running. The main deployment stays on F:;
+The recovered VM initially used **24 GiB RAM and 12 vCPU**; the subsequent
+verified restart reduced it to **16 GiB**, as described below. The separate
+32 GiB Kali VM remains running. The main deployment stays on F:;
 C: holds preservation/recovery copies. A 512 MiB write/flush/read probe and
 monitoring during recovery found no new matching storage failures. These
 checks do not establish long-term hardware reliability or recover every
@@ -42,7 +43,7 @@ The local `F:\Recherche\EVE-NG\active-vm.json` selects the verified recovered
 directory. The helper validates its exact four-field schema before any action:
 
 ```json
-{"schema_version":1,"status":"ready","vm_directory":"vm-recovered-20261104T114701Z","memory_mb":24576}
+{"schema_version":1,"status":"ready","vm_directory":"vm-recovered-20261104T114701Z","memory_mb":16384}
 ```
 
 `Inspect` reports the selected path; `Prepare` only validates an active recovered
@@ -51,6 +52,45 @@ stop the action without selecting the old VM. The helper does not create this
 pointer or infer readiness from a folder name. Without a pointer, its original
 `vm/` and 32 GiB defaults remain for a fresh installation. Keep the preserved
 old VM powered off.
+
+## Observed host memory pressure and applied compact budget
+
+The read-only capacity audit at **2026-11-04 14:23 UTC** found only
+851–961 MiB available on Windows and 95% committed-memory use. The EVE guest
+itself had about 20.94 GiB available, 17.42 GiB of page cache, no swap use and
+zero current memory pressure. Guest availability therefore did not establish
+adequate Windows headroom. See the
+[sanitized measurements and selected plan](validation/host-memory-capacity-20261104.json).
+
+The outer EVE VM now boots with **16 GiB and 12 vCPU**, with the separate Kali
+VM left unchanged. Both active lab guests and then EVE were shut down cleanly;
+the VMX/pointer were changed only after VMware and process checks confirmed
+EVE off. The first pinned-SSH boot check reported 16,796,700,672 bytes of guest
+memory. See the [resize receipt](validation/host-memory-resize-20261104.json).
+The earlier audit remains a historical observation at 24 GiB.
+The helper now accepts exactly 16384, 24576 or 32768 MiB in a verified pointer;
+it does not edit the pointer or a running VM. Its existing path, CPU, VMX,
+disk-chain and ISO checks remain required.
+
+| Lab02 guest | Selected RAM (MiB) | vCPU |
+|---|---:|---:|
+| SOC | 3072 | 2 |
+| MTD-CONTROLLER | 768 | 1 |
+| EDGE | 2048 | 2 |
+| DMZ | 1536 | 2 |
+| INTERNAL | 3072 | 2 |
+| USERS-QA | 1024 | 1 |
+| EXT-ATTACKER | 1024 | 1 |
+| Total | 12544 (12.25 GiB) | 11 |
+
+The remaining configured 3.75 GiB must cover EVE, QEMU overhead and cache.
+It is not a measured reserve under load. MTD's observed idle baseline used
+about 297 MiB excluding reclaimable memory; 768 MiB leaves more room than the
+initial 512 MiB proposal. No steady or peak capacity result is established for
+the complete fleet, WAF workers, database, IDS or collector. Recheck Windows
+commit/available memory, guest memory pressure, swap and service behavior after
+the actual resize and during bounded service tests. A guest cache flush alone
+does not establish that Windows has recovered the configured VM memory budget.
 
 ## Host and VM settings
 
@@ -64,7 +104,7 @@ enabled; a Windows hypervisor was not running at inspection time.
 |---|---|
 | EVE VM | `EVE-NG-Lab02` |
 | CPU | 12 vCPU, 6 cores per virtual socket |
-| RAM | 32 GiB, leaving about half the host RAM for Windows |
+| RAM | Fresh-install default 32 GiB; recovery audit observed 24 GiB; compact plan above selects 16 GiB |
 | Disk | 120 GiB growing SCSI VMDK, split sparse extents (`-t 1`) |
 | Nested virtualization | `vhv.enable = TRUE`, virtual IOMMU enabled |
 | Guest clock | Native Linux NTP; periodic VMware Tools synchronization disabled |

@@ -88,8 +88,8 @@ class EveActiveVmTests(unittest.TestCase):
         self.assertIs(selected["FromPointer"], False)
         self.assertEqual(list(self.root.iterdir()), [])
 
-    def test_verified_pointer_selects_only_recovered_vm_with_matching_24_or_32_gib(self):
-        for memory in (24576, 32768):
+    def test_verified_pointer_selects_only_recovered_vm_with_matching_16_24_or_32_gib(self):
+        for memory in (16384, 24576, 32768):
             with self.subTest(memory=memory):
                 directory = self.recovered_files(memory)
                 self.write_pointer(self.pointer(memory_mb=memory))
@@ -108,7 +108,9 @@ class EveActiveVmTests(unittest.TestCase):
                    self.pointer(schema_version="1"), self.pointer(status="READY"),
                    self.pointer(status="pending"), self.pointer(status=True),
                    self.pointer(memory_mb="24576"), self.pointer(memory_mb=24576.0),
-                   self.pointer(memory_mb=True), self.pointer(memory_mb=16384),
+                   self.pointer(memory_mb=True), self.pointer(memory_mb=16383),
+                   self.pointer(memory_mb=16385), self.pointer(memory_mb=8192),
+                   self.pointer(memory_mb=32769),
                    self.pointer(vm_directory="vm"), self.pointer(vm_directory="../vm"),
                    self.pointer(vm_directory=r"C:\other"),
                    self.pointer(vm_directory=RECOVERED + r"\child"),
@@ -148,8 +150,14 @@ class EveActiveVmTests(unittest.TestCase):
 
     def test_pointer_cannot_relax_cpu_or_actual_vmx_memory_validation(self):
         directory = self.recovered_files(memory=32768)
-        self.write_pointer(self.pointer(memory_mb=24576))
-        self.assertNotEqual(self.invoke(check_vmx=True).returncode, 0)
+        for memory in (16384, 24576):
+            with self.subTest(memory=memory):
+                self.write_pointer(self.pointer(memory_mb=memory))
+                before = {path: path.read_bytes() for path in directory.iterdir()}
+                result = self.invoke(check_vmx=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("memsize", result.stderr)
+                self.assertEqual({path: path.read_bytes() for path in directory.iterdir()}, before)
         self.write_pointer(self.pointer(memory_mb=32768))
         vmx = directory / "EVE-NG-Lab02.vmx"
         vmx.write_text(vmx.read_text().replace('numvcpus = "12"', 'numvcpus = "8"'))

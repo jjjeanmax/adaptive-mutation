@@ -1,0 +1,211 @@
+{
+  "running": false,
+  "scope": "New immutable v3 offline image; no node boot or service runtime validation",
+  "manifest": {
+    "status": "verified_offline_role_packages_network_image",
+    "profile": "lab02-role-packages-network-v3",
+    "role": "mtd",
+    "image_revision": "v3",
+    "image": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/virtioa.qcow2",
+    "image_sha256": "05444c67c6afddff7741d75a6c5946fa988122ea73da357d1d521acc5c9d3aff",
+    "common": "/opt/unetlab/addons/qemu/.lab02-golden/common.qcow2",
+    "common_sha256": "660bca401cc0f596f649bd6734da68120741c9d5e99002cb8ab1e097ffe4d5b7",
+    "source_sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+    "package_requests": "",
+    "package_versions": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/packages.tsv",
+    "configured_network": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/seed/configuration.json",
+    "operator_mode": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/seed/operator-mode.txt",
+    "masked_services": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/seed/masked-units.txt",
+    "built_utc": "2026-11-04T14:17:25Z",
+    "builder_sha256": "78878623fc5d1e375816c2baff2f8d5b2670ad6780a463bbeea9109739c9368f",
+    "config_helper_sha256": "7096f0e1b605b2b58a9600a1a6174c910aa3a100da3c3f00fdf618224402b39d",
+    "libguestfs_cachedir": "/tmp/lab02-role-guestfs.fPBu58",
+    "root_capacity_before": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/root-before.json",
+    "root_capacity_after": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/root-after.json",
+    "root_growth": "Offline GPT/root-partition/ext4 expansion on the new overlay only; verified before package installation.",
+    "ssh_socket_dependency_repair": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/ssh-socket-dependency-repair.json",
+    "scope": "Packages and configured static interfaces only; business services masked, forwarding off, actual MACs/boot/isolation/telemetry not verified."
+  },
+  "verified_sha256": "05444c67c6afddff7741d75a6c5946fa988122ea73da357d1d521acc5c9d3aff",
+  "image_bytes": 8912896,
+  "mode": "0444",
+  "nlink": 1,
+  "qemu_check": {
+    "image-end-offset": 8912896,
+    "total-clusters": 196608,
+    "check-errors": 0,
+    "allocated-clusters": 119,
+    "filename": "/opt/unetlab/addons/qemu/linux-lab02-mtd-v3/virtioa.qcow2.partial",
+    "format": "qcow2",
+    "fragmented-clusters": 36
+  },
+  "ssh_socket_dependency_repair": {
+    "status": "removed_inherited_ssh_service_requires_masked_socket",
+    "dependency": "/etc/systemd/system/ssh.service.requires/ssh.socket",
+    "original_target": "/usr/lib/systemd/system/ssh.socket",
+    "original_lstat": {
+      "mode": "0o777",
+      "uid": 0,
+      "gid": 0,
+      "mtime_ns": 1792241828146140071
+    },
+    "socket_mask": "/etc/systemd/system/ssh.socket",
+    "socket_mask_target": "/dev/null",
+    "scope": "Only the known inherited Requires symlink; native unit and socket mask retained"
+  },
+  "root_capacity_before": {
+    "roots": [
+      "/dev/sda1"
+    ],
+    "mountpoints": {
+      "/dev/sda1": "/",
+      "/dev/sda16": "/boot",
+      "/dev/sda15": "/boot/efi"
+    },
+    "partition_table": "gpt",
+    "disk_bytes": 12884901888,
+    "sector_bytes": 512,
+    "filesystem": "ext4",
+    "partitions": [
+      {
+        "part_num": 14,
+        "part_start": 1048576,
+        "part_end": 5242879,
+        "part_size": 4194304
+      },
+      {
+        "part_num": 15,
+        "part_start": 5242880,
+        "part_end": 116391935,
+        "part_size": 111149056
+      },
+      {
+        "part_num": 16,
+        "part_start": 116391936,
+        "part_end": 1073742335,
+        "part_size": 957350400
+      },
+      {
+        "part_num": 1,
+        "part_start": 1074790400,
+        "part_end": 3758079487,
+        "part_size": 2683289088
+      }
+    ],
+    "statvfs": {
+      "bsize": 4096,
+      "frsize": 4096,
+      "blocks": 616653,
+      "bfree": 50494,
+      "bavail": 46398,
+      "files": 327680,
+      "ffree": 238209,
+      "favail": 238209,
+      "fsid": 7125100922379459031,
+      "flag": 4097,
+      "namemax": 255
+    }
+  },
+  "root_capacity_after": {
+    "roots": [
+      "/dev/sda1"
+    ],
+    "mountpoints": {
+      "/dev/sda1": "/",
+      "/dev/sda16": "/boot",
+      "/dev/sda15": "/boot/efi"
+    },
+    "partition_table": "gpt",
+    "disk_bytes": 12884901888,
+    "sector_bytes": 512,
+    "filesystem": "ext4",
+    "partitions": [
+      {
+        "part_num": 14,
+        "part_start": 1048576,
+        "part_end": 5242879,
+        "part_size": 4194304
+      },
+      {
+        "part_num": 15,
+        "part_start": 5242880,
+        "part_end": 116391935,
+        "part_size": 111149056
+      },
+      {
+        "part_num": 16,
+        "part_start": 116391936,
+        "part_end": 1073742335,
+        "part_size": 957350400
+      },
+      {
+        "part_num": 1,
+        "part_start": 1074790400,
+        "part_end": 12883853311,
+        "part_size": 11809062912
+      }
+    ],
+    "statvfs": {
+      "bsize": 4096,
+      "frsize": 4096,
+      "blocks": 2773830,
+      "bfree": 2207671,
+      "bavail": 2203575,
+      "files": 1441792,
+      "ffree": 1352321,
+      "favail": 1352321,
+      "fsid": 7125100922379459031,
+      "flag": 4097,
+      "namemax": 255
+    }
+  },
+  "offline_content_verification": {
+    "role": "mtd",
+    "revision": "v3",
+    "verified_utc": "2026-11-04T14:19:42.660325+00:00",
+    "scope": "Read-only content of sealed v3 image; runtime service/listener/network behavior not validated",
+    "image_sha256": "05444c67c6afddff7741d75a6c5946fa988122ea73da357d1d521acc5c9d3aff",
+    "requested_package_state": {},
+    "checked_common_package_state": {
+      "openssh-server": {
+        "version": "1:9.6p1-3ubuntu13.20",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "systemd": {
+        "version": "255.4-1ubuntu8.18",
+        "status": "install ok installed",
+        "architecture": "amd64"
+      },
+      "cloud-init": {
+        "version": "26.1-0ubuntu1~24.04.1",
+        "status": "install ok installed",
+        "architecture": "all"
+      }
+    },
+    "masked_unit_targets": {
+      "ssh.socket": "/dev/null"
+    },
+    "native_ssh_unit_contract": {
+      "inherited_requires_symlink_absent": true,
+      "inherited_requires_path_absent": true,
+      "native_vendor_socket_retained": true,
+      "ssh_socket_mask_target": "/dev/null",
+      "ssh_service_enabled_target": "/usr/lib/systemd/system/ssh.service",
+      "repair_metadata_matches_build_record": true,
+      "runtime_verified": false
+    },
+    "ssh_management_listen_address": "10.10.40.7",
+    "ssh_auth_configuration_matches_seed": true,
+    "forwarding_configuration": {
+      "ipv4": 0,
+      "ipv6": 0,
+      "runtime_verified": false
+    },
+    "configured_network_integrity_verified_offline": true,
+    "actual_interface_links_verified": false,
+    "filesystem_capacity_bytes": 11361607680,
+    "filesystem_available_bytes": 9025744896,
+    "qemu_check_stage": "Builder partial checked before atomic publication; final published SHA rechecked"
+  }
+}

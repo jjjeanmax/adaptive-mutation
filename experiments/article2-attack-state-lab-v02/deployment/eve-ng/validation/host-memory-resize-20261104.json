@@ -1,0 +1,43 @@
+{
+  "status": "outer_vm_16_gib_boot_verified_fleet_stopped",
+  "date": "2026-11-04",
+  "evidence_source": "Summarized native VMware, pinned SSH and Windows command outputs after the planned restart",
+  "active_vm_directory": "F:/Recherche/EVE-NG/vm-recovered-20261104T114701Z",
+  "vmx_memory_mib": 16384,
+  "active_pointer_memory_mib": 16384,
+  "vcpus": 12,
+  "configuration_backup": "F:/Recherche/EVE-NG/bootstrap/compact-memory-20261104T143436Z",
+  "shutdown": {
+    "mtd_exit": 0,
+    "soc_exit": 0,
+    "eve_exit": 0,
+    "qemu_guests_and_appliances_absent_before_outer_shutdown": true,
+    "vmrun_and_process_inventory_confirmed_outer_off_before_edit": true
+  },
+  "boot": {
+    "vmrun_start_succeeded": true,
+    "host_key": "Existing pinned EVE host key matched at DHCP address 192.168.125.131",
+    "hostname": "eve-ng-lab02",
+    "guest_reported_mem_total_bytes": 16796700672,
+    "apache2": "active"
+  },
+  "first_post_boot_memory_sample": {
+    "eve_available_bytes": 15459299328,
+    "eve_swap_used_bytes": 0,
+    "windows_free_physical_kib": 21316600,
+    "scope": "All seven lab guests stopped; not a steady-state or peak-load result"
+  },
+  "configured_guest_budget_mib": {
+    "SOC": 3072,
+    "MTD-CONTROLLER": 768,
+    "EDGE": 2048,
+    "DMZ": 1536,
+    "INTERNAL": 3072,
+    "USERS-QA": 1024,
+    "EXT-ATTACKER": 1024
+  },
+  "guest_budget_total_mib": 12544,
+  "budget_validation": "Individual EVE node forms saved; all seven configured image/RAM rows then checked while stopped",
+  "kali_modified_or_stopped": false,
+  "limitation": "Recheck Windows commit, guest pressure and service behavior during the complete fleet's actual workload."
+}
