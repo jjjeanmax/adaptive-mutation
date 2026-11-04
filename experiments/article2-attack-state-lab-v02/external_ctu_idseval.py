@@ -6,7 +6,7 @@ identity, endpoint inference, or production-company effectiveness. Labels are
 the dataset's high-level rule-derived flow labels.
 """
 from __future__ import annotations
-import argparse, csv, json, math, statistics, urllib.request, zipfile
+import argparse, csv, json, math, statistics, urllib.request, zipfile, hashlib
 from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
@@ -148,11 +148,11 @@ def evaluate(archive,out,window_s=1,target_fpr=0.01):
   "protocol_id":"ctu-idseval6-leave-one-capture-out-v1",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
   "task":"binary malicious-vs-benign network-flow window classification only",
-  "window_seconds":window_s,"target_calibration_fpr":target_fpr,"grouping":"source IP + fixed 60-second window; source IP used only as group key, not a feature",
+  "window_seconds":window_s,"target_calibration_fpr":target_fpr,"grouping":f"source IP + fixed {window_s}-second window; source IP used only as group key, not a feature",
   "split":"leave-one-complete-capture-out; no random flow-level split",
   "features":list(FEATURES),"excluded_fields":["source/destination IP","UID","timestamp","capture filename","label","detailedlabel"],
   "labels":"only homogeneous Benign/Malicious windows; Background and mixed-label windows excluded and counted",
-  "capture_stats":stats,"capture_count":len(stats),"mixed_windows_excluded":mixed,
+  "capture_stats":stats,"capture_count":len(stats),"mixed_windows_excluded":mixed,\n  "dataset_archive_sha256":hashlib.sha256(Path(archive).read_bytes()).hexdigest(),
   "pooled_out_of_capture":{"windows":len(y),"accuracy":float(accuracy_score(y,pred)),
    "precision_malicious":float(p[1]),"recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
    "macro_f1":float(np.mean(f)),"fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
