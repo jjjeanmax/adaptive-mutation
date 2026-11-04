@@ -125,3 +125,45 @@ the published order immediately after the preceding capture/proof returns.
 Original fixed-minute schedules remain readable with their original times.
 Neither form retimes observations or receipts. Campaign fixtures reject a
 duplicate, omitted or reordered case, unknown status/mode or stretched window.
+
+## Offline cohort reservation and evaluation limits
+
+`build_cohort_index.py --input-index ABS --input-sha256 SHA --output NEW_ABS`
+runs in scientific Python. The pinned input has schema1, kind
+`independently_pinned_prepared_case_inventory`, and exactly39
+`preparations:[{path,sha256}]` descriptors for `prepare_case` receipts. It writes
+the trainer-compatible `cohort-index.json` and a separately pinned
+`design-report.json`. Both confirmed and refused annotations remain reserved;
+every known q0 and explicit unknown window remains in its corresponding count.
+The builder verifies non-test labels against separate audit-verification
+receipts, reserves the complete test payload/label/proof inventory, and never
+opens test observation, label or proof bodies. It does not fit a model.
+
+The fixed policy is validation FPR<=0.05, selective risk<=0.10,
+minimum coverage0.70 and minimum sources1. These are the existing software
+defaults, declared before test scoring; the builder has no policy override.
+Training requires all6 known states, at least12 known TRAIN windows and at
+least5 known benign TRAIN windows. Validation requires known benign and attack
+windows. These minima allow software fitting; they establish neither sample
+power nor expected accuracy. A13-case split can meet them only if independent
+annotation yields those observed windows. If they fail, the index retains the
+cases and reports unmet minima without generating or relabeling data.
+
+The design is identity-held-out on one controlled platform with shared
+scenarios, schedule and sensors. The rigid schema's campaign group explicitly
+denotes `publication_SHA:identity-cohort:split`; the design report retains the
+common publication/platform and denies independent real campaigns,
+organizations or unseen scenario families. This is not corporate portability
+validation. Use `corporate_train.py score-test --include-enterprise-gates` for
+the full admitted runtime decisions; default scoring reports the state model
+and uncertainty before those gates. Known-truth abstentions remain misses in
+the6x7 confusion matrix and attack false-negative denominator. Unknown truth
+must be reported separately, with all-observed acceptance/coverage alongside
+known-truth state metrics.
+
+The pre-fit [TRAIN episode audit](validation/train-episode-boundary-audit-20261104.json)
+independently reloaded the actual13 TRAIN capsules:25 windows,19 families,
+no family shared between cases. Aggregated and per-case vectorization produced
+identical feature values, so this actual cohort does not transfer feature
+history across independent case boundaries. No model, threshold or test body
+was used in that audit.

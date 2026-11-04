@@ -13,6 +13,7 @@ import math
 from pathlib import Path
 import re
 import sys
+import uuid
 
 LAB = Path(__file__).resolve().parents[2]
 if str(LAB) not in sys.path:sys.path.insert(0, str(LAB))
@@ -205,6 +206,15 @@ def _canonical_route(path):
     return ("/api/unmatched/" if path.startswith("/api/") else "/unmatched/") + digest(path.encode())[:24]
 
 
+def _api_event_id(kind, producer, request):
+    # Exact protected V2 preparation algorithm. Normalization deliberately
+    # discards request_id, so never require or inject it in runtime events.
+    require(kind in {"http", "auth"} and str(uuid.UUID(producer)) == producer and str(uuid.UUID(request)) == request,
+            "actual_server_producer_request_uuid_required")
+    reference = "api-v2:"+producer+":"+request
+    return "api-v2-"+digest((kind+"|"+reference).encode())[:32]
+
+
 def _http(plan, controller, loaded, phases, raw_rows):
     rows, _, snapshot, manifest, admission = loaded
     require(snapshot is None and isinstance(raw_rows, list) and raw_rows, "verified_complete_http_source_prefix_required")
@@ -224,7 +234,7 @@ def _http(plan, controller, loaded, phases, raw_rows):
     controls = controller.get("observations")
     require(isinstance(controls, list) and [(c.get("method"), c.get("route"), c.get("status")) for c in controls] == expected, "operator_http_sequence_disagreement")
     require(len(raw_rows) == len(expected), "actual_http_prefix_count_disagreement")
-    request_phase, raw_requests = {}, []
+    request_phase, raw_requests, event_request = {}, [], {}
     for index, (raw, (method, route, status)) in enumerate(zip(raw_rows, expected)):
         access = raw["access"]
         require((access["request_method"], access["uri"], access["status"]) == (method, _canonical_route(route), status), "protected_http_sequence_disagreement")
@@ -236,8 +246,12 @@ def _http(plan, controller, loaded, phases, raw_rows):
         phase = "warmup" if index < len(warmup) else "probe"
         require(access["request_id"] not in request_phase, "duplicate_actual_http_request")
         request_phase[access["request_id"]] = phase;raw_requests.append(access["request_id"])
+        for kind in (["http", "auth"] if auth is not None else ["http"]):
+            identifier = _api_event_id(kind, raw["producer_id"], access["request_id"])
+            require(identifier not in event_request, "duplicate_actual_http_event")
+            event_request[identifier] = access["request_id"]
     events = [e for row in rows for e in row["events"]]
-    require({e["request_id"] for e in events} == set(raw_requests), "runtime_raw_request_inventory_disagreement")
+    require(len(events) == len(event_request) and {e["event_id"] for e in events} == set(event_request), "runtime_raw_request_inventory_disagreement")
     if probes:
         receipt = controller.get("authentication_capture")
         require(isinstance(receipt, dict) and receipt == phases.get("warmup_acquisition"), "actual_on_ready_capture_required")
@@ -250,13 +264,13 @@ def _http(plan, controller, loaded, phases, raw_rows):
                 and after >= warmup_received + 1.1, "actual_reference_separation_wait_required")
         for event in events:
             received = manifest["run_start_epoch"] + event["received_s"]
-            if request_phase[event["request_id"]] == "warmup":require(received == warmup_received, "warmup_first_receipt_not_preserved")
+            if request_phase[event_request[event["event_id"]]] == "warmup":require(received == warmup_received, "warmup_first_receipt_not_preserved")
             else:
                 require(received >= after, "probe_received_before_actual_release")
                 _assessment(admission, event["event_id"], principal, approved=plan["fixed_control_mode"].startswith("authorized_"))
     labels = {}
     for row in rows:
-        phases_in_window = {request_phase[e["request_id"]] for e in row["events"]}
+        phases_in_window = {request_phase[event_request[e["event_id"]]] for e in row["events"]}
         state = None if len(phases_in_window) != 1 else (plan["planned_state_if_independent_audit_confirms"] if phases_in_window == {"probe"} else 0)
         labels[(row["family_id"], row["window_index"])] = state
     return labels, {"protected_request_ids": raw_requests, "warmup_q0_is_conditional_normal_activity": True,

@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import uuid
 from unittest.mock import patch
 
 LAB = Path(__file__).resolve().parents[3]
@@ -165,16 +166,18 @@ class AnnotationTests(unittest.TestCase):
         warmup = [("GET", "/api/session", 200), ("POST", "/api/login", 200), ("GET", "/api/items", 200)]
         if action == "normal_retry":warmup.insert(1, ("POST", "/api/login", 401))
         probes = [("GET", p, 404) for p in plan["http_probe_routes"]] if action == "route_probe" else [("POST", "/api/login", 401)]*8 if action == "credential_probe" else []
-        raw, events, assessments = [], [], {};registry = self.registry(False)
+        raw, events, assessments, warmup_events, probe_events = [], [], {}, [], [];registry = self.registry(False)
         for i, (method, route, status) in enumerate(warmup+probes):
-            request = "request-"+str(i);phase = i >= len(warmup);received = 10.1 if not phase else 12.1
+            request = str(uuid.UUID(int=i+1));producer = str(uuid.UUID(int=100));phase = i >= len(warmup);received = 10.1 if not phase else 12.1
             auth = {"attempted_account": "qa_tr", "result": "success" if status == 200 else "failure"} if method == "POST" else None
-            raw.append({"access": {"request_id": request, "request_method": method, "uri": annotation._canonical_route(route), "status": status},
+            raw.append({"producer_id": producer, "access": {"request_id": request, "request_method": method, "uri": annotation._canonical_route(route), "status": status},
                 "authentication": auth, "session_after": {"principal": "qa_tr"} if i >= len(warmup)-2 else {"principal": None}})
-            event = {"event_id": "event-"+str(i), "request_id": request, "source": "http", "occurred_s": i*.01, "received_s": received}
-            events.append(event);assessments[event["event_id"]] = authz_context.assess_context(registry, authenticated_principal="qa_tr", asset_id="DMZ.API",
-                operation="http_request", route=annotation._canonical_route(route), method=method, server_epoch=native.ORIGIN+i*.01)
-        grouped = [events] if mixed or not probes else [events[:len(warmup)], events[len(warmup):]]
+            for kind in (["http", "auth"] if auth is not None else ["http"]):
+                event = {"event_id": annotation._api_event_id(kind, producer, request), "source": kind, "occurred_s": i*.01, "received_s": received}
+                events.append(event);(probe_events if phase else warmup_events).append(event)
+                assessments[event["event_id"]] = authz_context.assess_context(registry, authenticated_principal="qa_tr", asset_id="DMZ.API",
+                    operation="http_request" if kind == "http" else "auth_attempt", route=annotation._canonical_route(route), method=method, server_epoch=native.ORIGIN+i*.01)
+        grouped = [events] if mixed or not probes else [warmup_events, probe_events]
         rows = [{"family_id": "actual-session", "window_index": n, "run_start_epoch": native.ORIGIN, "events": group} for n, group in enumerate(grouped)]
         profile = self.issuer.profile();admission = verified_context_admission(rows, profile, assessments, {"protected_http": True})
         manifest = {"kind": annotation.HTTP_KIND, "run_start_epoch": native.ORIGIN, "captures": [{"manifest_sha256": "b"*64}], "files_sha256": {"windows.jsonl": "c"*64}}
@@ -190,6 +193,17 @@ class AnnotationTests(unittest.TestCase):
             labels, receipt = annotation.annotate_case(plan, controller, loaded, phase_receipts=phases, raw_http_rows=raw)
             self.assertEqual(receipt["status"], "confirmed", receipt)
             self.assertEqual([x["state_label"] for x in labels["labels"]], [0] if target == 0 else [0, target])
+
+    def test_normalized_event_ids_join_exact_raw_producer_without_request_id_field(self):
+        plan, controller, loaded, phases, raw = self.http_loaded("offscope_routes")
+        self.assertTrue(all("request_id" not in e for r in loaded[0] for e in r["events"]))
+        before = copy.deepcopy(loaded[0])
+        labels, receipt = annotation.annotate_case(plan, controller, loaded, phase_receipts=phases, raw_http_rows=raw)
+        self.assertEqual(receipt["status"], "confirmed");self.assertEqual(loaded[0], before)
+        raw[-1]["producer_id"] = str(uuid.UUID(int=999))
+        labels, receipt = annotation.annotate_case(plan, controller, loaded, phase_receipts=phases, raw_http_rows=raw)
+        self.assertEqual(receipt["failure_reason"], "runtime_raw_request_inventory_disagreement")
+        self.assertTrue(all(x["state_label"] is None for x in labels["labels"]))
 
     def test_http_invalid_wait_or_missing_actual_sequence_cannot_force_phase(self):
         for bad in ("wait", "raw", "identity"):
