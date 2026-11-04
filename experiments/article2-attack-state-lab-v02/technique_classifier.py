@@ -52,7 +52,12 @@ class TechniqueClassifier:
                       "benign_support":int(len(benign)),"positive_support":int(len(positive)),
                       "target_fpr":max_fpr,"threshold":threshold}
             else:
-                threshold=float(np.quantile(benign,1-max_fpr,method="higher"))
+                # Inclusive score comparison plus ties can exceed the requested FPR
+                # when a quantile lands on a repeated score. Use a strict boundary.
+                max_fp=int(np.floor(max_fpr*len(benign)))
+                ordered=np.sort(benign)
+                boundary=ordered[len(ordered)-max_fp-1]
+                threshold=float(np.nextafter(boundary,np.inf))
                 val_fpr=float(np.mean(benign>=threshold))
                 val_recall=float(np.mean(positive>=threshold)) if len(positive) else None
                 item={"behavior":label,"calibrated":True,"benign_support":int(len(benign)),
