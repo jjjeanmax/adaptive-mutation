@@ -22,6 +22,10 @@ def _epoch(value):
     try: return datetime.fromisoformat(s).replace(tzinfo=datetime.fromisoformat(s).tzinfo or timezone.utc).timestamp()
     except ValueError: return None
 
+def _num(value):
+    try: return float(value) if value not in (None,"","-","(empty)") else 0.0
+    except (TypeError,ValueError): return 0.0
+
 def _event_id(source,path,line,raw):
     digest=hashlib.sha256((str(path)+"|"+str(line)+"|"+json.dumps(raw,sort_keys=True,default=str)).encode()).hexdigest()[:20]
     return f"{source}-{digest}"
@@ -47,7 +51,7 @@ def parse_zeek(path):
               "operation":"connection","result":r.get("conn_state","unknown"),
               "target":target,"subject_id":src,"session_id":r.get("uid","unknown"),
               "protocol":r.get("proto","unknown"),"service":r.get("service","unknown"),
-              "bytes":int(float(r.get("orig_bytes",0) or 0))+int(float(r.get("resp_bytes",0) or 0)),
+              "bytes":int(_num(r.get("orig_bytes"))+_num(r.get("resp_bytes"))),
               "source_context":_context(src,None)}
 
 def parse_suricata(path):
@@ -75,7 +79,7 @@ def parse_suricata(path):
               "operation":op,"result":"observed","route":str(route),"method":str(method),
               "status":int(status or 0),"target":str(target),"subject_id":src,
               "session_id":r.get("flow_id",r.get("tx_id","unknown")),
-              "bytes":int(r.get("flow",{}).get("bytes_toserver",0) or 0)+int(r.get("flow",{}).get("bytes_toclient",0) or 0),
+              "bytes":int(_num((r.get("flow") or {}).get("bytes_toserver"))+_num((r.get("flow") or {}).get("bytes_toclient"))),
               "source_context":{}}
 
 def parse_nginx_json(path):
