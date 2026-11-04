@@ -92,6 +92,12 @@ function Assert-ManagedVmx {
         'ethernet0.connectionType' = 'nat'; 'ethernet1.present' = 'FALSE';
         'scsi0:0.fileName' = 'EVE-NG-Lab02.vmdk'
     }
+    $requiredSettings['pciBridge0.present'] = 'TRUE'
+    foreach ($bridgeIndex in 4..7) {
+        $requiredSettings['pciBridge'+$bridgeIndex+'.present'] = 'TRUE'
+        $requiredSettings['pciBridge'+$bridgeIndex+'.virtualDev'] = 'pcieRootPort'
+        $requiredSettings['pciBridge'+$bridgeIndex+'.functions'] = '8'
+    }
     foreach ($key in $requiredSettings.Keys) {
         $pattern = '(?mi)^' + [regex]::Escape($key) + '\s*=\s*"' +
                    [regex]::Escape($requiredSettings[$key]) + '"\s*$'

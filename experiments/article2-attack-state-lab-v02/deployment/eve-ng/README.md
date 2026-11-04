@@ -137,6 +137,13 @@ adjacent VMX template. A second Prepare run validates existing files without
 replacing them. Unexpected existing settings or orphaned extents stop the run
 for inspection; the helper never removes them.
 
+The VMX includes PCI bridge 0 and PCIe root ports 4–7 for VMXNET3. Omitting the
+root ports caused the observed `No PCIe slot available for Ethernet0` startup
+failure; Prepare/Start now validate these definitions. Repair an older VMX only
+while the VM is powered off and its tab is closed, keeping a backup and allowing
+VMware to assign PCI slots again. See the vendor's
+[PCIe device/bridge mapping](https://knowledge.broadcom.com/external/article/311606/mapping-pci-slot-numbers-to-guestvisible.html).
+
 Boot is a separate, visible action after storage and VM preparation are checked:
 
 ```powershell
