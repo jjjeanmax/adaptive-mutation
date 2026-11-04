@@ -76,7 +76,8 @@ def capture_windows(capture,rows,window_s=1):
    "packets_per_flow":(sum(op)+sum(rp))/max(1,len(flows)),
    "out_in_byte_ratio":so/max(1.0,sr)
   }
-  out.append({"capture":capture,"label":int(next(iter(labels))=="Malicious"),"features":x,"flow_count":len(flows)})
+  out.append({"capture":capture,"source_group":flows[0].get("id.orig_h","unknown"),
+   "label":int(next(iter(labels))=="Malicious"),"features":x,"flow_count":len(flows)})
  return out,mixed
 
 def load_archive(archive,window_s=1):
@@ -101,113 +102,104 @@ def load_archive(archive,window_s=1):
 def evaluate(archive,out,window_s=1,target_fpr=0.01):
  rows,stats,mixed=load_archive(archive,window_s=window_s)
  captures=sorted(stats)
- y=[];pred=[];cal_pred=[];scores=[];folds=[]
- # Leave-one-complete-capture-out. No random flow split and no capture/IP/time identifiers as features.
- for held in captures:
-  train=[r for r in rows if r["capture"]!=held]
-  test=[r for r in rows if r["capture"]==held]
-  if len({r["label"] for r in train})<2 or not test: continue
+ benign_captures=[name for name,s in stats.items() if s["benign"]>0 and s["malicious"]==0]
+ if len(benign_captures)!=1:
+  raise RuntimeError(f"expected exactly one pure benign calibration capture, found {len(benign_captures)}")
+ benign_capture=benign_captures[0]
+ benign_rows=[r for r in rows if r["capture"]==benign_capture]
+ groups=sorted({r["source_group"] for r in benign_rows})
+ if len(groups)<4: raise RuntimeError("insufficient independent source groups in benign calibration capture")
+ # Deterministic source-group holdout: no source IP appears in both calibration and benign test.
+ rng=np.random.default_rng(20261104)
+ shuffled=np.asarray(groups,dtype=object);rng.shuffle(shuffled)
+ cut=max(1,min(len(groups)-1,int(len(groups)*0.5)))
+ calibration_groups=set(shuffled[:cut].tolist())
+ benign_test_groups=set(shuffled[cut:].tolist())
+ calibration_rows=[r for r in benign_rows if r["source_group"] in calibration_groups]
+ benign_test_rows=[r for r in benign_rows if r["source_group"] in benign_test_groups]
+ malicious_captures=[c for c in captures if c!=benign_capture]
+ test_captures=malicious_captures+[benign_capture]
+ y_fixed=[];pred_fixed=[];scores_fixed=[]
+ y_cal=[];pred_cal=[];scores_cal=[]
+ folds=[]
+ for held in test_captures:
+  train=[r for r in rows if r["capture"] not in {benign_capture,held}]
+  if held==benign_capture:
+   test=benign_test_rows
+  else:
+   test=[r for r in rows if r["capture"]==held]
+  if len({r["label"] for r in train})<2 or not test:
+   raise RuntimeError(f"invalid train/test fold for {held}")
   xtr=np.asarray([[r["features"][k] for k in FEATURES] for r in train],float)
   ytr=np.asarray([r["label"] for r in train],int)
+  xcal=np.asarray([[r["features"][k] for k in FEATURES] for r in calibration_rows],float)
   xte=np.asarray([[r["features"][k] for k in FEATURES] for r in test],float)
   yte=np.asarray([r["label"] for r in test],int)
-  # Cross-fitted calibration: each training capture is scored by a model that
-  # did not train on that capture. Only out-of-fold BENIGN scores set threshold.
-  benign_oof=[]
-  benign_oof_by_capture=defaultdict(list)
-  train_captures=sorted({r["capture"] for r in train})
-  for cal_capture in train_captures:
-   inner_train=[r for r in train if r["capture"]!=cal_capture]
-   inner_cal=[r for r in train if r["capture"]==cal_capture and r["label"]==0]
-   if len({r["label"] for r in inner_train})<2 or not inner_cal: continue
-   xi=np.asarray([[r["features"][k] for k in FEATURES] for r in inner_train],float)
-   yi=np.asarray([r["label"] for r in inner_train],int)
-   xc=np.asarray([[r["features"][k] for k in FEATURES] for r in inner_cal],float)
-   inner=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
-   inner.fit(xi,yi)
-   oof_scores=inner.predict_proba(xc)[:,1].tolist()
-   benign_oof.extend(oof_scores)
-   benign_oof_by_capture[cal_capture].extend(oof_scores)
-  if len(benign_oof)>=100:
-   # Do not pool away capture-specific score shifts. Accept a threshold only
-   # when every independent benign calibration capture stays within target.
-   max_fp=int(np.floor(target_fpr*len(benign_oof)))
-   ordered=np.sort(np.asarray(benign_oof,dtype=float))
-   boundary=ordered[len(ordered)-max_fp-1]
-   candidate=float(np.nextafter(boundary,np.inf))
-   capture_fpr={name:float(np.mean(np.asarray(scores)>=candidate))
-                for name,scores in benign_oof_by_capture.items() if scores}
-   failing={name:value for name,value in capture_fpr.items() if value>target_fpr}
-   if failing:
-    threshold=1.000001
-    calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,
-      "threshold":threshold,"calibrated":False,
-      "reason":"cross_capture_benign_score_shift_exceeds_target_fpr",
-      "candidate_threshold":candidate,"calibration_capture_fpr":capture_fpr,
-      "failing_calibration_captures":failing,"decision":"abstain"}
-   else:
-    threshold=candidate
-    calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,
-      "threshold":threshold,"calibrated":True,"calibration_capture_fpr":capture_fpr}
-  else:
-   threshold=1.000001
-   calibration={"benign_oof_windows":len(benign_oof),"target_fpr":target_fpr,
-      "threshold":threshold,"calibrated":False,
-      "reason":"insufficient_independent_benign_calibration_windows","decision":"abstain"}
   model=make_pipeline(StandardScaler(),LogisticRegression(max_iter=3000,class_weight="balanced",C=0.2))
-  model.fit(xtr,ytr); prob=model.predict_proba(xte)[:,1]
-  yp_fixed=(prob>=0.5).astype(int); yp_cal=(prob>=threshold).astype(int)
-  y.extend(yte.tolist()); pred.extend(yp_fixed.tolist()); cal_pred.extend(yp_cal.tolist()); scores.extend(prob.tolist())
+  model.fit(xtr,ytr)
+  cal_scores=model.predict_proba(xcal)[:,1]
+  max_fp=int(np.floor(target_fpr*len(cal_scores)))
+  ordered=np.sort(cal_scores)
+  boundary=ordered[len(ordered)-max_fp-1]
+  threshold=float(np.nextafter(boundary,np.inf))
+  calibration_fpr=float(np.mean(cal_scores>=threshold))
+  prob=model.predict_proba(xte)[:,1]
+  yp_fixed=(prob>=0.5).astype(int)
+  yp_cal=(prob>=threshold).astype(int)
+  y_fixed.extend(yte.tolist());pred_fixed.extend(yp_fixed.tolist());scores_fixed.extend(prob.tolist())
+  y_cal.extend(yte.tolist());pred_cal.extend(yp_cal.tolist());scores_cal.extend(prob.tolist())
   tn,fp,fn,tp=confusion_matrix(yte,yp_fixed,labels=[0,1]).ravel()
   p,r,f,s=precision_recall_fscore_support(yte,yp_fixed,labels=[0,1],zero_division=0)
   tn2,fp2,fn2,tp2=confusion_matrix(yte,yp_cal,labels=[0,1]).ravel()
   p2,r2,f2,s2=precision_recall_fscore_support(yte,yp_cal,labels=[0,1],zero_division=0)
-  folds.append({"held_out_capture":held,"windows":len(test),"benign":int((yte==0).sum()),
-   "malicious":int((yte==1).sum()),"calibration_status":"calibrated" if calibration["calibrated"] else "abstain",
-   "abstained_windows":0 if calibration["calibrated"] else len(test),
+  folds.append({
+   "held_out_capture":held,"windows":len(test),"benign":int((yte==0).sum()),"malicious":int((yte==1).sum()),
+   "test_scope":"held-out source groups from benign capture" if held==benign_capture else "complete capture holdout",
    "fixed_0_5":{"accuracy":float(accuracy_score(yte,yp_fixed)),"precision_malicious":float(p[1]),
     "recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
     "fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
     "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}},
-   "crossfit_calibrated":{"accuracy":float(accuracy_score(yte,yp_cal)),"precision_malicious":float(p2[1]),
+   "benign_calibrated":{"accuracy":float(accuracy_score(yte,yp_cal)),"precision_malicious":float(p2[1]),
     "recall_malicious":float(r2[1]),"f1_malicious":float(f2[1]),
     "fpr":float(fp2/max(1,fp2+tn2)) if tn2+fp2 else None,
-    "threshold":threshold,"calibration":calibration,
+    "threshold":threshold,
+    "calibration":{"calibration_capture":benign_capture,"calibration_source_groups":len(calibration_groups),
+     "calibration_benign_windows":len(cal_scores),"target_fpr":target_fpr,
+     "observed_calibration_fpr":calibration_fpr},
     "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}}})
- if not y: raise RuntimeError("no valid capture-held-out folds")
- tn,fp,fn,tp=confusion_matrix(y,pred,labels=[0,1]).ravel()
- p,r,f,s=precision_recall_fscore_support(y,pred,labels=[0,1],zero_division=0)
- tn2,fp2,fn2,tp2=confusion_matrix(y,cal_pred,labels=[0,1]).ravel()
- p2,r2,f2,s2=precision_recall_fscore_support(y,cal_pred,labels=[0,1],zero_division=0)
+ def pooled(y,pred,scores):
+  tn,fp,fn,tp=confusion_matrix(y,pred,labels=[0,1]).ravel()
+  p,r,f,s=precision_recall_fscore_support(y,pred,labels=[0,1],zero_division=0)
+  return {"windows":len(y),"accuracy":float(accuracy_score(y,pred)),
+   "precision_malicious":float(p[1]),"recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
+   "macro_f1":float(np.mean(f)),"fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
+   "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
+   "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}}
  report={
-  "protocol_id":"ctu-idseval6-leave-one-capture-out-v1",
+  "protocol_id":"ctu-idseval6-leave-one-capture-out-benign-source-group-calibration-v2",
   "dataset":"CTU-IDSEVAL-6","dataset_url":"https://zenodo.org/records/21027042",
   "task":"binary malicious-vs-benign network-flow window classification only",
-  "window_seconds":window_s,"target_calibration_fpr":target_fpr,"grouping":f"source IP + fixed {window_s}-second window; source IP used only as group key, not a feature",
-  "split":"leave-one-complete-capture-out; no random flow-level split",
+  "window_seconds":window_s,"target_calibration_fpr":target_fpr,
+  "grouping":f"source IP + fixed {window_s}-second window; source IP is group key, never a model feature",
+  "split":"leave-one-complete-malicious-capture-out; pure benign capture split by source IP into disjoint calibration and test groups",
+  "calibration_design":{"capture":benign_capture,"source_groups_total":len(groups),
+   "calibration_source_groups":len(calibration_groups),"test_source_groups":len(benign_test_groups),
+   "calibration_windows":len(calibration_rows),"test_windows":len(benign_test_rows),
+   "source_group_overlap":len(calibration_groups & benign_test_groups)},
   "features":list(FEATURES),"excluded_fields":["source/destination IP","UID","timestamp","capture filename","label","detailedlabel"],
   "labels":"only homogeneous Benign/Malicious windows; Background and mixed-label windows excluded and counted",
   "capture_stats":stats,"capture_count":len(stats),"mixed_windows_excluded":mixed,
   "dataset_archive_sha256":hashlib.sha256(Path(archive).read_bytes()).hexdigest(),
-  "pooled_out_of_capture_fixed_threshold_0_5":{"windows":len(y),"accuracy":float(accuracy_score(y,pred)),
-   "precision_malicious":float(p[1]),"recall_malicious":float(r[1]),"f1_malicious":float(f[1]),
-   "macro_f1":float(np.mean(f)),"fpr":float(fp/max(1,fp+tn)) if tn+fp else None,
-   "brier":float(np.mean((np.asarray(scores)-np.asarray(y))**2)),
-   "confusion":{"tn":int(tn),"fp":int(fp),"fn":int(fn),"tp":int(tp)}},
-  "pooled_out_of_capture_crossfit_calibrated":{"windows":len(y),"accuracy":float(accuracy_score(y,cal_pred)),
-   "precision_malicious":float(p2[1]),"recall_malicious":float(r2[1]),"f1_malicious":float(f2[1]),
-   "macro_f1":float(np.mean(f2)),"fpr":float(fp2/max(1,fp2+tn2)) if tn2+fp2 else None,
-   "confusion":{"tn":int(tn2),"fp":int(fp2),"fn":int(fn2),"tp":int(tp2)}},
-  "crossfit_calibration_diagnostics":{
-   "calibrated_capture_folds":sum(f["calibration_status"]=="calibrated" for f in folds),
-   "abstained_capture_folds":sum(f["calibration_status"]=="abstain" for f in folds),
-   "abstained_windows":sum(f["abstained_windows"] for f in folds),
-   "policy":"Fail closed when pooled benign support is insufficient or any independent benign calibration capture exceeds target FPR. Pooled metrics below include abstentions as negative for backward compatibility and must not be interpreted as accepted-decision performance."
-  },
+  "pooled_out_of_capture_fixed_threshold_0_5":pooled(y_fixed,pred_fixed,scores_fixed),
+  "pooled_out_of_capture_benign_calibrated":pooled(y_cal,pred_cal,scores_cal),
+  "calibration_diagnostics":{"calibration_fpr_by_fold":[f["benign_calibrated"]["calibration"]["observed_calibration_fpr"] for f in folds],
+   "max_observed_calibration_fpr":max(f["benign_calibrated"]["calibration"]["observed_calibration_fpr"] for f in folds),
+   "policy":"One independent pure-benign capture is split by source IP. Half calibrates a fold-specific threshold; disjoint source groups provide a benign test fold. This is a single-environment calibration check, not proof of arbitrary enterprise-domain transfer."},
   "folds":folds,
   "limitations":["Flow-only benchmark; cannot validate API, IAM, VPN identity, endpoint, q0-q5 or multi-stage state estimation.",
-   "Dataset has six correlated captures and rule-derived flow labels; capture holdout is required but does not make it production enterprise traffic.",
-   "Background and mixed-label windows are excluded; their counts are reported, not silently relabeled.",
+   "Only one pure benign capture is available; source-group holdout tests unseen sources within that capture, not a new organization or capture domain.",
+   "The other captures include capture-specific traffic and rule-derived flow labels; results do not establish production enterprise effectiveness.",
+   "Background and mixed-label windows are excluded and counted, not silently relabeled.",
    "Only this external flow subproblem is evaluated; no claim of full M0-M9 effectiveness follows."]
  }
  out=Path(out);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2))
