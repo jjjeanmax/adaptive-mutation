@@ -22,7 +22,7 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
         from eve_telemetry_ingest import ingest
         with tempfile.TemporaryDirectory() as d:
             src=Path(d)/"conn.log"
-            src.write_text("#separator \\x09\\n#fields\\tts\\tid.orig_h\\tid.resp_h\\tid.resp_p\\tproto\\tservice\\tconn_state\\torig_bytes\\tresp_bytes\\tuid\\n1700000000.0\\t10.0.20.5\\t10.0.30.10\\t443\\ttcp\\tssl\\tSF\\t100\\t200\\tC1\\n")
+            src.write_text("#separator \x09\n#fields\\tts\\tid.orig_h\\tid.resp_h\\tid.resp_p\\tproto\\tservice\\tconn_state\\torig_bytes\\tresp_bytes\\tuid\n1700000000.0\\t10.0.20.5\\t10.0.30.10\\t443\\ttcp\\tssl\\tSF\\t100\\t200\\tC1\n")
             out=Path(d)/"observations.jsonl"
             meta=ingest([src],out)
             row=__import__("json").loads(out.read_text().strip())
@@ -40,7 +40,7 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
             src=Path(d)/"access.jsonl"
             src.write_text(json.dumps({"time":"2026-11-04T01:00:00Z","remote_addr":"10.0.20.8",
               "uri":"/api/v1/items?id=3","request_method":"GET","status":200,
-              "host":"api.corp","request_id":"r1","body_bytes_sent":42,"request_time":0.02})+"\\n")
+              "host":"api.corp","request_id":"r1","body_bytes_sent":42,"request_time":0.02})+"\n")
             out=Path(d)/"observations.jsonl"
             ingest([src],out)
             row=json.loads(out.read_text().strip())
