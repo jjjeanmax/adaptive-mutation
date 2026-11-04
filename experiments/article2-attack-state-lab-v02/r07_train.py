@@ -76,7 +76,7 @@ def run(dataset,outdir,seed=20261107):
      [int(r["attack_binary"]) for r,f in parts["train"]])
  for rows in parts.values():
   for r,f in rows:f["anomaly_score"]=anomaly.score_one(f)["anomaly_score"]
- report={"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v2","data_kind":"synthetic_controlled_telemetry_fixture",
+ report={"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v3","data_kind":"synthetic_controlled_telemetry_fixture",
  "seed":seed,"counts":{"records":len(raw),"families":len(set(r["family_id"] for r in raw)),
  "scenarios":len(set(r["scenario"] for r in raw)),
  "split_records":{k:len(v) for k,v in parts.items()},
