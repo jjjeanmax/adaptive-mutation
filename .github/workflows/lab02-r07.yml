@@ -18,7 +18,7 @@ jobs:
           python-version: "3.12"
       - run: bash run_r07.sh
       - name: External capture-held-out validation (CTU-IDSEVAL-6)
-        run: python3 external_ctu_idseval.py --download --archive data/ctu-idseval6-zeek.zip --output results/external_ctu_idseval6/report.json
+        run: .venv/bin/python external_ctu_idseval.py --download --archive data/ctu-idseval6-zeek.zip --output results/external_ctu_idseval6/report.json
 
       - uses: actions/upload-artifact@v4
         with:
