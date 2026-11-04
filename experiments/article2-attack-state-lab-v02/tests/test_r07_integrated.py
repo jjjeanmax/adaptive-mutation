@@ -128,6 +128,23 @@ class R07IntegratedTests(unittest.TestCase):
   targets=np.asarray([[0]*15,[0]*15,[0]*15,[1]*15,[1]*15])
   result=model.calibrate_thresholds(rows,targets,max_fpr=0.2,min_benign=3)
   self.assertTrue(all(x["observed_validation_fpr"]<=0.2 for x in result))
+ def test_inference_runtime_uses_observations_only(self):
+  import joblib
+  from evaluator_runtime import load_bundle,evaluate_windows
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=31,families=10)
+   out=Path(d)/"out";run(p,out,31)
+   bundle=load_bundle(out/"models.joblib")
+   raw=read_jsonl(p)
+   selected=[r for r in raw if r["scenario"]=="active_network_scanning" and r["window_index"]>=2][:4]
+   observations=[{"family_id":"runtime-campaign-1","window_index":r["window_index"],
+                  "events":r["events"]} for r in selected]
+   result=evaluate_windows(observations,bundle)
+   self.assertEqual(result["window_count"],len(observations))
+   self.assertTrue(all("predicted_state" in x and "state_distribution" in x for x in result["results"]))
+   self.assertTrue(all("scenario" not in x and "attack_ids" not in x for x in result["results"]))
+   with self.assertRaises(ValueError):
+    evaluate_windows([{"family_id":"x","window_index":0,"state_label":1,"events":[]}],bundle)
  def test_full_pipeline_smoke_and_context_subgroups(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"data.jsonl";generate(p,seed=13,families=10)
