@@ -1,0 +1,13 @@
+{
+  "status": "syntax_checked",
+  "directory": "/root/lab02-soc-boundary-20261104T153300Z",
+  "batch_sha256": "bdd4c743a852c6e194d3e1d822fb72c4102634e4dd703aaa59c690a015f3ddf7",
+  "nft_check_code": 0,
+  "nft_check_error": "",
+  "legacy_rules": {
+    "iptables": "-P INPUT ACCEPT\n-P FORWARD ACCEPT\n-P OUTPUT ACCEPT\n",
+    "ip6tables": "-P INPUT ACCEPT\n-P FORWARD ACCEPT\n-P OUTPUT ACCEPT\n"
+  },
+  "ipv6_routes": "local ::1 dev lo table local proto kernel metric 0 pref medium\nmulticast ff00::/8 dev ens3 table local proto kernel metric 256 pref medium\nmulticast ff00::/8 dev ens4 table local proto kernel metric 256 pref medium\nmulticast ff00::/8 dev ens5 table local proto kernel metric 256 pref medium\n",
+  "ip_rules": "0:\tfrom all lookup local\n32766:\tfrom all lookup main\n32767:\tfrom all lookup default\n"
+}

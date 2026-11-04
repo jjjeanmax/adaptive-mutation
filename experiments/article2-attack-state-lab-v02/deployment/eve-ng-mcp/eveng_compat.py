@@ -13,6 +13,9 @@ from pathlib import Path
 
 
 DEFAULT_HTTP_TIMEOUT=(5,30)
+READ_TOOL_NAMES=frozenset({"test_connection","get_server_info","list_labs","list_node_templates",
+                          "list_network_types","list_lab_networks","list_nodes","get_node_details",
+                          "get_lab_details","get_lab_topology"})
 
 
 def _install_sdk_factory(client_module,*,ca_bundle=None,http_timeout=None):
@@ -184,3 +187,64 @@ def install_network_response_compat(client_module=None):
 
     adapt("list_network_types",normalize_network_type_response)
     adapt("get_lab_topology",normalize_topology_response)
+
+
+def _read_session_expired(response):
+    """Recognize the SDK's exact expired-auth failure, never ordinary page data."""
+    if not isinstance(response,(list,tuple)):return False
+    for block in response:
+        text=getattr(block,"text",None)
+        if (isinstance(text,str) and text.startswith(("Failed ","Error ")) and
+                "(90001)" in text and any(f"Error: {status} " in text for status in (401,412))):
+            return True
+    return False
+
+
+def install_read_tool_bootstrap(server_module=None):
+    """Authenticate configured read tools before upstream's disconnected guard."""
+    if server_module is None:
+        from eveng_mcp_server import server as server_module
+    original=getattr(server_module.register_tools,"_eveng_read_bootstrap_original",
+                     server_module.register_tools)
+
+    @wraps(original)
+    def register_tools(mcp,client):
+        original_tool=mcp.tool
+
+        def tool(*args,**kwargs):
+            register=original_tool(*args,**kwargs)
+
+            def decorate(handler):
+                if handler.__name__ not in READ_TOOL_NAMES:return register(handler)
+
+                async def authenticate(*,refresh=False):
+                    try:
+                        if refresh:await client.disconnect()
+                        if not client.is_connected:await client.ensure_connected()
+                    except Exception:
+                        raise RuntimeError("EVE-NG read authentication bootstrap failed; check configured endpoint, credentials and trusted CA.") from None
+                    if not client.is_connected:
+                        raise RuntimeError("EVE-NG read authentication bootstrap did not establish a session.")
+
+                @wraps(handler)
+                async def ready(*call_args,**call_kwargs):
+                    await authenticate()
+                    response=await handler(*call_args,**call_kwargs)
+                    if _read_session_expired(response):
+                        # The SDK flag can outlive its cookie when EVE expires
+                        # the session. Replay this read once, never a write.
+                        await authenticate(refresh=True)
+                        response=await handler(*call_args,**call_kwargs)
+                    return response
+
+                return register(ready)
+            return decorate
+
+        # Adapt only this registration's instance, preserving schemas and all
+        # tool names. The client's existing policy still decides which may run.
+        mcp.tool=tool
+        try:return original(mcp,client)
+        finally:mcp.tool=original_tool
+
+    register_tools._eveng_read_bootstrap_original=original
+    server_module.register_tools=register_tools

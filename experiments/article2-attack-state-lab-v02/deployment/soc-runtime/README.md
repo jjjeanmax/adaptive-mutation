@@ -20,6 +20,14 @@ The recorded SSH trust was first-use correlation with the operator's actual
 EVE MAC/native DHCP inventory, then host-key pinning; it was not an independent
 out-of-band identity check.
 
+The updated ingestion and native-admission source was deployed separately on
+2026-11-04 as `r07-12f939c70fce0d41`, with the same frozen model and dependency
+venv. Its [verification receipt](validation/soc-native-runtime-20261104.json)
+records the actual static management address, missing-evidence abstention and
+clock measurements. This is still a deployment check with zero enterprise
+observations processed, not an accuracy result. The previous release remains
+available.
+
 ## Deployment boundary
 
 `stage_runtime.py` copies an explicit allowlist of 15 runtime/import modules,
@@ -49,14 +57,14 @@ contain key contents or passwords:
 
 ```powershell
 python deployment/soc-runtime/stage_runtime.py `
-  --host 192.168.125.130 `
+  --host 192.168.125.20 `
   --key C:/Users/prizrak/.ssh/lab02-eve-management `
   --known-hosts F:/Recherche/EVE-NG/bootstrap/lab02-known-hosts `
   --manifest-out F:/Recherche/EVE-NG/bootstrap/soc-runtime-staging.json
 ```
 
-The address above was observed for the first management bootstrap. Use the
-verified address after the separate SOC network configuration is changed.
+The static management address `.20` was verified after the separate migration.
+The earlier `.130` record is retained as historical bootstrap evidence.
 The remote account is `lab02`; privileged initialization is restricted to the
 dedicated estimator directory. Its existing sudo authorization is required.
 

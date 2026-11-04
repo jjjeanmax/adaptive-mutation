@@ -33,6 +33,17 @@ these mutating tools by default and has no built-in read-only mode; the Codex
 `enabled_tools` allow list supplies the restriction. The launcher handles local
 credentials and stdio transport. Another client needs its own tool policy.
 
+The ten permitted inspection tools authenticate lazily from the configured local
+credentials when their SDK client is disconnected. This runs before upstream's
+"use connect first" guard, so the separate connection tool need not be enabled.
+It also retries authentication on a later read if upstream's initial startup
+connection was unavailable. Authentication failures stop that read with a redacted
+error; certificate verification and the bounded HTTP session remain in effect.
+This adapter adds no tool names or permissions and performs no topology writes.
+If a cached session flag outlives its cookie, an API authentication failure
+`401/412 (90001)` refreshes the session and retries that read once. Other API
+errors and every write handler remain outside this retry.
+
 Use [`connection.env.example`](connection.env.example) as a template for the
 external connection file. The local installation manifest and catalog smoke
 report are in `F:\Recherche\tools\eveng-mcp`. To repeat the protocol check:

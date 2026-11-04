@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-11-04T15:35:04Z",
+  "scope": "MCP bootstrap fixture review and existing main push CI runs",
+  "local_verification": {
+    "status": "passed",
+    "tests": 31,
+    "elapsed_seconds": 0.028,
+    "test_files": ["tests/test_eveng_compat.py", "tests/test_eveng_stdio_launcher.py"],
+    "live_eve_calls_during_this_review": false
+  },
+  "github_actions": [
+    {
+      "head_sha": "8a441fc74f8f14ea2823e0512bc5e08af5c6fdb5",
+      "branch": "main",
+      "event": "push",
+      "workflow": "lab02-r07",
+      "run_id": 41854015901,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/jjjeanmax/adaptive-mutation/actions/runs/41854015901",
+      "verified_steps": ["Run bash run_r07.sh", "Deployment boundary regressions", "External capture-held-out validation (CTU-IDSEVAL-6)"]
+    },
+    {
+      "head_sha": "46719aa05ac0e3de1215d789fb2b3b8f0d50845f",
+      "branch": "main",
+      "event": "push",
+      "workflow": "lab02-r07",
+      "run_id": 41853290299,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/jjjeanmax/adaptive-mutation/actions/runs/41853290299",
+      "verified_steps": ["Run bash run_r07.sh", "External capture-held-out validation (CTU-IDSEVAL-6)"]
+    }
+  ],
+  "limits": [
+    "CI conclusions apply to the recorded commit SHAs, not later uncommitted changes.",
+    "The final expired-session retry was fixture-tested; a live retry was deferred during Chrome administration.",
+    "A running MCP process must reload changed source; the single EVE admin session requires coordinated UI/API use.",
+    "This receipt does not establish corporate topology operation or estimator accuracy on corporate traffic."
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "recorded_at_utc": "2026-11-04T15:06:12.080971+00:00",
+  "status": "soc_static20_and_management_only_ssh_staged_offline_not_boot_verified",
+  "node_id": 1,
+  "evidence_directory": "/root/lab02-soc-static-20261104T150017Z",
+  "runtime_image": "/opt/unetlab/tmp/0/94871580-6c4a-417b-bd0b-ef8751df3ce3/1/virtioa.qcow2",
+  "backup": {
+    "runtime_image": "/opt/unetlab/tmp/0/94871580-6c4a-417b-bd0b-ef8751df3ce3/1/virtioa.qcow2",
+    "backup": "/root/lab02-soc-static-20261104T150017Z/virtioa.before-static20.qcow2",
+    "before_sha256": "911929006ffafe536c75a859af398e80571022ee65f713ae9b5abac707fa3d04",
+    "backup_sha256": "911929006ffafe536c75a859af398e80571022ee65f713ae9b5abac707fa3d04",
+    "new_file_sha256": {
+      "/etc/netplan/60-lab02-soc.yaml": "609e4bafb6e9e96c5dc855de6903076f70a6f7aeeab58085f87cf6bd5a1db294",
+      "/etc/ssh/sshd_config.d/00-lab02-auth.conf": "e1c9ff325e91eaace9aed15d73437d98ba2fd2cefe287d98969b0d01717f4fe2",
+      "/etc/systemd/timesyncd.conf.d/90-soc-timesyncd.conf": "7ac49aed490f80ee0be1a0eb7fb3525118df914b7dda80ec1b95dca778f8357d",
+      "/etc/systemd/system/ssh.service.d/10-lab02-management.conf": "c1455948d35d95aec240ef62c5de202ec74c210c6c3b911961ddb6c7007189da"
+    }
+  },
+  "after_runtime_sha256": "ae0b63a67a8ed990a9473be4ff758babd287b5ea725d16668bec7d501e13b55a",
+  "candidate20_arp_probe": {
+    "native_tool": "busybox arping",
+    "packets": 2,
+    "responses": 0,
+    "exit_code": 0
+  },
+  "qemu_absent_before_write": true,
+  "netplan_generate_passed": true,
+  "sshd_t_passed": true,
+  "systemd_ssh_dependency_verify_exit": 0,
+  "effective_ssh": {
+    "addressfamily": [
+      "inet"
+    ],
+    "listenaddress": [
+      "192.168.125.20:22"
+    ],
+    "permitrootlogin": [
+      "no"
+    ],
+    "passwordauthentication": [
+      "no"
+    ],
+    "kbdinteractiveauthentication": [
+      "no"
+    ],
+    "x11forwarding": [
+      "no"
+    ],
+    "gatewayports": [
+      "no"
+    ],
+    "allowtcpforwarding": [
+      "local"
+    ],
+    "allowagentforwarding": [
+      "no"
+    ],
+    "allowstreamlocalforwarding": [
+      "no"
+    ],
+    "allowusers": [
+      "lab02"
+    ],
+    "authenticationmethods": [
+      "publickey"
+    ],
+    "permittunnel": [
+      "no"
+    ],
+    "permitopen": [
+      "10.10.40.1:22 10.10.40.4:22 10.10.40.5:22 10.10.40.7:22"
+    ],
+    "permitlisten": [
+      "none"
+    ]
+  },
+  "socket_mask_retained": true,
+  "inherited_socket_requires_removed": true,
+  "static_profile": "deployment/eve-ng/soc-static-network.json",
+  "cloud_init_network_disable_preserved": true,
+  "ssh_public_fingerprints_unchanged": {
+    "ssh_host_ecdsa_key.pub": "SHA256:y/PAJ9LkmJo0c+x8/F2i/AFHRYleQY7z7wjGjHx2570",
+    "ssh_host_ed25519_key.pub": "SHA256:JUvVGCzfc686foBLLDOAy7GK7Y3Tncp0Mk3OmLbMxxc",
+    "ssh_host_rsa_key.pub": "SHA256:eyQs8ll2dOOcd6hpkV8C8+xuLI577gGA2FKbS1y/oXk"
+  },
+  "model_sha256_unchanged": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "current_release_unchanged": "/opt/lab02/estimator/releases/r07-4366ddf2046db1f4",
+  "current_venv_unchanged": "/opt/lab02/estimator/venvs/deps-8fa69074d7dca5f3",
+  "source_file_sha256": {
+    "/etc/netplan/60-lab02-soc.yaml": "609e4bafb6e9e96c5dc855de6903076f70a6f7aeeab58085f87cf6bd5a1db294",
+    "/etc/ssh/sshd_config.d/00-lab02-auth.conf": "e1c9ff325e91eaace9aed15d73437d98ba2fd2cefe287d98969b0d01717f4fe2",
+    "/etc/systemd/timesyncd.conf.d/90-soc-timesyncd.conf": "7ac49aed490f80ee0be1a0eb7fb3525118df914b7dda80ec1b95dca778f8357d",
+    "/etc/systemd/system/ssh.service.d/10-lab02-management.conf": "c1455948d35d95aec240ef62c5de202ec74c210c6c3b911961ddb6c7007189da"
+  },
+  "all_image_hashes_after": {
+    "/opt/unetlab/tmp/0/94871580-6c4a-417b-bd0b-ef8751df3ce3/1/virtioa.qcow2": "ae0b63a67a8ed990a9473be4ff758babd287b5ea725d16668bec7d501e13b55a",
+    "/opt/unetlab/addons/qemu/linux-lab02-soc/virtioa.qcow2": "f938295fcdf86c7ecb162ad0246e2f31be7911c98e7c010c39629f6856f5c195",
+    "/opt/unetlab/addons/qemu/.lab02-golden/common.qcow2": "660bca401cc0f596f649bd6734da68120741c9d5e99002cb8ab1e097ffe4d5b7",
+    "/opt/unetlab/addons/qemu/.lab02-base/noble-server-cloudimg-amd64-20261017.img": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94"
+  },
+  "live_boot_or_ntp_reachability_verified": false,
+  "host_network_or_services_changed": false,
+  "private_keys_exported": false,
+  "tool_side_effects": "virt-customize also refreshed random seed/log; ephemeral /run/sshd and generated network files were used for native offline validation; no key regeneration or model retraining"
+}

@@ -1,9 +1,17 @@
 # Guest policies for the existing Lab02
 
-Status: source candidates and ten passing fixture tests. No firewall, SSH,
-sysctl, time service or network configuration has been applied by this work.
-There has been no live `nft --check`, packet test or guest isolation validation.
-These guest policies do not implement the separate EVE host bridge guard.
+Status: SOC static-uplink policy passed native `nft --check`, was applied and
+confirmed through a fresh pinned SSH connection plus four MGMT SSH banners on
+2026-11-04. See [preflight](soc-native-preflight-20261104.json) and
+[apply receipt](soc-live-boundary-20261104.json). The first attempt timed out on
+the original SSH transport; its 90-second rollback removed only the new table.
+The second attempt was confirmed within one second. The exact cause of the old
+transport stall has not been independently established.
+
+This is management-access validation, not proof of isolation by packet tests.
+No boot-persistence unit was installed. EDGE remains a source candidate pending
+native validation and its own apply. The separate EVE host guard is not provided
+by these guest rules. Ten source fixture tests passed.
 
 The [build specification](../../../EVE_NG_BUILD_SPEC.md), existing
 [role assignments](../../eve-ng/role-profiles/ROLE_NETWORK_PLAN.md) and
@@ -141,8 +149,12 @@ not a sandbox for the `lab02` sudo account. See the
 [OpenSSH server configuration manual](https://man.openbsd.org/sshd_config).
 
 `90-soc-timesyncd.conf` deliberately aligns the NTP daemon with the one currently
-observed permitted endpoint and removes fallback pool servers. It is a source
-candidate for `timesyncd.conf.d`; it has not been installed. Per-link DHCP NTP
+observed permitted endpoint and declares an empty fallback setting. It is the owned
+configuration for `timesyncd.conf.d`; it was installed on SOC and corrected to root-owned mode0644 so the unprivileged
+time daemon can read it. The native runtime receipt confirms selection of
+`91.189.91.157` and actual replies. Its empty `FallbackNTP=` still leaves a
+compiled fallback name visible in `show-timesync`; the firewall permits only the
+explicitly enrolled IP, so other fallback endpoints are not admitted. Per-link DHCP NTP
 can add another server: inspect `networkctl status ens3` and disable DHCP NTP
 in the **existing MAC-matched Cloud0 netplan definition** if necessary. Do not
 create a second, guessed interface definition. Compare the effective selected

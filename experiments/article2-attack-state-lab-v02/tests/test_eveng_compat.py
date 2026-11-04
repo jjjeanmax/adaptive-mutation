@@ -2,6 +2,7 @@
 import asyncio
 import copy
 import importlib.util
+import inspect
 import tempfile
 import unittest
 from pathlib import Path
@@ -288,6 +289,155 @@ class EvengNetworkCompatibilityTests(unittest.TestCase):
         self.assertEqual(client.lab_path,"/Lab02.unl")
         self.assertEqual(client.networks,original_networks)
         self.assertEqual(client.topology,original_topology)
+
+
+class BootstrapClient:
+    def __init__(self):
+        self.is_connected=False
+        self.attempts=0
+        self.failure=None
+        self.establish_session=True
+        self.disconnects=0
+        self.read_calls=0
+        self.read_results=[]
+
+    async def ensure_connected(self):
+        self.attempts+=1
+        if self.failure:raise self.failure
+        self.is_connected=self.establish_session
+
+    async def disconnect(self):
+        self.disconnects+=1
+        self.is_connected=False
+
+
+class ToolRegistry:
+    def __init__(self):self.tools={}
+
+    def tool(self):
+        def register(handler):
+            self.tools[handler.__name__]=handler
+            return handler
+        return register
+
+
+class EvengReadBootstrapTests(unittest.TestCase):
+    def register(self,client):
+        handlers={}
+
+        def original(mcp,current):
+            @mcp.tool()
+            async def list_labs(path: str="/"):
+                """Read the configured lab directory."""
+                if not current.is_connected:return "Not connected; use connect first"
+                current.read_calls+=1
+                if current.read_results:return current.read_results.pop(0)
+                return {"path":path,"labs":["Lab02.unl"]}
+            handlers["read"]=list_labs
+
+            @mcp.tool()
+            async def start_node(node_id: str):return {"fixture_only":node_id}
+            handlers["mutation"]=start_node
+        module=SimpleNamespace(register_tools=original)
+        compat.install_read_tool_bootstrap(module)
+        compat.install_read_tool_bootstrap(module)
+        registry=ToolRegistry()
+        original_tool=registry.tool
+        module.register_tools(registry,client)
+        self.assertEqual(registry.tool,original_tool)
+        self.assertIs(module.register_tools._eveng_read_bootstrap_original,original)
+        return registry,handlers
+
+    def test_first_read_bootstraps_before_disconnected_guard_and_preserves_schema(self):
+        client=BootstrapClient()
+        registry,handlers=self.register(client)
+        self.assertEqual(set(registry.tools),{"list_labs","start_node"})
+        read=registry.tools["list_labs"]
+        self.assertEqual(str(inspect.signature(read)),"(path: str = '/')")
+        self.assertEqual(read.__doc__,"Read the configured lab directory.")
+        self.assertEqual(asyncio.run(read(path="/existing")),
+                         {"path":"/existing","labs":["Lab02.unl"]})
+        self.assertEqual(client.attempts,1)
+        self.assertEqual(asyncio.run(read())["labs"],["Lab02.unl"])
+        self.assertEqual(client.attempts,1)
+
+    def test_later_disconnected_read_bootstraps_again_without_connection_tool(self):
+        client=BootstrapClient()
+        registry,_=self.register(client)
+        read=registry.tools["list_labs"]
+        asyncio.run(read())
+        client.is_connected=False
+        self.assertEqual(asyncio.run(read())["labs"],["Lab02.unl"])
+        self.assertEqual(client.attempts,2)
+        self.assertNotIn("connect_eveng_server",registry.tools)
+
+    def test_authentication_failure_is_redacted_and_does_not_reach_guarded_read(self):
+        client=BootstrapClient()
+        client.failure=RuntimeError("password=fixture-secret endpoint=private-details")
+        registry,_=self.register(client)
+        with self.assertRaisesRegex(RuntimeError,"bootstrap failed") as error:
+            asyncio.run(registry.tools["list_labs"]())
+        self.assertNotIn("fixture-secret",str(error.exception))
+        self.assertNotIn("private-details",str(error.exception))
+        self.assertFalse(client.is_connected)
+        client.failure=None
+        self.assertEqual(asyncio.run(registry.tools["list_labs"]())["labs"],["Lab02.unl"])
+
+    def test_bootstrap_does_not_fabricate_a_connected_session(self):
+        client=BootstrapClient()
+        client.establish_session=False
+        registry,_=self.register(client)
+        with self.assertRaisesRegex(RuntimeError,"did not establish a session"):
+            asyncio.run(registry.tools["list_labs"]())
+        self.assertFalse(client.is_connected)
+
+    def test_unselected_handlers_and_registration_failures_are_unchanged(self):
+        client=BootstrapClient()
+        registry,handlers=self.register(client)
+        self.assertIs(registry.tools["start_node"],handlers["mutation"])
+        self.assertEqual(asyncio.run(registry.tools["start_node"]("fixture")),{"fixture_only":"fixture"})
+        self.assertEqual(client.attempts,0)
+        original_tool=registry.tool
+
+        def failed(mcp,current):raise ValueError("fixture-registration-error")
+        module=SimpleNamespace(register_tools=failed)
+        compat.install_read_tool_bootstrap(module)
+        with self.assertRaisesRegex(ValueError,"fixture-registration-error"):
+            module.register_tools(registry,client)
+        self.assertEqual(registry.tool,original_tool)
+
+    def test_cached_expired_cookie_refreshes_and_replays_only_this_read_once(self):
+        client=BootstrapClient()
+        client.is_connected=True
+        client.read_results=[[SimpleNamespace(text=
+            "Failed to list labs: Failed to list labs: Error: 412 User is not authenticated or session timed out (90001).")]]
+        registry,_=self.register(client)
+        self.assertEqual(asyncio.run(registry.tools["list_labs"]())["labs"],["Lab02.unl"])
+        self.assertEqual((client.disconnects,client.attempts,client.read_calls),(1,1,2))
+
+    def test_repeated_expiry_is_returned_without_an_authentication_loop(self):
+        client=BootstrapClient()
+        client.is_connected=True
+        expired=[SimpleNamespace(text="Failed to list labs: Error: 401 User is not authenticated (90001).")]
+        client.read_results=[expired,expired]
+        registry,_=self.register(client)
+        self.assertIs(asyncio.run(registry.tools["list_labs"]()),expired)
+        self.assertEqual((client.disconnects,client.attempts,client.read_calls),(1,1,2))
+
+    def test_generic_api_errors_and_successful_data_never_trigger_session_refresh(self):
+        cases=["Failed to list labs: Error: 500 internal error (90001).",
+               "Failed to list labs: Error: 412 Unknown lab (90002).",
+               "Labs in /: Error: 412 User is not authenticated (90001).",
+               "Failed to list labs: connection timeout"]
+        for text in cases:
+            with self.subTest(text=text):
+                client=BootstrapClient()
+                client.is_connected=True
+                response=[SimpleNamespace(text=text)]
+                client.read_results=[response]
+                registry,_=self.register(client)
+                self.assertIs(asyncio.run(registry.tools["list_labs"]()),response)
+                self.assertEqual((client.disconnects,client.attempts,client.read_calls),(0,0,1))
 
 
 if __name__=="__main__":unittest.main()
