@@ -8,7 +8,7 @@ from sequence_model import extract_sequence_features
 from source_trust import aggregate_source_context
 
 P1=("event_count","http_event_count","auth_attempts","auth_failures","status_4xx_fraction","post_fraction","target_diversity","rate_per_s")
-P2_BASE=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_route_diversity")
+P2_BASE=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_route_diversity","flow_event_count","flow_host_diversity","flow_port_diversity","flow_ports_per_host","flow_hosts_per_port","flow_port_entropy_bits","endpoint_event_count","endpoint_target_diversity","endpoint_object_diversity","endpoint_external_target_fraction")
 SOURCE_TRUST_FEATURES=("source_trust_score_mean","source_trust_score_min",
  "source_identity_verified_fraction","source_allowlisted_fraction","source_corporate_vpn_fraction",
  "source_managed_device_fraction","source_ticket_active_fraction","source_scope_match_fraction",
