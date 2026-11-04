@@ -119,11 +119,13 @@ def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100,group_ids=
   for group in sorted(set(groups.tolist())):
    selected=scores[groups==group]
    if len(selected)<min_group_windows:
-    return {"threshold":1.000001,"calibrated":False,
-      "reason":"insufficient_per_source_group_calibration_support",
-      "support":int(len(scores)),"observed_fpr":None,"group":str(group),
-      "group_support":int(len(selected))}
+    continue
    group_thresholds[str(group)]=threshold_for(selected)
+ if group_ids is not None and len(group_thresholds)<3:
+  return {"threshold":1.000001,"calibrated":False,
+    "reason":"insufficient_independent_source_groups_for_groupwise_calibration",
+    "support":int(len(scores)),"observed_fpr":None,
+    "eligible_source_groups":len(group_thresholds)}
  threshold=max([pooled_threshold,*group_thresholds.values()])
  observed=float(np.mean(scores>=threshold))
  group_fpr={name:float(np.mean(scores[np.asarray(group_ids,dtype=object)==name]>=threshold))
@@ -131,7 +133,9 @@ def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100,group_ids=
  return {"threshold":threshold,"calibrated":True,"reason":None,
          "support":int(len(scores)),"observed_fpr":observed,
          "pooled_threshold":pooled_threshold,"per_group_thresholds":group_thresholds,
-         "per_group_fpr":group_fpr,"method":"max of pooled and per-source-group empirical thresholds"}
+         "per_group_fpr":group_fpr,"eligible_source_groups":len(group_thresholds),
+         "excluded_small_source_groups":len(set(groups.tolist())-set(group_thresholds)) if group_ids is not None else 0,
+         "method":"max of pooled and per-source-group empirical thresholds"}
 
 def evaluate(archive,out,window_s=1,target_fpr=0.01):
  rows,stats,mixed=load_archive(archive,window_s=window_s)
