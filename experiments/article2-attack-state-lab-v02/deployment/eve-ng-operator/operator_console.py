@@ -6,6 +6,7 @@ created. Raw terminal bytes are never printed or saved as observations.
 from __future__ import annotations
 
 import argparse
+import base64
 from datetime import datetime, timezone
 import getpass
 import json
@@ -15,8 +16,10 @@ import re
 import secrets
 import shlex
 import time
+import zlib
 
-from operator_contract import Refused, TARGETS, select_process, validate_guest_identity, validate_normal_result
+from operator_contract import (Refused, TARGETS, select_process, validate_guest_identity, validate_normal_result,
+                               EXERCISE_CLIENT_SHA256, EXERCISE_MODES, digest, validate_exercise_result)
 
 # This fixed read-only program is sent to pinned EVE SSH. No user strings are
 # interpolated, and raw argv remain internal to validation rather than output.
@@ -80,6 +83,23 @@ except Exception as e:result['https_probe']={'error':type(e).__name__}
 print(json.dumps(result))"""
 READINESS_COMMAND = "/usr/bin/timeout --signal=TERM --kill-after=2 8s /usr/bin/python3 -c " + shlex.quote(READINESS_PROGRAM)
 ANSI = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))")
+
+
+def exercise_commands():
+    source = Path(__file__).resolve().parents[1] / "corporate-services/exercise_client.py"
+    if source.is_symlink() or not source.is_file() or source.stat().st_nlink != 1:
+        raise Refused("reviewed_exercise_source_required")
+    raw = source.read_bytes().replace(b"\r\n", b"\n")
+    if digest(raw) != EXERCISE_CLIENT_SHA256:raise Refused("reviewed_exercise_source_changed")
+    payload = base64.b64encode(zlib.compress(raw, 9)).decode("ascii")
+    program = ("import base64,zlib;exec(compile(zlib.decompress(base64.b64decode(" + repr(payload)
+               + ",validate=True)),'<lab02-fixed-https-exercise>','exec'),{'__name__':'__main__'})")
+    commands = {mode: "/usr/bin/timeout --signal=TERM --kill-after=2 30s /usr/bin/python3 -c "
+                + shlex.quote(program) + " --mode " + mode for mode in EXERCISE_MODES}
+    # Leave room for the nonce frame below the Linux canonical TTY line limit.
+    if any(len(command.encode("ascii")) > 3400 for command in commands.values()):
+        raise Refused("exercise_console_line_limit")
+    return commands
 
 
 class TelnetDecoder:
@@ -160,7 +180,8 @@ class Console:
     def execute(self, command, timeout):
         allowed = {"/usr/bin/python3 -c " + shlex.quote(IDENTITY_PROGRAM),
                    NORMAL_COMMAND + "alice", NORMAL_COMMAND + "bob", POWEROFF_COMMAND, READINESS_COMMAND}
-        if command not in allowed:raise Refused("operator_command_not_allowlisted")
+        if command not in allowed and command not in exercise_commands().values():
+            raise Refused("operator_command_not_allowlisted")
         if not 0 < timeout <= 35:raise Refused("operator_deadline_limit")
         if self.commands >= 2:raise Refused("operator_command_limit")
         self.commands += 1
@@ -201,11 +222,14 @@ def connect(args):
 
 
 def run(args):
-    if args.action not in ("inventory", "health", "normal", "poweroff", "readiness") or args.node not in TARGETS:
+    if args.action not in ("inventory", "health", "normal", "poweroff", "readiness", "exercise") or args.node not in TARGETS:
         raise Refused("unsupported_operator_action")
     if args.username not in ("alice", "bob"):raise Refused("unsupported_normal_user")
     if args.action == "normal" and args.node != 6:raise Refused("normal_traffic_only_from_users")
     if args.action == "readiness" and args.node != 6:raise Refused("client_readiness_only_from_users")
+    if args.action == "exercise":
+        if args.node != 6 or args.username != "alice":raise Refused("exercise_only_from_users_own_alice_context")
+        if getattr(args, "mode", "normal") not in EXERCISE_MODES:raise Refused("unsupported_exercise_mode")
     ssh = connect(args)
     try:
         selected = select_process(inventory(ssh), args.node)
@@ -224,6 +248,11 @@ def run(args):
                 result["transactions"] = validate_normal_result(console.execute(NORMAL_COMMAND + args.username, 35))
             if args.action == "readiness":
                 result["client_readiness"] = console.execute(READINESS_COMMAND, 12)
+            if args.action == "exercise":
+                mode = getattr(args, "mode", "normal")
+                result["exercise_mode"] = mode
+                result["exercise_source_sha256"] = EXERCISE_CLIENT_SHA256
+                result["transactions"] = validate_exercise_result(console.execute(exercise_commands()[mode], 35), mode)
             if args.action == "poweroff":
                 requested = console.execute(POWEROFF_COMMAND, 10)
                 if requested != {"shutdown_scheduled": True, "delay_s": 3}:raise Refused("unexpected_poweroff_request")
@@ -237,7 +266,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("inventory", "health", "normal", "poweroff", "readiness"))
+    parser.add_argument("action", choices=("inventory", "health", "normal", "poweroff", "readiness", "exercise"))
     parser.add_argument("--node", required=True, type=int, choices=(6, 7))
     parser.add_argument("--host", choices=("192.168.125.10", "192.168.125.129"), default="192.168.125.10")
     parser.add_argument("--known-hosts", required=True)
@@ -245,6 +274,7 @@ def main():
     auth.add_argument("--ssh-key")
     auth.add_argument("--password-env", choices=("LAB02_EVE_OPERATOR_PASSWORD",))
     parser.add_argument("--username", choices=("alice", "bob"), default="alice")
+    parser.add_argument("--mode", choices=EXERCISE_MODES, default="normal", help="Closed development stimulus; used only by exercise, never sent as an observation label")
     args = parser.parse_args()
     try:print(json.dumps(run(args), indent=2))
     except Exception as exc:

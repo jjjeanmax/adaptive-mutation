@@ -1,0 +1,270 @@
+{
+  "kind": "operator_native_policy_migration_not_model_observation",
+  "role": "edge",
+  "phase": "confirm_publish",
+  "status": "native_candidate_persistent_selection_fresh_ssh_verified",
+  "ssh_transport": [
+    "10.10.40.20",
+    "45764",
+    "10.10.40.1",
+    "22"
+  ],
+  "staged_verify": {
+    "kind": "guest_boundary_control_not_observation",
+    "role": "edge",
+    "phase": "verify",
+    "status": "existing_verified_without_rule_changes",
+    "kernel_fingerprint": "4da061f71d72d5d818749453cec6a40d8c77104223e64e2169c74e1d3079b2da",
+    "routing_profile": "edge-services-routing-v1",
+    "forwarding_changed": false
+  },
+  "final_verify": {
+    "kind": "guest_boundary_control_not_observation",
+    "role": "edge",
+    "phase": "verify",
+    "status": "existing_verified_without_rule_changes",
+    "kernel_fingerprint": "4da061f71d72d5d818749453cec6a40d8c77104223e64e2169c74e1d3079b2da",
+    "routing_profile": "edge-services-routing-v1",
+    "forwarding_changed": false
+  },
+  "before": {
+    "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+    "identity": {
+      "hostname": "EDGE",
+      "machine_id": "6f4749e4bdd447558229175972d8cbce"
+    },
+    "network": {
+      "interfaces": [
+        {
+          "name": "dmz",
+          "mac": "52:54:20:02:03:02",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.10.1/24"
+          ]
+        },
+        {
+          "name": "ext",
+          "mac": "52:54:20:02:03:01",
+          "mtu": 1500,
+          "ipv4": [
+            "198.18.0.1/24"
+          ]
+        },
+        {
+          "name": "mgmt",
+          "mac": "52:54:20:02:03:00",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.40.1/24"
+          ]
+        },
+        {
+          "name": "servers",
+          "mac": "52:54:20:02:03:04",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.30.1/24"
+          ]
+        },
+        {
+          "name": "soc",
+          "mac": "52:54:20:02:03:05",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.50.1/24"
+          ]
+        },
+        {
+          "name": "users",
+          "mac": "52:54:20:02:03:03",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.20.1/24"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.10.0/24",
+          "dev": "dmz",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.10.1",
+          "flags": []
+        },
+        {
+          "dst": "198.18.0.0/24",
+          "dev": "ext",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.0.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.50.0/24",
+          "dev": "soc",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.50.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.20.0/24",
+          "dev": "users",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.20.1",
+          "flags": []
+        }
+      ]
+    },
+    "rolefile_sha256": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b",
+    "kernel_fingerprint": "844084a5446441a60c3fc65d48c9cbc01c11002df6461c357ef8b0910548b6ce",
+    "old_policy_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd"
+  },
+  "after": {
+    "boot_id": "83059890-0fb9-4efb-a386-4ef2112688d4",
+    "identity": {
+      "hostname": "EDGE",
+      "machine_id": "6f4749e4bdd447558229175972d8cbce"
+    },
+    "network": {
+      "interfaces": [
+        {
+          "name": "dmz",
+          "mac": "52:54:20:02:03:02",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.10.1/24"
+          ]
+        },
+        {
+          "name": "ext",
+          "mac": "52:54:20:02:03:01",
+          "mtu": 1500,
+          "ipv4": [
+            "198.18.0.1/24"
+          ]
+        },
+        {
+          "name": "mgmt",
+          "mac": "52:54:20:02:03:00",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.40.1/24"
+          ]
+        },
+        {
+          "name": "servers",
+          "mac": "52:54:20:02:03:04",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.30.1/24"
+          ]
+        },
+        {
+          "name": "soc",
+          "mac": "52:54:20:02:03:05",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.50.1/24"
+          ]
+        },
+        {
+          "name": "users",
+          "mac": "52:54:20:02:03:03",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.20.1/24"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.10.0/24",
+          "dev": "dmz",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.10.1",
+          "flags": []
+        },
+        {
+          "dst": "198.18.0.0/24",
+          "dev": "ext",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "198.18.0.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.50.0/24",
+          "dev": "soc",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.50.1",
+          "flags": []
+        },
+        {
+          "dst": "10.10.20.0/24",
+          "dev": "users",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.20.1",
+          "flags": []
+        }
+      ]
+    },
+    "rolefile_sha256": "db1f4f9e47b74ba5e0a11d3e11fbf3ce8b9b2285901dde918127774d3717465b",
+    "kernel_fingerprint": "4da061f71d72d5d818749453cec6a40d8c77104223e64e2169c74e1d3079b2da",
+    "old_policy_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd"
+  },
+  "native_rules_added": 6,
+  "versioned_files_sha256": {
+    "/usr/local/libexec/lab02-guest-boundary-native-v1.py": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+    "/etc/lab02/guest-boundary-native-v1/policy.nft": "5b10a2dea5b7c93bd5defe516e3d4c2bc9adc1478f720185a9127df18b60fe2d",
+    "/etc/lab02/guest-boundary-native-v1/enrollment.json": "9688749ecd4938f95501cc3c2014c69b48e8d7bedd1041230534807b76156a3f",
+    "/etc/lab02/guest-boundary-native-v1/confirmation.json": "843f139b6ed685ec46962b52dfb90b5b8b945fbb324a02eb56fb580379925e73",
+    "/etc/systemd/system/lab02-guest-boundary-load.service.d/70-lab02-native-v1.conf": "2ac5bab9962c2c834a5dfa4f6ae1bcf8d51599089f689fb3a86fc97ed149c11e",
+    "/etc/systemd/system/lab02-guest-boundary-verify.service.d/70-lab02-native-v1.conf": "2d0ee8f29f7027c1644bd5279e06059c3aeca3c684a2808a997936f80ab59b6e"
+  },
+  "rollback_cancelled_after_seconds": 0.8438961505889893,
+  "old_profile_preserved_sha256": "4045ec1cee7901444a05e6d418b1d6480ab203f1ab51a8fd87ad778dcf9ea803",
+  "critical_services_unchanged": true,
+  "forwarding_unchanged": true,
+  "rebooted": false,
+  "listener_started": false,
+  "pinned_guest_fingerprint": "SHA256:c/ksCJ84ASn9NZKspmkq3NfNdFxGOypyRftAdy1EUUA"
+}

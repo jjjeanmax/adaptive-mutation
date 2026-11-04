@@ -10,7 +10,8 @@ from itertools import groupby
 import joblib
 import numpy as np
 from telemetry_adapter import normalize_events
-from r07_features import vectorize_records, P1, P2, P3
+from r07_features import (vectorize_records, P1, P2, P3, CORPORATE_FEATURE_SCHEMA_ID,
+    CORPORATE_FEATURE_SETS)
 from r07_models import X, causal_filter
 from uncertainty import window_decision, observed_source_mask
 from enterprise_applicability import assess_applicability, attach_transitions
@@ -21,6 +22,23 @@ from enterprise_context import NativeEvidenceSnapshot, NativeOutcomeHistory, loa
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
            "attack_id","attack_ids","attack_mapping_status","ground_truth","q_true","truth"}
 FEATURE_SETS={"P1":P1,"P2":P2,"P3":P3}
+FEATURE_SCHEMAS={"r07":FEATURE_SETS,CORPORATE_FEATURE_SCHEMA_ID:CORPORATE_FEATURE_SETS}
+BEHAVIOR_UNAVAILABLE="unavailable_unlabeled_corporate_cohort"
+
+
+def _behavior_status(bundle):
+    classifier=bundle.get("technique_classifier")
+    unavailable=bundle.get("behavior_claims")==BEHAVIOR_UNAVAILABLE
+    if (classifier is None)!=unavailable:
+        raise ValueError("state-only behavior output requires explicit unavailable claims and no technique classifier")
+    return BEHAVIOR_UNAVAILABLE if unavailable else "classifier_outputs"
+
+
+def _feature_schema(bundle):
+    identifier=bundle.get("feature_schema_id","r07")
+    if not isinstance(identifier,str) or identifier not in FEATURE_SCHEMAS:
+        raise ValueError("unknown runtime feature schema")
+    return identifier,FEATURE_SCHEMAS[identifier]
 
 def load_bundle(path):
     # Hash the actual artifact being loaded, not a user-provided model identifier.
@@ -33,7 +51,9 @@ def load_bundle(path):
               "initial_state_prior","attack_thresholds","uncertainty_thresholds","feature_sets"}
     missing=required-set(bundle)
     if missing: raise ValueError(f"model bundle missing keys: {sorted(missing)}")
-    if tuple(bundle["feature_sets"]["P3"])!=tuple(P3):
+    _behavior_status(bundle)
+    _,schemas=_feature_schema(bundle)
+    if tuple(bundle["feature_sets"]["P3"])!=tuple(schemas["P3"]):
         raise ValueError("runtime feature schema does not match trained P3 schema")
     bundle["_runtime_model_sha256"]=digest.hexdigest()
     return bundle
@@ -57,6 +77,11 @@ def _timing(record,events,evaluation_time_s,evaluation_clock_domain):
 
 def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=None,evaluation_clock_domain=None,native_evidence=None,variant="P3",q2_evidence=None,q2_calibration=None):
     if not records: raise ValueError("no windows supplied")
+    behavior_status=_behavior_status(bundle)
+    feature_schema_id,feature_sets=_feature_schema(bundle)
+    if feature_schema_id==CORPORATE_FEATURE_SCHEMA_ID and (
+            enterprise_profile is None or not isinstance(enterprise_profile.get("native_outcome_evidence"),dict)):
+        raise ValueError("corporate feature schema requires an explicit native evidence deployment profile")
     policy=validate_q2_support_profile(enterprise_profile) if enterprise_profile is not None else None
     if q2_evidence is not None or q2_calibration is not None:
         if policy is None or policy["schema_version"]!=2:
@@ -67,7 +92,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
             raise ValueError("q2 calibration requires the independently pinned artifact loader")
     if variant not in FEATURE_SETS:
         raise ValueError("runtime variant must be P1, P2 or P3")
-    features_schema=FEATURE_SETS[variant]
+    features_schema=feature_sets[variant]
     if tuple(bundle.get("feature_sets",{}).get(variant,()))!=tuple(features_schema):
         raise ValueError("runtime feature schema does not match trained "+variant+" schema")
     if variant not in bundle.get("state_models",{}):
@@ -107,7 +132,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
     classifier=bundle["technique_classifier"]
     technique_classifier=[]
     for row,features in rows:
-        technique_classifier.append(classifier.predict_one(features))
+        technique_classifier.append(classifier.predict_one(features) if classifier is not None else [])
     threshold=float(bundle["attack_thresholds"][variant])
     uncertainty_cfg=bundle["uncertainty_thresholds"][variant]
     results=[];consumed_native_anchors=set();native_outcomes_by_row={}
@@ -124,7 +149,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
                 native_history.observe(row)
             for (row,_),proba in group:
                 native_outcomes_by_row[id(row)]=assess_native_outcomes(row,int(np.argmax(proba)),enterprise_profile,
-                    native_evidence,consumed_native_anchors,history=native_history)
+                    native_evidence,consumed_native_anchors,history=native_history,decision_time_s=evaluation_time_s)
     for i,((row,features),proba,techniques) in enumerate(zip(rows,probabilities,technique_classifier)):
         present={e.get("source") for e in row["events"]}
         decision=window_decision(proba,observed_source_mask(row),threshold,uncertainty_cfg)
@@ -133,7 +158,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         native_outcomes=None
         if enterprise_profile is not None:
             applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile,
-                q2_evidence=q2_evidence,q2_calibration=q2_calibration)
+                q2_evidence=q2_evidence,q2_calibration=q2_calibration,decision_time_s=evaluation_time_s)
             native_outcomes=native_outcomes_by_row[id(row)]
             if not native_outcomes["applicable"]:
                 applicability={**applicability,"applicable":False,
@@ -162,6 +187,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
                   "applicability":applicability,"native_outcomes":native_outcomes},"timing":timing},
           "anomaly_score":float(features["anomaly_score"]),
           "detected_behaviors":techniques,
+          "detected_behaviors_status":behavior_status,
           "observed_sources":sorted(present),
           "applicability":applicability,
           "native_outcomes":native_outcomes,
@@ -169,8 +195,10 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
           "source_context":{k:float(v) for k,v in features.items() if k.startswith("source_")}
         })
     attach_transitions(results,bundle["transition_matrix"])
-    return {"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v4",
+    return {"protocol_id":"lab02-r07-p1-p2-p3-source-trust-v4" if feature_schema_id=="r07" else "lab02-corporate-native-counts-v1",
+            "feature_schema_id":feature_schema_id,
             "model_variant":variant,
+            "behavior_claims":behavior_status,
             "data_kind":"runtime_observations_no_ground_truth",
             "model_sha256":bundle.get("_runtime_model_sha256"),
             "native_snapshot_sha256":native_evidence.snapshot_hash if native_evidence is not None else None,

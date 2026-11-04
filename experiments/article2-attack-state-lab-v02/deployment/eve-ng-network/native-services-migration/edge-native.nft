@@ -1,0 +1,53 @@
+# lab02-guest-boundary-v2-static-management; initial apply only; inspect and run nft --check first.
+# Selected policy: services-candidate. Forwarding stays a separate disabled sysctl.
+create table inet lab02_edge_filter { comment "lab02-guest-boundary-v2-static-management"; }
+add chain inet lab02_edge_filter input { type filter hook input priority 0; policy drop; }
+add chain inet lab02_edge_filter forward { type filter hook forward priority 0; policy drop; }
+add chain inet lab02_edge_filter output { type filter hook output priority 0; policy drop; }
+add rule inet lab02_edge_filter input iifname "lo" accept
+add rule inet lab02_edge_filter input meta nfproto != ipv4 counter drop
+add rule inet lab02_edge_filter input ct state invalid counter drop
+add rule inet lab02_edge_filter input iifname "mgmt" ip saddr != 10.10.40.0/24 counter drop
+add rule inet lab02_edge_filter input iifname "ext" ip saddr != 198.18.0.0/24 counter drop
+add rule inet lab02_edge_filter input iifname "dmz" ip saddr != 10.10.10.0/24 counter drop
+add rule inet lab02_edge_filter input iifname "users" ip saddr != 10.10.20.0/24 counter drop
+add rule inet lab02_edge_filter input iifname "servers" ip saddr != 10.10.30.0/24 counter drop
+add rule inet lab02_edge_filter input iifname "soc" ip saddr != 10.10.50.0/24 counter drop
+add rule inet lab02_edge_filter input iifname "mgmt" ip saddr 10.10.40.20 ip daddr 10.10.40.1 tcp dport 22 ct state { new, established } counter accept
+add rule inet lab02_edge_filter output oifname "lo" accept
+add rule inet lab02_edge_filter output meta nfproto != ipv4 counter drop
+add rule inet lab02_edge_filter output ct state invalid counter drop
+add rule inet lab02_edge_filter output oifname "mgmt" ip saddr 10.10.40.1 ip daddr 10.10.40.20 tcp sport 22 ct state established counter accept
+add rule inet lab02_edge_filter forward meta nfproto != ipv4 counter drop
+add rule inet lab02_edge_filter forward ct state invalid counter drop
+add rule inet lab02_edge_filter forward iifname "mgmt" ip saddr != 10.10.40.0/24 counter drop
+add rule inet lab02_edge_filter forward iifname "ext" ip saddr != 198.18.0.0/24 counter drop
+add rule inet lab02_edge_filter forward iifname "dmz" ip saddr != 10.10.10.0/24 counter drop
+add rule inet lab02_edge_filter forward iifname "users" ip saddr != 10.10.20.0/24 counter drop
+add rule inet lab02_edge_filter forward iifname "servers" ip saddr != 10.10.30.0/24 counter drop
+add rule inet lab02_edge_filter forward iifname "soc" ip saddr != 10.10.50.0/24 counter drop
+add rule inet lab02_edge_filter forward iifname { "mgmt", "soc" } counter drop
+add rule inet lab02_edge_filter forward oifname { "mgmt", "soc" } counter drop
+add rule inet lab02_edge_filter forward iifname "ext" oifname "dmz" ip saddr 198.18.0.0/24 ip daddr 10.10.10.10 tcp dport 443 ct state { new, established } counter accept
+add rule inet lab02_edge_filter forward iifname "dmz" oifname "ext" ip saddr 10.10.10.10 ip daddr 198.18.0.0/24 tcp sport 443 ct state established counter accept
+add rule inet lab02_edge_filter forward iifname "users" oifname "dmz" ip saddr 10.10.20.0/24 ip daddr 10.10.10.10 tcp dport 443 ct state { new, established } counter accept
+add rule inet lab02_edge_filter forward iifname "dmz" oifname "users" ip saddr 10.10.10.10 ip daddr 10.10.20.0/24 tcp sport 443 ct state established counter accept
+add rule inet lab02_edge_filter forward iifname "dmz" oifname "servers" ip saddr 10.10.10.10 ip daddr 10.10.30.10 tcp dport 8443 ct state { new, established } counter accept
+add rule inet lab02_edge_filter forward iifname "servers" oifname "dmz" ip saddr 10.10.30.10 ip daddr 10.10.10.10 tcp sport 8443 ct state established counter accept
+add rule inet lab02_edge_filter forward iifname "users" oifname "servers" ip saddr 10.10.20.0/24 ip daddr 10.10.30.10 udp dport 53 ct state { new, established } counter accept
+add rule inet lab02_edge_filter forward iifname "servers" oifname "users" ip saddr 10.10.30.10 ip daddr 10.10.20.0/24 udp sport 53 ct state established counter accept
+add rule inet lab02_edge_filter forward iifname "users" oifname "servers" ip saddr 10.10.20.0/24 ip daddr 10.10.30.10 tcp dport 53 ct state { new, established } counter accept
+add rule inet lab02_edge_filter forward iifname "servers" oifname "users" ip saddr 10.10.30.10 ip daddr 10.10.20.0/24 tcp sport 53 ct state established counter accept
+add rule inet lab02_edge_filter output oifname "ext" ip saddr 198.18.0.1 ip daddr 198.18.0.0/24 ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } ct state related counter accept
+add rule inet lab02_edge_filter output oifname "dmz" ip saddr 10.10.10.1 ip daddr 10.10.10.0/24 ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } ct state related counter accept
+add rule inet lab02_edge_filter output oifname "users" ip saddr 10.10.20.1 ip daddr 10.10.20.0/24 ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } ct state related counter accept
+add rule inet lab02_edge_filter output oifname "servers" ip saddr 10.10.30.1 ip daddr 10.10.30.0/24 ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } ct state related counter accept
+add rule inet lab02_edge_filter input counter drop
+add rule inet lab02_edge_filter forward iifname "ext" oifname "dmz" ip saddr 198.18.0.10 ip daddr 10.10.10.10 tcp dport 9443 ct state { new, established } counter accept comment "lab02-native-v1-0-request"
+add rule inet lab02_edge_filter forward oifname "ext" iifname "dmz" ip saddr 10.10.10.10 ip daddr 198.18.0.10 tcp sport 9443 ct state established counter accept comment "lab02-native-v1-0-reply"
+add rule inet lab02_edge_filter forward iifname "users" oifname "dmz" ip saddr 10.10.20.10 ip daddr 10.10.10.10 tcp dport 9443 ct state { new, established } counter accept comment "lab02-native-v1-1-request"
+add rule inet lab02_edge_filter forward oifname "users" iifname "dmz" ip saddr 10.10.10.10 ip daddr 10.10.20.10 tcp sport 9443 ct state established counter accept comment "lab02-native-v1-1-reply"
+add rule inet lab02_edge_filter forward iifname "dmz" oifname "servers" ip saddr 10.10.10.10 ip daddr 10.10.30.10 tcp dport 9443 ct state { new, established } counter accept comment "lab02-native-v1-2-request"
+add rule inet lab02_edge_filter forward oifname "dmz" iifname "servers" ip saddr 10.10.30.10 ip daddr 10.10.10.10 tcp sport 9443 ct state established counter accept comment "lab02-native-v1-2-reply"
+add rule inet lab02_edge_filter forward counter drop
+add rule inet lab02_edge_filter output counter drop

@@ -1,0 +1,39 @@
+{
+  "kind": "operator_native_policy_final_readonly_not_model_observation",
+  "role": "internal",
+  "status": "versioned_boundary_and_boot_selection_verified",
+  "verify": {
+    "kind": "guest_boundary_control_not_observation",
+    "role": "internal",
+    "phase": "verify",
+    "status": "existing_verified_without_rule_changes",
+    "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+    "routing_profile": "nonrouting-v1",
+    "forwarding_changed": false
+  },
+  "units": {
+    "lab02-guest-boundary-load.service": {
+      "ExecStart": "{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary-native-v1.py load ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+      "ActiveState": "active",
+      "SubState": "exited",
+      "UnitFileState": "enabled"
+    },
+    "lab02-guest-boundary-verify.service": {
+      "ExecStart": "{ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I /usr/local/libexec/lab02-guest-boundary-native-v1.py verify ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }",
+      "ActiveState": "active",
+      "SubState": "exited",
+      "UnitFileState": "enabled"
+    }
+  },
+  "native_helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+  "candidate_batch_sha256": "2646f9bf7b12a103d33e7d1043767aabb9e9a55e2fc28d5d18fbcac2e89d16e9",
+  "original_policy_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366",
+  "original_enrollment_sha256": "22b60e8f756c76a63d584e11a9b3ba71b98e9c879299251db705cc839e94fefe",
+  "runtime_tunables": {
+    "net.ipv4.ip_forward": "0",
+    "net.ipv6.conf.all.forwarding": "0"
+  },
+  "rollback_timers_inactive": true,
+  "rebooted": false,
+  "native_service_started_by_migration": false
+}

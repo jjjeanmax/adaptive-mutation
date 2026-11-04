@@ -1,0 +1,29 @@
+# lab02-managed-boundary-v1; dmz; services-candidate; initial atomic apply only.
+create table inet lab02_dmz_filter { comment "lab02-managed-boundary-v1"; }
+add chain inet lab02_dmz_filter input { type filter hook input priority 0; policy drop; }
+add chain inet lab02_dmz_filter output { type filter hook output priority 0; policy drop; }
+add chain inet lab02_dmz_filter forward { type filter hook forward priority 0; policy drop; }
+add rule inet lab02_dmz_filter input iifname "lo" accept
+add rule inet lab02_dmz_filter input meta nfproto != ipv4 counter drop
+add rule inet lab02_dmz_filter input ct state invalid counter drop
+add rule inet lab02_dmz_filter output oifname "lo" accept
+add rule inet lab02_dmz_filter output meta nfproto != ipv4 counter drop
+add rule inet lab02_dmz_filter output ct state invalid counter drop
+add rule inet lab02_dmz_filter forward counter drop
+add rule inet lab02_dmz_filter input iifname "mgmt" ip saddr 10.10.40.20 ip daddr 10.10.40.4 tcp dport 22 ct state { new, established } counter accept
+add rule inet lab02_dmz_filter output oifname "mgmt" ip saddr 10.10.40.4 ip daddr 10.10.40.20 tcp sport 22 ct state established counter accept
+add rule inet lab02_dmz_filter input iifname "dmz" ip saddr 198.18.0.0/24 ip daddr 10.10.10.10 tcp dport 443 ct state { new, established } counter accept
+add rule inet lab02_dmz_filter output oifname "dmz" ip saddr 10.10.10.10 ip daddr 198.18.0.0/24 tcp sport 443 ct state established counter accept
+add rule inet lab02_dmz_filter input iifname "dmz" ip saddr 10.10.20.0/24 ip daddr 10.10.10.10 tcp dport 443 ct state { new, established } counter accept
+add rule inet lab02_dmz_filter output oifname "dmz" ip saddr 10.10.10.10 ip daddr 10.10.20.0/24 tcp sport 443 ct state established counter accept
+add rule inet lab02_dmz_filter output oifname "dmz" ip saddr 10.10.10.10 ip daddr 10.10.30.10 tcp dport 8443 ct state { new, established } counter accept
+add rule inet lab02_dmz_filter input iifname "dmz" ip saddr 10.10.30.10 ip daddr 10.10.10.10 tcp sport 8443 ct state established counter accept
+add rule inet lab02_dmz_filter input iifname "dmz" ip saddr 10.10.10.1 ip daddr 10.10.10.10 ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } ct state related counter accept
+add rule inet lab02_dmz_filter input iifname "dmz" ip saddr 198.18.0.10 ip daddr 10.10.10.10 tcp dport 9443 ct state { new, established } counter accept comment "lab02-native-v1-0-request"
+add rule inet lab02_dmz_filter input iifname "dmz" ip saddr 10.10.20.10 ip daddr 10.10.10.10 tcp dport 9443 ct state { new, established } counter accept comment "lab02-native-v1-1-request"
+add rule inet lab02_dmz_filter input iifname "dmz" ip saddr 10.10.30.10 ip daddr 10.10.10.10 tcp sport 9443 ct state established counter accept comment "lab02-native-v1-2-reply"
+add rule inet lab02_dmz_filter input counter drop
+add rule inet lab02_dmz_filter output oifname "dmz" ip saddr 10.10.10.10 ip daddr 198.18.0.10 tcp sport 9443 ct state established counter accept comment "lab02-native-v1-0-reply"
+add rule inet lab02_dmz_filter output oifname "dmz" ip saddr 10.10.10.10 ip daddr 10.10.20.10 tcp sport 9443 ct state established counter accept comment "lab02-native-v1-1-reply"
+add rule inet lab02_dmz_filter output oifname "dmz" ip saddr 10.10.10.10 ip daddr 10.10.30.10 tcp dport 9443 ct state { new, established } counter accept comment "lab02-native-v1-2-request"
+add rule inet lab02_dmz_filter output counter drop

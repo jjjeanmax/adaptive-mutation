@@ -1,0 +1,62 @@
+{
+  "kind": "native_policy_migration_summary_not_benchmark",
+  "recorded_at_utc": "2026-11-04T17:44:01.337626+00:00",
+  "status": "three_owned_native_boundaries_and_boot_selection_verified_reboot_unverified",
+  "roles": [
+    {
+      "role": "edge",
+      "receipt": "edge-final-readonly-20261104.json",
+      "kernel_fingerprint": "4da061f71d72d5d818749453cec6a40d8c77104223e64e2169c74e1d3079b2da",
+      "candidate_batch_sha256": "5b10a2dea5b7c93bd5defe516e3d4c2bc9adc1478f720185a9127df18b60fe2d",
+      "original_policy_sha256": "de0b6bbb8da43d384bbebf8cd347a84da9925b697c2c3723892d2b5672ea76dd",
+      "native_helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+      "runtime_tunables_checked": 73,
+      "rollback_timers_inactive": true
+    },
+    {
+      "role": "dmz",
+      "receipt": "dmz-final-readonly-20261104.json",
+      "kernel_fingerprint": "cf06a3c7254ca21e60f9ab13e1a597e4c52045ca55d56692dfbb718272c17638",
+      "candidate_batch_sha256": "ed5738f289be5181e15cf1f13ad6989de5408eb6632d32bf096dfad8d600d1ce",
+      "original_policy_sha256": "cda1b1eb16f65c12c6019eb05c95867bb3463189532252636fb36ddcca7a2d7c",
+      "native_helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+      "runtime_tunables_checked": 2,
+      "rollback_timers_inactive": true
+    },
+    {
+      "role": "internal",
+      "receipt": "internal-final-readonly-20261104.json",
+      "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+      "candidate_batch_sha256": "2646f9bf7b12a103d33e7d1043767aabb9e9a55e2fc28d5d18fbcac2e89d16e9",
+      "original_policy_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366",
+      "native_helper_sha256": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+      "runtime_tunables_checked": 2,
+      "rollback_timers_inactive": true
+    }
+  ],
+  "native_rules_added": {
+    "edge": 6,
+    "dmz": 6,
+    "internal": 2
+  },
+  "original_helpers_enrollments_policies_preserved": true,
+  "ssh_network_business_restarted": false,
+  "forwarding_changed": false,
+  "native_listener_started": false,
+  "rebooted": false,
+  "packet_paths_after_migration_verified": false,
+  "initial_edge_attempts": {
+    "first_failed_check": "unordered_systemd_dependency_serialization_after_daemon_reload",
+    "second_failed_check": "retained_versioned_destinations_preserved",
+    "automatic_rollback_proofs": [
+      "edge-initial-rollback-proof-20261104.json",
+      "edge-second-rollback-retained-backup-20261104.json"
+    ],
+    "owned_staged_files_backed_up_before_final_attempt": true
+  },
+  "limits": [
+    "Native nft syntax and exact AST policy delta were checked on the real guests.",
+    "No native service was started and no 9443 packet or attack-state claim follows.",
+    "Guest reboot with the new boot selection remains unverified."
+  ]
+}

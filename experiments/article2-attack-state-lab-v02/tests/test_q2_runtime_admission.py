@@ -52,6 +52,42 @@ class Q2RuntimeAdmissionTests(unittest.TestCase):
             runtime.evaluate_windows([window()], all_tiers(), q2_calibration={'calibrated': True})
         vectorize.assert_not_called()
 
+    def test_repeated_iam_anchors_refuse_before_each_tier_features(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile = positive_profile()
+            evidence, row, _ = iam_fixture(directory, profile)
+            within = copy.deepcopy(row)
+            within['events'].append(copy.deepcopy(within['events'][0]))
+            split_left, split_right = copy.deepcopy(row), copy.deepcopy(row)
+            split_left['events'], split_right['events'] = split_left['events'][:4], split_right['events'][4:]
+            cases = [([within], 'replayed_event'), ([row, copy.deepcopy(row)], 'replayed_event'),
+                     ([split_left, split_right], 'replayed_window')]
+            for tier in ('P1', 'P2', 'P3'):
+                for rows, reason in cases:
+                    with self.subTest(tier=tier, reason=reason):
+                        models = all_tiers()
+                        with patch.object(runtime, 'vectorize_records') as vectorize, \
+                             patch.object(models['state_models'][tier], 'predict_proba') as predict:
+                            with self.assertRaisesRegex(ValueError, reason):
+                                runtime.evaluate_windows(copy.deepcopy(rows), models, variant=tier,
+                                    enterprise_profile=profile, q2_evidence=evidence)
+                            vectorize.assert_not_called()
+                            predict.assert_not_called()
+
+    def test_iam_receipt_cannot_be_repackaged_into_another_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile = positive_profile()
+            evidence, row, _ = iam_fixture(directory, profile)
+            for change in ({'window_index': 3, 'window_start_s': 3., 'window_end_s': 4.},
+                           {'window_end_s': 999.}, {'window_seconds': True}):
+                bad = {**copy.deepcopy(row), **change}
+                for tier in ('P1', 'P2', 'P3'):
+                    with self.subTest(tier=tier, change=change), patch.object(runtime, 'vectorize_records') as vectorize:
+                        with self.assertRaisesRegex(ValueError, 'receipt_bucket_mismatch'):
+                            runtime.evaluate_windows([copy.deepcopy(bad)], all_tiers(), variant=tier,
+                                enterprise_profile=profile, q2_evidence=evidence)
+                        vectorize.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

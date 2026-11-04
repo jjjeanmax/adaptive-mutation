@@ -17,6 +17,25 @@ SOURCE_TRUST_FEATURES=("source_trust_score_mean","source_trust_score_min",
 P2_BASE=P2_BASE+SOURCE_TRUST_FEATURES
 P2=P2_BASE+("anomaly_score",)
 P3=P2+("previous_route_growth","previous_target_growth","previous_operation_change","rolling_route_diversity","rolling_target_diversity","transition_diversity","repeat_transition_fraction","inter_event_gap_mean_s","inter_event_gap_cv","operation_switches")
+
+# Separate opt-in schema. The legacy tuples above remain the feature contract
+# of every frozen bundle; extra dictionary keys never enter their X matrices.
+CORPORATE_FEATURE_SCHEMA_ID="corporate-native-counts-v1"
+CORPORATE_NATIVE_COUNT_FEATURES=("endpoint_execution_context_count",
+ "endpoint_discovery_action_count","endpoint_remote_connection_count",
+ "auth_remote_session_open_count","endpoint_collection_read_count")
+CORPORATE_FEATURE_SETS={"P1":P1,"P2":P2+CORPORATE_NATIVE_COUNT_FEATURES,
+ "P3":P3+CORPORATE_NATIVE_COUNT_FEATURES}
+CORPORATE_P2_BASE=P2_BASE+CORPORATE_NATIVE_COUNT_FEATURES
+
+def _corporate_counts(events):
+ # Count typed observations only. Native admission/source verification belongs
+ # BEFORE vectorization; these counts do not establish a state or an outcome.
+ pairs=(("endpoint","execution_context"),("endpoint","discovery_action"),
+        ("endpoint","remote_connection"),("auth","remote_session_open"),
+        ("endpoint","collection_action"))
+ return {name:sum(e["source"]==source and e["operation"]==operation for e in events)
+         for name,(source,operation) in zip(CORPORATE_NATIVE_COUNT_FEATURES,pairs)}
 def _entropy(xs):
  from collections import Counter
  from math import log2
@@ -32,7 +51,7 @@ def vectorize_records(records):
   ops=[e["operation"] for e in ev];routes={e["route"] for e in http};targets={e["target"] for e in ev}
   gaps=np.diff(sorted(e["occurred_s"] for e in ev))
   h=histories[r["family_id"]]
-  f={**b,**aggregate_source_context(ev),"operation_entropy":_entropy(ops),"session_count":len(sessions),
+  f={**b,**aggregate_source_context(ev),**_corporate_counts(ev),"operation_entropy":_entropy(ops),"session_count":len(sessions),
      "session_route_diversity":sum(x["route_count"] for x in sessions),
      "previous_route_growth":len(routes-h["routes"]),
      "previous_target_growth":len(targets-h["targets"]),

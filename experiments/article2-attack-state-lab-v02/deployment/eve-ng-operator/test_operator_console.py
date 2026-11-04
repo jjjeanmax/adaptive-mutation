@@ -1,5 +1,6 @@
 """Failure-boundary fixtures only; never contacts EVE or modifies an image."""
 import ast
+import base64
 import contextlib
 import copy
 import io
@@ -8,6 +9,7 @@ from pathlib import Path
 import shlex
 from types import SimpleNamespace
 import unittest
+import zlib
 from unittest import mock
 
 import operator_console as controller
@@ -26,6 +28,71 @@ def process(node=6, port=47193):
 
 
 class OperatorBoundaryTests(unittest.TestCase):
+    def test_exercise_commands_embed_only_reviewed_source_and_fit_canonical_tty_line(self):
+        commands=controller.exercise_commands()
+        self.assertEqual(set(commands),set(contract.EXERCISE_MODES))
+        expected=(Path(__file__).resolve().parents[1]/'corporate-services/exercise_client.py').read_bytes().replace(b'\r\n',b'\n')
+        self.assertEqual(contract.digest(expected),contract.EXERCISE_CLIENT_SHA256)
+        for mode,command in commands.items():
+            tokens=shlex.split(command);self.assertEqual(tokens[-2:],['--mode',mode]);self.assertLessEqual(len(command),3400)
+            program=tokens[tokens.index('-c')+1]
+            tree=ast.parse(program)
+            encoded=next(node.args[0].value for node in ast.walk(tree) if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr=='b64decode')
+            self.assertEqual(zlib.decompress(base64.b64decode(encoded,validate=True)),expected)
+        with mock.patch.object(controller,'EXERCISE_CLIENT_SHA256','0'*64):
+            with self.assertRaisesRegex(contract.Refused,'source_changed'):controller.exercise_commands()
+
+    def test_exercise_node_mode_and_username_are_checked_before_connection(self):
+        for node,username,mode in ((7,'alice','normal'),(6,'bob','normal'),(6,'alice','normal; id')):
+            args=SimpleNamespace(action='exercise',node=node,username=username,mode=mode)
+            with mock.patch.object(controller,'connect') as connect:
+                with self.assertRaises(contract.Refused):controller.run(args)
+                connect.assert_not_called()
+
+    def test_console_only_accepts_exact_reviewed_exercise_command_and_nonce_frame_fits_tty(self):
+        for mode,command in controller.exercise_commands().items():
+            observations=[{'method':method,'route':route,'status':status,'elapsed_s':.1} for method,route,status in contract.exercise_operations(mode)]
+            result={'status':'bounded_https_sequence_completed','observations':observations}
+            channel=mock.Mock();console=controller.Console(channel)
+            with mock.patch.object(console,'read_until',return_value=(json.dumps(result),0)):
+                self.assertEqual(console.execute(command,35),result)
+            self.assertLess(len(channel.sendall.call_args.args[0]),4096)
+            channel=mock.Mock();console=controller.Console(channel)
+            with self.assertRaisesRegex(contract.Refused,'not_allowlisted'):console.execute(command+'; id',35)
+            channel.sendall.assert_not_called()
+
+    def test_exercise_result_rejects_wrong_counts_routes_statuses_private_fields_and_nan(self):
+        for mode in contract.EXERCISE_MODES:
+            value={'status':'bounded_https_sequence_completed','observations':[{'method':method,'route':route,'status':status,'elapsed_s':.1} for method,route,status in contract.exercise_operations(mode)]}
+            self.assertEqual(contract.validate_exercise_result(value,mode),value)
+            for field,item in (('cookie','private'),('password','private'),('response_body','private'),('elapsed_s',float('nan')),('status',500),('route','https://other.example')):
+                invalid=copy.deepcopy(value);invalid['observations'][0][field]=item
+                with self.assertRaises(contract.Refused):contract.validate_exercise_result(invalid,mode)
+            invalid=copy.deepcopy(value);invalid['observations'].append(invalid['observations'][0])
+            with self.assertRaises(contract.Refused):contract.validate_exercise_result(invalid,mode)
+
+    def test_exercise_uses_existing_identity_and_process_guards_and_returns_control_only(self):
+        args=SimpleNamespace(action='exercise',node=6,username='alice',mode='normal_retry')
+        identity={'hostname':'USERS-QA','user':'lab02','uid':1000,'interfaces':[
+            {'ifname':'lo'}, {'ifname':'eth0','address':contract.TARGETS[6]['mac'],
+                'addr_info':[{'family':'inet','local':contract.TARGETS[6]['address']}]}]}
+        result={'status':'bounded_https_sequence_completed','observations':[{'method':method,'route':route,'status':status,'elapsed_s':.1} for method,route,status in contract.exercise_operations(args.mode)]}
+        ssh=mock.Mock();channel=mock.Mock();ssh.get_transport.return_value.open_channel.return_value=channel
+        console=mock.Mock();console.execute.side_effect=[identity,result]
+        with mock.patch.object(controller,'connect',return_value=ssh), \
+                mock.patch.object(controller,'inventory',return_value=[process()]), \
+                mock.patch.object(controller,'Console',return_value=console):
+            value=controller.run(args)
+        self.assertEqual(value['kind'],'operator_control_not_observation')
+        self.assertEqual(value['exercise_mode'],args.mode)
+        self.assertEqual(value['transactions'],result)
+        self.assertEqual(value['exercise_source_sha256'],contract.EXERCISE_CLIENT_SHA256)
+        self.assertEqual(console.execute.call_count,2)
+        channel.close.assert_called_once();ssh.close.assert_called_once()
+        changed=process();changed['start_ticks']+=1
+        with mock.patch.object(controller,'connect',return_value=ssh), \
+                mock.patch.object(controller,'inventory',side_effect=[[process()],[changed]]):
+            with self.assertRaisesRegex(contract.Refused,'qemu_changed'):controller.run(args)
     def test_port_is_discovered_not_calculated_and_only_existing_actor_nodes_qualify(self):
         for node, port in ((6, 47193), (7, 53871)):
             selected = contract.select_process([process(node, port)], node)

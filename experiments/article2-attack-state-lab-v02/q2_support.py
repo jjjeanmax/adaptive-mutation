@@ -165,7 +165,7 @@ def _pattern_match(diagnostics, parameters):
             and diagnostics["failure_fraction"] >= parameters["min_failure_fraction"])
 
 
-def assess_q2_support(record, candidate_state, profile, *, evidence=None, calibration=None):
+def assess_q2_support(record, candidate_state, profile, *, evidence=None, calibration=None, decision_time_s=None):
     """Only refuse an unsupported q2 candidate; never change model probabilities."""
     policy = validate_q2_support_profile(profile)
     if policy is None:
@@ -175,7 +175,7 @@ def assess_q2_support(record, candidate_state, profile, *, evidence=None, calibr
     if candidate_state != 2:
         return {**base, "required": False, "applicable": True, "reasons": []}
     if implemented:
-        return _assess_pinned_q2(record, policy, evidence, calibration, base)
+        return _assess_pinned_q2(record, policy, evidence, calibration, base, decision_time_s=decision_time_s)
     diagnostic = _auth_diagnostics(record, policy["credential_pattern"])
     diagnostic["pattern_match"] = _pattern_match(diagnostic, policy["credential_pattern"])
     return {**base, "required": True, "applicable": False,
@@ -427,6 +427,14 @@ def _match_iam(event, record, evidence):
         raise ValueError("q2_iam_admission_entity_or_clock_mismatch")
     if "run_start_epoch" in record and record["run_start_epoch"] != evidence.run_start_epoch:
         raise ValueError("q2_iam_admission_run_origin_mismatch")
+    width, index = record.get("window_seconds"), record.get("window_index")
+    if (type(width) not in (int, float) or not math.isfinite(width) or width <= 0
+            or type(index) is not int or index < 0
+            or int(fact["received_s"] // width) != index
+            or int(event["received_s"] // width) != index
+            or record.get("window_start_s") != index*width
+            or record.get("window_end_s") != (index+1)*width):
+        raise ValueError("q2_iam_admission_receipt_bucket_mismatch")
     return fact
 
 
@@ -434,25 +442,36 @@ def admit_q2_iam_windows(records, profile, evidence):
     """Optional schema2 pre-vector admission; root runtime must call explicitly.
 
     auth_attempt stays OUTSIDE NATIVE_OPERATIONS. Schema1/legacy have no change.
-    Stable IDs are deduplicated for support, never increased by receipt changes.
+    Repeated stable IDs in an evaluation batch refuse before features, even
+    across windows. Identical raw-journal duplicates are deduplicated by the
+    source loader; an evaluator batch cannot replay an admitted anchor.
     """
     policy = validate_q2_support_profile(profile)
     if policy is None or policy["schema_version"] != 2:
         return None
-    seen = set()
+    seen, seen_windows = set(), set()
     for record in records:
+        registered_window = False
         for event in record.get("events", []):
             known = isinstance(evidence, Q2IAMSnapshot) and event.get("event_id") in evidence.by_event
             if not known and (event.get("source") != "auth" or event.get("operation") != "auth_attempt"):
                 continue
             _require_snapshot(policy, evidence)
             fact = _match_iam(event, record, evidence)
+            if fact["event_id"] in seen:
+                raise ValueError("q2_iam_admission_replayed_event")
+            if not registered_window:
+                key = record["family_id"], record["window_index"]
+                if key in seen_windows:
+                    raise ValueError("q2_iam_admission_replayed_window")
+                seen_windows.add(key)
+                registered_window = True
             seen.add(fact["event_id"])
     return {"policy_id": policy["policy_id"], "admitted_unique_iam_observations": len(seen),
             "capture_manifest_sha256": evidence.manifest_sha256 if isinstance(evidence, Q2IAMSnapshot) else None}
 
 
-def _assess_pinned_q2(record, policy, evidence, calibration, base):
+def _assess_pinned_q2(record, policy, evidence, calibration, base, *, decision_time_s=None):
     result = {**base, "required": True, "applicable": False, "reasons": [],
               "interpretation": "credential-pattern support for a model q2 proposal; no state assignment, actor identity or production accuracy claim"}
     reasons = result["reasons"]
@@ -469,7 +488,12 @@ def _assess_pinned_q2(record, policy, evidence, calibration, base):
         current = [_match_iam(event, record, evidence) for event in record.get("events", [])
                    if event.get("event_id") in evidence.by_event or
                    event.get("source") == "auth" and event.get("operation") == "auth_attempt"]
-        cutoff = max((_number(event.get("received_s"), "received_s") for event in record.get("events", [])), default=0.)
+        received_cutoff = max((_number(event.get("received_s"), "received_s") for event in record.get("events", [])), default=0.)
+        cutoff = received_cutoff
+        if decision_time_s is not None:
+            cutoff = _number(decision_time_s, "decision_time_s")
+            if record.get("clock_domain") != "run_relative" or cutoff < received_cutoff:
+                raise ValueError("q2 decision time must follow receipts in the same explicit clock domain")
         anchors = [fact for fact in current if fact["result"] == "failure" and fact["correlation_verified"]
                    and 0 <= cutoff-fact["occurred_s"] <= pattern["lookback_s"]]
         if not anchors:
@@ -477,7 +501,7 @@ def _assess_pinned_q2(record, policy, evidence, calibration, base):
         # The raw collector assigns one measured batch receipt. Facts outside
         # this decision's receipt cutoff or issued entity can never contribute.
         facts = [fact for fact in evidence.facts if fact["family_id"] == record.get("family_id")
-                 and fact["correlation_verified"] and fact["received_s"] <= cutoff
+                 and fact["correlation_verified"] and fact["received_s"] <= received_cutoff
                  and 0 <= cutoff-fact["occurred_s"] <= pattern["lookback_s"]]
         failures = [fact for fact in facts if fact["result"] == "failure"]
         diagnostics = {"scope": "enrolled_raw_iam_snapshot_received_by_current_window_same_issued_entity",

@@ -1,0 +1,156 @@
+{
+  "kind": "operator_native_policy_migration_not_model_observation",
+  "role": "internal",
+  "phase": "confirm_publish",
+  "status": "native_candidate_persistent_selection_fresh_ssh_verified",
+  "ssh_transport": [
+    "10.10.40.20",
+    "44558",
+    "10.10.40.5",
+    "22"
+  ],
+  "staged_verify": {
+    "kind": "guest_boundary_control_not_observation",
+    "role": "internal",
+    "phase": "verify",
+    "status": "existing_verified_without_rule_changes",
+    "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+    "routing_profile": "nonrouting-v1",
+    "forwarding_changed": false
+  },
+  "final_verify": {
+    "kind": "guest_boundary_control_not_observation",
+    "role": "internal",
+    "phase": "verify",
+    "status": "existing_verified_without_rule_changes",
+    "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+    "routing_profile": "nonrouting-v1",
+    "forwarding_changed": false
+  },
+  "before": {
+    "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+    "identity": {
+      "hostname": "INTERNAL",
+      "machine_id": "4625ef053f654e04bdfd538473940691"
+    },
+    "network": {
+      "interfaces": [
+        {
+          "name": "mgmt",
+          "mac": "52:54:20:02:05:00",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.40.5/24"
+          ]
+        },
+        {
+          "name": "servers",
+          "mac": "52:54:20:02:05:01",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.30.10/24"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.5",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.10",
+          "flags": []
+        },
+        {
+          "dst": "default",
+          "gateway": "10.10.30.1",
+          "dev": "servers",
+          "protocol": "static",
+          "flags": []
+        }
+      ]
+    },
+    "rolefile_sha256": "3faf2793ca6795ed169e0ec5f5e6ef60710cc36f16e10e6072a6a8e4d62e5c52",
+    "kernel_fingerprint": "f09c56ce2061f30a82f4c1aebd108b2b709129f9529bf5da767600916b91b23b",
+    "old_policy_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366"
+  },
+  "after": {
+    "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+    "identity": {
+      "hostname": "INTERNAL",
+      "machine_id": "4625ef053f654e04bdfd538473940691"
+    },
+    "network": {
+      "interfaces": [
+        {
+          "name": "mgmt",
+          "mac": "52:54:20:02:05:00",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.40.5/24"
+          ]
+        },
+        {
+          "name": "servers",
+          "mac": "52:54:20:02:05:01",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.30.10/24"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.5",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.10",
+          "flags": []
+        },
+        {
+          "dst": "default",
+          "gateway": "10.10.30.1",
+          "dev": "servers",
+          "protocol": "static",
+          "flags": []
+        }
+      ]
+    },
+    "rolefile_sha256": "3faf2793ca6795ed169e0ec5f5e6ef60710cc36f16e10e6072a6a8e4d62e5c52",
+    "kernel_fingerprint": "ca18469485898090bdae9e402d2592822e080d7ded7412cf61b26ed6148919ef",
+    "old_policy_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366"
+  },
+  "native_rules_added": 2,
+  "versioned_files_sha256": {
+    "/usr/local/libexec/lab02-guest-boundary-native-v1.py": "78ac88768df37d6ab2aed7bd4bb1de69f0f88b86cb2e53b33dd2143bf7b3bee0",
+    "/etc/lab02/guest-boundary-native-v1/policy.nft": "2646f9bf7b12a103d33e7d1043767aabb9e9a55e2fc28d5d18fbcac2e89d16e9",
+    "/etc/lab02/guest-boundary-native-v1/enrollment.json": "3c1b9c818fa4e13e639523a59a3019cc1cacff07bf42c4720ab38d36e44bc83a",
+    "/etc/lab02/guest-boundary-native-v1/confirmation.json": "bb20a37c352477fde5d31b820cbc8af02d5cb8637b375e23b6f8faf629b2ff5b",
+    "/etc/systemd/system/lab02-guest-boundary-load.service.d/70-lab02-native-v1.conf": "2ac5bab9962c2c834a5dfa4f6ae1bcf8d51599089f689fb3a86fc97ed149c11e",
+    "/etc/systemd/system/lab02-guest-boundary-verify.service.d/70-lab02-native-v1.conf": "2d0ee8f29f7027c1644bd5279e06059c3aeca3c684a2808a997936f80ab59b6e"
+  },
+  "rollback_cancelled_after_seconds": 0.8614530563354492,
+  "old_profile_preserved_sha256": "22b60e8f756c76a63d584e11a9b3ba71b98e9c879299251db705cc839e94fefe",
+  "critical_services_unchanged": true,
+  "forwarding_unchanged": true,
+  "rebooted": false,
+  "listener_started": false,
+  "pinned_guest_fingerprint": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc"
+}

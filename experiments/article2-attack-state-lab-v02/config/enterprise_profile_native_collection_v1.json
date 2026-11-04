@@ -1,0 +1,103 @@
+{
+  "profile_id": "lab02-measured-native-local-collection-candidate-v1",
+  "status": "candidate protocol; no corporate calibration or live outcome validation claim",
+  "require_verified_entity": true,
+  "max_delivery_lag_s": 30.0,
+  "max_rejected_event_fraction": 0.05,
+  "state_source_requirements": {
+    "q0": [
+      [
+        "http",
+        "api",
+        "auth",
+        "flow",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q1": [
+      [
+        "http",
+        "api",
+        "flow",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q2": [
+      [
+        "auth",
+        "application",
+        "waf"
+      ]
+    ],
+    "q3": [
+      [
+        "flow",
+        "endpoint"
+      ],
+      [
+        "auth",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q4": [
+      [
+        "endpoint",
+        "auth",
+        "application"
+      ]
+    ],
+    "q5": [
+      [
+        "endpoint"
+      ]
+    ]
+  },
+  "native_outcome_evidence": {
+    "policy_id": "lab02-target-native-command-sessions-v1",
+    "collector_id": "lab02-target-native-collector",
+    "max_age_s": 30.0,
+    "protected_assets": [
+      "DMZ",
+      "INTERNAL"
+    ],
+    "sensors": {
+      "dmz-native-endpoint": {
+        "asset_id": "DMZ",
+        "source": "endpoint",
+        "execution_units": [
+          "lab02-data-agent.service"
+        ]
+      },
+      "dmz-native-auth": {
+        "asset_id": "DMZ",
+        "source": "auth",
+        "execution_units": [
+          "lab02-data-agent.service"
+        ]
+      },
+      "internal-native-endpoint": {
+        "asset_id": "INTERNAL",
+        "source": "endpoint",
+        "execution_units": [
+          "lab02-data-agent.service"
+        ]
+      },
+      "internal-native-auth": {
+        "asset_id": "INTERNAL",
+        "source": "auth",
+        "execution_units": [
+          "lab02-data-agent.service"
+        ]
+      }
+    }
+  },
+  "interpretation": "Separate native command-session enrollment. q3/q4 require causally received target execution/session proof. q5 requires independently audited successful local collection with the same execution context; no remote delivery or exfiltration claim. Sources and CA enrollment do not establish attack intent. Frozen model remains synthetic-trained and must be retrained/validated on independent measured sessions. Old profiles and results are unchanged.",
+  "collection_outcome_contract": {
+    "schema_version": 1,
+    "mode": "audited_local_collection",
+    "claim": "collection_only_no_remote_completion"
+  }
+}

@@ -132,3 +132,36 @@ sudo python3 stage_users_offline.py \
 
 These are deployment examples, not executed operations. Guest identity is an
 operator targeting guard, never a Source Trust or attack-state assertion.
+
+## Bounded HTTPS development exercises
+
+`operator_console.py exercise --node 6 --mode MODE` adds four fixed development
+sequences for the existing USERS guest and its own private Alice credential:
+
+| Mode | Requests | Required HTTP outcomes |
+| --- | --- | --- |
+| `normal` | 3 | session 200, login 200, own items 200 |
+| `normal_retry` | 4 | session 200, one invalid login 401, valid own login 200, own items 200 |
+| `route_probe` | 9 | session 200, eight fixed unmatched GET routes 404 |
+| `credential_probe` | 9 | session 200, eight fixed invalid own-account logins 401 |
+
+An unexpected outcome fails the exercise; it is not declared an attack or a
+successful experiment. The client keeps CA verification, disables environment
+proxies and redirects, and emits only method/route/status/elapsed summaries.
+Passwords, response bodies/headers, cookies and exception text are excluded.
+The guest client has a 28-second alarm and the fixed shell command a 30-second
+timeout. No arbitrary target, URL, path, shell command or extra request count
+is accepted. Existing process/MAC/namespace/owned-loopback and guest identity
+guards run before the sequence. Node7 and Bob are refused for this action.
+
+The source is SHA-pinned in `operator_contract.py`, compressed and encoded into
+one allowlisted console command. Its nonce frame stays below the canonical
+TTY line limit. No guest file or sealed image is overwritten; the enrolled
+`normal_client.py` and its hash remain unchanged.
+
+These source fixtures have not run the four live modes. Before running them,
+freeze the intended development capture plan and take its baseline. Keep mode
+names and operator receipts outside collector input. A route sequence can be
+authorized QA or unauthorized activity: the mode is not an intent label,
+identity binding, Source Trust assertion, q-state or proof of autonomy. Future
+ground truth requires separate action outcomes and independent target audit.

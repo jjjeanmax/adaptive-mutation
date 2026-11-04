@@ -21,7 +21,8 @@ MODULES = (
     "sequence_model.py", "session_analysis.py", "source_trust.py", "state_estimator.py",
     "technique_classifier.py", "telemetry_adapter.py", "uncertainty.py")
 CONFIGS = ("config/behavior_taxonomy_r07.json", "config/enterprise_profile_r07.json",
-           "config/enterprise_profile_r07_v5_q2_support.json")
+           "config/enterprise_profile_r07_v5_q2_support.json",
+           "config/enterprise_profile_native_collection_v1.json")
 Q2_HELPERS = ("deployment/corporate-services/capture_observations.py",
               "deployment/corporate-services/prepare_measured_windows.py")
 REMOTE = "/opt/lab02/estimator"

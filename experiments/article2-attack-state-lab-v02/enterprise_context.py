@@ -252,7 +252,9 @@ def build_windows(events,*,window_seconds=1,identity_enrichment=None,trusted_pro
 
 _NATIVE_SNAPSHOT_TOKEN = object()
 NATIVE_OPERATIONS = {"execution_context", "discovery_action", "remote_connection",
-                     "remote_authentication", "remote_session_open"}
+                     "remote_authentication", "remote_session_open", "collection_action"}
+COLLECTION_CONTRACT = {"schema_version": 1, "mode": "audited_local_collection",
+                       "claim": "collection_only_no_remote_completion"}
 NATIVE_REQUIRED = frozenset({"schema_version", "event_id", "sensor_id", "asset_id", "source", "occurred_epoch",
                             "native_record_id", "boot_id", "execution_unit", "operation", "result", "session_id", "process_ref"})
 NATIVE_REMOTE = frozenset({"connection_id", "auth_session_id", "source_asset_id", "target_asset_id"})
@@ -349,6 +351,10 @@ def _native_text(value):
 
 def _native_policy(profile):
     policy = profile.get("native_outcome_evidence")
+    collection = profile.get("collection_outcome_contract")
+    if collection is not None and (collection != COLLECTION_CONTRACT or
+            type(collection.get("schema_version")) is not int or policy is None):
+        raise ValueError("collection outcomes require the explicit audited local collection contract")
     if policy is None:
         return None
     expected = {"policy_id", "collector_id", "protected_assets", "max_age_s", "sensors"}
@@ -410,6 +416,8 @@ def admit_native_windows(records,profile,snapshot):
         if record.get("clock_domain")!="run_relative" or record.get("run_start_epoch")!=snapshot.run_start_epoch:
             raise ValueError("native_admission_run_origin_mismatch")
         for identifier,native in native_by_id.items():
+            if native["operation"]=="collection_action" and profile.get("collection_outcome_contract")!=COLLECTION_CONTRACT:
+                raise ValueError("native_admission_collection_contract_missing")
             enrolled=policy["sensors"].get(native["sensor_id"])
             if enrolled is None:
                 raise ValueError("native_admission_unenrolled_sensor")
@@ -604,30 +612,43 @@ class NativeOutcomeHistory:
 
     @staticmethod
     def received_cutoff(record):
-        """Window decision time: latest observed receipt, never occurred time."""
+        """Latest actual receipt; never moved by a later decision time."""
         return max((_finite(event.get("received_s"), "native received_s")
                     for event in record.get("events", [])), default=0.)
 
-    def supports(self, record, anchor, snapshot):
+    @staticmethod
+    def decision_cutoff(record, decision_time_s=None):
+        """Use a supplied later decision time for age, never for new receipts."""
+        received = NativeOutcomeHistory.received_cutoff(record)
+        if decision_time_s is None:
+            return received
+        decision = _finite(decision_time_s, "native decision_time_s")
+        if decision < received or decision < 0 or record.get("clock_domain") != "run_relative":
+            raise ValueError("native decision time must follow receipts in the same explicit clock domain")
+        return decision
+
+    def supports(self, record, anchor, snapshot, *, decision_time_s=None):
         if snapshot is not self._snapshot:
             raise ValueError("native history belongs to another snapshot")
-        cutoff = self.received_cutoff(record)
+        received_cutoff = self.received_cutoff(record)
+        cutoff = self.decision_cutoff(record, decision_time_s)
         remote_keys = ("source_asset_id", "target_asset_id", "connection_id", "auth_session_id")
         remote = anchor["operation"] == "remote_session_open"
         return [fact for family, fact, receipt in self._facts.values()
-                if receipt <= cutoff and 0 <= cutoff-fact["occurred_s"] <= self._max_age
+                if receipt <= received_cutoff and 0 <= cutoff-fact["occurred_s"] <= self._max_age
                 and (family == record.get("family_id") or remote and
                      all(fact.get(key) == anchor.get(key) for key in remote_keys))]
 
 
-def assess_native_outcomes(record, state, profile, snapshot, consumed, *, history=None):
-    """q3/q4 prerequisites after input admission; never assign an attack label.
+def assess_native_outcomes(record, state, profile, snapshot, consumed, *, history=None, decision_time_s=None):
+    """q3/q4 and optional q5 collection prerequisites, never an attack label.
 
     evaluate_windows admits ALL native observations before vectorization. This
     later outcome gate is not the input/source authorization boundary.
     """
     policy = _native_policy(profile)
-    result = {"required": policy is not None and state in (3, 4), "applicable": True,
+    collection_required = profile.get("collection_outcome_contract")==COLLECTION_CONTRACT and state==5
+    result = {"required": policy is not None and (state in (3, 4) or collection_required), "applicable": True,
               "policy_id": policy["policy_id"] if policy else None, "reasons": [], "evidence_refs": []}
     if not result["required"]:
         return result
@@ -664,24 +685,28 @@ def assess_native_outcomes(record, state, profile, snapshot, consumed, *, histor
             matches.append(fact)
     if replay:
         return {**result, "applicable": False, "reasons": ["replayed_native_outcome"]}
-    anchors = [fact for fact in matches if fact["operation"] == ("discovery_action" if state == 3 else "remote_session_open")]
-    missing = {"missing_native_discovery_anchor" if state == 3 else "missing_native_remote_session"} if not anchors else set()
+    anchor_operation = {3:"discovery_action",4:"remote_session_open",5:"collection_action"}[state]
+    missing_reason = {3:"missing_native_discovery_anchor",4:"missing_native_remote_session",5:"missing_native_collection_anchor"}[state]
+    anchors = [fact for fact in matches if fact["operation"] == anchor_operation]
+    missing = {missing_reason} if not anchors else set()
+    cutoff = NativeOutcomeHistory.decision_cutoff(record, decision_time_s)
     for anchor in anchors:
-        if max((event["received_s"] for event in record["events"]), default=anchor["occurred_s"]) - anchor["occurred_s"] > max_age:
+        if cutoff - anchor["occurred_s"] > max_age:
             missing.add("stale_native_outcome")
             continue
         # A pinned snapshot proves provenance, not that a fact has already
         # reached this evaluator. Current facts or explicitly observed history
         # are the only causal support; anchors always come from this row.
-        cutoff = NativeOutcomeHistory.received_cutoff(record)
-        candidates = matches + (history.supports(record, anchor, snapshot) if history is not None else [])
+        candidates = matches + (history.supports(record, anchor, snapshot, decision_time_s=decision_time_s) if history is not None else [])
         recent = [fact for fact in candidates if 0 <= anchor["occurred_s"] - fact["occurred_s"] <= max_age
                   and 0 <= cutoff-fact["occurred_s"] <= max_age]
-        if state == 3:
+        if state in (3, 5):
             supports = [fact for fact in recent if fact["operation"] == "execution_context" and fact["result"] == "success" and
                         all(fact[key] == anchor[key] for key in ("asset_id", "boot_id", "process_ref", "session_id"))]
             proof = [supports[0], anchor] if supports else []
             if not proof:missing.add("missing_native_execution_context")
+            if state==5 and anchor["result"]!="success":
+                proof=[];missing.add("native_collection_not_successful")
         else:
             joined = [fact for fact in recent if fact["result"] == "success" and
                       all(fact.get(key) == anchor[key] for key in ("source_asset_id", "target_asset_id", "connection_id", "auth_session_id"))]
@@ -696,7 +721,8 @@ def assess_native_outcomes(record, state, profile, snapshot, consumed, *, histor
             consumed.add(anchor["evidence_ref"])
             return {**result, "evidence_refs": [fact["evidence_ref"] for fact in proof],
                     "snapshot_sha256": snapshot.snapshot_hash,
-                    "interpretation": "native outcome prerequisites only; not proof of attack intent or compromise"}
+                    "interpretation": "audited local collection only; no proof of remote delivery, exfiltration or attack intent"
+                        if state==5 else "native outcome prerequisites only; not proof of attack intent or compromise"}
     return {**result, "applicable": False, "reasons": [f"missing_native_outcome:q{state}"]+sorted(missing)}
 
 

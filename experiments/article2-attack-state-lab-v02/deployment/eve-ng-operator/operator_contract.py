@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import json
+import math
 from pathlib import PurePosixPath
 import re
 
@@ -11,6 +12,8 @@ LAB_UUID = "94871580-6c4a-417b-bd0b-ef8751df3ce3"
 RUNTIME_ROOT = f"/opt/unetlab/tmp/0/{LAB_UUID}"
 QEMU = "/opt/qemu-9.2.2/bin/qemu-system-x86_64"
 NORMAL_CLIENT_SHA256 = "832b7121ca4c9c921bc976f77bc83407a2a1e717dca69c44ad8b4fcf91768349"
+EXERCISE_CLIENT_SHA256 = "930a115fcdb1612bca6c43f5e4e6a3bcb5b5af2933488b6fcdc463d8504da4c2"
+EXERCISE_MODES = ("normal", "normal_retry", "route_probe", "credential_probe")
 TARGETS = {
     6: {"hostname": "USERS-QA", "mac": "52:54:20:02:02:00", "address": "10.10.20.10"},
     7: {"hostname": "EXT-ATTACKER", "mac": "52:54:20:02:01:00", "address": "198.18.0.10"},
@@ -157,6 +160,35 @@ def validate_normal_result(value):
                 or type(record["elapsed_s"]) not in (int, float)
                 or not 0 <= record["elapsed_s"] <= 30):
             raise Refused("unexpected_normal_transaction_result")
+    return value
+
+
+def exercise_operations(mode):
+    if mode not in EXERCISE_MODES:raise Refused("unsupported_exercise_mode")
+    result = [("GET", "/api/session", 200)]
+    if mode == "normal":
+        return result + [("POST", "/api/login", 200), ("GET", "/api/items", 200)]
+    if mode == "normal_retry":
+        return result + [("POST", "/api/login", 401), ("POST", "/api/login", 200), ("GET", "/api/items", 200)]
+    if mode == "route_probe":
+        routes = ("/robots.txt", "/sitemap.xml", "/api/status", "/api/users",
+                  "/api/admin", "/api/v1", "/api/config", "/api/version")
+        return result + [("GET", route, 404) for route in routes]
+    return result + [("POST", "/api/login", 401) for _ in range(8)]
+
+
+def validate_exercise_result(value, mode):
+    expected = exercise_operations(mode)
+    if (not isinstance(value, dict) or set(value) != {"status", "observations"} or
+            value["status"] != "bounded_https_sequence_completed" or
+            not isinstance(value["observations"], list) or len(value["observations"]) != len(expected)):
+        raise Refused("bounded_exercise_failed")
+    for record, operation in zip(value["observations"], expected):
+        if (not isinstance(record, dict) or set(record) != {"method", "route", "status", "elapsed_s"} or
+                (record["method"], record["route"], record["status"]) != operation or
+                type(record["status"]) is not int or type(record["elapsed_s"]) not in (int, float) or
+                not math.isfinite(record["elapsed_s"]) or not 0 <= record["elapsed_s"] <= 30):
+            raise Refused("unexpected_bounded_exercise_result")
     return value
 
 

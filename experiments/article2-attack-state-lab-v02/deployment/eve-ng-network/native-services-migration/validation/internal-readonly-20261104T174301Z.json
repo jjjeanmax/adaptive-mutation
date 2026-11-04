@@ -1,0 +1,72 @@
+{
+  "kind": "operator_native_policy_migration_not_model_observation",
+  "role": "internal",
+  "phase": "readonly",
+  "status": "readonly_original_boundary_passed",
+  "ssh_transport": [
+    "10.10.40.20",
+    "44536",
+    "10.10.40.5",
+    "22"
+  ],
+  "snapshot": {
+    "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+    "identity": {
+      "hostname": "INTERNAL",
+      "machine_id": "4625ef053f654e04bdfd538473940691"
+    },
+    "network": {
+      "interfaces": [
+        {
+          "name": "mgmt",
+          "mac": "52:54:20:02:05:00",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.40.5/24"
+          ]
+        },
+        {
+          "name": "servers",
+          "mac": "52:54:20:02:05:01",
+          "mtu": 1500,
+          "ipv4": [
+            "10.10.30.10/24"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "dst": "10.10.40.0/24",
+          "dev": "mgmt",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.40.5",
+          "flags": []
+        },
+        {
+          "dst": "10.10.30.0/24",
+          "dev": "servers",
+          "protocol": "kernel",
+          "scope": "link",
+          "prefsrc": "10.10.30.10",
+          "flags": []
+        },
+        {
+          "dst": "default",
+          "gateway": "10.10.30.1",
+          "dev": "servers",
+          "protocol": "static",
+          "flags": []
+        }
+      ]
+    },
+    "rolefile_sha256": "3faf2793ca6795ed169e0ec5f5e6ef60710cc36f16e10e6072a6a8e4d62e5c52",
+    "kernel_fingerprint": "f09c56ce2061f30a82f4c1aebd108b2b709129f9529bf5da767600916b91b23b",
+    "old_policy_sha256": "b78c5f57aab6a69ca1b09e618fc90567738ce9563055c41b465742027ab21366"
+  },
+  "runtime_tunables": {
+    "net.ipv4.ip_forward": "0",
+    "net.ipv6.conf.all.forwarding": "0"
+  },
+  "pinned_guest_fingerprint": "SHA256:aOBKz7YNdzSWcG9r7vPuP0qQTT96aNjqw8Sr8PnSPFc"
+}

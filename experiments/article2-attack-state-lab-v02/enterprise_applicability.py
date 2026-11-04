@@ -7,10 +7,16 @@ import math
 from q2_support import assess_q2_support
 
 
-def assess_applicability(record, candidate_state, profile, *, q2_evidence=None, q2_calibration=None):
+def assess_applicability(record, candidate_state, profile, *, q2_evidence=None, q2_calibration=None, decision_time_s=None):
+    """Apply freshness at an explicit run-relative decision time when supplied.
+
+    max_observation_age_s bounds age independently of delivery lag. For existing
+    profiles without that field it defaults to max_delivery_lag_s (30 seconds
+    when neither is configured). No decision time preserves the legacy path.
+    """
     reasons = []
     q2_support = assess_q2_support(record, candidate_state, profile,
-                                   evidence=q2_evidence, calibration=q2_calibration)
+                                   evidence=q2_evidence, calibration=q2_calibration, decision_time_s=decision_time_s)
     correlation = record.get('correlation', {})
     # Entity correlation is independent of Source Trust authentication. Retain
     # old profiles/windows, but an explicit new value takes precedence.
@@ -33,6 +39,17 @@ def assess_applicability(record, candidate_state, profile, *, q2_evidence=None, 
     if any(not math.isfinite(float(e['received_s']) - float(e['occurred_s'])) or
            float(e['received_s']) - float(e['occurred_s']) > max_lag for e in events):
         reasons.append('stale_observations')
+    if decision_time_s is not None:
+        if (type(decision_time_s) not in (int, float) or not math.isfinite(decision_time_s) or decision_time_s < 0
+                or record.get('clock_domain') != 'run_relative'):
+            raise ValueError('decision time requires the same explicit clock domain and a finite nonnegative value')
+        if any(decision_time_s < float(event['received_s']) for event in events):
+            raise ValueError('decision time cannot precede an observed receipt')
+        max_age = profile.get('max_observation_age_s', max_lag)
+        if type(max_age) not in (int, float) or not math.isfinite(max_age) or max_age < 0:
+            raise ValueError('max_observation_age_s must be finite and nonnegative')
+        if any(decision_time_s-float(event['occurred_s']) > max_age for event in events):
+            reasons.append('stale_observations_at_decision_time')
     requirements = profile.get('state_source_requirements', {}).get(f'q{candidate_state}', [])
     for alternatives in requirements:
         if not sources.intersection(alternatives):
