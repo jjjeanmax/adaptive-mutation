@@ -48,7 +48,7 @@ def main():
         return 2
     os.environ.update(environment)
     os.chdir(root)
-    from eveng_compat import install_ca_bundle_compat,install_http_timeout_compat,install_template_response_compat
+    from eveng_compat import install_ca_bundle_compat,install_http_timeout_compat,install_template_response_compat,install_network_response_compat
     try:
         install_ca_bundle_compat()
     except (ValueError,OSError):
@@ -56,6 +56,7 @@ def main():
         return 2
     install_http_timeout_compat()
     install_template_response_compat()
+    install_network_response_compat()
     from eveng_mcp_server.cli import run
     run(transport="stdio",host="127.0.0.1",port=8000,config_file=None,debug=False)
     return 0

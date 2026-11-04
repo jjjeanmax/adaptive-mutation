@@ -1,0 +1,67 @@
+{
+  "status": "deployment_verification_passed",
+  "model_sha256": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.7.0",
+    "cloudpickle": "3.1.2"
+  },
+  "loaded_state_tiers": [
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "p3_feature_count": 52,
+  "verification_fixture": "empty evidence; deployment safety check only",
+  "fixture_decision": "abstain",
+  "fixture_state": null,
+  "fixture_confirmed_alert": false,
+  "enterprise_observations_processed": 0,
+  "accuracy_measured": false,
+  "training_or_threshold_changes": false,
+  "public_listener_started": false,
+  "limitation": "Frozen synthetic-trained candidate; enterprise transferability is unvalidated.",
+  "checked_at_utc": "2026-11-04T12:35:02.194599+00:00",
+  "clock": {
+    "samples": [
+      {
+        "guest_minus_windows_s": 0.636314,
+        "rtt_s": 0.013508,
+        "host_midpoint_epoch": 1793795701.9890704
+      },
+      {
+        "guest_minus_windows_s": 0.657952,
+        "rtt_s": 0.056095,
+        "host_midpoint_epoch": 1793795702.023872
+      },
+      {
+        "guest_minus_windows_s": 0.658462,
+        "rtt_s": 0.056579,
+        "host_midpoint_epoch": 1793795702.080709
+      }
+    ],
+    "lowest_rtt_sample": {
+      "guest_minus_windows_s": 0.636314,
+      "rtt_s": 0.013508,
+      "host_midpoint_epoch": 1793795701.9890704
+    },
+    "soc_native_status": "2026-11-04T12:35:02+00:00\nNTPSynchronized=yes\n       Server: 91.189.91.157 (ntp.ubuntu.com)\nPoll interval: 17min 4s (min: 32s; max 34min 8s)\n         Leap: normal\n      Version: 4\n      Stratum: 2\n    Reference: 84A36001\n    Precision: 1us (-24)\nRoot distance: 22.102ms (max: 5s)\n       Offset: +8.439ms\n        Delay: 154.898ms\n       Jitter: 8.099ms\n Packet count: 6\n    Frequency: +3.924ppm\n",
+    "interpretation": "Guest minus Windows; repeat alignment before every real capture."
+  },
+  "host": "192.168.125.130",
+  "ssh_user": "lab02",
+  "ssh_trust": "Previously pinned after local EVE MAC / native DHCP first-use correlation; no out-of-band identity claim.",
+  "runtime_state": {
+    "status": "ready_for_observation_files",
+    "release": "/opt/lab02/estimator/releases/r07-4366ddf2046db1f4",
+    "venv": "/opt/lab02/estimator/venvs/deps-8fa69074d7dca5f3",
+    "listener_started": false,
+    "collector_contract_required": true
+  },
+  "real_corporate_captures": 0
+}

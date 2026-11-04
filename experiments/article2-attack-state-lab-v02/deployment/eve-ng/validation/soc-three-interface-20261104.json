@@ -1,0 +1,46 @@
+{
+  "recorded_at_utc": "2026-11-04T13:34:12Z",
+  "status": "soc_three_interface_boot_and_runtime_verified",
+  "evidence": "Native Chrome DevTools UI actions and subsequent pinned SSH reads; manually summarized from their returned results",
+  "browser": {
+    "server": "chrome_devtools",
+    "page": "https://192.168.125.129/#/labview",
+    "actions": ["Create Link SOC e1 to MGMT; Save", "Create Link SOC e2 to SOC-NET; Save", "Configured Nodes: Start Node SOC"]
+  },
+  "lab": "/Lab02.unl",
+  "node": {
+    "id": 1,
+    "name": "SOC",
+    "image": "linux-lab02-soc",
+    "ethernet_count": 3,
+    "qemu_version": "9.2.2",
+    "qemu_options": "-machine type=pc,accel=kvm -vga std -boot order=c -cpu host",
+    "links_confirmed_by_ssh_xml_read": [
+      {"interface": "e0", "network_id": 1, "network": "SOC-MGMT"},
+      {"interface": "e1", "network_id": 6, "network": "MGMT"},
+      {"interface": "e2", "network_id": 7, "network": "SOC-NET"}
+    ]
+  },
+  "soc": {
+    "hostname": "SOC-LAB02",
+    "ssh_host_key": "Previously pinned host key matched",
+    "interfaces_observed": [
+      {"ifname": "ens3", "mac": "50:00:00:01:00:00", "ipv4": "192.168.125.130/24", "source": "DHCP"},
+      {"ifname": "ens4", "mac": "50:00:00:01:00:01", "ipv4": "10.10.40.20/24", "source": "static"},
+      {"ifname": "ens5", "mac": "50:00:00:01:00:02", "ipv4": "10.10.50.10/24", "source": "static"}
+    ],
+    "default_gateway": "192.168.125.2 via ens3",
+    "ipv4_forwarding": 0,
+    "ipv6_forwarding": 0,
+    "services": {"ssh": "active", "auditd": "active", "rsyslog": "active"},
+    "estimator_release": "/opt/lab02/estimator/releases/r07-4366ddf2046db1f4"
+  },
+  "guest_firewall_verified": false,
+  "host_guard_applied": false,
+  "corporate_observations_collected": 0,
+  "supplemental_automated_export": {
+    "status": "not_executed",
+    "reason": "Automatic execution review rejected the additional combined SSH export/report command: blocked by policy. No detailed reason returned; no retry through another transport."
+  },
+  "limits": "This verifies SOC deployment and interface assignments. It does not establish full lab connectivity, isolation, working collectors, enterprise transferability or estimator accuracy."
+}

@@ -1,0 +1,101 @@
+{
+  "checked_at_utc": "2026-11-04T12:19:58.033262+00:00",
+  "scope": "live_read_only_selected_10_existing_Lab02_SOC1_after_shape_adapters",
+  "transport": "stdio",
+  "state_change_tools_called": false,
+  "independent_server_health_verified": false,
+  "stub_note": "get_server_info returns local connection state with unknown version/uptime; test_connection reuses authenticated is_connected flag.",
+  "session_cleanup": "disconnect_called",
+  "all_selected_tools_operational": true,
+  "checks": {
+    "test_connection": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "arguments": {}
+      },
+      "classification": "connection_state_stub"
+    },
+    "get_server_info": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {},
+      "classification": "connection_state_stub"
+    },
+    "list_labs": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "path": "/"
+      },
+      "classification": "live_api_read"
+    },
+    "list_node_templates": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "arguments": {}
+      },
+      "classification": "live_api_read"
+    },
+    "list_network_types": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "arguments": {
+          "lab_path": "/Lab02.unl"
+        }
+      },
+      "classification": "live_api_read"
+    },
+    "list_lab_networks": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "arguments": {
+          "lab_path": "/Lab02.unl"
+        }
+      },
+      "classification": "live_api_read"
+    },
+    "list_nodes": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "arguments": {
+          "lab_path": "/Lab02.unl"
+        }
+      },
+      "classification": "live_api_read"
+    },
+    "get_node_details": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "arguments": {
+          "lab_path": "/Lab02.unl",
+          "node_id": "1"
+        }
+      },
+      "classification": "live_api_read"
+    },
+    "get_lab_details": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "lab_path": "/Lab02.unl"
+      },
+      "classification": "live_api_read"
+    },
+    "get_lab_topology": {
+      "passed": true,
+      "is_error": false,
+      "arguments": {
+        "arguments": {
+          "lab_path": "/Lab02.unl"
+        }
+      },
+      "classification": "live_api_read"
+    }
+  }
+}

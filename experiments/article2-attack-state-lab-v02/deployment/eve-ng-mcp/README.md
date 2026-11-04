@@ -71,12 +71,12 @@ installed EVE version.
 
 ## What each check proves
 
-The live read-only reports in `validation/` predate the 2026-11-04 external
-storage incident. EVE is now powered off and the local `eveng_lab02` entry is
-temporarily disabled to avoid accessing the affected drive. Restore stable
-storage and repeat the API/MCP checks before re-enabling it. The new timeout
-adapter passed local compatibility tests only; it has not been live-tested
-after this interruption. See the [storage record](../eve-ng/validation/storage-incident-20261104.json).
+`validation/live-readonly.json` predates the 2026-11-04 storage incident.
+After recovery, HTTPS/API and the timeout-adapted stdio connection were checked
+again; `validation/live-readonly-post-recovery.json` records all three read-only
+checks passing. The local `eveng_lab02` entry was re-enabled after these checks.
+This does not validate all API writes or a running corporate topology. See the
+[recovery record](../eve-ng/validation/storage-recovery-20261104.json).
 
 - A stdio initialization and tool/resource catalog smoke test proves the local
   MCP protocol starts and exposes the selected interfaces.

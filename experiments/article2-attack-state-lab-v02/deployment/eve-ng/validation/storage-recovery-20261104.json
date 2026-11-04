@@ -1,0 +1,84 @@
+{
+  "checked_at_utc": "2026-11-04T12:10:11.767503+00:00",
+  "scope": "EVE host storage recovery; corporate topology not yet running",
+  "main_vm_directory": "F:\\Recherche\\EVE-NG\\vm-recovered-20261104T114701Z",
+  "memory_mib": 24576,
+  "cpu": 12,
+  "original_vm": "Preserved, not the active VM",
+  "backup": {
+    "files": 37,
+    "bytes": 38640365763,
+    "all_destination_hashes_verified": true,
+    "manifest_sha256": "86e353c84e270166d5094426a2905556b18c758c348f5e865b5bf9069368594d",
+    "location": "Private internal C: recovery directory; raw VM images excluded from Git"
+  },
+  "vmware_repair": {
+    "performed_on": "Separate C: working copy",
+    "vendor_tool_build": "24832109",
+    "repair_exit": 0,
+    "chain_check_after_exit": 0,
+    "returned_to_F_bytes": 38640365800,
+    "all_37_returned_hashes_verified": true
+  },
+  "guest_filesystem": {
+    "initial_state": "clean with errors; block bitmap checksum errors",
+    "repair": "One-time initramfs fsck.ext4 -f -y before mounting root; exit 1, errors corrected",
+    "verification": "Second one-time initramfs fsck.ext4 -f -n; all five passes completed without errors; boot proceeded",
+    "state_after": "clean",
+    "new_kernel_ext4_errors_after": false,
+    "logs": [
+      "guest-fsck-repair-20261104.log",
+      "guest-fsck-readonly-20261104.log"
+    ]
+  },
+  "source_image_sha256_reverified": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+  "host_dhcp_fix": {
+    "package": "isc-dhcp-client",
+    "version": "4.4.3-P1-4ubuntu2",
+    "origin": "Ubuntu noble/universe",
+    "new_packages": 1,
+    "upgraded_packages": 0,
+    "removed_packages": 0,
+    "locales_version_preserved": "2.39-0ubuntu8.7"
+  },
+  "windows_event_monitor": {
+    "start_utc": "2026-11-04T11:45:09Z",
+    "end_utc": "2026-11-04T12:00:29Z",
+    "providers": [
+      "disk",
+      "exfat"
+    ],
+    "event_ids": [
+      50,
+      141,
+      153,
+      157
+    ],
+    "new_matching_errors": 0
+  },
+  "limited_write_probe": {
+    "bytes": 536870912,
+    "random_4k_updates": 32,
+    "status": "passed",
+    "uses_os_cache": true,
+    "proves_long_term_hardware_health": false
+  },
+  "connectivity": {
+    "ssh_host_key_pinned": true,
+    "https_certificate_verified": true,
+    "api_login_http": 200,
+    "api_version": "7.4.0-2-PRO",
+    "live_mcp_readonly_passed": true
+  },
+  "clock_measurement": {
+    "guest_minus_windows_s": 0.6856,
+    "roundtrip_s": 0.163,
+    "note": "Deployment observation only; align and record clocks again before each capture."
+  },
+  "limits": [
+    "Copy hashes preserve the bytes read after the incident; they do not prove no pre-incident writes were lost.",
+    "VMDK chain and ext4 consistency are not complete application-content verification.",
+    "No production-enterprise applicability or estimator accuracy follows from recovering the host."
+  ],
+  "credentials_included": false
+}

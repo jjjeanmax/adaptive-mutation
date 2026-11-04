@@ -1,0 +1,43 @@
+CMDLINE
+BOOT_IMAGE=/vmlinuz-7.1.1-eve-ksm+ root=/dev/mapper/ubuntu--vg-ubuntu--lv ro net.ifnames=0 mitigations=off apparmor=0 fsck.mode=force fsck.repair=yes
+
+FSCK LOG
+Log of fsck -C -f -y -V -t ext4 /dev/mapper/ubuntu--vg-ubuntu--lv
+Wed Nov  4 11:53:31 2026
+
+fsck from util-linux 2.39.3
+[/usr/sbin/fsck.ext4 (1) -- /dev/mapper/ubuntu--vg-ubuntu--lv] fsck.ext4 -f -y -C0 /dev/mapper/ubuntu--vg-ubuntu--lv
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+Block bitmap differences:  +22544384 +22544400 +(22544416--22544927) +23068672 +23068688 +(23068704--23069215) +24641536 +24641552 +(24641568--24642079) +25165824 +25165840 +(25165856--25166367) +25690112 +25690128 +(25690144--25690655) +26214400 +26214416 +(26214432--26214943) +26738688 +26738704 +(26738720--26739231) +27262976 +27262992 +(27263008--27263519) +27787264 +27787280 +(27787296--27787807) +28311552 +28311568 +(28311584--28312095) +28835840 +28835856 +(28835872--28836383) +29360128 +29360144 +(29360160--29360671) +29884416 +29884432 +(29884448--29884959) +30408704 +(30408719--30408720) +(30408735--30409247) +(30416416--30416927)
+Fix? yes
+
+Free blocks count wrong (22332548, counted=22413380).
+Fix? yes
+
+
+/dev/mapper/ubuntu--vg-ubuntu--lv: ***** FILE SYSTEM WAS MODIFIED *****
+/dev/mapper/ubuntu--vg-ubuntu--lv: 585351/7733248 files (0.1% non-contiguous), 8518588/30931968 blocks
+fsck exited with status code 1
+
+Wed Nov  4 11:53:32 2026
+----------------
+
+FS STATE
+Filesystem state:         clean
+Last checked:             Wed Nov  4 11:53:31 2026
+
+BOOT ERRORS
+
+SERVICES
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+active
+active
+active
+Ср 04 ноя 2026 11:54:14 UTC

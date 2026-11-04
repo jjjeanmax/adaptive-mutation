@@ -219,4 +219,75 @@ class EvengTemplateCompatibilityTests(unittest.TestCase):
         self.assertEqual(client.response,before)
 
 
+class EvengNetworkCompatibilityTests(unittest.TestCase):
+    def test_eve7_network_labels_retain_type_ids_and_response_metadata(self):
+        raw={"code":200,"status":"success","data":{"bridge":"bridge","pnet0":"Cloud0"},
+             "icons":{"Cloud.svg":"Cloud.svg"},"nat_only":0}
+        before=copy.deepcopy(raw)
+        result=compat.normalize_network_type_response(raw)
+        self.assertEqual(result["data"],{
+            "bridge":{"description":"bridge","type":"bridge"},
+            "pnet0":{"description":"Cloud0","type":"pnet0"}})
+        self.assertEqual(result["icons"],raw["icons"])
+        self.assertEqual(result["nat_only"],0)
+        self.assertEqual(raw,before)
+
+    def test_legacy_network_entries_and_empty_catalog_keep_authoritative_fields(self):
+        raw={"data":{"bridge":{"type":"bridge","description":"Isolated L2","custom":7}}}
+        before=copy.deepcopy(raw)
+        self.assertEqual(compat.normalize_network_type_response(raw),raw)
+        self.assertEqual(raw,before)
+        self.assertEqual(compat.normalize_network_type_response({"data":{}}),{"data":{}})
+
+    def test_actual_topology_array_keeps_endpoint_ids_labels_and_all_link_metadata(self):
+        connection={"type":"ethernet","source":"node1","source_type":"node",
+                    "source_node_name":"SOC","source_interfaceId":0,"source_label":"e0",
+                    "destination":"network1","destination_type":"network",
+                    "destination_interfaceId":"network","destination_label":"port_256",
+                    "network_id":1,"source_loss":0,"destination_delay":0,"width":"2"}
+        raw={"code":"200","status":"success","message":"Topology loaded","data":[connection]}
+        before=copy.deepcopy(raw)
+        result=compat.normalize_topology_response(raw)
+        self.assertEqual(result,{**raw,"data":{"0":connection}})
+        self.assertEqual(raw,before)
+        self.assertEqual(result["data"]["0"]["source_interfaceId"],0)
+        self.assertEqual(result["data"]["0"]["destination"],"network1")
+
+    def test_legacy_topology_mapping_and_empty_arrays_remain_valid(self):
+        raw={"code":200,"data":{"link-3":{"source":"node1","destination":"network1"}}}
+        self.assertEqual(compat.normalize_topology_response(raw),raw)
+        self.assertEqual(compat.normalize_topology_response({"data":[]}),{"data":{}})
+        self.assertEqual(compat.normalize_topology_response({"data":{}}),{"data":{}})
+
+    def test_unknown_catalog_or_topology_shapes_fail_closed(self):
+        for raw in (None,{}, {"data":[]},{"data":{"pnet0":None}},{"data":{"pnet0":1}}):
+            with self.subTest(catalog=raw),self.assertRaises(ValueError):
+                compat.normalize_network_type_response(raw)
+        for raw in (None,{}, {"data":"ethernet"},{"data":[None]},
+                    {"data":{"link-1":"node1"}},{"data":[["node1","network1"]]}):
+            with self.subTest(topology=raw),self.assertRaises(ValueError):
+                compat.normalize_topology_response(raw)
+
+    def test_wrappers_are_scoped_idempotent_and_do_not_modify_raw_api_results(self):
+        class Wrapper:
+            async def list_network_types(self):return self.networks
+            async def get_lab_topology(self,lab_path):
+                self.lab_path=lab_path
+                return self.topology
+        module=SimpleNamespace(EVENGClientWrapper=Wrapper)
+        client=Wrapper()
+        client.networks={"data":{"pnet0":"pnet0"}}
+        client.topology={"data":[{"source":"node1","destination":"network1"}]}
+        original_networks=copy.deepcopy(client.networks)
+        original_topology=copy.deepcopy(client.topology)
+        compat.install_network_response_compat(module)
+        compat.install_network_response_compat(module)
+        self.assertEqual(asyncio.run(client.list_network_types())["data"]["pnet0"]["type"],"pnet0")
+        self.assertEqual(asyncio.run(client.get_lab_topology("/Lab02.unl"))["data"],
+                         {"0":original_topology["data"][0]})
+        self.assertEqual(client.lab_path,"/Lab02.unl")
+        self.assertEqual(client.networks,original_networks)
+        self.assertEqual(client.topology,original_topology)
+
+
 if __name__=="__main__":unittest.main()

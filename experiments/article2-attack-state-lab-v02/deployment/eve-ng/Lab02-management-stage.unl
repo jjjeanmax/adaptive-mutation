@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<lab name="Lab02" id="94871580-6c4a-417b-bd0b-ef8751df3ce3" version="1" scripttimeout="600" countdown="0" linkwidth="2" lock="0" grid="1" author="Jean Maxime" sat="-1">
+  <description>Existing Lab02 / Article 2 corporate testbed; management pilot, no corporate capture yet</description>
+  <topology>
+    <nodes>
+      <node id="1" name="SOC" type="qemu" template="linux" image="linux-lab02-soc" console="vnc" cpu="2" cpulimit="1" ram="4096" ethernet="3" uuid="9cdf1c3e-5bc2-4e09-a215-206da48b0938" shutdown="1" qemu_options="-machine type=pc,accel=kvm -vga std -boot order=c -cpu host" qemu_version="9.2.2" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" sat="-1" icon="Server-2D-Linux-S.svg" width="0" config="0" left="120" top="200">
+        <interface id="0" name="e0" type="ethernet" network_id="1" vid="1" labelpos="0.5" stub="0" width="2" curviness="10" beziercurviness="150" round="0" midpoint="0.5" srcpos="0.15" dstpos="0.85"/>
+      </node>
+    </nodes>
+    <networks>
+      <network id="1" smart="-1" native_vlan="1" vlan8021ad="-1" type="pnet0" name="SOC-MGMT" left="120" top="70" style="Solid" linkstyle="Straight" color="" label="" visibility="1" icon="cloud.png" width="0" hideme="0" l2filter_lldp="0" l2filter_stp="0" l2filter_cisco="0" l2filter_lacp="0"/>
+      <network id="2" smart="0" native_vlan="1" vlan8021ad="0" type="bridge" name="EXT" left="160" top="120" style="Solid" linkstyle="Straight" color="" label="" visibility="1" icon="lan.png" width="0" hideme="0" l2filter_lldp="0" l2filter_stp="0" l2filter_cisco="0" l2filter_lacp="0"/>
+      <network id="3" smart="0" native_vlan="1" vlan8021ad="0" type="bridge" name="DMZ" left="600" top="320" style="Solid" linkstyle="Straight" color="" label="" visibility="1" icon="lan.png" width="0" hideme="0" l2filter_lldp="0" l2filter_stp="0" l2filter_cisco="0" l2filter_lacp="0"/>
+      <network id="4" smart="0" native_vlan="1" vlan8021ad="0" type="bridge" name="USERS" left="160" top="340" style="Solid" linkstyle="Straight" color="" label="" visibility="1" icon="lan.png" width="0" hideme="0" l2filter_lldp="0" l2filter_stp="0" l2filter_cisco="0" l2filter_lacp="0"/>
+      <network id="5" smart="0" native_vlan="1" vlan8021ad="0" type="bridge" name="SERVERS" left="1050" top="320" style="Solid" linkstyle="Straight" color="" label="" visibility="1" icon="lan.png" width="0" hideme="0" l2filter_lldp="0" l2filter_stp="0" l2filter_cisco="0" l2filter_lacp="0"/>
+      <network id="6" smart="0" native_vlan="1" vlan8021ad="0" type="bridge" name="MGMT" left="600" top="70" style="Solid" linkstyle="Straight" color="" label="" visibility="1" icon="lan.png" width="0" hideme="0" l2filter_lldp="0" l2filter_stp="0" l2filter_cisco="0" l2filter_lacp="0"/>
+      <network id="7" smart="0" native_vlan="1" vlan8021ad="0" type="bridge" name="SOC-NET" left="1000" top="620" style="Solid" linkstyle="Straight" color="" label="" visibility="1" icon="lan.png" width="0" hideme="0" l2filter_lldp="0" l2filter_stp="0" l2filter_cisco="0" l2filter_lacp="0"/>
+    </networks>
+  </topology>
+</lab>

@@ -138,3 +138,49 @@ def install_template_response_compat(client_module=None):
 
     list_templates._eveng_template_original=original
     cls.list_node_templates=list_templates
+
+
+def normalize_network_type_response(response):
+    """Accept EVE 7 network catalog labels, retaining the actual type keys."""
+    if not isinstance(response,dict) or not isinstance(response.get("data"),dict):
+        raise ValueError("Unsupported EVE network type response shape")
+    data={}
+    for identifier,details in response["data"].items():
+        if isinstance(details,str):data[identifier]={"description":details,"type":identifier}
+        elif isinstance(details,dict):data[identifier]=details
+        else:raise ValueError("Unsupported EVE network type entry shape")
+    return {**response,"data":data}
+
+
+def normalize_topology_response(response):
+    """Adapt a connection array without changing endpoint IDs or link evidence."""
+    if not isinstance(response,dict):
+        raise ValueError("Unsupported EVE topology response shape")
+    entries=response.get("data")
+    if isinstance(entries,list):data={str(index):entry for index,entry in enumerate(entries)}
+    elif isinstance(entries,dict):data=dict(entries)
+    else:raise ValueError("Unsupported EVE topology response shape")
+    if any(not isinstance(entry,dict) for entry in data.values()):
+        raise ValueError("Unsupported EVE topology connection shape")
+    return {**response,"data":data}
+
+
+def install_network_response_compat(client_module=None):
+    """Adapt only MCP network catalog/topology reads, leaving SDK data raw."""
+    if client_module is None:
+        from eveng_mcp_server.core import eveng_client as client_module
+    cls=client_module.EVENGClientWrapper
+
+    def adapt(method_name,normalizer):
+        method=getattr(cls,method_name)
+        original=getattr(method,"_eveng_network_response_original",method)
+
+        @wraps(original)
+        async def normalized(self,*args,**kwargs):
+            return normalizer(await original(self,*args,**kwargs))
+
+        normalized._eveng_network_response_original=original
+        setattr(cls,method_name,normalized)
+
+    adapt("list_network_types",normalize_network_type_response)
+    adapt("get_lab_topology",normalize_topology_response)

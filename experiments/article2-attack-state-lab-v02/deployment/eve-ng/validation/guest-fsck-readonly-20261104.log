@@ -1,0 +1,31 @@
+BOOT_IMAGE=/vmlinuz-7.1.1-eve-ksm+ root=/dev/mapper/ubuntu--vg-ubuntu--lv ro net.ifnames=0 mitigations=off apparmor=0 fsck.mode=force fsck.repair=no
+Log of fsck -C -f -n -V -t ext4 /dev/mapper/ubuntu--vg-ubuntu--lv
+Wed Nov  4 11:55:01 2026
+
+fsck from util-linux 2.39.3
+[/usr/sbin/fsck.ext4 (1) -- /dev/mapper/ubuntu--vg-ubuntu--lv] fsck.ext4 -f -n -C0 /dev/mapper/ubuntu--vg-ubuntu--lv
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/mapper/ubuntu--vg-ubuntu--lv: 585354/7733248 files (0.1% non-contiguous), 8520973/30931968 blocks
+
+Wed Nov  4 11:55:02 2026
+----------------
+
+FS_STATE
+Filesystem state:         clean
+Last checked:             Wed Nov  4 11:53:31 2026
+
+BOOT_ERRORS
+
+GRUB_NEXT_ENTRY
+next_entry=
+
+CLOCK
+Ср 04 ноя 2026 11:55:52 UTC
+NTPSynchronized=yes
+
+bash: line 1: ntpq: command not found

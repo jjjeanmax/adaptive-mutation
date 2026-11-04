@@ -8,18 +8,49 @@ The dedicated destination is `F:\Recherche\EVE-NG` on the external Kingston
 XS1000. Existing documents and other folders on that drive are outside the
 helper's target. No host disk is attached to the guest.
 
-## Deployment stopped after storage I/O failures
+## Storage incident and verified recovery
 
 On 2026-11-04, Windows reported actual delayed-write/data-loss errors (exFAT
 event 50) affecting EVE VMDK extents and VM memory files, plus disk I/O retries
 (event 153). These errors supersede the earlier clean read-only filesystem
-check below. Stop deployment and VM/image writes until storage recovery and
-verification are complete; the earlier `-AllowFilesystemWarning` decision is
-not permission to continue through these failures.
+check below. Any recurrence requires stopping VM/image writes and investigating
+storage before deployment continues.
 
 The first common-image build also failed because its libguestfs appliance had
-no DHCP client. No verified `common.qcow2` was published. Retained partials and
-logs are diagnostic artifacts, not deployable images or experimental evidence.
+no DHCP client; that attempt published no common image. Its partial and logs
+were retained. After recovery, the official native DHCP client was installed
+without other package upgrades, the appliance network check passed and a new
+common image was sealed successfully.
+
+The original VM was preserved, and all 37 VM files (about 36 GiB) were copied
+to internal C: with destination hash verification. A separate working copy
+passed VMware repair and disk-chain validation. It was returned to
+`F:\Recherche\EVE-NG\vm-recovered-20261104T114701Z`; every returned file was
+hash-verified. The guest then completed offline initramfs `fsck.ext4 -f -y`,
+followed by a second boot with `fsck.ext4 -f -n`. Its filesystem is clean and
+SSH, HTTPS/API and read-only MCP checks passed. See the
+[sanitized recovery evidence](validation/storage-recovery-20261104.json).
+
+The active VM has **24 GiB RAM and 12 vCPU**, leaving more host memory while
+the separate 32 GiB Kali VM remains running. The main deployment stays on F:;
+C: holds preservation/recovery copies. A 512 MiB write/flush/read probe and
+monitoring during recovery found no new matching storage failures. These
+checks do not establish long-term hardware reliability or recover every
+previously lost write. Corporate captures have not been collected.
+
+The local `F:\Recherche\EVE-NG\active-vm.json` selects the verified recovered
+directory. The helper validates its exact four-field schema before any action:
+
+```json
+{"schema_version":1,"status":"ready","vm_directory":"vm-recovered-20261104T114701Z","memory_mb":24576}
+```
+
+`Inspect` reports the selected path; `Prepare` only validates an active recovered
+VM and `Start` opens it. Invalid pointers, paths, VM settings or missing files
+stop the action without selecting the old VM. The helper does not create this
+pointer or infer readiness from a folder name. Without a pointer, its original
+`vm/` and 32 GiB defaults remain for a fresh installation. Keep the preserved
+old VM powered off.
 
 ## Host and VM settings
 
@@ -198,7 +229,7 @@ The installed host `dhcpcd-base` was absent from the vendor supermin package
 list, which instead names `isc-dhcp-client`. Installing a client inside the
 Ubuntu source image would not repair the separate libguestfs appliance.
 
-Only after storage recovery, inspect the EVE host's native APT candidates,
+Before applying this prerequisite on another host, inspect native APT candidates,
 repository origins and simulated changes before installing anything:
 
 ```bash
@@ -211,9 +242,10 @@ The prospective minimal fix is the official Ubuntu Noble
 [file list](https://packages.ubuntu.com/noble/amd64/isc-dhcp-client/filelist)
 contains `/sbin/dhclient` and `dhclient-script`. Accept only the reviewed native
 Ubuntu origin and an installation plan that preserves the EVE stack and host
-network configuration. No host package installation has yet been verified as
-completed for this fix; the helper never installs host packages or restarts
-host networking.
+network configuration. On this host, `isc-dhcp-client=4.4.3-P1-4ubuntu2` was
+installed with the existing `locales=2.39-0ubuntu8.7` explicitly retained: one
+new package, zero upgrades and zero removals. The image helper itself never
+installs host packages or restarts host networking.
 
 For a new build, the helper refuses to proceed without host `dhclient`, then
 uses `mktemp -d /tmp/lab02-guestfs-cache.XXXXXX` for a fresh
@@ -240,8 +272,8 @@ must still succeed before publication. See the official
 ## SOC management pilot image
 
 [`build-pilot-image.sh`](build-pilot-image.sh) is prepared for the first SOC
-boot after storage recovery and successful common-image publication. It has
-passed local syntax checks only; it has not been run against the EVE host.
+boot after successful common-image publication. It has completed offline image
+construction on the recovered EVE host; that does not establish a running node.
 It accepts the fixed role `soc` and one bare OpenSSH **public** key file:
 
 ```bash
@@ -265,6 +297,21 @@ addresses. Adding data NICs requires a new explicit network profile first.
 Do not attach attacker or traffic segments to Cloud0/pnet0 for package downloads.
 Image preparation does not create an EVE lab, start a node, establish network
 isolation or constitute a corporate capture.
+
+### Current SOC runtime
+
+The existing `/Lab02.unl` now runs SOC with three NICs. After the operator saved
+the Ethernet count, native Chrome DevTools UI linked `e1` to MGMT and `e2` to
+SOC-NET and started SOC. Pinned SSH reads confirmed `ens3`/Cloud0 at
+`192.168.125.130/24`, `ens4`/MGMT at `10.10.40.20/24` and `ens5`/SOC-NET at
+`10.10.50.10/24`. IPv4/IPv6 forwarding remains disabled. The existing estimator
+release, SSH, auditd and rsyslog survived the restart.
+
+This runtime migration is separate from the one-NIC pilot image seed above.
+The historical `Lab02-management-stage.unl` export predates the two new links.
+See the [summarized verification record](validation/soc-three-interface-20261104.json).
+The guest firewall, EVE host guard, remaining role services and telemetry paths
+still need deployment and verification. No corporate observations were captured.
 
 ## Keep the lab inside EVE
 

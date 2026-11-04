@@ -21,6 +21,7 @@ $isoUrl = 'https://customers.eve-ng.net/eve-pro-prod-bm-7.4.0-2-full.iso'
 $expectedHash = 'd87d6546ebe29cdaf1c7cb3441f73630124f23a9c44366311564164c6abbb1c0'
 $isoDir = Join-Path $targetRoot 'iso'
 $vmDir = Join-Path $targetRoot 'vm'
+$memoryMB = 32768
 $isoPath = Join-Path $isoDir $isoName
 $partialIso = $isoPath + '.partial'
 $diskPath = Join-Path $vmDir 'EVE-NG-Lab02.vmdk'
@@ -51,6 +52,67 @@ function Assert-ContainedPath([string]$Path) {
 
 function Assert-ExistingFile([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "Required file missing: $Path" }
+}
+
+function Resolve-ActiveVm {
+    # This pointer is written separately only after recovery health checks.
+    # Never infer a newer VM from directory names or rewrite the pointer here.
+    $pointerPath = Join-Path $targetRoot 'active-vm.json'
+    Assert-ContainedPath $pointerPath
+    if (-not (Test-Path -LiteralPath $pointerPath)) {
+        return [pscustomobject]@{
+            Directory = (Join-Path $targetRoot 'vm'); MemoryMB = 32768; FromPointer = $false
+        }
+    }
+    Assert-ExistingFile $pointerPath
+    if ((Get-Item -LiteralPath $pointerPath -Force).Length -gt 16KB) {
+        throw 'Active VM pointer exceeds the supported size.'
+    }
+    $pointerText = [IO.File]::ReadAllText($pointerPath)
+    if (-not $pointerText.TrimStart().StartsWith('{') -or
+        -not $pointerText.TrimEnd().EndsWith('}') -or
+        [regex]::Matches($pointerText,'"(?:\\.|[^"\\])*"\s*:').Count -ne 4) {
+        throw 'Active VM pointer must be one object with four nonduplicated scalar fields.'
+    }
+    $pointer = ConvertFrom-Json -InputObject $pointerText -ErrorAction Stop
+    $fields = @('schema_version','status','vm_directory','memory_mb')
+    if ($null -eq $pointer -or $pointer -isnot [pscustomobject] -or
+        @($pointer.PSObject.Properties).Count -ne $fields.Count -or
+        @($pointer.PSObject.Properties.Name | Where-Object { $_ -cnotin $fields }).Count -ne 0) {
+        throw 'Active VM pointer must contain only the supported schema fields.'
+    }
+    if (($pointer.schema_version -isnot [int] -and $pointer.schema_version -isnot [long]) -or
+        $pointer.schema_version -ne 1 -or $pointer.status -isnot [string] -or
+        $pointer.status -cne 'ready') {
+        throw 'Active VM pointer has an unsupported schema version or status.'
+    }
+    if (($pointer.memory_mb -isnot [int] -and $pointer.memory_mb -isnot [long]) -or
+        $pointer.memory_mb -notin @(24576,32768)) {
+        throw 'Active VM pointer memory_mb must be the integer 24576 or 32768.'
+    }
+    if ($pointer.vm_directory -isnot [string] -or
+        $pointer.vm_directory -cnotmatch '^vm-recovered-[0-9]{8}T[0-9]{6}Z$') {
+        throw 'Active VM pointer must select one direct recovered-VM child directory.'
+    }
+    $recoveredAt = [datetime]::MinValue
+    if (-not [datetime]::TryParseExact($pointer.vm_directory.Substring(13),"yyyyMMdd'T'HHmmss'Z'",
+            [Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal,
+            [ref]$recoveredAt)) {
+        throw 'Active VM pointer directory has an invalid recovery timestamp.'
+    }
+    $selectedDir = Join-Path $targetRoot $pointer.vm_directory
+    foreach ($selectedPath in @($selectedDir,(Join-Path $selectedDir 'EVE-NG-Lab02.vmx'),
+                                (Join-Path $selectedDir 'EVE-NG-Lab02.vmdk'))) {
+        Assert-ContainedPath $selectedPath
+    }
+    if (-not (Test-Path -LiteralPath $selectedDir -PathType Container)) {
+        throw 'Active recovered VM directory is missing; legacy VM will not be used.'
+    }
+    Assert-ExistingFile (Join-Path $selectedDir 'EVE-NG-Lab02.vmx')
+    Assert-ExistingFile (Join-Path $selectedDir 'EVE-NG-Lab02.vmdk')
+    return [pscustomobject]@{
+        Directory = $selectedDir; MemoryMB = [int]$pointer.memory_mb; FromPointer = $true
+    }
 }
 
 function Assert-IsoHash([string]$Path) {
@@ -86,9 +148,12 @@ function Assert-SplitVirtualDisk {
 function Assert-ManagedVmx {
     Assert-ExistingFile $vmxPath
     $configText = [IO.File]::ReadAllText($vmxPath)
+    if ($configText -cnotmatch '(?m)^displayName\s*=\s*"EVE-NG-Lab02(?: \(recovered\))?"\s*$') {
+        throw 'Existing VMX setting mismatch: displayName; file preserved.'
+    }
     $requiredSettings = @{
-        'displayName' = 'EVE-NG-Lab02'; 'guestOS' = 'ubuntu-64';
-        'numvcpus' = '12'; 'memsize' = '32768'; 'vhv.enable' = 'TRUE';
+        'guestOS' = 'ubuntu-64';
+        'numvcpus' = '12'; 'memsize' = [string]$memoryMB; 'vhv.enable' = 'TRUE';
         'ethernet0.connectionType' = 'nat'; 'ethernet1.present' = 'FALSE';
         'scsi0:0.fileName' = 'EVE-NG-Lab02.vmdk'
     }
@@ -105,8 +170,17 @@ function Assert-ManagedVmx {
     }
 }
 
+$activeVm = Resolve-ActiveVm
+$vmDir = $activeVm.Directory
+$memoryMB = $activeVm.MemoryMB
+$diskPath = Join-Path $vmDir 'EVE-NG-Lab02.vmdk'
+$vmxPath = Join-Path $vmDir 'EVE-NG-Lab02.vmx'
 foreach ($checkedPath in @($targetRoot,$isoDir,$vmDir,$isoPath,$partialIso,$diskPath,$vmxPath)) {
     Assert-ContainedPath $checkedPath
+}
+if ($activeVm.FromPointer) {
+    Assert-SplitVirtualDisk
+    Assert-ManagedVmx
 }
 if (-not (Test-Path -LiteralPath 'F:\' -PathType Container)) { throw 'External drive F: is unavailable.' }
 $volume = Get-Volume -DriveLetter F
@@ -118,7 +192,8 @@ $inspection = [ordered]@{
     physical_disks = @($disks | Select-Object Number,FriendlyName,HealthStatus,OperationalStatus);
     vmware = $vmwarePath; vmware_present = (Test-Path -LiteralPath $vmwarePath);
     iso_present = (Test-Path -LiteralPath $isoPath); partial_download_present = (Test-Path -LiteralPath $partialIso);
-    vmx_present = (Test-Path -LiteralPath $vmxPath); vmdk_present = (Test-Path -LiteralPath $diskPath)
+    vmx_present = (Test-Path -LiteralPath $vmxPath); vmdk_present = (Test-Path -LiteralPath $diskPath);
+    active_vm_directory = $vmDir; active_vm_pointer = $activeVm.FromPointer; memory_mb = $memoryMB; cpu = 12
 }
 $inspection | ConvertTo-Json -Depth 5
 if ($Action -eq 'Inspect') { return }
@@ -154,6 +229,12 @@ if ($Action -eq 'Download') {
 }
 
 if ($Action -eq 'Prepare') {
+    if ($activeVm.FromPointer) {
+        Assert-SplitVirtualDisk
+        Assert-ManagedVmx
+        Write-Output "Active recovered VM validated: $vmxPath; no disk or configuration was created."
+        return
+    }
     if (Test-Path -LiteralPath $isoPath) {
         Assert-IsoHash $isoPath
     } else {
@@ -191,10 +272,14 @@ if ($Action -eq 'Prepare') {
 }
 
 if ($Action -eq 'Start') {
-    Assert-IsoHash $isoPath
+    if (-not $activeVm.FromPointer) { Assert-IsoHash $isoPath }
     Assert-SplitVirtualDisk
     Assert-ManagedVmx
     & $vmrunPath -T ws start $vmxPath gui
     if ($LASTEXITCODE -ne 0) { throw 'VMware did not confirm VM startup; inspect the VMware window/log.' }
-    Write-Output 'VM started in VMware GUI. EVE/Ubuntu installation remains interactive; no installation-complete claim is made.'
+    if ($activeVm.FromPointer) {
+        Write-Output "Active recovered VM started in VMware GUI: $vmxPath."
+    } else {
+        Write-Output 'VM started in VMware GUI. EVE/Ubuntu installation remains interactive; no installation-complete claim is made.'
+    }
 }
