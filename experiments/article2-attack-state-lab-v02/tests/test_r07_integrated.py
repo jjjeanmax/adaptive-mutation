@@ -64,6 +64,28 @@ class R07IntegratedTests(unittest.TestCase):
    self.assertFalse(attack_ops & forbidden)
    benign_endpoint=[e for row in rows if row["scenario"]=="ordinary_user" for e in row["events"] if e["source"]=="endpoint"]
    self.assertTrue(benign_endpoint)
+ def test_network_discovery_scenarios_have_distinct_observable_semantics(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=220,families=12)
+   rows=read_jsonl(p)
+   by={}
+   for scenario in ("network_service_discovery","remote_system_discovery","active_network_scanning"):
+    selected=[r for r in rows if r["scenario"]==scenario and r["attack_binary"]]
+    features=vectorize_records(selected)
+    by[scenario]=[f for r,f in features]
+   ns=by["network_service_discovery"]; rs=by["remote_system_discovery"]
+   self.assertGreater(sum(f["flow_port_diversity"] for f in ns)/len(ns),
+                      sum(f["flow_port_diversity"] for f in rs)/len(rs))
+   self.assertGreater(sum(f["flow_host_diversity"] for f in rs)/len(rs),
+                      sum(f["flow_host_diversity"] for f in ns)/len(ns))
+ def test_exfiltration_has_outbound_flow_evidence(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=221,families=8)
+   rows=read_jsonl(p)
+   selected=[r for r in rows if r["scenario"]=="exfiltration_over_c2_channel" and r["attack_binary"]]
+   feats=vectorize_records(selected)
+   self.assertTrue(all(f["flow_event_count"]>0 for r,f in feats))
+   self.assertTrue(all(f["endpoint_external_target_fraction"]==1.0 for r,f in feats))
  def test_scenario_variation_is_not_a_single_fixed_trace(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"data.jsonl";generate(p,seed=22,families=20)
