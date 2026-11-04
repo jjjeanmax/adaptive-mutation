@@ -5,8 +5,8 @@
 ```bash
 cd ~/Desktop/adaptive-mutation
 git status --short
-git switch lab02-calibration-guard-v4
-git pull --ff-only origin lab02-calibration-guard-v4
+git switch main
+git pull --ff-only origin main
 cd experiments/article2-attack-state-lab-v02
 bash run_r07.sh
 ```
@@ -21,8 +21,11 @@ P1/P2/P3 are trained and evaluated on disjoint scenario families. Thresholds are
 
 ## Review of 2026-11-04
 
-The active continuation is `lab02-calibration-guard-v4`, not the older/diverged
-`main`. Historical handoff metrics are retained in `HISTORICAL_BASELINE.json`.
+The working branch is `main`, as requested by the project owner. The r07 work
+continues the prior `lab02-calibration-guard-v4` implementation and preserves
+the existing main changes. Historical handoff metrics are retained in
+`HISTORICAL_BASELINE.json`; archived manifests keep their original branch and
+commit provenance.
 
 Use `r07_train.py --augment-source-context` for the fixed train-only robustness
 variant. Keep a separately named unaugmented output as its control. This adds
