@@ -17,10 +17,12 @@
   "actions": {
     "deployment_writes": "stopped",
     "ssh": "unreachable after incident",
-    "vmware_shutdown": "soft stop, pause and hard stop returned not powered on, while vmrun list still included the VM; powered-off state unconfirmed",
-    "manual_shutdown": "requested from user in VMware",
+    "vmware_shutdown": "soft stop, pause and hard stop returned not powered on, while vmrun list still included the VM; user also reported a blocked power operation",
+    "process_shutdown": {"at_utc": "2026-11-04T11:33:02Z", "status": "EVE-only VMX process terminated using an elevated helper after matching PID, creation time and exact VMX command line; vmrun list then showed only Kali"},
+    "manual_confirmation": "user screenshot also showed EVE State: Powered off",
     "codex_mcp": "eveng_lab02 temporarily disabled in local config to avoid automatic access to the affected drive",
     "other_vm": "Kali left untouched",
+    "preservation_copy": "started to internal C: at 2026-11-04T11:35:28Z; completion and VM integrity not established by this incident record",
     "filesystem_repair": "not attempted",
     "format_or_delete": "not attempted"
   },

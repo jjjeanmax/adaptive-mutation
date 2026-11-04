@@ -52,6 +52,14 @@ enabled. The same adapter accepts EVE 7 template display-name strings without
 inventing node types or installed images; obtain capabilities from template
 detail queries. The vendor checkout remains unchanged.
 
+The adapter also supplies a `(5, 30)` second connect/read timeout at each SDK
+client's own HTTP session, including lazy login and login after logout. The
+pinned SDK's `session.timeout` setting does not reach `Session.send`; this scoped
+adapter applies the default there. Missing or explicit `None` becomes bounded,
+while an explicitly supplied non-`None` request timeout is preserved. Requests'
+global classes and unrelated HTTP clients remain unchanged. These are per-request
+socket limits, not an overall deadline for a multi-request MCP operation.
+
 Console/SSH and web accounts are separate: the Linux `root` account is not the
 web `admin` account. API credentials stay in the local connection file.
 
@@ -62,6 +70,13 @@ captures the dependency set; compatibility still needs testing against the
 installed EVE version.
 
 ## What each check proves
+
+The live read-only reports in `validation/` predate the 2026-11-04 external
+storage incident. EVE is now powered off and the local `eveng_lab02` entry is
+temporarily disabled to avoid accessing the affected drive. Restore stable
+storage and repeat the API/MCP checks before re-enabling it. The new timeout
+adapter passed local compatibility tests only; it has not been live-tested
+after this interruption. See the [storage record](../eve-ng/validation/storage-incident-20261104.json).
 
 - A stdio initialization and tool/resource catalog smoke test proves the local
   MCP protocol starts and exposes the selected interfaces.

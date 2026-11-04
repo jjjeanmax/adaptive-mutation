@@ -1,7 +1,8 @@
-"""Scoped CA-bundle compatibility for the pinned eve-ng SDK's prepared requests.
+"""Scoped compatibility for the pinned eve-ng SDK's prepared requests.
 
 The SDK sends prepared requests without Requests' environment merge. Supplying
 the CA file to its constructor keeps Session.verify effective for those calls.
+HTTP timeouts are applied to each client's own Session.send, including login.
 """
 from __future__ import annotations
 
@@ -9,6 +10,87 @@ import inspect
 import os
 from functools import wraps
 from pathlib import Path
+
+
+DEFAULT_HTTP_TIMEOUT=(5,30)
+
+
+def _install_sdk_factory(client_module,*,ca_bundle=None,http_timeout=None):
+    """Compose scoped adaptations without replacing the SDK class globally."""
+    factory=client_module.EvengClient
+    original=getattr(factory,"_eveng_sdk_original",factory)
+    ca_bundle=ca_bundle if ca_bundle is not None else getattr(factory,"_eveng_ca_bundle",None)
+    http_timeout=http_timeout if http_timeout is not None else getattr(factory,"_eveng_http_timeout",None)
+    signature=inspect.signature(original)
+
+    @wraps(original)
+    def adapted_client(*args,**kwargs):
+        bound=signature.bind_partial(*args,**kwargs)
+        if ca_bundle is not None and bound.arguments.get("ssl_verify",True) is not False:
+            bound.arguments["ssl_verify"]=ca_bundle
+        client=original(*bound.args,**bound.kwargs)
+        if http_timeout is not None:_bound_client_http(client,http_timeout)
+        return client
+
+    adapted_client._eveng_sdk_original=original
+    adapted_client._eveng_ca_bundle=ca_bundle
+    adapted_client._eveng_http_timeout=http_timeout
+    client_module.EvengClient=adapted_client
+
+
+def _new_http_session():
+    # Import lazily: a disconnected client need not create an HTTP session.
+    from requests import Session
+    return Session()
+
+
+def _bound_client_http(client,timeout):
+    """Bound only this client's session; keep lazy creation and reconnect safe."""
+    def prepare_session(*,create=False):
+        session=getattr(client,"session",None)
+        if not session:
+            if not create:return
+            session=_new_http_session()
+            session.verify=getattr(client,"ssl_verify",True)
+            client.session=session
+        original=getattr(session,"send",None)
+        if not callable(original):
+            raise RuntimeError("EVE-NG SDK HTTP session does not support bounded requests")
+        if getattr(original,"_eveng_http_timeout",None)==timeout:return
+        original=getattr(original,"_eveng_timeout_original",original)
+
+        @wraps(original)
+        def bounded_send(*args,**kwargs):
+            if kwargs.get("timeout") is None:kwargs["timeout"]=timeout
+            return original(*args,**kwargs)
+
+        bounded_send._eveng_timeout_original=original
+        bounded_send._eveng_http_timeout=timeout
+        session.send=bounded_send
+
+    prepare_session()
+    login=getattr(client,"login",None)
+    if callable(login):
+        login=getattr(login,"_eveng_timeout_original",login)
+
+        @wraps(login)
+        def bounded_login(*args,**kwargs):
+            # The pinned SDK creates its session inside login and immediately
+            # sends auth. Prepare the instance first so auth is bounded too.
+            prepare_session(create=True)
+            result=login(*args,**kwargs)
+            prepare_session()
+            return result
+
+        bounded_login._eveng_timeout_original=login
+        client.login=bounded_login
+
+
+def install_http_timeout_compat(client_module=None):
+    """Default missing/None HTTP timeouts to 5s connect and 30s read."""
+    if client_module is None:
+        from eveng_mcp_server.core import eveng_client as client_module
+    _install_sdk_factory(client_module,http_timeout=DEFAULT_HTTP_TIMEOUT)
 
 
 def install_ca_bundle_compat(environment=None,client_module=None):
@@ -27,18 +109,7 @@ def install_ca_bundle_compat(environment=None,client_module=None):
         raise ValueError("REQUESTS_CA_BUNDLE must identify a readable CA file") from error
     if client_module is None:
         from eveng_mcp_server.core import eveng_client as client_module
-    original=getattr(client_module.EvengClient,"_eveng_sdk_original",client_module.EvengClient)
-    signature=inspect.signature(original)
-
-    @wraps(original)
-    def with_ca_bundle(*args,**kwargs):
-        bound=signature.bind_partial(*args,**kwargs)
-        if bound.arguments.get("ssl_verify",True) is not False:
-            bound.arguments["ssl_verify"]=str(path)
-        return original(*bound.args,**bound.kwargs)
-
-    with_ca_bundle._eveng_sdk_original=original
-    client_module.EvengClient=with_ca_bundle
+    _install_sdk_factory(client_module,ca_bundle=str(path))
     return True
 
 

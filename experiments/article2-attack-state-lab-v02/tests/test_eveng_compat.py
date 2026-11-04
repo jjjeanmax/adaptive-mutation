@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 path=Path(__file__).resolve().parents[1]/"deployment"/"eve-ng-mcp"/"eveng_compat.py"
 spec=importlib.util.spec_from_file_location("eveng_compat",path)
@@ -59,6 +60,118 @@ class EvengCaCompatibilityTests(unittest.TestCase):
                 ca=Path(directory)/name;ca.write_text("fixture-ca")
                 compat.install_ca_bundle_compat({"REQUESTS_CA_BUNDLE":str(ca)},module)
                 self.assertEqual(module.EvengClient().session.verify,str(ca.resolve()))
+
+
+class RecordingSession:
+    """Requests Session-shaped fake; all sends stay in memory."""
+    def __init__(self):
+        self.verify=True
+        self.calls=[]
+
+    def send(self,request,**kwargs):
+        self.calls.append((request,kwargs))
+        return {"status":"success"}
+
+    def post(self,url,**kwargs):return self.send(url,**kwargs)
+    def get(self,url,**kwargs):return self.send(url,**kwargs)
+
+
+class LazySdkClient:
+    def __init__(self,host=None,ssl_verify=True):
+        self.host=host
+        self.ssl_verify=ssl_verify
+        self.session=None
+
+    def login(self,username,password,**kwargs):
+        if not self.session:
+            self.session=RecordingSession()
+            self.session.verify=self.ssl_verify
+        return self.session.post("/auth/login",**kwargs)
+
+    def logout(self):
+        self.session.get("/auth/logout")
+        self.session=None
+
+
+class EagerSdkClient(LazySdkClient):
+    def __init__(self,host=None,ssl_verify=True):
+        super().__init__(host,ssl_verify)
+        self.session=RecordingSession()
+        self.session.verify=ssl_verify
+
+
+class EvengHttpTimeoutCompatibilityTests(unittest.TestCase):
+    def test_actual_send_boundary_defaults_missing_and_none_but_preserves_explicit(self):
+        module=SimpleNamespace(EvengClient=EagerSdkClient)
+        original_send=RecordingSession.send
+        compat.install_http_timeout_compat(module)
+        client=module.EvengClient(host="192.0.2.1")
+        for supplied in ({},{"timeout":None},{"timeout":7},{"timeout":(2,8)}):
+            result=client.session.send("prepared-request",**supplied)
+            self.assertEqual(result,{"status":"success"})
+            expected=(5,30) if supplied.get("timeout") is None else supplied["timeout"]
+            self.assertEqual(client.session.calls[-1][1]["timeout"],expected)
+        self.assertIsInstance(client,EagerSdkClient)
+        self.assertIs(RecordingSession.send,original_send)
+        unrelated=EagerSdkClient()
+        unrelated.session.send("unrelated-request")
+        self.assertNotIn("timeout",unrelated.session.calls[-1][1])
+        self.assertNotIn("send",unrelated.session.__dict__)
+
+    def test_lazy_login_and_logout_relogin_bound_first_auth_with_ca_intact(self):
+        module=SimpleNamespace(EvengClient=LazySdkClient)
+        with tempfile.TemporaryDirectory() as directory:
+            ca=Path(directory)/"local-ca.pem";ca.write_text("fixture-ca")
+            compat.install_ca_bundle_compat({"REQUESTS_CA_BUNDLE":str(ca)},module)
+            compat.install_http_timeout_compat(module)
+            client=module.EvengClient()
+            self.assertIsNone(client.session)
+            with patch.object(compat,"_new_http_session",side_effect=RecordingSession) as factory:
+                self.assertEqual(client.login("fixture-user","fixture-password"),{"status":"success"})
+                first=client.session
+                self.assertEqual(first.verify,str(ca.resolve()))
+                self.assertEqual(first.calls[0][1]["timeout"],(5,30))
+                client.logout()
+                self.assertIsNone(client.session)
+                self.assertEqual(first.calls[-1],("/auth/logout",{"timeout":(5,30)}))
+                client.login("fixture-user","fixture-password",timeout=(1,9))
+                self.assertIsNot(client.session,first)
+                self.assertEqual(client.session.verify,str(ca.resolve()))
+                self.assertEqual(client.session.calls[0][1]["timeout"],(1,9))
+                self.assertEqual(factory.call_count,2)
+
+    def test_factory_adaptations_compose_in_both_orders_and_reinstall_without_layers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            a=Path(directory)/"a.pem";a.write_text("fixture-ca")
+            b=Path(directory)/"b.pem";b.write_text("fixture-ca")
+            for ca_first in (True,False):
+                module=SimpleNamespace(EvengClient=EagerSdkClient)
+                if ca_first:compat.install_ca_bundle_compat({"REQUESTS_CA_BUNDLE":str(a)},module)
+                compat.install_http_timeout_compat(module)
+                compat.install_ca_bundle_compat({"REQUESTS_CA_BUNDLE":str(b)},module)
+                compat.install_http_timeout_compat(module)
+                compat.install_http_timeout_compat(module)
+                self.assertIs(module.EvengClient._eveng_sdk_original,EagerSdkClient)
+                client=module.EvengClient()
+                self.assertEqual(client.session.verify,str(b.resolve()))
+                client.session.send("prepared-request",timeout=None)
+                self.assertEqual(client.session.calls,[("prepared-request",{"timeout":(5,30)})])
+                self.assertNotIn("_eveng_timeout_original",
+                                 vars(client.session.send._eveng_timeout_original))
+                self.assertIs(module.EvengClient(ssl_verify=False).session.verify,False)
+
+    def test_disconnected_stub_can_be_constructed_without_http_or_session(self):
+        class Stub:
+            def __init__(self):self.session=None
+        module=SimpleNamespace(EvengClient=Stub)
+        compat.install_http_timeout_compat(module)
+        self.assertIsNone(module.EvengClient().session)
+
+    def test_unsupported_existing_session_fails_before_any_request(self):
+        module=SimpleNamespace(EvengClient=FakeSdkClient)
+        compat.install_http_timeout_compat(module)
+        with self.assertRaisesRegex(RuntimeError,"does not support bounded requests"):
+            module.EvengClient()
 
 
 class EvengTemplateCompatibilityTests(unittest.TestCase):
