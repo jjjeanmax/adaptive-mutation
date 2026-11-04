@@ -121,7 +121,7 @@ def calibrate_benign_threshold(scores,target_fpr=0.01,min_windows=100,group_ids=
    if len(selected)<min_group_windows:
     continue
    group_thresholds[str(group)]=threshold_for(selected)
- if group_ids is not None and len(group_thresholds)<3:
+ if group_ids is not None and len(group_thresholds)<2:
   return {"threshold":1.000001,"calibrated":False,
     "reason":"insufficient_independent_source_groups_for_groupwise_calibration",
     "support":int(len(scores)),"observed_fpr":None,
