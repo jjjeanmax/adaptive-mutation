@@ -226,6 +226,14 @@ def _ssh_read(client, command, limit=12 * 1024 * 1024):
     return raw, timing
 
 
+def remote_snapshot_command(case, producer, pins):
+    """POSIX remote argv even when the operator's Path uses Windows syntax."""
+    case, producer = contract.identifier(case), contract.identifier(producer)
+    encoded = base64.b64encode(contract.encode(pins)).decode()
+    return shlex.join(["sudo", "-n", "/usr/bin/python3", "-B", (RELEASE / "capture_observations_v2.py").as_posix(),
+                       "--remote-read", "--case-id", case, "--producer-id", producer, "--pins-base64", encoded])
+
+
 def collect(args):
     if sys.platform != "win32":
         raise ValueError("capture runs on Windows; do not copy its private key")
@@ -249,8 +257,7 @@ def collect(args):
             raw, timing = _ssh_read(target, query, 1024)
             samples.append({**timing, **contract.strict_json(raw)})
         for _ in range(3):sample()
-        encoded = base64.b64encode(contract.encode(pins)).decode()
-        command = "sudo -n /usr/bin/python3 " + str(RELEASE / "capture_observations_v2.py") + " --remote-read --case-id " + case + " --producer-id " + producer + " --pins-base64 " + shlex.quote(encoded)
+        command = remote_snapshot_command(case, producer, pins)
         raw, timing = _ssh_read(target, command)
         for _ in range(3):sample()
         keys = {host: "SHA256:" + base64.b64encode(__import__("hashlib").sha256(client.get_transport().get_remote_server_key().asbytes()).digest()).decode().rstrip("=")

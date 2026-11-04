@@ -130,6 +130,60 @@ class NativeAuthorizationV2Tests(unittest.TestCase):
     def observed(self,asset,registry,**kw):
         return ctx.read_source(*self.fixture(asset,registry,**kw),self.profile(),T)
 
+    def select_fixture(self, asset, registry, operations):
+        files, clock, receipt = self.fixture(asset, registry)
+        rows = [json.loads(line) for line in files["journal.jsonl"].split(b"\n") if line]
+        files["journal.jsonl"] = b"".join(encoded(row) for row in rows
+            if json.loads(row["MESSAGE"])["native"]["operation"] in operations)
+        if not operations:files["audit.log"] = b""
+        manifest = json.loads(files["capture.json"])
+        manifest["audit_end_offset"] = manifest["audit_start_offset"] + len(files["audit.log"])
+        for item in manifest["artifacts"]:
+            item.update(sha256=c.sha(files[item["path"]]), bytes=len(files[item["path"]]))
+        files["capture.json"] = encoded(manifest)
+        row = json.loads(receipt); row["raw_manifest_sha256"] = c.sha(files["capture.json"])
+        for name, item in row["files"].items():item.update(sha256=c.sha(files[name]), bytes=len(files[name]))
+        return files, clock, encoded(row)
+
+    def write_index(self, root, sources):
+        profile_path = root / "profile-input.json"; profile_raw = encoded(self.profile()); profile_path.write_bytes(profile_raw)
+        descriptors = []
+        for asset, (files, clock, receipt) in sources.items():
+            folder = root / asset.lower(); folder.mkdir()
+            for name, raw in files.items():(folder / name).write_bytes(raw)
+            (folder / "clock.json").write_bytes(clock); (folder / "receipt.json").write_bytes(receipt)
+            descriptors.append({"capture":str(folder/"capture.json"),"capture_sha256":c.sha(files["capture.json"]),
+                "clock":str(folder/"clock.json"),"clock_sha256":c.sha(clock),"receipt":str(folder/"receipt.json"),"receipt_sha256":c.sha(receipt)})
+        index = {"schema_version":2,"kind":prepare.INDEX_KIND,"profile":str(profile_path),"profile_sha256":c.sha(profile_raw),
+            "run_start_epoch":T,"sources":descriptors}
+        path = root / "index.json"; path.write_bytes(encoded(index)); return path
+
+    def test_empty_background_asset_preserved_without_fabricated_events_or_empty_windows(self):
+        registry = self.signed()
+        for action in ("discovery_action", "fixture_read"):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                operations = {"authentication", "execution_context", "session_open", action}
+                sources = {"DMZ":self.select_fixture("DMZ",registry,operations), "INTERNAL":self.select_fixture("INTERNAL",registry,set())}
+                index = self.write_index(root,sources); output=root/"prepared"
+                reservation = prepare.prepare(index,c.sha(index.read_bytes()),output)
+                windows,_,native,manifest,_ = prepare.load_prepared(output,reservation["manifest_sha256"])
+                self.assertEqual(len(native.facts),2)
+                self.assertTrue(all(fact["asset_id"] == "DMZ" for fact in native.facts))
+                self.assertTrue(all(window["events"] for window in windows))
+                self.assertEqual(len(manifest["sources"]),2)
+                self.assertTrue((output/"source-001-journal.jsonl").is_file())
+                self.assertEqual((output/"source-001-journal.jsonl").read_bytes(),b"")
+
+    def test_entire_empty_episode_refused_without_prepared_result(self):
+        registry = self.signed()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); output = root / "prepared"
+            index = self.write_index(root,{asset:self.select_fixture(asset,registry,set()) for asset in ("DMZ","INTERNAL")})
+            with self.assertRaisesRegex(ValueError,"observed windows"):
+                prepare.prepare(index,c.sha(index.read_bytes()),output)
+            self.assertFalse(output.exists())
+
     def test_actual_peer_signed_context_and_remote_original_actor_not_privileged_service(self):
         registry=self.signed(approved=False)
         sources=[self.observed(asset,registry) for asset in ("DMZ","INTERNAL")]

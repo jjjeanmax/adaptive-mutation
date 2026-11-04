@@ -147,3 +147,41 @@ real temporary Ed25519 fixture signatures, full eight-fact prepare/teacher/runti
 admission, service-vs-actor separation, first-receipt future rejection, missing
 chain, producer/context/signature tampering and the approved-twin symmetry guard.
 No fixture contacts a guest, CA, production signer, service or traffic generator.
+
+## Closed config/unit installation contract
+
+`install_context.py` is a separately reviewed root helper, not another runtime
+module. Invoke with `python3 -I -B` after explicitly inserting the staged runtime
+directory in `sys.path`. PLAN is default; `--apply` creates only the new context
+tree, installs the new v2 unit, verifies it and reloads systemd. It never starts,
+stops, restarts or enables a service, or changes audit/network policy. Preserve
+the returned public plan and apply receipts outside private role material.
+
+The stdin JSON has exactly `schema_version:2`, `asset_id:DMZ|INTERNAL`,
+`source_stage`, `source_manifest_sha256`, `issuer_id`, `public_key_sha256`,
+`registry_file_sha256`, `qa_certificate_sha256`, `service_certificate_sha256`,
+and base64 fields `qa_certificate_base64`, `service_certificate_base64`,
+`service_private_key_base64`, `signed_registry_base64`,
+`issuer_public_key_base64`. The source manifest pin comes from the actual prior
+source-stage receipt. QA/service certificate pins are actual DER SHA256 values.
+`service_private_key_base64` is mandatory only for DMZ's own service identity and
+must be JSON null on INTERNAL. No QA, CA or issuer private key field is accepted.
+The initial release explicitly binds `qa_tr` / `dmz_svc_tr`; another cohort
+requires a separately reviewed release, not an arbitrary account parameter.
+
+Both PLAN and APPLY validate the signed registry, existing public CA,
+sslclient certificate chains, DMZ key pairing, protected account/paths, exact
+staged source inventory, the old transport, audit loss and unchanged business
+service/boundary identity. The new transport differs from v1 only in one pinned
+allowed peer: USERS/QA on DMZ, DMZ/service on INTERNAL. Existing server/CA paths
+remain the same. DMZ's one outgoing mapping selects `tls/active.crt` and
+`tls/active.key` under the new root:data 0750 context directory; files are 0640.
+Old config/source/credentials are retained. Any partial install fails closed;
+the helper refuses reuse/overwrite of the new destinations.
+
+An independently captured idle sibling may have zero-byte `journal.jsonl`
+and `audit.log`; these remain explicitly SHA-pinned original artifacts in the
+prepared payload. Other inputs must be nonempty. No event or empty window is
+fabricated for that asset. An entirely empty episode is refused before publish.
+This offline reader correction does not replace the earlier guest source-stage
+manifest or change live capture/service bytes.

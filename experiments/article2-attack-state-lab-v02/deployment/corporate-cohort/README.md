@@ -89,3 +89,39 @@ These are preparation and recovery results, not estimator accuracy, a trained
 corporate model or an independent held-out experiment. Original schedules must
 be replaced by a new signed future publication if their slots expire before
 readiness; captured event/receipt times and past registry bytes must never move.
+
+## One-case capture driver
+
+`run_case_capture.run(publication_root_or_case_plan_path, case_id,
+initial_api_v1_stop=False)` runs one of the39 fixed cases from a new EVE future
+publication. The operator invokes it within the actual slot using the existing
+ephemeral EVE credential. The first API-v1 transition requires explicit True;
+later calls retain the default False. Import does not contact or change a host.
+
+The driver reads only one protected case/registry plus the selected original
+public certificates and DMZ own service key in memory. It checks the separately
+enrolled issuer, frozen source plan and fresh full USERS QEMU identity against
+both five-field public staging receipts, then requires `switch_case.success`
+before any client operation. Native capture receives one fixed action callback.
+HTTP probes capture the actual authenticated warmup prefix, wait at least1.1
+real seconds after acquisition, continue the same live Session, and acquire the
+final prefix. Normal/retry cases acquire one prefix after the client finishes.
+
+Outputs stay below the existing F: capture/operator-journal parents outside Git.
+Control, policy receipts, callback responses, real stimulus intervals, warmup
+receipt/separation, raw manifests and first-receipt pins are retained. Failures
+retain partial original artifacts and a refusal; they do not create labels,
+prepared windows, models, predictions or accuracy. Bootstrap Python needs no
+NumPy for this stage. `tests/test_run_case_capture.py` mocks every external
+boundary and verifies refusal/ordering, exact one native action, same-session
+warmup continuation and preservation of the full process identity.
+
+The same API accepts `/root/lab02-cohort-campaign-UTC` with schema1 public status
+`new_future_registry_campaign_published_not_activated`, schedule mode
+`ordered_cases_shared_authorization_window`, the exact39-case order, and a
+common future `[start_epoch,end_epoch)` of3600seconds. Every case plan must
+match that common authorization interval; the outer caller executes cases in
+the published order immediately after the preceding capture/proof returns.
+Original fixed-minute schedules remain readable with their original times.
+Neither form retimes observations or receipts. Campaign fixtures reject a
+duplicate, omitted or reordered case, unknown status/mode or stretched window.

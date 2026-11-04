@@ -33,7 +33,22 @@ def name(value):
 
 
 def read(root, filename, digest, limit=32*1024*1024):
-    return io._read(Path(root) / name(filename), digest, limit)
+    filename = name(filename)
+    return read_pinned(Path(root) / filename, digest, limit,
+        allow_empty=re.fullmatch(r"source-\d{3}-(?:journal\.jsonl|audit\.log)", filename) is not None)
+
+
+def read_pinned(path, digest, limit, *, allow_empty=False):
+    # Idle independently captured assets may have no matching Journal/audit
+    # bytes. Only those two explicitly reserved raw streams permit zero bytes;
+    # original custody, SHA, canonical path, regular-file and link checks stay.
+    if not allow_empty:return io._read(path, digest, limit)
+    if not io._digest(digest):raise ValueError("explicit raw-byte SHA256 pin required")
+    path = io._canonical(path)
+    if not 0 <= path.stat().st_size <= limit:raise ValueError("bounded native raw stream required")
+    raw = path.read_bytes()
+    if len(raw) > limit or sha(raw) != digest:raise ValueError("input checksum mismatch")
+    return raw
 
 
 def reconstruct(root, manifest, profile):
@@ -55,6 +70,7 @@ def reconstruct(root, manifest, profile):
     origin, width = finite(manifest["run_start_epoch"]), finite(manifest["window_seconds"])
     if width <= 0:raise ValueError("positive native-v2 window duration required")
     windows, assessments, bindings, context_proof = derive(sources, profile, origin, width)
+    if not windows:raise ValueError("native-v2 preparation requires observed windows; the whole episode is empty")
     payloads, captures = {}, []
     for number, source in enumerate(sources):
         grouped = defaultdict(list)
@@ -139,7 +155,8 @@ def prepare(index_path, index_sha256, output, *, window_seconds=1., run_start_ep
         for artifact in capture["artifacts"]:
             original = name(artifact["path"])
             if original not in RAW_NAMES or original in original_files:raise ValueError("native-v2 source artifact outside fixed scope")
-            original_files[original] = io._read(capture_path.parent / original, artifact["sha256"], 32*1024*1024)
+            original_files[original] = read_pinned(capture_path.parent / original, artifact["sha256"], 32*1024*1024,
+                allow_empty=original in {"journal.jsonl", "audit.log"})
         if set(original_files) != RAW_NAMES:raise ValueError("native-v2 source capture inventory incomplete")
         prefix = f"source-{counter:03d}-"
         descriptor = {"raw_files": {}, "clock_file": prefix + "clock.json", "receipt_file": prefix + "receipt.json"}

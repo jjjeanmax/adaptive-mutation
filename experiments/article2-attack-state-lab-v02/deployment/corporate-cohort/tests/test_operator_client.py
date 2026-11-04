@@ -166,5 +166,22 @@ class OperatorClientTests(unittest.TestCase):
             operator.stage(args, self.users())
         connect.assert_not_called()
 
+    def test_partial_terminal_json_waits_for_complete_line_before_parsing(self):
+        class FragmentedChannel(Channel):
+            def recv(inner, maximum):
+                raw=inner.incoming.popleft()
+                # A real serial/TCP read may stop anywhere within one JSON line.
+                if b'{"kind"'in raw and len(raw)>150:
+                    cut=raw.index(b'{"kind"')+24
+                    inner.incoming.appendleft(raw[cut:])
+                    return raw[:cut]
+                if inner.end.encode()in raw:inner.drained=True
+                return raw
+        for action in("normal","credential_probe"):
+            channel=FragmentedChannel("qa_tr",action);console=Console(channel)
+            result=console.run_sequence("qa_tr",action,operator.source_sha256(),on_ready=lambda _:{"manifest_sha256":"b"*64,"reference_received_epoch":1234.5})
+            self.assertEqual(result["status"],"cohort_sequence_completed")
+            self.assertTrue(channel.drained)
+
 
 if __name__ == "__main__":unittest.main()

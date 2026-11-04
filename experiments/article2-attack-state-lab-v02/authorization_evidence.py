@@ -158,3 +158,25 @@ def admit_authorization_windows(records, profile, snapshot=None):
         raise ValueError("authorization assessment no longer matches admitted source evidence")
     return {"required": True, "applicable": True, "snapshot_sha256": snapshot.snapshot_sha256,
             "windows": len(windows), "events": len(event_ids)}
+
+
+def assess_state_source_support(record, candidate_state, profile):
+    """Minimum source prerequisites for the explicit V2 deployment only.
+
+    A bounded uname/inventory operation is not an observation of HTTP/network
+    reconnaissance. Successful native mTLS is not a failed IAM credential
+    attempt. These negative checks never assign a state or prove attack intent;
+    normal traffic can satisfy them and still needs model calibration.
+    """
+    if not isinstance(profile, dict) or "native_authorization_contract" not in profile:
+        return None
+    events = record.get("events", [])
+    reason = None
+    if candidate_state == 1 and not any(event.get("source") in {"http", "api", "flow", "conn"} for event in events):
+        reason = "missing_reconnaissance_source_observation"
+    if candidate_state == 2 and not any(event.get("source") == "auth" and
+            event.get("operation") == "auth_attempt" and event.get("result") == "failure" for event in events):
+        reason = "missing_failed_iam_observation"
+    return {"required": candidate_state in {1, 2}, "applicable": reason is None,
+            "candidate_state": candidate_state, "reasons": [reason] if reason else [],
+            "interpretation": "necessary observation type only; neither positive attack support nor benign intent"}

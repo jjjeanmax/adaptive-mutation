@@ -1,0 +1,29 @@
+{
+  "actual_readonly_api_request_statuses": [
+    200,
+    200,
+    200
+  ],
+  "actual_successful_ldap_rows": 1,
+  "after_fix_fixture": "PASS both modes",
+  "before_fix_fixture": "FAIL cohort_invalid_control_frame",
+  "failed_case_id": "7c68cc33-7580-47a2-afd1-6e5ac55071cf",
+  "fixture": "FragmentedChannel splits normal final JSON and probe READY JSON at byte24",
+  "guest_source_or_service_changes": false,
+  "kind": "operator_control_fragment_parser_source_fix_no_reissued_requests",
+  "new_client_or_capture_executed": false,
+  "new_operator_source_sha256": "ef4515252fda404ee123295fe66021c684157bbea6c440f0ba7463f06ab7da41",
+  "no_accuracy_claim": true,
+  "original_driver_exception_class": "Refused",
+  "original_refused_reason_not_preserved": true,
+  "pid": 10682,
+  "producer_id": "fd1a1e3c-68ef-4329-95f8-ec5508a3b733",
+  "schema_version": 1,
+  "source_bug_reproduced": "cohort_invalid_control_frame when an incomplete JSON tail was parsed before newline",
+  "source_fix": "parse only newline-terminated JSON control lines; retain incomplete tail until next read",
+  "staged_traffic_client_source_unchanged": true,
+  "tests": {
+    "result": "PASS",
+    "shared_cohort": 53
+  }
+}

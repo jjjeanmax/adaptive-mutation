@@ -96,6 +96,19 @@ class AuthorizationAdmissionTests(unittest.TestCase):
         self.assertEqual(evidence.admit_authorization_windows([], {}, None),
                          {"required": False, "applicable": True, "snapshot_sha256": None})
 
+    def test_native_discovery_or_successful_mtls_cannot_alone_support_recon_or_credentials(self):
+        records, profile, _, _ = self.fixture()
+        for state in (1, 2):
+            self.assertFalse(evidence.assess_state_source_support(records[0], state, profile)['applicable'])
+        self.assertIsNone(evidence.assess_state_source_support(records[0], 1, {}))
+        row = {'events': [{'source': 'auth', 'operation': 'remote_session_open', 'result': 'success'}]}
+        self.assertFalse(evidence.assess_state_source_support(row, 2, profile)['applicable'])
+        row['events'].append({'source': 'auth', 'operation': 'auth_attempt', 'result': 'failure'})
+        result = evidence.assess_state_source_support(row, 2, profile)
+        self.assertTrue(result['applicable'])
+        self.assertIn('neither positive attack support', result['interpretation'])
+        self.assertTrue(evidence.assess_state_source_support({'events':[{'source':'http','operation':'http_request'}]}, 1, profile)['applicable'])
+
     def test_all_variants_apply_dual_use_symmetry_without_mutating_bound_inputs(self):
         from test_r07_runtime_variants import all_tiers
         from test_r07_corporate_output import FixedStates

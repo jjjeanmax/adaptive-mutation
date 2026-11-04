@@ -5,12 +5,14 @@ from http.cookies import SimpleCookie
 import importlib.util
 import io
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import secrets
+import shlex
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import uuid
 
 HERE = Path(__file__).resolve().parents[1]
@@ -274,6 +276,15 @@ class V2Tests(unittest.TestCase):
             self.assertIn("ReadWritePaths=/var/lib/lab02-api-v2", unit)
             self.assertEqual(capture.LOG_PARENT.as_posix(), "/var/lib/lab02-api-v2")
             with self.assertRaises(ValueError):stage_release.stage(output)
+
+    def test_windows_operator_sends_exact_posix_collector_argv_without_path_loss(self):
+        with patch.object(capture, "RELEASE", PureWindowsPath(r"\opt\lab02-services-v2\release-v2")):
+            command = capture.remote_snapshot_command(self.meta["case_id"], self.meta["producer_id"], self.pins)
+        argv = shlex.split(command)
+        self.assertEqual(argv[:5], ["sudo", "-n", "/usr/bin/python3", "-B", "/opt/lab02-services-v2/release-v2/capture_observations_v2.py"])
+        self.assertEqual(argv[5:10], ["--remote-read", "--case-id", self.meta["case_id"], "--producer-id", self.meta["producer_id"]])
+        self.assertEqual(c.strict_json(base64.b64decode(argv[-1], validate=True)), self.pins)
+        self.assertNotIn("\\", argv[4])
 
 
 if __name__ == "__main__":unittest.main()

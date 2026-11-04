@@ -1,0 +1,110 @@
+{
+  "collection_outcome_contract": {
+    "claim": "collection_only_no_remote_completion",
+    "mode": "audited_local_collection",
+    "schema_version": 1
+  },
+  "interpretation": "Separately enrolled corporate authorization protocol. Source identity and signed administrative scope do not establish benign intent. Approved indistinguishable native twins abstain without independent observable abuse. Off-scope effects still require their audited state-specific prerequisites. q5 means audited local collection, not remote exfiltration. This profile does not claim an independently calibrated corporate model or production transferability.",
+  "max_delivery_lag_s": 30.0,
+  "max_observation_age_s": 30.0,
+  "max_rejected_event_fraction": 0.05,
+  "native_authorization_contract": {
+    "issuer_id": "lab02-authz-67a830a29fc3449a98e73470a9af9b29",
+    "mode": "conservative_approved_native_dual_use_uncertain",
+    "public_key_sha256": "2a430dbc0528beb1447c35c6f585079a5e8c7c17d15b91d63cb2a6332448ec8d",
+    "schema_version": 1
+  },
+  "native_outcome_evidence": {
+    "collector_id": "lab02-target-native-collector",
+    "max_age_s": 30.0,
+    "policy_id": "lab02-target-native-authorization-context-v2",
+    "protected_assets": [
+      "DMZ",
+      "INTERNAL"
+    ],
+    "sensors": {
+      "dmz-native-auth": {
+        "asset_id": "DMZ",
+        "execution_units": [
+          "lab02-data-agent-v2.service"
+        ],
+        "source": "auth"
+      },
+      "dmz-native-endpoint": {
+        "asset_id": "DMZ",
+        "execution_units": [
+          "lab02-data-agent-v2.service"
+        ],
+        "source": "endpoint"
+      },
+      "internal-native-auth": {
+        "asset_id": "INTERNAL",
+        "execution_units": [
+          "lab02-data-agent-v2.service"
+        ],
+        "source": "auth"
+      },
+      "internal-native-endpoint": {
+        "asset_id": "INTERNAL",
+        "execution_units": [
+          "lab02-data-agent-v2.service"
+        ],
+        "source": "endpoint"
+      }
+    }
+  },
+  "profile_id": "lab02-measured-corporate-authorization-v2",
+  "require_verified_entity": true,
+  "state_source_requirements": {
+    "q0": [
+      [
+        "http",
+        "api",
+        "auth",
+        "flow",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q1": [
+      [
+        "http",
+        "api",
+        "flow",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q2": [
+      [
+        "auth",
+        "application",
+        "waf"
+      ]
+    ],
+    "q3": [
+      [
+        "flow",
+        "endpoint"
+      ],
+      [
+        "auth",
+        "endpoint",
+        "application"
+      ]
+    ],
+    "q4": [
+      [
+        "endpoint",
+        "auth",
+        "application"
+      ]
+    ],
+    "q5": [
+      [
+        "endpoint"
+      ]
+    ]
+  },
+  "status": "candidate protocol; independent measured corporate cohort and calibration pending"
+}

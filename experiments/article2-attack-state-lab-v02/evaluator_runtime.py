@@ -18,7 +18,7 @@ from enterprise_applicability import assess_applicability, attach_transitions
 from q2_support import (Q2IAMSnapshot, Q2Calibration, validate_q2_support_profile,
     admit_q2_iam_windows, load_q2_iam_snapshot, load_q2_calibration)
 from enterprise_context import NativeEvidenceSnapshot, NativeOutcomeHistory, load_native_evidence, assess_native_outcomes, validate_native_windows, admit_native_windows
-from authorization_evidence import admit_authorization_windows
+from authorization_evidence import admit_authorization_windows, assess_state_source_support
 from authz_context import assess_native_authorization
 
 FORBIDDEN={"scenario","state_label","attack_binary","behavior_label","behavior_labels",
@@ -164,6 +164,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
         applicability=None
         native_outcomes=None
         authorization_outcomes=None
+        state_source_support=None
         if enterprise_profile is not None:
             applicability=assess_applicability(row,int(np.argmax(proba)),enterprise_profile,
                 q2_evidence=q2_evidence,q2_calibration=q2_calibration,decision_time_s=evaluation_time_s)
@@ -176,6 +177,10 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
             if authorization_outcomes is not None and not authorization_outcomes["applicable"]:
                 applicability={**applicability,"applicable":False,
                     "reasons":applicability["reasons"]+authorization_outcomes["reasons"]}
+            state_source_support=assess_state_source_support(row,int(np.argmax(proba)),enterprise_profile)
+            if state_source_support is not None and not state_source_support["applicable"]:
+                applicability={**applicability,"applicable":False,
+                    "reasons":applicability["reasons"]+state_source_support["reasons"]}
             if not applicability["applicable"]:
                 decision={**decision,"predicted_state":None,"decision":"abstain","attack_detected":False,
                   "uncertainty":{**decision["uncertainty"],"accepted":False,
@@ -198,7 +203,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
               "evidence":{"normalization_counts":row["normalization_counts"],
                   "identity_basis":row.get("correlation",{}).get("basis","unknown"),
                   "applicability":applicability,"native_outcomes":native_outcomes,
-                  "authorization_outcomes":authorization_outcomes},"timing":timing},
+                  "authorization_outcomes":authorization_outcomes,"state_source_support":state_source_support},"timing":timing},
           "anomaly_score":float(features["anomaly_score"]),
           "detected_behaviors":techniques,
           "detected_behaviors_status":behavior_status,
@@ -206,6 +211,7 @@ def evaluate_windows(records,bundle,*,enterprise_profile=None,evaluation_time_s=
           "applicability":applicability,
           "native_outcomes":native_outcomes,
           "authorization_outcomes":authorization_outcomes,
+          "state_source_support":state_source_support,
           "normalization_counts":row["normalization_counts"],
           "source_context":{k:float(v) for k,v in features.items() if k.startswith("source_")}
         })

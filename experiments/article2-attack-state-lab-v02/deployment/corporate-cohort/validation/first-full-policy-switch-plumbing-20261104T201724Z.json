@@ -1,0 +1,160 @@
+{
+  "api_producer_metadata": [
+    {
+      "boot_id": "d88444a5-5014-4932-a63e-fe55a52c6b72",
+      "case_id": "10cc7d3e-fb6f-4085-8d81-6a7b2622b857",
+      "created_epoch": 1793823451.622564,
+      "issuer_id": "lab02-authz-67a830a29fc3449a98e73470a9af9b29",
+      "journal_bytes": 0,
+      "metadata_mode": "0o600",
+      "metadata_uid": 999,
+      "pid": 9499,
+      "producer_id": "a462cd60-c640-405d-b383-714ce3ce8c66",
+      "public_key_sha256": "2a430dbc0528beb1447c35c6f585079a5e8c7c17d15b91d63cb2a6332448ec8d",
+      "registry_sha256": "b66703adaa04e3a51037d8f80beb6b33de428269dc1ea1d0ec1335574d588acc",
+      "revision": "corporate-api-authorization-v2",
+      "schema_version": 2,
+      "source_sha256": {
+        "authz": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a",
+        "base": "f197c2dd5fed016d59e913ff447e1076738be0d23abeb331b759dbbdb7f71cca",
+        "contract": "f488585fff83aafe53d2a38476d6dbd44a8a201b8a8f001b5324a1e1bd4428f8",
+        "wrapper": "844737a1d38255915dfc436a8ae8a4bb48d5f4cfeddfd120e0c55f7a46e7d14e"
+      }
+    }
+  ],
+  "api_state_directory": {
+    "gid": 987,
+    "mode": "0o700",
+    "uid": 999
+  },
+  "case_id": "10cc7d3e-fb6f-4085-8d81-6a7b2622b857",
+  "client_or_raw_capture_executed": false,
+  "expired_signed_policy_used_only_for_startup_without_requests": true,
+  "formal_cohort_or_metric_result": false,
+  "kind": "first_full_policy_switch_development_plumbing_no_traffic",
+  "listeners": {
+    "DMZ": [
+      "LISTEN 0      1      10.10.10.10:9443 0.0.0.0:* users:((\"python3\",pid=7186,fd=3))"
+    ],
+    "INTERNAL": [
+      "LISTEN 0      5      10.10.30.10:8443 0.0.0.0:* users:((\"python3\",pid=9499,fd=3))",
+      "LISTEN 0      1      10.10.30.10:9443 0.0.0.0:* users:((\"python3\",pid=9501,fd=3))"
+    ]
+  },
+  "owned_units": {
+    "DMZ": {
+      "lab02-data-agent-v2.service": {
+        "ActiveState": "active",
+        "ControlGroup": "/system.slice/lab02-data-agent-v2.service",
+        "Group": "lab02data",
+        "InvocationID": "3a8cee3ca1254b3496997c3d674bc3d9",
+        "MainPID": "7186",
+        "SubState": "running",
+        "UnitFileState": "disabled",
+        "User": "lab02data"
+      },
+      "lab02-data-agent.service": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "Group": "lab02data",
+        "InvocationID": "",
+        "MainPID": "0",
+        "SubState": "dead",
+        "UnitFileState": "disabled",
+        "User": "lab02data"
+      }
+    },
+    "INTERNAL": {
+      "lab02-api-v2.service": {
+        "ActiveState": "active",
+        "ControlGroup": "/system.slice/lab02-api-v2.service",
+        "Group": "lab02api",
+        "InvocationID": "cbc524c2c08b4e8bb3ee44affba96ec8",
+        "MainPID": "9499",
+        "SubState": "running",
+        "UnitFileState": "disabled",
+        "User": "lab02api"
+      },
+      "lab02-api.service": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "Group": "lab02api",
+        "InvocationID": "c276ffdcf7964a3b95aa4d0497bac72c",
+        "MainPID": "0",
+        "SubState": "dead",
+        "UnitFileState": "enabled",
+        "User": "lab02api"
+      },
+      "lab02-data-agent-v2.service": {
+        "ActiveState": "active",
+        "ControlGroup": "/system.slice/lab02-data-agent-v2.service",
+        "Group": "lab02data",
+        "InvocationID": "079f4f8e916a481b99f8bca0643b5212",
+        "MainPID": "9501",
+        "SubState": "running",
+        "UnitFileState": "disabled",
+        "User": "lab02data"
+      },
+      "lab02-data-agent.service": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "Group": "lab02data",
+        "InvocationID": "",
+        "MainPID": "0",
+        "SubState": "dead",
+        "UnitFileState": "disabled",
+        "User": "lab02data"
+      }
+    }
+  },
+  "private_control_proof_sha256": "bf8de60c41825398a6789ab6d0ebf2573cd028b95f969d2124c711769c6e89e3",
+  "process_proof_sha256": "6cd8665b8997ccbd686bc919c1dfc91e9bac1a0a46f06f79c7b2d3ce74b739a6",
+  "protected_checks": {
+    "DMZ": {
+      "audit_no_loss": true,
+      "audit_rules_unchanged": true,
+      "nft_structure_unchanged": true,
+      "protected_unit_identities_unchanged": true
+    },
+    "INTERNAL": {
+      "audit_no_loss": true,
+      "audit_rules_unchanged": true,
+      "nft_structure_unchanged": true,
+      "protected_unit_identities_unchanged": true
+    }
+  },
+  "registry_sha256": "b66703adaa04e3a51037d8f80beb6b33de428269dc1ea1d0ec1335574d588acc",
+  "schema_version": 1,
+  "source_sha256": {
+    "DMZ": {
+      "/opt/lab02/native-state-sensor-v2": {
+        "authz_context.py": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a",
+        "collector.py": "db583e871254908f9c5d6fac390b6adbad769380ca222aba709e6bbdea34e51f",
+        "native_v2_context.py": "1988b2b4de36163d6463336dfd254b923af97c291b2e444034b8cbc0fc2a31c0",
+        "native_v2_contract.py": "5de578a2eb9c0a9f440a24e484c9c455d05d053557f67160c961f70115e95d45",
+        "native_v2_producer.py": "6866dd93d10db5a1ff3b26cf18ef9d2da31c411826add601414f0e4988498b80",
+        "prepare_windows.py": "49063bf1c9c9985bc305f7b17629778f80c74dc9c98c8eb4c1447b57c5730e3d",
+        "service.py": "08d6746f21c3b005f77121d8121ab90e05bb7598a4a52e220723c955122739eb"
+      }
+    },
+    "INTERNAL": {
+      "/opt/lab02-services-v2/release-v2": {
+        "api_contract.py": "f488585fff83aafe53d2a38476d6dbd44a8a201b8a8f001b5324a1e1bd4428f8",
+        "authz_context.py": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a",
+        "capture_observations_v2.py": "26125c0208dc876a0641b070631506ab159f0946e6ce9ec8423473046715e0a2",
+        "corporate_api_base.py": "f197c2dd5fed016d59e913ff447e1076738be0d23abeb331b759dbbdb7f71cca",
+        "corporate_api_v2.py": "844737a1d38255915dfc436a8ae8a4bb48d5f4cfeddfd120e0c55f7a46e7d14e"
+      },
+      "/opt/lab02/native-state-sensor-v2": {
+        "authz_context.py": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a",
+        "collector.py": "db583e871254908f9c5d6fac390b6adbad769380ca222aba709e6bbdea34e51f",
+        "native_v2_context.py": "1988b2b4de36163d6463336dfd254b923af97c291b2e444034b8cbc0fc2a31c0",
+        "native_v2_contract.py": "5de578a2eb9c0a9f440a24e484c9c455d05d053557f67160c961f70115e95d45",
+        "native_v2_producer.py": "6866dd93d10db5a1ff3b26cf18ef9d2da31c411826add601414f0e4988498b80",
+        "prepare_windows.py": "49063bf1c9c9985bc305f7b17629778f80c74dc9c98c8eb4c1447b57c5730e3d",
+        "service.py": "08d6746f21c3b005f77121d8121ab90e05bb7598a4a52e220723c955122739eb"
+      }
+    }
+  },
+  "success": true
+}

@@ -183,7 +183,9 @@ class CohortConsole(NativeClientConsole):
             body = ("\n" + text).split(marker, 1)[1]
             completed = final(body)
             if completed is not None:return "final", completed
-            for line in body.splitlines():
+            # read_until receives arbitrary serial/TCP fragments. A JSON tail
+            # without its newline is incomplete, not an invalid control frame.
+            for line in body.split("\n")[:-1]:
                 if line.startswith("{"):
                     value = _json_line(line)
                     if value.get("status") == "authenticated_phase_ready":return "ready", value
