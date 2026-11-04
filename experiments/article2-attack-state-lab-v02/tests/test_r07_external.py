@@ -24,7 +24,7 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
             src=Path(d)/"conn.log"
             fields=["ts","id.orig_h","id.resp_h","id.resp_p","proto","service","conn_state","orig_bytes","resp_bytes","uid"]
             values=["1700000000.0","10.0.20.5","10.0.30.10","443","tcp","ssl","SF","100","200","C1"]
-            src.write_text("#fields"+"\t".join(fields)+"\n"+"\t".join(values)+"\n")
+            src.write_text("#fields\\t"+"\\t".join(fields)+"\\n"+"\\t".join(values)+"\\n")
             out=Path(d)/"observations.jsonl"
             meta=ingest([src],out)
             row=__import__("json").loads(out.read_text().strip())
