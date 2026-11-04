@@ -1,6 +1,6 @@
 {
-  "protocol_id": "lab02-r07-p1-p2-p3-source-trust-v2",
-  "data_kind": "synthetic controlled telemetry fixture; not captured enterprise traffic",
+  "protocol_id": "lab02-r07-p1-p2-p3-source-trust-v3",
+  "data_kind": "synthetic controlled telemetry fixture for pipeline integration; external flow benchmark reported separately",
   "seed": 20261107,
   "families_per_scenario": 30,
   "windows_per_family": 8,
@@ -109,5 +109,33 @@
     "local_behavior_policy": "Local behavior labels are retained when no one-to-one ATT&CK technique mapping is defensible. ATT&CK mapping is conditional on observed semantics and evidence.",
     "mixed_scenario": "mixed_low_rate_attack has behavior_labels [brute_force, idor_object_enumeration]; attack_ids contains T1110 only and mapping status is partial.",
     "reporting": "M5 must report per-behavior TP/FP/FN/TN, precision, recall, F1 and positive support, plus exact-set results for composite scenarios."
+  },
+  "feature_leakage_controls": {
+    "excluded_shortcuts": [
+      "role_diversity",
+      "unknown_role_fraction",
+      "raw subject identity",
+      "scenario identifier",
+      "state label",
+      "attack technique label"
+    ],
+    "generic_event_semantics": "Attack and benign scenario operation names are normalized to source-generic event categories (http_request, auth_attempt, connection, endpoint_activity); no technique-named operation token is used as a feature.",
+    "modality_controls": "Benign scenarios include endpoint/file activity and outbound connections so endpoint/flow source presence is not an attack-only shortcut.",
+    "remaining_risk": "Synthetic scenario families remain generator-defined; these controls reduce obvious label shortcuts but do not establish real-world generalization."
+  },
+  "external_validation": {
+    "dataset": "CTU-IDSEVAL-6",
+    "doi": "10.5281/zenodo.21027042",
+    "protocol": "leave-one-complete-capture-out",
+    "task": "binary malicious-vs-benign flow-window classification only",
+    "window_seconds": 1,
+    "calibration": "global cross-fitted benign threshold is reported alongside fixed 0.5 baseline; capture-level FPR and recall are primary diagnostics",
+    "scope_limit": "cannot validate q0-q5, API/IAM/VPN/endpoint inference or full M0-M9 effectiveness"
+  },
+  "technique_calibration": {
+    "method": "per-behavior thresholds selected only on validation benign scores at target FPR <= 0.01",
+    "minimum_benign_validation_windows": 100,
+    "failure_policy": "if benign validation support is insufficient, that technique is uncalibrated and prediction threshold is set above 1 (fail closed)",
+    "reporting": "per-technique TP/FP/FN/TN, Precision/Recall/F1 and validation calibration details"
   }
 }

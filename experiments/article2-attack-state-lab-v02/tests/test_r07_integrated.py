@@ -48,6 +48,22 @@ class R07IntegratedTests(unittest.TestCase):
    self.assertEqual(api["attack_ids"],[])
    self.assertEqual(api["attack_mapping_status"],"no_direct_attack_mapping")
    self.assertNotIn("attack_id",api)
+ def test_model_features_exclude_identity_role_shortcuts(self):
+  from r07_features import P2,P3
+  self.assertNotIn("role_diversity",P2)
+  self.assertNotIn("unknown_role_fraction",P2)
+  self.assertNotIn("session_count",P2)
+  self.assertNotIn("role_diversity",P3)
+ def test_attack_scenarios_use_generic_event_operations(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"data.jsonl";generate(p,seed=33,families=12)
+   rows=read_jsonl(p)
+   forbidden={"probe","enumerate","discover","account_probe","object_access","mutate_input",
+              "security_probe","file_read","outbound_transfer","remote_session","login"}
+   attack_ops={e["operation"] for row in rows if row["attack_binary"] for e in row["events"]}
+   self.assertFalse(attack_ops & forbidden)
+   benign_endpoint=[e for row in rows if row["scenario"]=="ordinary_user" for e in row["events"] if e["source"]=="endpoint"]
+   self.assertTrue(benign_endpoint)
  def test_scenario_variation_is_not_a_single_fixed_trace(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"data.jsonl";generate(p,seed=22,families=20)

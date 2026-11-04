@@ -8,7 +8,7 @@ from sequence_model import extract_sequence_features
 from source_trust import aggregate_source_context
 
 P1=("event_count","http_event_count","auth_attempts","auth_failures","status_4xx_fraction","post_fraction","target_diversity","rate_per_s")
-P2_BASE=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_count","session_route_diversity","role_diversity","unknown_role_fraction")
+P2_BASE=P1+("route_diversity","new_route_fraction","method_entropy_bits","route_entropy_bits","status_entropy_bits","object_diversity","new_object_count","operation_entropy","session_route_diversity")
 SOURCE_TRUST_FEATURES=("source_trust_score_mean","source_trust_score_min",
  "source_identity_verified_fraction","source_allowlisted_fraction","source_corporate_vpn_fraction",
  "source_managed_device_fraction","source_ticket_active_fraction","source_scope_match_fraction",
@@ -34,8 +34,6 @@ def vectorize_records(records):
   h=histories[r["family_id"]]
   f={**b,**aggregate_source_context(ev),"operation_entropy":_entropy(ops),"session_count":len(sessions),
      "session_route_diversity":sum(x["route_count"] for x in sessions),
-     "role_diversity":len(set(e["role"] for e in ev)),
-     "unknown_role_fraction":sum(e["role"]=="unknown" for e in ev)/max(1,len(ev)),
      "previous_route_growth":len(routes-h["routes"]),
      "previous_target_growth":len(targets-h["targets"]),
      "previous_operation_change":float(h["last_op"] is not None and bool(ops) and h["last_op"]!=ops[0]),

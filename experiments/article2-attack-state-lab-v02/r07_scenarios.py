@@ -75,49 +75,54 @@ def make_events(rng,scenario,fam,wi,active):
     normal=rng.randint(20,32) if scenario=="high_legitimate_load" else rng.randint(5,10)
     if scenario in {"ordinary_user","anonymous_public_client","high_legitimate_load","api_automation","mixed_low_rate_attack"}:
         for k in range(normal):
-            add("http","read","success",rng.choice(["/profile","/orders","/order/detail","/search","/notifications","/settings"]),
+            add("http","http_request","success",rng.choice(["/profile","/orders","/order/detail","/search","/notifications","/settings"]),
                 "GET",200,"web",str(k%5),"service" if scenario=="api_automation" else "user",
                 "api-client" if scenario=="api_automation" else "employee",1)
+    if scenario in {"ordinary_user","high_legitimate_load","api_automation"}:
+        # Benign endpoint/file and outbound activity prevents source-modality shortcuts.
+        for k in range(rng.randint(2,5)):
+            add("endpoint","endpoint_activity","success",target="host-local",obj=f"document-{rng.randint(1,20)}",role="user",subject="employee")
+            add("flow","connection","success",target=rng.choice(["service-mail","service-storage","external-destination"]),role="user",subject="employee")
     if scenario=="approved_monitoring":
-        for k in range(rng.randint(7,13)):add("flow","monitor_connect","success",target=f"host-{rng.randint(1,8)}",role="monitor",subject="monitor")
+        for k in range(rng.randint(7,13)):add("flow","connection","success",target=f"host-{rng.randint(1,8)}",role="monitor",subject="monitor")
     elif scenario=="approved_scanner":
-        for k in range(rng.randint(8,14)):add("http","approved_probe","expected",f"/known-check-{rng.randint(1,7)}","GET",200,"web",role="scanner",subject="approved-scanner")
+        for k in range(rng.randint(8,14)):add("http","http_request","expected",f"/known-check-{rng.randint(1,7)}","GET",200,"web",role="scanner",subject="approved-scanner")
     elif scenario=="approved_vulnerability_scanning":
-        for k in range(rng.randint(8,15)):add("http","approved_vulnerability_check","expected",f"/approved-check/{rng.randint(1,8)}","GET",200 if k%3 else 404,"web",role="scanner",subject="approved-vuln-scanner")
+        for k in range(rng.randint(8,15)):add("http","http_request","expected",f"/approved-check/{rng.randint(1,8)}","GET",200 if k%3 else 404,"web",role="scanner",subject="approved-vuln-scanner")
     elif scenario=="qa_fuzzing":
-        for k in range(rng.randint(7,14)):add("http","qa_input","expected",rng.choice(["/qa/search","/qa/filter","/qa/items"]),"POST",rng.choice([200,200,400,422]),"qa",role="qa",subject="qa-runner",params=rng.randint(1,7))
+        for k in range(rng.randint(7,14)):add("http","http_request","expected",rng.choice(["/qa/search","/qa/filter","/qa/items"]),"POST",rng.choice([200,200,400,422]),"qa",role="qa",subject="qa-runner",params=rng.randint(1,7))
     elif scenario=="auth_retries":
-        for k in range(rng.randint(3,7)):add("auth","login","failure" if k<3 else "success",status=401 if k<3 else 200,target="identity",obj=f"acct-{k%3}",role="user",subject="employee")
+        for k in range(rng.randint(3,7)):add("auth","auth_attempt","failure" if k<3 else "success",status=401 if k<3 else 200,target="identity",obj=f"acct-{k%3}",role="user",subject="employee")
     if active:
         if scenario in {"active_network_scanning","network_service_discovery","remote_system_discovery","approved_source_offscope_activity"}:
-            for k in range(rng.randint(5,14)):add("flow","probe","attempt",target=f"host-{rng.randint(1,18)}:port-{rng.choice([22,53,80,443,445,8080,8443])}",role="unknown",subject="agent")
+            for k in range(rng.randint(5,14)):add("flow","connection","attempt",target=f"host-{rng.randint(1,18)}:port-{rng.choice([22,53,80,443,445,8080,8443])}",role="unknown",subject="agent")
         elif scenario=="remote_services":
-            for k in range(rng.randint(3,9)):add("flow","remote_session","attempt",target=f"internal-{rng.randint(1,16)}:service-{rng.choice([22,3389,445,5985,5986])}",role="unknown",subject="agent")
+            for k in range(rng.randint(3,9)):add("flow","connection","attempt",target=f"internal-{rng.randint(1,16)}:service-{rng.choice([22,3389,445,5985,5986])}",role="unknown",subject="agent")
         elif scenario in {"data_from_local_system","exfiltration_over_c2_channel"}:
-            for k in range(rng.randint(3,9)):add("endpoint","file_read" if scenario=="data_from_local_system" else "outbound_transfer",
+            for k in range(rng.randint(3,9)):add("endpoint","endpoint_activity",
                 "success",target="host-local" if scenario=="data_from_local_system" else "external-destination",
                 obj=f"artifact-{k}",role="unknown",subject="agent")
         elif scenario=="brute_force":
-            for k in range(rng.randint(5,13)):add("auth","login","failure",status=401,target="identity",obj=rng.choice(["acct-fixed","acct-admin","acct-service"]),role="unknown",subject="agent")
+            for k in range(rng.randint(5,13)):add("auth","auth_attempt","failure",status=401,target="identity",obj=rng.choice(["acct-fixed","acct-admin","acct-service"]),role="unknown",subject="agent")
         elif scenario=="password_spraying":
-            for k in range(rng.randint(5,13)):add("auth","login","failure",status=401,target="identity",obj=f"acct-{rng.randint(1,12)}",role="unknown",subject="agent")
+            for k in range(rng.randint(5,13)):add("auth","auth_attempt","failure",status=401,target="identity",obj=f"acct-{rng.randint(1,12)}",role="unknown",subject="agent")
         elif scenario in {"web_wordlist_scanning","vulnerability_scanning","account_discovery","api_enumeration","idor_object_enumeration","application_fuzzing","exploit_public_facing_application"}:
             for k in range(rng.randint(6,14)):
-                if scenario=="web_wordlist_scanning":route=f"/candidate-{rng.randint(100,9999)}";op="enumerate";status=rng.choice([403,404,404,200])
-                elif scenario=="vulnerability_scanning":route=rng.choice(["/api/search","/api/login","/api/items"]);op="probe";status=rng.choice([200,400,403,404,422])
-                elif scenario=="account_discovery":route="/login";op="account_probe";status=rng.choice([200,200,401,404])
-                elif scenario=="api_enumeration":route=f"/api/v{rng.randint(1,12)}/{rng.choice(['resource','users','items','orders'])}";op="discover";status=rng.choice([200,200,403,404])
-                elif scenario=="idor_object_enumeration":route=f"/api/object/{rng.randint(1000,99999)}";op="object_access";status=rng.choice([200,403,403,404])
-                elif scenario=="application_fuzzing":route=rng.choice(["/api/search","/api/filter","/api/items"]);op="mutate_input";status=rng.choice([200,200,400,422,500])
-                else:route="/api/item";op="security_probe";status=500 if k%2 else 403
+                if scenario=="web_wordlist_scanning":route=f"/candidate-{rng.randint(100,9999)}";op="http_request";status=rng.choice([403,404,404,200])
+                elif scenario=="vulnerability_scanning":route=rng.choice(["/api/search","/api/login","/api/items"]);op="http_request";status=rng.choice([200,400,403,404,422])
+                elif scenario=="account_discovery":route="/login";op="http_request";status=rng.choice([200,200,401,404])
+                elif scenario=="api_enumeration":route=f"/api/v{rng.randint(1,12)}/{rng.choice(['resource','users','items','orders'])}";op="http_request";status=rng.choice([200,200,403,404])
+                elif scenario=="idor_object_enumeration":route=f"/api/object/{rng.randint(1000,99999)}";op="http_request";status=rng.choice([200,403,403,404])
+                elif scenario=="application_fuzzing":route=rng.choice(["/api/search","/api/filter","/api/items"]);op="http_request";status=rng.choice([200,200,400,422,500])
+                else:route="/api/item";op="http_request";status=500 if k%2 else 403
                 add("http",op,"denied" if status>=400 else "success",route,
                     "POST" if scenario=="application_fuzzing" else "GET",status,"web",
                     str(k) if scenario=="idor_object_enumeration" else "unknown","unknown","agent",
                     4 if scenario=="application_fuzzing" else 1)
         elif scenario=="mixed_low_rate_attack":
             for k in range(rng.randint(1,4)):
-                add("http","object_enumeration","success",f"/api/object/{rng.randint(1000,99999)}","GET",200,"web",str(wi*3+k),"unknown","agent")
-                add("auth","login","failure",status=401,target="identity",obj="acct-x",role="unknown",subject="agent")
+                add("http","http_request","success",f"/api/object/{rng.randint(1000,99999)}","GET",200,"web",str(wi*3+k),"unknown","agent")
+                add("auth","auth_attempt","failure",status=401,target="identity",obj="acct-x",role="unknown",subject="agent")
     return ev
 
 def generate(output,seed=20261107,families=24,windows=8):
