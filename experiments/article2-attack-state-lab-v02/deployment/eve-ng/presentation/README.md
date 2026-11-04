@@ -12,6 +12,12 @@ Colors are pale enough for a white report page; management is dashed and
 telemetry is purple. The long MGMT→EDGE line has a reserved clear central lane.
 
 Apply the planned zones and positions through EVE after functional checks.
+The node and network positions were applied through native UI drags and verified
+after reload on 2026-11-04; see
+[the presentation receipt](validation/native-layout-20261104.json). The SOC icon
+was reset to its native 37 px width. Seven nodes, seven networks and sixteen
+connections remain. The background zones are a separate architecture asset.
+The browser screenshot request timed out, so this receipt is a DOM/layout check.
 The `eve_position` values are suggested native left/top locations for 55 px
 icons. Confirm actual icon/label bounding boxes, normalize the oversized SOC
 icon and adjust centers before capture. Style names describe visual intent,

@@ -1,0 +1,162 @@
+{
+  "acquisition": {
+    "current_publication_controller_records_total": 42,
+    "formal_completed_cases": 39,
+    "formal_completion_fraction": 0.975,
+    "formal_control_inventory_sha256": "b41cc34e5ea94dee266a0059cbeafbc67ab5584a61a0a8cb796a3a61607e4595",
+    "formal_failed_acquisitions": 1,
+    "formal_failed_driver_receipt_sha256": "11f6fbb228e7d35b696c6fe136518670f4ed08d56bb9d3ec786530e0b0ef3a5b",
+    "formal_failure": {
+      "admitted_to_fitting_or_scoring": false,
+      "case_id": "tr-10",
+      "cause": "auditd rotated its8MiB log during a single-inode native capture",
+      "client_action_completed": true,
+      "corrective_action": "future-only auditd max_log_file8to64MiB; num_logs5,ROTATE and owned rules preserved",
+      "original_failure_retained": true,
+      "retry_used_new_controller_case_and_capture": true
+    },
+    "formal_interval_definition": "earliest actual client-call reference-before to latest client-call reference-received; capture completion reported separately",
+    "formal_stimulus_capture_attempts": 40,
+    "formal_stimulus_interval_utc": {
+      "end": "2026-11-04T20:54:54.097291Z",
+      "start": "2026-11-04T20:40:50.002726Z"
+    },
+    "latest_formal_acquisition_reference_received_utc": "2026-11-04T20:55:09.327690Z",
+    "other_earlier_development_pilots": "retained separately; not represented as formal cohort observations or original timely acquisitions",
+    "separate_software_development_attempts_with_traffic": {
+      "case": "tr-01",
+      "count": 2,
+      "each_protected_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "each_successful_ldap_authentication_rows": 1,
+      "excluded_from_formal40_and_all_cohort_splits": true,
+      "failures": "Windows-path collector and fragmented operator JSON frame handling; original diagnostics retained",
+      "late_collection_is_development_only": true,
+      "periods_utc": [
+        "20:21",
+        "20:33"
+      ]
+    }
+  },
+  "artifact_sha256": {
+    "cohort_index": "97e532295e48659b5e67b4f26c67f68556af0eabbeee135f075cf8b86a1a1c44",
+    "evaluation_source_plan": "a795a2f5fd8c7290eb542d38a02472f3221929b9e33b29a7eef0b8713897a7d5",
+    "held_out_score_report": "89d47d3d6925a14f757d772e7a6dac6d8d2bed2264c48c7ca389862591fddb31",
+    "model_bundle": "293fd4f5be9e0dd152e3f06b6b260acdb21a4c218f7d8659782b480200063587",
+    "prepared39_inventory": "2d83d1d674896843511529b7e8665736d5e1c5eb9def8a94977b8aab6bd181bb",
+    "software_development_frame_fix_receipt": "d5a7d10194ed61c0e14351b5e453d5daa8fe24a00f61ac247b30d99ad2dc3642",
+    "software_development_late_capture_receipt": "62c8d380f7813c83ba7800130a3eca9a803cb40fb9b98e02e7985679165d5223",
+    "training_manifest": "300ba2b54f4aaf8fe2d66c5d7121e39c183cbadf42ef6f7db93cae78a14601d5"
+  },
+  "cohort": {
+    "canonical_events_total": 288,
+    "completed_cases": 39,
+    "identity_held_out": true,
+    "independent_organizations_or_unseen_scenario_families_claimed": false,
+    "observed_windows_total": 74,
+    "partitions": {
+      "test": {
+        "canonical_events": 96,
+        "cases": 13,
+        "observed_windows": 24
+      },
+      "train": {
+        "canonical_events": 96,
+        "cases": 13,
+        "observed_windows": 25
+      },
+      "validation": {
+        "canonical_events": 96,
+        "cases": 13,
+        "observed_windows": 25
+      }
+    },
+    "shared_platform_scenarios_and_authorization_window": true,
+    "shared_publication_manifest_sha256": "6055237d9165e3d5d89a477ee70674f988aae905aebd0d3e933ef61bf58d0d83"
+  },
+  "experiment_utc_date": "2026-11-04",
+  "fixed_decision_policy_before_test": {
+    "max_selective_risk": 0.1,
+    "max_validation_fpr": 0.05,
+    "min_coverage": 0.7,
+    "min_sources": 1
+  },
+  "frozen_source_verification": {
+    "changed_source_files": 0,
+    "full_source_pin_inventory": "separately pinned evaluation source plan and primary article manifest; not duplicated here",
+    "model_or_threshold_changes_after_test": false,
+    "reserved_source_files": 208
+  },
+  "held_out_test": {
+    "P2_and_P3_full_decisions": {
+      "abstained": 5,
+      "abstention_support": {
+        "q0": 3,
+        "q3": 1,
+        "q4": 1
+      },
+      "accepted_correct": 19,
+      "accepted_denominator": 19,
+      "all_observed_denominator": 24,
+      "binary": {
+        "attack_denominator": 7,
+        "benign_denominator": 17,
+        "false_negative": 2,
+        "false_positive": 0,
+        "true_negative": 17,
+        "true_positive": 5
+      },
+      "conditional_accepted_accuracy": 1.0,
+      "correct_all_observed": 19,
+      "correct_fraction_all_observed": 0.7916666666666666,
+      "coverage_all_observed": 0.7916666666666666,
+      "macro_f1_abstention_as_miss": 0.8727598566308243
+    },
+    "P2_over_P3_or_P3_over_P2_superiority_proven": false,
+    "P3_raw_before_enterprise_evidence_gates": {
+      "accuracy": 0.9583333333333334,
+      "correct": 23,
+      "denominator": 24,
+      "distinct_from_full_assessor": true
+    },
+    "cases": 13,
+    "denominator_rule": "known q0 and known-truth abstentions remain in full state/alert denominators; unknown truth is counted separately and equals0 here",
+    "evaluation_mode": "historical replay at original snapshot first-receipt watermarks; not live inference latency",
+    "independent_gt_state_support": {
+      "q0": 17,
+      "q1": 1,
+      "q2": 1,
+      "q3": 2,
+      "q4": 2,
+      "q5": 1
+    },
+    "known_truth_windows": 24,
+    "observed_windows": 24,
+    "unknown_truth_windows": 0
+  },
+  "kind": "measured_controlled_cohort_evaluation_and_acquisition_receipt",
+  "limits": [
+    "A small identity-held-out controlled cohort does not establish enterprise production transfer or autonomous adversary effectiveness.",
+    "Perfect conditional accepted correctness is19/19; total observed correctness and coverage are19/24, with5 explicit abstentions.",
+    "The q4 source-window refusal follows snapshot acquisition receipt ordering; later target evidence was not backfilled, and receipt separation is not detector latency."
+  ],
+  "privacy_and_actions": {
+    "new_traffic_capture_fit_or_scoring_performed_by_this_audit": false,
+    "raw_captures_private_ground_truth_and_model_remain_on": "F:",
+    "raw_rows_entity_or_session_ids_or_key_material_copied_here": false,
+    "source_runtime_network_or_hardware_changed_by_this_audit": false
+  },
+  "schema_version": 1,
+  "scope": {
+    "autonomous_attack_agent_demonstrated": false,
+    "controlled_initial_foothold_explicitly_granted": true,
+    "environment": "existing seven-node EVE-NG controlled service network",
+    "observations": "actual HTTPS/IAM sessions and bounded native OS execution, authenticated remote-session and local fixture-read audit facts",
+    "production_corporate_traffic": false,
+    "q5_claim": "audited local collection; no completed remote exfiltration claim",
+    "real_exploit_or_RCE_demonstrated": false
+  }
+}

@@ -1,21 +1,25 @@
 {
-  "schema_version": 1,
-  "kind": "article_r07_evidence_revision_not_new_experiment",
-  "date": "2026-11-04",
+  "schema_version": 2,
+  "kind": "article_r07_measured_corporate_experiment_revision",
+  "experiment_date": "2026-11-04",
   "digest_methods": {
     "utf8_lf": "Strict UTF-8 decode, replace CRLF by LF, reject lone CR, encode UTF-8 without any other normalization/trimming, SHA-256. Portable across Git Windows/Linux text checkouts.",
     "raw_bytes": "SHA-256 of original bytes. Used for binary assets and opaque existing capture/model digests; recorded upstream evidence is not upgraded or rewritten."
   },
   "article": {
     "path": "articles/article2_r07.md",
-    "sha256": "24e531d6e66f24c8096ec01554c017a69194a3cf098351c45d498505d62607b4",
+    "sha256": "441f5e84fff348cda2fd5bfc079e8774e85b09d845b5029ca41ae805a75c34cf",
     "method": "utf8_lf",
-    "previous_revision_sha256": "a499fdbd27c0a098282e9d21f21fcee80c3a75a028ef24cfd7fec1e052bba055"
+    "previous_revision_sha256": "24e531d6e66f24c8096ec01554c017a69194a3cf098351c45d498505d62607b4",
+    "previous_revision_method": "utf8_lf"
   },
-  "review_checkpoint_reference": {
-    "receipt_review_commit": "b58c720",
-    "native_history_wiring_commit": "05c1d51",
-    "basis": "Parent supplied checkpoints; exact final local text hashes are recorded below. No Git operation was performed by this revision task."
+  "prior_revision_manifest": {
+    "path": "articles/article2_r07_assets/revision_manifest_20261104_before_corporate.json",
+    "sha256": "2edbe35c969253c448d83c0b4cc7423edaaab9598c7a5c64fe3fa15a86746947",
+    "method": "raw_bytes",
+    "portable_utf8_lf_sha256": "2edbe35c969253c448d83c0b4cc7423edaaab9598c7a5c64fe3fa15a86746947",
+    "portable_method": "utf8_lf",
+    "preserved_verbatim": true
   },
   "prior_frozen_publication_manifest": {
     "path": "articles/article2_r07_assets/publication_manifest.json",
@@ -99,7 +103,7 @@
     "all_original_frozen_artifact_digests_matched_in_reviewed_workspace": true,
     "historical_synthetic_external_flow_and_both_development_pilot_denominators_kept_separate": true
   },
-  "inputs": {
+  "historical_revision_inputs": {
     "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/measured-pilot-input-summary-20261104.json": {
       "sha256": "0d9bf908aa441deaf2acbf3276ab0b913e9374dfd5a0a0a57e25c95019d38836",
       "method": "utf8_lf"
@@ -157,174 +161,1583 @@
       "method": "utf8_lf"
     }
   },
-  "reviewed_sources": {
-    "experiments/article2-attack-state-lab-v02/enterprise_context.py": {
-      "sha256": "6fd84de1de5e0ec47be1cadfe26b7e6b8a6410682dc78b14ecccc46468a9f3c6",
+  "inputs": {
+    "articles/article2_r07_assets/corporate_authorization_20261104/aggregate.json": {
+      "sha256": "134960f23358a628f67b6dd288fed98641835d135278bc779b93eba761e389f0",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/evaluator_runtime.py": {
-      "sha256": "b9ee7bf0a13e99eaeb7c73f7229f8c959e2f0268c188f8bf5561bbc0a0a3a07b",
+    "articles/article2_r07_assets/corporate_authorization_20261104/quality_coverage.pdf": {
+      "sha256": "becc814c05ba4fb11c3c3a75e04aa1fea598d9b6e4afb20a16ced9ddef246c0e",
+      "method": "raw_bytes"
+    },
+    "articles/article2_r07_assets/corporate_authorization_20261104/quality_coverage.png": {
+      "sha256": "1030bb69bcc805dcd94b676356a16e1798234a8cc884ce0a59184c71a7e1f6a7",
+      "method": "raw_bytes"
+    },
+    "articles/article2_r07_assets/corporate_authorization_20261104/state_confusion.pdf": {
+      "sha256": "9a744eb7a7a2557750fbd7c5315bab29b6e1052bc891daa0a3c4f79777b4e9d9",
+      "method": "raw_bytes"
+    },
+    "articles/article2_r07_assets/corporate_authorization_20261104/state_confusion.png": {
+      "sha256": "1cd5000af091e984025d6f1ae9602259b309a0e401cd62e8bd493fefce2c2c4e",
+      "method": "raw_bytes"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/validation/future-shared-campaign-20261104T201943Z.json": {
+      "sha256": "c07119d4068a5dc9e68727beeaca7868728dcf9be4054c44c48c9c8b532f8c49",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/enterprise_applicability.py": {
-      "sha256": "5033a0803fb8d48fef0d637ecf736ef463df2b3098467b3adae986c331ed3535",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/validation/heldout-independent-metric-audit-20261104.json": {
+      "sha256": "c7e83fbe2f7a74cbd7bac661368d60f68bb39c1861dea5db8f1e77b543056848",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/q2_support.py": {
-      "sha256": "63da36b9be3a9ec4a7a2211f553c8c3830162c46ee43e789db0dbd1c4a499be1",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/validation/measured-cohort-evaluation-20261104.json": {
+      "sha256": "fc65c2aca7d63655758d73a4dd233b0a87fa8d49cb7b054a164329d34f15d368",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/config/enterprise_profile_r07.json": {
-      "sha256": "d3c475918cc49e7cad99b9b4940cfb7e02dd61794268524ab919203bc494ebfc",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/validation/operator-frame-fragment-fix-20261104.json": {
+      "sha256": "39e8d542626c2d6f2da5a4bb11769e27838d344f84105b6def0b8a597e2756d0",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/config/enterprise_profile_r07_v5_q2_support.json": {
-      "sha256": "47f605c3cf58d96df7e70342206db1583bb40deb5d6e2a4942640f974f62e75d",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/validation/train-episode-boundary-audit-20261104.json": {
+      "sha256": "b36c47c0b23fbf8f4b209ee2a525d6e79679e78059b9c999770f88519993a747",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/tests/test_r07_native_history.py": {
-      "sha256": "747d6ca320695ede3c54a5cf0122e45a3e114e826e1ebef605018ff9da20d276",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/validation/api-collector-only-update-20261104.json": {
+      "sha256": "06d9c491df021479c9c6c2bb37b1eff3fe130fae37c21f04f1218b60b3663e2d",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/tests/test_q2_support.py": {
-      "sha256": "7aa33ea1b8eed88e4413b68c31be9646b4d1cc602398e0650c5d6105846a83fd",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/validation/late-development-api-capture-20261104T203156Z.json": {
+      "sha256": "ebfc55095fa2c25452bf06460090c6a753dde79490f0a31a8ee842c9ab0f23ca",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/tests/test_q2_runtime_admission.py": {
-      "sha256": "916d6fb5a9c9e19edc6acaefd7a231df9cf54d1912f1abc194081d46e477f204",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/measured-first-pilot-20261104.json": {
+      "sha256": "f30f8c095464cac1d6f868738234e4ad3ce62b80cd1d737e790c5eb9ddcd5563",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/tests/test_measured_stream.py": {
-      "sha256": "da72a7024139f5c691cf563ed7bfba93647cd4f984ae8a99a291de04995e0502",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/measured-pilot-input-summary-20261104.json": {
+      "sha256": "0d9bf908aa441deaf2acbf3276ab0b913e9374dfd5a0a0a57e25c95019d38836",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/tests/test_soc_runtime_deployment.py": {
-      "sha256": "ed51111a8e69b8ce9fa8d86047167e16440ef4ebd59ac7633f697c3c64d1581a",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/pilot-domain-shift-20261104.json": {
+      "sha256": "02da50348e8e41904840a4b2f4cd80aa7dae94e9470373d178dec16ab44d2d6e",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/capture_observations.py": {
-      "sha256": "845b93e5e160fbac8135439c19f291aeef7cd57d844c434ffeebfabe1bcbdcfb",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/polling-normal-pilot-20261104.json": {
+      "sha256": "fe7017ff49ec5990d1a2a729d657f4a95dd14c8d0f982922eaf56ca45b43ce14",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/prepare_measured_windows.py": {
-      "sha256": "bcb907c61193c1e9f13c7d941bebd72fd72553dc4571d2fd1f80196cfad49d03",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/proxy-backend-hostname-fix-20261104.json": {
+      "sha256": "bc75172b12b0bc3402733b026de8db779e2bf8e91f8852e8023d0e99e1c00d84",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/prepare_measured_stream.py": {
-      "sha256": "c83936bbff10450e3257a15208fa1b9ec4351499c70fd9da83dd1592636676ca",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/proxy-client-pkcs1-fix-20261104.json": {
+      "sha256": "81f92f9cb3a3401920dd91911e55d8b8fe6e4a29b9adb76c22fe0b3a5f4e29bd",
       "method": "utf8_lf"
     },
-    "experiments/article2-attack-state-lab-v02/deployment/soc-runtime/stage_runtime.py": {
-      "sha256": "f0ef2b2a3d6a9b5df873b2e57a9eeadf956d993dbd2690e6b0d2f859ec469464",
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/target-activation-20261104.json": {
+      "sha256": "fe6fef430f54faaa6600a4c4164c7c6bd0bd74ec8f9e5eb821c1ede81c130fc3",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/corporate-services/validation/target-services-local-20261104.json": {
+      "sha256": "eb5fd4458e19c20b626fec40c20f971b9fdc31d469923ba42803e55bfb2f6eca",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-persistence/validation/activation-summary-20261104.json": {
+      "sha256": "26ccc89c571d05bcbd349fb22f68f49e53a9c77d815ca88b7619bd716baaf8db",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-persistence/validation/edge-activation-summary-20261104.json": {
+      "sha256": "3a87343a7babfa704f1d94e3cee4a7b7ffe46b2361c1a037008d4a8439908ae4",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-persistence/validation/mtd-first-reboot-proof-20261104T165757Z.json": {
+      "sha256": "ba5f53ba70039edfa2fa122caae17eb46978b3e649c28725ecf433a57e0b04c0",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-persistence/validation/mtd-first-reboot-summary-20261104.json": {
+      "sha256": "3b41643e5e9fe91dcfc85e8ae6d281070ea922da9a061cb8cc12ae88067b99bf",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/validation/host-guard-packet-controls-recovered-20261104T160303Z.json": {
+      "sha256": "ab0bf90af4dfce564024baa5398fd050eee75a32eec0fceef12f9f3db983862e",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/validation/native-v2-context-install-20261104T194030Z.json": {
+      "sha256": "dafc174722c06cac8f5f4990214da4a5455dcaeacca9c466ad34ff49981c41b1",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/validation/native-v2-development-activation-20261104T194329Z.json": {
+      "sha256": "6588f4f25180941d089cfc0ba2901ac993a02bc7efc4b4f148e3e210cfbe38f9",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/validation/native-v2-future-audit-capacity-20261104T204653Z.json": {
+      "sha256": "19c961a2e43e7ae021f74ad05766aa34bae23944be33b9281755dad3ccda39db",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/validation/native-frozen-model-replay-20261104.json": {
+      "sha256": "8267e312e5c23457decb85ac1a1dbddd53db4c649af876452fa86722ad94fe22",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/validation/native-pilot-second-conversion-correct-audit-semantics-20261104.json": {
+      "sha256": "10c7270aa846899ff7b77e40ee63000f344b12a1e7c177a691719a727bce47d2",
+      "method": "utf8_lf"
+    },
+    "experiments/article2-attack-state-lab-v02/deployment/soc-runtime/validation/soc-native-runtime-20261104.json": {
+      "sha256": "9336b09d836b1d23b90859aa6791654c04402cd1fa187adc8c9e4d45679dfa1e",
       "method": "utf8_lf"
     }
   },
-  "first_batch_pilot": {
-    "event_count": 7,
-    "window_count": 5,
-    "normal_http_statuses": [
-      200,
-      200,
-      200
+  "frozen_evaluation_sources": {
+    "source_files": 208,
+    "all_current_raw_bytes_match_pre_fit_plan": true,
+    "git_sha_as_recorded": "956db38402779a865c059a4029fd6837c19c9a7a",
+    "source_inventory": {
+      "experiments/article2-attack-state-lab-v02/anomaly_model.py": {
+        "sha256": "dd4011cc6ab2ec5dde37bface305af0d4185e6c2cb9b4a73495b0e911bce451b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "32b8ca8d11e99ca8551864b2a979f962af88738e39dc523fb5387d46040e3d01",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/archive_local_duplicate.py": {
+        "sha256": "d040f070183a11fbaa91d2ca23492052d1f86cda79f30a91f1b460c11f560601",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "b87194ddffc9987a5d7185a912921c6ef7742962576f858e1eeffb7abc64a007",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/authorization_evidence.py": {
+        "sha256": "b37bcd87fcec6c133b9b061bffe542d70ccb0d8d5718fc9356e6d7d1851c4815",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "b37bcd87fcec6c133b9b061bffe542d70ccb0d8d5718fc9356e6d7d1851c4815",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/authz_context.py": {
+        "sha256": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/behavior_features.py": {
+        "sha256": "27837c695e14128c452ade0df705fc3463bc27fc1b61320bcbbae11f8e074520",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1d835590b33aef8282f17e76b8cd86ea3399ac10a4fc542bdb0406ebe59c7ab1",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/bridge_lab01.py": {
+        "sha256": "3b6dbeae652a5ac90b1077f073cc34534fd88b4ade7c689939e7bf3bc998699e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "e4522accc1e5d345c1da4bff3e36d661bb7eda21ce876a7b2533ad79dbfbb821",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/build_article2_r07.py": {
+        "sha256": "f4508a5eba864810a1d0254c717f8922d4bbc8be0d8e8b3f3436f495412c92aa",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f4508a5eba864810a1d0254c717f8922d4bbc8be0d8e8b3f3436f495412c92aa",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/check_final_setup.py": {
+        "sha256": "67d0428ed48e694516bb6eb9f8523883a5c50f9a81650a0cc59414bffce924b4",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "34f70a0e646d1f6a8b5ff3433e6d7b5fb3f52d9ecf5ededb19aeb977095de5b6",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/config/enterprise_profile_corporate_authorization_v2.json": {
+        "sha256": "bd92efcab0c93f419d9edb77c92aa273af8f34fdd380d3368602c09ba3a433a9",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "bd92efcab0c93f419d9edb77c92aa273af8f34fdd380d3368602c09ba3a433a9",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/context_augmentation.py": {
+        "sha256": "abe21a70fdb027f866d321afab381be21d807926e9dfc13d0cf7a0ccc2ccc811",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "abe21a70fdb027f866d321afab381be21d807926e9dfc13d0cf7a0ccc2ccc811",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/context_stress.py": {
+        "sha256": "0b9a14dbfcfa664ec1ca94b7444d34b24505616e517cfed906f9ec76a14a953c",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "0b9a14dbfcfa664ec1ca94b7444d34b24505616e517cfed906f9ec76a14a953c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/contracts.py": {
+        "sha256": "7de4f3c8dee25bd51796f1b6bcf73741b75916cee2afd81ad2639b0008bc1e0e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ae374e3ccbb9c87b0428a39ab14006b7fe18b7ee2d48338ba27c336287754086",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/corporate_train.py": {
+        "sha256": "e74b00c276bbb9ed32d3a7b222aee1b2db8b6cf6ef8b565a217e894fcff44cf2",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "e74b00c276bbb9ed32d3a7b222aee1b2db8b6cf6ef8b565a217e894fcff44cf2",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/dataset_audit.py": {
+        "sha256": "3f144df6698f1f9a70ddef5730bcc35df45fa8c7866108ff64ba8adf527a0308",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "3f144df6698f1f9a70ddef5730bcc35df45fa8c7866108ff64ba8adf527a0308",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/dataset_builder.py": {
+        "sha256": "9073fec221010302900173e02ad11ba53c15448ff5e5925582d20645920ddcb5",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8348e699ac9e129cc6e4356265d9b64b2158b30d3b8d7321acae2439857deefb",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/chrome-devtools-mcp/prepare_chrome_devtools.py": {
+        "sha256": "f7fbd38690e1e30ca4b1883117b65b4c6eb28fb3fecd9087efe9a6667aa0e82d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f7fbd38690e1e30ca4b1883117b65b4c6eb28fb3fecd9087efe9a6667aa0e82d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/annotate_case.py": {
+        "sha256": "28c85dc07219ad02b502b06f91d22d0c081cf7d7d5351336016b1f932556adb4",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "28c85dc07219ad02b502b06f91d22d0c081cf7d7d5351336016b1f932556adb4",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/build_cohort_index.py": {
+        "sha256": "59af2d22cabd5bb50cb03b78777ed8ff0770af8eb15a6815b6cbecdcd25c4b5b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "59af2d22cabd5bb50cb03b78777ed8ff0770af8eb15a6815b6cbecdcd25c4b5b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/install_directory.py": {
+        "sha256": "2425fd775e492979b240a038bd0ad3be026b672eb0451a5240d43b2d3d27d5cb",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "2425fd775e492979b240a038bd0ad3be026b672eb0451a5240d43b2d3d27d5cb",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/operator_case_policy.py": {
+        "sha256": "ec03ab735c1093050a047e46a6ac1123d02e59275c04900d9bc916ec77759be1",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ec03ab735c1093050a047e46a6ac1123d02e59275c04900d9bc916ec77759be1",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/operator_client.py": {
+        "sha256": "ef4515252fda404ee123295fe66021c684157bbea6c440f0ba7463f06ab7da41",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ef4515252fda404ee123295fe66021c684157bbea6c440f0ba7463f06ab7da41",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/operator_native_client.py": {
+        "sha256": "ef997531c7e863e1876ef18ea87bfe6984ec3deb2f866fa5949546a20d98fce7",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ef997531c7e863e1876ef18ea87bfe6984ec3deb2f866fa5949546a20d98fce7",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/operator_prepare_materials.py": {
+        "sha256": "7b613f85286d59df765f66c9c7d83baa1daf5a5de8ce49657c62fd5061501c87",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7b613f85286d59df765f66c9c7d83baa1daf5a5de8ce49657c62fd5061501c87",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/prepare_case.py": {
+        "sha256": "02418024933f7db07d650b9a4113494454e71f06adacfb94aba2bf734b7b429a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "02418024933f7db07d650b9a4113494454e71f06adacfb94aba2bf734b7b429a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/provision_materials.py": {
+        "sha256": "c0798b8cd0599a3809bf06167ef53cfbb2106b2972ec5e3fad736e7b944155e9",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c0798b8cd0599a3809bf06167ef53cfbb2106b2972ec5e3fad736e7b944155e9",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/publish_campaign.py": {
+        "sha256": "2231b5a2106c1718f27f0c078e22a8211541d2a6879a4ab3804543baf9e19d45",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "2231b5a2106c1718f27f0c078e22a8211541d2a6879a4ab3804543baf9e19d45",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/reschedule_registries.py": {
+        "sha256": "284ef1317bc0eeb14e99cd16cb8194e8e8a528a9fb40d8a7449ada5cd56dd195",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "284ef1317bc0eeb14e99cd16cb8194e8e8a528a9fb40d8a7449ada5cd56dd195",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/run_case_capture.py": {
+        "sha256": "21bf05cc78141dfcce4ccad6f972521ee41069dbc652ab5fefe6cadcde010306",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "21bf05cc78141dfcce4ccad6f972521ee41069dbc652ab5fefe6cadcde010306",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/summarize_results.py": {
+        "sha256": "fb8ca84ba7c01da0e2d3a062f4f542f7b1e90fcfd38bbd7839ac215812a802ab",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "fb8ca84ba7c01da0e2d3a062f4f542f7b1e90fcfd38bbd7839ac215812a802ab",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_annotate_case.py": {
+        "sha256": "16c45dacde89c5ceb5f9a0f6e978731916657e68ca59eb6c1e7c3fb562e50475",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "16c45dacde89c5ceb5f9a0f6e978731916657e68ca59eb6c1e7c3fb562e50475",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_build_cohort_index.py": {
+        "sha256": "4575fb367002ad14a23b1a79bba5fdf106f9b3f2eda1cc7e35ab16d39ffeee71",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "4575fb367002ad14a23b1a79bba5fdf106f9b3f2eda1cc7e35ab16d39ffeee71",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_operator_case_policy.py": {
+        "sha256": "a067afba36e1f2253e4142b21b46e04ce1690d07424feb5af44e8f6f8e7f6a8c",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a067afba36e1f2253e4142b21b46e04ce1690d07424feb5af44e8f6f8e7f6a8c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_operator_client.py": {
+        "sha256": "324dfcf64f165192894fce94d2b046bd6078645e9015f68311280240d262f917",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "324dfcf64f165192894fce94d2b046bd6078645e9015f68311280240d262f917",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_operator_native_client.py": {
+        "sha256": "b7fb3de2d7c0a70aab33c29da5dce2c8e7678f49bb53b842b31b99620241b19a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "b7fb3de2d7c0a70aab33c29da5dce2c8e7678f49bb53b842b31b99620241b19a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_prepare_case.py": {
+        "sha256": "e8d46a70f307e4456cfb8a38f46a83565a4ac9cef78398a6ad4a32c6c9ff3aec",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "e8d46a70f307e4456cfb8a38f46a83565a4ac9cef78398a6ad4a32c6c9ff3aec",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_run_case_capture.py": {
+        "sha256": "f4f4c0506d85c3fbd59d81b0624de32b62bdd0ed445bda27c3683f870844d6b5",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f4f4c0506d85c3fbd59d81b0624de32b62bdd0ed445bda27c3683f870844d6b5",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_summarize_results.py": {
+        "sha256": "65e3a325e176efc2beb03edbc14906eb72952e5ce77b17b799d5c6bc4947692a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "65e3a325e176efc2beb03edbc14906eb72952e5ce77b17b799d5c6bc4947692a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/tests/test_traffic_client.py": {
+        "sha256": "d8621cda6acdd7469c6d975161f55e68610dae010f7d49507a1e1632b46806fe",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d8621cda6acdd7469c6d975161f55e68610dae010f7d49507a1e1632b46806fe",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/traffic_client.py": {
+        "sha256": "5c4f753deb1a08d8933a62d611eba0fdef759ff86fead05c6f24eae34f63867e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "5c4f753deb1a08d8933a62d611eba0fdef759ff86fead05c6f24eae34f63867e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/api_contract.py": {
+        "sha256": "f488585fff83aafe53d2a38476d6dbd44a8a201b8a8f001b5324a1e1bd4428f8",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f488585fff83aafe53d2a38476d6dbd44a8a201b8a8f001b5324a1e1bd4428f8",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/capture_observations_v2.py": {
+        "sha256": "a2d33d5c84bbde664399f767d606538d0d4ceb30ebaa2603c7626aa9c582eb47",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a2d33d5c84bbde664399f767d606538d0d4ceb30ebaa2603c7626aa9c582eb47",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/corporate_api_v2.py": {
+        "sha256": "844737a1d38255915dfc436a8ae8a4bb48d5f4cfeddfd120e0c55f7a46e7d14e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "844737a1d38255915dfc436a8ae8a4bb48d5f4cfeddfd120e0c55f7a46e7d14e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/operator_install_config.py": {
+        "sha256": "6e60a9704b0475ea9a662ff62dbf3935a8f8ed386681927f95d10ea99ad32ebc",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "6e60a9704b0475ea9a662ff62dbf3935a8f8ed386681927f95d10ea99ad32ebc",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/operator_stage_release.py": {
+        "sha256": "6efbf069fdffb0c9e0f592c4c7568435c82698caf1a1f0dfe4d74b8b35598405",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "6efbf069fdffb0c9e0f592c4c7568435c82698caf1a1f0dfe4d74b8b35598405",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/prepare_windows.py": {
+        "sha256": "8236ff88c4e835f99644999ba7989cd01ae1d33df4dd8b849bcdae9456a90052",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8236ff88c4e835f99644999ba7989cd01ae1d33df4dd8b849bcdae9456a90052",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/stage_release.py": {
+        "sha256": "a3050b35b3b9be1a0a67a3dde95e9b516228622ebe752586ff5948d51701aabe",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a3050b35b3b9be1a0a67a3dde95e9b516228622ebe752586ff5948d51701aabe",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/tests/test_api_v2.py": {
+        "sha256": "87120f691f5ea55fab00bb6864a55d51126ecb5aa7ff81db2b943ebf2526dc23",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "87120f691f5ea55fab00bb6864a55d51126ecb5aa7ff81db2b943ebf2526dc23",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services-v2/tests/test_operator_install_config.py": {
+        "sha256": "17d6efd33bb2ae558f99196ec6f8925e45cbdf2be6a8e3cc72a48a111f1649c3",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "17d6efd33bb2ae558f99196ec6f8925e45cbdf2be6a8e3cc72a48a111f1649c3",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services/capture_observations.py": {
+        "sha256": "845b93e5e160fbac8135439c19f291aeef7cd57d844c434ffeebfabe1bcbdcfb",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "845b93e5e160fbac8135439c19f291aeef7cd57d844c434ffeebfabe1bcbdcfb",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services/corporate_api.py": {
+        "sha256": "f197c2dd5fed016d59e913ff447e1076738be0d23abeb331b759dbbdb7f71cca",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f197c2dd5fed016d59e913ff447e1076738be0d23abeb331b759dbbdb7f71cca",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services/exercise_client.py": {
+        "sha256": "930a115fcdb1612bca6c43f5e4e6a3bcb5b5af2933488b6fcdc463d8504da4c2",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "930a115fcdb1612bca6c43f5e4e6a3bcb5b5af2933488b6fcdc463d8504da4c2",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services/normal_client.py": {
+        "sha256": "832b7121ca4c9c921bc976f77bc83407a2a1e717dca69c44ad8b4fcf91768349",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "832b7121ca4c9c921bc976f77bc83407a2a1e717dca69c44ad8b4fcf91768349",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services/prepare_bundle.py": {
+        "sha256": "e60ae1b4325f4172ab8d5e4112c26c64e581555a1084b2a49088eb5459e20ead",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "bb98b39e1ded05c1b0f7b8ce7eaab9952cd5010f4bf28ac19a9a2dd64bb43e86",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services/prepare_measured_stream.py": {
+        "sha256": "c83936bbff10450e3257a15208fa1b9ec4351499c70fd9da83dd1592636676ca",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c83936bbff10450e3257a15208fa1b9ec4351499c70fd9da83dd1592636676ca",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/corporate-services/prepare_measured_windows.py": {
+        "sha256": "bcb907c61193c1e9f13c7d941bebd72fd72553dc4571d2fd1f80196cfad49d03",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "bcb907c61193c1e9f13c7d941bebd72fd72553dc4571d2fd1f80196cfad49d03",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-mcp/eveng_compat.py": {
+        "sha256": "8c7a03d6a31a955c64a373145ca04c9026502d6ced55ca233517a67d56485841",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8c7a03d6a31a955c64a373145ca04c9026502d6ced55ca233517a67d56485841",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-mcp/run_eveng_stdio.py": {
+        "sha256": "1463996454a02ddd4de1741ac3adc133e9331b7697c6a78d75b0642edebca289",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1463996454a02ddd4de1741ac3adc133e9331b7697c6a78d75b0642edebca289",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-mcp/smoke_eveng_mcp.py": {
+        "sha256": "40e02a936f6e97de41fb966331045b7bb90c79a55ccc177dbd0bdab82e628257",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "40e02a936f6e97de41fb966331045b7bb90c79a55ccc177dbd0bdab82e628257",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/eve7_preflight.py": {
+        "sha256": "ea7b98aac8db513c9276eb4cfc835dbca5dc6d786b4c5735f049aaa5dbcd4d9c",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ea7b98aac8db513c9276eb4cfc835dbca5dc6d786b4c5735f049aaa5dbcd4d9c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-persistence/guest_boundary.py": {
+        "sha256": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "4c173cda0034c6397a123b561f4eb0d747a1588310f9e28e10999aac53b501b8",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-persistence/install_persistence.py": {
+        "sha256": "c81cc4033649a08b809ead97d85b66de26beff60e1a09fb0df1b89167027ad8b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c81cc4033649a08b809ead97d85b66de26beff60e1a09fb0df1b89167027ad8b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-persistence/test_guest_persistence.py": {
+        "sha256": "a1a6be7bfbdf0a7a06247a5e043c63014f86afa65e916c34ec988d3dcbe21b59",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a1a6be7bfbdf0a7a06247a5e043c63014f86afa65e916c34ec988d3dcbe21b59",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-policies/operator_edge_services_routing.py": {
+        "sha256": "e8b774a4f5818988229cc32002af8f1ba391e82a091b0ed7b901a838d8743e27",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "e8b774a4f5818988229cc32002af8f1ba391e82a091b0ed7b901a838d8743e27",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-policies/render_guest_policy.py": {
+        "sha256": "8b93c3f1ba904da78a50610a7c55e037d97a603c033f21e7ead54b7283be49da",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8b93c3f1ba904da78a50610a7c55e037d97a603c033f21e7ead54b7283be49da",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/guest-policies/test_guest_policy.py": {
+        "sha256": "814317c39790b46b73d741fb2522125b3293a92ebce04ea0b06889d8d26d6cd0",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "814317c39790b46b73d741fb2522125b3293a92ebce04ea0b06889d8d26d6cd0",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/managed-policies/first_apply.py": {
+        "sha256": "15e8478c2ff54ef68e392ab6d27917639b1cf6e1d0da581314a7b99b396aa6ec",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "15e8478c2ff54ef68e392ab6d27917639b1cf6e1d0da581314a7b99b396aa6ec",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/managed-policies/render_managed_policy.py": {
+        "sha256": "fa6ae27905641d1be8247bf2ec28ca6e25165acd07b55a08e328e086b4197826",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "fa6ae27905641d1be8247bf2ec28ca6e25165acd07b55a08e328e086b4197826",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/native-services-migration/native_migration.py": {
+        "sha256": "3e1d285e578b760aa931885f62c4aafcd78fb1997128f0a876554b6fbe024684",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "3e1d285e578b760aa931885f62c4aafcd78fb1997128f0a876554b6fbe024684",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/native-services-migration/rollback_native.py": {
+        "sha256": "538eb23cd831b086ca00a7073196622a021730d7e93eb38d3bccd738a943963c",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "538eb23cd831b086ca00a7073196622a021730d7e93eb38d3bccd738a943963c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/render_host_guard.py": {
+        "sha256": "8ab78b612247db05aa795c89be2070304623d42b94013aebabdaf899c9c123fd",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8ab78b612247db05aa795c89be2070304623d42b94013aebabdaf899c9c123fd",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/validation/operator_boundary_probe.py": {
+        "sha256": "71875a82f0047a7f5ea634b06d3b7c00e2dfc330771c8a0c24835545794ec9fa",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "71875a82f0047a7f5ea634b06d3b7c00e2dfc330771c8a0c24835545794ec9fa",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/validation/operator_owned_guard_apply.py": {
+        "sha256": "b9419e7da43aa64930e005c68c5ea61fa6b0bb836757b17e7e67a360f89e203d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "b9419e7da43aa64930e005c68c5ea61fa6b0bb836757b17e7e67a360f89e203d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/validation/operator_owned_guard_packet_controls.py": {
+        "sha256": "7dc68fde82c89f451d1763e71405c7b52568e11134198224c5af7d6be4fdb860",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7dc68fde82c89f451d1763e71405c7b52568e11134198224c5af7d6be4fdb860",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/validation/operator_owned_guard_packet_recovery.py": {
+        "sha256": "fe065a636842340daa07db596102221b9dc4be7416332bd1dbfcabd63d00dd3b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "fe065a636842340daa07db596102221b9dc4be7416332bd1dbfcabd63d00dd3b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-network/validation/operator_refresh_eve7_inventory.py": {
+        "sha256": "204ac03efe806073b943e42086eb9f55399c24ce8bd07d800f108e3541124153",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "204ac03efe806073b943e42086eb9f55399c24ce8bd07d800f108e3541124153",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-operator/operator_console.py": {
+        "sha256": "3dade8458a04c0f7ffdbbb82a484f5a7ba1145630bad1e8bfeb6a15e9ede9b51",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "801d4daf3305d33edc87d1a2aced3ab1aab1658c9ae1d59d3ac2feb43188410c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-operator/operator_contract.py": {
+        "sha256": "f2cc31c919857938a0ff6e0e992a379f5d937360490e4671e61d78eea96b06c0",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "712f23f1c7b4c6e16f1244dbb546c3b24289b777542dc24a3e594ab45c00ea93",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-operator/stage_native_client_console.py": {
+        "sha256": "7c634159790b64ec491e4e1538a5fd237d940f1cd7ceb111609b2eb59a2461bf",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7c634159790b64ec491e4e1538a5fd237d940f1cd7ceb111609b2eb59a2461bf",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-operator/stage_users_offline.py": {
+        "sha256": "39a49bef1cbeeadb79ab5f75878a4126fca88fa32adacb3e65454588035f8c61",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "39a49bef1cbeeadb79ab5f75878a4126fca88fa32adacb3e65454588035f8c61",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng-operator/test_operator_console.py": {
+        "sha256": "c412c0442f3a54709204417915b8e5f519a955cdbcbc6b4965ac8683c649fa93",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a1fc887466d0e3655a1ab26a66d80816a3601739cb6cd4f073da8bbee7d5017e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng/monitor-eve-iso.py": {
+        "sha256": "c0dafe3a261f2d6fd0be465288c8f69f5012eb2185ec838595077dad7cafb9c8",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c0dafe3a261f2d6fd0be465288c8f69f5012eb2185ec838595077dad7cafb9c8",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng/presentation/render_presentation.py": {
+        "sha256": "a1e306ee1bb53141c0506072c17b863c276dfd9044b1c73be7a81833a1bc020b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a1e306ee1bb53141c0506072c17b863c276dfd9044b1c73be7a81833a1bc020b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng/role_image_config.py": {
+        "sha256": "7096f0e1b605b2b58a9600a1a6174c910aa3a100da3c3f00fdf618224402b39d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7096f0e1b605b2b58a9600a1a6174c910aa3a100da3c3f00fdf618224402b39d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng/stabilize-management.py": {
+        "sha256": "54754d51148688a612543a5a41df386bafe470c1a15ebcb4adc31a995de4cef6",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "54754d51148688a612543a5a41df386bafe470c1a15ebcb4adc31a995de4cef6",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/eve-ng/storage-write-probe.py": {
+        "sha256": "fb6079199b79138e3e40a7e98a670def6295d7145f706b2c236e40442af4c612",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "fb6079199b79138e3e40a7e98a670def6295d7145f706b2c236e40442af4c612",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/collector.py": {
+        "sha256": "db583e871254908f9c5d6fac390b6adbad769380ca222aba709e6bbdea34e51f",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "db583e871254908f9c5d6fac390b6adbad769380ca222aba709e6bbdea34e51f",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/install_context.py": {
+        "sha256": "c0a6d09494c807e2ffae05ac72282935336e6c935bdbead72424fc38f5ba0654",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c0a6d09494c807e2ffae05ac72282935336e6c935bdbead72424fc38f5ba0654",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/native_v2_context.py": {
+        "sha256": "1988b2b4de36163d6463336dfd254b923af97c291b2e444034b8cbc0fc2a31c0",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1988b2b4de36163d6463336dfd254b923af97c291b2e444034b8cbc0fc2a31c0",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/native_v2_contract.py": {
+        "sha256": "5de578a2eb9c0a9f440a24e484c9c455d05d053557f67160c961f70115e95d45",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "5de578a2eb9c0a9f440a24e484c9c455d05d053557f67160c961f70115e95d45",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/native_v2_producer.py": {
+        "sha256": "6866dd93d10db5a1ff3b26cf18ef9d2da31c411826add601414f0e4988498b80",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "6866dd93d10db5a1ff3b26cf18ef9d2da31c411826add601414f0e4988498b80",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/operator_activate_development.py": {
+        "sha256": "d5e4b934aa76a64445c03666d28078bb387062d0a5745929f128fef8af015a7d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d5e4b934aa76a64445c03666d28078bb387062d0a5745929f128fef8af015a7d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/operator_capture.py": {
+        "sha256": "7ba573d296bfef1592e4885ab1c3ed84b1a13a792928ae275db47d248e5a8119",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7ba573d296bfef1592e4885ab1c3ed84b1a13a792928ae275db47d248e5a8119",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/operator_install_context.py": {
+        "sha256": "71eb6cf130c3554a271a5f8d3df3dd77d232f1c3353b54620b185e590ae3b8e3",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "71eb6cf130c3554a271a5f8d3df3dd77d232f1c3353b54620b185e590ae3b8e3",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/operator_stage_source.py": {
+        "sha256": "28d37ae0d6c49dcd8b6276f1af4873558c95319d512de8cb7b03cceba80d9d02",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "28d37ae0d6c49dcd8b6276f1af4873558c95319d512de8cb7b03cceba80d9d02",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/prepare_windows.py": {
+        "sha256": "cf10f0ee467b03027083baf514d62b7eefc10eb7b6c6d6f2ce8ba6f6850aa90e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "cf10f0ee467b03027083baf514d62b7eefc10eb7b6c6d6f2ce8ba6f6850aa90e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor-v2/service.py": {
+        "sha256": "08d6746f21c3b005f77121d8121ab90e05bb7598a4a52e220723c955122739eb",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "08d6746f21c3b005f77121d8121ab90e05bb7598a4a52e220723c955122739eb",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/client.py": {
+        "sha256": "1dca83bb02e620acfae11e4d55914a454991492be17a2706860f152eb8ede616",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1dca83bb02e620acfae11e4d55914a454991492be17a2706860f152eb8ede616",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/collector.py": {
+        "sha256": "d221d4e1a384449f5f60c57799eb81de8edc5ca40804bc6cb080bdd980292b8b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d221d4e1a384449f5f60c57799eb81de8edc5ca40804bc6cb080bdd980292b8b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/contract.py": {
+        "sha256": "b6ffbc4cfd5e7ee4e0e2cbca599c8cc5fb39731f149d059413c0b7603b381653",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "b6ffbc4cfd5e7ee4e0e2cbca599c8cc5fb39731f149d059413c0b7603b381653",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/evidence.py": {
+        "sha256": "26da94e18e8cc6e041dc42b91836800fbf5bb81e1444620958b4298a62550a68",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "26da94e18e8cc6e041dc42b91836800fbf5bb81e1444620958b4298a62550a68",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/install_guest.py": {
+        "sha256": "d979255cfa8baed19c1a08661b2ca74da3a735901861325c50ec06e469cc9c62",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d979255cfa8baed19c1a08661b2ca74da3a735901861325c50ec06e469cc9c62",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/native_pilot_operator.py": {
+        "sha256": "c7d0806ad6cac686140cda6088058ec272c874225dd31669d5d82f55c995db8d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c7d0806ad6cac686140cda6088058ec272c874225dd31669d5d82f55c995db8d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/operator_activate.py": {
+        "sha256": "7de2149d191d107c8faeac9ec85a1b3edc4e7b054ceb3f693262f7165d943528",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7de2149d191d107c8faeac9ec85a1b3edc4e7b054ceb3f693262f7165d943528",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/operator_prepare_install.py": {
+        "sha256": "ee68543fc917ac89dbd254aecc7019bfc649bacfa5a2df0db9599de5908bc738",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ee68543fc917ac89dbd254aecc7019bfc649bacfa5a2df0db9599de5908bc738",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/operator_readonly_preflight.py": {
+        "sha256": "d3ede57e204084d1e1b9099faa564cc5db3dc5a22c627e6a9b1163abace644c1",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d3ede57e204084d1e1b9099faa564cc5db3dc5a22c627e6a9b1163abace644c1",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/operator_update_service.py": {
+        "sha256": "1c1a61ca5e5f3ac7f42bf4bb633995fe5fbc4043aaf47f24e806432d1ea555e5",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1c1a61ca5e5f3ac7f42bf4bb633995fe5fbc4043aaf47f24e806432d1ea555e5",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/plan_deployment.py": {
+        "sha256": "e48cfe89262c44fd778d5b49224d8015089a158258d37a0281a5ec969379dccc",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "e48cfe89262c44fd778d5b49224d8015089a158258d37a0281a5ec969379dccc",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/prepare_credentials.py": {
+        "sha256": "1b6514701dbdcd17e4de28dd16a9ab3201987cb56551b92cec631a415bc2fe24",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1b6514701dbdcd17e4de28dd16a9ab3201987cb56551b92cec631a415bc2fe24",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/prepare_windows.py": {
+        "sha256": "6b8401bd3cedf87854ba2c6877246c4da04d4b0a5ec10aa2c1c9684afbee6707",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "6b8401bd3cedf87854ba2c6877246c4da04d4b0a5ec10aa2c1c9684afbee6707",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/native-state-sensor/service.py": {
+        "sha256": "d8c1b1377c9bf086ecafc51559cc48019599b8db721df4d7b152cd2e091c3cef",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d8c1b1377c9bf086ecafc51559cc48019599b8db721df4d7b152cd2e091c3cef",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/soc-runtime/stage_runtime.py": {
+        "sha256": "5e116717fbabbc0ca2e9f8d488aa385035e7afd772cf482035366db0ad52167a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "5e116717fbabbc0ca2e9f8d488aa385035e7afd772cf482035366db0ad52167a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/deployment/soc-runtime/verify_runtime.py": {
+        "sha256": "66554daa893e70b1b0af149c2dabc80dd679b13a968346371a3cf347055f9551",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "66554daa893e70b1b0af149c2dabc80dd679b13a968346371a3cf347055f9551",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/design.py": {
+        "sha256": "a2b4f3187de5be6bbc6dfc95b5e973c465100bf8230f8dd5832c86142478b21a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d64796e23ed787b769bd94bb8bfe0b1fc6b1b0a3dc2bd7db95f750016dbb7dec",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/diagnostics.py": {
+        "sha256": "e870f75cfae2ea475b56dadaf0aa2fdf29712a27bdf0d06b3384845f07a19bd9",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "96f03fefddd7c0a6eff4e3347990fb76213937dbc9603536d38733e87628babb",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/enterprise_applicability.py": {
+        "sha256": "e097b8364b4afbad30e0a7b8989b7b80d5b9f45fc45626976954ec3f13e9d21a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "e097b8364b4afbad30e0a7b8989b7b80d5b9f45fc45626976954ec3f13e9d21a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/enterprise_context.py": {
+        "sha256": "576c6e68a3c59835c95b8fe8a386185a6c48b3d708c69e1ee37a779e66d78ebe",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "576c6e68a3c59835c95b8fe8a386185a6c48b3d708c69e1ee37a779e66d78ebe",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/evaluation.py": {
+        "sha256": "b18ddbbb05b8424a53636a328992855953b6b451e5c5a88d39804289e4204f7e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ab20540e25ceb6e91d85ba898bedacd5f51eb8887b601379977bbe055de8a6a7",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/evaluator_runtime.py": {
+        "sha256": "e0e432798c2101118c647109a9e38fddcdab75b659314064e348163e1f4d5b06",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8424eebea94d02b67d1cd5965b7c2d661c244204c7cc21b35fd9ff997b00137e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/eve_telemetry_ingest.py": {
+        "sha256": "7c24cfaad05632ef3daa0df6d0156ea5ee7536e2f66e95b0da10c92ec4c99d49",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a670018e8c431e300c83948c9ea837533d6349ca5151f19df4295d514b85d473",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/experiment.py": {
+        "sha256": "f5ca1bab37f3dbabaf4720dd8d6dbfe6e60b2585a3d33869d10927a3a9dd3ac9",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "515dad12be57eb67ecbdf7d4c8a0a7aa6b979b2d79ad755c2d510adadb3f74b3",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/external_ctu_idseval.py": {
+        "sha256": "1316f324874b2ac40f764b20494199233b2cfb820c9ec637903509abd704b6cc",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "80dd4ea08aa3ffc8481ec2342c56a444a5a0c613be6c003d5e166f8de8741cc6",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/final_stats.py": {
+        "sha256": "2b9668861a6f3a19012403474078d8bb971b950ca1f194ea3eece0b6acece6f7",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "944af85d5d3ba3086e1d3b82f35c0ce7a27601e3a01d74d30612a9257c72f58b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/final_validation.py": {
+        "sha256": "03e71971e60175c3e147e12c24a00adbbdd6d9d3cd4a86ffeae61a4fdd5764e7",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "e83c7f40bbe83fcc14241e79776f5c5f73e52d580c210ea202dba98e3afd7240",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/generate_r07_fixture.py": {
+        "sha256": "b4c8c19d439ad5cbc544132e653b4b5dac6c7cf2add921d836b065c9c424f861",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "4f894fe62c1320a0b7b85724ae859d4c3a6a653a3edf6ebbab01a964c97549d0",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/method.py": {
+        "sha256": "848ec8c38ed6a46ac76116a001317bafb7c3aa954820abe888a4ffac920ebd38",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d4670df5efb8580e055ed3fe903d1605d4c5bedc72b7a74a22d42b59402ef0f0",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/online.py": {
+        "sha256": "7cc508db4238dfac292a03d28d3ad0e8ed20b7503151d613c70ea03a4e5ddccf",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "eec9a0375b34636f5c1ca302872d2a2ad43a7478c1c1291163d7e0a41b7c1cb6",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/q2_support.py": {
+        "sha256": "8d26b4c42ac34cbedb8fad1ecd7094d81b79a217e3bc6a2fa7ffc883db893fbb",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8d26b4c42ac34cbedb8fad1ecd7094d81b79a217e3bc6a2fa7ffc883db893fbb",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/r07_experiment.py": {
+        "sha256": "2f7a6b4ec0c5a6e7aa970ad59a687e60b41a546c24e022ea415f02cc8b7fd859",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "6db0511e02db715df3d1f144663f171ed5bab14870823405c177140613874bb5",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/r07_features.py": {
+        "sha256": "1795837d9c2c8b5ac9a76b06fcf0b68c0f21cce2198df72b5e5a04f8f636218a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "211bfadf286b64fa5b864e179dcb36718671543e3dd67f479b3da25da98bf86c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/r07_models.py": {
+        "sha256": "65ca8b818f38f39ab5c3a8d618812d87b3edd482c921bf3c70f026ac213f04ac",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "385f54df8432d1176d4fefdb60350da2912d84da5d40d92da6faac7ce2443e6a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/r07_pipeline.py": {
+        "sha256": "d6de9587979c0c97d8008a6ccff32ace6975662fa9b82efa1d7a3db03fc2aafe",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "95a4f6b9e7782ba70cb48e8910ddd4d965adcd1d60b5ad21df8aabba31ee490c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/r07_scenarios.py": {
+        "sha256": "1184786db432ebb60c7f0920b50ef0fd06f7c3bb3b1fdd5cac75639f2ad39465",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "bedfed41ecd80afec276a28b119342549ce9efcda96ae863923b08f294695610",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/r07_train.py": {
+        "sha256": "97fc1ae549430b5047df9adeea7ebfa36e998f8a3dbd5b2c9e1e4c29a9d12d82",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "00b697221aa7c16bbcf9c30c03cf66bde771fe6ec52342e7c281edd8b4adb133",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/selection.py": {
+        "sha256": "0ac07371af8c40a628575e80cea725a150efc762a9b2036609b94af64f23ef5a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1f8af4ec93fdfe258612de58c485283d4a56ef29105bcc4820011ecadb490e5d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/sequence_model.py": {
+        "sha256": "17ca3e237c3bd8904d0b788d00fe3149de429d67ccf1a3dde9a6a40fb7c296de",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "303afcc95eb0a3d9a7f2cb39e2aff761ad3159aa740253b63f70fa38dc66012e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/session_analysis.py": {
+        "sha256": "a45b03f379eaaf9a1d731b0ee2d0ebce0c9cf5f423f2ce311979f73fc8c7bc3e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f2feb329a030adeaf196a9d1dea7581590cfbbcc522a2feb4e56b6d67191f674",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/source_trust.py": {
+        "sha256": "0855d74e6699b66e37be3753e62b043d96679d8fbfc30d381d1747638b0a9167",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "bc1ef9e59e2ad401150949426f58bf2fd2a1a623cd61eb99a82f7a83cb403e79",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/state_estimator.py": {
+        "sha256": "bd97c7869f61602c417cd881e446bd348702691bcfc63d3c4ab6725647f6d83f",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7695b1ed56ac2e9db49fbba827378a0eb88998d38ce5479c4a1afecd55bab884",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/technique_classifier.py": {
+        "sha256": "91dd1439c206e79e18fecfe3d56f46197c7406f770fc2c5c448b180a16ba9bfe",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "200a3f1310c35be55835ca0fb55f251f569dec6fb678f61da1427abb87a77e3c",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/telemetry_adapter.py": {
+        "sha256": "0a7d84ac9a0e2c56e0d383c0ad29573b5089ff533c6e69d1f049451842ad7ecf",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1fce3a97c5cb2721d7f1b199d7f06cbaf8ac3a860e0e21216e1ba8a8c6931098",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/testbed.py": {
+        "sha256": "e80563e53ad016b963c94b71e9023512451e1cf300aea7afee5dce457b7c9f0a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "92387bce4ed14d0080bc45391c5ce8fdaa0e1130b9cf36d27a29d409f0918924",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_authorization_evidence.py": {
+        "sha256": "fb30984f5c7b5543cc7713be5e2bbbb95affa35561dfcafd40680742c326120b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "fb30984f5c7b5543cc7713be5e2bbbb95affa35561dfcafd40680742c326120b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_authz_context.py": {
+        "sha256": "20f607dcd83e8f398e2433fc4ae2eab4a921a1e0dadcc5eabf0232fa2286d915",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "20f607dcd83e8f398e2433fc4ae2eab4a921a1e0dadcc5eabf0232fa2286d915",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_cohort_materials.py": {
+        "sha256": "cc1575872583aa25bb471cde929dd48700592d30de4f3d0437fe411d200462dd",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "cc1575872583aa25bb471cde929dd48700592d30de4f3d0437fe411d200462dd",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_corporate_authorization_train.py": {
+        "sha256": "d01a26139e720d1ba8b6f71aee89ac158365509808da50799c3708fb35c04ae3",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d01a26139e720d1ba8b6f71aee89ac158365509808da50799c3708fb35c04ae3",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_corporate_bundle.py": {
+        "sha256": "48f8905f929a3da4355788a5f97ef7960feee0df6298c459eb9ea412ff3e916d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "48f8905f929a3da4355788a5f97ef7960feee0df6298c459eb9ea412ff3e916d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_corporate_capture.py": {
+        "sha256": "1494dd6add68f2205392a1906a8e86186e86b0535f8a8628bc8a78f6f5126c36",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1494dd6add68f2205392a1906a8e86186e86b0535f8a8628bc8a78f6f5126c36",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_corporate_exercise.py": {
+        "sha256": "3f2edfa3834954e54b1c25d8fa03830fa4fb8c25bfbe4f5386aecc682f8ea0f3",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "3f2edfa3834954e54b1c25d8fa03830fa4fb8c25bfbe4f5386aecc682f8ea0f3",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_corporate_native_features.py": {
+        "sha256": "f4246603d424d010ebdb95d7748e865509baad7c3e84dcc6f237d50925bfc3c2",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f4246603d424d010ebdb95d7748e865509baad7c3e84dcc6f237d50925bfc3c2",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_corporate_services.py": {
+        "sha256": "46226c0facc0ff5d3bc503dd8597625240435a3b9e1e0a07bc2472a82d621cc3",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "46226c0facc0ff5d3bc503dd8597625240435a3b9e1e0a07bc2472a82d621cc3",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_corporate_train.py": {
+        "sha256": "c9b1372720570df3a254beac8d4054a08891560ec318a64bed2f5fa1f8acba16",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c9b1372720570df3a254beac8d4054a08891560ec318a64bed2f5fa1f8acba16",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_edge_routing_rollout.py": {
+        "sha256": "130989b93cf70ea140d1919150c37aec738a3ffd4fc684f15b2f606e8e15dc3d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "130989b93cf70ea140d1919150c37aec738a3ffd4fc684f15b2f606e8e15dc3d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eve7_host_guard.py": {
+        "sha256": "f4699d3ae726ef4cfe1dda544c9b1a24992550b5438efacd4edc39bf94e15eb5",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f4699d3ae726ef4cfe1dda544c9b1a24992550b5438efacd4edc39bf94e15eb5",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eve_active_vm.py": {
+        "sha256": "18e8eb6b983a2f03686ac1cd14bd85e5e9ccd142dc688461bd8f6719928618ac",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "18e8eb6b983a2f03686ac1cd14bd85e5e9ccd142dc688461bd8f6719928618ac",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eve_download_retry.py": {
+        "sha256": "992623f0fe25797f53d124e39c37930d69d638599afc3bfa49713c484f04e123",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "992623f0fe25797f53d124e39c37930d69d638599afc3bfa49713c484f04e123",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eve_host_guard.py": {
+        "sha256": "7e0f99c16f7c296fa9c0f68b067c680e4de4c04fa2c59ca77f8a812bb8bf49ad",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7e0f99c16f7c296fa9c0f68b067c680e4de4c04fa2c59ca77f8a812bb8bf49ad",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eve_iso_downloader.py": {
+        "sha256": "2dd83e572f71226f2dab5faf5262b6e129ab09d160a2314112cdf675272941f0",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "2dd83e572f71226f2dab5faf5262b6e129ab09d160a2314112cdf675272941f0",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eve_iso_monitor.py": {
+        "sha256": "978fa7c597456e747e4bf00f73495a08f33e4c65d0d72250b56a9e1601531174",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "978fa7c597456e747e4bf00f73495a08f33e4c65d0d72250b56a9e1601531174",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eve_role_images.py": {
+        "sha256": "add1b143f572938e9b295b971803ead3e08cfe795e7d6416dec757a716231bcd",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "add1b143f572938e9b295b971803ead3e08cfe795e7d6416dec757a716231bcd",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eveng_compat.py": {
+        "sha256": "0a9ba9fad659c516cfbf9ab2b2150d080f5fc57c02bb85a86991152c76cdc545",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "0a9ba9fad659c516cfbf9ab2b2150d080f5fc57c02bb85a86991152c76cdc545",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_eveng_stdio_launcher.py": {
+        "sha256": "144fd6b5f545f44f3afb9a9e41b59f282918f792b4af0e795f172e04023e6d39",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "144fd6b5f545f44f3afb9a9e41b59f282918f792b4af0e795f172e04023e6d39",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_final_setup.py": {
+        "sha256": "11a95e402445c75eb9374be3eab751d0cb4f72d904579d5c13440f325deb94f8",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "3b56b6f1be81ba027bc27f46cf8d7aa41e6dd5818ceccf29dd599b386fc54028",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_final_validation.py": {
+        "sha256": "2d1306ab1bc9d13aa26577c6b73c55ad254dad53688008feb9b17dd673f566b5",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "930c4908b3b0ac5f97c69dd60566a555fc81965080d58e1b4e5e8c37b67133aa",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_install_directory.py": {
+        "sha256": "a5e8680a6beccba527f451b342cd831d8a99693b1f5418ab4ef682644fabd4ac",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a5e8680a6beccba527f451b342cd831d8a99693b1f5418ab4ef682644fabd4ac",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_managed_guest_policy.py": {
+        "sha256": "603897a8705f4bee498dfc9d200d277f99f66f9947bb089437c3c76c5fca2f27",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "603897a8705f4bee498dfc9d200d277f99f66f9947bb089437c3c76c5fca2f27",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_measured_stream.py": {
+        "sha256": "da72a7024139f5c691cf563ed7bfba93647cd4f984ae8a99a291de04995e0502",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "da72a7024139f5c691cf563ed7bfba93647cd4f984ae8a99a291de04995e0502",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_measured_windows.py": {
+        "sha256": "fef4f4c86447b8c646f49d151563d9241e6adb4a29a8a3ee375a9afa879e9c89",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "fef4f4c86447b8c646f49d151563d9241e6adb4a29a8a3ee375a9afa879e9c89",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_method.py": {
+        "sha256": "8fd4668a6d7e775336f39d0b2b60662a649910f3af3798fb7508c5fd14ead6a8",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f43b41e0aa0ad1f0e3b5f3f08c9dbcb471a9f0128a56e627d527626f1f6050ad",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_migration.py": {
+        "sha256": "06fb8cbe85b1386685d26f44dc6128072d4dc5e10d7f88658db0dd95e5ad4ce6",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "64a55a7469e44fd1893ed54ddf12010b8222d6e19b71cfc68a574c00ca25b9f4",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_client_console_stage.py": {
+        "sha256": "6f6f52b15bad159d97f8f76b6716b0a05351a82783e439bda8f527b827cc6661",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "6f6f52b15bad159d97f8f76b6716b0a05351a82783e439bda8f527b827cc6661",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_context_install_v2.py": {
+        "sha256": "95deddf41b6ca910c921abd4706df69121f52bd6196f38f09074511822f28b32",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "95deddf41b6ca910c921abd4706df69121f52bd6196f38f09074511822f28b32",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_context_v2.py": {
+        "sha256": "5d4c935dea258118c5e157c0bd9181177484a4fd308b6338141162885515e00d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "5d4c935dea258118c5e157c0bd9181177484a4fd308b6338141162885515e00d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_policy_migration.py": {
+        "sha256": "0e0d6a43da424d4e00a8fb049ae9dc3092fc4ad23b4a27e735b3f63655515b05",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "0e0d6a43da424d4e00a8fb049ae9dc3092fc4ad23b4a27e735b3f63655515b05",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_prepare_windows.py": {
+        "sha256": "821df77392c74a413c4683631f587a2947df10134a3eca4014a3d8cee099e5e9",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "821df77392c74a413c4683631f587a2947df10134a3eca4014a3d8cee099e5e9",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_state_sensor.py": {
+        "sha256": "b3a6d03f0e54fdc649558a6fd51d317058ce7955fa12fd9739a34306dfd7e7c7",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "b3a6d03f0e54fdc649558a6fd51d317058ce7955fa12fd9739a34306dfd7e7c7",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_state_sensor_install.py": {
+        "sha256": "1e518edaf1ebc8e9cf6b87063e499489eafc39c9a3de20ec9c7f77bce4aa9815",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "1e518edaf1ebc8e9cf6b87063e499489eafc39c9a3de20ec9c7f77bce4aa9815",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_state_sensor_pilot.py": {
+        "sha256": "3333ed7c318df3dc7d5d879ab94251658b0fd329f39138d9e577dd3668a65dae",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "3333ed7c318df3dc7d5d879ab94251658b0fd329f39138d9e577dd3668a65dae",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_native_v2_operator_capture.py": {
+        "sha256": "967590c5415077652321ae0a63133c75dd824065d3a597b83a22aab28107ff9d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "967590c5415077652321ae0a63133c75dd824065d3a597b83a22aab28107ff9d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_online_clock.py": {
+        "sha256": "f9bf27de21e67bf71eeb84d6850c375e9adbca61120a0765206175b8327af41d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "f9bf27de21e67bf71eeb84d6850c375e9adbca61120a0765206175b8327af41d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_publish_campaign.py": {
+        "sha256": "8ef380280982403ce3a64461d6619f766e0765d50d0082bda2ccb1002db24fbf",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "8ef380280982403ce3a64461d6619f766e0765d50d0082bda2ccb1002db24fbf",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_q2_runtime_admission.py": {
+        "sha256": "0663509e7c7b4c9a1a2a80c0693e6f37798985812ec635b8e352c895c7f7b59e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "0663509e7c7b4c9a1a2a80c0693e6f37798985812ec635b8e352c895c7f7b59e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_q2_support.py": {
+        "sha256": "7aa33ea1b8eed88e4413b68c31be9646b4d1cc602398e0650c5d6105846a83fd",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7aa33ea1b8eed88e4413b68c31be9646b4d1cc602398e0650c5d6105846a83fd",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r04.py": {
+        "sha256": "cc0f06f3e49d1122a23ddf1b457c615c2738532ee6eb704cd9534a3a49c15119",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "eec0919caacafa36e37aaebb9657ee7a15e4498f3b00dc28d5871d98aa34b0d2",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r05.py": {
+        "sha256": "2715e341246d731e6030b4509d9588783f35b24126cc5192a781374d62fbdf63",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "2356b3c014f516ba3b465cf2078643d4b7ebe2105ed5aebb90416de063826475",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_anonymous_context.py": {
+        "sha256": "3f1a62ca866c43c737564ebafad5e039436a856c90a6fb6b839d5b659d6f92a3",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "3f1a62ca866c43c737564ebafad5e039436a856c90a6fb6b839d5b659d6f92a3",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_applicability.py": {
+        "sha256": "eae6a1338f631eea867d15c915d8670d82877d3b25e4375a43ade05240defd5f",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "eae6a1338f631eea867d15c915d8670d82877d3b25e4375a43ade05240defd5f",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_collection_outcomes.py": {
+        "sha256": "d72ac76e29749e53c7153263d1c62701f09ffb947fe37d39c1fdabaad4852c1a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d72ac76e29749e53c7153263d1c62701f09ffb947fe37d39c1fdabaad4852c1a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_context_augmentation.py": {
+        "sha256": "070cef08646974cc96dfed19a6851e38c97a5df848a03c372b6595f67cc6a1da",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "070cef08646974cc96dfed19a6851e38c97a5df848a03c372b6595f67cc6a1da",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_corporate_output.py": {
+        "sha256": "abe413005a2faeffbe5775e30aa3d955006b7cc7be89bcee052b0ea261056aa6",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "abe413005a2faeffbe5775e30aa3d955006b7cc7be89bcee052b0ea261056aa6",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_dataset_audit.py": {
+        "sha256": "44371e1f8ebfd439b74da414e69f41415a50dc5a6426b7aee90ee914bf7d5e33",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "44371e1f8ebfd439b74da414e69f41415a50dc5a6426b7aee90ee914bf7d5e33",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_decisions.py": {
+        "sha256": "2bc73dd43797c98da31c3a6996c6e73b481b25589f59bbf8444136b363ec9271",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "2bc73dd43797c98da31c3a6996c6e73b481b25589f59bbf8444136b363ec9271",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_enterprise_context.py": {
+        "sha256": "c89759321ca444be35bba32f41f4476bc13fdf4c05854aea99000060450ee1a6",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "c89759321ca444be35bba32f41f4476bc13fdf4c05854aea99000060450ee1a6",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_experiment.py": {
+        "sha256": "e3da9b2201057a6cb6d5e2ccee0e481fcfeb9e28593649238393a67559ffcc09",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7e99c851b494fe303eda992f754d076e04d0446c6eb8b63fe707b15a06e09b3a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_external.py": {
+        "sha256": "3cff3e707b6515fad8cef22c8e68366cca11e8fc651ddce3f6d84b993b8e0691",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "b018c0ad8765d0db4fc7d644a245f7f8ae34651db0675d3d078baed9c9b60d0b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_integrated.py": {
+        "sha256": "db5f450ec04452858baaacd34e10450884f9e7dbd0988b503a309131bdbb4f7d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "34716eab6984f5134590820be5fc3dcd21ea64e81197ace9cdd4aea491856c74",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_m0_m3.py": {
+        "sha256": "d84d4ee0ebbc3a24618f5a18dd4324540eaf4ea97689f1056a935ed9d3d2febb",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "6067acb737bd32c6a61b919105a2d570823f17fe5b8283a00b155509a5427222",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_m4_m9.py": {
+        "sha256": "7e0e9ad115fc59c8c234652dc1387854910cb23635ef29ad20966ad2d3285aad",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "a009d6f335d223488d00e95999dc7b9fea7f3fcf2bcccb24e9a169981e59be03",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_native_history.py": {
+        "sha256": "747d6ca320695ede3c54a5cf0122e45a3e114e826e1ebef605018ff9da20d276",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "747d6ca320695ede3c54a5cf0122e45a3e114e826e1ebef605018ff9da20d276",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_native_outcomes.py": {
+        "sha256": "2d31e0f6b656df2feca065518cb3fefb45732678fe2c4652f981ccf2862f7e53",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "2d31e0f6b656df2feca065518cb3fefb45732678fe2c4652f981ccf2862f7e53",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_runtime_variant_admission.py": {
+        "sha256": "05533298dd9eef7c522264986f3f89391c4f0eea3ed6d3b8a4aa0d95e0b5163e",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "05533298dd9eef7c522264986f3f89391c4f0eea3ed6d3b8a4aa0d95e0b5163e",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_runtime_variants.py": {
+        "sha256": "39891d62ff2555ab9437c8e1c18894b0e1d7af11d647c13bf150956cc36f18a6",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "39891d62ff2555ab9437c8e1c18894b0e1d7af11d647c13bf150956cc36f18a6",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_r07_trust_semantics.py": {
+        "sha256": "589061fcec314d79c30a7ccb281197afe1e67032bccf75586d5012e81d4a1c5d",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "589061fcec314d79c30a7ccb281197afe1e67032bccf75586d5012e81d4a1c5d",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_reschedule_registries.py": {
+        "sha256": "12c74b4323aaa9eef3e6d9dc1b39b1be064bf2c5ea13e44d43b4b6f5a89e122b",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "12c74b4323aaa9eef3e6d9dc1b39b1be064bf2c5ea13e44d43b4b6f5a89e122b",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_runtime_decision_freshness.py": {
+        "sha256": "d5f1a30c93e8c3eb802479d13055dc1f422459450e3e53064d2e2c90e1b298fb",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "d5f1a30c93e8c3eb802479d13055dc1f422459450e3e53064d2e2c90e1b298fb",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_soc_runtime_deployment.py": {
+        "sha256": "ed51111a8e69b8ce9fa8d86047167e16440ef4ebd59ac7633f697c3c64d1581a",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "ed51111a8e69b8ce9fa8d86047167e16440ef4ebd59ac7633f697c3c64d1581a",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/tests/test_state_only_runtime.py": {
+        "sha256": "7caa652205bef998a93f3bc5006f34c4477999aa9d1c4acfbaf0bdd464313196",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "7caa652205bef998a93f3bc5006f34c4477999aa9d1c4acfbaf0bdd464313196",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/uncertainty.py": {
+        "sha256": "3e642288b85c55edbd29acce17742ff18d35539701ad9924dba6d6ceba466d68",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "cc790f99c6c4e299b1490c553ce0cec8f2ac3ba1ab09c5e51b3149d5612435ce",
+        "portable_method": "utf8_lf"
+      },
+      "experiments/article2-attack-state-lab-v02/verify_saved.py": {
+        "sha256": "d99dfee280ac4b4d140252167e89d224200ed06991d17f78e629dd5a9fac5e27",
+        "method": "raw_bytes",
+        "portable_utf8_lf_sha256": "696efd2de85ab836134d9223b1b502add4894509d45c2f63050410cab2ea2e22",
+        "portable_method": "utf8_lf"
+      }
+    }
+  },
+  "measured_corporate_experiment": {
+    "kind": "measured_service_and_native_authorization_identity_holdout_on_shared_emulated_platform",
+    "case_partitions": {
+      "train": 13,
+      "validation": 13,
+      "test": 13
+    },
+    "window_partitions": {
+      "train": 25,
+      "validation": 25,
+      "test": 24
+    },
+    "acquisition_attempts": 40,
+    "completed_cases": 39,
+    "failed_train_audit_rotation_attempts_preserved": 1,
+    "technical_retry_counted": true,
+    "feature_schema_id": "corporate-native-counts-v1",
+    "behavior_claims": "unavailable_unlabeled_corporate_cohort",
+    "predeclared_validation_policy": {
+      "max_selective_risk": 0.1,
+      "max_validation_fpr": 0.05,
+      "min_coverage": 0.7,
+      "min_sources": 1
+    },
+    "test_truth": {
+      "known_windows": 24,
+      "unknown_windows": 0,
+      "support": {
+        "q0": 17,
+        "q1": 1,
+        "q2": 1,
+        "q3": 2,
+        "q4": 2,
+        "q5": 1
+      }
+    },
+    "test_bodies_opened_during_fit": false,
+    "full_runtime_evidence_gates_required": true,
+    "inference_timing": "historical replay at original measured first-receipt watermarks; not live detection latency",
+    "raw_candidates_separated_from_full_runtime": true,
+    "metrics_source": "articles/article2_r07_assets/corporate_authorization_20261104/aggregate.json",
+    "artifact_digest_pins_only": {
+      "evaluation_source_plan": {
+        "sha256": "a795a2f5fd8c7290eb542d38a02472f3221929b9e33b29a7eef0b8713897a7d5",
+        "method": "raw_bytes"
+      },
+      "cohort_index": {
+        "sha256": "97e532295e48659b5e67b4f26c67f68556af0eabbeee135f075cf8b86a1a1c44",
+        "method": "raw_bytes",
+        "basis": "same opaque original digest recorded in pre-fit plan, training manifest, score report and independent audit"
+      },
+      "trained_models": {
+        "sha256": "293fd4f5be9e0dd152e3f06b6b260acdb21a4c218f7d8659782b480200063587",
+        "method": "raw_bytes",
+        "basis": "same original model digest recorded in training manifest, score and aggregate; model not copied"
+      },
+      "training_manifest": {
+        "sha256": "300ba2b54f4aaf8fe2d66c5d7121e39c183cbadf42ef6f7db93cae78a14601d5",
+        "method": "raw_bytes"
+      },
+      "full_runtime_score_report": {
+        "sha256": "89d47d3d6925a14f757d772e7a6dac6d8d2bed2264c48c7ca389862591fddb31",
+        "method": "raw_bytes"
+      },
+      "raw_predictions_before_truth_join": {
+        "sha256": "595be2a93da12763b3ce58f6a8a287d9c7f2aad9c0fdea4489e57507c3206554",
+        "method": "raw_bytes"
+      },
+      "full_gate_predictions_before_truth_join": {
+        "sha256": "b5c8dbc5d5f1c2d2b50010dff71177d3681117ba59e5b500ef0eb2555f2da010",
+        "method": "raw_bytes"
+      }
+    },
+    "original_capture_digest_custody": "Original capture, acquisition, annotation and prepared-payload inventories remain transitively pinned by the unchanged private cohort index and fit/score manifests. No private index, GT, identities, raw observations or manifest bodies copied here; original bytes and upstream digest interpretation preserved.",
+    "limits": [
+      "Identity/capture/session/campaign holdout on one shared emulated platform; not independent organizations or production transfer.",
+      "Correlated windows are not independent experimental replicates; no window-wise confidence interval is presented.",
+      "Unknown truth remains outside state denominators and is reported separately; refusal remains inside known-truth support.",
+      "Historical replay at measured first receipts is not live detection latency; threshold selection belongs to validation.",
+      "Controlled HTTP and native service actions do not establish RCE, autonomous attacking agents, production transfer or independent-organization performance.",
+      "P2 and P3 make the same full-runtime state/refusal decisions; raw P3 23/24 is not full-runtime accuracy or evidence of P3 superiority.",
+      "Five refusals include three legitimate q0 windows, one within-scope compromised q3 twin, and one q4 source window with missing native outcome/remote session plus conservative authorization guard.",
+      "The target receipt follows the q4 source receipt in serialized acquisition; that ordering is not event-to-detection latency.",
+      "Zero false alerts is only the observed 0/17 benign windows, and accepted 19/19 is conditional on acceptance."
     ],
-    "execution_host": "SOC",
-    "runtime_release": "r07-eb06f78ea23a1a0b",
-    "source_commit_as_recorded": "8a7dfad",
-    "results": {
-      "P1": {
-        "accepted": 0,
-        "abstained": 5,
-        "accepted_states": []
-      },
-      "P2": {
-        "accepted": 1,
-        "abstained": 4,
-        "accepted_states": [
-          "q2"
-        ]
-      },
-      "P3": {
-        "accepted": 1,
-        "abstained": 4,
-        "accepted_states": [
-          "q0"
-        ]
-      }
+    "acquisition_attempts_scope": "40 formal-series attempts after collector/control-parser fixes; excludes two earlier development attempts with actual traffic",
+    "current_publication_controller_records": 42,
+    "additional_development_attempts_excluded_from_train_validation_test": 2,
+    "additional_development_attempts_actual_traffic_each": {
+      "http_200_responses": 3,
+      "successful_ldap_authentications": 1,
+      "attempt_times_utc": [
+        "2026-11-04T20:21",
+        "2026-11-04T20:33"
+      ]
     },
-    "p2_q2_alert_on_normal_login": "known diagnostic false positive; no FPR estimate",
-    "raw_capture_and_model_digests_as_recorded": {
-      "model": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
-      "windows": "d2938fb77d7ae6775a60514a9dd9f48dfa4ae66fb5fa3eabca6d22ba62fb8044",
-      "prepared/manifest.json": "8836894c3e4195d83abc5240a65f621bcc8331475541113eac2dade7cc32c59e",
-      "operator-journal/normal-control.json": "24bea5dd734a26e78027ffdb48042cdbb10417df4e22b8514c0d1a5cd51c6f8d",
-      "operator-journal/frozen-plan.json": "57c160b7f096b7607a16d1e8c1ae74dce85f9442959769d04dc2d42ac38fd365"
-    },
-    "private_receipts_or_observations_rewritten": false
-  },
-  "separate_polling_development_pilot": {
-    "event_count": 8,
-    "window_count": 4,
-    "normal_sessions": 2,
-    "execution_host": "Windows operator local inference",
-    "results": {
-      "P1": {
-        "accepted": 0,
-        "abstained": 4,
-        "accepted_states": []
-      },
-      "P2": {
-        "accepted": 2,
-        "abstained": 2,
-        "accepted_states": [
-          "q0",
-          "q0"
-        ]
-      },
-      "P3": {
-        "accepted": 2,
-        "abstained": 2,
-        "accepted_states": [
-          "q0",
-          "q0"
-        ]
-      }
-    },
-    "raw_capture_and_model_digests_as_recorded": {
-      "model": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
-      "windows": "8870999b142f1558a667fb54ff557e5c4e952f042af277331ec799a9bb2a5bbe",
-      "prepared_manifest": "31b1f007ce75a73851efe321d05a721685195858921924635af760237fa22e2b"
-    },
-    "interpretation": "P2 accepts authenticated windows; P3 accepts anonymous windows. Different subsets, unchanged first pilot, no combined FPR/accuracy/online-latency/superiority or held-out-test claim."
-  },
-  "source_validation": {
-    "native_history": {
-      "command": "python -m unittest discover -s tests -p test_r07_native_history.py -q",
-      "passed": 15,
-      "scope": "Receipt causality, exact joins, stale/future/replay rejection, unchanged test model vectors/distributions; no positive native q3/q4 experiment."
-    },
-    "q2_support": {
-      "command": "python -m unittest discover -s tests -p test_q2_support.py -q",
-      "passed": 18,
-      "scope": "Negative schema1 and opt-in schema2 loader/calibration boundary fixtures with artificial calibration inputs. No real calibrated attack experiment."
-    },
-    "q2_runtime_admission": {
-      "command": "python -m unittest discover -s tests -p test_q2_runtime_admission.py -q",
-      "passed": 4,
-      "scope": "Optional IAM/calibration admission before model features, unchanged legacy behavior; pure fixtures."
-    },
-    "measured_stream": {
-      "command": "python -m unittest discover -s tests -p test_measured_stream.py -q",
-      "passed": 6,
-      "scope": "Baseline exclusion, first observed receipt and prefix consistency in pure polling-adapter fixtures; no latency measurement."
+    "formal_actual_client_activity_utc": {
+      "first": "2026-11-04T20:40:50.002726+00:00",
+      "last": "2026-11-04T20:54:54.097291+00:00",
+      "last_actual_acquisition": "2026-11-04T20:55:09.327690+00:00"
     }
   },
-  "changes": [
-    "Update abstract and section8/Table9 from preserved service, host/guest boundary and first-pilot receipts.",
-    "Keep the measured polling development pilot separate from the first SOC batch pilot and frozen cohorts.",
-    "Describe source receipt-causal native history and both optional q2 boundaries without claiming calibrated attack quality.",
-    "State actual P2 false alert and measurable state/confidence/transition/unknown acceptance criteria for Lab03."
-  ],
-  "new_experiment_or_live_or_model_fit_or_threshold_change_in_this_revision_task": false,
-  "raw_iam_bindings_credentials_or_keys_copied": false,
-  "recorded_at_utc": "2026-11-04T17:32:07.562053+00:00"
+  "historical_development_pilots": {
+    "first_batch_pilot": {
+      "event_count": 7,
+      "window_count": 5,
+      "normal_http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "execution_host": "SOC",
+      "runtime_release": "r07-eb06f78ea23a1a0b",
+      "source_commit_as_recorded": "8a7dfad",
+      "results": {
+        "P1": {
+          "accepted": 0,
+          "abstained": 5,
+          "accepted_states": []
+        },
+        "P2": {
+          "accepted": 1,
+          "abstained": 4,
+          "accepted_states": [
+            "q2"
+          ]
+        },
+        "P3": {
+          "accepted": 1,
+          "abstained": 4,
+          "accepted_states": [
+            "q0"
+          ]
+        }
+      },
+      "p2_q2_alert_on_normal_login": "known diagnostic false positive; no FPR estimate",
+      "raw_capture_and_model_digests_as_recorded": {
+        "model": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+        "windows": "d2938fb77d7ae6775a60514a9dd9f48dfa4ae66fb5fa3eabca6d22ba62fb8044",
+        "prepared/manifest.json": "8836894c3e4195d83abc5240a65f621bcc8331475541113eac2dade7cc32c59e",
+        "operator-journal/normal-control.json": "24bea5dd734a26e78027ffdb48042cdbb10417df4e22b8514c0d1a5cd51c6f8d",
+        "operator-journal/frozen-plan.json": "57c160b7f096b7607a16d1e8c1ae74dce85f9442959769d04dc2d42ac38fd365"
+      },
+      "private_receipts_or_observations_rewritten": false
+    },
+    "separate_polling_development_pilot": {
+      "event_count": 8,
+      "window_count": 4,
+      "normal_sessions": 2,
+      "execution_host": "Windows operator local inference",
+      "results": {
+        "P1": {
+          "accepted": 0,
+          "abstained": 4,
+          "accepted_states": []
+        },
+        "P2": {
+          "accepted": 2,
+          "abstained": 2,
+          "accepted_states": [
+            "q0",
+            "q0"
+          ]
+        },
+        "P3": {
+          "accepted": 2,
+          "abstained": 2,
+          "accepted_states": [
+            "q0",
+            "q0"
+          ]
+        }
+      },
+      "raw_capture_and_model_digests_as_recorded": {
+        "model": "a22e7400497ee8bff7ba4b5c634ea5fd7cacdb06dea8dcc28f0d7d2297a3a2f5",
+        "windows": "8870999b142f1558a667fb54ff557e5c4e952f042af277331ec799a9bb2a5bbe",
+        "prepared_manifest": "31b1f007ce75a73851efe321d05a721685195858921924635af760237fa22e2b"
+      },
+      "interpretation": "P2 accepts authenticated windows; P3 accepts anonymous windows. Different subsets, unchanged first pilot, no combined FPR/accuracy/online-latency/superiority or held-out-test claim."
+    },
+    "denominators_not_pooled_with_measured_holdout": true
+  },
+  "figure_review": {
+    "state_confusion_png": "visually inspected: readable 6x7 matrices including refusal column; no rendering change required",
+    "quality_coverage_png": "visually inspected: accepted correctness displayed with known-truth coverage and all-window correct fraction; P1 accepted accuracy N/A",
+    "standard_plotting_tool": "Matplotlib",
+    "source_or_data_modified_for_rendering": false
+  },
+  "revision_task_scope": {
+    "performed": "Archive prior revision manifest verbatim and record article, public assets, receipts and unchanged frozen experiment provenance.",
+    "new_live_actions_in_this_manifest_task": false,
+    "model_fit_or_scoring_rerun_in_this_manifest_task": false,
+    "frozen_publication_manifest_overwritten": false,
+    "private_artifacts_gt_identities_credentials_or_keys_copied": false,
+    "article_changed_in_latest_task": "One acquisition-accounting sentence in section8.5: two development traffic attempts disclosed outside40 formal attempts and all model partitions.",
+    "source_code_or_thresholds_changed_in_this_manifest_task": false
+  },
+  "recorded_at_utc": "2026-11-04T21:09:45.960413+00:00"
 }

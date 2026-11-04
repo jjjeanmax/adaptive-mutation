@@ -1,0 +1,727 @@
+{
+  "accepted_accuracy_denominator": "accepted known-truth windows only",
+  "artifacts_sha256": {
+    "quality_coverage.pdf": "becc814c05ba4fb11c3c3a75e04aa1fea598d9b6e4afb20a16ced9ddef246c0e",
+    "quality_coverage.png": "1030bb69bcc805dcd94b676356a16e1798234a8cc884ce0a59184c71a7e1f6a7",
+    "state_confusion.pdf": "9a744eb7a7a2557750fbd7c5315bab29b6e1052bc891daa0a3c4f79777b4e9d9",
+    "state_confusion.png": "1cd5000af091e984025d6f1ae9602259b309a0e401cd62e8bd493fefce2c2c4e"
+  },
+  "behavior_claims": "unavailable_unlabeled_corporate_cohort",
+  "cohort_index_sha256": "97e532295e48659b5e67b4f26c67f68556af0eabbeee135f075cf8b86a1a1c44",
+  "confidence_intervals_computed": false,
+  "coverage_denominator": "known-truth windows only; overall observed coverage not available without pinned full predictions",
+  "evaluation_episodes": 13,
+  "evaluation_timing": "historical replay at each episode's actual first-receipt watermark; not live inference latency",
+  "feature_schema_id": "corporate-native-counts-v1",
+  "fit_partitions": {
+    "train": {
+      "known_state_windows": 25,
+      "observed_windows": 25,
+      "state_support": {
+        "q0": 18,
+        "q1": 1,
+        "q2": 1,
+        "q3": 2,
+        "q4": 2,
+        "q5": 1
+      },
+      "unknown_state_windows": 0
+    },
+    "validation": {
+      "known_state_windows": 25,
+      "observed_windows": 25,
+      "state_support": {
+        "q0": 18,
+        "q1": 1,
+        "q2": 1,
+        "q3": 2,
+        "q4": 2,
+        "q5": 1
+      },
+      "unknown_state_windows": 0
+    }
+  },
+  "full_enterprise_evidence_decisions": {
+    "P1": {
+      "abstained": 24,
+      "accepted": 0,
+      "binary": {
+        "abstained_attack_windows": 7,
+        "abstained_benign_windows": 17,
+        "attack_support": 7,
+        "benign_support": 17,
+        "fn": 7,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "threshold": 0.941837529939077,
+        "tn": 17,
+        "tp": 0
+      },
+      "coverage_known_truth": 0.0,
+      "state": {
+        "accepted_accuracy_known_truth": null,
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "correct_fraction_all_windows": 0.0,
+        "macro_f1_abstention_as_miss": 0.0,
+        "per_state": [
+          {
+            "abstained": 17,
+            "accepted": 0,
+            "coverage": 0.0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "q": 0,
+            "recall": 0.0,
+            "support": 17
+          },
+          {
+            "abstained": 1,
+            "accepted": 0,
+            "coverage": 0.0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "q": 1,
+            "recall": 0.0,
+            "support": 1
+          },
+          {
+            "abstained": 1,
+            "accepted": 0,
+            "coverage": 0.0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "q": 2,
+            "recall": 0.0,
+            "support": 1
+          },
+          {
+            "abstained": 2,
+            "accepted": 0,
+            "coverage": 0.0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "q": 3,
+            "recall": 0.0,
+            "support": 2
+          },
+          {
+            "abstained": 2,
+            "accepted": 0,
+            "coverage": 0.0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "q": 4,
+            "recall": 0.0,
+            "support": 2
+          },
+          {
+            "abstained": 1,
+            "accepted": 0,
+            "coverage": 0.0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "q": 5,
+            "recall": 0.0,
+            "support": 1
+          }
+        ],
+        "predicted_labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "abstain"
+        ],
+        "true_labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5"
+        ]
+      },
+      "windows": 24
+    },
+    "P2": {
+      "abstained": 5,
+      "accepted": 19,
+      "binary": {
+        "abstained_attack_windows": 2,
+        "abstained_benign_windows": 3,
+        "attack_support": 7,
+        "benign_support": 17,
+        "fn": 2,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.7142857142857143,
+        "threshold": 0.9609835055734093,
+        "tn": 17,
+        "tp": 5
+      },
+      "coverage_known_truth": 0.7916666666666666,
+      "state": {
+        "accepted_accuracy_known_truth": 1.0,
+        "confusion_matrix": [
+          [
+            14,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "correct_fraction_all_windows": 0.7916666666666666,
+        "macro_f1_abstention_as_miss": 0.8727598566308243,
+        "per_state": [
+          {
+            "abstained": 3,
+            "accepted": 14,
+            "coverage": 0.8235294117647058,
+            "f1": 0.9032258064516129,
+            "precision": 1.0,
+            "q": 0,
+            "recall": 0.8235294117647058,
+            "support": 17
+          },
+          {
+            "abstained": 0,
+            "accepted": 1,
+            "coverage": 1.0,
+            "f1": 1.0,
+            "precision": 1.0,
+            "q": 1,
+            "recall": 1.0,
+            "support": 1
+          },
+          {
+            "abstained": 0,
+            "accepted": 1,
+            "coverage": 1.0,
+            "f1": 1.0,
+            "precision": 1.0,
+            "q": 2,
+            "recall": 1.0,
+            "support": 1
+          },
+          {
+            "abstained": 1,
+            "accepted": 1,
+            "coverage": 0.5,
+            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "q": 3,
+            "recall": 0.5,
+            "support": 2
+          },
+          {
+            "abstained": 1,
+            "accepted": 1,
+            "coverage": 0.5,
+            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "q": 4,
+            "recall": 0.5,
+            "support": 2
+          },
+          {
+            "abstained": 0,
+            "accepted": 1,
+            "coverage": 1.0,
+            "f1": 1.0,
+            "precision": 1.0,
+            "q": 5,
+            "recall": 1.0,
+            "support": 1
+          }
+        ],
+        "predicted_labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "abstain"
+        ],
+        "true_labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5"
+        ]
+      },
+      "windows": 24
+    },
+    "P3": {
+      "abstained": 5,
+      "accepted": 19,
+      "binary": {
+        "abstained_attack_windows": 2,
+        "abstained_benign_windows": 3,
+        "attack_support": 7,
+        "benign_support": 17,
+        "fn": 2,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.7142857142857143,
+        "threshold": 0.6939081214743112,
+        "tn": 17,
+        "tp": 5
+      },
+      "coverage_known_truth": 0.7916666666666666,
+      "state": {
+        "accepted_accuracy_known_truth": 1.0,
+        "confusion_matrix": [
+          [
+            14,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "correct_fraction_all_windows": 0.7916666666666666,
+        "macro_f1_abstention_as_miss": 0.8727598566308243,
+        "per_state": [
+          {
+            "abstained": 3,
+            "accepted": 14,
+            "coverage": 0.8235294117647058,
+            "f1": 0.9032258064516129,
+            "precision": 1.0,
+            "q": 0,
+            "recall": 0.8235294117647058,
+            "support": 17
+          },
+          {
+            "abstained": 0,
+            "accepted": 1,
+            "coverage": 1.0,
+            "f1": 1.0,
+            "precision": 1.0,
+            "q": 1,
+            "recall": 1.0,
+            "support": 1
+          },
+          {
+            "abstained": 0,
+            "accepted": 1,
+            "coverage": 1.0,
+            "f1": 1.0,
+            "precision": 1.0,
+            "q": 2,
+            "recall": 1.0,
+            "support": 1
+          },
+          {
+            "abstained": 1,
+            "accepted": 1,
+            "coverage": 0.5,
+            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "q": 3,
+            "recall": 0.5,
+            "support": 2
+          },
+          {
+            "abstained": 1,
+            "accepted": 1,
+            "coverage": 0.5,
+            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "q": 4,
+            "recall": 0.5,
+            "support": 2
+          },
+          {
+            "abstained": 0,
+            "accepted": 1,
+            "coverage": 1.0,
+            "f1": 1.0,
+            "precision": 1.0,
+            "q": 5,
+            "recall": 1.0,
+            "support": 1
+          }
+        ],
+        "predicted_labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "abstain"
+        ],
+        "true_labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5"
+        ]
+      },
+      "windows": 24
+    }
+  },
+  "full_gate_predictions_before_truth_join_sha256": "b5c8dbc5d5f1c2d2b50010dff71177d3681117ba59e5b500ef0eb2555f2da010",
+  "kind": "sanitized_corporate_full_runtime_aggregate",
+  "known_truth_windows": 24,
+  "limits": [
+    "Identity/capture/session/campaign holdout on one shared emulated platform; not independent organizations or production transfer.",
+    "Correlated windows are not independent experimental replicates; no window-wise confidence interval is presented.",
+    "Unknown truth remains outside state denominators and is reported separately; refusal remains inside known-truth support.",
+    "Historical replay at measured first receipts is not live detection latency; threshold selection belongs to validation."
+  ],
+  "metric_denominator": "known independent state annotations only; unknown truth is counted separately",
+  "metrics_recomputed": false,
+  "models_sha256": "293fd4f5be9e0dd152e3f06b6b260acdb21a4c218f7d8659782b480200063587",
+  "predeclared_validation_policy": {
+    "max_selective_risk": 0.1,
+    "max_validation_fpr": 0.05,
+    "min_coverage": 0.7,
+    "min_sources": 1
+  },
+  "raw_before_enterprise_gates_separate": {
+    "P1": {
+      "accuracy": 0.75,
+      "macro_f1": 0.671264367816092,
+      "scope": "source raw argmax before refusal; never used by full-runtime figures",
+      "state_confusion_matrix": [
+        [
+          12,
+          1,
+          1,
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "P2": {
+      "accuracy": 0.875,
+      "macro_f1": 0.8616487455197133,
+      "scope": "source raw argmax before refusal; never used by full-runtime figures",
+      "state_confusion_matrix": [
+        [
+          14,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "P3": {
+      "accuracy": 0.9583333333333334,
+      "macro_f1": 0.9396825396825396,
+      "scope": "source raw argmax before refusal; never used by full-runtime figures",
+      "state_confusion_matrix": [
+        [
+          17,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "raw_predictions_before_truth_join_sha256": "595be2a93da12763b3ce58f6a8a287d9c7f2aad9c0fdea4489e57507c3206554",
+  "schema_version": 1,
+  "source_report_sha256": "89d47d3d6925a14f757d772e7a6dac6d8d2bed2264c48c7ca389862591fddb31",
+  "source_training_manifest_sha256": "300ba2b54f4aaf8fe2d66c5d7121e39c183cbadf42ef6f7db93cae78a14601d5",
+  "state_support": {
+    "q0": 17,
+    "q1": 1,
+    "q2": 1,
+    "q3": 2,
+    "q4": 2,
+    "q5": 1
+  },
+  "summarizer_source_sha256": "fb8ca84ba7c01da0e2d3a062f4f542f7b1e90fcfd38bbd7839ac215812a802ab",
+  "unknown_truth_fraction": 0.0,
+  "unknown_truth_fraction_basis": "reported unknown/(reported known+unknown); count summary, not a model metric",
+  "unknown_truth_windows": 0
+}

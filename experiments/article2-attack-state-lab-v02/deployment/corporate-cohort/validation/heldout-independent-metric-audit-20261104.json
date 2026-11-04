@@ -1,0 +1,365 @@
+{
+  "all_hash_links_match": true,
+  "exact_p3_refusals": [
+    {
+      "applicability_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "authorization_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "case_id": "te-05",
+      "decision": "abstain",
+      "independent_state": "q0",
+      "native_outcome_reasons": [],
+      "raw_p2_argmax": "q3",
+      "raw_p3_argmax": "q0",
+      "window_role": "case_window"
+    },
+    {
+      "applicability_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "authorization_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "case_id": "te-06",
+      "decision": "abstain",
+      "independent_state": "q0",
+      "native_outcome_reasons": [],
+      "raw_p2_argmax": "q4",
+      "raw_p3_argmax": "q0",
+      "window_role": "case_window"
+    },
+    {
+      "applicability_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "authorization_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "case_id": "te-07",
+      "decision": "abstain",
+      "independent_state": "q0",
+      "native_outcome_reasons": [],
+      "raw_p2_argmax": "q5",
+      "raw_p3_argmax": "q0",
+      "window_role": "case_window"
+    },
+    {
+      "applicability_reasons": [
+        "missing_native_outcome:q4",
+        "missing_native_remote_session",
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "authorization_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "case_id": "te-11",
+      "decision": "abstain",
+      "independent_state": "q4",
+      "native_outcome_reasons": [
+        "missing_native_outcome:q4",
+        "missing_native_remote_session"
+      ],
+      "raw_p2_argmax": "q4",
+      "raw_p3_argmax": "q4",
+      "window_role": "source_receipt_window"
+    },
+    {
+      "applicability_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "authorization_reasons": [
+        "conservative_approved_native_dual_use_uncertain"
+      ],
+      "case_id": "te-13",
+      "decision": "abstain",
+      "independent_state": "q3",
+      "native_outcome_reasons": [],
+      "raw_p2_argmax": "q3",
+      "raw_p3_argmax": "q0",
+      "window_role": "case_window"
+    }
+  ],
+  "fit_source_files_checked": 8,
+  "fixed_policy_unchanged": true,
+  "inference_or_scoring_rerun": false,
+  "kind": "independent_held_out_metrics_and_refusal_audit_no_reinference",
+  "known_truth_windows": 24,
+  "limits": [
+    "The three legitimate approved native cases and the within-scope compromised twin retain symmetric ambiguity abstention.",
+    "The fifth refusal is the source window of q4: target-session evidence arrives later; the exact record also reports the conservative authorization guard.",
+    "Raw P3 23/24 is before enterprise evidence gates; full P3 is19/24 overall with5 abstentions and19/19 conditional accepted correctness.",
+    "Zero false alerts is0/17 benign observed windows on this small controlled identity-held-out platform; it is not a production guarantee.",
+    "Known abstentions remain misses/FN in the denominator; unknown truth is0 in this exact test cohort."
+  ],
+  "metrics_independently_recomputed": {
+    "P1": {
+      "binary": {
+        "attack_denominator": 7,
+        "benign_denominator": 17,
+        "fn": 7,
+        "fp": 0,
+        "tn": 17,
+        "tp": 0
+      },
+      "full_abstained": 24,
+      "full_accepted": 0,
+      "full_accepted_accuracy": null,
+      "full_correct": 0,
+      "full_correct_fraction_all_observed": 0.0,
+      "full_coverage_all_observed": 0.0,
+      "full_macro_f1_abstention_as_miss": 0.0,
+      "full_state_matrix_6x7": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          17
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "observed_windows": 24,
+      "raw_accuracy": 0.75,
+      "raw_correct": 18,
+      "raw_macro_f1": 0.671264367816092
+    },
+    "P2": {
+      "binary": {
+        "attack_denominator": 7,
+        "benign_denominator": 17,
+        "fn": 2,
+        "fp": 0,
+        "tn": 17,
+        "tp": 5
+      },
+      "full_abstained": 5,
+      "full_accepted": 19,
+      "full_accepted_accuracy": 1.0,
+      "full_correct": 19,
+      "full_correct_fraction_all_observed": 0.7916666666666666,
+      "full_coverage_all_observed": 0.7916666666666666,
+      "full_macro_f1_abstention_as_miss": 0.8727598566308243,
+      "full_state_matrix_6x7": [
+        [
+          14,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "observed_windows": 24,
+      "raw_accuracy": 0.875,
+      "raw_correct": 21,
+      "raw_macro_f1": 0.8616487455197133
+    },
+    "P3": {
+      "binary": {
+        "attack_denominator": 7,
+        "benign_denominator": 17,
+        "fn": 2,
+        "fp": 0,
+        "tn": 17,
+        "tp": 5
+      },
+      "full_abstained": 5,
+      "full_accepted": 19,
+      "full_accepted_accuracy": 1.0,
+      "full_correct": 19,
+      "full_correct_fraction_all_observed": 0.7916666666666666,
+      "full_coverage_all_observed": 0.7916666666666666,
+      "full_macro_f1_abstention_as_miss": 0.8727598566308243,
+      "full_state_matrix_6x7": [
+        [
+          14,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "observed_windows": 24,
+      "raw_accuracy": 0.9583333333333334,
+      "raw_correct": 23,
+      "raw_macro_f1": 0.9396825396825396
+    }
+  },
+  "model_retrained": false,
+  "observed_test_windows": 24,
+  "p2_same_refusal_window_inventory": true,
+  "q4_te11_receipt_order": {
+    "authorization_guard_also_refused_without_state_specific_current_anchor": true,
+    "independently_verified_remote_chain_facts": 4,
+    "later_target_window_accepted": true,
+    "source_window_lacks_current_remote_session_open": true,
+    "source_window_refused": true,
+    "target_receipt_after_source_s": 0.8859155178070068
+  },
+  "raw_observations_modified": false,
+  "reserved_source_files_changed": 0,
+  "reserved_source_files_checked": 208,
+  "schema_version": 1,
+  "state_support": {
+    "q0": 17,
+    "q1": 1,
+    "q2": 1,
+    "q3": 2,
+    "q4": 2,
+    "q5": 1
+  },
+  "test_bodies_opened_during_fit": false,
+  "test_case_count": 13,
+  "thresholds_or_gates_modified": false,
+  "unknown_truth_windows": 0,
+  "verified_input_sha256": {
+    "cohort_index": "97e532295e48659b5e67b4f26c67f68556af0eabbeee135f075cf8b86a1a1c44",
+    "evaluation_source_plan": "a795a2f5fd8c7290eb542d38a02472f3221929b9e33b29a7eef0b8713897a7d5",
+    "full_gate_predictions": "b5c8dbc5d5f1c2d2b50010dff71177d3681117ba59e5b500ef0eb2555f2da010",
+    "raw_predictions": "595be2a93da12763b3ce58f6a8a287d9c7f2aad9c0fdea4489e57507c3206554",
+    "score_report": "89d47d3d6925a14f757d772e7a6dac6d8d2bed2264c48c7ca389862591fddb31",
+    "training_manifest": "300ba2b54f4aaf8fe2d66c5d7121e39c183cbadf42ef6f7db93cae78a14601d5"
+  }
+}
