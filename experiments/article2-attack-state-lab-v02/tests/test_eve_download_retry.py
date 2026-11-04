@@ -68,6 +68,23 @@ class EveDownloadRetryTests(unittest.TestCase):
         self.assertEqual(self.status()["status"], "verified")
         self.assertEqual(self.status()["attempt"], 3)
 
+    def test_default_helper_resolves_beside_script_without_explicit_argument(self):
+        self.write_helper(
+            f'Set-Content -LiteralPath (Join-Path $IsoDirectory "{ISO_NAME}") -Value "fake verified artifact"\n'
+            'Write-Output "VERIFIED ISO: adjacent local test fixture"'
+        )
+        adjacent_runner = self.root / RUNNER.name
+        shutil.copyfile(RUNNER, adjacent_runner)
+        shutil.copyfile(self.helper, self.root / "download-eve-iso-parallel.ps1")
+        command = [POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(adjacent_runner),
+                   "-LocalTest", "-TestRoot", str(self.root), "-MaxAttempts", "1"]
+        self.assertNotIn("-HelperPath", command)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.calls(), 1)
+        self.assertEqual(self.status()["status"], "verified")
+        self.assertEqual(self.status()["attempt"], 1)
+
     def test_repeated_eof_stops_at_attempt_limit(self):
         self.write_helper('throw "Received an unexpected EOF from the transport stream."')
         result = self.invoke()

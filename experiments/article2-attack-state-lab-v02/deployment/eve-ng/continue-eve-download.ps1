@@ -7,7 +7,7 @@ param(
     [ValidateRange(1,3600)][int]$MaxBackoffSeconds = 120,
     [ValidateRange(1,3600)][int]$ReadTimeoutSeconds = 120,
     [ValidateRange(1,60)][int]$LockPollSeconds = 5,
-    [string]$HelperPath = (Join-Path $PSScriptRoot 'download-eve-iso-parallel.ps1'),
+    [string]$HelperPath = '',
     [switch]$LocalTest,
     [string]$TestRoot
 )
@@ -17,6 +17,7 @@ $isoRoot = 'F:\Recherche\EVE-NG\ISO'
 $expectedBytes = [long]10549059584
 $expectedSha256 = 'd87d6546ebe29cdaf1c7cb3441f73630124f23a9c44366311564164c6abbb1c0'
 $reviewedHelper = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'download-eve-iso-parallel.ps1'))
+if (-not $HelperPath) { $HelperPath = $reviewedHelper }
 $HelperPath = [IO.Path]::GetFullPath($HelperPath)
 if ($InitialBackoffSeconds -gt $MaxBackoffSeconds) { throw 'Invalid configuration: initial backoff exceeds its maximum.' }
 if ($LocalTest) {
