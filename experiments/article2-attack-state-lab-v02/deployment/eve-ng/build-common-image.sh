@@ -12,7 +12,7 @@ readonly PROFILE=lab02-common-noble-v1
 readonly PACKAGES=auditd,audispd-plugins,rsyslog,openssh-server,python3,python3-venv,python3-pip,curl,jq,nftables,iptables,tcpdump,iproute2,iputils-ping,ca-certificates
 readonly FINAL="$ROOT/common.qcow2" PARTIAL="$ROOT/common.qcow2.partial"
 fail() { echo "ERROR: $*; existing files retained." >&2; exit 1; }
-for command in virt-customize virt-sysprep virt-cat sha256sum flock awk stat df tee date mkdir mv chmod cat grep head; do
+for command in virt-customize virt-sysprep virt-cat sha256sum flock awk stat df tee date mkdir mktemp mv chmod cat grep head; do
   command -v "$command" >/dev/null || fail "Required command missing: $command"
 done
 [[ -x "$QEMU_IMG" ]] || fail "Reviewed qemu-img is missing: $QEMU_IMG"
@@ -53,13 +53,20 @@ fi
 for path in "$ROOT"/*; do
   [[ "${path##*/}" == build.lock ]] || fail 'An unfinished build exists; inspect retained artifacts before any rebuild'
 done
+command -v dhclient >/dev/null || fail 'Host dhclient is missing: review official Ubuntu isc-dhcp-client; vendor supermin requires it, dhcpcd-base alone is insufficient'
 [[ $(df -Pk -- "$ROOT" | awk 'NR==2 {print $4}') -ge 20971520 ]] || fail 'Need at least 20 GiB free for image and appliance scratch'
 exec > >(tee -a "$ROOT/build.log") 2>&1
 trap 'code=$?; echo "Build stopped (exit $code); partial image and evidence retained." >&2; exit "$code"' ERR
+LIBGUESTFS_CACHEDIR=$(mktemp -d /tmp/lab02-guestfs-cache.XXXXXX)
+export LIBGUESTFS_CACHEDIR
+printf 'Appliance cache retained for inspection: %s\n' "$LIBGUESTFS_CACHEDIR"
 printf '%s  %s\n' "$SOURCE_SHA" "$BASE" >"$ROOT/source.sha256"
 "$QEMU_IMG" info --output=json "$BASE" >"$ROOT/source.qemu.json"
 "$QEMU_IMG" create -f qcow2 -F qcow2 -b "$BASE" -o compat=1.1 "$PARTIAL" 12G
-virt-customize --format qcow2 -a "$PARTIAL" --install "$PACKAGES" \
+printf 'Checking appliance-provided IPv4, default route and Ubuntu DNS before package installation.\n'
+virt-customize --network --format qcow2 -a "$PARTIAL" --run-command \
+  'ip -o -4 addr show scope global | grep -q "inet " && ip -4 route show default | grep -q "^default " && test -s /etc/resolv.conf && getent ahostsv4 archive.ubuntu.com >/dev/null'
+virt-customize --network --format qcow2 -a "$PARTIAL" --install "$PACKAGES" \
   --run-command 'dpkg-query -W > /var/log/lab02-common-packages.tsv'
 virt-cat --format=qcow2 -a "$PARTIAL" /var/log/lab02-common-packages.tsv >"$ROOT/packages.tsv"
 virt-sysprep --format qcow2 -a "$PARTIAL" --operations customize,machine-id,ssh-hostkeys \
@@ -83,6 +90,7 @@ builder_sha256=$(sha256sum -- "$0" | awk '{print $1}')
 qemu_img_version=$("$QEMU_IMG" --version | head -n 1)
 virt_customize_version=$(virt-customize --version)
 virt_sysprep_version=$(virt-sysprep --version)
+libguestfs_cachedir=$LIBGUESTFS_CACHEDIR
 seal=machine-id,ssh-hostkeys,cloud-init-clean-logs-seed
 qemu_info_stage=Offline partial image immediately before publication.
 scope=Common packages only; no credentials, role seed, node boot or experiment result.

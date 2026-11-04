@@ -8,6 +8,19 @@ The dedicated destination is `F:\Recherche\EVE-NG` on the external Kingston
 XS1000. Existing documents and other folders on that drive are outside the
 helper's target. No host disk is attached to the guest.
 
+## Deployment stopped after storage I/O failures
+
+On 2026-11-04, Windows reported actual delayed-write/data-loss errors (exFAT
+event 50) affecting EVE VMDK extents and VM memory files, plus disk I/O retries
+(event 153). These errors supersede the earlier clean read-only filesystem
+check below. Stop deployment and VM/image writes until storage recovery and
+verification are complete; the earlier `-AllowFilesystemWarning` decision is
+not permission to continue through these failures.
+
+The first common-image build also failed because its libguestfs appliance had
+no DHCP client. No verified `common.qcow2` was published. Retained partials and
+logs are diagnostic artifacts, not deployable images or experimental evidence.
+
 ## Host and VM settings
 
 Discovery on 2026-11-04 found VMware Workstation **17.6.4 build 24832109** at
@@ -169,6 +182,89 @@ installation, detach the virtual ISO in VMware settings before normal boot.
 The [current Professional cookbook](https://www.eve-ng.net/index.php/documentation/professional-cookbook/)
 is linked from the official VM installation guide. Use its Workstation section
 for this PRO/Freemium installer.
+
+## Common Linux image: prerequisites and network check
+
+[`build-common-image.sh`](build-common-image.sh) builds one offline Ubuntu common
+backing image after the pinned source has been verified. It starts no Lab 02
+nodes. A verified common image can be reused; an unfinished build stops the
+helper for inspection rather than being overwritten or automatically deleted.
+
+The failed build's verbose appliance log showed `dhclient` unavailable followed
+by `/init: line 123: dhcpcd: command not found`. The NIC existed but stayed down,
+with no IPv4 route or `/etc/resolv.conf`. A successful `libguestfs-test-tool`
+run without networking does not establish that package installation can work.
+The installed host `dhcpcd-base` was absent from the vendor supermin package
+list, which instead names `isc-dhcp-client`. Installing a client inside the
+Ubuntu source image would not repair the separate libguestfs appliance.
+
+Only after storage recovery, inspect the EVE host's native APT candidates,
+repository origins and simulated changes before installing anything:
+
+```bash
+apt-cache policy isc-dhcp-client isc-dhcp-common dhcpcd-base
+apt-get -s --no-install-recommends install isc-dhcp-client
+```
+
+The prospective minimal fix is the official Ubuntu Noble
+[`isc-dhcp-client`](https://packages.ubuntu.com/noble/isc-dhcp-client), whose
+[file list](https://packages.ubuntu.com/noble/amd64/isc-dhcp-client/filelist)
+contains `/sbin/dhclient` and `dhclient-script`. Accept only the reviewed native
+Ubuntu origin and an installation plan that preserves the EVE stack and host
+network configuration. No host package installation has yet been verified as
+completed for this fix; the helper never installs host packages or restarts
+host networking.
+
+For a new build, the helper refuses to proceed without host `dhclient`, then
+uses `mktemp -d /tmp/lab02-guestfs-cache.XXXXXX` for a fresh
+`LIBGUESTFS_CACHEDIR`. This keeps appliance cache directories outside the strict
+`.lab02-golden` artifact whitelist and avoids reusing the failed appliance.
+The cache path is printed in `build.log`, included in a successful manifest and
+retained without automatic deletion, including on failure. After host package
+changes, [supermin](https://libguestfs.org/supermin.1.html#ENFORCING-AVAILABILITY-OF-PACKAGES)
+must reconstruct its appliance from installed host packages; merely finding
+`dhclient` on the host is a prerequisite, not proof of working appliance DHCP.
+
+Before `--install`, the helper actually boots libguestfs with `--network` and
+runs a separate `--run-command` check for a global IPv4 address, default IPv4
+route, nonempty resolver configuration and resolution of `archive.ubuntu.com`.
+This command runs from the offline Ubuntu root using the appliance's network;
+it does not boot a deployed Lab 02 node. A failed check stops the build and
+retains its partial image before any common package installation. Passing it
+does not prove repository reachability, a working corporate topology or
+estimator performance. The complete package transaction and sealing steps
+must still succeed before publication. See the official
+[network option](https://libguestfs.org/virt-customize.1.html#network) and
+[cache setting](https://libguestfs.org/guestfs.3.html#guestfs_set_cachedir).
+
+## SOC management pilot image
+
+[`build-pilot-image.sh`](build-pilot-image.sh) is prepared for the first SOC
+boot after storage recovery and successful common-image publication. It has
+passed local syntax checks only; it has not been run against the EVE host.
+It accepts the fixed role `soc` and one bare OpenSSH **public** key file:
+
+```bash
+bash build-pilot-image.sh soc /root/lab02-management.pub
+```
+
+The helper verifies both backing-image hashes and the common-image manifest,
+then creates a separate `linux-lab02-soc/virtioa.qcow2` overlay with a unique
+NoCloud instance ID. The `lab02` account uses public-key SSH and sudo; passwords
+and root SSH are disabled. No private keys, estimator models or attack tools
+are embedded. The only enabled pilot services are SSH, auditd and rsyslog.
+Existing target directories and incomplete builds stop the helper rather than
+being overwritten. Runtime build logs, seeds and image manifests remain on the
+EVE host, outside Git.
+
+This is a **one-NIC management pilot**: its seed matches Ethernet interface
+names with `e*` and requests DHCPv4. A real management DHCP service is required;
+creating an internal EVE bridge alone does not provide one. Discover the
+actual EVE bridge, node interfaces and MACs before connecting or assigning
+addresses. Adding data NICs requires a new explicit network profile first.
+Do not attach attacker or traffic segments to Cloud0/pnet0 for package downloads.
+Image preparation does not create an EVE lab, start a node, establish network
+isolation or constitute a corporate capture.
 
 ## Keep the lab inside EVE
 

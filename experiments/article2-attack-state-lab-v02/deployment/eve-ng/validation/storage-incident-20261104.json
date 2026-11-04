@@ -1,0 +1,43 @@
+{
+  "observed_at_utc": "2026-11-04T11:27:04Z",
+  "scope": "Windows host storage incident; no corporate experiment",
+  "volume": "F:",
+  "filesystem": "exFAT",
+  "affected_vm": "EVE-NG-Lab02",
+  "evidence": [
+    {"provider": "disk", "event_id": 153, "count": 2, "first_at_utc": "2026-11-04T11:25:17Z", "meaning": "Disk I/O operations retried"},
+    {"provider": "exfat", "event_id": 50, "count": 10, "first_at_utc": "2026-11-04T11:25:21Z", "meaning": "Delayed writes failed; Windows reported lost data in EVE VMDK extents"},
+    {"provider": "exfat", "event_id": 141, "count": 2, "first_at_utc": "2026-11-04T11:25:23Z", "meaning": "Delayed writes failed for EVE virtual memory file"}
+  ],
+  "host_status_at_inspection": {
+    "physical_disk": "Healthy/OK",
+    "volume": "Warning/Full Repair Needed",
+    "interpretation": "Physical health status does not negate recorded write failures; earlier clean read-only chkdsk is superseded."
+  },
+  "actions": {
+    "deployment_writes": "stopped",
+    "ssh": "unreachable after incident",
+    "vmware_shutdown": "soft stop, pause and hard stop returned not powered on, while vmrun list still included the VM; powered-off state unconfirmed",
+    "manual_shutdown": "requested from user in VMware",
+    "codex_mcp": "eveng_lab02 temporarily disabled in local config to avoid automatic access to the affected drive",
+    "other_vm": "Kali left untouched",
+    "filesystem_repair": "not attempted",
+    "format_or_delete": "not attempted"
+  },
+  "deployment_state": {
+    "eve_host": "previously installed; API and read-only MCP worked before incident",
+    "ubuntu_base": "previously signature/checksum verified; integrity after storage incident not established",
+    "common_image": "package installation failed; no sealed common image published",
+    "corporate_nodes": "not deployed",
+    "corporate_captures": "not collected"
+  },
+  "resume_requirements": [
+    "Confirm EVE is powered off before disconnecting or repairing storage.",
+    "Preserve available VM files and diagnostic evidence on stable storage before any filesystem repair.",
+    "Resolve storage connectivity/filesystem problem; do not infer the specific hardware cause from these events alone.",
+    "Verify retained ISO/base hashes, VMDK chain and guest filesystem integrity before resuming image builds.",
+    "Review native APT plan for missing libguestfs DHCP client, then verify the actual appliance network before installing image packages.",
+    "Revalidate HTTPS/API/MCP and deliberately re-enable the local MCP entry after recovery."
+  ],
+  "credentials_included": false
+}
