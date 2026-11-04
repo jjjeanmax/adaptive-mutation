@@ -94,6 +94,21 @@ checksum refusal without downloading an ISO. Body reads have an explicit
 120-second inactivity limit (`-ReadTimeoutSeconds`); a timed-out connection is
 closed and its verified byte range resumes from the saved length.
 
+For unattended continuation after repeated EOF/timeouts, run one bounded supervisor:
+
+```powershell
+.\continue-eve-download.ps1 -Connections 8 -MaxAttempts 12
+```
+
+It waits for an active range downloader to release its lock, then resumes the same
+parts with fresh workers. Waiting does not consume an attempt. Failed transfers
+retry after 15 seconds, increasing to at most 120 seconds; explicit integrity,
+storage and configuration failures stop immediately. `ISO\continue-eve-download.log`
+and `ISO\continue-eve-download.status.json` record attempts and the final outcome.
+Only a normal return from the reviewed helper with a final ISO is reported as
+`verified`; exhaustion is reported as `failed`. It does not stop existing processes,
+remove parts, install EVE or boot the VM.
+
 Monitor the eight-part transfer from the repository root (run only one monitor):
 
 ```powershell
