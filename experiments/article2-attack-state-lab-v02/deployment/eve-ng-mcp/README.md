@@ -24,8 +24,9 @@ local file; do not put them in chat, command arguments, topology exports or
 experiment telemetry. The upstream example credentials are not a deployment
 configuration.
 
-The client registration stays **disabled until EVE-NG is installed and its
-management address and account are ready**. The initial client policy permits
+Keep a new client registration **disabled until EVE-NG is installed and its
+management address and account are ready**. Enable it after a live check of
+authentication and actual lab/template operations. The initial client policy permits
 inspection tools, such as lab/node/template lists and topology details. It
 excludes deletion, wipe, power changes and network changes. Upstream registers
 these mutating tools by default and has no built-in read-only mode; the Codex
@@ -42,6 +43,17 @@ report are in `F:\Recherche\tools\eveng-mcp`. To repeat the protocol check:
 
 Run this command from this deployment directory. It uses temporary credentials
 and a closed loopback port; it never tests a real EVE endpoint.
+
+For a self-signed lab certificate, place the trusted public PEM outside Git and
+set `REQUESTS_CA_BUNDLE` in the local connection file. The pinned SDK sends
+prepared requests without merging Requests' CA environment; `eveng_compat.py`
+passes the explicit CA file into that SDK instance while keeping verification
+enabled. The same adapter accepts EVE 7 template display-name strings without
+inventing node types or installed images; obtain capabilities from template
+detail queries. The vendor checkout remains unchanged.
+
+Console/SSH and web accounts are separate: the Linux `root` account is not the
+web `admin` account. API credentials stay in the local connection file.
 
 Pin the source commit and install from its `uv.lock` in the separate environment.
 Do not reuse the Lab02 estimator environment or replace its dependency versions.

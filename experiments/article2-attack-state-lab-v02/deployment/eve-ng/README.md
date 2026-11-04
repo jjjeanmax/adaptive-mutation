@@ -23,6 +23,7 @@ enabled; a Windows hypervisor was not running at inspection time.
 | RAM | 32 GiB, leaving about half the host RAM for Windows |
 | Disk | 120 GiB growing SCSI VMDK, split sparse extents (`-t 1`) |
 | Nested virtualization | `vhv.enable = TRUE`, virtual IOMMU enabled |
+| Guest clock | Native Linux NTP; periodic VMware Tools synchronization disabled |
 | Firmware | VMware BIOS; Secure Boot is not enabled |
 | Guest OS family | Ubuntu 64-bit |
 | Management NIC | VMXNET3, VMware NAT |
@@ -32,6 +33,13 @@ The 120 GiB virtual capacity is a starting allocation. Images, captures and
 results must be monitored against actual free space. Split files keep sparse
 growth and transport manageable on the external exFAT volume; they do not make
 an unhealthy filesystem reliable.
+
+Before collecting telemetry, compare guest UTC with the collector and verify
+the actual NTP peer/offset. The initial guest clock was ahead until native NTP
+completed its first synchronization; `NTPSynchronized=yes` alone is insufficient
+evidence. Periodic VMware Tools synchronization is disabled to avoid competing
+clock control, following the vendor's
+[Linux timekeeping guidance](https://knowledge.broadcom.com/external/article/310053/timekeeping-best-practices-for-linux-gue.html).
 
 The external physical disk reported Healthy, while the exFAT volume reported
 Warning/Full RepairNeeded. A separately performed **read-only** `chkdsk F:` found
