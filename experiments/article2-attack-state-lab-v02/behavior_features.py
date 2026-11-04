@@ -1,6 +1,7 @@
 """M1: interpretable behavioral features; rates are context, not attack verdicts."""
 from collections import Counter
 from math import log2
+import re
 
 def _entropy(values):
     counts = Counter(values); n = sum(counts.values())
@@ -14,6 +15,16 @@ def extract_behavior_features(events, *, known_routes=(), known_objects=()):
     objects = [e.get("object_id", "unknown") for e in ev if e.get("object_id", "unknown") != "unknown"]
     auth = [e for e in ev if e.get("source") == "auth"]
     targets = [e.get("target", "unknown") for e in ev]
+    flow_targets = [e.get("target", "") for e in ev if e.get("source") == "flow"]
+    flow_hosts, flow_ports = [], []
+    for target in flow_targets:
+        match = re.match(r"^(.*?):(?:port-|service-)([0-9]+)$", str(target))
+        if match:
+            flow_hosts.append(match.group(1))
+            flow_ports.append(match.group(2))
+    endpoint = [e for e in ev if e.get("source") == "endpoint"]
+    endpoint_targets = [e.get("target", "unknown") for e in endpoint]
+    endpoint_objects = [e.get("object_id", "unknown") for e in endpoint]
     unique_routes, unique_objects = set(routes), set(objects)
     known_routes, known_objects = set(known_routes), set(known_objects)
     n = len(routes)
@@ -32,5 +43,16 @@ def extract_behavior_features(events, *, known_routes=(), known_objects=()):
       "new_object_count": len(unique_objects-known_objects) if known_objects else len(unique_objects),
       "auth_attempts": len(auth),
       "auth_failures": sum(e.get("result") in {"failure","denied","invalid"} for e in auth),
-      "target_diversity": len(set(targets)), "duration_s": duration,
+      "target_diversity": len(set(targets)),
+      "flow_event_count": len(flow_targets),
+      "flow_host_diversity": len(set(flow_hosts)),
+      "flow_port_diversity": len(set(flow_ports)),
+      "flow_ports_per_host": len(set(flow_ports))/max(1,len(set(flow_hosts))),
+      "flow_hosts_per_port": len(set(flow_hosts))/max(1,len(set(flow_ports))),
+      "flow_port_entropy_bits": _entropy(flow_ports),
+      "endpoint_event_count": len(endpoint),
+      "endpoint_target_diversity": len(set(endpoint_targets)),
+      "endpoint_object_diversity": len(set(endpoint_objects)),
+      "endpoint_external_target_fraction": sum(str(x).startswith("external-") for x in endpoint_targets)/max(1,len(endpoint_targets)),
+      "duration_s": duration,
       "rate_per_s": len(ev)/max(1e-9,duration) if len(ev)>1 else 0.0}
