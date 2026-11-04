@@ -1,7 +1,7 @@
 {
   "profile_id": "lab02-r07-corporate-evidence-example-v1",
   "status": "configurable example requiring validation on the target enterprise",
-  "require_verified_identity": true,
+  "require_verified_entity": true,
   "max_delivery_lag_s": 30.0,
   "max_rejected_event_fraction": 0.05,
   "state_source_requirements": {
@@ -12,5 +12,5 @@
     "q4": [["endpoint", "auth", "application"]],
     "q5": [["endpoint"], ["flow", "application"]]
   },
-  "interpretation": "Each inner array is an OR clause; every clause must have observed evidence. Missing identity or modality causes abstention, never q0. State requirements are deployment policy, not a learned validation result or ATT&CK tactic mapping."
+  "interpretation": "Each inner array is an OR clause; every clause must have observed evidence. Missing verified entity correlation or modality causes abstention, never q0. An anonymous server session can establish correlation without Source Trust identity or authorization; its state is session-scoped. State requirements are deployment policy, not a learned validation result or ATT&CK tactic mapping."
 }

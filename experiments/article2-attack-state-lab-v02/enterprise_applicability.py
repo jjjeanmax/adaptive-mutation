@@ -9,8 +9,11 @@ import math
 def assess_applicability(record, candidate_state, profile):
     reasons = []
     correlation = record.get('correlation', {})
-    if profile.get('require_verified_identity', True):
-        if correlation.get('identity_verified') is not True or correlation.get('ambiguous') is not False:
+    # Entity correlation is independent of Source Trust authentication. Retain
+    # old profiles/windows, but an explicit new value takes precedence.
+    if profile.get('require_verified_entity', profile.get('require_verified_identity', True)):
+        verified = correlation.get('entity_verified', correlation.get('identity_verified'))
+        if verified is not True or correlation.get('ambiguous') is not False:
             reasons.append('identity_correlation_unverified_or_ambiguous')
     counts = record.get('normalization_counts', {})
     total = counts.get('input', 0)

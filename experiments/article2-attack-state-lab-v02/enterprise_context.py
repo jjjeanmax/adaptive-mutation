@@ -6,6 +6,10 @@ requires a verified authority, an event/session key and a finite validity window
 The caller must verify that server request/session IDs are authentic and unique
 within the declared sensor. This module does not authenticate log producers.
 Unresolved events remain isolated, ambiguous network observations.
+
+Verified server-session correlation does not authenticate the source. The
+correlation.identity_verified field is a legacy alias of entity_verified, not
+the Source Trust Context flag with the same name.
 """
 from __future__ import annotations
 import argparse
@@ -70,6 +74,20 @@ def _bindings(enrichment):
         for key in ("principal_id","device_id","vpn_session_id"):
             if key in binding and not _identifier(binding[key]):
                 raise ValueError(f"trusted {key} must be a nonempty string")
+        if "entity_kind" in binding:
+            if binding["entity_kind"] != "server_session":
+                raise ValueError("unsupported explicit entity_kind")
+            if binding["authority"] not in {"application","trusted_proxy"}:
+                raise ValueError("server sessions require an application or trusted_proxy authority")
+            for key in ("namespace","issuer_sensor_id","server_session_id"):
+                if not _identifier(binding.get(key)):
+                    raise ValueError(f"server session requires a nonempty {key}")
+            if "sensor_id" not in selector:
+                raise ValueError("server session selectors require an explicit sensor_id")
+            if any(key in binding for key in ("principal_id","device_id","vpn_session_id")):
+                raise ValueError("anonymous server sessions cannot assert a principal, device or VPN identity")
+        elif any(key in binding for key in ("server_session_id","issuer_sensor_id")):
+            raise ValueError("server session identifiers require entity_kind=server_session")
         output.append((binding,selector,epoch,lo,hi))
     return output
 
@@ -111,6 +129,8 @@ def _entity(binding):
     principal=binding.get("principal_id");device=binding.get("device_id")
     namespace=binding.get("namespace","organization")
     if not _identifier(namespace):raise ValueError("identity namespace must be a nonempty string")
+    if binding.get("entity_kind") == "server_session":
+        return ("verified_server_session",namespace,binding["issuer_sensor_id"],binding["server_session_id"])
     if _identifier(principal):
         return ("verified_principal_device",namespace,principal,device) if _identifier(device) else (
             "verified_principal",namespace,principal)
@@ -140,10 +160,20 @@ def _resolve(event,bindings,trusted_proxies):
         # authorization. Keep only flags all matching authorities explicitly affirm.
         contexts=[b.get("source_context",{}) for e,b in candidates]
         context={key:all(c.get(key,False) is True for c in contexts) for key in FLAGS}
-        context["identity_verified"]=True
+        anonymous=entity[0]=="verified_server_session"
+        # Legacy principal/device/VPN bindings already attest source identity
+        # when this flag is absent. An explicit denial always wins. A server
+        # session proves only correlation, even if its context claims identity.
+        context["identity_verified"]=(not anonymous and
+                                      all(c.get("identity_verified",True) is True for c in contexts))
         principal_types={c.get("principal_type","unknown") for c in contexts}
-        context["principal_type"]=next(iter(principal_types)) if len(principal_types)==1 else "unknown"
-        return entity,{"basis":entity[0],"identity_verified":True,"ambiguous":False,
+        context["principal_type"]=(next(iter(principal_types))
+                                   if not anonymous and len(principal_types)==1 else "unknown")
+        scope=("session" if anonymous or entity[0]=="verified_session" and entity[2]=="vpn"
+               else "device" if entity[0]=="verified_session" else
+               "principal_device" if entity[0]=="verified_principal_device" else "principal")
+        return entity,{"basis":entity[0],"entity_verified":True,"entity_scope":scope,
+                       "identity_verified":True,"ambiguous":False,
                        "applicability":"identity_correlated","reasons":reasons,
                        "forwarded_address_used":network["forwarded_used"]},context
     reasons.append("conflicting_verified_bindings" if distinct else "no_current_verified_identity_binding")
@@ -155,7 +185,8 @@ def _resolve(event,bindings,trusted_proxies):
     # session string into a multi-client autonomous-actor history.
     fingerprint=hashlib.sha256(json.dumps({k:event.get(k) for k in sorted(EVENT_FIELDS)},
                                         sort_keys=True,default=str).encode()).hexdigest()
-    return ("network_only",fingerprint),{"basis":"network_only","identity_verified":False,
+    return ("network_only",fingerprint),{"basis":"network_only","entity_verified":False,
+             "entity_scope":"network_observation","identity_verified":False,
              "ambiguous":True,"applicability":"network_observation_only","reasons":reasons,
              "forwarded_address_used":network["forwarded_used"]},context
 
@@ -167,6 +198,9 @@ def build_windows(events,*,window_seconds=1,identity_enrichment=None,trusted_pro
     server session_id/request_id; optional asset/source/client selectors narrow
     the binding. Epoch bounds require occurred_epoch emitted by ingestion;
     explicit valid_from_s/valid_until_s bounds use the run-relative clock.
+    Anonymous server sessions additionally require entity_kind=server_session,
+    namespace, issuer_sensor_id and server_session_id from the trusted producer.
+    Such sessions never grant Source Trust identity or test authorization.
     """
     width=_finite(window_seconds,"window_seconds")
     if width<=0:raise ValueError("window_seconds must be positive")
