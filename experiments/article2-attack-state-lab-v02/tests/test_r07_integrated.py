@@ -142,7 +142,7 @@ class R07IntegratedTests(unittest.TestCase):
    self.assertEqual(offscope["scope_match_fraction"],0.0)
    self.assertEqual(offscope["window_valid_fraction"],0.0)
    self.assertIn("P3_vs_P2",result["paired_family_bootstrap"])
-   self.assertEqual(result["protocol_id"],"lab02-r07-p1-p2-p3-source-trust-v3")
+   self.assertEqual(result["protocol_id"],"lab02-r07-p1-p2-p3-source-trust-v4")
    self.assertEqual(len(result["technique_classifier"]["per_behavior"]),15)
    self.assertEqual(len(result["technique_classifier"]["validation_calibration"]),15)
    self.assertEqual(len(result["technique_classifier"]["thresholds"]),15)
