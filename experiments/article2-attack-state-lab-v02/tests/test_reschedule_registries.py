@@ -3,6 +3,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -41,9 +42,16 @@ class RegistryScheduleTests(unittest.TestCase):
             name = path.relative_to(self.materials).as_posix()
             self.assertFalse(name.startswith(('ldap/', 'native/')))
             allowed.append(name);raw = path.read_bytes();self.assertLessEqual(len(raw), limit);return raw
-        # POSIX root custody is tested by the public refusal path; this fixture
-        # supplies only temporary files while keeping real Ed25519 verification.
-        with patch.object(schedule, 'ROOT', self.root), patch.object(schedule.authz, '_read_root_file', side_effect=fixture_read):
+        actual_stat = Path.stat
+        def fixture_stat(path, *args, **kwargs):
+            info = actual_stat(path, *args, **kwargs)
+            if path == self.materials/'issuer/issuer.key':
+                # CI runs without root. Simulate only this temporary issuer's
+                # owner; keep real mode, link count, bytes and crypto checks.
+                fields = list(info);fields[4] = 0
+                return os.stat_result(fields)
+            return info
+        with patch.object(schedule, 'ROOT', self.root), patch.object(schedule.authz, '_read_root_file', side_effect=fixture_read), patch.object(Path, 'stat', fixture_stat):
             result = schedule.inspect_materials(self.materials, self.manifest_pin, self.openssl)
         self.assertEqual(len([name for name in allowed if name.startswith('registries/')]), 39)
         return result
