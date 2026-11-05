@@ -1,0 +1,249 @@
+{
+  "completed_utc": "2026-11-05T12:47:29.535949+00:00",
+  "coverage": {
+    "credential_file_read": false,
+    "diagram": "mermaid-diagram.png",
+    "distinct_binary_documents": 21,
+    "duplicate_groups": [
+      [
+        "article-1.docx",
+        "article_v0.9_\u043f\u043e\u0441\u043b\u0435_\u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438.docx"
+      ],
+      [
+        "article1_v0.14(1).docx",
+        "article1_v0.14.docx",
+        "article1_v0.14_FINAL.docx",
+        "\u0421\u0442\u0430\u0442\u044c\u044f 1.docx"
+      ]
+    ],
+    "reading": "All unique text covered by team review; exact paragraph duplicates cross-referenced. Latest Article 2 tables, OMML and Word run superscripts/subscripts checked. Representative PDF math figures checked; other authors theorems not independently reproved.",
+    "research_document_files": 25,
+    "separate_diagrams_viewed": 1,
+    "source_hashes_rechecked_unchanged": true
+  },
+  "current_test_stage_decomposition": {
+    "P2": {
+      "classifier_argmax_correct": 21,
+      "confidence_policy_refusals_before_enterprise_evidence": 0,
+      "correct_classifier_argmax_lost_to_gate": 2,
+      "correct_post_filter_argmax_lost_to_gate": 2,
+      "evidence_refusals": 5,
+      "final_accepted": 19,
+      "final_correct": 19,
+      "incorrect_classifier_argmax_blocked_by_gate": 3,
+      "incorrect_post_filter_argmax_blocked_by_gate": 3,
+      "post_filter_argmax_correct": 21,
+      "probability_temperature_calibration": "not performed in this historical corporate bundle; uncertainty calibrated flag denotes empirical confidence/margin selection only",
+      "windows": 24
+    },
+    "P3": {
+      "classifier_argmax_correct": 21,
+      "confidence_policy_refusals_before_enterprise_evidence": 0,
+      "correct_classifier_argmax_lost_to_gate": 2,
+      "correct_post_filter_argmax_lost_to_gate": 4,
+      "evidence_refusals": 5,
+      "final_accepted": 19,
+      "final_correct": 19,
+      "incorrect_classifier_argmax_blocked_by_gate": 3,
+      "incorrect_post_filter_argmax_blocked_by_gate": 1,
+      "post_filter_argmax_correct": 23,
+      "probability_temperature_calibration": "not performed in this historical corporate bundle; uncertainty calibrated flag denotes empirical confidence/margin selection only",
+      "windows": 24
+    }
+  },
+  "episode_diagnostic": {
+    "attack_cases": 6,
+    "benign_cases": 7,
+    "detected_attack_cases": 5,
+    "false_alert_cases": 0,
+    "meaning": "Posthoc descriptive regrouping of the same inspected test. Not a new validation, replacement percentage or prevention rate."
+  },
+  "findings": [
+    {
+      "finding": "q0 is described as absence of significant attack signs, while other q values and supervised labels describe actual episode phases. Lack of observed signs is not independently established benign activity. Authorized and compromised actors can perform the same observable operation.",
+      "id": "target_semantics",
+      "limits": "Full feature vectors do not have mixed-label exact duplicates. One non-timing projection has three q0 and three q3 rows with identical projected features; timing differences do not establish intent.",
+      "next_test": "One versioned state target with persistence/end rules; distinguish observable activity, attack attribution and phase uncertainty. Use matched authorized/compromised prefixes with label-independent timing.",
+      "sources": [
+        {
+          "file": "article1_final.docx",
+          "paragraphs": [
+            62,
+            63,
+            64,
+            65
+          ]
+        },
+        {
+          "file": "dissertation_v0.3.docx",
+          "paragraphs": [
+            52,
+            108,
+            128,
+            130
+          ]
+        }
+      ],
+      "status": "observed_definition_mismatch_and_identifiability_limit"
+    },
+    {
+      "code": [
+        "corporate_train.py:_sequence_fit",
+        "r07_models.py:causal_filter"
+      ],
+      "finding": "TRAIN has 25 windows in 19 families. Only q0->q0 and q4->q4 are admitted transition pairs; no changed-state pair. A 6x6 matrix with 30 free stochastic-row parameters is dominated by 36 unit pseudo-counts.",
+      "id": "transition_support",
+      "next_test": "Same fitted classifier and inputs: raw, static prior and sequential controls on fresh independently labelled multi-phase trajectories.",
+      "status": "empirically_demonstrated_in_existing_corpus"
+    },
+    {
+      "equation": "first_b = normalize(initial_prior * classifier_scores)",
+      "finding": "Every filter argmax change occurs on the first observation. The initial q0/q3 prior odds are 6.2. A correctly ranked q3 emission in TEST becomes q0 after prior reweighting. This corpus does not establish a learned transition benefit.",
+      "id": "initial_prior_effect",
+      "next_test": "Separate prior adjustment from temporal memory. Do not fit new parameters on this already inspected test.",
+      "nuance": "Balanced classifier reference masses are uniform, so dividing by that reference cancels. Multiplication is not an arithmetic error; exact posterior interpretation still needs calibration and observation-model assumptions.",
+      "status": "empirically_demonstrated_in_existing_corpus"
+    },
+    {
+      "code": [
+        "r07_features.py:vectorize_records",
+        "behavior_features.py:extract_behavior_features",
+        "anomaly_model.py:fit,score_one"
+      ],
+      "finding": "new_route_fraction is zero in all 74 windows because no known-route baseline is passed. new_object_count equals object_diversity in all 74. The rate denominator is the within-window event span, not monitored exposure; TRAIN span density reaches 487.71 times count/window duration. 39 of 46 normal-profile MAD scales equal floor 1e-6.",
+      "id": "context_rate_and_novelty",
+      "next_test": "Versioned count/exposure and burstiness features, real TRAIN route/object baseline, context-matched normal profiles. Vary workload and timing independently of labels; preserve unknown exposure.",
+      "status": "code_and_data_facts_with_unproven_causal_error_attribution"
+    },
+    {
+      "finding": "article2_v0.13_f reports 272 active q1-q5 labels and 91 refusals among 1440 S0 windows under elevated normal load, versus 11 active labels and four refusals in the nominal profile. Errors occur in both static and mutated runs.",
+      "id": "documented_normal_load_failure",
+      "limits": "18.8889% is a window active-label proportion in that older series, not a corporate incident FPR, new validation result or metric of the current 24-window pilot.",
+      "next_test": "Use elevated ordinary load and sanctioned scanning/fuzzing as primary controlled negatives; report grouped false incidents separately from active windows.",
+      "sources": [
+        {
+          "file": "article2_v0.13_f.docx",
+          "paragraphs": [
+            897,
+            899,
+            900,
+            901
+          ]
+        }
+      ],
+      "status": "reported_in_earlier_separate_r06_experiment_not_remeasured_here"
+    },
+    {
+      "code": [
+        "r07_features.py:P1,P2,P3,CORPORATE_FEATURE_SETS",
+        "enterprise_features_r08.py:RAW_FEATURE_NAMES"
+      ],
+      "finding": "The own dissertation abstract requires using response after a known defensive infrastructure change. Current corporate feature lists do not explicitly bind reaction to a trusted mutation type/time/infrastructure epoch. Older reaction-paper experiments cannot automatically validate the newer corporate classifier.",
+      "id": "known_defence_action_missing",
+      "next_test": "Observation-only versus observation+known-action reaction with randomized eligible mutation timing, matched normal workload and an action-only comparator. Do not let an oracle-scheduled mutation encode the true phase.",
+      "sources": [
+        {
+          "file": "\u0410\u0432\u0442\u043e\u0440\u0435\u0444\u0435\u0440\u0430\u0442_\u0434\u0438\u0441\u0441\u0435\u0440\u0442\u0430\u0446\u0438\u0438_\u0414\u0436\u0430\u0431\u0438\u0430.docx",
+          "paragraphs": [
+            36,
+            45,
+            49,
+            66,
+            67
+          ]
+        }
+      ],
+      "status": "demonstrated_requirement_implementation_gap_not_proven_current_error_cause"
+    },
+    {
+      "code": [
+        "uncertainty.py:calibrate_uncertainty,window_decision",
+        "corporate_train.py:fit"
+      ],
+      "finding": "Historical calibrated=True denotes validation confidence/margin threshold selection, not final probability calibration. In the current TEST those thresholds refuse zero windows. All five final phase refusals come from evidence/authorization checks; both attack-window misses already fall below the independent attack-score threshold.",
+      "id": "confidence_and_decision_contract",
+      "limits": "Phase-abstention forcing no binary alert is a general design tradeoff, but is not the demonstrated cause of these five confidence-stage refusals, because there were none. Preserve authorized/compromised ambiguity guards.",
+      "next_test": "Separate attack attribution, phase identification, model confidence and source applicability. Calibrate FINAL scores and select full-pipeline policy on disjoint groups; retain every unknown and miss.",
+      "status": "observed_policy_semantics_with_hypotheses_separated"
+    },
+    {
+      "code": [
+        "corporate_train.py:_sequence_fit",
+        "r07_models.py:causal_filter"
+      ],
+      "finding": "Transition fitting excludes non-adjacent window indices while inference takes one transition step regardless of gap or elapsed receipt time. Actual existing corpus has no receipt inversions. Latest DOCX describes a different 21-input reaction model, temperature and geometric fusion; corporate P2/P3 use 47/57 inputs and another fusion/training configuration.",
+      "id": "time_and_version_consistency",
+      "next_test": "Bind each claim to its exact equation, source version, model and experiment; evaluate delays/gaps on fresh data using original receipts. Do not merge historical series.",
+      "sources": [
+        {
+          "file": "article2_v0.13_f.docx",
+          "paragraphs": [
+            105,
+            113,
+            115,
+            120,
+            124,
+            130
+          ]
+        }
+      ],
+      "status": "observed_implementation_difference_not_demonstrated_receipt_leak"
+    }
+  ],
+  "historical_test_result": {
+    "abstentions": 5,
+    "attack_windows": 7,
+    "binary_tp": 5,
+    "fp": 0,
+    "known_windows": 24,
+    "normal_windows": 17,
+    "state_correct": 19
+  },
+  "kind": "completed_materials_and_mathematical_development_audit_not_new_accuracy",
+  "live_actions_during_this_audit": false,
+  "measured_sources_or_models_modified": false,
+  "next_method_contract_draft": {
+    "conditioning": "P(state_t | observations_through_t, known_defender_actions_before_t, observable_context_through_t)",
+    "controls": "New chronological group-disjoint train/calibration/policy/test; label-independent workload and cadence; approved/compromised twins; fixed test seal; final-score calibration; full-evidence policy; all abstentions and failed acquisitions retained.",
+    "minimum_comparisons": [
+      "same classifier raw/static-prior/temporal-memory",
+      "proper context/exposure features versus historical pooled burst-span features",
+      "observation-only versus known-action reaction, with action-only negative control",
+      "linear model versus constrained interactions only after adequate independent TRAIN support"
+    ],
+    "status": "hypotheses_requiring_preregistration_and_fresh_evaluation_not_a_selected_winner",
+    "target": "Distinguish attack attribution, phase conditional on an attack, observed effects and unavailable evidence; use one independent time-anchored oracle contract."
+  },
+  "no_new_fit": true,
+  "no_new_validation_claim": true,
+  "original_documents_modified": false,
+  "private_full_review_sha256": "7eb53f5b4af32d6445c785f5528262ad2e93abddfb61ead26a9f3dd4bea5ac7a",
+  "schema_version": 1,
+  "source_document_sha256": {
+    "article-1.docx": "a12d9aad15e9abd84a938939e9464cd7bd2375a912f9285ce9e0a108c79b610f",
+    "article-1_.docx": "3a7aab0a88292e19a3f70dfcf2e14e0b6d36d61c12a3dcad90d6c4caaad24811",
+    "article1_final.docx": "856dd1ee3338857fdeb6202475712b28ce92c1c3fcac6f6f3893dfdaa0386d2e",
+    "article1_final_stage_protocol.docx": "899d483de26e5dacda0492a25594bf4f785c9b83379cd2414cbcaa5d0747c38d",
+    "article1_v0.14(1).docx": "fe63904b77f2c4151c710ee7b9eefc3647dd1106fd9ca61e612392bd775da36a",
+    "article1_v0.14.docx": "fe63904b77f2c4151c710ee7b9eefc3647dd1106fd9ca61e612392bd775da36a",
+    "article1_v0.14_FINAL.docx": "fe63904b77f2c4151c710ee7b9eefc3647dd1106fd9ca61e612392bd775da36a",
+    "article2_pilot_v0.1_\u043e\u0442\u0447\u0451\u0442.pdf": "5be6e40630800235eca79d97f4329fe651592f788830c5b74d5b5ea217828b3a",
+    "article2_v0.10.docx": "f2279c38b4f856a922b5ef6213718011998ccd4007c14f71cd63a1c0d81e172c",
+    "article2_v0.12.docx": "bbde102908962fb570e1035fe50a41deb5033bdc8989502b2c1ff0f3a72e9d62",
+    "article2_v0.13_f.docx": "ac99820d0226fc49cc399791a89cdb0c2ab47062cef349ef73e6d845d6257907",
+    "article2_v0.4.docx": "eecb8b26bd9f079eea7b200d84de1d7fba12c70be26a2b1b79c6ae23df414938",
+    "article_v0.8_conference.docx": "985332585f3a65d4d6a2b794ddc056a015ed7befb8e3764d3b36903407a6d9d6",
+    "article_v0.9_\u043f\u043e\u0441\u043b\u0435_\u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438.docx": "a12d9aad15e9abd84a938939e9464cd7bd2375a912f9285ce9e0a108c79b610f",
+    "conference_adaptive_mtd_ru.pptx": "53bffb429dc2d6dbb173420f85f9e49fa8884ec3856eae94098fb7635daebf77",
+    "conference_speaker_notes_ru.docx": "dd2f188776aeb78b095413121100a58492fb395d859d3fd8adde5a4ada5816ca",
+    "dissertation_v0.3.docx": "b10365e02228d1c5f50a68d1c4234ac7e050df5d0d80c2549eccf3882977c4ca",
+    "lab03_protocol_v0.3.docx": "40236098bba164771e374aa4de9bdc02215146d41506d6c2065a0e0c52740a93",
+    "reviewer_memo_v0.7_to_v0.8.docx": "70a96100411a994357cd59b30ac57816a77e39b44ce8328a2b5a7d4243295c0d",
+    "\u0410\u0432\u0442\u043e\u0440\u0435\u0444\u0435\u0440\u0430\u0442 \u041b\u0435\u043b\u044e\u043a (1).pdf": "d151cf2d6ad1c4e7673999cd0fcba267a2b19acd47cd33a9d0e180ee2fe290d0",
+    "\u0410\u0432\u0442\u043e\u0440\u0435\u0444\u0435\u0440\u0430\u0442_\u0434\u0438\u0441\u0441\u0435\u0440\u0442\u0430\u0446\u0438\u0438_\u0414\u0436\u0430\u0431\u0438\u0430.docx": "db699077662c8e56a6cd5baf895589955377d648c3a7475bdbe2ec105e4ca5f8",
+    "\u041f\u0440\u043e\u0435\u043a\u0442 \u0430\u0432\u0442\u043e\u0440\u0435\u0444\u0435\u0440\u0430\u0442\u0430 \u041a\u043e\u0437\u043b\u043e\u0432\u0441\u043a\u0438\u0439 \u0410.\u0412. 1.pdf": "1a4e6db574d1e29d5f30ba23f575b45385a274065e0398c8507a9f7d4d94ffcf",
+    "\u041f\u0440\u043e\u0435\u043a\u0442 \u0430\u0432\u0442\u043e\u0440\u0435\u0444\u0435\u0440\u0430\u0442\u0430_\u0416\u0425_\u041c\u043e\u0445\u0430\u043c\u043c\u0430\u0434 (2).pdf": "38dbb05d631e5ad225fed5fedf87cc9261640b365af537c03f9940ea7857bbc5",
+    "\u0421\u0442\u0430\u0442\u044c\u044f 1.docx": "fe63904b77f2c4151c710ee7b9eefc3647dd1106fd9ca61e612392bd775da36a",
+    "\u0430\u0432\u0442\u043e\u0440\u0435\u0444\u0435\u0440\u0430\u0442.pdf": "af64a467554a076d90d96c94812f5b855933b15bbfa3812762bb557c08ee2789"
+  }
+}
