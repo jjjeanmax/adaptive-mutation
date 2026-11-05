@@ -1,0 +1,95 @@
+{
+  "attempts": [
+    {
+      "actually_empty_selected_journal_preflight": null,
+      "attempt": 1,
+      "c_and_f_exact_preservation_verified": true,
+      "collector_failure": null,
+      "control_receipt_sha256": "7da1e197f8475f3700f35764d76f5c3cd48038911ba4d37d374633d66cdb3858",
+      "coverage": "unobserved",
+      "enrollment_sha256": "0f2009a106d7bc1c262c168507d1ea629accf7d4245cdbd41bea1a2f7f6cf9fc",
+      "executed_business_or_attack_requests": false,
+      "existing_services_audit_network_unchanged": true,
+      "independently_checked_c_f_file_count": 13,
+      "journal_records": 0,
+      "marker_records": 0,
+      "monitor_exit_status": 0,
+      "private_source_key_exported": false,
+      "public_key_sha256": "d065b8e05dbcfbc50dd47ed992f74935890344dd5543219a2a06675029e45a3f",
+      "raw_capture_manifest_sha256": "41a9f29a1a5dccea67e7671d2b647f756bb22cd43712dd80608e358a6a713617",
+      "raw_delivery_faults": null,
+      "raw_delivery_validation_passed": false,
+      "semantic_limitations": [
+        "continuous_state_path_not_observable",
+        "source_behaviour_completeness_not_proved",
+        "journal_initial_anchor_missing"
+      ],
+      "signed_prefix_frames": 15,
+      "source_code_sha256": {
+        "cmr08_admission.py": "c4a1bf9847963d6af5f7fb60f5b81755788438955a71bdad8911989682a16d9f",
+        "cmr08_collector.py": "19be40cfddad33623901d4b09961d7614ba98302d6956c395ced8bb3e84895e5",
+        "cmr08_contract.py": "2e4fc6b532314c9a23b87efeae6970e9d0baf62c645a3e60f7f9cc3064e702cb",
+        "cmr08_producer.py": "fde0c847d4d3ef9a2624ee7934e6fc560ae16e9c5a317b0963449fbf3d67aad7"
+      },
+      "source_faults": [
+        "journal_initial_anchor_missing"
+      ],
+      "state_path_admitted": false
+    },
+    {
+      "actually_empty_selected_journal_preflight": true,
+      "attempt": 2,
+      "c_and_f_exact_preservation_verified": true,
+      "collector_failure": null,
+      "control_receipt_sha256": "42c95256b217c925953ba878d4c92598d60cc9ed2fe084bee29e4ccf2f6d54c1",
+      "coverage": "unobserved",
+      "enrollment_sha256": "e38b1c19d5b1f2c524e3a54ed9f4ec0d8ffe4846110e5b977f8f0c084fcf3427",
+      "executed_business_or_attack_requests": false,
+      "existing_services_audit_network_unchanged": true,
+      "independently_checked_c_f_file_count": 13,
+      "journal_records": 1,
+      "marker_records": 1,
+      "monitor_exit_status": 0,
+      "private_source_key_exported": false,
+      "public_key_sha256": "d065b8e05dbcfbc50dd47ed992f74935890344dd5543219a2a06675029e45a3f",
+      "raw_capture_manifest_sha256": "a7c64dfdf14263d868c72cadb089d4ec9bbc0337aac5bd7197edec456127f311",
+      "raw_delivery_faults": [],
+      "raw_delivery_validation_passed": true,
+      "semantic_limitations": [
+        "continuous_state_path_not_observable",
+        "journal_initial_anchor_missing",
+        "source_behaviour_completeness_not_proved"
+      ],
+      "signed_prefix_frames": 15,
+      "source_code_sha256": {
+        "cmr08_admission.py": "c4a1bf9847963d6af5f7fb60f5b81755788438955a71bdad8911989682a16d9f",
+        "cmr08_collector.py": "19be40cfddad33623901d4b09961d7614ba98302d6956c395ced8bb3e84895e5",
+        "cmr08_contract.py": "2e4fc6b532314c9a23b87efeae6970e9d0baf62c645a3e60f7f9cc3064e702cb",
+        "cmr08_producer.py": "e1d3233c6389fa00ba9eecc94f57f61f788ef18d545af4f9e30cebf474de579b"
+      },
+      "source_faults": [
+        "journal_initial_anchor_missing"
+      ],
+      "state_path_admitted": false
+    }
+  ],
+  "correction": "Seek selected head only until the first actual emitted cursor exists. Retained exact cursor verification and initial uncertainty remain unchanged.",
+  "first_attempt_failure": "Selected journal was empty at startup. The tail sentinel did not advance to later matching records. The marker independently existed inside capture time; the failed capture remains unchanged.",
+  "key_handling": "One dedicated source key was generated for the first deployment and reused unchanged for the corrected enrollment. No CA/context/client/management key reuse; no source private key export.",
+  "kind": "two_bounded_management_raw_monitor_pilots_not_attack_accuracy",
+  "marker_use": "Management validation only, excluded from future classifier features and ground truth.",
+  "monitor_duration_s_each": 15,
+  "protocol_sha256_utf8_lf": "18b7bb6865c366f1235010d191b0528ccd60e0cd4d7b555e51bfb5acdb81bb30",
+  "raw_observations_or_keys_published": false,
+  "remaining_unavailable": [
+    "healthy_idle_interval_coverage",
+    "continuous_behaviour_completeness",
+    "independent_train_state_path",
+    "canonical_native_feature_adapter_for_this_stream",
+    "corporate_state_accuracy_from_these_pilots"
+  ],
+  "schema_version": 1,
+  "second_attempt": "Uses a distinct new marker unit and a verified empty selection to exercise the actual startup case. One management marker was delivered exactly once; no attacks were generated.",
+  "source_asset": "INTERNAL",
+  "validation_scope": "Signed raw delivery, durable original collector receipts, source custody and preservation only. The second pass is not a performance result or proof of complete monitoring."
+}

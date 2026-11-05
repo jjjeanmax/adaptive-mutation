@@ -5,7 +5,13 @@ amendment `enterprise_research_r08a.json`, UTF8/LF SHA256
 `18b7bb6865c366f1235010d191b0528ccd60e0cd4d7b555e51bfb5acdb81bb30`.
 The parent r08 protocol, historical 208-source experiment, old capsules, models
 and evidence gates remain unchanged. There is no classifier, phase oracle or
-positive behavioural-coverage adapter here. No deployment key is generated.
+positive behavioural-coverage adapter here. These modules do not generate keys.
+
+On 2026-11-05, operator review enrolled one dedicated INTERNAL source and ran
+two bounded management validation pilots. The first exposed an empty-journal
+startup bug. The corrected second began with an actually empty selection and
+delivered its single marker exactly once in 15 signed frames. Both attempts
+remain preserved. This checks raw collection, not attack-state accuracy.
 
 ## Data and trust boundaries
 
@@ -127,7 +133,17 @@ retained cursor IDs are bounded. Restart requires a new explicit stream.
 
 Portable tests use temporary fixture keys, real local byte/fd reads and socket
 timeouts, plus explicit libsystemd/OS metadata fixtures. They test mechanisms,
-not corporate accuracy or actual live exposure. Before a live pilot, root must
-review exact provisioning/launch, perform real Ubuntu read-only opener/API
-preflight, enroll new keys and freeze operator parameters. No source private
-key, installation or service activation is authorized by these source files.
+not corporate accuracy or actual live exposure. Before the two pilots, root
+reviewed exact provisioning/launch and public enrollment pins after real Ubuntu
+read-only opener/API preflight. One new source key stayed on INTERNAL; the
+correction reused it unchanged. Only owned transient monitor/marker units ran;
+existing services, audit and network configuration were checked unchanged.
+Management markers are excluded from future classifier features and ground
+truth. Raw artifacts were durably captured on C, then copied with exact hashes
+to F. See `deployment/corporate-cohort/validation/continuous-monitor-pilots-20261105.json`.
+
+All views remain `unobserved`. Natural live rotation, behavioural completeness,
+canonical/native feature admission and independent TRAIN state paths are still
+unverified or unavailable. Successful delivery does not prove healthy idle or
+corporate attack detection. These source files themselves authorize no private
+key export, installation or service activation.
