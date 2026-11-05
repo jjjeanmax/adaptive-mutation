@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "protocol_id": "lab02-enterprise-state-r08",
+  "status": "development_protocol_frozen_before_candidate_implementation_and_new_measurements",
+  "objective": "Estimate q0-q5, uncertainty and observed transitions from independently admitted corporate telemetry; evaluate transfer by explicitly supported source/label scope.",
+  "baseline": {
+    "git_commit": "0008814e7df5017caaf76fadcc1e1743ae6b22b2",
+    "model_sha256": "293fd4f5be9e0dd152e3f06b6b260acdb21a4c218f7d8659782b480200063587",
+    "cohort_index_sha256": "97e532295e48659b5e67b4f26c67f68556af0eabbeee135f075cf8b86a1a1c44",
+    "held_out_report_sha256": "89d47d3d6925a14f757d772e7a6dac6d8d2bed2264c48c7ca389862591fddb31",
+    "reuse": "Historical comparator and development debugging only. Previously inspected test cannot become a new independent test."
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "Context-matched benign profiles reduce legitimate cross-role/service errors relative to one global profile at comparable acceptance and attack recall."
+    },
+    {
+      "id": "H2",
+      "claim": "Bounded receipt-causal history and elapsed-time filtering improve transition consistency and detection timing under variable rates and source gaps."
+    },
+    {
+      "id": "H3",
+      "claim": "Calibration on a separate partition better aligns final state scores with observed correctness; select acceptance using full evidence applicability."
+    }
+  ],
+  "context": {
+    "dimensions": [
+      "service_class",
+      "interaction_class",
+      "principal_role"
+    ],
+    "hierarchy": [
+      [
+        "service_class",
+        "interaction_class",
+        "principal_role"
+      ],
+      [
+        "service_class",
+        "interaction_class"
+      ],
+      [
+        "service_class"
+      ],
+      []
+    ],
+    "source": "Operator-enrolled service/role mappings linked to exact loader-admitted observations. No client or controller scenario flags.",
+    "unknown": "Preserve missing/unknown context and fallback provenance; fallback does not establish domain support.",
+    "role_semantics": "Business role requires enrolled principal-role binding; principal_type alone is not an administrator role.",
+    "authorization_semantics": "Permission, authenticated identity, observed action and attack attribution are separate."
+  },
+  "baseline_policy": {
+    "min_windows": 30,
+    "min_sessions": 10,
+    "min_captures": 3,
+    "threshold": 3.5,
+    "deviation_clip": 14,
+    "scale_fallback": [
+      "mad",
+      "iqr",
+      "parent",
+      "feature_floor"
+    ],
+    "floors": {
+      "count": 1,
+      "fraction": 0.05,
+      "entropy_bits": 0.1,
+      "rate_per_s": 0.1,
+      "duration_s": 1
+    },
+    "fit": "TRAIN and independently confirmed normal observations only; missing red-team labels or absent alerts do not establish benign truth.",
+    "automatic_updates": false,
+    "support_interpretation": "Software eligibility requirements, not statistical power or an error-rate guarantee."
+  },
+  "history_policy": {
+    "short_horizon_s": 60,
+    "long_horizon_s": 3600,
+    "unobserved_reset_gap_s": 30,
+    "max_events_per_entity": 10000,
+    "max_entities": 4096,
+    "max_total_events": 100000,
+    "clock": "Explicit common run-relative event and first-receipt times; no future facts, retiming or changed past predictions.",
+    "coverage_states": [
+      "observed",
+      "healthy_idle",
+      "unobserved"
+    ],
+    "coverage_source": "Independent enrolled monitoring coverage; no events alone never means healthy idle.",
+    "overflow": "Explicit refusal or diagnostic invalidation; no silently manufactured benign state."
+  },
+  "temporal_policy": {
+    "candidate": "Continuous-time Markov generator with gap reset, compared with discrete r07 and no-filter controls.",
+    "alpha_off_diagonal": 0.5,
+    "beta_exposure_s": 60,
+    "min_observed_intervals_per_state": 20,
+    "min_trajectories_per_state": 10,
+    "fit": "Only confirmed continuous TRAIN intervals; unknown or missing labels contribute no transition or dwell exposure.",
+    "first_observation": "Use initial prior without a fictitious preceding transition.",
+    "native_evidence": "Existing outcome/source/authorization/freshness gates remain necessary; probability propagation cannot fabricate a current outcome."
+  },
+  "calibration_policy": {
+    "temperature_bounds": [
+      0.05,
+      20
+    ],
+    "min_samples": 120,
+    "min_groups": 30,
+    "min_groups_per_state": 5,
+    "stage": "Fit positive temperature to FINAL per-variant state scores after temporal filtering on CALIBRATION only.",
+    "objective": "Multiclass negative log likelihood; retain NLL, Brier, support and unsuccessful status.",
+    "limitations": [
+      "Temperature preserves argmax of its input.",
+      "Temperature does not correct class-prior shift.",
+      "Sample and group minima do not provide a deployment guarantee."
+    ]
+  },
+  "decision_policy": {
+    "partition": "POLICY",
+    "min_samples": 120,
+    "min_groups": 30,
+    "min_accepted_groups": 30,
+    "max_selective_risk": 0.1,
+    "min_coverage": 0.7,
+    "max_fpr": 0.05,
+    "risk_semantics": "Empirical full-pipeline policy-partition constraints only, not a confidence guarantee.",
+    "applicability": "Apply independently verified source/native/authorization/time/domain prerequisites before scoring acceptance coverage."
+  },
+  "data_protocol": {
+    "partitions": [
+      "train",
+      "calibration",
+      "policy",
+      "test"
+    ],
+    "chronological": true,
+    "nonoverlap_groups": [
+      "capture",
+      "session",
+      "identity",
+      "campaign"
+    ],
+    "held_out_axes": [
+      "new identities",
+      "new action variants",
+      "new service/role contexts",
+      "different load regimes",
+      "telemetry gaps and delays"
+    ],
+    "continuous_background": true,
+    "randomized_action_timing": true,
+    "control_ground_truth_separate": true,
+    "ground_truth_features_forbidden": true,
+    "all_windows_accounted": true,
+    "unknown_truth_separate": true,
+    "acquisition_failures_retained": true,
+    "retries": "Declare bounded technical retry rules before acquisition; never select repeats by predictions.",
+    "test_seal": "Reserve complete original payload, labels and proof hashes before fit; freeze all candidates and parameters before first test score."
+  },
+  "evaluation": {
+    "primary": [
+      "macro_f1_with_abstention_as_miss",
+      "state_recall_q0_q5",
+      "coverage_all_observed_and_known_truth",
+      "accepted_accuracy_known_truth",
+      "attack_recall_including_abstained_attacks"
+    ],
+    "operational": [
+      "false_alerts_per_host_hour",
+      "false_alerts_per_session",
+      "transition_misses_and_false_transitions",
+      "time_to_first_supported_state",
+      "time_to_supported_transition",
+      "unavailable_sensor_intervals",
+      "memory_and_throughput"
+    ],
+    "group_reports": [
+      "principal role",
+      "service class",
+      "seen versus unseen context",
+      "normal load regime",
+      "known versus new action family"
+    ],
+    "interval_unit": "Independent trajectory/campaign/time block; do not treat correlated windows as independent.",
+    "numerical_goals": "Predeclare operational acceptance after exposure/power design; no universal corporate percentage is claimed by this development protocol."
+  },
+  "experiments": {
+    "comparators": [
+      "frozen_r07",
+      "calibration_only",
+      "contextual_baseline_only",
+      "elapsed_time_only",
+      "combined_candidate"
+    ],
+    "platform": "Existing Lab02 seven-node EVE-NG. No new lab and no Lab03 implementation.",
+    "external": "LANL multi-source corporate events: evaluate supported correlation/authentication and anomaly-ranking tasks only. Do not relabel all unlabeled events benign or claim complete q0-q5 ground truth."
+  },
+  "delivery": {
+    "observed_effects": true,
+    "state_distribution": true,
+    "accepted_state_or_unknown": true,
+    "calibration_status": true,
+    "context_support": true,
+    "source_availability": true,
+    "evidence_references": true,
+    "event_receipt_decision_times": true,
+    "observed_transition_or_gap": true
+  },
+  "references": [
+    "https://www.seclab.cs.sunysb.edu/seclab/pubs/holmes19.pdf",
+    "https://csr.lanl.gov/data/cyber1/",
+    "https://proceedings.mlr.press/v70/guo17a.html"
+  ]
+}
