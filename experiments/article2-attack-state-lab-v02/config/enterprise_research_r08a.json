@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "protocol_id": "lab02-enterprise-state-r08a-receipt-memory",
+  "parent_protocol_sha256": "eaf2f7501566ca99eafcd7d04b3fd0f4098d7680746b9a7ef913def49a0d6798",
+  "status": "prospectively_frozen_before_memory_candidate_implementation_and_new_measurements",
+  "freeze_scope": "The continuous raw-monitor software foundation already exists and has portable software tests. This amendment precedes its live deployment and the new label-memory candidate implementation. It does not preregister previously inspected experiments.",
+  "historical_results": "Keep r07 labels, artifacts, sources, metrics and inspected test unchanged. Old whole-case annotations are not relabelled as a new independent test.",
+  "hypothesis": "At matched full-evidence acceptance, receipt-time label memory improves attack-episode phase estimation over both the same contextual classifier and a matched static-prior adjustment. This is a hypothesis, not a measured improvement.",
+  "label_contract": {
+    "kind": "independent_state_at_first_receipt_labels_r08a",
+    "ontology_id": "lab02-q0-q5-v09",
+    "target": "Independently confirmed phase of one fully controlled episode at the original first-receipt anchor of an observation window.",
+    "anchor": "run_start_epoch plus maximum original received_s among the exact events in the window; never capture completion, inference time or a later decision time",
+    "anchor_uncertainty": "Preserve independently established reference-clock lower and upper bounds. A label requires the entire anchor bracket to belong to one confirmed phase interval.",
+    "phase_entry": "Actual independently verified outcome with a reference-time transition bracket [lower, upper]. A controller plan, source action name or model output never establishes entry.",
+    "confirmed_interval": "For entry bracket [Lk, Uk] and next transition bracket [Ln, Un], confirmed state occupies [Uk, Ln). Boundary uncertainty is unknown. Episode end is an explicit exclusive boundary.",
+    "persistence": "Phase persists within the confirmed episode until another independently confirmed transition or the end boundary. Idle does not imply q0. A phase is not a claim of continuously executing the same action.",
+    "end": "After episode end, use unknown outside_confirmed_episode unless a distinct controlled benign episode is independently established.",
+    "q0": "A separately confirmed controlled benign episode; absent alerts, empty logs and missing attack labels never establish q0.",
+    "q1": "Controlled external reconnaissance with actual target-side probe evidence.",
+    "q2": "Actual initial-access or exploitation attempt; success is not implied.",
+    "q3": "Actual post-compromise resource discovery/execution under an explicitly disclosed controlled foothold assumption.",
+    "q4": "Actual cross-host authenticated session and target execution, with independent source-target binding; TCP connection or intended remote action alone is insufficient.",
+    "q5": "Actual local collection, or separately proven delivery/impact if such a mechanism is explicitly added before acquisition. Current local collection does not establish exfiltration.",
+    "attribution": "Private oracle compromise assumptions and permitted benign activity are separately recorded. Identical observable authorized/compromised twins keep different independently established truth and symmetric cautious online decisions.",
+    "scope": "One independently bound episode, authenticated entity/session and target scope. Concurrent unresolved phases remain unknown; never choose maximum q.",
+    "offline_oracle": "Evidence may be received after the scoring anchor if its actual outcome-time bracket precedes the anchor. Oracle and labels remain inaccessible to scoring. Missing detector evidence does not erase independently known truth.",
+    "unknown_reasons": [
+      "transition_time_uncertain",
+      "outside_confirmed_episode",
+      "missing_oracle_outcome",
+      "ambiguous_episode_binding",
+      "mixed_phase_scope",
+      "clock_unverified"
+    ],
+    "trust": "A temporal label resolver is conditional on independently reviewed, externally pinned oracle intervals and scope/clock bindings. A self-hash or caller label is not independent verification. Live oracle admission is a separate required component.",
+    "test_order": "Reserve original payload and oracle/label pins before fit. Persist all test predictions before opening test labels or oracle payload. Recompute labels from admitted intervals rather than trusting published q."
+  },
+  "memory_policy": {
+    "kind": "receipt_label_refresh_kernel_v1",
+    "meaning": "Working dependence model of independently labelled phase endpoints at irregular receipt times; not physical attack jump rates, exact hidden-state paths or dwell-time estimates.",
+    "kernel": "P_ij(dt) = exp(-lambda*dt)*I(i=j) + (1-exp(-lambda*dt))*pi_j",
+    "half_life_bounds_s": [1.0, 3600.0],
+    "pi": "TRAIN known endpoint counts with symmetric Dirichlet alpha; designed-cohort prevalence is not a corporate production prior",
+    "dirichlet_alpha": 0.5,
+    "fit": "TRAIN only, conditional endpoint working likelihood sum(log(P[label_left,label_right](actual receipt delta))). Do not substitute endpoint deltas for confirmed dwell.",
+    "max_pair_gap_s": 30.0,
+    "min_pairs_per_left_state": 20,
+    "min_components_per_left_state": 10,
+    "min_stay_pairs": 10,
+    "min_changed_pairs": 10,
+    "min_distinct_deltas": 3,
+    "min_delta_ratio": 2.0,
+    "pairing": "Adjacent known labels only within the same independently bound entity, scope, clock and episode. Unknown label, explicit stream discontinuity or gap over the limit breaks the chain. Never bridge unknowns or different episodes.",
+    "dependence_unit": "Actual connected campaign/identity/session/capture component, not an arbitrary renamed trajectory. Multiple trajectories from one component count once per left-state support.",
+    "optimizer": {
+      "log_half_life_grid_points": 257,
+      "refine_all_grid_local_maxima": true,
+      "optimizer_xatol_log_s": 1e-10,
+      "likelihood_tie_tolerance": 1e-7,
+      "relative_log_likelihood_drop": 2.0,
+      "max_profile_half_life_ratio": 16.0,
+      "boundary_margin_log_s": 1e-5,
+      "refusal": "Refuse insufficient support, boundary optimum, multiple separated near-optima or a broad/disconnected relative-likelihood profile. This profile is an identifiability diagnostic, not a confidence interval."
+    },
+    "missing": "No current classifier score means no current distribution or accepted state. Prior propagation is diagnostic only; it never supplies q0 or native outcomes.",
+    "history": "Use only original first-receipt times and uncalibrated fused scores. A gap/discontinuity resets memory; later receipt or slow inference never rewrites earlier outputs.",
+    "fusion": "Normalize raw classifier scores times predicted prior divided by classifier reference prior. This is discriminative score fusion, not an exact Bayesian posterior, because history features and emissions overlap.",
+    "classifier_reference_prior": "Normalized class-weighted TRAIN masses of the actual fitted classifier. For the preregistered balanced six-class logistic regression this is uniform 1/6, not unweighted TRAIN prevalence.",
+    "first_observation": "Use TRAIN pi as the predicted prior, with no fictitious preceding transition.",
+    "variants": [
+      "same_classifier_raw",
+      "same_classifier_static_prior",
+      "same_classifier_elapsed_memory"
+    ],
+    "static_control": "Normalize raw*pi/reference_prior. Elapsed memory at long gaps tends to this control, not necessarily to raw.",
+    "calibration": "Separate FINAL-score temperature and full-evidence policy selection for each variant on the parent's CALIBRATION and POLICY partitions. Never feed calibrated scores into history.",
+    "artifact_binding": "Bind parent and amendment pins, label-target pin, actual classifier/reference prior, pi, lambda, fusion rule, original clock contract and TRAIN inventory. Unfitted/refused candidates cannot be promoted by a self-hash."
+  },
+  "monitor_scope": {
+    "status": "Raw authenticated journal/audit byte-stream foundation only, not behavioural completeness or an independently confirmed continuous q path.",
+    "key": "New dedicated root-owned Ed25519 monitor key per source; never reuse CA, context issuer, native client or management keys.",
+    "receipt": "Binary transport; durable complete-frame bytes and original wall/monotonic receipt journal before verification. No PowerShell text pipeline or replay retiming.",
+    "logging_trust": "Linux root and the explicitly reviewed system logging service/group are trusted source custody. Attacked UID is outside those groups. Any exact /var/log group-write exception must be enrolled and reviewed; no broad permission relaxation or chmod of system directories.",
+    "coverage": "All current views stay unobserved. Authenticated heartbeat, contiguous frames, zero sampled loss and empty payload never prove healthy idle or all activity. Source-closed position and collector receipt are distinct.",
+    "failures": "Preserve durable rejected/partial prefixes and actual receipts. Restart/rotation uncertainty, missing cursors, clock changes, audit loss, capacity and transport failures remain explicit; no future backfill into past predictions."
+  },
+  "evaluation": {
+    "partitions": ["train", "calibration", "policy", "test"],
+    "inherit_parent": "All parent full-pipeline metrics, grouped uncertainty, source/native/authorization/domain gates, chronological nonoverlap, independent final calibration and test seal remain required.",
+    "new_target_report": "Report receipt-phase results separately from historical whole-case/window results. No retrospective improvement claim from relabelling old test.",
+    "memory_controls": "Compare elapsed memory against BOTH raw and static prior, and compare matched operating points including all abstentions. Classifier/features must be identical.",
+    "numerical_checks": [
+      "stochastic semigroup and nonnegative kernel",
+      "neutral emission equals predicted prior",
+      "long-gap limit equals static prior control",
+      "time rescaling rescales lambda inversely when bounds/support are correspondingly admissible",
+      "boundary/flat/nonunique or insufficient support refuses",
+      "no entity/scope/episode/clock bridging",
+      "missing score never becomes q0 or an accepted prior",
+      "delayed decision cannot change original receipt or earlier output"
+    ],
+    "empirical_checks": "Predeclare variable observation rate, delayed/missing sensors, authorized/compromised twins, sequence permutation preserving prevalence, new action variants and context/load strata before acquisition. Synthetic kernel recovery verifies software only.",
+    "deployment_claim": "No new corporate accuracy, operational readiness or superiority is asserted by this amendment or its software tests."
+  },
+  "references": [
+    "https://www.jstatsoft.org/article/view/v038i08",
+    "https://proceedings.mlr.press/v70/guo17a.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html"
+  ]
+}
