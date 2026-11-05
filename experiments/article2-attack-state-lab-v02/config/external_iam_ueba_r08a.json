@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "protocol_id": "lab02-r08a-external-iam-feasibility-v1",
+  "status": "frozen_before_events_csv_download_or_read",
+  "parent_amendment_sha256": "18b7bb6865c366f1235010d191b0528ccd60e0cd4d7b555e51bfb5acdb81bb30",
+  "source": {
+    "doi": "10.5281/zenodo.22871318",
+    "record": "https://zenodo.org/records/22871318",
+    "file": "events.csv",
+    "publisher_md5": "c06ba9fedb7442c2d7bf755c0f0b501a",
+    "max_download_bytes": 300000000,
+    "provenance": "Publisher describes anonymized production cloud IAM audit, 2021-09-08 through 2024-10-25. This is a publisher provenance claim, not independent access to the originating organization.",
+    "license": "CC-BY-4.0, attribution required; preserve the publisher prohibition on re-identification and cross-source identity linkage.",
+    "attribution": "Mayor Gallego, Vicente Jesus; Estepa Alonso, Rafael Maria; Estepa Alonso, Antonio Jose; Diaz-Verdejo, Jesus E. (2026). IAM-UEBA Dataset, version v1. Zenodo. https://doi.org/10.5281/zenodo.22871318"
+  },
+  "analysis": {
+    "task": "Descriptive source/schema/context feasibility on actual anonymized IAM audit, not attack-state accuracy.",
+    "before_read": "Publisher description, schema, vocabulary and aggregate counts have already been inspected. No events.csv row has been read when this protocol is frozen.",
+    "integrity": "Verified HTTPS, exact metadata size and publisher MD5, plus independently retained SHA256 of the downloaded bytes. Copy exact source and metadata to C backup before parsing.",
+    "parser": "Bounded streaming UTF8 CSV, exact 17-column header, strict published token/vocabulary rules. Keep blank action_target separate from literal unknown. Do not output raw user/session/IP tokens.",
+    "counts": [
+      "all rows, malformed rows and vocabulary discrepancies",
+      "event-source and action frequencies",
+      "actual unique actors, subjects, sessions and address tokens",
+      "missing session and device/context fields by channel",
+      "duplicate surrogate event IDs and timestamp ordering diagnostics",
+      "daily event rates and observed calendar gaps, without treating missing days as healthy idle",
+      "new actors and sessions across fixed calendar partitions"
+    ],
+    "calendar_partitions": {
+      "early": ["2021-09-08T00:00:00", "2023-07-01T00:00:00"],
+      "middle": ["2023-07-01T00:00:00", "2024-02-01T00:00:00"],
+      "late": ["2024-02-01T00:00:00", "2024-10-26T00:00:00"]
+    },
+    "partition_semantics": "Fixed descriptive calendar strata, not a newly independent q0-q5 train/test experiment. Actor/session overlap is measured and disclosed, not hidden or renamed into independence.",
+    "semantic_caveats": [
+      "No attack/incident truth exists; unlabelled is neither benign nor q0.",
+      "Event source is a channel, not an enrolled business role or protected asset identity.",
+      "A user token is pseudonymous correlation, not an independently verified operator role.",
+      "No initial role/group snapshot exists. Replay of grants/revocations cannot invent initial memberships or semantic administrator roles.",
+      "Timestamp has no published receipt time or declared timezone. Preserve source-local timestamps; do not invent UTC or event-to-decision latency.",
+      "flag_session_mismatch and exceed_failed_password_limit are observed signals, not independent attack labels.",
+      "There is no ordinary per-attempt login-failure verb; do not turn account/session administration into exploitation.",
+      "The dataset has no native endpoint/flow/target-outcome chain. It cannot establish q3-q5 or full six-state corporate accuracy.",
+      "Absence of source health/coverage prevents healthy-idle exposure, false-alert-per-host-hour guarantees and temporal state-path admission."
+    ],
+    "fitting": "No supervised classifier, confirmed-benign baseline, temperature, acceptance policy or label-memory fit on this unlabelled dataset.",
+    "outputs": "Aggregate JSON and a source capability report only. No raw data, pseudonymous identity inventory, source rows or reconstructed identities in Git.",
+    "forbidden_claims": ["FPR", "attack recall", "q0-q5 accuracy", "production-ready estimator", "newly proven superiority of memory"]
+  }
+}
