@@ -3,6 +3,8 @@
   "kind": "additive_enterprise_state_controls_r08b",
   "parent_protocol_sha256": "b2b1fb2dde0dfbeb60240bdb139ee471afd9ef2788293ca7e91d2a27550ce29c",
   "status": "specified_before_any_r08b_model_fit_or_test_label_access",
+  "revision": 2,
+  "revision_reason": "Clarify diagnostic versus operational coverage, prespecify two confirmatory endpoints, archive boundary sensitivity and collection quotas before any measured B fitting or prediction-error analysis.",
   "parent_contract": "The five parent variants, two primary contrasts, source requirements, split independence, support minima and original measured archives remain unchanged.",
   "additional_variant": {
     "name": "entity_corrected_no_action_elapsed_memory",
@@ -21,7 +23,7 @@
     "exposure": "Retain counts with an explicit fixed window duration and observable-session context. Observed event density is distinguished from complete source exposure; no healthy-idle coverage is inferred from silence."
   },
   "operational_burden": {
-    "primary_units": ["fraction of confirmed benign observable sessions with at least one accepted operational attack alert", "accepted operational alert episodes per recorded observation hour"],
+    "units": ["fraction of confirmed benign observable sessions with at least one accepted operational attack alert", "accepted operational alert episodes per recorded observation hour"],
     "episode": "Within the same public session and target scope, accepted attack decisions separated by no more than 30 seconds of original proof-receipt time form one alert episode. A larger gap starts another episode. Count the raw accepted decisions separately.",
     "exposure": "Recorded hours require independently bounded reference-clock acquisition intervals, with outages and missing receipts reported. Prefix-only observations do not establish complete host behaviour coverage or a production false-positive rate.",
     "denominators": "Keep all confirmed benign sessions, including sessions with refusals or no accepted decisions. Report session coverage, all-refusal sessions, window coverage, pending/unadmitted facts and capture failures alongside alert burden.",
@@ -30,9 +32,10 @@
   },
   "matched_operating_points": {
     "policy_coverage_targets": [0.5, 0.7, 0.8, 0.9],
-    "constraints": "Choose each attainable point using POLICY only, under the same parent selective-risk and false-alert constraints and minimum independent-group support. Preserve unavailable points instead of lowering requirements.",
+    "constraints": "For diagnostic matched-coverage points ONLY, replace the operational min_coverage=0.7 with the stated target. Retain the parent selective-risk ceiling, false-alert ceiling, source/evidence gates and independent-group support minima. The deployment policy retains min_coverage=0.7. A diagnostic 0.5 point is never an eligible deployment policy.",
+    "attainability": "At each parent fixed margin-grid value, use POLICY only to find a confidence boundary accepting exactly ceil(target*N) known-label windows after all applicability gates. Confidence ties may not be split or randomized. If no such point meets the retained constraints, report unavailable. Select the feasible candidate with smallest selective risk, then smallest false-alert rate, then highest confidence threshold, then highest margin. Report actual accepted_count/N and its one-window resolution; do not call a much higher coverage an exact match.",
     "test": "Apply fixed POLICY choices to the same sealed TEST cohort. Report achieved TEST coverage and burden, which need not equal POLICY values. TEST risk-coverage curves are descriptive and do not select deployed thresholds.",
-    "same_threshold_ablation": "Additionally report raw/static/memory score effects at the parent raw variant's fixed POLICY thresholds. This diagnostic does not replace separately calibrated operational comparison."
+    "same_threshold_ablation": "Additionally pass raw/static/memory uncalibrated final scores through the SAME parent raw variant FINAL temperature and fixed POLICY thresholds. Label this shared-calibration score ablation explicitly; the other paths are not individually calibrated in this diagnostic. This does not replace separately calibrated operational comparison."
   },
   "activity_and_attribution": {
     "separate_outputs": "Describe independently admitted observable effects and activity scope even when physical-agent attribution is unresolved. An unresolved actor identity does not erase source facts.",
@@ -40,8 +43,45 @@
   },
   "archive_transition_analysis": {
     "scope": "Read-only secondary diagnosis of immutable r05/r06 archives, separate from new r08b validation.",
-    "definition": "A nonempty occurrence-time window intersects an independently recorded phase-transition uncertainty interval or contains an exact confirmed transition instant. Boundary conventions and neighbouring-state confusion must be reported before inspecting prediction errors.",
+    "definition": "Primary: a nonempty occurrence-time window [start,end) contains an exact archived truth transition instant, start<=transition<end, or intersects an independently recorded uncertainty interval. The initial phase initialization is not a transition. A transition exactly at a right edge belongs to the following window.",
+    "lag_sensitivity": "Prespecified secondary partition: the transition-containing window PLUS exactly the next occurrence-time window, whether or not that next window contains events. Do not expand by prediction errors or by the next nonempty window. Report overlap and counts separately from the primary partition.",
+    "configuration_response": "Within both partitions, separately report transitions with exact archived truth reason configuration_response (HTTP409). Keep service_observed, session_issued, session_rejected, observation_horizon and every other original reason separately accounted; no reassignment based on predictions.",
     "report": "Separate stable, transition-intersecting and unresolved-oracle windows; retain abstentions as misses and publish counts, accuracy and confusion matrices. If original transition timing is unavailable, state that the partition cannot be established.",
     "interpretation": "Concentration of errors around transitions supports a window-label ambiguity explanation; it does not prove an irreducible accuracy ceiling of 0.91."
+  },
+  "confirmatory_analysis": {
+    "contrast_1": {"pair": "entity_corrected_no_action_raw minus entity_legacy_raw", "endpoint": "fraction of confirmed benign observable sessions with at least one accepted operational attack alert", "direction": "lower", "operating_point": "POLICY diagnostic target 0.7, under the same risk/false-alert/support constraints", "claim_condition": "Both fixed choices must be available; achieved TEST window coverage must be at least 0.7 for both and differ by no more than 0.02. Otherwise report the burden contrast descriptively without a confirmatory reduction claim; do not retune on TEST."},
+    "contrast_2": {"pair": "entity_corrected_action_raw minus entity_corrected_no_action_raw", "endpoint": "six-state macro-F1 with every abstention on a known-label window counted as a miss", "direction": "higher", "operating_point": "each variant's independently selected parent operational policy"},
+    "multiplicity": "Two two-sided 97.5 percent paired campaign-component bootstrap confidence intervals implement Bonferroni control at familywise alpha=0.05 for these TWO prespecified endpoints. The family has two contrasts, not seven selectively chosen metrics.",
+    "bootstrap": {"resamples": 5000, "seed": 20261105, "unit": "actual connected campaign component, paired across variants, conditional on the shared single platform"},
+    "other_metrics": "All parent metrics, per-state results, alert episodes/hour, other operating points and memory contrasts are secondary/descriptive. Unavailable source, policy or memory results remain reported, rather than being dropped."
+  },
+  "classifier_binding": {
+    "new_variants": "All new B matched classifiers use the explicitly constructed StandardScaler plus balanced six-class L2 LogisticRegression(C=1, random_state=17, max_iter=2000). Non-convergence refuses the fit.",
+    "historical_control": "The immutable historical SupervisedStateEstimator/model uses its own recorded max_iter=3000. It is the frozen development baseline, never silently rewritten or presented as the same newly fitted B artifact."
+  },
+  "collection_plan": {
+    "parts": ["TRAIN", "CALIBRATION", "POLICY", "TEST"],
+    "planned_actual_components_each_part": 36,
+    "minimum_actual_components_each_part": 30,
+    "composition_each_part": {"confirmed_benign_only": 12, "controlled_progression_through_q5": 15, "controlled_progression_ending_at_q4": 5, "controlled_progression_ending_at_q3": 4},
+    "planned_distinct_group_support_each_part": {"q0": 12, "q1": 15, "q2": 15, "q3": 24, "q4": 20, "q5": 15},
+    "interpretation": "Group counts for phases are overlapping because one actual campaign may contain several independently confirmed phase intervals. The 36 campaigns themselves are distinct connected components, not 36 renamed episodes. Quotas are planning targets and do not certify achieved evidence or oracle support.",
+    "identity": "Use independently enrolled original actor credentials/certificates/accounts and source captures for each actual component; no original actor/capture/oracle reuse across chronological parts. Declared fixed-platform nuisances remain the parent's conditional single-platform exception, never original actors.",
+    "diversity": "Cross assigned benign load and agent cadence independently of phase. Include slow/stalled/skipped/backtracking progressions, high-load normal traffic and separately reviewed permitted QA/admin versus compromised-source cases. Observationally indistinguishable within-permission compromised twins remain explicitly ambiguous rather than forced into a recoverable label.",
+    "normal_baseline": "Obtain at least 30 confirmed q0 TRAIN windows from at least 10 actual observable sessions and at least 3 actual campaign components for a selected context tier, before treating it as supported. Counts are checked on admitted data.",
+    "memory": "Plan at least 20 valid consecutive endpoint pairs per left state across at least 10 actual TRAIN components per state, at least 10 staying and 10 changed pairs overall, and the parent elapsed-time identifiability support. Repeated phase samples must be genuinely acquired within source/session bounds; no fake dwell, cross-session stitching or changed-state oracle resets.",
+    "shortfalls": "Before fitting, publish achieved known-label window/session/component support per state and part, including failed/unknown captures. Missing q3-q5 CAL/POLICY group support blocks those probability/policy claims; missing TRAIN memory pair/group support refuses both elapsed variants while leaving independently supported raw/static candidates available. No minimum is lowered to complete a table.",
+    "no_fixed_accuracy_promise": "More data and a fulfilled quota do not establish enterprise transfer or guarantee superiority."
+  },
+  "stage_one_binding": {
+    "historical_model_sha256": "293fd4f5be9e0dd152e3f06b6b260acdb21a4c218f7d8659782b480200063587",
+    "historical_model": "corporate-state-20261104T205613Z/fit/models.joblib",
+    "anonymous_sessions": "Pre-login requests retain the actual anonymous server-minted V2 session identifier. Successful LDAP authentication actually rotates the server session. Preserve the observed rotation edge for audit, but never backfill the future principal into earlier anonymous requests or equate an attempted username with an authenticated actor.",
+    "attribution": "One existing emp_tr account and fresh five actual server sessions per block is a development load control, not five persons or an independent four-part validation cohort."
+  },
+  "ood": {
+    "threshold": "The parent leave-campaign-out normalized TRAIN nearest-neighbour 0.99 distance boundary remains fixed before CAL/POLICY/TEST; diagnostic coverage does not retune it.",
+    "separate_reason": "Report train_neighbour_distance_outside_prespecified_boundary separately from confidence, margin, evidence, source, context-support and unavailable-model refusals; report overlaps as well as exclusive counts."
   }
 }
