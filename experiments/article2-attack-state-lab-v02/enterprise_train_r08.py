@@ -15,6 +15,7 @@ import hashlib
 from importlib.metadata import version
 import io
 import json
+import os
 from pathlib import Path
 
 import joblib
@@ -40,7 +41,15 @@ def _key(row):return row["family_id"], row["window_index"]
 
 def _source_pins():
     root = Path(__file__).parent
-    paths = sorted(set(root.rglob("*.py")) | set((root/"config").glob("*.json")))
+    # CI creates .venv INSIDE the lab; local Windows uses the repository venv.
+    # Dependency fixtures/generated data are not project implementation and
+    # may contain arbitrary encodings. Prune before traversal, not after reads.
+    excluded = {".venv", "venv", ".git", "__pycache__", ".pytest_cache", "node_modules", "data", "results"}
+    paths = []
+    for directory, subdirectories, names in os.walk(root):
+        subdirectories[:] = sorted(name for name in subdirectories if name not in excluded)
+        paths.extend(Path(directory)/name for name in names if name.endswith(".py"))
+    paths = sorted(set(paths) | set((root/"config").glob("*.json")))
     return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes().decode("utf-8").replace("\r\n", "\n").encode()).hexdigest()
             for path in paths if "__pycache__" not in path.parts}
 

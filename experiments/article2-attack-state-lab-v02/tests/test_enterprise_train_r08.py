@@ -443,5 +443,23 @@ class EnterpriseTrainR08Tests(unittest.TestCase):
             self.assertFalse((output/"models.joblib").exists())
 
 
+class SourceInventoryTests(unittest.TestCase):
+    def test_ci_local_venv_and_generated_non_utf8_fixtures_are_not_project_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            code = b"print('project')\r\n"
+            (root/"enterprise_train_r08.py").write_bytes(code)
+            (root/"config").mkdir()
+            (root/"config/protocol.json").write_bytes(b'{"protocol":1}\n')
+            for name in (".venv", "venv", "__pycache__", "data", "results"):
+                (root/name/"nested").mkdir(parents=True)
+                (root/name/"nested/non_utf8_fixture.py").write_bytes(b"\xa4\x00not-project-source")
+            with patch.object(train, "__file__", str(root/"enterprise_train_r08.py")):
+                pins = train._source_pins()
+            self.assertEqual(pins, {
+                "enterprise_train_r08.py": hashlib.sha256(code.replace(b"\r\n", b"\n")).hexdigest(),
+                "config/protocol.json": hashlib.sha256(b'{"protocol":1}\n').hexdigest()})
+
+
 if __name__ == "__main__":
     unittest.main()
