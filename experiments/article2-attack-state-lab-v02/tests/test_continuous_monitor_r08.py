@@ -141,6 +141,39 @@ class ContinuousMonitorTests(unittest.TestCase):
         reader.lib.sd_journal_test_cursor.return_value = 0  # Nearest surviving entry, not requested cursor.
         with self.assertRaisesRegex(p.SourceFault, "exact_cursor_not_retained"):reader.poll()
 
+    def test_empty_initial_journal_later_entry_is_emitted_exactly_once(self):
+        entries=[];position=[-1];lib=mock.Mock();libc=mock.Mock()
+        def seek_tail(_):position[0]=len(entries);return 0
+        def seek_head(_):position[0]=-1;return 0
+        def previous(_):
+            if not entries:return 0
+            position[0]=len(entries)-1;return 1
+        def next_entry(_):
+            if position[0]+1>=len(entries):return 0
+            position[0]+=1;return 1
+        def seek_cursor(_,cursor):
+            self.assertEqual(cursor,b'arrived-1');position[0]=-1;return 0
+        lib.sd_journal_open.return_value=0;lib.sd_journal_add_match.return_value=0
+        lib.sd_journal_set_data_threshold.return_value=0;lib.sd_journal_process.return_value=0
+        lib.sd_journal_seek_tail.side_effect=seek_tail;lib.sd_journal_seek_head.side_effect=seek_head
+        lib.sd_journal_previous.side_effect=previous;lib.sd_journal_next.side_effect=next_entry
+        lib.sd_journal_seek_cursor.side_effect=seek_cursor;lib.sd_journal_test_cursor.return_value=1
+        with mock.patch.object(p.ctypes.util,'find_library',return_value='fixture-systemd'),mock.patch.object(p.C,'CDLL',side_effect=[lib,libc]):
+            reader=p.JournalReader(['lab02-data-agent-v2.service'],'1'*32)
+        record=copy.deepcopy(self.parts()[0]['records'][0]);record['cursor']='arrived-1'
+        reader._record=mock.Mock(return_value=record)
+        try:
+            empty=reader.poll();self.assertEqual(empty['records'],[])
+            self.assertEqual(empty['faults'],['journal_initial_anchor_missing']);self.assertIsNone(reader.cursor)
+            entries.append(record)
+            arrived=reader.poll();self.assertEqual(arrived['records'],[record])
+            self.assertEqual(arrived['cursor_before'],None);self.assertEqual(arrived['cursor_after'],'arrived-1')
+            self.assertEqual(arrived['faults'],['journal_initial_anchor_missing'])
+            again=reader.poll();self.assertEqual(again['records'],[]);self.assertEqual(again['faults'],[])
+            self.assertEqual(reader._record.call_count,1);self.assertEqual(lib.sd_journal_seek_head.call_count,2)
+            self.assertEqual(lib.sd_journal_test_cursor.call_count,1)
+        finally:reader.close()
+
     def test_later_journal_read_failure_does_not_advance_emitted_checkpoint(self):
         first = self.frame(0)
         reader = p.JournalReader.__new__(p.JournalReader)

@@ -1,0 +1,230 @@
+{
+  "action_counts": {
+    "__unrecognized__": 0,
+    "assign_app": 4,
+    "assign_group": 109285,
+    "assign_role": 218632,
+    "close_session": 2232,
+    "complete_password_reset": 109993,
+    "configure_otp": 1,
+    "create_access_key": 1,
+    "create_role": 5,
+    "create_user": 109281,
+    "delete_app": 9,
+    "delete_role": 1,
+    "delete_user": 13298,
+    "disable_app": 1,
+    "enable_user": 1179,
+    "exceed_failed_password_limit": 18542,
+    "exceed_session_limit": 128,
+    "flag_session_mismatch": 2215,
+    "force_otp_reconfigure": 1,
+    "lock_user": 25,
+    "log_in": 74482,
+    "log_out": 6531,
+    "notify_password_expiring": 1466172,
+    "remove_ip_from_blacklist": 1599,
+    "request_country_access": 10,
+    "request_password_reset": 49794,
+    "resolve_country_access": 2,
+    "unassign_app": 4,
+    "unassign_group": 6,
+    "unassign_role": 34,
+    "update_app": 9,
+    "update_policy": 5,
+    "update_settings": 36,
+    "update_site": 7,
+    "update_user": 748
+  },
+  "action_target_states": {
+    "blank_no_subject_or_self": 105787,
+    "literal_unknown_subject": 49803,
+    "user_subject": 2028682
+  },
+  "attribution": "Mayor Gallego, Vicente Jesus; Estepa Alonso, Rafael Maria; Estepa Alonso, Antonio Jose; Diaz-Verdejo, Jesus E. (2026). IAM-UEBA Dataset, version v1. Zenodo. https://doi.org/10.5281/zenodo.22871318",
+  "auditor_sha256_utf8_lf": "f51a5e943b4d443100366482a4ff29703019bb97487c1b1b3050656eb0ce2c47",
+  "c_report_backup_sha256_verified": true,
+  "calendar_gap_semantics": "no_recorded_events_not_healthy_idle_or_a_proven_collection_outage",
+  "calendar_strata": {
+    "early": {
+      "interval_source_local": [
+        "2021-09-08T00:00:00",
+        "2023-07-01T00:00:00"
+      ],
+      "records_with_valid_timestamp": 1051108,
+      "sessions_new_from_all_earlier_strata": 24724,
+      "unique_sessions": 24724,
+      "unique_user_actors": 12982,
+      "user_actors_new_from_all_earlier_strata": 12982
+    },
+    "late": {
+      "interval_source_local": [
+        "2024-02-01T00:00:00",
+        "2024-10-26T00:00:00"
+      ],
+      "records_with_valid_timestamp": 418773,
+      "sessions_new_from_all_earlier_strata": 25663,
+      "unique_sessions": 25693,
+      "unique_user_actors": 10529,
+      "user_actors_new_from_all_earlier_strata": 7206
+    },
+    "middle": {
+      "interval_source_local": [
+        "2023-07-01T00:00:00",
+        "2024-02-01T00:00:00"
+      ],
+      "records_with_valid_timestamp": 714391,
+      "sessions_new_from_all_earlier_strata": 24096,
+      "unique_sessions": 24114,
+      "unique_user_actors": 10761,
+      "user_actors_new_from_all_earlier_strata": 7704
+    }
+  },
+  "capability_report": {
+    "attribution": "Mayor Gallego, Vicente Jesus; Estepa Alonso, Rafael Maria; Estepa Alonso, Antonio Jose; Diaz-Verdejo, Jesus E. (2026). IAM-UEBA Dataset, version v1. Zenodo. https://doi.org/10.5281/zenodo.22871318",
+    "forbidden_claims": [
+      "FPR",
+      "attack recall",
+      "q0-q5 accuracy",
+      "production-ready estimator",
+      "newly proven superiority of memory"
+    ],
+    "identity_use": "within_this_file_counts_only_no_reidentification_or_cross_source_linkage",
+    "kind": "descriptive_source_capabilities_only",
+    "license_and_release_restrictions": "CC-BY-4.0, attribution required; preserve the publisher prohibition on re-identification and cross-source identity linkage.",
+    "role_replay": "grant_or_revoke_events_do_not_establish_initial_memberships_or_semantic_roles",
+    "schema_descriptor": "https://zenodo.org/records/22871318/preview/README.md?include_deleted=0",
+    "schema_support": {
+      "account_and_assignment_event_stream": true,
+      "attack_or_incident_truth": false,
+      "channel_and_action_counts": true,
+      "complete_authorization_context": false,
+      "confirmed_q0_or_benign_baseline": false,
+      "continuous_state_path_admission": false,
+      "declared_timezone": false,
+      "first_receipt_or_decision_latency": false,
+      "full_q0_q5_state_coverage": false,
+      "independently_verified_business_roles": false,
+      "independently_verified_identity_or_asset_authority": false,
+      "initial_role_membership_snapshot": false,
+      "native_endpoint_flow_target_outcome_chain": false,
+      "observed_successful_login_verb": true,
+      "ordinary_per_attempt_login_failure_events": false,
+      "production_readiness": false,
+      "real_network_address_or_nat_resolution": false,
+      "source_health_or_healthy_idle_exposure": false,
+      "within_file_pseudonymous_user_session_address_correlation": true
+    },
+    "semantic_caveats": [
+      "No attack/incident truth exists; unlabelled is neither benign nor q0.",
+      "Event source is a channel, not an enrolled business role or protected asset identity.",
+      "A user token is pseudonymous correlation, not an independently verified operator role.",
+      "No initial role/group snapshot exists. Replay of grants/revocations cannot invent initial memberships or semantic administrator roles.",
+      "Timestamp has no published receipt time or declared timezone. Preserve source-local timestamps; do not invent UTC or event-to-decision latency.",
+      "flag_session_mismatch and exceed_failed_password_limit are observed signals, not independent attack labels.",
+      "There is no ordinary per-attempt login-failure verb; do not turn account/session administration into exploitation.",
+      "The dataset has no native endpoint/flow/target-outcome chain. It cannot establish q3-q5 or full six-state corporate accuracy.",
+      "Absence of source health/coverage prevents healthy-idle exposure, false-alert-per-host-hour guarantees and temporal state-path admission."
+    ],
+    "signal_labels": "flag_session_mismatch_and_exceed_failed_password_limit_are_not_attack_truth",
+    "source_provenance_assurance": "publisher_claim_not_independent_access_to_originating_organization",
+    "source_record": "https://zenodo.org/records/22871318"
+  },
+  "changes_to_source_data": "None. Four rows inconsistent with descriptor rules remain counted; no values were repaired and no rows discarded.",
+  "daily_calendar_days": 1144,
+  "doi": "10.5281/zenodo.22871318",
+  "event_source_counts": {
+    "__unrecognized__": 0,
+    "admin_console": 1058,
+    "login_portal": 152971,
+    "provisioning_api": 546290,
+    "service_api": 15000,
+    "system_jobs": 1468953
+  },
+  "exact_private_aggregate_report_sha256": "f1ec8ffa72d60383b3cbc80f9f27e1a5ead57e62b8fd598ab56919ca5300e068",
+  "issue_counts": {
+    "scheduler_action_actor_not_system": 1,
+    "self_session_target_must_be_blank": 3
+  },
+  "kind": "measured_external_iam_descriptive_feasibility_not_attack_accuracy",
+  "license_and_release_restrictions": "CC-BY-4.0, attribution required; preserve the publisher prohibition on re-identification and cross-source identity linkage.",
+  "preregistration_commit": "8665232b4f5a0ac0456f6f6c7646c8a9a8d8bf08",
+  "protocol_sha256_utf8_lf": "a9c748855d946723cdb4c079c327fd3ae84fde792d585d3d035fc7320e8cb227",
+  "raw_source_rows_or_pseudonymous_tokens_published": false,
+  "row_accounting": {
+    "exact_width_records": 2184272,
+    "invalid_records": 4,
+    "malformed_column_records": 0,
+    "outside_fixed_calendar_records": 0,
+    "parsed_records": 2184272,
+    "system_actor_records": 1517689,
+    "unaggregated_capacity_records": 0,
+    "unparsed_structural_error_records": 0,
+    "valid_records": 2184268,
+    "valid_timestamp_records": 2184272
+  },
+  "schema_version": 1,
+  "scientific_scope": "Describes one anonymized production IAM log according to publisher provenance. No supervised fit, known-benign baseline, state labels, detector accuracy, FPR or attack recall was computed.",
+  "source_integrity": {
+    "aggregates_bound_to_reported_source_sha256": true,
+    "bytes": 227648807,
+    "expected_sha256_supplied": true,
+    "md5": "c06ba9fedb7442c2d7bf755c0f0b501a",
+    "parse_pass_hash_complete": true,
+    "parse_pass_sha256": "946d31b5398f9e48d217614c012e97205c3924def62cf93d82a69796c2162576",
+    "parse_pass_sha256_matches_preparse": true,
+    "publisher_integrity_verified": true,
+    "publisher_md5_matches": true,
+    "publisher_size_matches": true,
+    "sha256": "946d31b5398f9e48d217614c012e97205c3924def62cf93d82a69796c2162576",
+    "source_unchanged_after_parse": true
+  },
+  "source_record": "https://zenodo.org/records/22871318",
+  "status": "completed_with_discrepancies",
+  "strata_overlap": [
+    {
+      "left": "early",
+      "right": "middle",
+      "shared_sessions": 18,
+      "shared_user_actors": 3057
+    },
+    {
+      "left": "early",
+      "right": "late",
+      "shared_sessions": 1,
+      "shared_user_actors": 1493
+    },
+    {
+      "left": "middle",
+      "right": "late",
+      "shared_sessions": 30,
+      "shared_user_actors": 3131
+    }
+  ],
+  "timestamp_diagnostics": {
+    "backward_adjacent_records": 146170,
+    "comparison_population": "consecutive_exact_width_records_with_valid_source_local_timestamps",
+    "equal_adjacent_records": 1763766,
+    "maximum_backward_source_local_seconds": 27516563.0,
+    "maximum_source_local_timestamp": "2024-10-25T06:34:18",
+    "minimum_source_local_timestamp": "2021-09-08T10:18:00",
+    "semantics": "source_local_naive_no_timezone_or_latency_inferred"
+  },
+  "unique_counts": {
+    "action_data_address_tokens": 828,
+    "all_address_tokens": 38237,
+    "all_user_tokens": 110072,
+    "app_tokens": 4,
+    "city_tokens": 2090,
+    "client_address_tokens": 37417,
+    "country_tokens": 74,
+    "group_tokens": 2,
+    "role_tokens": 7,
+    "sessions": 74483,
+    "subject_only_user_tokens": 82180,
+    "surrogate_event_ids": 2184272,
+    "user_actors": 27892,
+    "user_subjects": 109290
+  },
+  "vocabulary_discrepancies_by_field": {}
+}

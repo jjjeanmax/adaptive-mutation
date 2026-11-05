@@ -66,6 +66,7 @@ class JournalReader:
             "sd_journal_close": ([C.c_void_p], None),
             "sd_journal_add_match": ([C.c_void_p, C.c_void_p, C.c_size_t], C.c_int),
             "sd_journal_set_data_threshold": ([C.c_void_p, C.c_size_t], C.c_int),
+            "sd_journal_seek_head": ([C.c_void_p], C.c_int),
             "sd_journal_seek_tail": ([C.c_void_p], C.c_int),
             "sd_journal_previous": ([C.c_void_p], C.c_int),
             "sd_journal_next": ([C.c_void_p], C.c_int),
@@ -128,6 +129,11 @@ class JournalReader:
             if (self._ok(self.lib.sd_journal_next(self.journal)) != 1
                     or self._ok(self.lib.sd_journal_test_cursor(self.journal, before.encode())) != 1):
                 raise SourceFault("journal_exact_cursor_not_retained")
+        else:
+            # An empty selected stream has no retained entry to seek from.
+            # A tail sentinel remains after newly arriving entries; start at
+            # the selected head until the first actually emitted cursor exists.
+            self._ok(self.lib.sd_journal_seek_head(self.journal))
         for _ in range(MAX_RECORDS):
             if self._ok(self.lib.sd_journal_next(self.journal)) == 0:
                 caught_up = True;break
