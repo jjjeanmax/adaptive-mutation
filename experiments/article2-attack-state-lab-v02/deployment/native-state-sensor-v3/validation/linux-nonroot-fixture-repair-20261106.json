@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "native_v3_software_fixture_linux_nonroot_regression_repair",
+  "local_date": "2026-11-06",
+  "failed_commit": "295b449d290631ebf09faf55ba2862ee770dd741",
+  "failed_CI_run": "https://github.com/jjjeanmax/adaptive-mutation/actions/runs/42127334393",
+  "cause": "The temporary fixture is owned by an ordinary Linux CI user. The production fixture reader correctly requires root ownership, causing two remote-read TLS EOF errors and one wrong expected exception. Windows had masked the ownership assumption.",
+  "change": "Only tests/test_native_service_v3.py: an explicit software stat report changes st_uid for the exact fixture device/inode. Actual TLS, file reads, mode, type, links, size and digest checks remain real. A new regression confirms that a nonroot fixture owner is still refused and unrelated file descriptors are untouched.",
+  "production_sources_changed": false,
+  "test_sha256": "d95a0e5951f85fa9b81c938e60fbb7c4beb53eca3dae22c453e23b8a9ae9b485",
+  "unchanged_production_sha256": {
+    "contract_v3.py": "b7d6a0d11dafca33454d0fae85b56a0c288d4c7b64199bdbd8bdf2e82650194a",
+    "native_service_v3.py": "b825ee8d49900175cdc6415285e03120c151a41bc03643784164f9f5edb42ce1",
+    "native_client_v3.py": "46403ccf7c4578d9c337347c34f2b74a378ede1e947dc56042e086db02b1c0ac"
+  },
+  "independent_actual_Linux_reproduction": {
+    "scope": "Four source/test files copied into a new isolated temporary directory on the existing Linux host. Tests ran as the existing unprivileged nobody account with local loopback TLS and temporary PKI. No user creation, laboratory service activation or runtime source deployment.",
+    "original": {"test_sha256": "2f22837d68924d416fa3ffa2abc5b9324bf7f9fba44ed834393331a2ef616e6a", "tests_run": 12, "failures": 1, "errors": 2, "exit_code": 1, "seconds": 2.527, "private_receipt_sha256": "2ba51652459f690778cee7fef5cb9578ce409c449c7939fb40058b83d64c94fa"},
+    "fixed": {"tests_run": 13, "failures": 0, "errors": 0, "exit_code": 0, "seconds": 2.873, "private_receipt_sha256": "101d35f3232ca2ae082ea2586799bb5105718cc5ec0d049d85d1715c3bf3cab3"}
+  },
+  "other_validation": {"author_Windows_related_tests_passed": 42, "independent_root_test_diff_review": true},
+  "scientific_limits": "These are software/cross-platform checks, not new state-accuracy, live-source audit coverage or corporate-traffic results. Historical failed CI and earlier validation receipts remain preserved."
+}

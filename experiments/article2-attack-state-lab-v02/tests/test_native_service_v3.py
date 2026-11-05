@@ -1,7 +1,10 @@
 """Real local mTLS software fixtures, never kernel traces or accuracy evidence.
 
 Loopback addresses, temporary PKI/custody and Windows process/uname shims are
-explicit test dependencies. Production Linux CLI paths/pins remain fixed.
+explicit test dependencies. The exact fixture inode has an explicit simulated
+owner report: ordinary CI users cannot create a real root-owned file. Actual
+TLS, file I/O, type/link/mode/size and digest checks remain in use. Production
+Linux CLI paths/pins and its root-ownership guard remain unchanged.
 """
 import copy
 import hashlib
@@ -29,6 +32,29 @@ import native_service_v3 as service
 import native_client_v3 as client
 
 
+class _FixtureOwnerReport:
+    """Only an exact test artifact's owner differs from the real fstat report."""
+    __slots__ = ("_actual", "st_uid")
+
+    def __init__(self, actual, uid):self._actual, self.st_uid = actual, uid
+
+    def __getattr__(self, name):return getattr(self._actual, name)
+
+
+def fixture_owner_report(path, uid):
+    """Explicit software custody boundary; no chmod/chown or production bypass.
+
+    Match the actual device/inode so other file/socket FD reports are unchanged.
+    Preserve every other real stat field and all actual read operations.
+    """
+    target = Path(path).stat();actual_fstat = os.fstat
+    def reported(fd):
+        info = actual_fstat(fd)
+        return (_FixtureOwnerReport(info, uid) if (info.st_dev, info.st_ino) ==
+                (target.st_dev, target.st_ino) else info)
+    return patch.object(contract.os, "fstat", side_effect=reported)
+
+
 class Harness:
     def __init__(self, test, *, io_seconds=3., session_seconds=20., bad_fixture=False, bad_peer=False,
                  missing_mapping=False):
@@ -47,6 +73,7 @@ class Harness:
             patch.object(client, "INITIAL_PEERS", {"127.0.0.3"}),
             patch.object(service, "IO_SECONDS", io_seconds), patch.object(service, "SESSION_SECONDS", session_seconds),
             patch.object(contract, "FIXTURE", test.fixture_path),
+            fixture_owner_report(test.fixture_path, 0),
             patch.object(service, "process_identity", lambda: {"boot_id": "a"*32, "pid": os.getpid(),
                 "start_ticks": 1, "process_ref": str(os.getpid()) + ":1"}),
             patch.object(service, "outgoing_public_pin", self.actual_fixture_pin)]
@@ -294,7 +321,7 @@ class NativePersistentTLSV3Tests(unittest.TestCase):
     def test_fixture_guard_rejects_writable_oversized_or_wrong_hash(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "fixed.bin";path.write_bytes(b"test")
-            with patch.object(contract, "FIXTURE", path):
+            with patch.object(contract, "FIXTURE", path), fixture_owner_report(path, 0):
                 with self.assertRaisesRegex(ValueError, "custody"):
                     contract.read_fixture(hashlib.sha256(b"test").hexdigest())
                 path.chmod(stat.S_IREAD)
@@ -307,6 +334,24 @@ class NativePersistentTLSV3Tests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "size"):
                         contract.read_fixture("0"*64)
                 finally:path.chmod(stat.S_IWRITE | stat.S_IREAD)
+
+    def test_fixture_production_guard_still_refuses_nonroot_owner_with_valid_bytes_and_mode(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "fixed.bin";path.write_bytes(b"actual-file-bytes")
+            unrelated = Path(temporary) / "unrelated.bin";unrelated.write_bytes(b"other")
+            expected = hashlib.sha256(path.read_bytes()).hexdigest();path.chmod(stat.S_IREAD)
+            try:
+                with patch.object(contract, "FIXTURE", path), fixture_owner_report(path, 1000):
+                    with self.assertRaisesRegex(ValueError, "custody"):
+                        contract.read_fixture(expected)
+                with unrelated.open("rb") as other:
+                    actual_owner = os.fstat(other.fileno()).st_uid
+                    with patch.object(contract, "FIXTURE", path), fixture_owner_report(path, 0):
+                        data, proof = contract.read_fixture(expected)
+                        self.assertEqual(data, b"actual-file-bytes")
+                        self.assertEqual(proof["bytes_read"], len(data))
+                        self.assertEqual(os.fstat(other.fileno()).st_uid, actual_owner)
+            finally:path.chmod(stat.S_IWRITE | stat.S_IREAD)
 
 
 if __name__ == "__main__":unittest.main()
