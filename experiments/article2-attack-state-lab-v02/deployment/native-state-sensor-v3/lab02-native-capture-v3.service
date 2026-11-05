@@ -1,0 +1,23 @@
+[Unit]
+Description=Lab02 native V3 read-only acquisition reference boundary
+After=auditd.service lab02-data-agent-v3.service
+Requires=auditd.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/opt/lab02/native-state-sensor-v3
+ExecStart=/usr/bin/python3 -B /opt/lab02/native-state-sensor-v3/capture_v3.py
+StandardInput=file:/etc/lab02-native-context-v3/capture-query.json
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+ReadOnlyPaths=/var/log/audit /etc/lab02-native-context-v3 /opt/lab02/native-state-sensor-v3
+Restart=no
+
+# This is a reference boundary only. Acquisition requires separately enrolled
+# operator SSH requests and protected output/receipt custody; no timer enabled.

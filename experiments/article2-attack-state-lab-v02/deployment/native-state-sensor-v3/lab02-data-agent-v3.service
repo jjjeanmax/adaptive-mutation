@@ -1,0 +1,46 @@
+[Unit]
+Description=Lab02 genuine persistent delegated native sessions V3
+After=network-online.target auditd.service lab02-guest-boundary-verify.service
+Requires=auditd.service lab02-guest-boundary-verify.service
+Conflicts=lab02-data-agent.service lab02-data-agent-v2.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lab02data
+Group=lab02data
+WorkingDirectory=/opt/lab02/native-state-sensor-v3
+ExecStart=/usr/bin/python3 -B /opt/lab02/native-state-sensor-v3/native_service_v3.py serve
+Environment=LANG=C.UTF-8
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadOnlyPaths=/etc/lab02-native /etc/lab02-native-context-v3 /srv/lab02-native /opt/lab02/native-state-sensor-v3 /opt/lab02/authz_context.py
+TasksMax=4
+MemoryMax=192M
+LimitNOFILE=40
+LimitCORE=0
+TimeoutStopSec=3
+KillMode=control-group
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

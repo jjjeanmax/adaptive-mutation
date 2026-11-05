@@ -13,12 +13,15 @@ from decimal import Decimal, ROUND_FLOOR
 import hashlib
 import json
 import math
+from pathlib import Path
+import sys
 
 
 KIND = "causal_positive_admission_window_v3"
 CONTEXT_KIND = "causal_public_context_update_window_v3"
 _WINDOW_TOKEN = object()
 _FACT_FIELDS = {"native_proof_complete_event_v3": ("native", "native_fact"),
+                "native_delegated_proof_complete_event_v3": ("native_delegated", "native_fact"),
                 "api_proof_complete_event_v3": ("api", "api_fact")}
 
 
@@ -45,6 +48,16 @@ def _protected_record(value):
     from api_capture_admission_v3 import AdmittedAPIEventV3
     authorities = {AdmittedNativeEventV3: "native_proof_complete_event_v3",
                    AdmittedAPIEventV3: "api_proof_complete_event_v3"}
+    # The new provider has its own explicit contract and sealed authority.
+    # An actual admitted object implies its defining module is already loaded;
+    # API-only consumers need not install or import a native service package.
+    delegated = sys.modules.get("evidence_v3")
+    delegated_path = Path(__file__).resolve().parents[1] / "native-state-sensor-v3/evidence_v3.py"
+    if (delegated is not None and getattr(delegated, "__file__", None) is not None
+            and Path(delegated.__file__).resolve() == delegated_path):
+        authority = getattr(delegated, "AdmittedNativeDelegatedEventV3", None)
+        if isinstance(authority, type):
+            authorities[authority] = "native_delegated_proof_complete_event_v3"
     expected_kind = authorities.get(type(value))
     if expected_kind is None:
         raise ValueError("protected V3 source admission required")

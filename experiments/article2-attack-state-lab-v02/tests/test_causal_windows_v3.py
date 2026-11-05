@@ -24,6 +24,10 @@ class FixtureAPIAdmission(FixtureAdmission):
     pass
 
 
+class FixtureDelegatedAdmission(FixtureAdmission):
+    pass
+
+
 def fixture(sequence=1, **changes):
     value = {"schema_version": 3, "kind": "native_proof_complete_event_v3",
              "run_id": "controlled-run", "admission_mode": "offline_replay",
@@ -48,7 +52,9 @@ class CausalWindowTests(unittest.TestCase):
         # without inventing a cryptographically admitted empirical observation.
         self.stub = patch.dict(sys.modules, {
             "asof_proof_admission_v3": SimpleNamespace(AdmittedNativeEventV3=FixtureAdmission),
-            "api_capture_admission_v3": SimpleNamespace(AdmittedAPIEventV3=FixtureAPIAdmission)})
+            "api_capture_admission_v3": SimpleNamespace(AdmittedAPIEventV3=FixtureAPIAdmission),
+            "evidence_v3": SimpleNamespace(AdmittedNativeDelegatedEventV3=FixtureDelegatedAdmission,
+                __file__=str(Path(__file__).resolve().parents[1] / "deployment/native-state-sensor-v3/evidence_v3.py"))})
         self.stub.start();self.addCleanup(self.stub.stop)
 
     def scheduler(self, **options):
@@ -277,6 +283,27 @@ class CausalWindowTests(unittest.TestCase):
     def test_schema_version_float_is_not_an_integer_version(self):
         with self.assertRaisesRegex(ValueError, "schema"):
             self.scheduler().ingest(fixture(schema_version=3.0), pipeline_observed_epoch=100.5)
+
+    def test_new_delegated_source_is_a_separate_family_with_its_own_authority(self):
+        stream = self.scheduler()
+        old = fixture()
+        delegated = FixtureDelegatedAdmission(fixture(kind="native_delegated_proof_complete_event_v3",
+            admission_stream_id="delegated-stream").authorized_record())
+        self.assertTrue(stream.ingest(old, pipeline_observed_epoch=100.5)["accepted"])
+        self.assertTrue(stream.ingest(delegated, pipeline_observed_epoch=100.6)["accepted"])
+        rows = [item.as_record() for item in stream.advance(reference_epoch=102.)]
+        self.assertEqual({row["source_family"] for row in rows}, {"native", "native_delegated"})
+        self.assertEqual(len({row["window_id"] for row in rows}), 2)
+        with self.assertRaisesRegex(ValueError, "source family"):
+            self.scheduler().ingest(FixtureAdmission(delegated.authorized_record()), pipeline_observed_epoch=100.5)
+
+    def test_delegated_module_at_another_path_cannot_supply_the_authority(self):
+        event = FixtureDelegatedAdmission(fixture(kind="native_delegated_proof_complete_event_v3").authorized_record())
+        with patch.dict(sys.modules, {"evidence_v3": SimpleNamespace(
+            AdmittedNativeDelegatedEventV3=FixtureDelegatedAdmission,
+            __file__=str(Path(__file__).resolve().parents[1] / "deployment/corporate-services-v3/evidence_v3.py"))}):
+            with self.assertRaisesRegex(ValueError, "protected"):
+                self.scheduler().ingest(event, pipeline_observed_epoch=100.5)
 
 
 if __name__ == "__main__":unittest.main()
