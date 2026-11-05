@@ -1,0 +1,27 @@
+[Unit]
+Description=Lab02 separately enrolled API response correlation V3
+Requires=lab02-guest-boundary-verify.service lab02-db.service lab02-ldap.service
+After=network-online.target lab02-guest-boundary-verify.service lab02-db.service lab02-ldap.service
+Wants=network-online.target
+Conflicts=lab02-api.service lab02-api-v2.service
+
+[Service]
+Type=simple
+User=lab02api
+Group=lab02api
+UMask=0077
+StateDirectory=lab02-api-v3
+StateDirectoryMode=0700
+EnvironmentFile=/etc/lab02-api-v3/case.env
+WorkingDirectory=/opt/lab02-services-v3/release-v3
+ExecStart=/usr/bin/python3 /opt/lab02-services-v3/release-v3/corporate_api_v3.py --case-id ${LAB02_CASE_ID} --registry /etc/lab02-api-v3/registry.json --public-key /etc/lab02-api-v3/issuer.pub --registry-issuer ${LAB02_REGISTRY_ISSUER} --public-key-sha256 ${LAB02_PUBLIC_KEY_SHA256}
+Restart=no
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lab02-api-v3
+RestrictAddressFamilies=AF_UNIX AF_INET
+
+[Install]
+WantedBy=multi-user.target
