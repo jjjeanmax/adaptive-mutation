@@ -181,15 +181,25 @@ def collect_root_poll(query, connection, *, expected_host_key_fingerprint, refer
     script="import sys,json;sys.path.insert(0,'/opt/lab02/native-state-sensor-v3');import capture_v3;print(json.dumps(capture_v3.root_snapshot(json.load(sys.stdin)),sort_keys=True,separators=(',',':')))"
     before,mono=time.time(),time.perf_counter_ns()
     stdin,stdout,stderr=connection.exec_command("/usr/bin/python3 -B -c "+shlex.quote(script),timeout=30)
+    # Paramiko's exec_command stdout is opened in text mode: readline() would
+    # decode UTF-8 before custody of the original source bytes. Reopen the same
+    # actual channel in binary mode before reading even the first source byte.
+    channel=getattr(stdout,"channel",None);makefile=getattr(channel,"makefile",None)
+    if not callable(makefile):raise ValueError("native root acquisition requires a binary SSH channel reader")
+    stdout=makefile("rb")
+    if (getattr(stdout,"channel",None) is not channel or not callable(getattr(stdout,"readline",None))
+            or not callable(getattr(stdout,"read",None))):
+        raise ValueError("native root acquisition requires the same-channel binary reader")
     stdin.write(c.canonical(query).decode());stdin.flush();stdin.channel.shutdown_write()
     raw=stdout.readline(MAX_REPLY+1)
     received,received_mono=time.time(),time.perf_counter_ns()
+    if not isinstance(raw,bytes):raise ValueError("native root acquisition must preserve original bytes")
     _write_new(folder/"capture.json",raw)
     receipt={"schema_version":3,"kind":RECEIPT_KIND,"asset_id":query["asset_id"],"boot_id":query["boot_id"],
         "reference_clock_id":reference_clock_id,"sha256":c.sha(raw),"bytes":len(raw),"reference_before_epoch":before,
         "reference_received_epoch":received,"qpc_duration_ns":received_mono-mono}
     receipt_raw=c.canonical(receipt)+b"\n";_write_new(folder/"receipt.json",receipt_raw);_sync(folder)
-    remainder=stdout.read(MAX_REPLY+1);errors=stderr.read(65537);status=stdout.channel.recv_exit_status()
+    remainder=stdout.read(MAX_REPLY+1);errors=stderr.read(65537);status=channel.recv_exit_status()
     outcome={"schema_version":3,"kind":"native_v3_acquisition_outcome","status":status,"remainder_bytes":len(remainder),
         "stderr_bytes":len(errors),"stderr_sha256":c.sha(errors),"outcome_received_epoch":time.time()}
     _write_new(folder/"outcome.json",c.canonical(outcome)+b"\n");_sync(folder)

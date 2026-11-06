@@ -309,6 +309,9 @@ class APICaptureAdmissionV3Tests(unittest.TestCase):
         class Channel:
             def shutdown_write(self):pass
             def recv_exit_status(self):return 0
+            def makefile(self, mode):
+                if mode != "rb":raise AssertionError("binary original receipt required")
+                return self.stdout
         class Input(io.StringIO):
             channel = Channel()
         class Output(io.BytesIO):
@@ -318,7 +321,8 @@ class APICaptureAdmissionV3Tests(unittest.TestCase):
             def get_transport(self):return Transport()
             def exec_command(self, command, timeout):
                 self.calls += 1
-                return Input(), Output(b"broken-original-source"), Output(b"")
+                output = Output(b"broken-original-source"); output.channel.stdout = output
+                return Input(), output, Output(b"")
         connection = Connection(); folder = self.folder/"acquired"; folder.mkdir()
         with self.assertRaisesRegex(admission.AdmissionError, "host_key_mismatch"):
             admission.collect_root_prefix_v3(self.enrollment(), self.metadata, [("INTERNAL",connection)], folder)
@@ -348,11 +352,16 @@ class APICaptureAdmissionV3Tests(unittest.TestCase):
         class Channel:
             def shutdown_write(self):pass
             def recv_exit_status(self):return 0
+            def makefile(self, mode):
+                if mode != "rb":raise AssertionError("binary original receipt required")
+                return self.stdout
         class Input(io.StringIO):channel = Channel()
         class Output(io.BytesIO):channel = Channel()
         class Connection:
             def get_transport(self):return Transport()
-            def exec_command(self, command, timeout):return Input(), Output(b"broken-raw-source\n"), Output(b"")
+            def exec_command(self, command, timeout):
+                output = Output(b"broken-raw-source\n"); output.channel.stdout = output
+                return Input(), output, Output(b"")
         enrolled = self.enrollment(transport={"route":["INTERNAL"], "host_key_fingerprints":{"INTERNAL":pin}})
         folder = self.folder/"delayed-outcome"; folder.mkdir()
         with patch("time.time", side_effect=[100.,103.,110.]), patch("time.perf_counter_ns", side_effect=[0,3_000_000_000,10_000_000_000]):
@@ -363,6 +372,152 @@ class APICaptureAdmissionV3Tests(unittest.TestCase):
         self.assertEqual(receipt["reference_received_epoch"], 103.)
         self.assertEqual(receipt["qpc_duration_ns"], 3_000_000_000)
         self.assertEqual(outcome["outcome_reference_received_epoch"], 110.)
+
+    def test_raw_and_receipt_are_durable_before_later_channel_failure(self):
+        import os
+        key_bytes = b"synthetic-durable-receipt-route-key"
+        pin = "SHA256:"+base64.b64encode(hashlib.sha256(key_bytes).digest()).decode().rstrip("=")
+        raw = admission.canonical(self.capture())+b"\n"
+        enrolled = self.enrollment(transport={"route":["INTERNAL"], "host_key_fingerprints":{"INTERNAL":pin}})
+        class Key:
+            def asbytes(self):return key_bytes
+        class Transport:
+            def is_active(self):return True
+            def is_authenticated(self):return True
+            def get_remote_server_key(self):return Key()
+        real_sync = os.fsync
+        for failure in ("remainder", "stderr", "exit", None):
+            with self.subTest(failure=failure):
+                folder = self.folder/("durable-before-"+str(failure)); folder.mkdir()
+                waits, durable = [], set()
+                def sync(descriptor):
+                    real_sync(descriptor)
+                    info = os.fstat(descriptor); durable.add((info.st_dev,info.st_ino))
+                def wait(stage):
+                    waits.append(stage)
+                    self.assertEqual((folder/"capture.json").read_bytes(), raw)
+                    receipt = json.loads((folder/"receipt.json").read_bytes())
+                    self.assertEqual(receipt["reference_received_epoch"], 103.)
+                    self.assertEqual(receipt["sha256"], admission.sha(raw))
+                    self.assertEqual(receipt["qpc_duration_ns"], 3_000_000_000)
+                    for path in (folder/"capture.json", folder/"receipt.json"):
+                        info = path.stat(); self.assertIn((info.st_dev,info.st_ino), durable)
+                    if os.name == "posix":
+                        info = folder.stat(); self.assertIn((info.st_dev,info.st_ino), durable)
+                    self.assertFalse((folder/"acquisition-outcome.json").exists())
+                    if stage == failure:raise TimeoutError("software channel outcome timeout")
+                class Channel:
+                    def shutdown_write(self):pass
+                    def recv_exit_status(self):wait("exit"); return 0
+                    def makefile(self, mode):
+                        if mode != "rb":raise AssertionError("binary original receipt required")
+                        return self.stdout
+                class Input(io.StringIO):channel = Channel()
+                class Output:
+                    channel = Channel()
+                    def readline(self, maximum):return raw
+                    def read(self, maximum):wait("remainder"); return b""
+                class Error:
+                    def read(self, maximum):wait("stderr"); return b""
+                class Connection:
+                    def get_transport(self):return Transport()
+                    def exec_command(self, command, timeout):
+                        output = Output(); output.channel.stdout = output
+                        return Input(), output, Error()
+                with patch("os.fsync", side_effect=sync), patch("time.time", side_effect=[100.,103.,110.]), patch("time.perf_counter_ns", side_effect=[0,3_000_000_000,10_000_000_000]):
+                    if failure:
+                        with self.assertRaises(TimeoutError):
+                            admission.collect_root_prefix_v3(enrolled, self.metadata, [("INTERNAL",Connection())], folder)
+                    else:
+                        acquired = admission.collect_root_prefix_v3(enrolled, self.metadata, [("INTERNAL",Connection())], folder)
+                        self.assertEqual(acquired, (raw,(folder/"receipt.json").read_bytes()))
+                expected = ["remainder", "stderr", "exit"]
+                self.assertEqual(waits, expected[:expected.index(failure)+1] if failure else expected)
+                self.assertEqual((folder/"capture.json").read_bytes(), raw)
+                if failure:
+                    self.assertFalse((folder/"acquisition-outcome.json").exists())
+                else:
+                    outcome = json.loads((folder/"acquisition-outcome.json").read_bytes())
+                    self.assertEqual(outcome["outcome_reference_received_epoch"], 110.)
+
+    def test_receipt_fsync_failure_stops_before_later_channel_reads(self):
+        import os
+        key_bytes = b"synthetic-receipt-fsync-failure-key"
+        pin = "SHA256:"+base64.b64encode(hashlib.sha256(key_bytes).digest()).decode().rstrip("=")
+        enrolled = self.enrollment(transport={"route":["INTERNAL"], "host_key_fingerprints":{"INTERNAL":pin}})
+        folder = self.folder/"receipt-fsync-failure"; folder.mkdir(); waits = []
+        class Key:
+            def asbytes(self):return key_bytes
+        class Transport:
+            def is_active(self):return True
+            def is_authenticated(self):return True
+            def get_remote_server_key(self):return Key()
+        class Channel:
+            def shutdown_write(self):pass
+            def recv_exit_status(self):waits.append("exit"); return 0
+            def makefile(self, mode):
+                if mode != "rb":raise AssertionError("binary original receipt required")
+                return self.stdout
+        class Input(io.StringIO):channel = Channel()
+        class Output:
+            channel = Channel()
+            def readline(self, maximum):return b"original-partial-reply\n"
+            def read(self, maximum):waits.append("remainder"); return b""
+        class Error:
+            def read(self, maximum):waits.append("stderr"); return b""
+        class Connection:
+            def get_transport(self):return Transport()
+            def exec_command(self, command, timeout):
+                output = Output(); output.channel.stdout = output
+                return Input(), output, Error()
+        real_sync = os.fsync
+        def sync(descriptor):
+            if (folder/"receipt.json").exists():
+                target = (folder/"receipt.json").stat(); actual = os.fstat(descriptor)
+                if (target.st_dev,target.st_ino) == (actual.st_dev,actual.st_ino):
+                    raise OSError("software receipt durability failure")
+            return real_sync(descriptor)
+        with patch("os.fsync", side_effect=sync):
+            with self.assertRaisesRegex(OSError, "receipt durability failure"):
+                admission.collect_root_prefix_v3(enrolled, self.metadata, [("INTERNAL",Connection())], folder)
+        self.assertEqual(waits, [])
+        self.assertEqual((folder/"capture.json").read_bytes(), b"original-partial-reply\n")
+        self.assertFalse((folder/"acquisition-outcome.json").exists())
+
+    def test_text_default_SSH_output_is_reopened_binary_without_decoding_raw(self):
+        key_bytes = b"synthetic-text-default-route-key"
+        pin = "SHA256:"+base64.b64encode(hashlib.sha256(key_bytes).digest()).decode().rstrip("=")
+        enrolled = self.enrollment(transport={"route":["INTERNAL"], "host_key_fingerprints":{"INTERNAL":pin}})
+        folder = self.folder/"binary-original-source"; folder.mkdir()
+        raw = b"malformed-original-\xff-reply\n"; modes = []
+        class Key:
+            def asbytes(self):return key_bytes
+        class Transport:
+            def is_active(self):return True
+            def is_authenticated(self):return True
+            def get_remote_server_key(self):return Key()
+        class Channel:
+            def shutdown_write(self):pass
+            def recv_exit_status(self):return 0
+            def makefile(self, mode):
+                modes.append(mode)
+                if mode != "rb":raise AssertionError("binary mode required")
+                output = io.BytesIO(raw); output.channel = self
+                return output
+        class Input(io.StringIO):channel = Channel()
+        class TextOutput(io.StringIO):
+            channel = Channel()
+            def readline(self, maximum):raise AssertionError("default text reader must not decode source")
+        class Connection:
+            def get_transport(self):return Transport()
+            def exec_command(self, command, timeout):return Input(), TextOutput(), io.BytesIO(b"")
+        with self.assertRaises(UnicodeDecodeError):
+            admission.collect_root_prefix_v3(enrolled, self.metadata, [("INTERNAL",Connection())], folder)
+        self.assertEqual(modes, ["rb"])
+        self.assertEqual((folder/"capture.json").read_bytes(), raw)
+        receipt = json.loads((folder/"receipt.json").read_bytes())
+        self.assertEqual(receipt["sha256"], admission.sha(raw))
+        self.assertEqual(receipt["bytes"], len(raw))
 
 
 if __name__ == "__main__":unittest.main()

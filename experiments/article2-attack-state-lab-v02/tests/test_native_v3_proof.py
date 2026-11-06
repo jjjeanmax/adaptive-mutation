@@ -5,9 +5,11 @@ OS custody/audit reports below are explicitly software boundary fixtures.
 """
 import base64
 import copy
+import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -314,6 +316,10 @@ class NativeV3ProofTests(unittest.TestCase):
         class Channel:
             def shutdown_write(self):pass
             def recv_exit_status(self):clock.value=40.;return 0
+            def makefile(self,mode):
+                self_test.assertEqual(mode,"rb")
+                stream=Output(b'{"software_fixture":true}\n');stream.channel=self
+                return stream
         class Input(io.StringIO):channel=Channel()
         class Output(io.BytesIO):
             channel=Channel()
@@ -327,6 +333,7 @@ class NativeV3ProofTests(unittest.TestCase):
         class Connection:
             def get_transport(self):return Transport()
             def exec_command(self,*args,**kwargs):return Input(),Output(b'{"software_fixture":true}\n'),Errors(b"")
+        self_test=self
         folder=self.root/"root-acquisition";folder.mkdir()
         with patch.object(capture,"time",clock):
             raw,receipt=capture.collect_root_poll(evidence.reader_query(self.enrollment(),"DMZ"),Connection(),expected_host_key_fingerprint=pin,reference_clock_id="fixture-clock",output_directory=folder)
@@ -341,6 +348,145 @@ class NativeV3ProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"prior_proof_acquisition_omitted"):
             observer.ingest(self.batch(files,self.clocks(when=T+2.8)),admitted_at_epoch=T+3.2)
         self.assertEqual(saved,[record.authorized_record()for record in output])
+
+
+class NativeV3CollectorTransportTests(unittest.TestCase):
+    """Paramiko-compatible text defaults; no SSH, host custody or audit claim."""
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name);self.query={"asset_id":"DMZ","boot_id":"explicit-software-fixture"}
+        self.key=b"explicit-software-host-key"
+        self.pin="SHA256:"+base64.b64encode(hashlib.sha256(self.key).digest()).decode().rstrip("=")
+
+    def fixture(self,raw,*,failure=None,status=0):
+        owner=self;events=[];folder=self.root/(failure or "success");folder.mkdir()
+        synced=set();directory_sync=[]
+        class Clock:
+            value=0.
+            def time(self):return self.value
+            def perf_counter_ns(self):return round(self.value*1e9)
+        clock=Clock()
+        def durable_before_wait(phase):
+            events.append(phase)
+            owner.assertEqual((folder/"capture.json").read_bytes(),raw)
+            receipt=c.strict_json((folder/"receipt.json").read_bytes())
+            owner.assertEqual(receipt["sha256"],c.sha(raw));owner.assertEqual(receipt["bytes"],len(raw))
+            owner.assertEqual(receipt["reference_received_epoch"],10.)
+            for name in("capture.json","receipt.json"):
+                info=(folder/name).stat();owner.assertIn((info.st_dev,info.st_ino),synced)
+            owner.assertEqual(directory_sync,[folder])
+            if os.name=="posix":
+                info=folder.stat();owner.assertIn((info.st_dev,info.st_ino),synced)
+            if phase==failure:raise TimeoutError("explicit_later_wait_failure")
+        class Channel:
+            def __init__(self):self.wire=io.BytesIO(raw)
+            def shutdown_write(self):events.append("query_shutdown")
+            def makefile(self,mode):
+                events.append("makefile_"+mode);owner.assertEqual(mode,"rb")
+                return BinaryOutput(self)
+            def recv_exit_status(self):
+                durable_before_wait("exit_status");clock.value=40.;return status
+        class Input(io.StringIO):
+            def __init__(self,channel):super().__init__();self.channel=channel
+            def write(self,value):events.append("query_write");return super().write(value)
+        class DefaultTextOutput:
+            def __init__(self,channel):self.channel=channel
+            def readline(self,maximum):
+                events.append("WRONG_default_text_readline")
+                return self.channel.wire.readline(maximum).decode("utf-8")
+            def read(self,maximum):
+                events.append("WRONG_default_text_read")
+                return self.channel.wire.read(maximum)
+        class BinaryOutput:
+            def __init__(self,channel):self.channel=channel
+            def readline(self,maximum):
+                events.append("binary_readline");clock.value=10.
+                return self.channel.wire.readline(maximum)
+            def read(self,maximum):
+                durable_before_wait("stdout_remainder");clock.value=20.
+                return self.channel.wire.read(maximum)
+        class Errors:
+            def read(self,maximum):
+                durable_before_wait("stderr_read");clock.value=30.;return b""
+        class Transport:
+            def is_authenticated(self):return True
+            def is_active(self):return True
+            def get_remote_server_key(self):return type("Key",(),{"asbytes":lambda _self:owner.key})()
+        class Connection:
+            def __init__(self):self.channel=Channel()
+            def get_transport(self):return Transport()
+            def exec_command(self,*args,**kwargs):
+                return Input(self.channel),DefaultTextOutput(self.channel),Errors()
+        real_fsync=capture.os.fsync;real_sync=capture._sync
+        def fsync(descriptor):
+            info=os.fstat(descriptor)
+            if failure=="receipt_fsync"and(folder/"receipt.json").exists():
+                receipt_info=(folder/"receipt.json").stat()
+                if(info.st_dev,info.st_ino)==(receipt_info.st_dev,receipt_info.st_ino):
+                    raise OSError("explicit_receipt_fsync_failure")
+            real_fsync(descriptor);synced.add((info.st_dev,info.st_ino))
+        def sync(path):
+            real_sync(path);directory_sync.append(path)
+        return {"connection":Connection(),"folder":folder,"clock":clock,"events":events,"fsync":fsync,"sync":sync,
+                "default_type":DefaultTextOutput,"binary_type":BinaryOutput}
+
+    def collect(self,fixture):
+        with patch.object(capture,"time",fixture["clock"]),patch.object(capture.os,"fsync",fixture["fsync"]),patch.object(capture,"_sync",fixture["sync"]):
+            return capture.collect_root_poll(self.query,fixture["connection"],expected_host_key_fingerprint=self.pin,
+                reference_clock_id="explicit-software-clock",output_directory=fixture["folder"])
+
+    def test_default_text_transport_reopened_before_any_read_and_query(self):
+        raw=b'{"software_fixture":true}\r\n';fixture=self.fixture(raw)
+        returned,receipt_raw=self.collect(fixture)
+        self.assertEqual(returned,raw)
+        self.assertEqual(fixture["events"][:3],["makefile_rb","query_write","query_shutdown"])
+        self.assertNotIn("WRONG_default_text_readline",fixture["events"])
+        self.assertNotIn("WRONG_default_text_read",fixture["events"])
+        self.assertEqual(c.strict_json(receipt_raw)["reference_received_epoch"],10.)
+        outcome=c.strict_json((fixture["folder"]/"outcome.json").read_bytes())
+        self.assertEqual(outcome["outcome_received_epoch"],40.)
+
+    def test_non_UTF8_source_bytes_preserved_before_later_source_parse_refuses(self):
+        raw=b'{"software_fixture":"\xff\x00"}\n';fixture=self.fixture(raw)
+        returned,_=self.collect(fixture)
+        self.assertEqual(returned,raw);self.assertEqual((fixture["folder"]/"capture.json").read_bytes(),raw)
+        self.assertNotIn("WRONG_default_text_readline",fixture["events"])
+        with self.assertRaises((UnicodeDecodeError,ValueError)):c.strict_json(returned)
+
+    def test_later_wait_exceptions_retain_durable_original_bytes_and_first_receipt(self):
+        raw=b'{"software_fixture":true}\n'
+        for failure in("stdout_remainder","stderr_read","exit_status"):
+            with self.subTest(failure=failure):
+                fixture=self.fixture(raw,failure=failure)
+                with self.assertRaisesRegex(TimeoutError,"explicit_later_wait_failure"):self.collect(fixture)
+                self.assertEqual((fixture["folder"]/"capture.json").read_bytes(),raw)
+                receipt=c.strict_json((fixture["folder"]/"receipt.json").read_bytes())
+                self.assertEqual(receipt["reference_received_epoch"],10.)
+                self.assertFalse((fixture["folder"]/"outcome.json").exists())
+
+    def test_nonzero_remote_outcome_does_not_return_success_or_retime_capture(self):
+        raw=b'{"software_fixture":true}\n';fixture=self.fixture(raw,status=17)
+        with self.assertRaisesRegex(ValueError,"original capture/receipt retained"):self.collect(fixture)
+        self.assertEqual(c.strict_json((fixture["folder"]/"outcome.json").read_bytes())["status"],17)
+        self.assertEqual(c.strict_json((fixture["folder"]/"receipt.json").read_bytes())["reference_received_epoch"],10.)
+
+    def test_receipt_fsync_failure_prevents_all_later_outcome_waits(self):
+        fixture=self.fixture(b'{"software_fixture":true}\n',failure="receipt_fsync")
+        with self.assertRaisesRegex(OSError,"explicit_receipt_fsync_failure"):self.collect(fixture)
+        for phase in("stdout_remainder","stderr_read","exit_status"):self.assertNotIn(phase,fixture["events"])
+        self.assertFalse((fixture["folder"]/"outcome.json").exists())
+
+    def test_no_binary_channel_factory_refuses_before_query_or_any_read(self):
+        fixture=self.fixture(b'{"software_fixture":true}\n');fixture["connection"].channel.makefile=None
+        with self.assertRaisesRegex(ValueError,"binary SSH channel reader"):self.collect(fixture)
+        self.assertEqual(fixture["events"],[]);self.assertEqual(list(fixture["folder"].iterdir()),[])
+
+    def test_factory_that_still_returns_text_refuses_without_reencoding(self):
+        fixture=self.fixture(b'{"software_fixture":true}\n')
+        fixture["connection"].channel.makefile=lambda mode:fixture["default_type"](fixture["connection"].channel)
+        with self.assertRaisesRegex(ValueError,"preserve original bytes"):self.collect(fixture)
+        self.assertEqual(list(fixture["folder"].iterdir()),[])
+        self.assertNotIn("stdout_remainder",fixture["events"])
 
 
 if __name__=="__main__":unittest.main()

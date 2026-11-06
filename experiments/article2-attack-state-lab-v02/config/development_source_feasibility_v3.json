@@ -2,8 +2,8 @@
   "schema_version": 1,
   "kind": "prospective_development_source_feasibility_measurement_v3",
   "status": "software_review_complete_actual_source_and_storage_capability_validation_pending",
-  "prospective_revision": 2,
-  "previous_design_raw_sha256": "f5daa4c5a39266e151d0a5c991d3d680eee3a3339a5cf3dbddf5b3e3965f4535",
+  "prospective_revision": 3,
+  "previous_design_raw_sha256": "fba508f3d47b9ef909a2f180bc4a7a99e91730fbe486f4d1c29f958aa82a82bd",
   "parent_protocol_sha256": "b2b1fb2dde0dfbeb60240bdb139ee471afd9ef2788293ca7e91d2a27550ce29c",
   "controls_sha256": "7cce373b912c5f40af0d9ac5a0edd98146e780d1fe055115f1479e0b71519cd3",
   "source_window_draft_sha256_at_design": "348d200a60352ff4c53de1ab33fe02efd459527d40a9a95a0372e7e5b1bc65bd",
@@ -12,6 +12,8 @@
   "historical_data_or_ground_truth_reused": false,
   "development_never_enters_formal_four_parts": true,
   "software_review_state": {
+    "historical_checkpoint_revision": 2,
+    "not_the_current_complete_measurement_inventory": true,
     "review_date": "2026-11-06",
     "reported_by": "root_coordinator",
     "reported_combined_V3_tests_passed": 172,
@@ -36,7 +38,11 @@
       {"private_path_relative_to_workspace": ".local-eve-recovery/g-outerboot-readonly-diagnosis-20261106.json", "sha256_raw": "6b0d30bb85e692523cb95dfa562fda70461aad3d92545543c87bfc268da1d2b3", "meaning": "Outer VM boot/network metadata observed; guest/source filesystem and proof health are separate."},
       {"private_path_relative_to_workspace": ".local-eve-recovery/G-one-owned-host-guard-restore-1793956214576256500.json", "sha256_raw": "10f1bbe3bb3f1e6cb79bc3217f8fe39b92481b06b0a778ea13bc5b276c0cc429", "meaning": "Owned host guard restored under root review; not a benign-role, phase or source-readiness proof."}
     ],
-    "root_reported_current_state": "G working copy repaired and outer VM booted, owned host guard restored, F physically disconnected. A later root event query reported no new critical/error/warning disk/filesystem/USB-storage events since08:21:23Z. This last query is a root-reported bounded observation, not a separately pinned endurance receipt or proof of future stability.",
+    "root_reported_current_state": "G working copy repaired and outer VM booted; owned host guard restored. A separately reviewed continuation started nodes1..6 with EXT7 stopped. Native public source/unit packages were staged on DMZ and INTERNAL without source activation/context/audit changes. F is connected: the user explicitly requested continuing on G without another F disconnection condition. Retain the earlier F-removed observations as history; bind the actual connected-device inventory for every new measurement. Root event queries reported no new disk/filesystem/USB-storage warnings/errors since08:21:23Z; this bounded observation is not an endurance guarantee.",
+    "revision_3_runtime_receipts": [
+      {"private_path_relative_to_workspace": ".local-eve-recovery/G-continue-existing-2-through-6-20261106T101852Z-2c490842.json", "sha256_raw": "7bd456251dc070d92d6095bb77d162f26d854a07882573c6b7c8a8dd04874726", "meaning": "Six existing node processes running, EXT7 stopped; guest/source capability is separate."},
+      {"private_path_relative_to_workspace": ".local-eve-recovery/G-native-v3a-public-stage-20261106T104351Z-2175c95e/operator-result.json", "sha256_raw": "8cb908fb125557b518a5081d4664715866f479023ca6ad53eb138243bba50e21", "meaning": "Exact public source and units staged on both native guests; no context/audit/source activation or observations."}
+    ],
     "pending": "Actual installed-source/root-custody/clock/positive-record capability and controlled source/stress/endurance observations remain pending. No runtime gate is declared passed merely because its software exists or the VM boots."
   },
   "current_execution_gates": [
@@ -72,12 +78,12 @@
         },
         "meaning": "c5e45 is the historical test PAYLOAD digest, not a report hash or storage-readiness result. The checksum match confirmed the checked bytes despite concurrent reset/retry events; it did not clear the storage gate. At that design point, copy verification, VMDK recovery and a new active-G preflight were still required. Subsequent pinned runtime receipts are listed separately above; they do not erase the observed G failure or establish future endurance."
       },
-      "historical_F_failures": "The earlier17 F errors remain evidence of a real historical failure. New G placement or software tests do not erase them. F was still connected during the earlier G canary but is physically disconnected at this revision. Correlate host USB/disk/filesystem events by time and actual device/volume/controller identity; removal of F is not proof that G cannot fail."
+      "historical_F_failures": "The earlier17 F errors remain evidence of a real historical failure. New G placement or software tests do not erase them. F was disconnected for the earlier bounded recheck, but is connected at revision3 by the user's explicit preference; no further F-removal precondition applies to working on G. Correlate actual connected-device/controller identity with every measurement and new warning; do not claim that either removal or presence proves the cause of an error."
     },
     {
       "id": "actual_six_node_source_readiness",
-      "status": "pending_current_root_reviewed_actual_guest_and_service_health",
-      "requirement": "Outer VM boot and software tests do not establish readiness of all six existing Lab02 nodes or their installed sources. Root reported only a SOC start before its poststart guard held; no complete six-node/source-readiness claim follows. Further actual node/service/custody/clock/proof checks remain separately controlled by root and must produce retained runtime receipts. EXT7 remains outside this plan's source/stimulus authorization."
+      "status": "six_processes_running_native_public_stage_complete_actual_source_capability_pending",
+      "requirement": "Pinned runtime receipts establish six running EVE processes and new native public packages on DMZ/INTERNAL. Actual fresh metadata confirms SSH, auditd with lost0/backlog0 and dedicated native UID62020. No context/listener/audit-key cutover, real positive-record collection, phase accuracy or full six-guest health follows merely from these steps. Complete actual service/custody/clock/proof checks remain required; EXT7 remains stopped."
     },
     {
       "id": "native_positive_required_record_contract",
@@ -255,17 +261,45 @@
     "all_four_before_fit": "After a lawful current-part quota amendment or explicit chronological study restart, all four actual parts and complete payload/proof/oracle inventories are fixed and reserved before any fitting. Re-audit actual actor/session/capture/campaign/oracle union across the resulting cohort; renamed cases do not restore independence. Formal TEST prediction sealing still precedes opening its outcome/role oracle bodies.",
     "current_result": "No new measured source capability, session independence, throughput, endurance, phase accuracy, calibration or production-corporate transfer is established by this design file."
   },
+  "revision_3_source_and_load_contract": {
+    "scope": "Prospective corrections before the first actual V3 source measurement. Earlier software checkpoints and failed CI remain preserved; no old capture, label or fitted model is relabelled.",
+    "software_validation_receipt": {"path": "deployment/corporate-services-v3/validation/binary-capture-load-policy-review-20261106.json", "sha256_raw": "6458642645b0a4576aebf746409687f17712c0a3e471e52c1e2d8ce1bddbc568", "combined_V3_tests": 208, "result": "OK; actual source capability and model quality remain separately measured"},
+    "current_binary_collectors": {
+      "deployment/corporate-services-v3/api_capture_admission_v3.py": "b4447a91f178ab44e083778a9c8f29081efce5d02900508fde926fa0e98b8a72",
+      "deployment/native-state-sensor-v3/capture_v3.py": "cb50871d867df26afe638bed5ab73c491d670ecedfddbe9cc76b02e0cdf1e06c"
+    },
+    "raw_receipt_order": "Use the actual same SSH channel's binary reader before any read. Retain exact raw bytes and the actual first-receipt timestamp with file/directory durability before later stderr/exit waits. A later timeout/error retains already received data and never returns a successful acquisition. Malformed bytes are preserved before parsing; no UTF-8 roundtrip, synthetic success or retimed receipt.",
+    "CI_fixture_correction": "The first new CI run failed because the five in-process test browsers bypassed single-threaded WSGI serving and collided with the application's deliberate concurrent-call rejection. Serialize fixture calls as the real server does. Verify global nominal slots and exact observed reconciliation, not an assumption that a real-clock runner achieves every assigned slot or completion within its steady interval.",
+    "load_analyzer_path": "deployment/corporate-services-v3/development_load_metrics_v3.py",
+    "freeze_requirement": "Pin the final reviewed analyzer, original immutable client/driver/dependency and status contracts in the actual measurement reservation. The analyzer does not change the frozen client or create source authority.",
+    "separate_quantities": [
+      "Assigned rate and scheduled slots, including skipped/unrecorded slots.",
+      "Actual client invocation rate anchored to its steady monotonic interval.",
+      "HTTP headers/body completion across ALL statuses; a completed503 remains HTTP completion, not goodput.",
+      "Full response-status histogram, parsed correlation headers, 2xx responses and prespecified expected denial/control outcomes separately.",
+      "Client-claimed expected non-5xx outcome completion with parsed correlation and completed body.",
+      "Source-confirmed expected non-5xx completion only after exact matching to a separately verified protected API batch. Keep unmatched/sessionless/reused-claim/status-mismatch/body-late facts.",
+      "Prespecified expected5xx fault completions separately; ALL5xx remain excluded from fields named goodput or successful business/control completion even if expected.",
+      "Cohort, actual steady interval and drain counts separately for each event's own timestamp."
+    ],
+    "server_clock_and_commit_scope": "A matched server proof can confirm an already timed client response without retiming either event; call the resulting rate client-anchored server-confirmed response completion. Current API rows do not expose an fsync commit timestamp, so actual server commit-time/rate is unavailable. Independent INTERNAL versus USERS clocks, complete server interval exposure and admitted alignment are required for server-time/cross-clock quantities. Never infer clock offsets from matching request IDs.",
+    "single_thread_capacity": "The physical single-threaded server queues application calls. Sustained20RPS requires adequate average service capacity including actual TLS/application/fsync costs; it does not require every individual request to take less than50ms. Measure queue/delay/skips and assigned-versus-achieved rates rather than promise nominal throughput."
+  },
   "prospective_session_decision_policy": {
     "status": "required_new_V3_selector_contract_not_implemented_or_fitted",
     "scope": "Prospective formal POLICY selection only, after the actual twelve-component development capability gate and all required source/target/feature/model/amendment freezes. It neither changes frozen r08b code/artifacts nor performs model fitting in this development plan.",
     "audit_ref": {"path": "deployment/corporate-services-v3/validation/session-window-budget-audit-20261106.json", "sha256_raw": "ec65559ec91c3f84b6cda8f04fafec09d8926b57e300071499ea96472a39bb42"},
     "decision_events": {
-      "notation": "For an actually generated decision item i before applicability/refusal gating, p_i is its FINAL separately calibrated six-state distribution when available, g_i is the independently verified applicability gate, and theta=(c,m,a) contains confidence, margin and binary attack-score thresholds selected on POLICY only. Ineligible/refused known-GT items remain in the stated window denominators; no-output source/session-ticks remain separately registered rather than becoming invented q0 windows.",
+      "notation": "For an actually generated decision item i, p_i is the FINAL separately calibrated six-state distribution when available; g_i is the full independently verified NONNUMERIC conjunction of source/domain/freshness/OOD/support and artifact-availability gates. Confidence and margin are checked separately. Primary theta=(c,m) is selected on POLICY only, with binary a fixed0.5. Ineligible/refused known-GT items remain in window denominators; unavailable distributions and no-output source/session-ticks remain registered rather than becoming invented q0 windows.",
       "accepted": "A_i = g_i AND max(p_i)>=c AND largest(p_i)-second_largest(p_i)>=m. Unavailable calibrated probabilities or an unavailable policy imply A_i=false.",
       "accepted_q_state": "qhat_i=argmax(p_i) if A_i, otherwise unknown. This accepted exact-state output is separate from the operational binary alert.",
-      "operational_attack_alert": "H_i = A_i AND sum(p_i[q] for q in1..5)>=a. Preserve the reviewed parent aggregate positive-mass score semantics; the new V3 contract must implement and artifact-bind this definition consistently rather than use a separately rounded score in fitting versus replay.",
-      "separation": "An accepted active q1..q5 can have H_i=false; an accepted q0 can have H_i=true when its aggregate active mass crosses a. Neither state recall nor active-label burden is the same outcome as operational-alert burden. Report both. No theory bounds exact q3 recall using a binary-alert budget without an independently justified state-to-alert relation and compatible matching/weights.",
-      "lab03_boundary": "Lab03 receives the accepted state/unknown, full distribution, operational alert, confidence, OOD/source quality/age and observed effects as distinct fields. Which decision permits a defensive action is a separately frozen downstream control policy; an active-state label must not silently be treated as an alert constrained by the session budget."
+      "operational_attack_alert": "Primary H_i = A_i AND (1.0-p_i[0]>=0.5). Freeze EXACTLY the parent complement formula, never substitute sum(p_i[1:]) or add comparison epsilon. All paths use the same A_i. A caller's boolean or arithmetic validation report does not prove source applicability, calibration or policy availability.",
+      "primary_thresholds": {"mode": "primary_operational_arithmetic_v3", "attack_threshold": 0.5, "min_confidence_lower_bound": 0.6, "confidence_and_margin_selection_partition": "POLICY only", "binary_threshold_search": false},
+      "probability_contract": "Exactly six finite builtin numeric values in[0,1], abs(math.fsum(p)-1)<=1e-12, no clipping or silent renormalization. The validation helper checks supplied completed results only; absent probabilities remain unknown outside that arithmetic check and still enter the prescribed coverage/denominators.",
+      "separation": "Under the PRIMARY fixed0.5/c>=0.6 contract, H_i equals acceptance of any q1..q5, and the same full-session budget therefore also bounds accepted-active-session burden. Report both and verify the invariant on every applicable result. Legacy/free-threshold diagnostics can differ and must remain explicitly labelled; do not retroactively declare their grid coupled. Component/window/session weights and the complete benign roster still must match before deriving any q3 bound.",
+      "mathematical_and_float_scope": "On an exact probability simplex with the same A, 1-c<a<=c is a sufficient universal condition for H iff accepted-active. At c0.6 the exact interval is(0.4,0.6]. The lower endpoint is excluded. IEEE-754 boundary examples can violate the corresponding real-arithmetic implication, even when a floating sum is1; use the primary interior fixed0.5 contract and its invariant check, not the inequality as a numeric certificate. Extra margin gates may make other pairs coherent; the sufficient band is not asserted necessary.",
+      "arithmetic_validator": {"path": "deployment/corporate-services-v3/decision_contract_v3.py", "sha256_raw": "21449212ef3b474136fd8bd2c1c82481b95cb473c4e2b75b343cabad13d064ba", "scope": "Pure validation of caller-completed arithmetic; no source token, fitting, policy selection, attestation or defensive-action authority."},
+      "lab03_boundary": "Lab03 receives accepted state/unknown, full distribution, operational alert, confidence, OOD/source quality/age and observed effects as distinct fields. Primary accepted-active and alert predicates coincide under the explicit checked contract; other modes may differ. Permission to select or apply a defensive mutation remains a separately frozen downstream policy and is not granted by this arithmetic validator."
     },
     "window_cap": {
       "name": "parent_max_q0_window_false_alert_fraction",
@@ -286,7 +320,7 @@
     },
     "selection_and_validation": {
       "requirement": "The NEW V3 selector and artifact validator must evaluate BOTH window_cap and session_cap for every candidate theta on POLICY only, alongside unchanged parent selective-risk, source/support and operational min_window_coverage0.7 constraints. Diagnostic matched points0.5/0.7/0.8/0.9 retain both caps and support/risk gates; the0.5 point is never an eligible deployment policy.",
-      "search": "Enumerate prespecified confidence/margin and binary-score threshold candidates without splitting equal-score ties; session grouping/denominator comes from the separately admitted roster, not inferred labels. Freeze the exact objective/tie-break rule and software before formal POLICY fitting. The old window-only _attack_threshold helper cannot be presented as implementing this new session constraint.",
+      "search": "For the primary mode enumerate prespecified confidence>=0.6 and margin candidates, with a fixed0.5 and no redundant binary-threshold search. Do not split equal-score ties. Matched diagnostic coverage points use the same primary contract and are unavailable when unattainable; independently labelled legacy/free-threshold diagnostics cannot replace the primary comparison. Grouping/denominators come from the admitted complete roster. Freeze objective/tie-break and exact software before fitting; the old window-only _attack_threshold does not implement the new session constraint.",
       "unavailable": "No candidate meeting both empirical ceilings and retained gates means unavailable, not a relaxed cap, invented q0, relabelled twin or hidden growth of refusals.",
       "evaluation": "After separate CALIBRATION and POLICY selection, apply fixed choices once to sealed TEST. Report achieved window and session burden, state-wise recall/coverage, unknowns and paired-component uncertainty; do not retune on TEST. Empirical POLICY feasibility is not a population, per-company or future-session guarantee.",
       "inferential_alpha": "The parent nominal familywise alpha0.05 for two97.5percent paired-component bootstrap intervals is a separate inferential setting, not either false-alert budget and not a theoretical q3 ceiling.",

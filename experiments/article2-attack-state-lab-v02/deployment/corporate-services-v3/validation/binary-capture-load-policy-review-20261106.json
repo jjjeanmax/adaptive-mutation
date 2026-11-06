@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "kind": "prospective_binary_acquisition_load_and_decision_contract_checkpoint",
+  "date": "2026-11-06",
+  "base_commit": "8f10476d7e21e7000709bf84139c6cb7c66bfb88",
+  "scope": {
+    "new_model_fit_or_calibration": false,
+    "new_estimator_accuracy_measurement": false,
+    "formal_cohort_or_TEST_opened": false,
+    "historical_models_labels_or_captures_rewritten": false,
+    "twelve_development_components_collected": 0,
+    "real_V3_positive_kernel_capture_completed": false,
+    "production_transferability_claimed": false
+  },
+  "combined_software_check": {
+    "command": "python -B -m unittest discover -s tests -p '*v3*.py' -q",
+    "platform": "Windows",
+    "tests_run": 208,
+    "elapsed_seconds": 50.819,
+    "result": "OK",
+    "scope": "Software fixtures, local files/processes/TLS and arithmetic; actual guest source acquisition, achieved throughput, endurance and model quality remain separate measurements."
+  },
+  "prior_CI_failure": {
+    "run_id": 42195571736,
+    "head_commit": "8f10476d7e21e7000709bf84139c6cb7c66bfb88",
+    "tests_run": 1161,
+    "failures": 1,
+    "skipped": 21,
+    "successful_tests": 1139,
+    "failed_test": "test_twenty_RPS_is_global_not_twenty_per_browser_and_body_failure_is_explicit",
+    "observation": "Expected35 server records; observed33. HTTP body completion counted all responses, including unjournalled concurrent-call rejections.",
+    "fix": "Serialize the fixture's application calls as deployed single-threaded WSGI does. Check20 global planned/recorded slots, bounded actual invocations and exact observed reconciliation; do not require every real-clock runner to achieve all nominal slots or completions within the steady interval.",
+    "actual_server_or_frozen_client_changed_by_fixture_fix": false
+  },
+  "acquisition_correction": {
+    "reason": "Locally inspected installed Paramiko5.1.0 opens exec_command stdout in text mode; readline returns str without binary mode. Bytes-only mocks did not exercise this real interface.",
+    "implementation": "Open the same actual stdout channel in rb mode before reading. Preserve malformed original bytes without a UTF-8 roundtrip. Persist raw reply and its actual first receipt with file/directory fsync before later stderr/exit waits; failed/late outcomes never return a successful acquisition.",
+    "current_sources": {
+      "deployment/corporate-services-v3/api_capture_admission_v3.py": "b4447a91f178ab44e083778a9c8f29081efce5d02900508fde926fa0e98b8a72",
+      "deployment/native-state-sensor-v3/capture_v3.py": "cb50871d867df26afe638bed5ab73c491d670ecedfddbe9cc76b02e0cdf1e06c"
+    },
+    "fresh_profile_and_package_pins_before_actual_capture_required": true,
+    "old_EOE_profile_or_source_relabelled": false
+  },
+  "load_contract": {
+    "source": "deployment/corporate-services-v3/development_load_metrics_v3.py",
+    "source_sha256_raw": "0981064bf127d235532b52744d08dbace56e29694a0541f4226d63741131bb78",
+    "independent_focused_tests": 14,
+    "frozen_client_and_scheduler_unchanged": true,
+    "separate": ["assigned slots", "actual invocations", "HTTP body completions across every status", "status histogram", "parsed correlation claims", "2xx outcomes", "prespecified expected non-5xx denial/control outcomes", "source-confirmed outcome completion", "expected5xx faults", "steady/cohort/drain membership"],
+    "all_5xx_excluded_from_goodput_even_if_expected": true,
+    "source_confirmation": "Exact nine-field claim/method/route reconciliation accepts only a sealed protected API batch; client claims alone are not server evidence. Preserve reused/unmatched/sessionless/status-mismatch/body-late cases.",
+    "rate_scope": "Client-anchored server-confirmed response completion is retrospective confirmation of the already timed client event. It is not server commit-time/rate. Current rows lack an fsync commit timestamp; server-time and cross-clock quantities need their own source exposure and independent clock scopes.",
+    "new_achieved_rate_result": false
+  },
+  "primary_decision_contract": {
+    "source": "deployment/corporate-services-v3/decision_contract_v3.py",
+    "source_sha256_raw": "21449212ef3b474136fd8bd2c1c82481b95cb473c4e2b75b343cabad13d064ba",
+    "independent_focused_tests": 12,
+    "attack_score": "EXACT1.0-p0; no positive-mass sum substitution or comparison epsilon",
+    "attack_threshold": 0.5,
+    "confidence_lower_bound": 0.6,
+    "selection_of_confidence_and_margin": "POLICY only; unavailable when no eligible policy meets the unchanged support/risk/coverage and BOTH window/session budgets.",
+    "probability_contract": "Six finite builtin[0,1] values, abs(math.fsum(p)-1)<=1e-12; no clipping or silent normalization.",
+    "invariant": "With the SAME complete acceptance A, primary H equals accepted argmaxq1..q5; validate supplied completed results. A false-alert session budget then also bounds accepted-active-session burden under this explicit mode.",
+    "mathematical_scope": "On an exact simplex,1-c<a<=c is sufficient; at c0.6 the interval is(0.4,0.6]. Floating-point boundary examples and the old looser sum tolerance prevent treating that inequality alone as an implementation certificate.",
+    "validator_mints_source_policy_or_action_authority": false,
+    "new_full_session_budget_selector_implemented_or_fitted": false,
+    "legacy_code_or_policy_artifacts_changed": false
+  },
+  "actual_EVE_checkpoint": {
+    "working_volume": "G:",
+    "F_connected_by_explicit_user_preference": true,
+    "node_ids_running": [1, 2, 3, 4, 5, 6],
+    "node7_external_attacker_started": false,
+    "native_guests": ["DMZ", "INTERNAL"],
+    "fresh_native_guest_metadata": "Dedicated UID/GID62020, auditd active with lost0/backlog0, valid public server certificates. New source and exact unit bytes staged; old native services remain inactive.",
+    "native_context_audit_key_or_listener_cutover_completed": false,
+    "private_receipt_sha256": {
+      "six_node_continuation": "7bd456251dc070d92d6095bb77d162f26d854a07882573c6b7c8a8dd04874726",
+      "DMZ_native_preflight": "17e5389cc43461354ed62056ccc7d3ef64e30742c55c540a1d747ed0ceb72e08",
+      "INTERNAL_native_preflight": "85c8815f7b27be7dc71055e5926cdba02f191835e6bf0da76715a8f223718ff2",
+      "both_native_public_source_packages": "8cb908fb125557b518a5081d4664715866f479023ca6ad53eb138243bba50e21"
+    },
+    "private_credentials_VM_disks_or_raw_payloads_published": false,
+    "storage_endurance_or_failure_cause_established": false
+  }
+}

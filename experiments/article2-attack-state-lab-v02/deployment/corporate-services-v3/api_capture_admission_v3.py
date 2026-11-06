@@ -247,25 +247,34 @@ def collect_root_prefix_v3(enrollment, metadata, connections, output_directory):
     script = "import base64;exec(compile(base64.b64decode("+repr(base64.b64encode(reader_source()).decode())+"),'<enrolled-api-v3-root-reader>','exec'))"
     before, monotonic_before = time.time(), time.perf_counter_ns()
     stdin, stdout, stderr = connections[-1][1].exec_command("/usr/bin/python3 -c "+shlex.quote(script), timeout=30)
+    # SSHClient's default text-mode readline decodes bytes. Acquire a binary
+    # channel file before any read so even malformed original bytes survive.
+    need(callable(getattr(stdout.channel, "makefile", None)), "binary_root_stdout_channel_required")
+    stdout = stdout.channel.makefile("rb")
     stdin.write(canonical(query).decode()); stdin.flush(); stdin.channel.shutdown_write()
     raw = stdout.readline(12*1024*1024+1)
     received, monotonic_received = time.time(), time.perf_counter_ns()
-    remainder = stdout.read(1); errors = stderr.read(65537); status = stdout.channel.recv_exit_status()
-    outcome_received, outcome_monotonic = time.time(), time.perf_counter_ns()
     def write(name, value):
         with (folder/name).open("xb") as stream:stream.write(value); stream.flush(); os.fsync(stream.fileno())
+    def sync_directory():
+        if os.name == "posix":
+            descriptor = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+            try:os.fsync(descriptor)
+            finally:os.close(descriptor)
+    # The first received raw line and its actual receipt survive later channel
+    # timeout/error. A missing/failed outcome never returns a valid acquisition.
     write("capture.json", raw)
     receipt = {"schema_version":3, "kind":RECEIPT_KIND, "reference_clock_id":config["reference_clock_id"], "asset_id":"INTERNAL", "boot_id":config["source_boot_id"],
                "sha256":sha(raw), "bytes":len(raw), "reference_before_epoch":before, "reference_received_epoch":received, "qpc_duration_ns":monotonic_received-monotonic_before}
     write("receipt.json", canonical(receipt)+b"\n")
+    sync_directory()
+    remainder = stdout.read(1); errors = stderr.read(65537); status = stdout.channel.recv_exit_status()
+    outcome_received, outcome_monotonic = time.time(), time.perf_counter_ns()
     outcome = {"schema_version":3, "kind":"api_v3_root_acquisition_outcome", "exit_status":status, "stderr_sha256":sha(errors), "stderr_bytes":len(errors),
                "capture_sha256":sha(raw), "receipt_sha256":sha(canonical(receipt)+b"\n"), "extra_stdout_bytes_observed":len(remainder),
                "outcome_reference_received_epoch":outcome_received, "outcome_qpc_duration_ns":outcome_monotonic-monotonic_before}
     write("acquisition-outcome.json", canonical(outcome)+b"\n")
-    if os.name == "posix":
-        descriptor = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
-        try:os.fsync(descriptor)
-        finally:os.close(descriptor)
+    sync_directory()
     need(status == 0 and not errors and not remainder and 0 < len(raw) <= 12*1024*1024, "api_root_acquisition_failed_raw_suffix_retained")
     # Parsing follows durable original source and first receipt, never before.
     need(strict(raw).get("kind") == CAPTURE_KIND, "new_root_api_capture_kind_required")
