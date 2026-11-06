@@ -31,7 +31,7 @@ NATIVE_OPERATIONS = ("execution_context", "discovery_action", "remote_connection
                      "remote_authentication", "remote_session_open", "collection_action")
 DELEGATED_NATIVE_OPERATIONS = (*NATIVE_OPERATIONS, "session_open")
 SOURCE_KINDS = {"api": "api_proof_complete_event_v3", "native": "native_proof_complete_event_v3",
-                "native_delegated": "native_delegated_proof_complete_event_v3"}
+                "native_delegated": "native_delegated_positive_proof_complete_event_v3a"}
 CONTEXT_FLAGS = {"identity_verified": "source_identity_verified_fraction",
                  "allowlisted": "source_allowlisted_fraction",
                  "approved_ticket_active": "source_ticket_active_fraction",

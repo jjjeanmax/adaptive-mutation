@@ -20,14 +20,15 @@ import contract_v3 as c
 import producer_v3 as p
 import capture_v3 as capture
 
-KIND="native_delegated_proof_complete_event_v3"
-ENROLLMENT_KIND="protected_native_delegated_admission_v3"
+KIND="native_delegated_positive_proof_complete_event_v3a"
+ENROLLMENT_KIND="protected_native_delegated_positive_admission_v3a"
+KERNEL_PROOF_CONTRACT=capture.KERNEL_PROOF_CONTRACT
 _TOKEN=object()
 _MODULE_SHA=c.sha(Path(__file__).read_bytes())
 _SOURCE_PINS=capture.source_pins()
 AUDIT_UNCERTAINTY=.011
 SYSCALLS={0:"read",42:"connect",43:"accept",59:"execve",63:"uname",257:"openat",288:"accept4"}
-AUDIT=re.compile(r"\btype=(\w+)\s+msg=audit\((\d+\.\d+):(\d+)\):\s*(.*)")
+AUDIT=re.compile(r"^(?:node=[^\s]+\s+)?type=(\w+)\s+msg=audit\((\d+\.\d+):(\d+)\):\s*(.*)")
 
 
 class AdmissionError(ValueError):pass
@@ -63,8 +64,9 @@ class AdmittedNativeDelegatedEventV3(_Protected):pass
 def verify_enrollment(profile,*,expected_profile_sha256):
     digest(expected_profile_sha256);need(c.sha(c.canonical(profile))==expected_profile_sha256,"protected_native_v3_profile_pin_mismatch")
     config=profile.get("native_delegated_admission_v3") if isinstance(profile,dict) else None
-    closed(config,{"schema_version","kind","run_id","reference_clock_id","run_origin_epoch","observer_epoch_id","provider_sha256","source_sha256","sources","max_events","max_bytes"})
-    need(type(config["schema_version"])is int and config["schema_version"]==3 and config["kind"]==ENROLLMENT_KIND,"new_native_v3_enrollment_required")
+    closed(config,{"schema_version","kind","kernel_proof_contract","run_id","reference_clock_id","run_origin_epoch","observer_epoch_id","provider_sha256","source_sha256","sources","max_events","max_bytes"})
+    need(type(config["schema_version"])is int and config["schema_version"]==3 and config["kind"]==ENROLLMENT_KIND
+         and config["kernel_proof_contract"]==KERNEL_PROOF_CONTRACT,"new_native_positive_v3a_enrollment_required")
     need(config["provider_sha256"]==_MODULE_SHA and config["source_sha256"]==capture.source_pins(),"new_native_v3_source_pin_mismatch")
     for key in("run_id","reference_clock_id"):
         need(isinstance(config[key],str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}",config[key]),"explicit_run_reference_clock_required")
@@ -118,9 +120,13 @@ def clock_capsule(raw,receipt,config,asset,boot):
     return {"start":start,"end":end,"offset":(lo+hi)/2,"uncertainty":(hi-lo)/2,"available":received,"sha256":c.sha(raw),"receipt_sha256":c.sha(receipt)}
 
 
-def parse_audit(raw):
-    """New V3 audit key; complete EOE groups only, original byte offsets retained."""
-    groups=defaultdict(list);offset=0
+def parse_audit_records(raw,absolute_start_offset=0):
+    """Original complete disk-log LINES, not a claim of whole-event closure.
+
+    Ordinary auditd deliberately omits EOE from audit.log. Positive operation
+    proofs select their exact required records; no EOE is synthesized here.
+    """
+    integer(absolute_start_offset);records=[];offset=0
     for line in raw.splitlines(keepends=True):
         start=offset;offset+=len(line)
         if not line.endswith(b"\n"):continue
@@ -131,18 +137,35 @@ def parse_audit(raw):
             if "=" in token:
                 name,value=token.split("=",1)
                 need(name not in fields,"duplicate_kernel_audit_field");fields[name]=value
-        groups[(when,serial)].append({"type":kind,"fields":fields,"raw":text.rstrip("\n"),"start":start,"end":offset})
+        records.append({"type":kind,"fields":fields,"raw":text.rstrip("\n"),"start":start,"end":offset,
+            "absolute_start":absolute_start_offset+start,"absolute_end":absolute_start_offset+offset,"raw_sha256":c.sha(line),
+            "audit_epoch_text":when,"audit_serial":int(serial)})
+    return records
+
+
+def parse_audit(raw,absolute_start_offset=0):
+    """Positive SYSCALL candidates; required companions may still be pending."""
+    groups=defaultdict(list)
+    for record in parse_audit_records(raw,absolute_start_offset):groups[(record["audit_epoch_text"],record["audit_serial"])].append(record)
     output=[]
     for (when,serial),records in groups.items():
         calls=[r["fields"] for r in records if r["type"]=="SYSCALL"]
-        if len(calls)!=1 or sum(r["type"]=="EOE" for r in records)!=1:continue
+        relevant=any(call.get("key")==capture.AUDIT_KEY for call in calls)
+        if not relevant:continue
+        need(len(calls)==1,"conflicting_or_duplicate_native_v3a_SYSCALL")
         call=calls[0]
         if call.get("arch")!="c000003e" or call.get("key")!=capture.AUDIT_KEY:continue
+        for kind in("EXECVE","SOCKADDR"):
+            need(sum(record["type"]==kind for record in records)<=1,"conflicting_or_duplicate_native_v3a_"+kind)
+        paths=[record["fields"] for record in records if record["type"]=="PATH"]
+        items=[path["item"] for path in paths if "item"in path]
+        need(len(items)==len(set(items)) and len({c.canonical(path)for path in paths})==len(paths),"conflicting_or_duplicate_native_v3a_PATH")
+        need(sum(path.get("name")==str(c.FIXTURE)for path in paths)<=1,"conflicting_native_v3a_fixed_PATH")
         try:
-            output.append({"id":f"audit-v3:{when}:{serial}","epoch":epoch(float(when)),"serial":int(serial),
+            output.append({"id":f"audit-v3a:{when}:{serial}","epoch":epoch(float(when)),"serial":int(serial),
                 "syscall":SYSCALLS[int(call["syscall"])],"pid":int(call["pid"]),"uid":int(call["uid"]),"success":call.get("success")=="yes",
                 "exit":int(call["exit"]),"call":call,"records":records,"start":min(r["start"] for r in records),"end":max(r["end"] for r in records)})
-        except (KeyError,ValueError):continue
+        except KeyError:continue
     return output
 
 
@@ -189,11 +212,11 @@ def journal_event(row,context,transport):
 
 def _snapshot(raw,receipt,config,asset):
     source=config["sources"][asset];value=c.strict_json(raw)
-    fields={"schema_version","kind","asset_id","boot_id","producer_id","source_start_epoch","read_started_epoch","read_completed_epoch",
+    fields={"schema_version","kind","kernel_proof_contract","asset_id","boot_id","producer_id","source_start_epoch","read_started_epoch","read_completed_epoch",
         "read_started_monotonic_ns","read_completed_monotonic_ns","clock_ticks","audit_device","audit_inode","audit_start_offset","audit_end_offset",
         "audit_status_before","audit_status_after","audit_file_custody_before","audit_file_custody_after","listener_binding","custody","registry_reference","outgoing_certificates","files_base64"}
     closed(value,fields)
-    need(type(value["schema_version"])is int and value["schema_version"]==3 and value["kind"]==capture.KIND and value["asset_id"]==asset
+    need(type(value["schema_version"])is int and value["schema_version"]==3 and value["kind"]==capture.KIND and value["kernel_proof_contract"]==KERNEL_PROOF_CONTRACT and value["asset_id"]==asset
          and value["boot_id"]==source["boot_id"] and value["producer_id"]==source["producer_id"],"new_native_v3_root_source_required")
     for key in("source_start_epoch","audit_device","audit_inode","audit_start_offset"):
         need(value[key]==source[key],"native_v3_root_baseline_differs")
@@ -270,12 +293,20 @@ def _snapshot(raw,receipt,config,asset):
         rows.append({"row":row,"envelope":envelope,"native":event,"journal_sha256":c.sha(line),"raw_receipt_epoch":received,"capture_sha256":c.sha(raw),"receipt_sha256":c.sha(receipt),
             "capture_raw_start_epoch":source["source_start_epoch"],"capture_raw_read_start_epoch":start,"capture_raw_end_epoch":end,
             "root_reference_before_epoch":epoch(c.strict_json(receipt)["reference_before_epoch"])})
-    return {"snapshot":value,"files":files,"context":context,"transport":transport,"registry":registry,"rows":rows,"audits":parse_audit(files["audit.log"]),"received":received}
+    return {"snapshot":value,"files":files,"context":context,"transport":transport,"registry":registry,"rows":rows,
+        "audits":parse_audit(files["audit.log"],source["audit_start_offset"]),"audit_records":parse_audit_records(files["audit.log"],source["audit_start_offset"]),"received":received}
 
 
 def _matching(audits,event,transport,operation,start,end):
     return [item for item in audits if item["pid"]==event["pid"] and item["uid"]==transport["uid"] and item["call"].get("exe")==transport["python_executable"]
             and item["success"] and item["syscall"]==operation and start-AUDIT_UNCERTAINTY-1e-6<=item["epoch"]<=end+1e-6]
+
+
+def _positive_subset(audit,companions=()):
+    """Exact required positive records; unused later rows cannot change proof."""
+    selected=[record for record in audit["records"]if record["type"]=="SYSCALL"]+list(companions)
+    need(len([record for record in selected if record["type"]=="SYSCALL"])==1,"one_positive_SYSCALL_required")
+    return {**audit,"records":selected,"start":min(record["start"]for record in selected),"end":max(record["end"]for record in selected)}
 
 
 def _kernel_proofs(detail,state):
@@ -289,13 +320,15 @@ def _kernel_proofs(detail,state):
         if len(args)!=1:continue
         argv=args[0]
         if (argv.get("argc")=="5" and argv.get("a0")==transport["python_executable"] and argv.get("a1")==str(c.CODE/"native_service_v3.py")
-                and argv.get("a2")=="worker" and argv.get("a3")=="--fd" and str(argv.get("a4","")).isdigit()):candidates.append((item,int(argv["a4"])))
+                and argv.get("a2")=="worker" and argv.get("a3")=="--fd" and str(argv.get("a4","")).isdigit()):
+            candidates.append((_positive_subset(item,[record for record in item["records"]if record["type"]=="EXECVE"]),int(argv["a4"])))
     need(0<=age<=c.SESSION_SECONDS+3 and len(candidates)==1,"pending_exact_native_v3_exec_start_proof")
     execution,fd=candidates[0];listener=snapshot["listener_binding"]
     need(execution["call"].get("ppid")==str(listener["pid"]),"pending_actual_native_v3_listener_parent")
-    accepts=[item for item in audits if item["pid"]==listener["pid"] and item["uid"]==transport["uid"] and item["call"].get("exe")==transport["python_executable"]
+    accepts=[_positive_subset(item,[record for record in item["records"]if record["type"]=="SOCKADDR"]) for item in audits if item["pid"]==listener["pid"] and item["uid"]==transport["uid"] and item["call"].get("exe")==transport["python_executable"]
         and item["success"] and item["syscall"]in{"accept","accept4"} and item["exit"]==fd and fd>=3 and sockaddr(item)==tuple(event["socket"]["client"])
-        and item["serial"]<execution["serial"] and item["end"]<=execution["start"] and item["epoch"]<=execution["epoch"]+AUDIT_UNCERTAINTY]
+        and item["serial"]<execution["serial"] and _positive_subset(item,[record for record in item["records"]if record["type"]=="SOCKADDR"])["end"]<=execution["start"]
+        and item["epoch"]<=execution["epoch"]+AUDIT_UNCERTAINTY]
     need(len(accepts)==1,"pending_actual_native_v3_accepted_socket")
     proofs=[execution,accepts[0]];operation=event["operation"]
     if operation in{"discovery_action","fixture_read"}:
@@ -306,7 +339,7 @@ def _kernel_proofs(detail,state):
         if operation=="discovery_action":
             calls=_matching(audits,event,transport,"uname",start,end)
             need(event["discovery"]=="uname" and len(calls)==1,"pending_actual_native_v3_uname")
-            proofs+=calls
+            proofs+=[_positive_subset(item)for item in calls]
         else:
             fixture=event["fixture"];closed(fixture,{"path","device","inode","fd","bytes_read","sha256"})
             need(fixture["path"]==str(c.FIXTURE) and fixture["sha256"]==transport["fixture_sha256"] and 0<integer(fixture["bytes_read"])<=c.MAX_FIXTURE,"invalid_native_v3_fixed_fixture")
@@ -316,12 +349,12 @@ def _kernel_proofs(detail,state):
             device=fixture["device"];major=((device>>8)&0xfff)|((device>>32)&~0xfff);minor=(device&0xff)|((device>>12)&~0xff)
             opens=[]
             for item in _matching(audits,event,transport,"openat",start,end):
-                paths=[row["fields"] for row in item["records"] if row["type"]=="PATH"]
-                if item["exit"]==fixture["fd"] and any(path.get("name")==str(c.FIXTURE) and path.get("inode")==str(fixture["inode"])
-                        and path.get("dev")==f"{major:02x}:{minor:02x}" for path in paths):opens.append(item)
+                paths=[row for row in item["records"]if row["type"]=="PATH" and row["fields"].get("name")==str(c.FIXTURE)
+                    and row["fields"].get("inode")==str(fixture["inode"]) and row["fields"].get("dev")==f"{major:02x}:{minor:02x}"]
+                if item["exit"]==fixture["fd"] and len(paths)==1:opens.append(_positive_subset(item,paths))
             reads=[item for item in _matching(audits,event,transport,"read",start,end) if int(item["call"].get("a0","-1"),16)==fixture["fd"] and item["exit"]==fixture["bytes_read"]]
             need(len(opens)==len(reads)==1 and opens[0]["epoch"]<=reads[0]["epoch"],"pending_actual_native_v3_fixture_open_read")
-            proofs+=opens+reads
+            proofs+=opens+[_positive_subset(item)for item in reads]
     if operation=="remote_connection":
         channel=event["remote_socket"];closed(channel,{"client","server"})
         need(state["context"]["asset_id"]=="DMZ" and channel["client"][0]==c.ASSETS["DMZ"] and channel["server"]==[c.ASSETS["INTERNAL"],c.PORT]
@@ -329,7 +362,7 @@ def _kernel_proofs(detail,state):
         start,end=epoch(event["connect_started_epoch"]),epoch(event["connect_completed_epoch"])
         need(0<=end-start<=3.5 and abs(end-event["occurred_epoch"])<=.001,"invalid_native_v3_connect_interval")
         calls=[item for item in _matching(audits,event,transport,"connect",start,end) if sockaddr(item)==(c.ASSETS["INTERNAL"],c.PORT)]
-        need(len(calls)==1,"pending_actual_native_v3_connect");proofs+=calls
+        need(len(calls)==1,"pending_actual_native_v3_connect");proofs+=[_positive_subset(item,[record for record in item["records"]if record["type"]=="SOCKADDR"])for item in calls]
     if operation=="response_queued":
         need(event["transport_delivery_proven"]is False and 0<integer(event["application_bytes_queued"])<=c.MAX_RESPONSE,"queue_is_not_delivery")
     return proofs
@@ -338,7 +371,9 @@ def _kernel_proofs(detail,state):
 def verify_native_series_v3(files,clock_pairs,enrollment,*,expected_input_inventory_sha256):
     """Only the full contiguous durable poll series mints an admissible batch.
 
-    Every original row/audit EOE group keeps its earliest acquired receipt.
+    Every original complete audit line keeps its earliest acquired receipt.
+    Only exact required positive subsets are used; no whole-group closure is
+    claimed and ordinary auditd disk logs need not contain EOE records.
     Missing kernel/TLS/clock prerequisites stay pending. Later proof completion
     cannot change occurrence time or rewrite a previously admitted event.
     """
@@ -365,7 +400,7 @@ def verify_native_series_v3(files,clock_pairs,enrollment,*,expected_input_invent
     closed(manifest,{"schema_version","kind","profile_sha256","entries"})
     need(type(manifest["schema_version"])is int and manifest["schema_version"]==3 and manifest["kind"]==capture.SERIES_KIND
          and manifest["profile_sha256"]==enrolled["profile_sha256"] and isinstance(manifest["entries"],list) and 1<=len(manifest["entries"])<=4096,"new_native_v3_complete_series_required")
-    names={"profile.json","acquisition-series.json"};previous=None;states={};first_rows={};first_audits={};last_receipt=None
+    names={"profile.json","acquisition-series.json"};previous=None;states={};first_rows={};first_audit_records={};last_receipt=None
     prefix_hashes={};pending=[];artifact_received=[]
     for sequence,entry in enumerate(manifest["entries"],1):
         closed(entry,{"sequence","asset_id","previous_sha256","capture","receipt","capture_sha256","receipt_sha256"})
@@ -392,11 +427,11 @@ def verify_native_series_v3(files,clock_pairs,enrollment,*,expected_input_invent
         for detail in state["rows"]:
             key=(asset,detail["row"]["__CURSOR"])
             if key not in first_rows:first_rows[key]=detail
-        for audit in state["audits"]:
-            key=(asset,audit["id"])
-            proof_sha=c.sha(c.canonical(audit["records"]))
-            if key not in first_audits:first_audits[key]={"raw_receipt_epoch":state["received"],"sha256":proof_sha,"capture_sha256":c.sha(files[expected_capture])}
-            else:need(first_audits[key]["sha256"]==proof_sha,"native_v3_kernel_record_changed")
+        for record in state["audit_records"]:
+            key=(asset,record["absolute_start"])
+            if key not in first_audit_records:first_audit_records[key]={"raw_receipt_epoch":state["received"],"sha256":record["raw_sha256"],
+                "capture_sha256":c.sha(files[expected_capture]),"receipt_sha256":c.sha(files[expected_receipt]),"absolute_end":record["absolute_end"]}
+            else:need(first_audit_records[key]["sha256"]==record["raw_sha256"] and first_audit_records[key]["absolute_end"]==record["absolute_end"],"native_v3a_original_kernel_line_changed")
         states[asset]=state;previous=entry
     need(set(files)==names,"native_v3_series_inventory_differs")
     need(sum(len(state["rows"]) for state in states.values())<=config["max_events"],"native_v3_source_inventory_capacity")
@@ -489,8 +524,11 @@ def verify_native_series_v3(files,clock_pairs,enrollment,*,expected_input_invent
                 clock=selected_clocks[item_key];availability.extend((item["raw_receipt_epoch"],clock["available"]))
                 refs.append({"asset_id":needed_asset,"cursor":item["row"]["__CURSOR"],"journal_sha256":item["journal_sha256"],"capture_sha256":item["capture_sha256"],"raw_receipt_sha256":item["receipt_sha256"],"clock_sha256":clock["sha256"],"clock_receipt_sha256":clock["receipt_sha256"]})
                 for audit in proofs[item_key]:
-                    first=first_audits[(needed_asset,audit["id"])];availability.append(first["raw_receipt_epoch"])
-                    refs.append({"asset_id":needed_asset,"audit_id":audit["id"],"raw_sha256":first["sha256"],"raw_receipt_epoch":first["raw_receipt_epoch"],"capture_sha256":first["capture_sha256"]})
+                    for record in audit["records"]:
+                        first=first_audit_records[(needed_asset,record["absolute_start"])];availability.append(first["raw_receipt_epoch"])
+                        refs.append({"asset_id":needed_asset,"audit_id":audit["id"],"record_type":record["type"],"raw_sha256":first["sha256"],
+                            "absolute_byte_start":record["absolute_start"],"absolute_byte_end":record["absolute_end"],"raw_receipt_epoch":first["raw_receipt_epoch"],
+                            "capture_sha256":first["capture_sha256"],"raw_receipt_sha256":first["receipt_sha256"]})
             if not valid:continue
             clock=selected_clocks[current_key];occurred=native["occurred_epoch"]+clock["offset"];complete=max(availability)
             need(config["run_origin_epoch"]<=occurred-clock["uncertainty"]<=occurred+clock["uncertainty"]<=complete,"native_v3_occurrence_interval_outside_proof")
@@ -514,7 +552,7 @@ def verify_native_series_v3(files,clock_pairs,enrollment,*,expected_input_invent
             events.append({"record_type":"activity","fact":fact,"transport_assessment":transport_assessment.to_dict(),"entity":{"asset_id":asset,"boot_id":native["boot_id"],"producer_id":state["context"]["producer_id"],"process_ref":native["process_ref"],"server_session_id":native["session_id"]},
                 "event_id":event_id,"occurred_epoch":occurred,"source_epoch":{"asset_id":asset,"boot_id":native["boot_id"],"producer_id":state["context"]["producer_id"]},"origin_attribution":origin,
                 "occurred_interval_lower_epoch":occurred-clock["uncertainty"],"occurred_interval_upper_epoch":occurred+clock["uncertainty"],"raw_receipt_epoch":detail["raw_receipt_epoch"],"proof_complete_epoch":complete,
-                "proof":{"prerequisites":refs,"actual_transport_socket":native["socket"],"actual_worker_sequence":detail["envelope"]["worker_sequence"],"authorization":assessment.to_dict(),"computed_application_result_is_not_delivery":True}})
+                "proof":{"kernel_proof_contract":KERNEL_PROOF_CONTRACT,"whole_audit_event_completeness_claimed":False,"prerequisites":refs,"actual_transport_socket":native["socket"],"actual_worker_sequence":detail["envelope"]["worker_sequence"],"authorization":assessment.to_dict(),"computed_application_result_is_not_delivery":True}})
     # Optional origin proof is a NEW context record. It neither changes a
     # child's transport entity nor raises its local activity proof time.
     for child_key,chain in chains.items():
@@ -527,8 +565,11 @@ def verify_native_series_v3(files,clock_pairs,enrollment,*,expected_input_invent
             clock=selected_clocks[item_key];availability.extend((item["raw_receipt_epoch"],clock["available"]));raw_receipts.append(item["raw_receipt_epoch"])
             refs.append({"asset_id":item_asset,"cursor":item["row"]["__CURSOR"],"journal_sha256":item["journal_sha256"],"capture_sha256":item["capture_sha256"],"raw_receipt_sha256":item["receipt_sha256"],"clock_sha256":clock["sha256"],"clock_receipt_sha256":clock["receipt_sha256"]})
             for audit in proofs[item_key]:
-                first=first_audits[(item_asset,audit["id"])];availability.append(first["raw_receipt_epoch"]);raw_receipts.append(first["raw_receipt_epoch"])
-                refs.append({"asset_id":item_asset,"audit_id":audit["id"],"raw_sha256":first["sha256"],"raw_receipt_epoch":first["raw_receipt_epoch"],"capture_sha256":first["capture_sha256"]})
+                for record in audit["records"]:
+                    first=first_audit_records[(item_asset,record["absolute_start"])];availability.append(first["raw_receipt_epoch"]);raw_receipts.append(first["raw_receipt_epoch"])
+                    refs.append({"asset_id":item_asset,"audit_id":audit["id"],"record_type":record["type"],"raw_sha256":first["sha256"],
+                        "absolute_byte_start":record["absolute_start"],"absolute_byte_end":record["absolute_end"],"raw_receipt_epoch":first["raw_receipt_epoch"],
+                        "capture_sha256":first["capture_sha256"],"raw_receipt_sha256":first["receipt_sha256"]})
         if not valid:continue
         child=opens[child_key]["native"];clock=selected_clocks[row_key(opens[child_key],"INTERNAL")]
         occurred=child["occurred_epoch"]+clock["offset"];complete=max(availability)
@@ -540,8 +581,8 @@ def verify_native_series_v3(files,clock_pairs,enrollment,*,expected_input_invent
         update_id="native-v3-lineage-"+c.sha(c.canonical({"child":entity,"parent":list(parent_key),"connection_id":child["connection_id"]}))
         events.append({"record_type":"lineage_update","fact":None,"event_id":update_id,"entity":entity,"occurred_epoch":occurred,"source_epoch":child_epoch,"origin_attribution":origin,
             "occurred_interval_lower_epoch":occurred-clock["uncertainty"],"occurred_interval_upper_epoch":occurred+clock["uncertainty"],"raw_receipt_epoch":max(raw_receipts),"proof_complete_epoch":complete,
-            "proof":{"prerequisites":refs,"context_only":True,"effective_only_from_admission":True,"actual_child_connection_id":child["connection_id"],"source_context_rewrite_prohibited":True}})
-    result={"schema_version":3,"kind":"verified_native_v3_complete_series","profile_sha256":enrolled["profile_sha256"],"input_inventory_sha256":expected_input_inventory_sha256,
+            "proof":{"kernel_proof_contract":KERNEL_PROOF_CONTRACT,"whole_audit_event_completeness_claimed":False,"prerequisites":refs,"context_only":True,"effective_only_from_admission":True,"actual_child_connection_id":child["connection_id"],"source_context_rewrite_prohibited":True}})
+    result={"schema_version":3,"kind":"verified_native_v3a_positive_record_series","kernel_proof_contract":KERNEL_PROOF_CONTRACT,"profile_sha256":enrolled["profile_sha256"],"input_inventory_sha256":expected_input_inventory_sha256,
         "series_sha256":c.sha(files["acquisition-series.json"]),"prefix_record_hashes":prefix_hashes,"events":events,"pending":pending,
         "complete_epoch":max([*artifact_received,*[event["proof_complete_epoch"] for event in events]]),"all_record_count":sum(len(s["rows"]) for s in states.values()),
         "source_epochs":{asset:{"asset_id":asset,"boot_id":s["context"]["source_boot_id"],"producer_id":s["context"]["producer_id"]} for asset,s in states.items()},
@@ -582,7 +623,7 @@ class NativeV3AsOfAdmission:
         for event in sorted(unseen,key=lambda item:(item["proof_complete_epoch"],item["occurred_epoch"],item["event_id"])):
             fact=event["fact"];origin=event["origin_attribution"];self._sequence+=1
             selector=event["entity"]
-            record={"schema_version":3,"kind":KIND,"record_type":event["record_type"],"admission_mode":"offline_replay","admission_stream_id":self.admission_stream_id,"admission_sequence":self._sequence,
+            record={"schema_version":3,"kind":KIND,"kernel_proof_contract":KERNEL_PROOF_CONTRACT,"record_type":event["record_type"],"admission_mode":"offline_replay","admission_stream_id":self.admission_stream_id,"admission_sequence":self._sequence,
                 "run_id":self._config["run_id"],"reference_clock_id":self._config["reference_clock_id"],"run_origin_epoch":self._config["run_origin_epoch"],
                 "event_id":event["event_id"],"public_entity_id":"native-entity-v3-"+c.sha(c.canonical(selector)),"server_session_id":selector["server_session_id"],"target_scope_id":selector["asset_id"],"source_epoch":event["source_epoch"],
                 "occurred_epoch":event["occurred_epoch"],"occurred_interval_lower_epoch":event["occurred_interval_lower_epoch"],"occurred_interval_upper_epoch":event["occurred_interval_upper_epoch"],

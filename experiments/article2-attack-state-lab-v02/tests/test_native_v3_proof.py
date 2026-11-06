@@ -117,7 +117,7 @@ class NativeV3ProofTests(unittest.TestCase):
         sources={asset:{"asset_id":asset,"boot_id":self.boots[asset],"producer_id":self.producers[asset],"context_enrollment_raw_sha256":c.sha(c.canonical(self.contexts[asset])),
             "source_sha256":capture.source_pins(),"audit_device":8,"audit_inode":900 if asset=="DMZ" else 901,"audit_start_offset":500,"source_start_epoch":T-.15,
             "python_executable_sha256":"d"*64,"issuer_id":"fixture-authority","public_key_sha256":self.public_pin} for asset in c.ASSETS}
-        return {"native_delegated_admission_v3":{"schema_version":3,"kind":evidence.ENROLLMENT_KIND,"run_id":"software-fixture","reference_clock_id":"fixture-clock","run_origin_epoch":T-.2,
+        return {"native_delegated_admission_v3":{"schema_version":3,"kind":evidence.ENROLLMENT_KIND,"kernel_proof_contract":capture.KERNEL_PROOF_CONTRACT,"run_id":"software-fixture","reference_clock_id":"fixture-clock","run_origin_epoch":T-.2,
             "observer_epoch_id":str(uuid.uuid4()),"provider_sha256":evidence._MODULE_SHA,"source_sha256":capture.source_pins(),"sources":sources,"max_events":100,"max_bytes":4*1024*1024}}
     def enrollment(self):return evidence.verify_enrollment(self.profile,expected_profile_sha256=c.sha(c.canonical(self.profile)))
     def snapshot(self,asset,*,journal=None,audit=None):
@@ -136,7 +136,7 @@ class NativeV3ProofTests(unittest.TestCase):
         binding={"boot_id":self.boots[asset],"pid":100 if asset=="DMZ" else 200,"start_ticks":99999,"process_ref":("100" if asset=="DMZ" else "200")+":99999","uid":UID,
             "python_executable":PYTHON,"argv":["/usr/bin/python3","-B",str(c.CODE/"native_service_v3.py"),"serve"],"invocation_id":"f"*32}
         audit_custody={"path":"/var/log/audit/audit.log","uid":0,"gid":0,"mode":0o640,"device":source["audit_device"],"inode":source["audit_inode"],"nlink":1,"size":500+len(files["audit.log"]),"file_type":"regular"}
-        return {"schema_version":3,"kind":capture.KIND,"asset_id":asset,"boot_id":self.boots[asset],"producer_id":self.producers[asset],"source_start_epoch":T-.15,
+        return {"schema_version":3,"kind":capture.KIND,"kernel_proof_contract":capture.KERNEL_PROOF_CONTRACT,"asset_id":asset,"boot_id":self.boots[asset],"producer_id":self.producers[asset],"source_start_epoch":T-.15,
             "read_started_epoch":T+2,"read_completed_epoch":T+2,"read_started_monotonic_ns":1002000000000,"read_completed_monotonic_ns":1002000000000,"clock_ticks":100,
             "audit_device":source["audit_device"],"audit_inode":source["audit_inode"],"audit_start_offset":500,"audit_end_offset":500+len(files["audit.log"]),"audit_status_before":{"enabled":"1","lost":"0","backlog":"0","pid":"44"},
             "audit_status_after":{"enabled":"1","lost":"0","backlog":"0","pid":"44"},"audit_file_custody_before":copy.deepcopy(audit_custody),"audit_file_custody_after":copy.deepcopy(audit_custody),
@@ -214,13 +214,13 @@ class NativeV3ProofTests(unittest.TestCase):
         rows=copy.deepcopy(self.journals["DMZ"]);envelope=c.strict_json(rows[0]["MESSAGE"]);envelope["producer_assessment"]["source_context"]["managed_device"]=True;rows[0]["MESSAGE"]=c.canonical(envelope).decode()
         with self.assertRaisesRegex(ValueError,"signed_context"):self.batch(self.series([("DMZ",self.snapshot("DMZ",journal=rows),T+2.1)]))
 
-    def test_late_kernel_EOE_keeps_raw_receipt_and_later_proof_completion(self):
+    def test_late_unused_EOE_does_not_delay_required_positive_disk_records(self):
         partial=self.audits["INTERNAL"].rsplit(b'type=EOE',1)[0]
         files=self.series([("INTERNAL",self.snapshot("INTERNAL",audit=partial),T+2.1),("DMZ",self.snapshot("DMZ"),T+2.2),("INTERNAL",self.snapshot("INTERNAL"),T+2.4)])
         value=self.batch(files).authorized_record();collection=next(event for event in value["events"]if event["fact"] and event["fact"]["operation"]=="collection_action")
         self.assertEqual(collection["raw_receipt_epoch"],T+2.1);self.assertEqual(collection["proof_complete_epoch"],T+3)
         reads=[item for item in collection["proof"]["prerequisites"]if "audit_id"in item and item["audit_id"].endswith(":15")]
-        self.assertTrue(reads);self.assertTrue(all(item["raw_receipt_epoch"]==T+2.4 for item in reads))
+        self.assertTrue(reads);self.assertTrue(all(item["raw_receipt_epoch"]==T+2.1 for item in reads))
 
     def test_deleted_poll_duplicate_cursor_context_or_clock_corruption_refused(self):
         files=self.series();files.pop("receipt-00001.json")

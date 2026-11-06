@@ -16,9 +16,10 @@ import time
 import contract_v3 as c
 import producer_v3 as p
 
-KIND = "root_native_delegated_capture_v3"
-RECEIPT_KIND = "root_native_delegated_first_acquisition_v3"
-SERIES_KIND = "durable_root_native_delegated_series_v3"
+KERNEL_PROOF_CONTRACT = "required-positive-records-no-group-completeness-v3a"
+KIND = "root_native_delegated_positive_capture_v3a"
+RECEIPT_KIND = "root_native_delegated_positive_first_acquisition_v3a"
+SERIES_KIND = "durable_root_native_delegated_positive_series_v3a"
 AUDIT_KEY = "lab02_native_v3_uid"
 MAX_FILE = 8 * 1024 * 1024
 MAX_REPLY = 24 * 1024 * 1024
@@ -133,11 +134,14 @@ def root_snapshot(query):
         if (before.st_dev,before.st_ino)!=(before_path.st_dev,before_path.st_ino):raise ValueError("audit path/FD changed on open")
         if (before.st_dev,before.st_ino)!=(query["audit_device"],query["audit_inode"]) or type(offset)is not int or not 0<=offset<=before.st_size or before.st_size-offset>MAX_FILE:
             raise ValueError("audit source rotated/truncated or capacity exceeded")
+        if offset and os.pread(descriptor,1,offset-1)!=b"\n":
+            raise ValueError("independently enrolled audit baseline must begin at an actual line boundary")
         started,started_mono=time.time(),time.monotonic_ns()
         if not 0<=started-query["source_start_epoch"]<=120:raise ValueError("bounded new native capture epoch required")
         audit=os.pread(descriptor,before.st_size-offset,offset)
         if len(audit)!=before.st_size-offset:raise ValueError("audit prefix read incomplete")
-        # A partial audit line is retained but unavailable to EOE proof parsing.
+        # A partial line is retained but unavailable until newline-terminated;
+        # no whole audit-event closure is inferred from this disk prefix.
         journal=subprocess.run(["/usr/bin/journalctl","--unit",c.UNIT,"--identifier",c.IDENTIFIER,"--output=json","--all","--no-pager",f"--since=@{query['source_start_epoch']:.6f}"],check=True,capture_output=True,timeout=5).stdout
         if len(journal)>MAX_FILE:raise ValueError("native Journal prefix capacity")
         ended,ended_mono=time.time(),time.monotonic_ns();after=os.fstat(descriptor)
@@ -155,7 +159,7 @@ def root_snapshot(query):
         if name=="fixture":read(name,item["path"],maximum=c.MAX_FIXTURE)
         else:read(name,item["path"],maximum=64*1024*1024 if name=="python_executable" else 131072)
     if custody!=before_custody:raise ValueError("protected source/context changed during capture")
-    return {"schema_version":3,"kind":KIND,"asset_id":query["asset_id"],"boot_id":boot,"producer_id":query["producer_id"],
+    return {"schema_version":3,"kind":KIND,"kernel_proof_contract":KERNEL_PROOF_CONTRACT,"asset_id":query["asset_id"],"boot_id":boot,"producer_id":query["producer_id"],
         "source_start_epoch":query["source_start_epoch"],"read_started_epoch":started,"read_completed_epoch":ended,
         "read_started_monotonic_ns":started_mono,"read_completed_monotonic_ns":ended_mono,"clock_ticks":os.sysconf("SC_CLK_TCK"),
         "audit_device":before.st_dev,"audit_inode":before.st_ino,"audit_start_offset":offset,"audit_end_offset":before.st_size,

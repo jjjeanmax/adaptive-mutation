@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "offline_v3a_development_source_readiness_checkpoint",
+  "date": "2026-11-06",
+  "base_commit": "75a6687f77cfadeaea1b26f41870f5d83944f320",
+  "status": "offline_checks_passed_actual_guest_source_capability_pending",
+  "scope": {
+    "model_fitted_or_calibrated": false,
+    "new_accuracy_measurement": false,
+    "formal_TRAIN_CALIBRATION_POLICY_TEST_collection": false,
+    "twelve_development_components_collected": 0,
+    "historical_models_labels_and_captures_rewritten": false,
+    "production_transferability_established": false
+  },
+  "software_validation": {
+    "command": "python -B -m unittest discover -s tests -p '*v3*.py' -q",
+    "working_directory": "experiments/article2-attack-state-lab-v02",
+    "platform": "Windows",
+    "tests_run": 172,
+    "elapsed_seconds": 41.370,
+    "result": "OK",
+    "interpretation": "Software fixtures and bounded-process tests; not real Linux audit evidence, achieved load, endurance, model quality or live inference latency."
+  },
+  "frozen_new_software": {
+    "deployment/corporate-services-v3/development_client_v3.py": "919d8e9c15e7a3f30e02d898644566a75b2176a97e78c04d3bdb0b527669bd53",
+    "tests/test_development_client_v3.py": "866783160364dfcc27993f6891cf7867cefb066cf1032ffd67b6c2fe59de3cd0",
+    "deployment/corporate-services-v3/development_replay_v3.py": "8951ddbc50329c9a43b1084d278931ca9f037cff634be6e241a786870730a647",
+    "tests/test_development_replay_v3.py": "699dab21baa0ae758a5f8952454b24541bc00dd0359664ced38e39491abfaff9",
+    "deployment/native-state-sensor-v3/capture_v3.py": "2b36917dc8a3a5442f8d2a91cc8aeb6188638dc83c366e6ce93e26dcf7a11387",
+    "deployment/native-state-sensor-v3/evidence_v3.py": "68aa3176787eac78cd5cdc9c19da00e6c8a8aefee96a9dc4456ce59f34488286",
+    "tests/test_native_v3a_positive_records.py": "0c8807569f23d07e88bad43546627d0561e56f77c678a29c7bdd776c23ed3c0c"
+  },
+  "positive_source_contract": {
+    "name": "required-positive-records-no-group-completeness-v3a",
+    "reason": "The preserved auditd implementation omits EOE records from its ordinary local disk log. The archived EOE-only prototype therefore cannot be assumed to work with that source.",
+    "new_claim": "Exact required positive kernel records were acquired; whole audit-event closure, whole-session completeness and traffic completeness are not claimed.",
+    "synthetic_EOE_inserted": false,
+    "old_capture_relabeling": false,
+    "fresh_source_enrollment_required": true,
+    "actual_Linux_positive_record_validation": "pending"
+  },
+  "development_client": {
+    "new_separate_bounded_wrapper": true,
+    "legacy_v2_client_unchanged": true,
+    "steady_state_duration_upper_bound_seconds": 30,
+    "overall_execution_upper_bound_seconds": 72,
+    "loads_requests_per_second": [1, 5, 20],
+    "request_start_header_completion_and_body_completion_measured_separately": true,
+    "steady_state_and_drain_totals_separated": true,
+    "actual_Linux_network_and_process_custody_validation": "pending"
+  },
+  "replay": {
+    "complete_registered_session_tick_matrix_required": true,
+    "raw_source_and_clock_dependencies_must_precede_admission": true,
+    "future_dependency_refused_even_when_unused": true,
+    "decision_anchor_exposure_and_window_overlap_separate": true,
+    "actual_computation_time_and_counterfactual_decision_time_separate": true,
+    "live_estimator_latency_claimed": false,
+    "ground_truth_or_silence_used_to_invent_q0": false
+  },
+  "metric_audit": {
+    "path": "deployment/corporate-services-v3/validation/session-window-budget-audit-20261106.json",
+    "sha256": "ec65559ec91c3f84b6cda8f04fafec09d8926b57e300071499ea96472a39bb42",
+    "finding": "The legacy selector constrains window FPR; full benign-session false-alert burden is reported but not constrained by that selector.",
+    "software_counterexample": {"window_FPR": 0.02, "benign_session_alert_fraction": 0.20, "coverage": 1.0},
+    "accepted_q_state_and_operational_attack_alert_are_distinct": true,
+    "new_formal_session_budget_selector": "required_before_formal_policy_fitting_not_implemented_by_this_checkpoint"
+  },
+  "storage_and_outer_host_checkpoint": {
+    "user_authorized_working_volume": "G:",
+    "F_physically_disconnected": true,
+    "verified_C_preservation_retained": true,
+    "working_copy_repaired_disk_chain_consistent": true,
+    "outer_VM_booted": true,
+    "runtime_only_owned_host_guard_restored": true,
+    "foreign_nft_configuration_unchanged_by_guard_restore": true,
+    "all_nested_nodes_stopped_at_guard_restore": true,
+    "runtime_bridge_membership_BPF_and_guest_policy_postflight": "pending_node_start",
+    "G_endurance_or_failure_cause_established": false,
+    "important_prior_observation": "An earlier G canary hash check passed while Windows reported UASP timeout/retry events. A matching hash alone is insufficient to clear the storage gate.",
+    "private_receipt_sha256": {
+      "C_preservation_report": "5f6f488d9075388695bc14fb02920c622e8042141b4ab0f154c20ca08b3aab45",
+      "G_working_copy_report": "6ef857139389a6804462dc0b0716f20b04748e16b8a66378a3395e0f45808f6a",
+      "G_disk_chain_repair_report": "098f46308a6589809132b0ed499f2bd77046fb4ecc2f0ff5ecb09153cf57e801",
+      "G_owned_host_guard_restore_report": "10f1bbe3bb3f1e6cb79bc3217f8fe39b92481b06b0a778ea13bc5b276c0cc429"
+    },
+    "private_VM_disks_dumps_credentials_and_raw_payloads_published_to_Git": false
+  },
+  "next_stage": "Verify actual guest isolation and source capabilities, then collect the twelve preregistered DEVELOPMENT components. Publish measured collection quantities before any formal fit or accuracy claim."
+}

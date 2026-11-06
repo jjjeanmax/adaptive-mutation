@@ -21,7 +21,7 @@ KIND = "causal_positive_admission_window_v3"
 CONTEXT_KIND = "causal_public_context_update_window_v3"
 _WINDOW_TOKEN = object()
 _FACT_FIELDS = {"native_proof_complete_event_v3": ("native", "native_fact"),
-                "native_delegated_proof_complete_event_v3": ("native_delegated", "native_fact"),
+                "native_delegated_positive_proof_complete_event_v3a": ("native_delegated", "native_fact"),
                 "api_proof_complete_event_v3": ("api", "api_fact")}
 
 
@@ -57,7 +57,7 @@ def _protected_record(value):
             and Path(delegated.__file__).resolve() == delegated_path):
         authority = getattr(delegated, "AdmittedNativeDelegatedEventV3", None)
         if isinstance(authority, type):
-            authorities[authority] = "native_delegated_proof_complete_event_v3"
+            authorities[authority] = "native_delegated_positive_proof_complete_event_v3a"
     expected_kind = authorities.get(type(value))
     if expected_kind is None:
         raise ValueError("protected V3 source admission required")

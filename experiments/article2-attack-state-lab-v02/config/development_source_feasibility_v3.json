@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "kind": "prospective_development_source_feasibility_measurement_v3",
+  "status": "software_review_complete_actual_source_and_storage_capability_validation_pending",
+  "prospective_revision": 2,
+  "previous_design_raw_sha256": "f5daa4c5a39266e151d0a5c991d3d680eee3a3339a5cf3dbddf5b3e3965f4535",
+  "parent_protocol_sha256": "b2b1fb2dde0dfbeb60240bdb139ee471afd9ef2788293ca7e91d2a27550ce29c",
+  "controls_sha256": "7cce373b912c5f40af0d9ac5a0edd98146e780d1fe055115f1479e0b71519cd3",
+  "source_window_draft_sha256_at_design": "348d200a60352ff4c53de1ab33fe02efd459527d40a9a95a0372e7e5b1bc65bd",
+  "four_partition_feasibility_sha256_at_design": "54f82e0508fea46f470e4f7656e0fc0fc576af14e67de89b1e3ca2a5531120b4",
+  "purpose": "Measure whether the actual new sources, session boundaries, protected first receipts, clock scopes, client reconciliation and storage are usable. This is not a phase-accuracy study, model fit, calibration, policy search, enterprise validation or formal cohort.",
+  "historical_data_or_ground_truth_reused": false,
+  "development_never_enters_formal_four_parts": true,
+  "software_review_state": {
+    "review_date": "2026-11-06",
+    "reported_by": "root_coordinator",
+    "reported_combined_V3_tests_passed": 172,
+    "status": "offline_software_frozen_and_independently_reviewed",
+    "validation_receipt_ref": {"path": "deployment/corporate-services-v3/validation/offline-v3a-development-readiness-20261106.json", "sha256_raw": "d3dcfed297fc066233c828a4a9aa3b94de6c627fe9b50675755c269ef406a712", "scope": "Root's172-test Windows software checkpoint; actual Linux source capability remains pending."},
+    "entrypoint_sha256_raw_at_review": {
+      "deployment/corporate-services-v3/development_client_v3.py": "919d8e9c15e7a3f30e02d898644566a75b2176a97e78c04d3bdb0b527669bd53",
+      "deployment/corporate-services-v3/development_replay_v3.py": "8951ddbc50329c9a43b1084d278931ca9f037cff634be6e241a786870730a647",
+      "deployment/native-state-sensor-v3/evidence_v3.py": "68aa3176787eac78cd5cdc9c19da00e6c8a8aefee96a9dc4456ce59f34488286",
+      "deployment/native-state-sensor-v3/capture_v3.py": "2b36917dc8a3a5442f8d2a91cc8aeb6188638dc83c366e6ce93e26dcf7a11387"
+    },
+    "pin_scope": "These reviewed entrypoint hashes are not the complete actual source/unit/dependency/enrollment inventory required before measurement.",
+    "limits": "Software tests include constructed custody/kernel/clock boundaries and actual local TLS/file I/O tests. They do not establish actual Linux kernel-proof acquisition, installed source custody, achieved load, storage endurance, measured inference latency or estimator accuracy. The reported172-test total is a root software-validation report, separate from every runtime receipt below."
+  },
+  "actual_runtime_receipt_refs_at_review": {
+    "scope": "Private receipt references and raw hashes only; no receipt bodies, credentials or hardware serials are copied into this plan. These are actual recovery/runtime observations, separate from historical design-time failure reports and offline software validation.",
+    "receipts": [
+      {"private_path_relative_to_workspace": ".local-eve-recovery/G-working-copy-20261106T071423Z/report.json", "sha256_raw": "6ef857139389a6804462dc0b0716f20b04748e16b8a66378a3395e0f45808f6a", "meaning": "Runtime files copied to G and independently reread before repair; not a source/endurance result."},
+      {"private_path_relative_to_workspace": ".local-eve-recovery/G-vdisk-repair-20261106T074523Z/report.json", "sha256_raw": "098f46308a6589809132b0ed499f2bd77046fb4ecc2f0ff5ecb09153cf57e801", "meaning": "Repair applied only to the new G working VMDK; original preservation retained."},
+      {"private_path_relative_to_workspace": ".local-eve-recovery/G-storage-check-20261106T075927Z.json", "sha256_raw": "8c9fbc4d39818adc7289e29535e223632e80b04da82527fb3a17c0076e15a7c7", "meaning": "Later bounded storage check passed; explicitly not endurance or a hardware guarantee."},
+      {"private_path_relative_to_workspace": ".local-eve-recovery/G-guarded-start-20261106T082123Z.json", "sha256_raw": "1bea0fd77622375cc47762257f771f729d135a38dd6713b0284f6831fd70bd0c", "meaning": "Outer G EVE started for health validation after physical F removal; no source capture or model fit established."},
+      {"private_path_relative_to_workspace": ".local-eve-recovery/g-outerboot-readonly-diagnosis-20261106.json", "sha256_raw": "6b0d30bb85e692523cb95dfa562fda70461aad3d92545543c87bfc268da1d2b3", "meaning": "Outer VM boot/network metadata observed; guest/source filesystem and proof health are separate."},
+      {"private_path_relative_to_workspace": ".local-eve-recovery/G-one-owned-host-guard-restore-1793956214576256500.json", "sha256_raw": "10f1bbe3bb3f1e6cb79bc3217f8fe39b92481b06b0a778ea13bc5b276c0cc429", "meaning": "Owned host guard restored under root review; not a benign-role, phase or source-readiness proof."}
+    ],
+    "root_reported_current_state": "G working copy repaired and outer VM booted, owned host guard restored, F physically disconnected. A later root event query reported no new critical/error/warning disk/filesystem/USB-storage events since08:21:23Z. This last query is a root-reported bounded observation, not a separately pinned endurance receipt or proof of future stability.",
+    "pending": "Actual installed-source/root-custody/clock/positive-record capability and controlled source/stress/endurance observations remain pending. No runtime gate is declared passed merely because its software exists or the VM boots."
+  },
+  "current_execution_gates": [
+    {
+      "id": "storage_preflight",
+      "status": "copy_repaired_outer_booted_bounded_recheck_recorded_source_and_endurance_pending",
+      "reason": "The user approved G:\\dissertation as the working VM location. The initial07:09:02Z canary had a matching payload but a UASPStor129 reset and four disk153 retries; retain that failed readiness observation below. Later actual receipts separately establish copy/reread, G-only VMDK repair, a passed bounded storage recheck and guarded outer boot after F removal. Those later steps do not erase either disk's historical failures or establish source/stress/endurance readiness. Root must validate current guest/storage/source prerequisites before the bounded capability runs; this JSON does not start them.",
+      "scope": "Active working destination is G:\\dissertation. F is physically disconnected and remains a nonworking source archive, with historical device labels retained only in old reports. C remains the private preservation/backup location. Bind actual hardware/volume identity at each preflight rather than relying solely on drive letters or changeable disk numbers. This plan performs no copy, repair, move, service or VM action.",
+      "reported_preservation": {
+        "files": 65,
+        "bytes": 68101254550,
+        "location": "C: private preservation",
+        "verification": "Root reported all65 files verified.",
+        "report_path": "C:\\Users\\prizrak\\Desktop\\EVE-NG-preservation-after-io-20261106T065021Z\\_preservation-audit\\report.json",
+        "report_sha256": "5f6f488d9075388695bc14fb02920c622e8042141b4ab0f154c20ca08b3aab45",
+        "pin_requirement": "Reserve the complete verified preservation inventory and actual copy/recovery reports in the measurement inventory; raw preservation does not itself establish a repaired VMDK or a healthy destination."
+      },
+      "reported_G_preflight": {
+        "historical_design_observation": true,
+        "tested_bytes": 1073741824,
+        "method": "write-through write plus uncached read verification",
+        "outcome": "payload_integrity_match_but_storage_readiness_failed",
+        "write_seconds": 24.265,
+        "read_seconds": 7.531,
+        "payload_sha256": "c5e45b1a7af497f8be302205ce9ab5f303f5cb6510f2844c64426789fe2aebae",
+        "report_path": "C:\\Users\\prizrak\\Desktop\\cont\\.local-eve-recovery\\G-storage-check-20261106T070844Z.json",
+        "report_sha256": "05b857ca202b4c25b09faf1ab44441ec2cc01213601e77e18b6cbee0da958bf1",
+        "concurrent_failure_evidence": {
+          "time_utc": "2026-11-06T07:09:02Z",
+          "events": "One UASPStor129 reset on RaidPort13 and four disk153 retries explicitly naming Disk2(G:), during the same canary.",
+          "report_path": "C:\\Users\\prizrak\\Desktop\\cont\\.local-eve-recovery\\G-copy-concurrent-storage-events-20261106.json",
+          "report_sha256": "4180b2955a5f62c7f2292b0f1878c3b1634b2e2d2f78578784dfcac4a789eb1d"
+        },
+        "meaning": "c5e45 is the historical test PAYLOAD digest, not a report hash or storage-readiness result. The checksum match confirmed the checked bytes despite concurrent reset/retry events; it did not clear the storage gate. At that design point, copy verification, VMDK recovery and a new active-G preflight were still required. Subsequent pinned runtime receipts are listed separately above; they do not erase the observed G failure or establish future endurance."
+      },
+      "historical_F_failures": "The earlier17 F errors remain evidence of a real historical failure. New G placement or software tests do not erase them. F was still connected during the earlier G canary but is physically disconnected at this revision. Correlate host USB/disk/filesystem events by time and actual device/volume/controller identity; removal of F is not proof that G cannot fail."
+    },
+    {
+      "id": "actual_six_node_source_readiness",
+      "status": "pending_current_root_reviewed_actual_guest_and_service_health",
+      "requirement": "Outer VM boot and software tests do not establish readiness of all six existing Lab02 nodes or their installed sources. Root reported only a SOC start before its poststart guard held; no complete six-node/source-readiness claim follows. Further actual node/service/custody/clock/proof checks remain separately controlled by root and must produce retained runtime receipts. EXT7 remains outside this plan's source/stimulus authorization."
+    },
+    {
+      "id": "native_positive_required_record_contract",
+      "status": "V3a_software_frozen_independently_reviewed_actual_Linux_positive_proofs_not_measured",
+      "reason": "The prospective V3a contract admits exact required positive kernel records with original absolute offsets, hashes and first receipts. It does not require or generate EOE and does not claim whole audit-event/group completeness. This replaces the nondeployable assumption that ordinary audit.log contains literal EOE.",
+      "primary_source": "https://raw.githubusercontent.com/linux-audit/audit-userspace/master/src/auditd.c",
+      "required_new_pins": {
+        "event_kind": "native_delegated_positive_proof_complete_event_v3a",
+        "profile_kind": "protected_native_delegated_positive_admission_v3a",
+        "kernel_proof_contract": "required-positive-records-no-group-completeness-v3a",
+        "capture_kind": "root_native_delegated_positive_capture_v3a",
+        "receipt_kind": "root_native_delegated_positive_first_acquisition_v3a",
+        "series_kind": "durable_root_native_delegated_positive_series_v3a"
+      },
+      "required_resolution": "Software reviews and V3a source freeze are complete. Before native measurement, reserve the complete matching actual code/profile/capture/receipt/series enrollment and installed auditd/kernel/package versions. Verify exact required positive record acquisition on Linux and preserve missing/conflicting prerequisites as pending/refused. Optional later records cannot retime admitted proof. Never fabricate EOE, claim full-group completeness, relabel old source kinds or treat missing positive proof as healthy activity."
+    },
+    {
+      "id": "new_source_enrollment",
+      "status": "not_measured",
+      "requirement": "Before each run, externally reserve actual code/unit/provider/collector/client hashes, new source producer epochs, actual boots/PIDs/startticks/FDs, root context/issuer/public-key pins, original actor credentials and audit baseline. Bind the final independently reviewed V3a positive-required-record source/profile/capture version; software fixtures alone do not establish actual Linux proof capability."
+    },
+    {
+      "id": "bounded_client_interfaces",
+      "status": "bounded_development_client_software_frozen_reviewed_actual_Linux_timing_not_measured",
+      "requirement": "The separately reviewed development_client_v3.py now provides the root_reserved_bounded_development_client_v3 closed reservation: single_anonymous_get or one five_browser_block at global1/5/20RPS for1..30s, with separately bounded setup/drain/overall worker supervision. Reserve its exact hash, unchanged client dependency hashes and actual root enrollment before execution. The old normal_load_client_v2 CLI still has only five-browser30s1RPS readiness or the forbidden default nine600s blocks. Do not silently alter it, call five browsers one session, or treat an incomplete/forced-stop prefix as full-session ownership."
+    },
+    {
+      "id": "counterfactual_replay_interface",
+      "status": "development_replay_software_frozen_reviewed_actual_source_inputs_not_measured",
+      "requirement": "Use the exact reserved_development_replay_v3 schema and reviewed development_replay_v3.py over independently pinned complete source acquisition series, profile/enrollment and clock/receipt inputs. It emits protected admissions, fixed scheduled windows, numeric feature proposals and complete registered tick/refusal/pending accounting. Its mode is counterfactual_offline_replay, not measured live inference, a fitted estimator or a route for ingesting private phase/role bodies."
+    }
+  ],
+  "fixed_acquisition_policy": {
+    "candidate_cadence_frozen_for_this_development_design_seconds": {
+      "api_each_actual_source": 2.0,
+      "native_delegated_each_actual_asset_source": 2.0
+    },
+    "future_formal_rule": "After capability review, freeze one cadence per source family before formal collection and keep it identical across all assigned loads and chronological parts. A different cadence requires a prospective version before the affected study, not an adjustment to observed results.",
+    "scheduling": "Use absolute reference-clock slots from a reserved origin. Never overlap polls of the same source; cross-asset polls may run concurrently only with independent original receipts and a series ordered by actual completed receipt. Record every planned slot, actual invocation, completed receipt, outcome and missed/overrun slot.",
+    "overrun": "A late or failed poll remains a missed/refused source opportunity; do not insert catch-up polls, compress intervals, drop early prefixes or slow only high-load polling. Do not change stimulus pacing to hide acquisition failure.",
+    "first_receipt": "Durably retain the original bounded reply and immediate complete-line receipt before parsing or later command-outcome waits. Preserve malformed replies, partial tails, stderr/outcome hashes and every attempted poll in the outer measurement inventory. A failed required series poll makes admission unavailable rather than authorizing its omission.",
+    "raw_custody": "Use the exact separately enrolled root collectors, actual root SSH host-key checks, source PID/unit/FD or Journal/audit provenance, immutable context and complete-series inventory. No serialized verified flag substitutes for these checks."
+  },
+  "hard_source_limits": {
+    "api": {
+      "actual_raw_prefix_bytes_max": 8388608,
+      "root_reply_bytes_max": 12582912,
+      "complete_stored_series_bytes_max": 134217728,
+      "polls_max": 4096,
+      "clock_capsules_max": 150,
+      "independently_bracketed_source_clock_span_seconds_max": 300.0,
+      "runtime_admission": "verify_api_capture_series_v3 only; verify_api_capture_v3 produces diagnostic snapshots and cannot bypass the complete series."
+    },
+    "native_delegated": {
+      "raw_source_epoch_seconds_max": 120.0,
+      "each_captured_file_bytes_max": 8388608,
+      "all_raw_files_per_snapshot_bytes_max": 16777216,
+      "root_reply_bytes_max": 25165824,
+      "complete_stored_series_bytes_max": 134217728,
+      "clock_capsules_each_asset_max": 32,
+      "parent_session_absolute_seconds_max": 20.0,
+      "socket_idle_seconds_max": 3.0,
+      "parent_actions_including_open_max": 8,
+      "delegated_child_actions_including_open_max": 8,
+      "runtime_admission": "verify_native_series_v3 only with the newly pinned V3a positive-required-record contract, after review and actual Linux capability checks. No EOE or whole-group-completeness claim. A child session is reused only through its genuine still-open delegated socket; no reconnect or SID coalescing."
+    },
+    "resource_stop": "Before stimulus, project the complete planned poll-series cost from actual zero/early-prefix sizes and declared slot count; recompute forecasts during collection. An anticipated or actual hard-bound violation stops the attempt and is reported as capacity failure with all material retained. A shorter successful-looking suffix is not substituted for the failed planned run.",
+    "budget_meaning": "The older240s stimulus/300s outer allocation is an external resource reservation, not a promised source duration. Full-prefix storage grows approximately quadratically in duration at a fixed achieved rate and poll cadence. No limit, minimum or exposure is relaxed by this plan."
+  },
+  "clock_measurements": {
+    "reference": "One independently enrolled operator reference clock with wall/monotonic acquisition brackets and discontinuity checks; run origin precedes actual enrolled source activity.",
+    "physical_series": [
+      "Native DMZ actual boot",
+      "Native INTERNAL actual boot",
+      "API producer's physical INTERNAL actual boot, distinct from logical DMZ.API",
+      "USERS actual boot for independent client-ledger timing and ownership review"
+    ],
+    "separate_receipt_kinds": "Use actually acquired family-specific V3 clock/receipt artifacts or an independently reviewed new measurement contract. Never relabel an old native clock/source receipt as an API receipt merely because the physical host is shared.",
+    "precondition": "Acquire a protected pre-run server-clock sample before each raw source baseline and source activity. Record actual source boot, raw source baseline and reference brackets; never compare raw server epochs directly to reference epochs or estimate offsets from matching HTTP requests.",
+    "rolling": "After each planned source-poll cycle acquire an actual post-read server-clock sample. Build successively covering boot-specific capsules from preserved original measurements, with independently recorded capsule-completion receipts. Do not declare a capsule available before its last required sample was received. Keep all capsules, bounded by the family limits, and select the earliest actually acquired covering capsule for each prerequisite.",
+    "scope": "Every admitted event and its required source-read/prerequisite interval must fit a valid independent raw-clock scope. Nonintersecting offset bounds, query uncertainty above0.25s, boot change or reference wall/monotonic discontinuity causes refusal; do not reuse a future offset to remap an old admitted event.",
+    "client": "Separate USERS samples bracket the client invocation/header/body and native operator-ledger intervals. A client return or server queue result is not wire-send, delivery, benign-role or phase truth."
+  },
+  "minimal_runs_before_twelve_components": [
+    {
+      "run_id": "D0-native-single-client-episode",
+      "execution_status": "pending_current_root_reviewed_guest_source_clock_custody_and_bounded_storage_preconditions",
+      "existing_interface": "native_client_v3.run / native_client_v3 CLI, reviewed original actor credentials and fixed data-plane target only",
+      "client_episodes": 1,
+      "expected_actual_server_sessions": "One actual DMZ parent plus one actual INTERNAL delegated child; report two SIDs/scopes and their observed delegation edge, not one merged session or two independent components.",
+      "actions_after_automatic_open": ["inventory", "remote_inventory", "remote_inventory", "remote_read_fixture", "remote_read_fixture"],
+      "interval_seconds": 2.1,
+      "nominal_sleep_sum_seconds": 10.5,
+      "action_budgets": {"parent_with_open": 6, "child_with_open": 5},
+      "timing_reservation": "Prepare credentials/config and operator inventory first. Reserve a source acquisition epoch of at most60s, below the native120s hard bound; start stimulus only after baseline and pre-clock gates pass. The client/server20s absolute lifetime and3s idle limits remain unchanged. No repeat is chosen from predictions.",
+      "checks": [
+        "Actual worker exec/startticks/listener-accept and source context validate through the newly pinned exact-required-positive-record contract; no EOE or whole-group-completeness claim.",
+        "Two successful independently proved INTERNAL inventory outcomes and at least one successful bounded fixture read use the SAME actual child SID/process/source epoch/socket.",
+        "Original parent identity remains separate. Later parent linkage produces context only and cannot change earlier child identity, transport context, event count or proof time.",
+        "Count actual distinct proof-complete scheduled ticks with repeated child outcomes; do not turn several facts from one command or one tick into multiple memory endpoints.",
+        "Record client/service elapsed times, idle intervals, partial outcomes and source refusal reasons. Missing repeated ticks means timing capability failed even if all operator commands returned success."
+      ],
+      "not_required_for_this_smoke": "No20-pair/10-component memory claim, state accuracy, q3/q4/q5 classifier output or full benign designation. A private operator plan alone never establishes these outcomes."
+    },
+    {
+      "run_id": "D0-api-single-anonymous-client-episode",
+      "execution_status": "reviewed_probe_available_pending_actual_root_enrollment_source_and_storage_preconditions",
+      "client_episodes": 1,
+      "request_budget": 1,
+      "request": {"method": "GET", "route": "/api/session"},
+      "expected_actual_server_sessions": "One actual newly minted anonymous server SID. This minimal run does not test successful LDAP rotation or declare the whole session benign.",
+      "interface": "Reviewed development_client_v3.py with mode=single_anonymous_get over the unchanged V2 correlation client/journal; reserve its exact closed driver/dependency/enrollment pins before execution. No live action is authorized by this JSON. Its response ledger still needs independent root custody/clock/complete-inventory review for validation ownership.",
+      "source_epoch_reservation_seconds": 30,
+      "checks": [
+        "Complete actual server record validates via the new API hash chain, source PID/append-FD custody, signed context, full acquisition series and physical INTERNAL clock.",
+        "Exact request UUID/public SID/sequence/record digest and distinct raw-producer versus canonical-producer enrollment digests reconcile with the actual returned correlation fields where independently acquired.",
+        "Computed server status/body size remain distinct from client header/body completion. Unavailable client proof remains unavailable; source activity does not wait for a client ledger.",
+        "Every planned source/tick opportunity is accounted; no empty/no-output tick is converted into q0."
+      ],
+      "explicit_expanded_alternative": "Root may separately reserve D0-api-five-browser-readiness using the unchanged normal_load_client_v2 --readiness-only: five client browsers,15 setup requests plus30 nominal1RPS steady slots over30s, normally at least ten actual SIDs because each successful login rotates its anonymous SID. This is a different explicitly named capability run, not the one-session result. Record all setup/drain/barrier time and bytes; abort rather than silently extend a reserved acquisition epoch."
+    }
+  ],
+  "twelve_component_development_exit": {
+    "parent_composition_retained": {"confirmed_benign_control_components": 6, "full_progression_capability_components": 3, "q4_ending_component": 1, "q3_ending_component": 1, "delayed_acquisition_or_failure_component": 1},
+    "components_are_actual_connected_roots": "Use fresh actual original primary/background identities, credentials and source/oracle roots; all related API/native/authorized/compromised episodes stay in their actual component. Extra native benign actors inside a benign component do not create new groups. Preserve all failed components.",
+    "rates": "The six benign controls cover assigned1/5/20RPS across two independently reviewed approved roles, with matched benign native inventory/delegation/fixture-read controls. Three progression components retain independently crossed workload and native pace. Assigned rate is not achieved rate.",
+    "bounded_rate_driver": "Use the separately reviewed development_client_v3.py mode=five_browser_block at global1/5/20RPS, with its actual root-reserved driver/dependency/enrollment pins and unchanged V2 scheduler/journal. Candidate steady blocks are30s with five browsers; actual setup/barrier/drain plus all polls must fit the complete measured byte/time bounds. The old default nine600s blocks are forbidden. An unfinished supervisor/worker outcome remains an incomplete failed attempt, not complete ownership or an achieved-rate result.",
+    "bounded_native_acquisition_span": "Reserve at most60s of actual acquisition per native source epoch, including baseline and final proof drain, so the2s cadence and pre/post clock schedule fit the existing32-capsule-per-asset limit as well as the120s raw-epoch bound. Prepare source/client prerequisites before beginning this measured epoch. Exhaustion or unmet repeated-tick support is a failed capability attempt, not permission to add capsules, slow polling or extend the epoch.",
+    "required_exit_measurements": [
+      "Source-family-specific counts and distributions of occurrence-to-raw and occurrence-to-proof-complete delay, uncertainty intervals, pending reasons, raw-to-proof delay and actual collector duration; do not call offline replay scheduling measured inference latency.",
+      "Achieved1/5/20RPS: actual started requests, completed headers, completed bodies, server committed records, skipped busy/late slots, failures, elapsed exposure and per-session allocation, separately for setup and steady blocks.",
+      "Actual cumulative API raw-prefix and full-series storage growth at20RPS under the SAME frozen polling cadence, including base64/context/receipt/entry overhead; actual native audit/Journal/raw-series growth and source-epoch duration.",
+      "Actual same-child two-inventory-plus-read evidence, distinct eligible scheduled ticks, own child identity and separately available lineage; disclose gaps, TTL/action/idle exhaustion and permanent missing prerequisites.",
+      "Full client-v2 to server reconciliation: every client call/completion/skip and every protected server row accounted; exact public request/SID/sequence/digest joins, explicit anonymous-to-authenticated rotation, sessionless rows, unmatched rows, incomplete responses and source-only records retained.",
+      "Independent full-client-session ownership/role inventory and native benign controls use the same operations/proof protocol as controlled progression. Known observational twins retain their different independent target labels; no claimed perfect separation.",
+      "The SAME actual runs serve as storage endurance observations on the actual active G:\\dissertation volume AFTER uncached copy verification, recovery and a new passed preflight. Preserve all host USB/disk/filesystem events with device/volume/controller identity, time, VM/source write errors and free-space/size records over the measured interval. Correlate active-G and other-host-device failures; the earlier F: errors remain historical failure evidence and the1GiB G: test is not an endurance guarantee."
+    ],
+    "no_automatic_pass": "Twelve named plans are not twelve valid components. Exit requires achieved source/session/timing/storage/reconciliation facts and explicit failure accounting. No fit, calibration or accuracy target is used to select successful attempts.",
+    "if_twenty_rps_exceeds_bounds": "Stop and retain the failed attempt. Before any formal collection, implement and independently review a prospective incremental-source version or declare this path unavailable. Do not slow only high-load polling, omit early captures, split one dependent trajectory into fictitious components, reduce support minima or report a shorter suffix as the planned run."
+  },
+  "registered_session_tick_exposure_accounting": {
+    "client_episode_ledger": "Register every attempted client episode before stimulus, planned source/target, actual client PID/boot/provenance and outcome. Then reconcile ALL actual server SIDs, including failed-login anonymous SIDs, success rotations and native children. An unknown SID remains an unresolved episode/source item, never an invented public identity.",
+    "public_session_key": ["run_id", "reference_clock_id", "run_origin_epoch", "source_family", "source_asset_id", "source_boot_id", "source_producer_id", "public_entity_id", "server_session_id", "target_scope_id"],
+    "session_roster": "A separately reserved roster records actual public session key, independent binding evidence, open bracket if known, effective close/retirement/expiry bracket if known, and independently bounded observation interval. A study horizon is an observation end, not proof of session termination. Source failure does not erase an independently known active episode.",
+    "tick_grid": "Reserve2s ticks from the run origin independently of events. A registered decision-tick opportunity requires its scheduled decision anchor to belong to the session observation interval[start,end); overlap of its preceding window alone is insufficient. For each eligible registered session/tick retain activity-window, context-only, no-window, source-pending, source-refused, source-failed and unobserved/clock-unresolved statuses without forcing them into exclusive causes; record overlapping source reasons explicitly. Preserve partial-window overlap separately and never infer session close from the observation end.",
+    "denominators": "Publish attempted client episodes, resolved/unresolved actual SIDs, source exposures, registered session-ticks, activity/nonempty ticks, context-only ticks and no-output/pending/refusal/failure ticks. Positive event span is not complete observation coverage or healthy idle.",
+    "subject_association": "Pending proof with no independently verified subject stays source-level; do not guess a roster SID from cursor, IP, role or expected phase. Preserve a separate unresolved source/episode inventory.",
+    "replay_reservation_interface": "Use the separately reviewed exact reserved_development_replay_v3 closed schema: run, roster, sources/checkpoints, externally pinned blobs and callback/tick schedule. Do not create an incompatible implicit reservation format.",
+    "replay_time_semantics": "mode=counterfactual_offline_replay. Original measured occurrence/raw/proof availability stays unchanged; hypothetical admitted/pipeline/tick callbacks are explicitly reserved and may use no future input receipts. Actual replay processing wall/monotonic times are logged separately. Neither a hypothetical callback schedule nor offline emission lag is measured real-time inference latency."
+  },
+  "independent_target_and_opening_rules": {
+    "development_target": "This stage measures source capability. Retain private independent outcome, role, ownership, continuity/end and clock evidence separately from detector inputs. A planned operation, requested credential, permit, peer certificate or operator success receipt alone is not phase or benign-role GT.",
+    "known_versus_unknown": "Known controlled benign native activity may target q0 only after independently reviewed full-role evidence. Actual attack-phase persistence follows the prospective source/window ontology; ambiguous truth clock/scope stays unknown. Known authorized/compromised twins are not relabelled because observation is insufficient.",
+    "separation": "Freeze the public source/roster/replay inventory before opening private development outcome/role bodies for capability review. The replay runner neither accepts these private files nor emits phase scores. Development review is never reported as sealed formal TEST evaluation.",
+    "formal_order": "Reserve complete TRAIN/CALIBRATION/POLICY/TEST payload/proof/oracle hashes before ANY model fit. For formal TEST, durably seal every variant prediction/refusal inventory before opening TEST oracle bodies. No historical GT or relabelled pilot is substituted."
+  },
+  "stop_and_failure_accounting": {
+    "immediate_stop_conditions": ["new active G: I/O/USB/filesystem error, correlated shared-controller failure affecting the working VM, or VM read-only/source write failure; retain and triage all host USB/device events rather than attributing them by drive letter alone", "clock discontinuity, wrong boot/source epoch or failed custody/hash/identity binding", "audit loss/backlog/truncation/rotation or unavailable/conflicting required positive proof under the reviewed V3a contract", "unbounded client/operator process or action/TTL/idle violation", "anticipated or actual raw/series byte-cap violation", "source/poll/reconciliation failure that invalidates the planned capability contrast"],
+    "action": "Stop new stimulus through the separately authorized bounded operator, preserve raw data/receipts/outcomes and do not repair/restart/reconnect within the same measured attempt. Root decides recovery separately; no destructive command is part of this plan.",
+    "retention": "Keep all started attempts, failures, skipped slots, unknown subjects, unmatched records and pending evidence. Record whether a failure is storage, acquisition, clock, ownership, source capability, deadline or reconciliation; retain overlapping causes and the original evidence. No rerun is selected by model scores or errors.",
+    "backup": "Keep the verified65-file C preservation and mirror new private original inventories/raw receipts from the actual active G workspace to the C backup only through the separately reviewed storage procedure; verify complete hashes before treating copies as valid. F remains physically disconnected as a nonworking source archive. New G copy/recovery receipts are pinned separately; actual source/storage readiness still requires current root review. Do not publish secrets, client bodies, bearer cookies or VM disks to GitHub."
+  },
+  "formal_exit_freeze_and_interim_support_audit": {
+    "must_freeze_before_formal": ["new native positive-required-record source/profile/capture contract and bounded formal client versions", "actual source-family polling cadence and safe epoch/exposure budgets", "q0 benign-native versus latent attack-phase target and independently reviewed oracle rules", "one pooled model versus separately scoped family-model design with explicit allowed state/support/calibration contracts", "four-part campaign allocation, actual independence rules, schedule seed and phase/cadence variation", "registered session/tick/exposure denominator and TEST opening/prediction sealing procedure", "additional full-benign-session POLICY false-alert cap0.05, separate accepted-state and operational-alert events, unchanged parent window cap0.05, and a new versioned selector/artifact validation contract", "per-part closure/support checkpoints and chronological amendment/restart rule before any downstream part begins"],
+    "family_model_choice": "Unresolved now; no classifier is fitted to choose it. Separate family models cannot silently waive the parent's six-state support/calibration minima or redefine unsupported states. Any necessary target/statistical amendment must be explicit and prospective before formal collection.",
+    "part_closure_checkpoints": [
+      "Close and audit TRAIN source/identity/clock/GT-count/quality/valid endpoint-pair support BEFORE the first CALIBRATION capture. TRAIN labels may be reviewed for this support audit; no fitting, prediction errors or threshold search is performed. A prespecified count-deficit quota amendment can add TRAIN only while no CALIBRATION has begun.",
+      "After CALIBRATION capture, audit achieved TRAIN and CALIBRATION counts/groups/states/source qualities before any POLICY capture. Only their admitted support evidence is opened for this audit; no POLICY or TEST oracle body, prediction error, model selection or accuracy ranking is used.",
+      "Close and audit POLICY source/group/role/count support before beginning TEST acquisition, without fitting or threshold search. Complete all four parts and reserve their immutable public/private inventories before any model fit. TEST outcome/role bodies remain closed until every prediction/refusal inventory is durably sealed."
+    ],
+    "interim_checkpoint": "The joint TRAIN+CALIBRATION support audit is retained but cannot reopen TRAIN. Each part's capture chronology and component union are audited at closure and before its downstream part begins. Support audits examine counts, known/unknown states, source qualities, roles, clock scopes and endpoint-pair/gap support only; no fitting, errors, policy search or accuracy-based additions.",
+    "shortfall": "Preserve every started case and failure; do not lower minima. An amendment based solely on prespecified support deficits can prospectively extend ONLY the currently open part before any downstream part has begun, then requires a newly pinned closure inventory. An old part cannot be appended after a later part started. A changed source/window/target/feature contract is a new study version, never a quota-only change.",
+    "late_TRAIN_shortfall_after_CALIBRATION_started": "Do not append later TRAIN observations and retain the old CALIBRATION while claiming chronological disjointness. Either retain the original cohort with the affected variant/support claim unavailable, or freeze an explicitly reviewed new study/cohort version BEFORE further acquisition. In the new version, close its complete TRAIN first and acquire new CALIBRATION, POLICY and TEST strictly afterwards with disjoint actual component roots. Any retained original TRAIN prefix must be explicitly re-pinned as TRAIN under an unchanged applicable contract; the already acquired old CALIBRATION/POLICY/TEST cannot be reused or renamed as the new downstream parts. All old material/failures remain archived outside the new primary cohort. No inspected TEST is enlarged, relabelled or recycled.",
+    "later_part_shortfall": "The same rule applies to any earlier part: once POLICY began, CALIBRATION cannot be extended in place; once TEST began, POLICY cannot be extended in place. Only an open current-part count amendment with no downstream acquisition, or a prospective version with all affected downstream parts newly acquired in order, can restore chronology. Memory-only shortfall can instead refuse elapsed variants while independently eligible raw/static variants remain available; six-state calibration/policy shortfall is not repaired by a fallback prior or uncalibrated diagnostic.",
+    "all_four_before_fit": "After a lawful current-part quota amendment or explicit chronological study restart, all four actual parts and complete payload/proof/oracle inventories are fixed and reserved before any fitting. Re-audit actual actor/session/capture/campaign/oracle union across the resulting cohort; renamed cases do not restore independence. Formal TEST prediction sealing still precedes opening its outcome/role oracle bodies.",
+    "current_result": "No new measured source capability, session independence, throughput, endurance, phase accuracy, calibration or production-corporate transfer is established by this design file."
+  },
+  "prospective_session_decision_policy": {
+    "status": "required_new_V3_selector_contract_not_implemented_or_fitted",
+    "scope": "Prospective formal POLICY selection only, after the actual twelve-component development capability gate and all required source/target/feature/model/amendment freezes. It neither changes frozen r08b code/artifacts nor performs model fitting in this development plan.",
+    "audit_ref": {"path": "deployment/corporate-services-v3/validation/session-window-budget-audit-20261106.json", "sha256_raw": "ec65559ec91c3f84b6cda8f04fafec09d8926b57e300071499ea96472a39bb42"},
+    "decision_events": {
+      "notation": "For an actually generated decision item i before applicability/refusal gating, p_i is its FINAL separately calibrated six-state distribution when available, g_i is the independently verified applicability gate, and theta=(c,m,a) contains confidence, margin and binary attack-score thresholds selected on POLICY only. Ineligible/refused known-GT items remain in the stated window denominators; no-output source/session-ticks remain separately registered rather than becoming invented q0 windows.",
+      "accepted": "A_i = g_i AND max(p_i)>=c AND largest(p_i)-second_largest(p_i)>=m. Unavailable calibrated probabilities or an unavailable policy imply A_i=false.",
+      "accepted_q_state": "qhat_i=argmax(p_i) if A_i, otherwise unknown. This accepted exact-state output is separate from the operational binary alert.",
+      "operational_attack_alert": "H_i = A_i AND sum(p_i[q] for q in1..5)>=a. Preserve the reviewed parent aggregate positive-mass score semantics; the new V3 contract must implement and artifact-bind this definition consistently rather than use a separately rounded score in fitting versus replay.",
+      "separation": "An accepted active q1..q5 can have H_i=false; an accepted q0 can have H_i=true when its aggregate active mass crosses a. Neither state recall nor active-label burden is the same outcome as operational-alert burden. Report both. No theory bounds exact q3 recall using a binary-alert budget without an independently justified state-to-alert relation and compatible matching/weights.",
+      "lab03_boundary": "Lab03 receives the accepted state/unknown, full distribution, operational alert, confidence, OOD/source quality/age and observed effects as distinct fields. Which decision permits a defensive action is a separately frozen downstream control policy; an active-state label must not silently be treated as an alert constrained by the session budget."
+    },
+    "window_cap": {
+      "name": "parent_max_q0_window_false_alert_fraction",
+      "maximum": 0.05,
+      "numerator": "Number of known-q0 POLICY windows with H_i=true.",
+      "denominator": "All actually evaluated known-q0 POLICY windows, including refused windows; unknown GT remains separately accounted and is not q0.",
+      "rule": "Retain the parent window ceiling; the additional session constraint neither replaces nor relaxes it."
+    },
+    "session_cap": {
+      "name": "max_confirmed_benign_session_false_alert_fraction",
+      "maximum": 0.05,
+      "session_key": "Use exactly the registered_session_tick_exposure_accounting.public_session_key above, including source family/asset/boot/producer, run ID/origin, reference clock, public entity, actual SID and target scope; distinct epochs, delegated children and actual SID rotations remain distinct unless an explicit future continuity contract is independently admitted.",
+      "roster": "B is the independently reviewed complete roster of confirmed benign full observable sessions within reserved bounded acquisition scopes. It is separate from per-window q0 labels and model input. Permit, source certificate, client plan, low anomaly or absent alerts cannot establish B membership.",
+      "per_session_event": "H_s = any(H_i for items actually belonging to s within its predeclared acquisition scope); an empty set has no observed alert but is not healthy activity evidence.",
+      "fraction": "sum(H_s for s in B)/len(B) <=0.05. With no independently confirmed benign denominator, this constraint and formal policy claim are unavailable; never substitute zero risk.",
+      "denominator_accounting": "Keep all confirmed benign roster sessions, including all-refusal and zero-observation sessions with independent identity/acquisition evidence. Publish session/window/state coverage and all no-output/pending/refused/failed/unresolved-role/SID cases separately. Prespecify exposure and any session-coverage adequacy gate; do not invent an adequacy threshold from observed outcomes.",
+      "strata_and_twins": "The global session budget is not a conditional5percent budget for any role/load/native/authorized-compromised twin subgroup. Background SIDs affect the global denominator while sharing existing dependence components. Predeclare subgroup reporting/any additional constraints and q3 item weights before formal collection; a component fraction is not t for window recall."
+    },
+    "selection_and_validation": {
+      "requirement": "The NEW V3 selector and artifact validator must evaluate BOTH window_cap and session_cap for every candidate theta on POLICY only, alongside unchanged parent selective-risk, source/support and operational min_window_coverage0.7 constraints. Diagnostic matched points0.5/0.7/0.8/0.9 retain both caps and support/risk gates; the0.5 point is never an eligible deployment policy.",
+      "search": "Enumerate prespecified confidence/margin and binary-score threshold candidates without splitting equal-score ties; session grouping/denominator comes from the separately admitted roster, not inferred labels. Freeze the exact objective/tie-break rule and software before formal POLICY fitting. The old window-only _attack_threshold helper cannot be presented as implementing this new session constraint.",
+      "unavailable": "No candidate meeting both empirical ceilings and retained gates means unavailable, not a relaxed cap, invented q0, relabelled twin or hidden growth of refusals.",
+      "evaluation": "After separate CALIBRATION and POLICY selection, apply fixed choices once to sealed TEST. Report achieved window and session burden, state-wise recall/coverage, unknowns and paired-component uncertainty; do not retune on TEST. Empirical POLICY feasibility is not a population, per-company or future-session guarantee.",
+      "inferential_alpha": "The parent nominal familywise alpha0.05 for two97.5percent paired-component bootstrap intervals is a separate inferential setting, not either false-alert budget and not a theoretical q3 ceiling.",
+      "current_implementation": "Selector, versioned model/preprocessing/calibration/policy artifacts, exact target oracle and any pooled-versus-family model design remain pending formal freeze/implementation after measured capability review. No current estimator accuracy or session-budget compliance is claimed."
+    }
+  }
+}

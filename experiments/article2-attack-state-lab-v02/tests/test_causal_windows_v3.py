@@ -287,7 +287,7 @@ class CausalWindowTests(unittest.TestCase):
     def test_new_delegated_source_is_a_separate_family_with_its_own_authority(self):
         stream = self.scheduler()
         old = fixture()
-        delegated = FixtureDelegatedAdmission(fixture(kind="native_delegated_proof_complete_event_v3",
+        delegated = FixtureDelegatedAdmission(fixture(kind="native_delegated_positive_proof_complete_event_v3a",
             admission_stream_id="delegated-stream").authorized_record())
         self.assertTrue(stream.ingest(old, pipeline_observed_epoch=100.5)["accepted"])
         self.assertTrue(stream.ingest(delegated, pipeline_observed_epoch=100.6)["accepted"])
@@ -298,7 +298,7 @@ class CausalWindowTests(unittest.TestCase):
             self.scheduler().ingest(FixtureAdmission(delegated.authorized_record()), pipeline_observed_epoch=100.5)
 
     def test_delegated_module_at_another_path_cannot_supply_the_authority(self):
-        event = FixtureDelegatedAdmission(fixture(kind="native_delegated_proof_complete_event_v3").authorized_record())
+        event = FixtureDelegatedAdmission(fixture(kind="native_delegated_positive_proof_complete_event_v3a").authorized_record())
         with patch.dict(sys.modules, {"evidence_v3": SimpleNamespace(
             AdmittedNativeDelegatedEventV3=FixtureDelegatedAdmission,
             __file__=str(Path(__file__).resolve().parents[1] / "deployment/corporate-services-v3/evidence_v3.py"))}):

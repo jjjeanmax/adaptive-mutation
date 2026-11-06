@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "kind": "offline_native_v3_deployment_and_audit_source_review",
+  "prepared_date": "2026-11-06",
+  "archived_prototype_and_base_commit_for_offline_fix": "75a6687f77cfadeaea1b26f41870f5d83944f320",
+  "status": "positive_record_source_fix_implemented_offline_storage_and_real_source_validation_pending",
+  "actual_vm_actions_performed_by_this_review": false,
+  "credentials_or_private_key_material_in_plan": false,
+  "frozen_software_checks_do_not_establish_real_kernel_source_readiness": true,
+  "blockers": [
+    {
+      "id": "storage",
+      "status": "root_recovery_in_progress_on_new_G_working_copy",
+      "finding": "F: has recurring delayed-write/storage errors despite a Healthy volume flag. Root reports a verified C: preservation and user-authorized new working VM on G:/dissertation. New native source deployment/capture remains gated by storage and VM recovery.",
+      "required_resolution": "Root alone verifies and repairs the new G: working copy before a fresh guest preflight. This source plan performs no disk/VM operation and does not replace the preserved C: backup."
+    },
+    {
+      "id": "audit_disk_EOE_mismatch",
+      "status": "archived_prototype_blocker_addressed_by_explicit_V3a_positive_subset_contract_offline",
+      "finding": "The archived EOE-only prototype required a literal EOE record, while its reader used the normal auditd disk log. Auditd deliberately omits EOE from local disk logging and dispatches it to the realtime interface. The approved V3a source now proves exact required positive raw records without claiming whole-event closure.",
+      "preserved_guest_package_version": "1:3.1.2-2.1ubuntu0.1",
+      "preserved_config": {
+        "log_file": "/var/log/audit/audit.log",
+        "log_format": "ENRICHED",
+        "flush": "INCREMENTAL_ASYNC",
+        "write_logs": "yes"
+      },
+      "preserved_evidence": "deployment/native-state-sensor/validation/read-only-native-preflight-20261104T173053Z.json",
+      "primary_source": "https://github.com/linux-audit/audit-userspace/blob/v3.1.2/src/auditd.c#L260-L266",
+      "current_upstream_crosscheck": "https://github.com/linux-audit/audit-userspace/blob/master/src/auditd.c#L326-L332",
+      "required_resolution": "Finish independent V3a code review and then validate actual installed Linux auditd 3.1.2 raw records after storage recovery. Do not insert synthetic EOE records, relabel old captures or treat the software fixtures as real kernel evidence."
+    },
+    {
+      "id": "new_unit_files_required_inside_source_directory",
+      "status": "new_staging_requirement",
+      "finding": "producer_v3.unit_sha256 and capture_v3.source_pins read the .service files inside their own source directory. The old V2 source-stage script put the unit only in a private review directory.",
+      "required_resolution": "Stage both exact LF .service files in /opt/lab02/native-state-sensor-v3 as well as the reviewed copies under /etc/systemd/system."
+    },
+    {
+      "id": "shared_authorization_dependency",
+      "status": "new_staging_requirement",
+      "finding": "V3 protected startup and root reader require /opt/lab02/authz_context.py. V2 staging put this helper inside native-state-sensor-v2 instead.",
+      "required_resolution": "Read-only check the fixed shared path first; create it only if absent, from the exact public pinned dependency, without modifying the V2 copy or exporting signing keys."
+    },
+    {
+      "id": "new_audit_key_and_rule_order",
+      "status": "not_installed_or_verified",
+      "finding": "The preserved rule uses UID 62020 and key lab02_native_uid. V3 accepts only lab02_native_v3_uid. Audit rules use first-match ordering, so blindly appending a competing rule is insufficient.",
+      "required_resolution": "Review one narrowly owned V3 UID rule and its priority; preserve the existing rule and prove the actual new key on raw records before accepting a capability run.",
+      "primary_source": "https://github.com/linux-audit/audit-userspace/blob/master/README.md#rules"
+    }
+  ],
+  "archived_EOE_only_source_pins_at_reviewed_commit": {
+    "contract_v3.py": "b7d6a0d11dafca33454d0fae85b56a0c288d4c7b64199bdbd8bdf2e82650194a",
+    "native_service_v3.py": "b825ee8d49900175cdc6415285e03120c151a41bc03643784164f9f5edb42ce1",
+    "native_client_v3.py": "46403ccf7c4578d9c337347c34f2b74a378ede1e947dc56042e086db02b1c0ac",
+    "producer_v3.py": "778d3bc5c22e27bde2f804ca34e7f5e17e76f8fe88bae8a0f9e4f0af939b2eb7",
+    "capture_v3.py": "09ec4a0872fbd1e44f6bfa8176a09aea9a5803960ae7dd5e8369d7d0b33fa0a7",
+    "evidence_v3.py": "404a0116651dbc9531e73232868e156ce9791ac0cfbb00e4e87fc8bc3a1feb48",
+    "lab02-data-agent-v3.service": "2c8cc1ee122d8873ca6b13099c77a4e674579d6a03710479861195bca915ab35",
+    "lab02-native-capture-v3.service": "1eb26a629a6ca6dc34894a2fec2d33c7f522e2aa90551fb0b9dff511295d05d0",
+    "authz_context.py": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a"
+  },
+  "approved_positive_record_source_pins": {
+    "contract_v3.py": "b7d6a0d11dafca33454d0fae85b56a0c288d4c7b64199bdbd8bdf2e82650194a",
+    "native_service_v3.py": "b825ee8d49900175cdc6415285e03120c151a41bc03643784164f9f5edb42ce1",
+    "native_client_v3.py": "46403ccf7c4578d9c337347c34f2b74a378ede1e947dc56042e086db02b1c0ac",
+    "producer_v3.py": "778d3bc5c22e27bde2f804ca34e7f5e17e76f8fe88bae8a0f9e4f0af939b2eb7",
+    "capture_v3.py": "2b36917dc8a3a5442f8d2a91cc8aeb6188638dc83c366e6ce93e26dcf7a11387",
+    "evidence_v3.py": "68aa3176787eac78cd5cdc9c19da00e6c8a8aefee96a9dc4456ce59f34488286",
+    "lab02-data-agent-v3.service": "2c8cc1ee122d8873ca6b13099c77a4e674579d6a03710479861195bca915ab35",
+    "lab02-native-capture-v3.service": "1eb26a629a6ca6dc34894a2fec2d33c7f522e2aa90551fb0b9dff511295d05d0",
+    "authz_context.py": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a"
+  },
+  "source_fix_design_for_root_review": {
+    "recommended_minimal_option": "required_positive_records_from_protected_audit_log",
+    "proposed_explicit_contract_name": "required-positive-records-no-group-completeness-v3a",
+    "approval_status": "approved_by_root_implemented_and_independently_reviewed_offline_real_source_validation_pending",
+    "new_markers": {
+      "event_kind": "native_delegated_positive_proof_complete_event_v3a",
+      "enrollment_kind": "protected_native_delegated_positive_admission_v3a",
+      "kernel_proof_contract": "required-positive-records-no-group-completeness-v3a",
+      "capture_kind": "root_native_delegated_positive_capture_v3a",
+      "receipt_kind": "root_native_delegated_positive_first_acquisition_v3a",
+      "series_kind": "durable_root_native_delegated_positive_series_v3a"
+    },
+    "claim": "The selected positive kernel records required by one factual operation were independently acquired. No assertion that the whole audit event, session or traffic stream is complete.",
+    "required_positive_subsets": {
+      "worker_execution": ["one successful x86_64 SYSCALL execve with actual PID UID parent and executable", "one complete EXECVE with argc=5 and exact python/native_service_v3.py/worker/--fd/accepted_fd arguments", "actual process startticks and boot agreement"],
+      "parent_accept": ["one successful accept or accept4 SYSCALL with actual listener PID UID and returned inherited FD", "one actual matching SOCKADDR", "physical record order and kernel serial before worker EXECVE"],
+      "delegated_connect": ["one successful connect SYSCALL under the actual DMZ worker", "one SOCKADDR matching INTERNAL:9443", "actual native socket and subsequently proved child TLS session"],
+      "inventory": ["one successful uname SYSCALL in the native action interval under the actual worker"],
+      "fixed_fixture_open": ["one successful openat SYSCALL returning the native file FD", "one matching PATH with fixed path device inode and independently captured immutable file object"],
+      "fixed_fixture_read": ["one successful read SYSCALL with the exact open FD and returned byte count", "actual native fixed-file SHA and independently root-captured file size device inode"]
+    },
+    "record_custody_and_availability": [
+      "Preserve every original newline-terminated record and absolute audit-file byte offsets.",
+      "The source baseline must follow an actual LF. Accept only an anchored real kernel record header, including an optional audit node prefix.",
+      "Track earliest actual root acquisition per selected raw record, not first receipt of an incomplete group.",
+      "Proof completion is the maximum acquisition time of the exact required native, authentication, session, kernel, signed-context and independent-clock prerequisites.",
+      "Do not change source occurrence timestamps or infer offsets from request matching or receipts.",
+      "An optional late PROCTITLE or other unused record does not change the fingerprint of the selected proof subset.",
+      "A missing required record stays pending; a duplicate or conflicting required record refuses the suffix. Previously admitted output remains immutable.",
+      "Publish the subset semantics in the profile, capture kind/revision and proof payload; new source pins and enrollment are mandatory."
+    ],
+    "stronger_alternative": {
+      "option": "new_root_owned_audit_realtime_dispatcher_source_retaining_genuine_EOE",
+      "status": "not_selected_by_root_for_this_minimal_fix",
+      "advantages": "Real kernel/audit dispatcher EOE can establish event closure rather than only positive prerequisite support.",
+      "additional_boundary": ["new explicitly enrolled privileged logger and source format", "actual audit dispatcher sender and logger PID start UID boot argv and code pins", "protected input transport and output append FD with a single writer", "durable sequence and complete raw prefix", "kernel and dispatcher/plugin loss and overflow counters", "first receipt for each raw record and EOE, separate from later clocks", "bounded replay, restart/rotation refusal and rollback"],
+      "not_allowed": "Do not synthesize EOE from audit.log, from a client, from a timer or from a guessed complete group."
+    }
+  },
+  "historical_guest_facts_requiring_fresh_preflight": {
+    "account": {"name": "lab02data", "uid": 62020, "gid": 62020, "shell": "/usr/sbin/nologin", "supplementary_group_members": []},
+    "architecture": "x86_64",
+    "kernel": "6.8.0-147-generic",
+    "kernel_config": {"CONFIG_AUDIT": "y", "CONFIG_AUDITSYSCALL": "y", "CONFIG_HZ": "1000"},
+    "public_CA_pem_sha256": "290ca416f74e3d79907c98eb5515f25b385c457f5fcca8346dd821862d523aca",
+    "audit_backlog_limit": 8192,
+    "audit_log_max_file_mib_after_prior_reviewed_change": 64,
+    "evidence": [
+      "deployment/native-state-sensor/validation/native-source-install-20261104T174421Z.json",
+      "deployment/native-state-sensor/validation/native-kernel-audit-clock-preflight-20261104.json",
+      "deployment/native-state-sensor-v2/validation/native-v2-future-audit-capacity-20261104T204653Z.json"
+    ],
+    "current_boot_process_certificate_validity_and_storage_health_are_not_inferred_from_history": true
+  },
+  "minimal_source_package_after_audit_contract_resolution": {
+    "both_guest_code_root": "/opt/lab02/native-state-sensor-v3",
+    "deploy_current_reviewed_V3a_pins_not_archived_EOE_only_pins": true,
+    "code_directory_owner_mode": "root:root 0755; protected root-owned ancestors",
+    "required_code_files_0644_root_root": ["contract_v3.py", "native_service_v3.py", "producer_v3.py", "capture_v3.py", "evidence_v3.py", "lab02-data-agent-v3.service", "lab02-native-capture-v3.service"],
+    "shared_public_dependency": {"path": "/opt/lab02/authz_context.py", "mode": "root:root 0644", "sha256": "d75641a11c68638d515e22b8cf021c61b4fb6dae7ad1507eed8fb9284c9f989a"},
+    "installed_unit_paths": ["/etc/systemd/system/lab02-data-agent-v3.service", "/etc/systemd/system/lab02-native-capture-v3.service"],
+    "unit_mode": "root:root 0644; exact LF bytes also present in code root",
+    "source_byte_normalization": "No CRLF conversion; compare exact deployed bytes against reviewed hashes.",
+    "legacy_v1_v2_files_are_not_replaced": true,
+    "USERS_client_package": {"new_public_directory": "/home/lab02/.local/lib/lab02-native-v3-feasibility", "files": ["contract_v3.py", "native_service_v3.py", "native_client_v3.py"], "imports_do_not_start_listener": true}
+  },
+  "new_context_and_transport": {
+    "root": "/etc/lab02-native-context-v3",
+    "directory_mode": "root:62020 0750 with protected root-owned ancestors",
+    "public_and_service_readable_files_mode": "root:62020 0640",
+    "files": ["enrollment.json", "native-transport.json", "signed-registry.json", "issuer.pub"],
+    "DMZ_own_delegated_leaf_paths": ["/etc/lab02-native-context-v3/tls/active.crt", "/etc/lab02-native-context-v3/tls/active.key"],
+    "DMZ_own_delegated_key_mode": "root:62020 0640; no world access; only this own-role leaf key, never QA/CA/issuer/operator private key",
+    "INTERNAL_outgoing_credentials": [],
+    "enrollment": {
+      "schema_version": 3,
+      "kind": "native_delegated_context_v3",
+      "fresh_actual_fields": ["asset_id", "producer_id UUID", "source_boot_id UUID", "issuer_id", "public_key_sha256", "outgoing_credentials", "source_sha256", "unit_sha256", "transport_sha256"],
+      "fixed_registry_path": "/etc/lab02-native-context-v3/signed-registry.json",
+      "fixed_public_key_path": "/etc/lab02-native-context-v3/issuer.pub",
+      "do_not_reuse_v2_enrollment_bytes": true
+    },
+    "transport": {
+      "schema_version": 3,
+      "fields": ["schema_version", "asset_id", "uid", "python_executable", "fixture_sha256", "allowed_peers", "server_cert", "server_key", "ca_cert"],
+      "remove_legacy_transport_fields": ["remote_client_cert", "remote_client_key"],
+      "python_executable": "derive actual realpath of /usr/bin/python3; historical /usr/bin/python3.12",
+      "server_cert": "/etc/lab02-native/server.crt",
+      "server_key": "/etc/lab02-native/server.key",
+      "ca_cert": "/etc/lab02-native/ca.crt",
+      "DMZ_allowed_peer": "actual enrolled QA client certificate and source IP 10.10.20.10",
+      "INTERNAL_allowed_peer": "actual mapped DMZ service client certificate and source IP 10.10.10.10"
+    },
+    "policy_for_capability_only": "Use a fresh independently signed DEVELOPMENT publication covering actual run time and intended own-role open_session, remote_inventory, inventory and read_fixture scopes. Do not reuse expired tr-11 timestamps, relabel TEST, or infer benign intent from a permitted service certificate.",
+    "issuer_CA_and_operator_private_keys_remain_in_their_existing_protected_authority": true
+  },
+  "TLS_and_fixed_file_preflight": {
+    "minimum_TLS": "1.2",
+    "DMZ_server_name": "dmz-native.lab02",
+    "INTERNAL_server_name": "internal-native.lab02",
+    "required_server_SAN": {"DMZ": ["DNS:dmz-native.lab02", "IP:10.10.10.10"], "INTERNAL": ["DNS:internal-native.lab02", "IP:10.10.30.10"]},
+    "verify": ["actual server/client leaf validity at independently checked clocks", "existing public CA pin and chain", "serverAuth/clientAuth purposes", "public certificate/private-key pairing without printing or persisting private key data", "distinct incoming actor and outgoing service certificate mappings", "root-owned source/config/TLS ancestors; service-group read access only where required"],
+    "fixture": {"path": "/srv/lab02-native/fixture.bin", "requirements": ["root-owned immutable regular single-link file", "bounded size 1..4096 bytes", "same expected SHA, device, inode and full byte size in root custody, native record and audited open/read"], "payload_is_not_written_to_operator_or_model_output": true}
+  },
+  "audit_rule_review_after_source_fix": {
+    "expected_current_mode": "enabled=1, lost=0, backlog=0; read exact current values before and after",
+    "new_key": "lab02_native_v3_uid",
+    "actual_UID_must_match": 62020,
+    "minimum_b64_syscalls": ["execve", "uname", "openat", "read", "connect", "accept", "accept4"],
+    "legacy_rule": "-a always,exit -F arch=b64 -S execve,execveat,uname,openat,read,connect,bind,accept,accept4 -F uid=62020 -k lab02_native_uid",
+    "candidate_new_rule_for_root_review_not_executed": "-A always,exit -F arch=b64 -S execve,uname,openat,read,connect,accept,accept4 -F uid=62020 -k lab02_native_v3_uid",
+    "priority": "Prove actual first-match behavior against the preserved old UID rule. Never assume an appended duplicate rule supplies the new key.",
+    "path_watches": "No blanket filesystem audit/watch is needed for this bounded source: the UID syscall rule must actually return PATH for the fixed open and SOCKADDR for actual accept/connect. A fixture watch alone cannot prove uname, execution or sockets.",
+    "capture_baseline": ["actual boot and actual dedicated UID", "audit status and exact rule bytes/order/hash", "root-owned protected regular audit log with device/inode/start offset", "root file ownership/mode/link/path/FD custody before and after", "source-code/unit/context/fixture metadata and stable running listener PID/start/argv", "independent per-asset clock measurements and their actual first receipt"],
+    "never": ["auditctl -D", "silently replace the old rule", "reset loss counters to manufacture a clean run", "force rotate/delete old logs", "treat missing syscall records as q0", "use an unaudited successful client receipt as kernel proof"]
+  },
+  "bounded_capability_run_after_all_gates": {
+    "purpose": "Development source capability only, not six-state training, accuracy validation or corporate portability evidence.",
+    "source": "USERS 10.10.20.10 using its one enrolled own QA leaf",
+    "parent": "DMZ 10.10.10.10:9443",
+    "child": "INTERNAL 10.10.30.10:9443",
+    "new_client_actions": ["remote_inventory", "remote_inventory", "remote_read_fixture"],
+    "automatic_parent_open_session": true,
+    "idle_gap_s": 0.6,
+    "max_parent_and_child_lifetime_s": 20,
+    "io_timeout_s": 3,
+    "max_commands_per_parent_or_child_including_open": 8,
+    "expected_parent_commands": 4,
+    "expected_child_commands": 4,
+    "no_reconnect_or_fallback_role": true,
+    "required_observations": ["one actual DMZ worker and one accepted parent socket", "one actual DMZ-to-INTERNAL successful connect", "one genuine receiver-minted child SID and one INTERNAL worker/socket reused by both inventories and the read", "two separately audited INTERNAL uname operations", "one independently audited INTERNAL fixed-file open and read", "actual TLS mapping and parent-child link from both protected sources", "separate context-only lineage update; no activity duplication or entity migration", "no claim that application enqueue proves remote delivery"],
+    "acquisition": ["reserve a fresh immutable DEVELOPMENT component before stimulus", "start both root capture baselines before native session activity", "acquire short periodic protected prefixes and actual first receipts without retiming", "preserve missing/unknown/failed records and exact clock receipts", "record observed raw-source tick separation and admitted positive tick separation independently", "stop at fixed completion/timeout and publish unsupported capability explicitly"],
+    "prospective_software_cardinalities_not_forced_labels": {"DMZ_native_rows": 4, "INTERNAL_native_rows": 7, "local_session_open_is_not_remote_session_open": true, "response_queued_is_inventory_only": true},
+    "does_not_establish": ["three positive decision ticks for every state", "twenty memory pairs per left state", "independent campaign counts", "complete benign-session ownership", "physical agent intent", "absence of attacks in sparse windows", "model quality on corporate traffic"]
+  },
+  "cutover_and_rollback_review": {
+    "precutover": ["record the exact actual active/disabled state of old V1/V2 native units; do not assume Nov4 state", "preserve old code/config/registry/keys/rules and service metadata without copying secrets into this plan or Git", "validate new source bytes, systemd unit syntax and source-only imports before any start", "verify all shared nonnative services and network/boundary fingerprints"],
+    "cutover": ["only after storage and audit-source contract gates are resolved", "activate only the new native listener units under the unchanged fixed data port", "leave units disabled for automatic boot unless separately required", "do not restart API LDAP database DNS SSH network or auditd to compensate for a source error"],
+    "rollback": ["stop only the newly activated V3 native unit", "restore the exact previous native unit activation state", "remove only the explicitly added V3 rule by its exact specification if installed, preserving the old rule and order", "retain new source/raw/failed artifacts for review", "confirm existing network, protected services, keys and old raw data remain unchanged"],
+    "no_actual_cutover_or_rollback_executed": true
+  }
+}

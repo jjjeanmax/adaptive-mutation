@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "kind": "read_only_session_window_budget_audit_v3",
+  "audit_date": "2026-11-06",
+  "status": "software_denominator_mismatch_confirmed_future_session_selector_required",
+  "summary": "The frozen r08b policy selector constrains empirical false alerts per known-q0 window, not the fraction of independently confirmed benign full observable sessions with any alert. Session burden is separately reported and compared. A desired 0.05 session budget therefore requires an additional explicit future V3 POLICY constraint; it is not already implemented by max_fpr=0.05.",
+  "scope": {
+    "read_only_sources": true,
+    "existing_code_models_protocols_or_labels_changed": false,
+    "model_fitted_or_calibrated": false,
+    "measured_data_or_private_oracle_opened": false,
+    "vm_network_or_source_collection_action": false,
+    "new_file_only": true,
+    "software_counterexample_is_corporate_measurement": false,
+    "production_or_test_risk_guarantee_claimed": false,
+    "first_twelve_development_source_episodes_blocked_by_this_audit": false,
+    "formal_model_policy_pipeline": "Remains gated on the separately frozen V3 feature, oracle, fitting, calibration, policy and support contracts. Source feasibility is not policy fitting."
+  },
+  "audited_source_sha256_raw": {
+    "probability_calibration.py": "a3069dce529728fd54cc6402e51b03ed713946a4cf65e2c801a8068194d34131",
+    "enterprise_train_r08b.py": "954ef75cb8482569b6f5c645b0b77b92f979add49f13988b8fb9e25a3b810028",
+    "enterprise_runtime_r08b.py": "2161c0e8e6a82f1187cc15e48a79e14948d171587fa931a49fddb05575d83e4b",
+    "receipt_oracle_r08b.py": "9b8afcd9806f9835b540229708c4363c5eef59b5cb60bb039794d27ea3872162",
+    "enterprise_cohort_r08b.py": "f9ccbcfabd5055208675d8f05ec8221caf545b8c58bee64a8730afde3fda7062",
+    "label_memory_r08a.py": "9896ada4f45dd68754d69dea5007cf5e3ec1ebcaff4b8dcc68cdb023742b104d",
+    "config/enterprise_research_r08b.json": "b2b1fb2dde0dfbeb60240bdb139ee471afd9ef2788293ca7e91d2a27550ce29c",
+    "config/enterprise_research_r08b_controls.json": "7cce373b912c5f40af0d9ac5a0edd98146e780d1fe055115f1479e0b71519cd3",
+    "config/enterprise_collection_feasibility_r08b.json": "54f82e0508fea46f470e4f7656e0fc0fc576af14e67de89b1e3ca2a5531120b4"
+  },
+  "code_anchors": [
+    {
+      "path": "probability_calibration.py",
+      "line": 303,
+      "symbol": "_attack_threshold",
+      "finding": "attack=labels>0; negatives counts all known q0 windows. Accepted score ties determine TP/FP, and fp/negatives is compared with max_fpr. No session keys or full-session role roster enter this helper. Refused attack windows remain false negatives; refused q0 windows remain in the normal denominator."
+    },
+    {
+      "path": "probability_calibration.py",
+      "line": 333,
+      "symbol": "select_policy",
+      "finding": "The documented denominator is every known-truth window. The call at line 402 passes window scores, labels and acceptance flags into _attack_threshold. The module documentation at line 11 explicitly calls these empirical window risks."
+    },
+    {
+      "path": "enterprise_train_r08b.py",
+      "line": 205,
+      "symbol": "fit_matched_points",
+      "finding": "Exact unsplit coverage targets are selected on known-label windows. Line 240 calls the same window-level _attack_threshold. Actual group-count support and the diagnostic fraction of groups with any multiclass error at lines 236-245 do not create a full benign-session false-alert constraint."
+    },
+    {
+      "path": "enterprise_train_r08b.py",
+      "line": 401,
+      "symbol": "decision_metrics",
+      "finding": "Reporting separates window binary FPR from session burden. Lines 440 and 480-486 compute any accepted binary attack alert per independently confirmed benign observable session, retain all-refusal and zero-observation roster sessions, and report session coverage separately. Without independently reviewed full-session roles, the benign-session fraction is unavailable rather than inferred from q0 windows."
+    },
+    {
+      "path": "probability_calibration.py",
+      "line": 495,
+      "symbol": "assess_prediction",
+      "finding": "Accepted exact state at line 538 is argmax(p), whereas the operational binary alert at line 542 additionally compares 1-p0 with attack_threshold. Thus accepted q3 and an operational attack alert are not the same output. A budget for the latter cannot by itself bound exact-state q3 recall. Raw active labels and thresholded alerts are also distinguished by controls.operational_burden.labels."
+    },
+    {
+      "path": "receipt_oracle_r08b.py",
+      "line": 396,
+      "symbol": "load_reviewed_session_roles",
+      "finding": "Known full-session roles require independently pinned full-session designation and bounded acquisition review, exact observed-sample inventory, and explicit identity evidence for zero-observation sessions. Omitted observed sessions remain unknown at line 461. Whitelist, planned role, q0 observations or failed ownership evidence are not a full benign-session designation."
+    },
+    {
+      "path": "enterprise_train_r08b.py",
+      "line": 502,
+      "symbol": "_bootstrap",
+      "finding": "The first prespecified contrast aggregates benign-session numerator and denominator within actual connected campaign components, then resamples components. It estimates a between-variant session-burden contrast; it does not select a policy under an absolute 0.05 session ceiling. The second contrast uses window-count six-state confusion matrices."
+    },
+    {
+      "path": "config/enterprise_research_r08b_controls.json",
+      "line": 25,
+      "symbol": "operational_burden_and_matched_operating_points",
+      "finding": "Controls explicitly name session burden and alert episodes per recorded hour as outcomes. Diagnostic coverage targets at line 33 retain the parent constraints; they do not redefine the parent max_fpr window denominator. Operational minimum window coverage remains 0.7."
+    },
+    {
+      "path": "config/enterprise_research_r08b_controls.json",
+      "line": 55,
+      "symbol": "confirmatory_analysis.multiplicity",
+      "finding": "The declared alpha=0.05 is the nominal familywise inferential level for two prespecified contrasts using two-sided 97.5 percent paired-component bootstrap intervals. It is distinct from a false-alert budget. Finite-sample or corporate-transfer guarantees do not follow merely from these nominal interval settings."
+    },
+    {
+      "path": "enterprise_runtime_r08b.py",
+      "line": 161,
+      "symbol": "fit_classifier",
+      "finding": "class_weight=balanced at line 168 balances class-window masses, not equal campaign-component or equal-session influence. The explicit reference-prior calculation at enterprise_train_r08b.py:293-297 uses counts and N/(6*n_q) weights from the actually eligible TRAIN window subset."
+    },
+    {
+      "path": "enterprise_cohort_r08b.py",
+      "line": 90,
+      "symbol": "_components",
+      "finding": "Actor/session/capture/campaign/oracle links union cases into actual dependence components. A new SID, paired episode or public source child is not automatically a new independent component. The conservative same-component rule is also explicit in config/enterprise_collection_feasibility_r08b.json:115-116 and :1376."
+    }
+  ],
+  "distinct_quantities": {
+    "parent_empirical_window_fpr": {
+      "ceiling": 0.05,
+      "numerator": "Accepted binary attack alerts on known-q0 windows.",
+      "denominator": "All known-q0 windows, including refused windows.",
+      "implemented_in_selector": true
+    },
+    "requested_empirical_benign_session_budget": {
+      "ceiling": 0.05,
+      "numerator": "Independently confirmed benign full observable sessions with at least one accepted operational attack alert during the reserved acquisition horizon.",
+      "denominator": "All independently confirmed benign observable sessions in the registered bounded roster; all-refusal and zero-observation sessions stay explicit.",
+      "implemented_in_current_selector": false,
+      "implemented_as_separate_reported_outcome": true,
+      "scope_limit": "A reviewed bounded observable-session acquisition is not whole-host or lifetime behavioural coverage."
+    },
+    "inferential_familywise_alpha": {
+      "nominal_level": 0.05,
+      "contrasts": 2,
+      "two_sided_interval_level_each": 0.975,
+      "unit": "Actual connected campaign component, paired across variants.",
+      "is_window_or_session_false_alert_budget": false
+    }
+  },
+  "executed_minimal_helper_counterexample": {
+    "status": "executed_actual_helper_without_fitting",
+    "helper": "probability_calibration._attack_threshold",
+    "input_recipe": {
+      "scores": "[0.9]*20 + [0.01]*980 + [0.9]*100",
+      "labels": "[0]*1000 + [q for q in range(1,6) for _ in range(20)]",
+      "accepted": "[True]*1100",
+      "max_fpr": 0.05,
+      "input_digest_domain": "UTF-8 json.dumps({scores,labels,accepted,max_fpr},sort_keys=True,separators=(',',':')); no trailing LF",
+      "input_digest_sha256": "222b5f9a07cb6a11b7ea35b26193f479c1d536bebabaca93598f964f3507d6ee"
+    },
+    "helper_output": {
+      "threshold": 0.9,
+      "tp": 100,
+      "fp": 20,
+      "fn": 0,
+      "tn": 980,
+      "recall": 1.0,
+      "fpr": 0.02
+    },
+    "identical_scores_different_session_assignments": [
+      {
+        "assignment": "For normal window index i in range(1000), sid=i%100.",
+        "confirmed_benign_sessions": 100,
+        "normal_windows_per_session": 10,
+        "known_q0_windows": 1000,
+        "false_alert_windows": 20,
+        "empirical_window_fpr": 0.02,
+        "sessions_with_any_false_alert": 20,
+        "empirical_session_false_alert_fraction": 0.2,
+        "window_coverage": 1.0,
+        "session_coverage": 1.0
+      },
+      {
+        "assignment": "For normal window index i in range(1000), sid=i//10.",
+        "confirmed_benign_sessions": 100,
+        "normal_windows_per_session": 10,
+        "known_q0_windows": 1000,
+        "false_alert_windows": 20,
+        "empirical_window_fpr": 0.02,
+        "sessions_with_any_false_alert": 2,
+        "empirical_session_false_alert_fraction": 0.02,
+        "window_coverage": 1.0,
+        "session_coverage": 1.0
+      }
+    ],
+    "interpretation": "A selected window threshold satisfying 0.05 can violate 0.05 per session, without any refusal or coverage change. Session grouping is assigned transparently for this arithmetic software example; no protected real-session role object was forged. Only the actual binary threshold helper is invoked, not full policy selection, model training or a corporate experiment."
+  },
+  "q3_twins_and_counting_units": {
+    "t_definition": "For a recall estimand evaluated on items i with prespecified nonnegative weights w_i and strictly positive total known-q3 weight, t is sum(w_i for known-q3 items in the genuinely matched indistinguishable twin subset) / sum(w_i for all known-q3 items). With zero denominator t is unavailable. The item unit and twin membership must be independently fixed before predictions are inspected.",
+    "current_report_unit": "decision_metrics and the second bootstrap contrast use known-label windows as confusion-matrix items, with unknown estimates counted as misses. Class balancing in TRAIN does not change the reporting unit to sessions or components.",
+    "component_share_is_not_t": "If six of 24 planned q3-supporting components contain a matched twin episode, 6/24=0.25 is a component proportion only. Unequal q3 window counts, actual source eligibility, session rotation, unknown GT and refused decisions prevent treating it as 25 percent of evaluated q3 windows. These are planning examples, not achieved counts.",
+    "paired_episodes": "Six benign twin episodes sharing original actor/capture/campaign roots remain in six mixed attack components; they are not six new independent benign-only components. Distinct actual SIDs remain distinct public sessions while their dependence components remain shared.",
+    "benign_session_denominator": "Every independently confirmed benign full observable SID in primary, twin and background activity enters the session-burden denominator. Background SIDs can enlarge that denominator within already existing mixed components; they do not establish additional component independence.",
+    "budget_localization": "A 0.05 budget over all benign sessions is not a 0.05 conditional budget on the matched-twin subgroup. False alerts may concentrate within the twin subgroup. Nor is a per-session binary alert budget automatically a per-q3-window exact-state error bound. A bound using t and alpha needs compatible evaluation units, weights, matching and the correct conditional false-alert budget; none may be inferred from 25 percent of components.",
+    "state_alert_separation": "The current accepted argmax q3 need not cross the separately selected binary attack-score threshold. Therefore a claim such as R_q3<=1-t*(1-alpha) additionally needs an explicit justified link from the counted correct q3 decision to the alert event constrained by alpha. This audit does not establish that link or a numerical q3 ceiling.",
+    "source_context": "Native source presence, successful transport authentication and approved scope do not prove malicious intent or q0. Reviewed authorized/compromised twins retain independently known labels; unresolved observation is not a reason to relabel or drop the hard case.",
+    "memory_support": "label_memory_r08a._statistics at line 209 separately counts actual valid consecutive endpoint pairs and independent components per left state. More SIDs or repeated windows do not by themselves supply the required ten independent TRAIN components or cross-session transition pairs."
+  },
+  "required_future_v3_policy_contract_before_formal_policy_fitting": [
+    "Add an explicit, separately named max_confirmed_benign_session_false_alert_fraction=0.05 constraint to the NEW V3 POLICY selector and versioned artifact validation; current frozen r08b code/artifacts remain unchanged.",
+    "Keep the parent empirical q0-window max_fpr=0.05 constraint, selective-risk ceiling, source/applicability gates, independent support minima and operational min_window_coverage=0.7. The session constraint is additional and must not silently relax or rename any parent constraint.",
+    "Select candidates using a separately admitted full benign-session POLICY roster, actual complete V3 public session keys including source family/epoch/run/reference clock/scope, and all decisions within independently reserved acquisition bounds. q0 window truth, a permit, a client plan or an unresolved role is not full-session benign truth.",
+    "Compute session numerator as any accepted operational binary attack alert in the session. Preserve all-refusal, zero-observation, unknown-role, unresolved-SID, failed-source and exposure accounting, with session/window and state-specific coverage alongside burden. Refusal or missing telemetry must not be presented as successful healthy recognition.",
+    "Freeze window and session coverage comparisons, acquisition horizon, twin strata and aggregation weights before selection. If no candidate meets both empirical budgets and retained support/coverage constraints, report unavailable instead of selecting a looser policy.",
+    "Use POLICY only to choose thresholds; retain separate CALIBRATION, immutable sealed TEST predictions and independent role/GT review. Report TEST achieved session and window burden, component uncertainty and any violations without retuning or claiming that empirical POLICY feasibility guarantees population or company-level risk.",
+    "Distinguish the session false-alert budget from the nominal alpha used for inferential multiplicity. Any theoretical bound for q3 must state compatible item weights and matched-subgroup false-alert assumptions explicitly."
+  ],
+  "validation": {
+    "method": "Read source contracts and code; execute only the existing pure binary threshold helper on explicit synthetic score arrays; compute transparent any-alert-per-session arithmetic.",
+    "expected_counterexample_assertions": [
+      "Both assignments have identical threshold=.9, window FP=20/1000=.02 and complete acceptance.",
+      "Spread assignment has 20/100=.20 sessions with alerts; clustered assignment has 2/100=.02.",
+      "No full-session selector constraint or population-risk guarantee is inferred."
+    ],
+    "new_tests_added": false,
+    "new_model_or_policy_artifact_created": false
+  }
+}
