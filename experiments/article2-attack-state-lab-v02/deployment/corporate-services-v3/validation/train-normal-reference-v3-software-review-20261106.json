@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "kind": "train_normal_reference_v3_software_review",
+  "review_date": "2026-11-06",
+  "scope": "Authority-free numerical TRAIN reference helper; software validation only.",
+  "status": "software_review_passed_no_empirical_fit",
+  "reviewed_artifacts": {
+    "helper": {
+      "path_from_lab": "deployment/corporate-services-v3/train_normal_reference_v3.py",
+      "raw_sha256": "7d634af6dd88fdd9b7487627267882cb5b3cb40b5b0e66f970c874330f96a6a7"
+    },
+    "focused_tests": {
+      "path_from_lab": "tests/test_train_normal_reference_v3.py",
+      "raw_sha256": "9011a3a11ba1370397c5e2c0bb29d5c91e6d2b130061e7a27e10ea5686b482aa"
+    },
+    "feature_contract": {
+      "path_from_lab": "deployment/corporate-services-v3/causal_features_v3.py",
+      "raw_sha256": "720b8566a76f66dafd4e84d54a746c781f59bbbfe3d9f5ffe4abe22b914f0ed3"
+    },
+    "reused_robust_numeric_core": {
+      "path_from_lab": "contextual_baseline.py",
+      "raw_sha256": "8cd0f1518948cb3d989a1a6fa02e838e9c67235112af2caf464a766b61d94572"
+    },
+    "parent_protocol": {
+      "path_from_lab": "config/enterprise_research_r08b.json",
+      "sha256_domain": "UTF-8 bytes after CRLF to LF normalization",
+      "sha256": "b2b1fb2dde0dfbeb60240bdb139ee471afd9ef2788293ca7e91d2a27550ce29c"
+    }
+  },
+  "validation": {
+    "focused_command_from_lab": "python -B -m unittest tests.test_train_normal_reference_v3 -q",
+    "focused_tests_passed": 21,
+    "independent_peer_focused_tests_passed": 21,
+    "root_independent_focused_tests_passed": 21,
+    "root_combined_V3_tests": {
+      "passed": 245,
+      "elapsed_seconds": 54.587,
+      "exit_code": 0,
+      "scope": "Combined V3 software suite reported by root on these helper and test hashes."
+    },
+    "fixtures": "Explicit structural source-boundary software fixtures; neither actual kernel/source custody nor independently benign enterprise sessions are established by them.",
+    "material_review_fixes": [
+      {
+        "issue": "Unbridged reference clocks could otherwise be mixed or aliased.",
+        "result": "Fit requires one externally enrolled reference_clock_id; transform refuses a different reference clock."
+      },
+      {
+        "issue": "Count and rate baselines cannot mix unequal window exposure.",
+        "result": "Fit and transform require the same prospectively reserved fixed window width."
+      },
+      {
+        "issue": "The parent duration floor does not approve a typed HTTP latency scale in milliseconds.",
+        "result": "HTTP latency observations, TRAIN median imputation and availability mask are retained; its normal deviation remains unavailable until a typed floor is prospectively approved. No guessed 1 ms or flattened 1000 ms scale is used."
+      }
+    ],
+    "other_covered_boundaries": [
+      "Exact sealed V3 feature/window pairing and one source family per reference.",
+      "TRAIN-only annotations, an externally supplied TRAIN inventory digest and separately named label/component/public-context provenance descriptors.",
+      "Original current-event, session-decision-window and component alias rejection; legitimate previous-window history remains usable.",
+      "Normal statistics and known route/object sets use q0 TRAIN annotations only; numeric imputation medians use all observed TRAIN rows.",
+      "Missing and all-missing TRAIN columns retain explicit masks and unavailable statistics; later observability does not create a missing TRAIN normal reference.",
+      "Public context fallback and per-feature availability support are explicit; transforms do not update the frozen reference.",
+      "Strict JSON persistence rejects duplicate/nonfinite members, semantic drift and unauthorized fixture use; externally pinned RAW and canonical digest domains are separate."
+    ]
+  },
+  "normal_profile_support": {
+    "minimum_q0_TRAIN_windows": 30,
+    "minimum_distinct_source_SID_epochs": 10,
+    "minimum_independently_supplied_components": 3,
+    "session_count_basis": "Source family, actual asset/boot/producer epoch and server SID; run aliases do not create additional sessions.",
+    "feature_availability_support": "Reported separately for each feature. No additional per-feature protocol minimum is silently introduced.",
+    "independent_component_or_q0_role_attested_by_helper": false
+  },
+  "external_prerequisites": [
+    "Independent source custody, labels, full-session benign role and actual campaign-component dependency review.",
+    "Externally reserved TRAIN inventory and all four prospective cohort inventories before any actual fitting under the parent protocol.",
+    "Prospectively frozen feature/floor, source-family, reference-clock and exposure contracts; chronological downstream-part boundaries remain unchanged."
+  ],
+  "limits": {
+    "authority": "none",
+    "digest_or_q0_annotation_is_attestation": false,
+    "actual_experimental_data_fitted": false,
+    "classifier_fitted": false,
+    "calibration_or_policy_selected": false,
+    "TEST_data_opened": false,
+    "guest_or_network_actions_performed_for_this_validation": false,
+    "new_accuracy_or_enterprise_applicability_claim": false,
+    "old_protocols_models_source_contracts_or_measurements_modified": false,
+    "interpretation": "Passing software tests establishes these numerical and contract guards. It does not establish real source compatibility, traffic accuracy, calibrated confidence, phase identifiability or deployment readiness."
+  }
+}
