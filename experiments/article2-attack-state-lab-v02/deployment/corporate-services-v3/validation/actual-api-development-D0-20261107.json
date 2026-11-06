@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "kind": "actual_emulated_API_V3_development_collection_checkpoint",
+  "date": "2026-11-07",
+  "code_base_commit": "d961a5bdad75079c4bbd021560cadc3535a3aaa1",
+  "status": "source_and_session_reconciliation_verified_normal_resource_contract_failed",
+  "scope": {
+    "platform": "one EVE-NG emulated corporate network with real Linux services",
+    "client": "USERS-QA ordinary own-account HTTPS client through DMZ to INTERNAL API",
+    "measured_load_arm": "one bounded 1 request/second block, five browsers, ten steady seconds",
+    "model_fitted_or_calibrated": false,
+    "new_attack_state_accuracy_measurement": false,
+    "benign_or_attack_phase_truth_established_by_request_success": false,
+    "formal_TRAIN_CALIBRATION_POLICY_TEST_collected": false,
+    "twelve_preregistered_DEVELOPMENT_components_completed": false,
+    "independent_campaign_count_inferred_from_browser_or_SID_count": false,
+    "real_production_corporate_transferability_established": false
+  },
+  "actual_acquisition": {
+    "polls_completed": 25,
+    "poll_cadence_seconds": 2,
+    "independent_clock_capsules": 26,
+    "full_original_poll_and_receipt_series_retained": true,
+    "first_prefix_verified_empty_before_automatic_client_launch": true,
+    "client_launched_automatically_on_READY_in_same_local_controller": true,
+    "client_launch_count": 1,
+    "collector_exit_code": 0,
+    "client_exit_code": 0,
+    "acquisition_artifact_bytes": 5871786,
+    "artifact_size_semantics": "Total files under this acquisition directory at collector completion, before derived analysis reports, including original polls and copied verification inputs; not unique network traffic, native-audit volume or a 20-RPS storage estimate.",
+    "collector_body_raw_sha256": "232584bc109ae71361e58e62429da3f32b93daec4722255a1402d4cffd5fa466",
+    "new_source_factory_raw_sha256": "bfaed1cdeeae7b812b08b4f83b6253b50deddaa5aaa050c71259de559d453fb5",
+    "automatic_controller_raw_sha256": "1f2e1e2d13323cf7d9d950803e7fe3980df935146e42ee7b3536b723c8248b39",
+    "client_operator_raw_sha256": "0255617a58e87a4920c692882306b08b156c3f8a5ff7fe5039270575c904ce88",
+    "profile_canonical_sha256": "094b15c9c7cc3d76b9b706b5d22d944f5efc0e7f0435f5e89e0e8036c89997e0",
+    "complete_input_inventory_canonical_sha256": "6681083d5b6dfbf51308bb78c094b9a52c6848d2886c5d3988ca36df872c6f50",
+    "complete_input_inventory_raw_sha256": "06e6e5edaee43e518727d984dd9c507c424e6b8a548a8878fa3d6b7ca9071c0c"
+  },
+  "client_report_separate_from_source_confirmation": {
+    "complete_ledger_rows": 25,
+    "warmup_rows": 15,
+    "measurement_rows": 10,
+    "nominal_measurement_slots": 10,
+    "recorded_measurement_slots": 10,
+    "unrecorded_planned_slots": 0,
+    "transport_failures": 0,
+    "partial_tail": false,
+    "reported_public_SID_count": 10,
+    "browser_count": 5,
+    "own_principal_count": 1,
+    "reported_steady_invocation_rate_per_second": 1.0,
+    "reported_steady_body_completion_rate_per_second": 1.0,
+    "rate_semantics": "Client event timestamps in its completed ten-second monotonic interval; HTTP completion alone does not establish successful server-confirmed goodput.",
+    "whole_session_or_continuous_process_custody_proved": false
+  },
+  "source_reconciliation": {
+    "status": "exact_typed_VerifiedAPIBatchV3_full_series_and_nine_field_join_passed",
+    "verified_journal_records": 25,
+    "uniquely_matched_client_response_claims": 25,
+    "unmatched_session_bearing_source_records": 0,
+    "verified_sessionless_records": 0,
+    "warmup_application_status_counts": {"200": 15},
+    "measurement_application_status_counts": {"200": 7, "404": 3},
+    "source_matched_measurement_completion_rate_per_client_steady_second": 1.0,
+    "source_confirmed_expected_outcome_rate_per_client_steady_second": 0.7,
+    "expected_outcome_count": 7,
+    "unexpected_status_count": 3,
+    "unexpected_status_route": "GET /api/items/1",
+    "unexpected_status_interpretation": "The source and client agree on three 404 application results. The frozen store filters item_id by authenticated owner; these journals alone cannot distinguish a nonexistent object from an object owned by someone else. The expected-200 normal resource contract did not hold and is not changed after observing the results.",
+    "separate_readonly_fixture_diagnosis": {
+      "method": "One forced read-only PostgreSQL transaction after the completed acquisition; only item_id and owner returned.",
+      "item_1_owner": "alice",
+      "items_owned_by_actual_client_principal_emp_tr": 0,
+      "conclusion": "GET /api/items/1 correctly returns 404 for emp_tr under the deployed owner filter. The client normal-resource expectation was invalid; the list route can still return 200 with an empty list.",
+      "database_client_contract_or_original_D0_modified": false
+    },
+    "browser_lineages_verified": 5,
+    "distinct_anonymous_SIDs": 5,
+    "distinct_authenticated_SIDs": 5,
+    "measurement_rows_continuing_their_own_post_login_SID": 10,
+    "SID_linkage_method": "Original browser coordinates joined through unique server correlation claims and actual server before/after session and authentication facts; not IP or shared principal equality.",
+    "expected_status_contract_fixed_before_analysis": {
+      "GET /api/session": [200],
+      "POST /api/login": [200],
+      "GET /api/items": [200],
+      "GET /api/items/1": [200]
+    },
+    "HTTP_5xx_counted_as_goodput": false,
+    "server_exposure_inferred_from_client_steady_interval": false,
+    "one_way_network_latency_or_fsync_commit_time_measured": false
+  },
+  "timing": {
+    "measurement_client_self_reported_body_completion_RTT_ms": {
+      "count": 10,
+      "median": 25.2858285,
+      "p95": 33.729155999999996,
+      "max": 35.476866
+    },
+    "source_proof_ready_delay_from_request_start_seconds": {
+      "count": 25,
+      "median": 1.6670444011688232,
+      "p95": 1.9480649471282958,
+      "max": 2.252091646194458
+    },
+    "source_proof_ready_delay_clock_upper_bound_seconds": {
+      "median": 1.667910099029541,
+      "p95": 1.9490317344665526,
+      "max": 2.252957344055176
+    },
+    "source_occurrence_reference_clock_halfwidth_ms": {"min": 0.8082389831542969, "max": 0.9667873382568359},
+    "offline_full_series_verification_elapsed_seconds": 2.056967900000018,
+    "interpretation": "Proof delay is measured for this source and collector under the bracketed clock model. It is not online estimator latency, a guaranteed two-second bound, one-way network latency or an fsync commit rate."
+  },
+  "attempt_accounting": {
+    "earlier_empty_baseline": {
+      "polls": 25,
+      "clock_capsules": 26,
+      "verified_server_records": 0,
+      "status": "verified_empty_series_completed_before_late_probe",
+      "profile_canonical_sha256": "614370565668cc6b193ee38e406c1face7281a6ff8b1e7d29dc0cfcd71455fb9",
+      "complete_input_inventory_canonical_sha256": "dfe2b3936057d381c9c42206f8950d77b5bee0ca1eab6a717937f08c0618d62c"
+    },
+    "late_probe": {
+      "client_exit_code": 0,
+      "status": "not_server_confirmed_by_earlier_empty_series",
+      "reason": "Manual READY delivery and subsequent launch occurred after the final scheduled capture.",
+      "client_and_original_server_journal_retained": true,
+      "counted_as_confirmed_or_silently_repeated": false
+    },
+    "synchronization_correction": "One ordinary API V3 stop/start created a new producer while retaining the original journal; the corrected run couples READY directly to client Popen without a model or message delivery in the timing path.",
+    "old_producer_or_test_data_overwritten": false
+  },
+  "software_checkpoint": {
+    "V3_tests_passed_before_this_acquisition": 262,
+    "code_base_CI_run": 42266890996,
+    "code_base_CI_conclusion": "success",
+    "software_fixtures_or_HTTP_success_used_as_state_accuracy": false
+  },
+  "private_evidence_sha256": {
+    "new_actual_API_producer_receipt": "99d79e0a98d5d1feee43a5f2ab123bcfc58e2f9b538f6a31b311e8fc5eabe5ad",
+    "new_root_client_input_receipt": "5ecd359d6e20a39ae53be4cb3a23f050eb937c83bbecd31bb090d982f9873119",
+    "automatic_handshake_result": "0a32b5aad7cdde06adbfe2253aba0117e0e5f9da371c8746ff9305041dc6a82c",
+    "actual_client_and_original_bytes_receipt": "08d2482ebea13b54a43fbabae8f0056826ac00bfa063b6fc04403be5f77cac89",
+    "typed_batch_serialized_audit_export": "8e5df19f1d5acc05f8708b7fff4bce48a0de8090f12fa3a2e0b308d49e95bb70",
+    "expected_200_metric_reservation": "aa945eff90231230cbf33b9a8b2ee05ad40a682c57c3f84755073dd7ab389d30",
+    "source_confirmed_load_metrics": "17e9d8a1715e207c1845f9f8141345e4e4fb93731ab01755994abd6b119ebb0c",
+    "actual_one_RPS_summary": "66bb8e4903242d70b570bee22459f043cd289950698c98cb89ada1b6da14efbf",
+    "actual_browser_SID_lineage": "072b0afd1a9e391d7a29bc06baa0a2697fb2b2e57e64515570c6350ff7f3f60e",
+    "actual_timing_summary": "8a488d6b25992c36350c5f9157a92db7727979e05fdb6532dc66ca25bb20c6f7",
+    "separate_readonly_item_owner_diagnosis": "fa15666ba06e24f5a7c49a2fd69366c870721d63b25f97185a7e40d2bda97421",
+    "late_probe_receipt": "55040ee772f72fee3fbe0f0d11a35d59199b8e51ab3fa824e0da17613c9325b4"
+  },
+  "private_payloads_published": false,
+  "remaining_before_formal_collection": [
+    "Freeze a valid own-resource normal client/fixture contract before a new acquisition; retain this failed expected-200 arm unchanged.",
+    "Measure 5/20-RPS arms and native-family proof latency, complete storage growth and processing cost with a fixed cadence.",
+    "Demonstrate normal native observations, same-child-SID repeated inventory/read and client/server attribution in the preregistered DEVELOPMENT components.",
+    "Freeze semantic and support decisions before chronological formal data collection, fitting, calibration and a sealed TEST evaluation."
+  ]
+}
