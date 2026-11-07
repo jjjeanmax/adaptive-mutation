@@ -1,4 +1,7 @@
-"""Finite control metadata only; no simulated source events, states or VM."""
+"""Finite control metadata and signed software-factory overlap regression.
+
+The source fixtures are constructed test data, never VM measurements or truth.
+"""
 import copy
 from dataclasses import replace
 from pathlib import Path
@@ -59,5 +62,64 @@ class FiniteJointV4eTests(unittest.TestCase):
         self.assertEqual(joint.POLICY.HTTP_soft_timeout_seconds+joint.POLICY.HTTP_kill_grace_seconds,60)
         self.assertEqual(joint.POLICY.API_source_polls,40);self.assertEqual(joint.POLICY.native_source_span_limit_seconds,60)
         with self.assertRaises(joint.SupervisionError):replace(joint.POLICY,HTTP_soft_timeout_seconds=60).validate()
+
+class GenuineClockBindingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tests import test_api_capture_admission_v3 as api_fixture
+        from tests import test_native_v3a_positive_records as native_fixture
+        cls.api_fixture=api_fixture;cls.native_fixture=native_fixture
+        api_fixture.APICaptureAdmissionV3Tests.setUpClass()
+        cls.addClassCleanup(api_fixture.APICaptureAdmissionV3Tests.tearDownClass)
+        native_fixture.NativePositiveRecordsV3aTests.setUpClass()
+        cls.addClassCleanup(native_fixture.NativePositiveRecordsV3aTests.tearDownClass)
+
+    def setUp(self):
+        self.api=self.api_fixture.APICaptureAdmissionV3Tests('runTest');self.api.setUp()
+        self.addCleanup(self.api.doCleanups)
+        self.native=self.native_fixture.NativePositiveRecordsV3aTests('runTest');self.native.setUp()
+        self.addCleanup(self.native.doCleanups)
+        self.api.fixture.request();self.api.fixture.request()
+        self.api_batch=self.api.batch(self.api.enrollment())
+        f=self.native_fixture
+        self.native_batch=self.native.batch([('DMZ',self.native.snapshot('DMZ'),f.T+2.1),
+            ('INTERNAL',self.native.snapshot('INTERNAL'),f.T+2.2)])
+        self.enrollment=self.native.f.enrollment()
+        self.background=[e['fact']['event_id']for e in self.api_batch.authorized_record()['events']]
+
+    def summary(self,enrollment=None):
+        return joint.source_overlap_summary(self.api_batch,self.native_batch,
+            native_enrollment=self.enrollment if enrollment is None else enrollment,
+            background_source_event_ids=self.background)
+
+    def test_native_series_without_top_level_clocks_uses_exact_enrollment(self):
+        record=self.native_batch.authorized_record()
+        self.assertNotIn('reference_clock_id',record);self.assertNotIn('run_origin_epoch',record)
+        result=self.summary()
+        self.assertGreater(result['native_activity_facts'],0)
+        self.assertEqual(result['matched_background_source_facts'],2)
+        # The two independently constructed families occupy disjoint fixture times.
+        self.assertFalse(result['all_native_activity_inside_positive_background_extent'])
+        self.assertTrue(all(b['background_possible_count']==0 for b in result['fixed_two_second_bins_including_zero_bins']))
+        self.assertFalse(result['continuous_load_or_assigned_equals_achieved_proved'])
+
+    def test_other_genuine_enrollment_origin_or_clock_cannot_rebind_series(self):
+        f=self.native_fixture
+        for key,value in (('run_origin_epoch',f.T-.3),('reference_clock_id','different-real-fixture-clock')):
+            profile=copy.deepcopy(self.native.f.profile)
+            profile['native_delegated_admission_v3'][key]=value
+            other=f.evidence.verify_enrollment(profile,expected_profile_sha256=f.c.sha(f.c.canonical(profile)))
+            with self.assertRaisesRegex(joint.SupervisionError,'series_enrollment_profile_mismatch'):
+                self.summary(other)
+
+    def test_detached_mutated_profile_is_not_a_capability_and_getter_is_sealed(self):
+        detached=self.enrollment.authorized_record()
+        detached['profile']['native_delegated_admission_v3']['run_origin_epoch']=0.
+        detached['profile']['native_delegated_admission_v3']['reference_clock_id']='mutated'
+        with self.assertRaisesRegex(joint.SupervisionError,'genuine_native_enrollment_required'):
+            self.summary(detached)
+        self.assertEqual(self.enrollment.authorized_record()['profile']['native_delegated_admission_v3']['reference_clock_id'],'fixture-clock')
+        self.assertEqual(self.summary()['matched_background_source_facts'],2)
+
 
 if __name__=='__main__':unittest.main()

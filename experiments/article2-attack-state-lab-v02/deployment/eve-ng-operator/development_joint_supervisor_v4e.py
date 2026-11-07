@@ -137,7 +137,7 @@ def actual_API_release_budget(ready,*,now_epoch,expected_run_id,expected_produce
     need(remaining>=70,'actual_API_READY_slack_below_five_seconds_no_HTTP_or_native_release')
     return {'kind':'actual_joint_API_release_budget_v4e','checked_reference_epoch':now_epoch,'remaining_seconds':remaining,'owned_HTTP_physical_bound_seconds':60,'launch_seconds':5,'actual_extra_slack_seconds':remaining-65,'control_only_not_source_evidence':True}
 
-def source_overlap_summary(api_batch,native_batch,*,background_source_event_ids,foreground_source_event_ids=()):
+def source_overlap_summary(api_batch,native_batch,*,native_enrollment,background_source_event_ids,foreground_source_event_ids=()):
     """Bound activity by positive genuine HTTP facts, never by assigned RPS.
 
     The extent between first/last matched background facts does not certify
@@ -150,7 +150,17 @@ def source_overlap_summary(api_batch,native_batch,*,background_source_event_ids,
     _,native_provider=native_collection._comparison_module().native_providers()
     need(type(api_batch)is provider.VerifiedAPIBatchV3 and type(native_batch)is native_provider.VerifiedNativeV3Series,'genuine_complete_source_families_required_for_load_overlap')
     a,n=api_batch.authorized_record(),native_batch.authorized_record()
-    need(a['reference_clock_id']==n['reference_clock_id'],'common_actual_reference_clock_required')
+    need(type(native_enrollment)is native_provider.NativeV3Enrollment,'genuine_native_enrollment_required_for_clock_binding')
+    enrolled=native_enrollment.authorized_record()
+    need(enrolled['profile_sha256']==n['profile_sha256'],'native_series_enrollment_profile_mismatch')
+    # Reuse the original provider's full canonical profile hash and closed
+    # enrollment checks. A detached/mutated JSON copy is never sufficient.
+    enrolled=native_provider.verify_enrollment(enrolled['profile'],
+        expected_profile_sha256=n['profile_sha256']).authorized_record()
+    # NativeV3Series intentionally carries only the profile digest. Its clock
+    # namespace is authenticated by the separate exact bound enrollment.
+    native_clock=enrolled['profile']['native_delegated_admission_v3']
+    need(a['reference_clock_id']==native_clock['reference_clock_id'],'common_actual_reference_clock_required')
     wanted=set(background_source_event_ids);foreground=set(foreground_source_event_ids)
     need(not wanted&foreground and len(foreground)==len(foreground_source_event_ids),'HTTP_background_and_foreground_must_remain_disjoint')
     events=[e for e in a['events']if e['fact']['event_id']in wanted]
@@ -168,7 +178,7 @@ def source_overlap_summary(api_batch,native_batch,*,background_source_event_ids,
         possible=sum(e['occurred_interval_upper_epoch']>=lo and e['occurred_interval_lower_epoch']<=hi for e in values)
         return {'definitely_inside_source_event_count':definite,'possibly_inside_source_event_count':possible,
           'RPS_lower':None if hi<=lo else definite/(hi-lo),'RPS_upper':None if end_lo<=start_hi else possible/(end_lo-start_hi)}
-    anchor=n['run_origin_epoch'];first=math.floor((lo-anchor)/2);last=math.ceil((hi-anchor)/2);bins=[]
+    anchor=native_clock['run_origin_epoch'];first=math.floor((lo-anchor)/2);last=math.ceil((hi-anchor)/2);bins=[]
     for index in range(first,last):
         begin,finish=anchor+2*index,anchor+2*(index+1)
         bins.append({'window_index':index,'reference_interval_epoch':[begin,finish],

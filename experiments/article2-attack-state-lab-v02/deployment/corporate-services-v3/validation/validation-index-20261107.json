@@ -156,6 +156,29 @@
       "status": "software_PASS_actual_joint_pending",
       "path": "deployment/corporate-services-v4/validation/joint-source-and-phase-entries-software-20261107.json",
       "sha256_raw": "271401f36000aaf6aaa4bb4c7a0701d4c26d39f43dbd3472f34e9bfcb387e6f0"
+    },
+    {
+      "id": "joint-V4e-common20-single-qualification-derived-20261107",
+      "date": "2026-11-07",
+      "evidence_scope": "single_actual_joint_source_acquisition_and_offline_same_data_verification_not_accuracy",
+      "status": "source_and_derived_verification_PASS_original_postprocessing_HOLD_preserved",
+      "path": "deployment/eve-ng-operator/validation/joint-development-V4e-common20-qualification-derived-PASS-20261107.json",
+      "sha256_raw": "f716fb88ebabe2b00511506781825bf39521c95a6eeda5f6421273e9d533b31c"
+    },
+    {
+      "id": "DEV-source-visibility-completed-20261107",
+      "date": "2026-11-07",
+      "evidence_scope": "genuine_source_causal_counterfactual_visibility_not_actual_admission_or_GT",
+      "status": "complete_7_API_5_native",
+      "path": "deployment/eve-ng-operator/validation/DEV-source-visibility-audit-20261107.json",
+      "sha256_raw": "b2709ca13a9dd5a0c4abbd860c3fd131661b18ea80b85a86bcee2f30188d708f",
+      "API_records": 3736,
+      "API_nonempty_entity_windows": 1053,
+      "native_records": 46,
+      "native_nonempty_entity_windows": 18,
+      "known_phase_labels_approved": 0,
+      "model_fit_count": 0,
+      "historical_partial_and_pause_claim_correction_preserved": true
     }
   ],
   "API_D0_current_measured_checkpoint": {
@@ -594,6 +617,57 @@
       "path": "deployment/corporate-services-v4/validation/lab03-diagnostic-format-20261107.json",
       "sha256_raw": "4e158570e5f8ff3b6e1cb2c38aa531172001e50719746cb7c783eea8bd5f4959",
       "real_prediction_available": false
+    },
+    "later_single_joint_V4e_common20_qualification": {
+      "date": "2026-11-07",
+      "status": "actual_sources_acquired_and_offline_derived_verified_original_HOLD_preserved",
+      "evidence_path": "deployment/eve-ng-operator/validation/joint-development-V4e-common20-qualification-derived-PASS-20261107.json",
+      "evidence_sha256_raw": "f716fb88ebabe2b00511506781825bf39521c95a6eeda5f6421273e9d533b31c",
+      "API_events": 919,
+      "native_events": 13,
+      "background_steady_seconds": 45,
+      "background_nominal_RPS": 20,
+      "background_achieved_RPS": 19.822222222222223,
+      "background_source_confirmed_measurement_200": 892,
+      "explicit_skipped_slots": 8,
+      "native_activity_count_inside_positive_background_extent": 12,
+      "same_child_inventory_read_counts": [
+        2,
+        2
+      ],
+      "background_source_count_during_native_activity": 245,
+      "native_activity_duration_interval_seconds": [
+        12.217452764511108,
+        12.22184157371521
+      ],
+      "matched_background_RPS_over_native_activity_interval": [
+        20.04607885990823,
+        20.05327990394763
+      ],
+      "fixed_two_second_bins_background_counts": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "continuous_HTTP_coverage_or_operational_age_proved": false,
+      "original_result_status": "HOLD",
+      "original_result_sha256_raw": "84a1d48ea865a38dbbb912517fa02b0f6053ecb15d485eb8d75b483e7e69546e",
+      "new_offline_derived_result_sha256_raw": "a9404f21bb58bd80377c02e18b48d81346d4b74e3a62eb149312060f7500e5ef",
+      "new_live_retries": 0,
+      "original_DEV_components_replaced": 0,
+      "full16_executed": false,
+      "model_fit_count": 0,
+      "all_six_collection_gates_remain_PARTIAL": true
+    },
+    "completed_visibility_audit": {
+      "path": "deployment/eve-ng-operator/validation/DEV-source-visibility-audit-20261107.json",
+      "sha256_raw": "b2709ca13a9dd5a0c4abbd860c3fd131661b18ea80b85a86bcee2f30188d708f",
+      "full_runtime_and_API_parent_history_executed": false,
+      "known_phase_labels_approved": 0
     }
   },
   "current_V4_public_raw_code_and_recipe_pins": {
@@ -659,10 +733,10 @@
       "deployment/corporate-services-v4/development_http_progression_v4e.py": "c582891d0621bb448f6d66d0a7de12cd6ed4bc528aef046865136e0333d0d0bf",
       "deployment/eve-ng-operator/api_development_collection_v4e.py": "e3e42dfeb41294935bae7ccbc334f95b44de8f679279f4b2246ba3a5f3de8017",
       "deployment/eve-ng-operator/api_development_collection_policy_v4e.json": "53089becf3331d73dcc797066a4b843254973795abfebba42a16dee6fdbe06bd",
-      "deployment/eve-ng-operator/development_joint_supervisor_v4e.py": "f8eb4b7def7163b124154fd3e84129601d2710123123e33c3745de7b4ed9f8cb",
+      "deployment/eve-ng-operator/development_joint_supervisor_v4e.py": "b76fa347fba8f03e92b291092cd832bebafad738d885377931810fc33280255b",
       "tests/test_api_development_collection_v4e.py": "92e95955f0643e9495e3bb046d91f78448a98fe1c55b14eb97adef481696c0c5",
       "tests/test_development_clients_v4e.py": "37135f515594be82b5b8516d4fdb7ff94b57dc95ef794951e82c77cab3d63a97",
-      "tests/test_development_joint_supervisor_v4e.py": "d6dc3c717f9e2bef9a6ed43276925e1e9e1c602fb64990af2e238cfe3e4c5a4b",
+      "tests/test_development_joint_supervisor_v4e.py": "bddf6c08eeeeb6a2c20c9ead0d0bd8b8b4a6f82d4897172d49db77b041bfbc37",
       "tests/test_phase_entry_normalization_v4.py": "52dc97dc95f0b37745f8afc8ba6fa953adc7d9b1be102ec2d0ddc154d6b98c45"
     },
     "test_only_checkout_byte_normalization": {

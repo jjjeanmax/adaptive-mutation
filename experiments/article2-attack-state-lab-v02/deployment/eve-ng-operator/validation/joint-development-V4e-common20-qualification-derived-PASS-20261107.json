@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "kind": "actual_joint_V4e_common20_single_engineering_qualification_derived_report",
+  "date": "2026-11-07",
+  "run_id": "3d80de55-c2c3-5a33-8d00-a8941901f555",
+  "status": "source_acquisition_and_same_data_derived_verification_PASS_NOT_estimator_accuracy",
+  "original_acquisition_result": {
+    "status": "HOLD",
+    "failure": "postprocessing KeyError: native series has no top-level clock/origin; separate genuine enrollment was required",
+    "sha256_raw": "84a1d48ea865a38dbbb912517fa02b0f6053ecb15d485eb8d75b483e7e69546e",
+    "bytes_preserved": true
+  },
+  "new_offline_derived_result": {
+    "status": "offline_same_original_capture_joint_source_verification_PASS_NOT_accuracy",
+    "sha256_raw": "a9404f21bb58bd80377c02e18b48d81346d4b74e3a62eb149312060f7500e5ef",
+    "operator_sha256_raw": "59a7b54bd43a56073d9af922631b64c7a4b942a633e719f32bb70429419f1212",
+    "same_original_capture_only": true,
+    "source_factories_and_all_original_client_file_hashes_reverified": true
+  },
+  "postprocessor_fix": {
+    "change": "explicit genuine NativeV3Enrollment, exact series profile SHA and original full canonical enrollment verification; clock namespace and origin only from that bound profile",
+    "module": "deployment/eve-ng-operator/development_joint_supervisor_v4e.py",
+    "module_sha256_raw": "b76fa347fba8f03e92b291092cd832bebafad738d885377931810fc33280255b",
+    "tests": "tests/test_development_joint_supervisor_v4e.py",
+    "tests_sha256_raw": "bddf6c08eeeeb6a2c20c9ead0d0bd8b8b4a6f82d4897172d49db77b041bfbc37",
+    "tests_passed": 8,
+    "new_genuine_signed_factory_regressions": 3,
+    "targeted_supervisor_and_payload_tests_passed": 11,
+    "old_frozen_operator_or_raw_data_changed": false
+  },
+  "actual_HTTP": {
+    "API_source_event_count": 919,
+    "background_measurement": {
+      "complete_interval": {
+        "actual_sessions_opened": 5,
+        "block": 1,
+        "completed_monotonic_ns": 77625659287065,
+        "duration_seconds": 45,
+        "finish_monotonic_ns": 77625658905852,
+        "kind": "operator_control_not_observation",
+        "nominal_slots": 900,
+        "start_monotonic_ns": 77580658905852,
+        "target_requests_per_second": 20
+      },
+      "counts": {
+        "invoked": 912,
+        "matched": 912,
+        "measurement_rows": 900,
+        "measurement_source_confirmed_200": 892,
+        "skipped": 8,
+        "warmup_rows": 20,
+        "warmup_source_confirmed_200": 20
+      },
+      "recorded_slots": 900,
+      "source_confirmed_measurement_200_inside_interval": 892,
+      "source_confirmed_measurement_200_per_second": 19.822222222222223,
+      "unrecorded_planned_slots": 0
+    },
+    "foreground_source_confirmed_count": 7,
+    "warmup_excluded_from_steady_and_overlap_counts": true,
+    "full_API_roster_reconciled_without_unmatched_or_foreign_source_events": true,
+    "assigned_RPS_is_not_achieved_RPS": true
+  },
+  "actual_native": {
+    "source_event_count": 13,
+    "record_type_counts": {
+      "activity": 12,
+      "lineage_update": 1
+    },
+    "activity_asset_counts": {
+      "DMZ": 5,
+      "INTERNAL": 7
+    },
+    "session_count": 2,
+    "pending_evidence_count": 0,
+    "same_actual_child_two_inventory_two_read": true,
+    "delay_intervals_seconds_by_source": {
+      "DMZ": [
+        {
+          "lower": 2.5045876502990723,
+          "upper": 2.5071043968200684
+        },
+        {
+          "lower": 2.5030088424682617,
+          "upper": 2.505525588989258
+        },
+        {
+          "lower": 4.477202653884888,
+          "upper": 4.479233026504517
+        },
+        {
+          "lower": 2.4543869495391846,
+          "upper": 2.4564173221588135
+        },
+        {
+          "lower": 4.285209655761719,
+          "upper": 4.287343978881836
+        }
+      ],
+      "INTERNAL": [
+        {
+          "lower": 4.194206476211548,
+          "upper": 4.196078538894653
+        },
+        {
+          "lower": 4.1937642097473145,
+          "upper": 4.19563627243042
+        },
+        {
+          "lower": 4.1935975551605225,
+          "upper": 4.195469617843628
+        },
+        {
+          "lower": 4.191455364227295,
+          "upper": 4.1933274269104
+        },
+        {
+          "lower": 2.166550874710083,
+          "upper": 2.1684229373931885
+        },
+        {
+          "lower": 4.145411252975464,
+          "upper": 4.147283315658569
+        },
+        {
+          "lower": 2.1204938888549805,
+          "upper": 2.122365951538086
+        }
+      ]
+    },
+    "delay_scope": "12 activity records: 5 DMZ and 7 INTERNAL; the 13th lineage_update is context-only and excluded from activity delay statistics",
+    "evidence_delay_is_not_live_operational_age_or_durable_admission_latency": true
+  },
+  "source_confirmed_HTTP_background_during_actual_native_activity": {
+    "HTTP_background_occurrence_status_histogram": {
+      "200": 892
+    },
+    "actual_native_activity_duration_interval_seconds": [
+      12.217452764511108,
+      12.22184157371521
+    ],
+    "actual_native_activity_occurrence_end_interval_epoch": [
+      1794076643.0938818,
+      1794076643.095754
+    ],
+    "actual_native_activity_occurrence_start_interval_epoch": [
+      1794076630.8739123,
+      1794076630.876429
+    ],
+    "all_native_activity_inside_positive_background_extent": true,
+    "background_load_inside_actual_native_activity_interval": {
+      "RPS_lower": 20.04607885990823,
+      "RPS_upper": 20.05327990394763,
+      "definitely_inside_source_event_count": 245,
+      "possibly_inside_source_event_count": 245
+    },
+    "background_positive_extent_conservative_epoch": [
+      1794076622.533749,
+      1794076667.4843652
+    ],
+    "bin_anchor": "actual_native_source_run_origin_epoch; occurrence intervals, not proof receipt batching",
+    "continuous_load_or_assigned_equals_achieved_proved": false,
+    "fixed_two_second_bins_including_zero_bins": [
+      {
+        "background_definite_count": 40,
+        "background_possible_count": 40,
+        "foreground_definite_count": 1,
+        "reference_interval_epoch": [
+          1794076630.3363729,
+          1794076632.3363729
+        ],
+        "window_index": 3
+      },
+      {
+        "background_definite_count": 40,
+        "background_possible_count": 40,
+        "foreground_definite_count": 1,
+        "reference_interval_epoch": [
+          1794076632.3363729,
+          1794076634.3363729
+        ],
+        "window_index": 4
+      },
+      {
+        "background_definite_count": 40,
+        "background_possible_count": 40,
+        "foreground_definite_count": 0,
+        "reference_interval_epoch": [
+          1794076634.3363729,
+          1794076636.3363729
+        ],
+        "window_index": 5
+      },
+      {
+        "background_definite_count": 40,
+        "background_possible_count": 40,
+        "foreground_definite_count": 0,
+        "reference_interval_epoch": [
+          1794076636.3363729,
+          1794076638.3363729
+        ],
+        "window_index": 6
+      },
+      {
+        "background_definite_count": 40,
+        "background_possible_count": 40,
+        "foreground_definite_count": 0,
+        "reference_interval_epoch": [
+          1794076638.3363729,
+          1794076640.3363729
+        ],
+        "window_index": 7
+      },
+      {
+        "background_definite_count": 40,
+        "background_possible_count": 40,
+        "foreground_definite_count": 0,
+        "reference_interval_epoch": [
+          1794076640.3363729,
+          1794076642.3363729
+        ],
+        "window_index": 8
+      },
+      {
+        "background_definite_count": 40,
+        "background_possible_count": 40,
+        "foreground_definite_count": 0,
+        "reference_interval_epoch": [
+          1794076642.3363729,
+          1794076644.3363729
+        ],
+        "window_index": 9
+      }
+    ],
+    "foreground_load_inside_actual_native_activity_interval": {
+      "RPS_lower": 0.1636414600808835,
+      "RPS_upper": 0.1637002441138582,
+      "definitely_inside_source_event_count": 2,
+      "possibly_inside_source_event_count": 2
+    },
+    "kind": "genuine_positive_HTTP_background_native_activity_overlap_v4e",
+    "matched_background_source_facts": 892,
+    "native_activity_facts": 12,
+    "native_activity_facts_inside_background_extent": 12,
+    "state_or_role_truth_proved": false
+  },
+  "actual_acquisition": {
+    "API_captured_polls": 40,
+    "API_clock_capsules": 41,
+    "native_captured_polls_by_asset": {
+      "INTERNAL": 12,
+      "DMZ": 12
+    },
+    "native_clock_capsules_by_asset": {
+      "DMZ": 13,
+      "INTERNAL": 13
+    },
+    "source_outcome_pins": {
+      "API": {
+        "admission_inventory_sha256": "52f3a491b1dc804ac6e77924b672d3eb4515be704471faa2d055160c38ff248f",
+        "artifact_inventory_sha256": "83b4e3348360e8a0e631e388563772a3a9fa3c90e2bd6f5826a53ace9d045817",
+        "profile_sha256": "75f19cc919bdaf762f83451fd9d7f5072985fb811d7819055d6451e1302f99a9",
+        "source_receipt_sha256": "1129ddfab4b893f887f652ac52ec0e972161806feabb23f23304d1cdc3830008",
+        "status": "complete_API_V4e_acquisition_pending_independent_verification"
+      },
+      "native": {
+        "admission_inventory_sha256": "a90e4634318afbf2124428986fbafdfbc243c1507792d6f3d2bdc899509be843",
+        "artifact_inventory_sha256": "392d2596f8fa6ae0dc4aae1782bc28fdf12c1090c23c81bdc52b34c3e0f45ba7",
+        "comparison_artifact_inventory_sha256": "29eab11ac44cb8bdceb7f75ed18bbcc9493031c8648253178c2af7ebf9a2c540",
+        "native_profile_sha256": "748dacb275ea93cf505a94a166b55f09b154b3c1cb25572227559b43636e0c32",
+        "source_receipt_sha256": "294e162ef8b7ea5b47e51ca0b19014b07fee55baf0e0e2b55b8ed3d8a3685f2b",
+        "status": "complete_native_V4d_acquisition_workers_exited_pending_independent_verification",
+        "transport_profile_sha256": "0647648eef433c7b29b82585103ca0e7e0ae19792b62cefd9868ccce7e877ea3"
+      }
+    },
+    "sealed_source_artifacts_bytes_excluding_the_inventory_file": {
+      "API-source": 159325322,
+      "native-source": 31034388
+    },
+    "byte_totals_scope": "actual sealed per-source subtree file sizes; repeated full prefixes retained; not total run or projected cohort size"
+  },
+  "actual_exit_proofs": {
+    "HTTP_all_UID_children_and_outer_group_empty": true,
+    "HTTP_worker_exit_codes": {
+      "background": 0,
+      "primary": 0
+    },
+    "HTTP_cleanup_errors": [],
+    "HTTP_soft_timeout_seconds": 58,
+    "HTTP_kill_grace_seconds": 2,
+    "HTTP_physical_bound_seconds": 60,
+    "HTTP_outer_timeout_process_exit_status_independently_waited": false,
+    "native_client": {
+      "exit_code": 0,
+      "complete": true,
+      "activity_started": true,
+      "activity_complete": true,
+      "owned_exit_verified": true
+    },
+    "native_source_workers": {
+      "DMZ": {
+        "actual_SSH_exit_code": 0,
+        "queries": 12,
+        "stderr_bytes": 0,
+        "stdout_suffix_bytes": 0
+      },
+      "INTERNAL": {
+        "actual_SSH_exit_code": 0,
+        "queries": 12,
+        "stderr_bytes": 0,
+        "stdout_suffix_bytes": 0
+      }
+    }
+  },
+  "actual_timing": {
+    "original_attempt_start_reference_epoch": 1794076586.6115932,
+    "original_attempt_finish_reference_epoch": 1794076831.027758,
+    "whole_original_attempt_elapsed_seconds": 244.41616463661194,
+    "whole_attempt_was_not_subject_to_the_prospective_180_second_row_guard": true,
+    "preparation_and_rotation_substage_durations": "not individually recorded; not inferred or retrospectively excluded",
+    "API_schedule": {
+      "catchup_or_retry": false,
+      "last_scheduled_capture_epoch": 1794076697.2343476,
+      "monotonic_anchor_seconds": 90308.0346108,
+      "period_seconds": 2.0,
+      "poll_count": 40,
+      "reference_anchor_epoch": 1794076619.2343476,
+      "slot_envelope_seconds": 80
+    },
+    "API_actual_collector_release_budget": {
+      "checked_reference_epoch": 1794076620.0969691,
+      "client_physical_bound_seconds": 60,
+      "extra_margin_seconds": 5.0,
+      "kind": "API_V4e_actual_callback_release_budget",
+      "last_scheduled_capture_epoch": 1794076697.2343476,
+      "launch_budget_seconds": 5,
+      "remaining_seconds": 77.13737845420837,
+      "required_seconds": 70.0
+    },
+    "joint_actual_release_budget": {
+      "actual_extra_slack_seconds": 12.075736999511719,
+      "checked_reference_epoch": 1794076620.1586106,
+      "control_only_not_source_evidence": true,
+      "kind": "actual_joint_API_release_budget_v4e",
+      "launch_seconds": 5,
+      "owned_HTTP_physical_bound_seconds": 60,
+      "remaining_seconds": 77.07573699951172
+    },
+    "native_actual_setup": {
+      "DMZ": {
+        "actual_setup_seconds": 4.263911485671997,
+        "asset_id": "DMZ",
+        "first_poll_before_epoch": 1794076628.6002843,
+        "kind": "actual_V4d_first_poll_budget",
+        "minimum_source_tail_margin_seconds": 2.5,
+        "reserved_final_poll_and_clock_seconds": 3.5,
+        "reserved_future_schedule_seconds": 44.0,
+        "source_origin_epoch": 1794076624.3363729,
+        "workers_prepared_before_source_origin": true
+      },
+      "INTERNAL": {
+        "actual_setup_seconds": 4.263753652572632,
+        "asset_id": "INTERNAL",
+        "first_poll_before_epoch": 1794076628.6001265,
+        "kind": "actual_V4d_first_poll_budget",
+        "minimum_source_tail_margin_seconds": 2.5,
+        "reserved_final_poll_and_clock_seconds": 3.5,
+        "reserved_future_schedule_seconds": 44.0,
+        "source_origin_epoch": 1794076624.3363729,
+        "workers_prepared_before_source_origin": true
+      }
+    },
+    "native_actual_pre_START_budget": {
+      "actual_client_barrier_remaining_seconds": 17.348880529403687,
+      "barrier_remaining_is_conservative_from_start_interval_lower_bound": true,
+      "kind": "actual_V4d_pre_release_budget",
+      "no_control_send_or_stimulus_yet": true,
+      "reference_epoch": 1794076630.6801405,
+      "remaining_capture_seconds": 41.797287940979004,
+      "required_barrier_seconds": 6.0,
+      "required_capture_seconds": 35.0
+    },
+    "native_actual_completed_source_budget": {
+      "actual_source_margin_seconds": 10.935133457183838,
+      "kind": "actual_completed_V4d_source_budget",
+      "last_poll_and_clock_completion_epoch": 1794076673.4012394,
+      "last_poll_and_clock_tail_seconds": 0.9238109588623047,
+      "maximum_reserved_tail_seconds": 3.5,
+      "required_source_margin_seconds": 2.5,
+      "source_origin_epoch": 1794076624.3363729
+    },
+    "native_client_finished_reference_epoch": 1794076674.061575,
+    "HTTP_owner_actual_elapsed_seconds": 51.64324183599092,
+    "offline_API_factory_elapsed_seconds": 66.93653669999912,
+    "offline_native_factory_elapsed_seconds": 16.380842800004757,
+    "offline_derived_total_elapsed_seconds": 83.86569249999593,
+    "offline_factory_elapsed_is_not_operational_admission_latency": true
+  },
+  "witnesses": [
+    {
+      "artifact": "API-source/sealed-artifact-inventory.json",
+      "sha256_raw": "92bd48666fdccf3f87ade8d3359bc59f64047950857479dc2c9fecac86352143",
+      "bytes": 60929
+    },
+    {
+      "artifact": "native-source/sealed-artifact-inventory.json",
+      "sha256_raw": "13b85dbeeaa30b46ddde4f16bb8d12802143b5e8102072461666cb6610de757b",
+      "bytes": 60775
+    },
+    {
+      "artifact": "native-source/comparison-engine/client-outcome.json",
+      "sha256_raw": "85d2530ec280d201457e98c4dab84b1f18679452d33bd49f013574d6370db4e4",
+      "bytes": 5546
+    },
+    {
+      "artifact": "native-source/worker-DMZ/worker-exit.json",
+      "sha256_raw": "f436ef664c368982d2749cf4d0f6d6d8bf1951ed0e88d3305b5d822319e524b1",
+      "bytes": 483
+    },
+    {
+      "artifact": "native-source/worker-INTERNAL/worker-exit.json",
+      "sha256_raw": "b9f2ab6ebf3feee0e99a4d866e6c89cb5970761d326ff39dc5ce64fc213f3306",
+      "bytes": 489
+    },
+    {
+      "artifact": "HTTP-originals-metadata.json",
+      "sha256_raw": "53a9adfbd9d171dee7abfea9c4e02e38d6158917f1da3374f62d7dcaec9e0b0d",
+      "bytes": 2062
+    },
+    {
+      "artifact": "actual-source-client-joins.json",
+      "sha256_raw": "588c84817c53abb4c8483ba6891b2b0fe4244454d30c3fe412720f388992f70a",
+      "bytes": 391805
+    },
+    {
+      "artifact": "actual-joint-release-budget.json",
+      "sha256_raw": "6c915f75eb345f1b7147d1d555dc218d1c9943c713d6315e73cf1db2ca095923",
+      "bytes": 276
+    },
+    {
+      "artifact": "fresh-actor-epoch/result.json",
+      "sha256_raw": "294e162ef8b7ea5b47e51ca0b19014b07fee55baf0e0e2b55b8ed3d8a3685f2b",
+      "bytes": 2521
+    }
+  ],
+  "prospective_plan_sha256_raw": "8d7e246c320da8fa42fd8c3637f9fcf2fb2bdd7ec010618c89138d23441b2ba9",
+  "actual_original_operator_sha256_raw": "1be295f79448b861f4c400461e51fc3c1bdbbdb6445e0933ee1b61b83b8bfcd6",
+  "current_source_receipt_sha256_raw": {
+    "API": "1129ddfab4b893f887f652ac52ec0e972161806feabb23f23304d1cdc3830008",
+    "native": "294e162ef8b7ea5b47e51ca0b19014b07fee55baf0e0e2b55b8ed3d8a3685f2b"
+  },
+  "host_storage_postcheck_sha256_raw": "b61380050bc49f1ed7b42005d30405d21999c182d2308b54e81e59e143e21cb8",
+  "CI": {
+    "native_actual_POSIX_timer_receipt_sha256_raw": "8f3ac36f34ec80587b0e6b5c92ddb429f7d00651c10a80448ca7d60250dfce1a",
+    "public_package_head": "2fdf951575ecfe72c3111842f663bb7146a9dd5f",
+    "public_package_run_id": 42400378019,
+    "tests": 1496,
+    "skips": 22,
+    "status": "success"
+  },
+  "limits": {
+    "single_engineering_qualification_not_independent_population": true,
+    "new_live_captures_after_original_attempt": 0,
+    "model_fit_count": 0,
+    "new_independent_actors": 0,
+    "formal_parts_collected": 0,
+    "old_DEV_components_replaced": 0,
+    "full16_executed": false,
+    "roles_compromise_or_state_GT_proved": false,
+    "estimator_accuracy_or_calibration_measured": false,
+    "continuous_HTTP_coverage_from_positive_extent_proved": false,
+    "operational_inference_age_or_live_decision_time_measured": false,
+    "formal_collection_ready": false,
+    "original_V4c_V4b_DEV12_and_current_HOLD_reports_preserved": true
+  }
+}
