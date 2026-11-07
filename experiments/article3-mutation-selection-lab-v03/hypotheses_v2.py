@@ -200,17 +200,25 @@ def _active(hypothesis, labels, unused_acquisition):
     return active
 
 
-def choose_action(snapshot, cutoff_s, phases=None, fallback="aE", seed=0):
+def choose_action(snapshot, cutoff_s, phases=None, fallback="aE", seed=0, activity=None):
     """Greatest nonempty D over active hypotheses, else the supplied fallback.
 
     A known benign phase set {q0} selects a0 with reason benign_phase: there is
     no admissible hypothesis of a next operation to invalidate. Every other
     abstention returns the common fallback, exactly as in r03.
+
+    ``activity`` (optional) replaces the r04 phase-template activity flag by an
+    external predicate ``activity(hypothesis, all_hypotheses) -> bool``; it is used by
+    the six-state templates of hypotheses_v3. With ``activity=None`` the behaviour
+    of r04 is unchanged.
     """
     if fallback not in ACTIONS + ("a0",):
         raise ValueError("fallback must be aE, aS or a0")
     detail = build_hypotheses(snapshot, cutoff_s, phases)
     hypotheses = detail["hypotheses"]
+    if activity is not None:
+        for h in hypotheses:
+            h["active"] = bool(activity(h, hypotheses))
     active = [h for h in hypotheses if h["active"]]
     u, D = {}, {}
     for action in ACTIONS:

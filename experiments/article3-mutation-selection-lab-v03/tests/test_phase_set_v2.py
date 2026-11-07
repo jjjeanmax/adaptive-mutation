@@ -9,7 +9,9 @@ Required regressions of the contract:
 - a nonempty greatest-set tie uses the frozen tiebreaker and is not a unique preference;
 - a single non-q0 phase keeps the declared PI_phase behaviour;
 - stale or invalid input cannot be admitted by phase-set construction;
-- true-phase exclusion stays an explicit set failure.
+- exclusion of the true phase is a set error established by independent evaluation
+  (true_phase_included is experiment diagnostics, not a refusal the working
+  controller can recognise) and is never described as repaired by union.
 """
 import sys
 import unittest
