@@ -1,0 +1,90 @@
+{
+  "schema_version": 4,
+  "method_id": "lab02-entity-state-positive-source-v4",
+  "status": "prospective_development_method_before_formal_TRAIN_fit",
+  "parent_r08b_protocol_raw_sha256": "b2b1fb2dde0dfbeb60240bdb139ee471afd9ef2788293ca7e91d2a27550ce29c",
+  "target": "State of a bounded observable entity/session and target scope, with separately unresolved physical actor attribution.",
+  "ontology": "q0 independently confirmed controlled benign activity; q1 reconnaissance; q2 initial-access attempt; q3 post-compromise discovery; q4 verified lateral session activity; q5 verified local goal/collection activity. Local collection is not proof of exfiltration.",
+  "sources": "Genuine protected V3 API/native admissions and original clocks; immutable source-causal retrospective replay. Report JSON and client correlation claims are not source proof.",
+  "window_seconds": 2.0,
+  "minimum_distribution_statistic_support": 3,
+  "empty_ticks": "Retain missing/pending opportunities; never create q0 from absence.",
+  "features": {
+    "routes": "Template only explicit canonical numeric /api/items/N paths; retain object identity diversity separately.",
+    "API_history": "Only genuine earlier server SID rotation edges; no join by principal, IP, private actor or case.",
+    "native_history": "Observed positive parent connection, child open, linked chain, inventory and collection counts; same public SID/process/connection proof, one hour bounded history. No malicious-intent assertion.",
+    "quality_only": ["latest_evidence_age_s", "latest_evidence_age_upper_s", "oldest_evidence_age_s", "mean_source_proof_delay_s", "latest_proof_age_s", "http_latency_mean_ms", "http_computed_body_mean_bytes"],
+    "unavailable": "TRAIN median and explicit availability; a column with no fitting-fold median uses only a zero placeholder with availability zero, not an observed benign zero.",
+    "forbidden": ["raw actor or case ID", "private role or phase", "fixture arm", "assigned load", "future source facts", "oracle boundaries"]
+  },
+  "normal_reference": {
+    "source_family_specific": true,
+    "min_windows": 30,
+    "min_actual_SID_epochs": 10,
+    "min_actual_components": 3,
+    "TRAIN_transform": "Leave the whole connected component out; final all-TRAIN profile is used only for later parts.",
+    "known_sets": "Independently confirmed q0 TRAIN only; no updates from CALIBRATION, POLICY or TEST.",
+    "context": "Public service/authentication/business context; preserve missing context and declared hierarchical fallback. Permits do not prove benign activity."
+  },
+  "classifier": {
+    "family": "Pooled six-state L2 logistic regression after StandardScaler",
+    "C": 1.0,
+    "class_weight": "balanced",
+    "random_state": 17,
+    "max_iter": 2000,
+    "effective_fit_prior": [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666],
+    "raw_empirical_prior_division": false,
+    "min_TRAIN_known_windows": 120,
+    "min_TRAIN_actual_components": 30,
+    "min_components_per_state": 5,
+    "min_components_per_source_family_and_predicted_state": 5,
+    "feature_variants": ["corrected_entity_raw", "corrected_entity_without_status", "corrected_entity_without_chain_history"],
+    "temporal_controls": ["raw", "static_prior", "elapsed_memory"],
+    "unavailable_comparisons": "Action-aware, family-head and historical 47-feature controls require their own admitted source/feature contracts; this supplement does not claim they have been fitted."
+  },
+  "memory": {
+    "numeric_support_policy": "Reuse unchanged reviewed r08b endpoint support/identifiability limits, including 20 left-state pairs; no reduction for pilot data.",
+    "anchor": "Original scheduled decision epoch; do not rename it a raw/proof receipt.",
+    "feedback": "Uncalibrated fused score only; source/OOD refusal resets state; unknown training labels break pair support.",
+    "unavailable": "Refuse elapsed-memory variant; raw and static controls remain separately accounted."
+  },
+  "quality": {
+    "latest_evidence_age_upper_limit_s": 10.0,
+    "age_limit_interpretation": "Prospective research gate, not a measured corporate SLA or guaranteed detection delay.",
+    "OOD": "99th percentile of TRAIN nearest-neighbour distances excluding the same actual component; heuristic, not certified support.",
+    "min_CALIBRATION_and_POLICY_components_per_state_and_quality_stratum": 5
+  },
+  "calibration": {
+    "partition": "CALIBRATION",
+    "score_stage": "FINAL per-variant log probability after temporal processing",
+    "temperature_bounds": [0.05, 20.0],
+    "min_samples": 120,
+    "min_groups": 30,
+    "min_groups_per_state": 5
+  },
+  "decision": {
+    "partition": "POLICY",
+    "confidence_grid": [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95],
+    "margin_grid": [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5],
+    "alarm_active_mass_threshold": 0.5,
+    "accepted_active_equals_alarm": true,
+    "min_known_coverage_operational": 0.7,
+    "diagnostic_coverage_targets": [0.5, 0.7, 0.8, 0.9],
+    "diagnostic_points": "Exact ceil(target*n_known) accepted windows, fixed margins, quantile confidence >=0.6, same risk constraints; ties or missing support may make a point unavailable. These are not deployed policies.",
+    "max_selective_risk": 0.1,
+    "max_window_false_alarm_fraction": 0.05,
+    "max_confirmed_benign_session_false_alarm_fraction": 0.05,
+    "session_unit": "Actual source-epoch SID, without target-scope, run-origin or reference-clock splitting. External cohort audit must additionally resolve original actor/session aliases.",
+    "roster": "Complete independently reviewed benign sessions, containing every known q0 session and no active truth.",
+    "selection_order": "Maximize known coverage among valid rules, then minimize selective risk, then lower confidence/margin in their prespecified order.",
+    "source_effect_gate": "q4 requires joint parent connection and child-open proof; q5 additionally same child PID/SID collection. Approved twins share these effects; support is not malicious intent."
+  },
+  "evaluation": {
+    "data": "DEV12 precedes formal four chronological parts of 36 components each. Actor/material/capture/oracle dependence is audited externally; renaming SIDs or producers does not make groups independent.",
+    "TEST": "Reserve original data/proof/oracle hashes before fit; persist all variant predictions once with flush/fsync before opening labels.",
+    "denominators": "Report raw classifier, rules-only and full pipeline; Macro-F1 with abstention as a miss, per-state recall, coverage, session/time alarm burden, load and sparse-window strata.",
+    "formal_contrasts": "Final confirmatory contrast/interval allocation remains governed by the frozen parent protocol or a separately preregistered amendment before formal data; this development supplement claims no new significance or accuracy."
+  },
+  "lab03_output": "Entity/scope, distribution, accepted state or unknown, confidence, OOD/reasons, evidence age, observed effects and observed transition bracket. No automatic defensive mutation authorization.",
+  "measured_accuracy_or_corporate_transferability_claimed": false
+}

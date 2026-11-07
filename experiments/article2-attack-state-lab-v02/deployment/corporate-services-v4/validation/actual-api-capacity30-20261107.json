@@ -1,0 +1,431 @@
+{
+  "acquisition": {
+    "callback_launches_per_arm": 1,
+    "capture_artifacts_sealed_before_offline_verification": true,
+    "client_server_match": "full nine-field response correlation claim plus method/route and application status consistency",
+    "failed_poll_or_client_retries": 0,
+    "fresh_empty_producer_per_arm_verified_before_automatic_READY_launch": true,
+    "genuine_typed_authority": "VerifiedAPIBatchV3 from unchanged full-series API admission",
+    "independent_clock_capsules_per_arm": 41,
+    "original_polls_first_receipts_clocks_and_client_files_retained_privately": true,
+    "poll_period_seconds": 2,
+    "polls_per_arm": 40,
+    "scheduled_poll_offsets_seconds": [
+      0,
+      78
+    ],
+    "slot_envelope_seconds": 80
+  },
+  "arms": [
+    {
+      "arm": "own-1",
+      "browser_count": 5,
+      "client_steady_2xx_body_completion_rate": 1.0,
+      "client_steady_all_status_body_completion_rate": 1.0,
+      "client_steady_invocation_rate": 1.0,
+      "complete_client_rows": 50,
+      "contract": "own_success",
+      "invoked_measurement_requests": 30,
+      "max_request_start_to_source_proof_interval_seconds": {
+        "lower": 1.9942262172698975,
+        "sampling_confidence_interval": false,
+        "scope": "all source records, including warmup",
+        "upper": 1.996220350265503
+      },
+      "measurement_application_status_counts": {
+        "200": 30
+      },
+      "nominal_measurement_slots": 30,
+      "partial_client_ledger_tail": false,
+      "pins": {
+        "client_launch_receipt_raw_sha256": "4a488619bc542f1ed7b2f64ca3e6f452ca0d9c11a4aed2dbeda4a62c365af4b1",
+        "full_admission_inventory_canonical_sha256": "94d0de3b9f0ba668531957ed95f595dbebc5d8e22b274bf5497da39e624f61fc",
+        "metrics_raw_sha256": "57432b60263f617686d73067dd058a9d578599923fbb00d7769873123a1f7208",
+        "original_client_download_receipt_raw_sha256": "df5d0a1c2523c28aec1c7e80cdd1c2d0d72e6507205d7e0bf37a2e7a135ac5cb",
+        "profile_canonical_sha256": "51929329df7645e867770ff443777b6df9009f03352c8e0eabf36ea3b58a52b3",
+        "sealed_artifact_inventory_canonical_sha256": "c5792860bc829a8d1ff4017cf72e60dbcd2401c6c5b045bfbf33a3622dce3f8d"
+      },
+      "principal_count": 1,
+      "session_linkage": {
+        "anonymous_public_SIDs": 5,
+        "browsers": 5,
+        "independent_campaign_count_inferred": false,
+        "measurement_rows_in_their_own_post_login_SID": 30,
+        "method": "Original browser coordinates and unique nine-field source-matched response claims, including unchanged authentication references after login; no IP or shared-principal inference.",
+        "post_login_public_SIDs": 5
+      },
+      "source_confirmed_expected_outcome_completion_rate_per_client_steady_second": 1.0,
+      "source_matched_client_records": 50,
+      "steady_seconds": 30,
+      "storage": {
+        "capture_archive_bytes_before_result": 11353603,
+        "final_unique_source_journal_bytes": 119006,
+        "retained_incomplete_source_tail_bytes": 0
+      },
+      "target_global_requests_per_second": 1,
+      "unmatched_session_bearing_source_records": 0,
+      "unrecorded_or_skipped_slots": 0,
+      "verified_sessionless_records": 0,
+      "verified_source_records": 50,
+      "warmup_expected_200": 20,
+      "warmup_observed_application_status_counts": {
+        "200": 20
+      }
+    },
+    {
+      "arm": "error-1",
+      "browser_count": 5,
+      "client_steady_2xx_body_completion_rate": 0.6666666666666666,
+      "client_steady_all_status_body_completion_rate": 1.0,
+      "client_steady_invocation_rate": 1.0,
+      "complete_client_rows": 50,
+      "contract": "benign_error404",
+      "invoked_measurement_requests": 30,
+      "max_request_start_to_source_proof_interval_seconds": {
+        "lower": 1.5808711051940918,
+        "sampling_confidence_interval": false,
+        "scope": "all source records, including warmup",
+        "upper": 1.5823564529418945
+      },
+      "measurement_application_status_counts": {
+        "200": 20,
+        "404": 10
+      },
+      "nominal_measurement_slots": 30,
+      "partial_client_ledger_tail": false,
+      "pins": {
+        "client_launch_receipt_raw_sha256": "8ab46bc20686501655da1960abe669f71a2f2b84c6583e7c3333db7deef92c35",
+        "full_admission_inventory_canonical_sha256": "d7eccf1013ffb309b0deab9172a4e78831026ce693f8ba04e48895ce3e5667c3",
+        "metrics_raw_sha256": "db19bd00d49b4e67cdbad5cd1a609d6a205928af8c6eddafa63e835d535182df",
+        "original_client_download_receipt_raw_sha256": "5dcc061af9d3c08b732759403458112c0b28dd2424208b914e0ee2010451a758",
+        "profile_canonical_sha256": "84322efd5fee4646753154cbf48f02ba7e6218a0158d08edac06295d4f63aa1a",
+        "sealed_artifact_inventory_canonical_sha256": "543828a01b9d07a54f7143752684ff4059d264a884ced11ff2b305c07b04b7c9"
+      },
+      "principal_count": 1,
+      "session_linkage": {
+        "anonymous_public_SIDs": 5,
+        "browsers": 5,
+        "independent_campaign_count_inferred": false,
+        "measurement_rows_in_their_own_post_login_SID": 30,
+        "method": "Original browser coordinates and unique nine-field source-matched response claims, including unchanged authentication references after login; no IP or shared-principal inference.",
+        "post_login_public_SIDs": 5
+      },
+      "source_confirmed_expected_outcome_completion_rate_per_client_steady_second": 1.0,
+      "source_matched_client_records": 50,
+      "steady_seconds": 30,
+      "storage": {
+        "capture_archive_bytes_before_result": 11136779,
+        "final_unique_source_journal_bytes": 119113,
+        "retained_incomplete_source_tail_bytes": 0
+      },
+      "target_global_requests_per_second": 1,
+      "unmatched_session_bearing_source_records": 0,
+      "unrecorded_or_skipped_slots": 0,
+      "verified_sessionless_records": 0,
+      "verified_source_records": 50,
+      "warmup_expected_200": 20,
+      "warmup_observed_application_status_counts": {
+        "200": 20
+      }
+    },
+    {
+      "arm": "own-5",
+      "browser_count": 5,
+      "client_steady_2xx_body_completion_rate": 5.0,
+      "client_steady_all_status_body_completion_rate": 5.0,
+      "client_steady_invocation_rate": 5.0,
+      "complete_client_rows": 170,
+      "contract": "own_success",
+      "invoked_measurement_requests": 150,
+      "max_request_start_to_source_proof_interval_seconds": {
+        "lower": 2.1175312995910645,
+        "sampling_confidence_interval": false,
+        "scope": "all source records, including warmup",
+        "upper": 2.1191935539245605
+      },
+      "measurement_application_status_counts": {
+        "200": 150
+      },
+      "nominal_measurement_slots": 150,
+      "partial_client_ledger_tail": false,
+      "pins": {
+        "client_launch_receipt_raw_sha256": "28aee5ec34289c96cd1a59d0d6b250396ed5b20afd663b6261905ea8a7d83333",
+        "full_admission_inventory_canonical_sha256": "603692e94701aeb0361c00ef421a640e69c4dadbabfbe1e67339375a89ab6423",
+        "metrics_raw_sha256": "06b736c49c95bea4ea4fb1863332a632601f792ed0be4ce6cb29f5fa0bc118f6",
+        "original_client_download_receipt_raw_sha256": "38b346cebe909b51a189c406de62b2f978b98f0d1a405de36bde59d033bbb62f",
+        "profile_canonical_sha256": "fafc33758b6a8a4801eeaac029dddbbab6860655fcfed6b7c986a3323d74eb01",
+        "sealed_artifact_inventory_canonical_sha256": "72fb15bced7a5cca32b959eaad356a36033900e4a78d36dfa8767c4f11c2ea7f"
+      },
+      "principal_count": 1,
+      "session_linkage": {
+        "anonymous_public_SIDs": 5,
+        "browsers": 5,
+        "independent_campaign_count_inferred": false,
+        "measurement_rows_in_their_own_post_login_SID": 150,
+        "method": "Original browser coordinates and unique nine-field source-matched response claims, including unchanged authentication references after login; no IP or shared-principal inference.",
+        "post_login_public_SIDs": 5
+      },
+      "source_confirmed_expected_outcome_completion_rate_per_client_steady_second": 5.0,
+      "source_matched_client_records": 170,
+      "steady_seconds": 30,
+      "storage": {
+        "capture_archive_bytes_before_result": 33339564,
+        "final_unique_source_journal_bytes": 395076,
+        "retained_incomplete_source_tail_bytes": 0
+      },
+      "target_global_requests_per_second": 5,
+      "unmatched_session_bearing_source_records": 0,
+      "unrecorded_or_skipped_slots": 0,
+      "verified_sessionless_records": 0,
+      "verified_source_records": 170,
+      "warmup_expected_200": 20,
+      "warmup_observed_application_status_counts": {
+        "200": 20
+      }
+    },
+    {
+      "arm": "error-5",
+      "browser_count": 5,
+      "client_steady_2xx_body_completion_rate": 3.3333333333333335,
+      "client_steady_all_status_body_completion_rate": 5.0,
+      "client_steady_invocation_rate": 5.0,
+      "complete_client_rows": 170,
+      "contract": "benign_error404",
+      "invoked_measurement_requests": 150,
+      "max_request_start_to_source_proof_interval_seconds": {
+        "lower": 2.1282835006713867,
+        "sampling_confidence_interval": false,
+        "scope": "all source records, including warmup",
+        "upper": 2.130290985107422
+      },
+      "measurement_application_status_counts": {
+        "200": 100,
+        "404": 50
+      },
+      "nominal_measurement_slots": 150,
+      "partial_client_ledger_tail": false,
+      "pins": {
+        "client_launch_receipt_raw_sha256": "3bbd0e0ed16f7c84d011d5f9d663cec1251d75a435c903438c765f9f173e6a60",
+        "full_admission_inventory_canonical_sha256": "50a6ab5778a378b5eb1fcf0258c144debf41cfe91eaba42f69d8a7c4514d3f57",
+        "metrics_raw_sha256": "e710bc18264290767b155f1f7d49285aa5dc6c2155302a1e296337c9c392c8f4",
+        "original_client_download_receipt_raw_sha256": "1570862857283d27da12622fcf91e61fa0276614a8811b80c4cdcff0265fdc9f",
+        "profile_canonical_sha256": "62af323b77a5bf434a318e1944756fdaac2335c6b22b4e34cf7d528cb379703a",
+        "sealed_artifact_inventory_canonical_sha256": "a437f7324f04db74d7dbc3f461b069f7b8c2756edc23af0948f727f94b9810d6"
+      },
+      "principal_count": 1,
+      "session_linkage": {
+        "anonymous_public_SIDs": 5,
+        "browsers": 5,
+        "independent_campaign_count_inferred": false,
+        "measurement_rows_in_their_own_post_login_SID": 150,
+        "method": "Original browser coordinates and unique nine-field source-matched response claims, including unchanged authentication references after login; no IP or shared-principal inference.",
+        "post_login_public_SIDs": 5
+      },
+      "source_confirmed_expected_outcome_completion_rate_per_client_steady_second": 5.0,
+      "source_matched_client_records": 170,
+      "steady_seconds": 30,
+      "storage": {
+        "capture_archive_bytes_before_result": 33487914,
+        "final_unique_source_journal_bytes": 395555,
+        "retained_incomplete_source_tail_bytes": 0
+      },
+      "target_global_requests_per_second": 5,
+      "unmatched_session_bearing_source_records": 0,
+      "unrecorded_or_skipped_slots": 0,
+      "verified_sessionless_records": 0,
+      "verified_source_records": 170,
+      "warmup_expected_200": 20,
+      "warmup_observed_application_status_counts": {
+        "200": 20
+      }
+    },
+    {
+      "arm": "own-20",
+      "browser_count": 5,
+      "client_steady_2xx_body_completion_rate": 20.0,
+      "client_steady_all_status_body_completion_rate": 20.0,
+      "client_steady_invocation_rate": 20.0,
+      "complete_client_rows": 620,
+      "contract": "own_success",
+      "invoked_measurement_requests": 600,
+      "max_request_start_to_source_proof_interval_seconds": {
+        "lower": 2.0924768447875977,
+        "sampling_confidence_interval": false,
+        "scope": "all source records, including warmup",
+        "upper": 2.094125747680664
+      },
+      "measurement_application_status_counts": {
+        "200": 600
+      },
+      "nominal_measurement_slots": 600,
+      "partial_client_ledger_tail": false,
+      "pins": {
+        "client_launch_receipt_raw_sha256": "776f03bd1194f619c5928342422b27509ccfbddf994fb367c5a1f9e0fc2df082",
+        "full_admission_inventory_canonical_sha256": "2ffc0132756fade5223f6cc417a4dce4e0ff70ed2550f08f5207fbdb3e473859",
+        "metrics_raw_sha256": "fe3949cf84a73662dc2b0e8afc732ebe2d36eafd5402a69ba09f895bcb23963b",
+        "original_client_download_receipt_raw_sha256": "89306a6cfa503c2aafc50427521f78cf45f227d67176c3ba2be4475e0ea05780",
+        "profile_canonical_sha256": "b2972eab27592b495b6fa9006c10972dc39b9b8dd9f5ea19601255505a3ba9ea",
+        "sealed_artifact_inventory_canonical_sha256": "1cd28f33c6587b6b8660ba352d7ead0417dfa1655708522a78ee686123f8927f"
+      },
+      "principal_count": 1,
+      "session_linkage": {
+        "anonymous_public_SIDs": 5,
+        "browsers": 5,
+        "independent_campaign_count_inferred": false,
+        "measurement_rows_in_their_own_post_login_SID": 600,
+        "method": "Original browser coordinates and unique nine-field source-matched response claims, including unchanged authentication references after login; no IP or shared-principal inference.",
+        "post_login_public_SIDs": 5
+      },
+      "source_confirmed_expected_outcome_completion_rate_per_client_steady_second": 20.0,
+      "source_matched_client_records": 620,
+      "steady_seconds": 30,
+      "storage": {
+        "capture_archive_bytes_before_result": 112027601,
+        "final_unique_source_journal_bytes": 1430669,
+        "retained_incomplete_source_tail_bytes": 0
+      },
+      "target_global_requests_per_second": 20,
+      "unmatched_session_bearing_source_records": 0,
+      "unrecorded_or_skipped_slots": 0,
+      "verified_sessionless_records": 0,
+      "verified_source_records": 620,
+      "warmup_expected_200": 20,
+      "warmup_observed_application_status_counts": {
+        "200": 20
+      }
+    },
+    {
+      "arm": "error-20",
+      "browser_count": 5,
+      "client_steady_2xx_body_completion_rate": 13.333333333333334,
+      "client_steady_all_status_body_completion_rate": 20.0,
+      "client_steady_invocation_rate": 20.0,
+      "complete_client_rows": 620,
+      "contract": "benign_error404",
+      "invoked_measurement_requests": 600,
+      "max_request_start_to_source_proof_interval_seconds": {
+        "lower": 2.0916149616241455,
+        "sampling_confidence_interval": false,
+        "scope": "all source records, including warmup",
+        "upper": 2.0926144123077393
+      },
+      "measurement_application_status_counts": {
+        "200": 400,
+        "404": 200
+      },
+      "nominal_measurement_slots": 600,
+      "partial_client_ledger_tail": false,
+      "pins": {
+        "client_launch_receipt_raw_sha256": "738b78bb0603042ff445665d6663e0eb834066440652e92a86869597ca37e74c",
+        "full_admission_inventory_canonical_sha256": "846a952c463d429f0b41acaa6776fdfd7bce52133384afecd6b43c8550f2b918",
+        "metrics_raw_sha256": "f9026ed6580ee5104bd7f8725b27255fd4ffcee2277e4cb4d124b8844efd32b9",
+        "original_client_download_receipt_raw_sha256": "26d6ae1c1ee8a49d7f736f970eb908c6749e61745a985cf62aaf0dd638ce17a5",
+        "profile_canonical_sha256": "a43e0505f33b389c03ababc3aed4e727a93e7a1ae4d40a8ed29180e6205b9a74",
+        "sealed_artifact_inventory_canonical_sha256": "109089f214888c5ac4ff4083c9a5bd31d4c831afc5529aa7f9b7cd1ff86cb91f"
+      },
+      "principal_count": 1,
+      "session_linkage": {
+        "anonymous_public_SIDs": 5,
+        "browsers": 5,
+        "independent_campaign_count_inferred": false,
+        "measurement_rows_in_their_own_post_login_SID": 600,
+        "method": "Original browser coordinates and unique nine-field source-matched response claims, including unchanged authentication references after login; no IP or shared-principal inference.",
+        "post_login_public_SIDs": 5
+      },
+      "source_confirmed_expected_outcome_completion_rate_per_client_steady_second": 20.0,
+      "source_matched_client_records": 620,
+      "steady_seconds": 30,
+      "storage": {
+        "capture_archive_bytes_before_result": 111636519,
+        "final_unique_source_journal_bytes": 1432694,
+        "retained_incomplete_source_tail_bytes": 0
+      },
+      "target_global_requests_per_second": 20,
+      "unmatched_session_bearing_source_records": 0,
+      "unrecorded_or_skipped_slots": 0,
+      "verified_sessionless_records": 0,
+      "verified_source_records": 620,
+      "warmup_expected_200": 20,
+      "warmup_observed_application_status_counts": {
+        "200": 20
+      }
+    }
+  ],
+  "date": "2026-11-07",
+  "implementation_raw_sha256": {
+    "bounded_driver": "04930664cf0cf27a49850224b5a30ee843e86022e5d4d317a4ec1ecacf77a5b7",
+    "client": "4f5d081a1cc23fe1b679e5610b0e48a6a51b58e1dc5fc4d78d37f813fc7144bd",
+    "clock_channel": "e08e9b22a94e3984ed49f891c2c8fee37f7d506b61d8c0e82ba22147b8bfb719",
+    "collector": "6e2d5aa8417a073d3381445fcba3c45e2555b503ec87731c677fcc6848779748",
+    "correlation_wire_V3": "3b02c3efaddd52a7a986585b796300d1044d1cd7fa11ee823a8949f802c43c93",
+    "metrics": "9d7e077b12ae040a70410934637401d5107a7bbce7e94f645450ba6928d64547",
+    "private_client_callbacks": "687e0637ab3a94e82763a6338eaf5f42e13dc43b5aca1d41bb88392f8ff0614b",
+    "private_coordinator": "594127d307da39dd1af3121a4bd7224793f1853f4e2c20e4027eead8bbfb9ade",
+    "private_source_rotation": "700d9b35c7a980da9d607cc06febe55e67e92aba4cd669aad909aed089a614e1",
+    "prospective_policy": "576a83ef55b0fbcb58993f3aef3ac1bcfc8e64a3b360ea6ca9367fbf7405ed4f",
+    "scheduler": "777b4db765ca74bcd87a8352adb931d1afa4c96175cc616228420dea0eec6543"
+  },
+  "interpretation": {
+    "capacity": "The bounded 20-RPS thirty-second API arm and its paired error control both achieved their target client-anchored invocation/completion rate with full source reconciliation. This does not establish long-duration or native-family capacity.",
+    "clock_delay": "Request-start to proof includes application execution, sampling placement and clock-receipt completion. Bounds use independently admitted clock intervals; values above two seconds alone do not imply two polls of an already available record.",
+    "negative_control": "Expected 404 completions are correct outcomes only of the separate, prospective absent-resource control. They remain distinct from 2xx business success.",
+    "rates": "Each rate uses the corresponding CLIENT monotonic event timestamp in its reserved steady interval. Retrospective source confirmation is not server commit/sec, wire-send/sec, UTC accuracy or one-way network delay.",
+    "scientific_limit": "This is a measured collection/contract/capacity result. It supplies no six-state estimator accuracy, precision, recall, calibrated confidence, benign-session FP budget result or production transfer claim.",
+    "sessions": "Five browsers produce five anonymous and five post-login SIDs per arm. Neither ten SIDs nor six producer epochs are independent campaigns.",
+    "storage": "Archives retain forty full prefixes, original acquisition files, verification copies and clock receipts. Byte counts are not unique traffic or native-audit volume. Prefix amplification remains a reason to implement incremental collection before longer formal campaigns."
+  },
+  "kind": "actual_emulated_API_V4_capacity30_development_checkpoint",
+  "private_raw_data_credentials_keys_cookies_or_session_identifiers_in_repository": false,
+  "private_receipt_raw_sha256": {
+    "initial_public_stage": "02a827e429e4a9a36be866634920f351eec9606559722fced0abf9d44a1b4544",
+    "reserved_capacity_plans": "bdbc1da2281b652f196460bd72273cdc9cf36079a68f8b57d84baa74a36ad525",
+    "suite": "8f996403012c8c2967b845286df613f55a5ba6de8fd25f54f428339974e3e961"
+  },
+  "prospective_contract": {
+    "blanket_404_mask_applied": false,
+    "drain_seconds": 5,
+    "error404_is_only_the_pre_enrolled_absent_detail_during_measurement": true,
+    "fixed_order": [
+      "own-1",
+      "error-1",
+      "own-5",
+      "error-5",
+      "own-20",
+      "error-20"
+    ],
+    "manifest_digest_semantics": "Exact public root fixture-manifest bytes, including final LF. IDs/digest/arm are provenance, never model inputs or state GT.",
+    "maximum_client_wall_seconds": 72,
+    "old_V3_D0_records_or_expectations_modified": false,
+    "own_detail_GET_expected_200_before_measurement": true,
+    "own_object_fixture_manifest_raw_sha256": "99674cd8287b51a713e614711edd9d976f8c6a4b3dbfeb20baca9bbc283bc47f",
+    "setup_seconds": 30,
+    "six_thirty_second_run_IDs_reserved_once_before_suite": true,
+    "unused_ten_second_smoke_plans_preserved": true
+  },
+  "schema_version": 1,
+  "scope": {
+    "attack_state_accuracy_or_false_alarm_rate_measured": false,
+    "conditions": "own_success and prospectively enrolled benign_error404 at global 1, 5 and 20 requests/second, thirty seconds each",
+    "estimator_fitted_or_calibrated_on_this_series": false,
+    "formal_TRAIN_CALIBRATION_POLICY_TEST_collected": false,
+    "independent_development_components": false,
+    "platform": "one EVE-NG emulated corporate network with real Linux HTTPS/application/database services",
+    "production_corporate_transferability_established": false,
+    "same_actor_and_own_fixture_across_conditions": true,
+    "twelve_preregistered_components_complete": false
+  },
+  "status": "six_prospectively_reserved_capacity_arms_source_reconciled",
+  "totals": {
+    "arms": 6,
+    "capture_archive_bytes_before_results": 312981980,
+    "complete_client_and_source_matched_records": 1680,
+    "measurement_requests": 1560,
+    "measurement_status_counts": {
+      "200": 1300,
+      "404": 260
+    },
+    "partial_tails": 0,
+    "unmatched_session_bearing_source_records": 0,
+    "warmup_requests": 120
+  }
+}
