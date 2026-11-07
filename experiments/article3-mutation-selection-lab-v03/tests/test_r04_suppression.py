@@ -44,6 +44,28 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(sup.classify(g, {"aE": {g["id"]: 0}, "aS": {g["id"]: 0}}), "gateway_path")
 
 
+class ExecutedReserveTests(unittest.TestCase):
+    """Review of d3e5064: the executed reserve is read from the final decision, not from the candidate's fallback_used."""
+
+    def test_pi_set_single_phase_reserve_is_counted_once(self):
+        from tests.test_phase_set_v2 import c3_events, decide, state
+        out = decide("PI_set", c3_events(), state(["q4"]))  # two incomparable uses, exact phase q4
+        self.assertTrue(out["state_gate"]["admissible"])
+        self.assertEqual((out["reason"], out["selected_action"]), ("incomparable_reserve_pstate", "aE"))
+        self.assertEqual(out["phase_set_rule"]["reserve_branch"], "incomparable_reserve_pstate")
+        self.assertFalse(out["candidates"]["pi_set"]["fallback_used"])  # the candidate's own fallback is a0
+        per = sup.analyse_records([{"spec": {"policy": "PI_set"}, "controller_decision": out}])
+        st = per["pi_set"]
+        self.assertEqual((st["own_episodes"], st["own_no_information_choice"], st["own_reserve_used"], st["own_final_a0"]), (1, 1, 1, 0))
+        self.assertEqual(dict(st["own_reserve_kinds"]), {"pstate": 1})
+        rejected = dict(out, state_gate=dict(out["state_gate"], admissible=False))
+        self.assertIsNone(sup.reserve_executed(rejected, out["candidates"]["pi_set"]))
+        # the phase-independent selector resolves its abstention through the common seeded fallback: also a reserve
+        obs = decide("PI_obs", c3_events(), state(["q4"]))
+        self.assertEqual((obs["reason"], obs["candidates"]["pi_obs"]["information_action"]), ("incomparable", None))
+        self.assertEqual(sup.reserve_executed(obs, obs["candidates"]["pi_obs"]), "random_fallback")
+
+
 class PilotTests(unittest.TestCase):
     def test_second_pilot_exact_oracle_denominators(self):
         per = sup.analyse(PILOT)
@@ -54,6 +76,8 @@ class PilotTests(unittest.TestCase):
         self.assertEqual((pp["own_episodes"], pp["own_no_information_choice"], pp["own_final_a0"]), (14, 4, 2))
         self.assertEqual((po["snapshots"], po["active"], po["zero_active"], po["no_information_choice_all_snapshots"]), (98, 266, 0, 42))
         self.assertEqual((po["own_episodes"], po["own_no_information_choice"], po["own_reserve_used"], po["own_final_a0"]), (14, 6, 6, 0))
+        self.assertEqual(dict(po["own_reserve_kinds"]), {"random_fallback": 6})
+        self.assertEqual(dict(pp["own_reserve_kinds"]), {"pstate": 2})
         self.assertEqual(per["pi_set"]["snapshots"], 0)  # PI_set did not take part in the pilots
         self.assertIn("| pi_phase | 98 | 266 | 98 | 0 (—) | 28 (benign_phase: 14; incomparable: 14) | 14 | 4 |", sup.render(str(PILOT), per))
 

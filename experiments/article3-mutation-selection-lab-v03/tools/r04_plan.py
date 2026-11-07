@@ -198,9 +198,12 @@ def render_registered(reg):
              "мощность по π и достижимость порога по частоте", "", "| π (допущение) | Мощность при порог…порог+перелёт |", "|---|---|"]
     for r in reg["power_by_pi"]:
         lines.append(f"| {r['pi']} | {r['power_min']:.3f}–{r['power_max']:.3f} |")
-    lines += ["", "| p_d (частота несогласованных пар) | Ожидаемых блоков до порога | В пределе | P(порог достигнут в пределе) |", "|---|---|---|---|"]
+    lines += ["", "| p_d (частота несогласованных пар) | Ориентир числа блоков до порога ⌈t / (p_d · пар на блок)⌉ | Ориентир объёма укладывается в предел | P(порог достигнут в пределе) |",
+              "|---|---|---|---|"]
     for r in reg["reach_by_rate"]:
-        lines.append(f"| {r['p_d']} | {fmt(r['expected_blocks'])} | {'да' if r['within_cap'] else 'нет'} | {fmt(r['p_reach_within_cap'])} |")
+        pr = r["p_reach_within_cap"]
+        pr_text = "—" if pr is None else ("< 0,001" if pr < 0.001 else f"{pr:.3f}")
+        lines.append(f"| {r['p_d']} | {fmt(r['expected_blocks'])} | {'да' if r['within_cap'] else 'нет'} | {pr_text} |")
     lines.append("")
     return "\n".join(lines)
 
