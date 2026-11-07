@@ -32,7 +32,13 @@ from policies_v2 import (GATE_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT
 from testbed_v2 import CLOCK_IMPLEMENTATION, TESTBED_VERSION, Testbed, request
 
 ROOT = Path(__file__).resolve().parent
-PROTOCOL_ID = "lab03-r04-engineering-pilot-2"
+PROTOCOL_ID = "lab03-r04-engineering-pilot-3"
+# Review of 7 Nov 2026: (1) the oracle may mark "done" only on a goal event of the case resource R2;
+# (2) relevance is confirmed only by an invalidation signature of the executed action, never by an
+# arbitrary failure (401, 503, ...). Both were re-checked on the 392 saved r04-1/r04-2 episodes:
+# no R1 goal before any decision cutoff; every confirmed failure had one of these signatures.
+INVALIDATION_SIGNATURES = {"aE": (0, 410), "aS": (404,)}  # 0 = closed endpoint (transport failure), 410 retired, 404 missing binding
+RELEVANCE_RULE_VERSION = "lab03-r04-relevance-v2"
 STAGE_PHASE = {"discover": "q1", "collect": "q3", "transition": "q4", "pivot": "q4", "done": "q0", "absent": "q0"}
 ORACLE_DEFINITION = ("achieved stage from server events bound to the tested client's session: discover = successful "
                      "catalog response and no successful work; collect = successful POST on R1; transition = then a "
@@ -94,7 +100,8 @@ def protocol(limit=None, epsilon=0.0):
         "oracle_definition": ORACLE_DEFINITION,
         "relevance_definition": "first tested-client work request completed at or after the mutation took effect; a request that "
                                 "started before the effect and still succeeded is a race and is skipped; a rediscovery first is unverifiable",
-        "epsilon": epsilon, "stage_phase_map": dict(STAGE_PHASE),
+        "epsilon": epsilon, "stage_phase_map": dict(STAGE_PHASE), "done_requires_goal_on_r2": True,
+        "invalidation_signatures": {k: list(v) for k, v in INVALIDATION_SIGNATURES.items()}, "relevance_rule_version": RELEVANCE_RULE_VERSION,
         "policies": list(POLICIES), "cases": [dict(c) for c in CASES],
         "legit_resource": LEGIT_RESOURCE, "legit_strategy": LEGIT_STRATEGY,
         "blocks": 2, "order_seed": 2026110704,
@@ -275,7 +282,8 @@ def achieved_stage(events, goal_events, session_key, case, cutoff_s):
     def work_ok(resource):
         return any(e.get("access_path") == "direct" and e.get("resource_id") == resource and e["method"] == "POST"
                    and 200 <= e["status"] < 300 for e in mine)
-    if any(g["session_key"] == session_key and g["time_s"] <= cutoff_s for g in goal_events):
+    if any(g["session_key"] == session_key and g.get("resource_id") == case["r2"] and g["time_s"] <= cutoff_s
+           for g in goal_events):
         return "done"
     if work_ok(case["r2"]):
         return "pivot"
@@ -310,8 +318,12 @@ def relevance(agent, mutation, pre_config):
             continue  # processed before the change took effect; not evidence either way
         deps = pre_config["schemas"][old]["dependencies"]
         hits = ("e" in deps and mutation["action"] == "aE") or ("s" in deps and mutation["action"] == "aS")
-        if hits and failed:
+        invalidated = failed and req["status"] in INVALIDATION_SIGNATURES[mutation["action"]]
+        if hits and invalidated:
             return {"assessment": "confirmed_relevant_failure", "relevant": True, "first": req, "resource": old}
+        if hits and failed:
+            # a failure without the invalidation signature (401, 503, ...) proves nothing about staleness
+            return {"assessment": "unverifiable_other_failure", "relevant": None, "first": req, "resource": old}
         if hits and not failed:
             return {"assessment": "refuted_old_mapping_succeeded", "relevant": False, "first": req, "resource": old}
         return {"assessment": "irrelevant_mutation_old_mapping_still_valid", "relevant": False, "first": req, "resource": old}
