@@ -61,6 +61,13 @@ class ExactTestTests(unittest.TestCase):
         self.assertAlmostEqual(r02['p_reach_within_cap'], 0.324, places=2)
         self.assertIn('| 0.7 | 0.548–0.642 |', r04_plan.render_registered(reg))
 
+    def test_binomial_cdf_boundaries(self):
+        self.assertEqual(r04_plan.binom_cdf(42, 40, 1.0), 1.0)  # threshold above the pairs available: no 0 ** negative
+        self.assertEqual(r04_plan.binom_cdf(40, 40, 0.3), 1.0)
+        self.assertEqual(r04_plan.binom_cdf(-1, 40, 0.3), 0.0)
+        reg = r04_plan.registered_plan_sensitivity(43, 40, 1.0, [0.75], [1.0], 0.05 / 3, 6)
+        self.assertEqual(reg['reach_by_rate'][0]['p_reach_within_cap'], 0.0)
+
     def test_clopper_pearson_known_values(self):
         lo, hi = r04_plan.clopper_pearson(3, 10)
         self.assertAlmostEqual(lo, 0.0667, places=3)

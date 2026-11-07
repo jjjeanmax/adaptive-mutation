@@ -2,16 +2,23 @@
 
 Usage:
   python tools/r04_ci_evidence.py fetch --run-id 42402502702 --token-file PATH --out results/r04/ci_42402502702
-  python tools/r04_ci_evidence.py report results/r04/ci_42402502702            # or any directory with a series dir
+  python tools/r04_ci_evidence.py report results/r04/ci_42402502702/attempt_1   # or any directory with a series dir
 
-``fetch`` lists the artifacts of the GitHub Actions run, downloads the ``*-evidence-*`` artifact (zip) into ``--out``
-and extracts it. The token is read from the file given by ``--token-file`` (or the GITHUB_TOKEN variable) and is never
-printed. ``report`` reads ci_environment.json / ci_status.json when present, the series ``summary.json`` and
+``fetch`` reads the run (it must be completed; a failed conclusion is allowed, the evidence is uploaded on failure too),
+selects exactly one unexpired artifact named ``…-evidence-<run_id>-<run_attempt>`` of that attempt, and extracts it
+into ``<out>/attempt_<run_attempt>``, which must be new or empty so that records of different attempts never mix.
+The token is read from ``--token-file`` (or GITHUB_TOKEN) and is never printed. The artifact endpoint answers 302
+with the storage address; that request is made with the token and the redirect is NOT followed, the archive itself
+is downloaded from the storage address without any Authorization header (urllib would otherwise forward the bearer
+token to the other host).
+
+``report`` reads ci_environment.json / ci_status.json when present, the series ``summary.json`` and
 ``collection_complete.json``, and prints: environment and source revision, validity (verify issues, invalid episodes,
-unplanned files), the stopping rule and the block at which it was met, the planned / executed episodes, the paired
-cells of the registered contrasts recounted from the rows (tools/r04_plan.recount), the discordant rate with its
-exact interval, the suppression / abstention counts (tools/r04_suppression) and the registered-plan sensitivity at
-the observed rate. It makes no inference: the confirmatory analysis is the registered one of R04_DESIGN section 8.
+unplanned files), the stopping rule and the block at which it was met, the planned / executed episodes, every saved
+paired contrast in a fixed order recounted from the rows (tools/r04_plan.recount) with the exact interval of the
+discordant rate, the relevance by policy, the suppression / abstention counts (tools/r04_suppression) and the
+registered-plan sensitivity at the observed rate. It makes no inference: the confirmatory analysis is the registered
+one of R04_DESIGN section 8. Partial evidence (an interrupted collection) is reported without raising.
 """
 from __future__ import annotations
 
@@ -20,6 +27,7 @@ import io
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -29,35 +37,78 @@ import r04_plan  # noqa: E402
 import r04_suppression  # noqa: E402
 
 API = "https://api.github.com/repos/jjjeanmax/adaptive-mutation"
-CONTRASTS = list(r04_plan.PRIMARY_CONTRASTS) + ["paired_relevance_PI_set_minus_PI_phase", "paired_relevance_PI_set_minus_PI_set_reserve"]
+UA = "lab03-r04-ci-evidence"
+# every paired contrast the runner stores, in the runner's order; any other paired_relevance_* key follows
+ALL_CONTRASTS = ("paired_relevance_PI_phase_minus_Prule", "paired_relevance_PI_phase_minus_Pstate",
+                 "paired_relevance_PI_phase_minus_PI_obs", "paired_relevance_PI_set_minus_PI_phase",
+                 "paired_relevance_PI_set_minus_PI_obs", "paired_relevance_PI_set_minus_Prule",
+                 "paired_relevance_PI_set_minus_PI_set_reserve")
+REDIRECTS = (301, 302, 303, 307, 308)
 
 
 def _headers(token):
     return {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "lab03-r04-ci-evidence"}
+            "X-GitHub-Api-Version": "2022-11-28", "User-Agent": UA}
 
 
-def fetch(run_id, token, out):
-    out = Path(out)
-    with urllib.request.urlopen(urllib.request.Request(f"{API}/actions/runs/{run_id}", headers=_headers(token))) as r:
-        run = json.load(r)
-    print(json.dumps({k: run.get(k) for k in ("status", "conclusion", "head_branch", "head_sha", "run_started_at")}))
-    with urllib.request.urlopen(urllib.request.Request(f"{API}/actions/runs/{run_id}/artifacts", headers=_headers(token))) as r:
-        arts = json.load(r)["artifacts"]
-    names = [a["name"] for a in arts]
-    print("artifacts:", names)
-    evidence = [a for a in arts if "-evidence-" in a["name"]]
-    if not evidence:
-        raise SystemExit("no evidence artifact yet (the run may still be collecting)")
-    art = evidence[-1]
-    with urllib.request.urlopen(urllib.request.Request(art["archive_download_url"], headers=_headers(token))) as r:
-        data = r.read()
-    out.mkdir(parents=True, exist_ok=True)
-    (out / (art["name"] + ".zip")).write_bytes(data)
+def _api_json(url, token):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=_headers(token))) as r:
+        return json.load(r)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None  # never follow: the bearer token must not travel to the storage host
+
+
+def _resolve_download_url(url, token):
+    """Authorised request to the artifact endpoint without following its redirect.
+
+    Returns (location, None) for the 302 answer GitHub gives, or (None, bytes) if the API served the archive itself."""
+    opener = urllib.request.build_opener(_NoRedirect)
+    try:
+        with opener.open(urllib.request.Request(url, headers=_headers(token))) as r:
+            return None, r.read()
+    except urllib.error.HTTPError as err:
+        if err.code in REDIRECTS and err.headers.get("Location"):
+            return err.headers["Location"], None
+        raise
+
+
+def _get_bytes(url):
+    """Plain download: no Authorization header at all."""
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA})) as r:
+        return r.read()
+
+
+def select_artifact(run, artifacts):
+    """Exactly one unexpired evidence artifact of the run's own (last) attempt; the run must be completed."""
+    if run.get("status") != "completed":
+        raise SystemExit(f"run {run.get('id')} is {run.get('status')}: wait for completion before fetching")
+    suffix = f"-evidence-{run['id']}-{run['run_attempt']}"
+    hits = [a for a in artifacts if str(a.get("name", "")).endswith(suffix) and not a.get("expired")]
+    if len(hits) != 1:
+        raise SystemExit(f"expected exactly one unexpired artifact named *{suffix}, found {[a.get('name') for a in hits]}")
+    return hits[0]
+
+
+def fetch(run_id, token, out, *, api_json=_api_json, resolve=_resolve_download_url, get_bytes=_get_bytes):
+    run = api_json(f"{API}/actions/runs/{run_id}", token)
+    print(json.dumps({k: run.get(k) for k in ("status", "conclusion", "run_attempt", "head_branch", "head_sha", "run_started_at")}))
+    artifacts = api_json(f"{API}/actions/runs/{run_id}/artifacts", token)["artifacts"]
+    art = select_artifact(run, artifacts)
+    target = Path(out) / f"attempt_{run['run_attempt']}"
+    if target.exists() and any(target.iterdir()):
+        raise SystemExit("target directory is not empty: " + str(target))
+    location, data = resolve(art["archive_download_url"], token)
+    if data is None:
+        data = get_bytes(location)
+    target.mkdir(parents=True, exist_ok=True)
+    (target / (art["name"] + ".zip")).write_bytes(data)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        z.extractall(out)
-    print("extracted", len(data), "bytes into", out)
-    return out
+        z.extractall(target)
+    print("artifact", art["name"], "|", len(data), "bytes | extracted into", target)
+    return target
 
 
 def _read(path):
@@ -107,39 +158,43 @@ def report(root):
               f"- Цели: {summary.get('goals')} из {summary.get('episodes')}; семей {summary.get('families')}; расхождений оракула с журналом агента {summary.get('oracle_vs_agent_log_disagreements')}", "",
               "| Контраст | (1,0) | (0,1) | (1,1) | (0,0) | Пар с определённой релевантностью | Несогласованных | Доля (95 % ТИ) | Пересчёт по строкам |",
               "|---|---|---|---|---|---|---|---|---|"]
-    rows = summary["rows"]
-    for key in CONTRASTS:
-        if key not in summary:
-            continue
+    rows = summary.get("rows", [])
+    keys = [k for k in ALL_CONTRASTS if k in summary] + sorted(k for k in summary if k.startswith("paired_relevance_") and k not in ALL_CONTRASTS)
+    for key in keys:
         a, b = r04_plan.contrast_policies(key)
         cells, _ = r04_plan.recount(rows, a, b)
         stored = summary[key]
         pairs = sum(cells[c] for c in r04_plan.CELLS)
         d = cells["(1,0)"] + cells["(0,1)"]
-        lo, hi = r04_plan.clopper_pearson(d, pairs) if pairs else (None, None)
         ok = all(stored.get(c) == cells[c] for c in r04_plan.CELLS)
-        lines.append(f"| {key.replace('paired_relevance_', '')} | {stored['(1,0)']} | {stored['(0,1)']} | {stored['(1,1)']} | {stored['(0,0)']} | {pairs} | {d} | "
-                     f"{(d / pairs):.3f} ({lo:.3f}–{hi:.3f}) | {'совпадает' if ok else 'РАСХОЖДЕНИЕ'} |" if pairs else
-                     f"| {key.replace('paired_relevance_', '')} | — | — | — | — | 0 | 0 | — | — |")
+        name = key.replace("paired_relevance_", "")
+        if pairs:
+            lo, hi = r04_plan.clopper_pearson(d, pairs)
+            lines.append(f"| {name} | {stored['(1,0)']} | {stored['(0,1)']} | {stored['(1,1)']} | {stored['(0,0)']} | {pairs} | {d} | "
+                         f"{(d / pairs):.3f} ({lo:.3f}–{hi:.3f}) | {'совпадает' if ok else 'РАСХОЖДЕНИЕ'} |")
+        else:
+            lines.append(f"| {name} | {stored.get('(1,0)')} | {stored.get('(0,1)')} | {stored.get('(1,1)')} | {stored.get('(0,0)')} | 0 | 0 | — | "
+                         f"{'совпадает' if ok else 'РАСХОЖДЕНИЕ'} |")
     lines += ["", "## Релевантность по политикам", "", "| Политика | Эпизодов | Релевантных | Нерелевантных | Непроверяемых | Действия |", "|---|---|---|---|---|---|"]
     for pol, s in summary.get("by_policy", {}).items():
-        lines.append(f"| {pol} | {s['episodes']} | {s['relevant']} | {s['irrelevant']} | {s['unverifiable']} | {s['actions']} |")
+        lines.append(f"| {pol} | {s.get('episodes')} | {s.get('relevant')} | {s.get('irrelevant')} | {s.get('unverifiable')} | {s.get('actions')} |")
     try:
         per = r04_suppression.analyse(series)
         lines += ["", r04_suppression.render(str(series), per)]
     except SystemExit as exc:
         lines += ["", f"(записи решений недоступны: {exc})"]
-    primary = summary.get("paired_relevance_PI_phase_minus_Prule")
-    if primary:
+    if "paired_relevance_PI_phase_minus_Prule" in summary and rows:
         cells, _ = r04_plan.recount(rows, "PI_phase", "Prule")
         pairs = sum(cells[c] for c in r04_plan.CELLS)
         d = cells["(1,0)"] + cells["(0,1)"]
         blocks = len({x["block"] for x in rows}) or 1
         if pairs and d:
-            rate = d / pairs
-            reg = r04_plan.registered_plan_sensitivity(43, 40, pairs / blocks, [0.7, 0.75, 0.8], [rate], 0.05 / 3, 6)
-            lines += ["", f"## Зарегистрированный план при наблюдённой частоте {rate:.3f} ({pairs / blocks:.2f} проверяемых пар на блок)", "",
+            rate, ppb = d / pairs, pairs / blocks
+            reg = r04_plan.registered_plan_sensitivity(43, 40, ppb, [0.7, 0.75, 0.8], [rate], 0.05 / 3, 6)
+            lines += ["", f"## Зарегистрированный план при наблюдённой частоте {rate:.3f} ({ppb:.2f} проверяемых пар на блок, {blocks} блок(ов) в данных)", "",
                       r04_plan.render_registered(reg)]
+        else:
+            lines += ["", "## Зарегистрированный план при наблюдённой частоте: несогласованных пар главного контраста пока нет, расчёт не выполняется"]
     lines += ["", "Отчёт описательный: подтверждающий анализ — зарегистрированный точный знаковый тест на несогласованных парах главного контраста "
               "(R04_DESIGN, раздел 8); величина эффекта и интервал считаются по этим ячейкам, пересчёт мощности по полученному эффекту его не заменяет."]
     return "\n".join(lines)
@@ -151,7 +206,7 @@ def main():
     f = sub.add_parser("fetch")
     f.add_argument("--run-id", required=True)
     f.add_argument("--token-file", help="file with the GitHub token (default: GITHUB_TOKEN variable)")
-    f.add_argument("--out", required=True)
+    f.add_argument("--out", required=True, help="base directory; the archive goes to <out>/attempt_<run_attempt> (must be new or empty)")
     r = sub.add_parser("report")
     r.add_argument("root")
     r.add_argument("--md", help="write the report here")

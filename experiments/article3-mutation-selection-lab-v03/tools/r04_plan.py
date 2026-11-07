@@ -35,6 +35,11 @@ def binom_pmf(k, n, p):
 
 
 def binom_cdf(k, n, p):
+    """P(X <= k) for X ~ Bin(n, p); exact boundaries: 1 at k >= n, 0 at k < 0 (no 0 ** negative at p = 1)."""
+    if k >= n:
+        return 1.0
+    if k < 0:
+        return 0.0
     return sum(binom_pmf(i, n, p) for i in range(0, k + 1))
 
 
