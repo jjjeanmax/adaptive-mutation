@@ -36,6 +36,15 @@ class ExactTestTests(unittest.TestCase):
         self.assertEqual(r04_plan.block_safe_threshold(40, 0.75, a, 0.8, 6), 43)
         self.assertEqual(r04_plan.block_safe_threshold(40, 0.75, a, 0.8, 0), 40)
 
+    def test_sensitivity_grid_reproduces_the_registered_plan_row(self):
+        rows = r04_plan.sensitivity([0.75, 0.9], [0.3, 0.067], 0.05 / 3, 0.8, 6, 5.0, 7, 9)
+        reg = next(r for r in rows if r['pi'] == 0.75 and r['p_d'] == 0.3)
+        self.assertEqual((reg['m'], reg['threshold'], reg['pairs'], reg['blocks'], reg['episodes']), (40, 43, 144, 29, 1827))
+        low = next(r for r in rows if r['pi'] == 0.75 and r['p_d'] == 0.067)
+        self.assertEqual((low['pairs'], low['blocks']), (642, 129))
+        self.assertEqual(next(r for r in rows if r['pi'] == 0.9 and r['p_d'] == 0.3)['blocks'], 12)
+        self.assertIn('| 0.75 | 40 | 43 | 0.3 | 144 | 29 | 1827 |', r04_plan.render_sensitivity(rows, 0.05 / 3, 0.8))
+
     def test_clopper_pearson_known_values(self):
         lo, hi = r04_plan.clopper_pearson(3, 10)
         self.assertAlmostEqual(lo, 0.0667, places=3)

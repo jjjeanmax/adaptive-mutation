@@ -160,6 +160,29 @@ def plan(summary, contrasts, alpha, power, pis, conf=0.95, policies=9):
     return out
 
 
+def sensitivity(pis, p_ds, alpha, power, overshoot, pairs_per_block, cases, policies):
+    """Series size over a grid of the two planning inputs: the assumed split pi and the discordant-pair rate p_d."""
+    rows = []
+    for pi in pis:
+        m = min_discordant(pi, alpha, power)
+        t = block_safe_threshold(m, pi, alpha, power, overshoot) if m is not None else None
+        for pd in p_ds:
+            pairs = math.ceil(t / pd) if t is not None and pd else None
+            blocks = math.ceil(pairs / pairs_per_block) if pairs is not None and pairs_per_block else None
+            rows.append({"pi": pi, "p_d": pd, "m": m, "threshold": t, "pairs": pairs, "blocks": blocks,
+                         "episodes": blocks * cases * policies if blocks is not None else None})
+    return rows
+
+
+def render_sensitivity(rows, alpha, power):
+    lines = [f"### Чувствительность объёма к π и к частоте несогласованных пар (α на контраст {alpha:.4f}, мощность {power})", "",
+             "| π | m | порог t | p_d | N пар | Блоков | Эпизодов |", "|---|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['pi']} | {fmt(r['m'])} | {fmt(r['threshold'])} | {r['p_d']} | {fmt(r['pairs'])} | {fmt(r['blocks'])} | {fmt(r['episodes'])} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def fmt(x, nd=3):
     return "—" if x is None else (str(x) if isinstance(x, int) else f"{x:.{nd}f}")
 
@@ -201,6 +224,9 @@ def main():
     ap.add_argument("--pi", type=float, nargs="+", default=[0.75, 0.9], help="assumed P(discordant pair favours PI_phase)")
     ap.add_argument("--contrasts", nargs="+", default=list(PRIMARY_CONTRASTS))
     ap.add_argument("--policies", type=int, default=9, help="policies per family in the planned series (episodes per block)")
+    ap.add_argument("--sensitivity", action="store_true", help="also print the size over a grid of pi and p_d")
+    ap.add_argument("--p-discordant", dest="p_discordant", type=float, nargs="+", default=[0.067, 0.2, 0.3, 0.4],
+                    help="discordant-pair rates for the sensitivity grid (pairs per block come from the summary)")
     ap.add_argument("--json", help="write the machine-readable plan here")
     args = ap.parse_args()
     results = {}
@@ -208,6 +234,13 @@ def main():
         summary = json.loads(Path(s).read_text(encoding="utf-8"))
         results[s] = plan(summary, args.contrasts, args.alpha, args.power, args.pi, policies=args.policies)
         print(render(results[s], s))
+        if args.sensitivity:
+            res = results[s]
+            primary = res["contrasts"][args.contrasts[0]]
+            rows = sensitivity(args.pi, args.p_discordant, res["alpha_per_contrast"], args.power, res["overshoot"],
+                               primary["pairs_per_block"], res["cases"], args.policies)
+            res["sensitivity"] = rows
+            print(render_sensitivity(rows, res["alpha_per_contrast"], args.power))
     if args.json:
         Path(args.json).write_bytes(json.dumps(results, ensure_ascii=False, indent=1).encode("utf-8"))
     bad = [s for s, r in results.items() for c in r["contrasts"].values() if not c["stored_cells_consistent"]]
