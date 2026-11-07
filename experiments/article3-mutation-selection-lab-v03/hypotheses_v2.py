@@ -84,7 +84,9 @@ def _evidence(event, cutoff_s, schemas, issues):
     if not _number(received):
         issues.add("missing_or_invalid_receipt_time")
         return None
-    if received > cutoff_s or event.get("source") != "http":
+    # "native_bridge" events are correspondence evidence produced by native_bridge_v3 through an
+    # explicit registry (integration path only); r04 public snapshots never contain them.
+    if received > cutoff_s or event.get("source") not in ("http", "native_bridge"):
         return None
     status = event.get("status")
     if not (isinstance(status, int) and not isinstance(status, bool) and 200 <= status < 300):
