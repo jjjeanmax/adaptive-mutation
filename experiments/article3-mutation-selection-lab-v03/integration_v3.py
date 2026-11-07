@@ -42,10 +42,15 @@ import hypotheses_v3
 import native_bridge_v3
 
 STATE_CONTRACT_VERSION = "lab03-state-contract-v3-draft2"
-GATE_VERSION = "lab03-integration-gate-v3-draft2.1"
+GATE_VERSION = "lab03-integration-gate-v3-draft2.2"
 SELECTOR_VERSION = "lab03-integration-selector-v3-draft2"
 RULES_ID = "lab02-lab03-phase-set-rules-v1"
 IDENTITY_FIELDS = ("public_entity_id", "server_session_id", "target_scope_id")
+# How a prediction row's session_key corresponds to its server_session_id. lab02 derives the key
+# (support_session_id of train_normal_reference_v4.py, main bf62bb6) as sha256 over
+# [source_family, session_source_epoch, server_session_id]; the lab03 testbed keys events by the SID itself.
+SESSION_KEY_RULES = ("lab02_support_session_id_v4", "server_session_id")
+LAB02_SUPPORT_SESSION_FIELDS = ("source_family", "session_source_epoch", "server_session_id")
 ONTOLOGY_VERSION = hypotheses_v3.ONTOLOGY_VERSION
 STATES = hypotheses_v3.STATES
 POLICIES = ("P0", "PI_six_obs", "PI_six_point", "PI_six_hybrid", "PI_six_set")
@@ -80,6 +85,26 @@ def _interval(value):
 def _nonempty(value):
     """A present identity value: a string with visible characters. None, "" and blanks are absent."""
     return isinstance(value, str) and value.strip() != ""
+
+
+def _present(value):
+    """A present structured value (string, dict or list): None, blank strings and empty containers are absent."""
+    return _nonempty(value) if isinstance(value, str) else value not in (None, {}, [])
+
+
+def lab02_canonical(value):
+    """Byte-exact copy of train_normal_reference_v4.canonical (lab02, main bf62bb6), which computes support_session_id."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode()
+
+
+def lab02_support_session_id(identity):
+    """support_session_id of lab02: sha256 over [source_family, session_source_epoch, server_session_id] of the identity."""
+    return hashlib.sha256(lab02_canonical([identity.get(k) for k in LAB02_SUPPORT_SESSION_FIELDS])).hexdigest()
+
+
+def session_key_rule_for(identity):
+    """The rule an identity declares by its fields: a lab02 identity carries source_family and session_source_epoch."""
+    return SESSION_KEY_RULES[0] if all(k in identity for k in ("source_family", "session_source_epoch")) else SESSION_KEY_RULES[1]
 
 
 def profile(*, max_state_age_upper_s=None, max_evidence_age_upper_s=None, tau=None, fixture=False, fixture_note=None):
@@ -145,7 +170,8 @@ def _age_refusals(timing, at_s, profile, suffix=""):
     return state_age, evidence_age, out
 
 
-def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_clock_domain, profile, registry):
+def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_clock_domain, profile, registry,
+             session_key_rule="auto"):
     """Build the v3 state record from one V4 decision row and the producer envelope; the consumer adds its receipt time."""
     if not isinstance(v4_row, dict) or not isinstance(envelope, dict):
         raise ValueError("v4_row and envelope must be dicts")
@@ -272,12 +298,30 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     mismatch = [k for k in IDENTITY_FIELDS if k not in absent and k not in row_absent and producer_scope.get(k) != identity.get(k)]
     if mismatch:
         hard.append("envelope_scope_identity_mismatch:" + ",".join(mismatch))
-    key_differs = ("session_key" not in row_absent and "server_session_id" not in row_absent
-                   and v4_row.get("session_key") != identity.get("server_session_id"))
-    if key_differs:
-        hard.append("prediction_session_key_differs_from_sid")
+    # Producer-side copies of row keys (lab02 writes entity_key, session_key and session_source_epoch into the
+    # scope) must equal the row exactly when present; nothing is substituted from them.
+    copies = (("session_source_epoch", identity.get("session_source_epoch")), ("session_key", v4_row.get("session_key")),
+              ("entity_key", v4_row.get("entity_key")))
+    copy_mismatch = [k for k, v in copies if k in producer_scope and producer_scope.get(k) != v]
+    if copy_mismatch:
+        hard.append("envelope_scope_copy_mismatch:" + ",".join(copy_mismatch))
+    # The row's session_key corresponds to its SID by an explicit, recorded rule; equality of key and SID is
+    # neither assumed nor sufficient (the lab02 key is a hash over source_family, session_source_epoch and SID).
+    rule = session_key_rule_for(identity) if session_key_rule == "auto" else session_key_rule
+    if rule not in SESSION_KEY_RULES:
+        raise ValueError("Unknown session_key rule")
+    key_ok = False
+    if "session_key" not in row_absent and "server_session_id" not in row_absent:
+        if rule == "lab02_support_session_id_v4":
+            expected_key = (lab02_support_session_id(identity)
+                            if all(_present(identity.get(k)) for k in LAB02_SUPPORT_SESSION_FIELDS) else None)
+        else:
+            expected_key = identity.get("server_session_id")
+        key_ok = expected_key is not None and v4_row.get("session_key") == expected_key
+        if not key_ok:
+            hard.append("prediction_session_key_mismatch:" + rule)
     sid_verified = ("server_session_id" not in row_absent + absent + mismatch and "session_key" not in row_absent
-                    and not key_differs)
+                    and not copy_mismatch and key_ok)
     verified_sid = identity.get("server_session_id") if sid_verified else None
     target_scope_id = identity.get("target_scope_id") if "target_scope_id" not in row_absent else None
     consumer_targets = native_bridge_v3.scope_targets(registry, target_scope_id)
@@ -303,6 +347,8 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
         scope_notes.append("scope_registry_version_differs:" + str(producer_scope.get("registry_version")))
     scope = {"target_scope_id": target_scope_id, "public_entity_id": identity.get("public_entity_id"),
              "server_session_id": verified_sid, "sid_verified": sid_verified,
+             "session_key_binding": {"rule": rule, "verified": bool(key_ok)},
+             "session_source_epoch": identity.get("session_source_epoch"),
              "prediction_identity": {k: identity.get(k) for k in IDENTITY_FIELDS},
              "envelope_identity": {k: producer_scope.get(k) for k in IDENTITY_FIELDS},
              "source_epoch": producer_scope.get("source_epoch"), "producer_resources": producer_resources,
@@ -366,16 +412,25 @@ def entity_bound_snapshot(snapshot, record):
     The binding key is the SID verified by adapt_v4 (present on both sides and equal). While it is unverified
     nothing binds: the row's own session_key and the bridge keys are not substitutes for the entity identity."""
     sid = record["entity_scope"]["server_session_id"]
+    epoch = record["entity_scope"].get("session_source_epoch")
     keys = ({sid} | set(record["entity_scope"]["admitted_bridge_keys"])) if sid else set()
     keys.discard(None)
     events = snapshot.get("events", [])
-    bound = [e for e in events if e.get("session_key") in keys]
+
+    def same_epoch(e):
+        # An event that names its source epoch must name the entity's; testbed events without one are not rejected.
+        ev = e.get("session_source_epoch", e.get("source_epoch"))
+        return ev is None or epoch is None or ev == epoch
+
+    bound = [e for e in events if e.get("session_key") in keys and same_epoch(e)]
     unbound = sum(1 for e in events if not e.get("session_key"))
     foreign = sum(1 for e in events if e.get("session_key") and e.get("session_key") not in keys)
+    epoch_foreign = sum(1 for e in events if e.get("session_key") in keys and not same_epoch(e))
     unavailable = bool(events) and (not keys or not any(e.get("session_key") for e in events))
     return ({"events": bound, "config": snapshot.get("config"), "end_s": snapshot.get("end_s")},
-            {"bound": len(bound), "unbound": unbound, "foreign": foreign, "binding_unavailable": unavailable,
-             "sid_verified": bool(sid), "binding_keys": sorted(keys)})
+            {"bound": len(bound), "unbound": unbound, "foreign": foreign, "epoch_foreign": epoch_foreign,
+             "binding_unavailable": unavailable, "sid_verified": bool(sid), "source_epoch_checked": epoch is not None,
+             "binding_keys": sorted(keys)})
 
 
 def _states_for(policy, record):

@@ -7,6 +7,7 @@
 6. The integration gate rejects an envelope whose entity or scope contradicts the prediction row; after the
    second review: the SID is required non-empty on both sides, compared exactly and never substituted.
 """
+import hashlib
 import sys
 import threading
 import time
@@ -20,6 +21,7 @@ import run_r04_pilot as pilot  # noqa: E402
 from hypotheses_v2 import build_hypotheses  # noqa: E402
 from testbed_v2 import Testbed  # noqa: E402
 from tests.test_hypotheses_v2 import acquire, snap, use  # noqa: E402
+import integration_v3 as integ  # noqa: E402
 from tests.test_integration_v3 import P_Q3, adapt, c2_events, decide, envelope, v4_row  # noqa: E402
 
 PARAMS = dict(pilot.PARAMETERS)
@@ -190,16 +192,73 @@ class SidBothSidesTests(unittest.TestCase):
         self.assertEqual(out["phase_set_rule"]["entity_binding"]["binding_keys"], [])
         self.assertEqual(out["phase_set_rule"]["diagnostic_action"], "a0")
 
-    def test_row_session_key_must_be_present_and_equal_to_the_sid(self):
-        row = v4_row(P_Q3, state=3)
+    def test_testbed_rule_row_session_key_must_be_present_and_equal_to_the_sid(self):
+        row = v4_row(P_Q3, state=3)  # a testbed identity: no source_family / session_source_epoch -> key is the SID
         row["session_key"] = "k1"  # prediction_binding copies k1, so the binding itself still matches
         rec = adapt(row, envelope(row))
-        self.assertIn("prediction_session_key_differs_from_sid", rec["gate"]["hard_refusals"])
+        self.assertIn("prediction_session_key_mismatch:server_session_id", rec["gate"]["hard_refusals"])
         self.assertFalse(rec["entity_scope"]["sid_verified"])
+        self.assertEqual(rec["entity_scope"]["session_key_binding"], {"rule": "server_session_id", "verified": False})
         row["session_key"] = None
         rec = adapt(row, envelope(row))
         self.assertIn("prediction_identity_missing:session_key", rec["gate"]["hard_refusals"])
         self.assertEqual(decide("PI_six_point", c2_events("s1"), rec)["phase_set_rule"]["entity_binding"]["bound"], 0)
+
+    def lab02_row(self, key=None):
+        """A row shaped like lab02 entity_decision_v4: the identity carries source_family and session_source_epoch and the
+        session_key is support_session_id = sha256(canonical([source_family, session_source_epoch, server_session_id]))."""
+        row = v4_row(P_Q3, state=3)
+        row["identity"].update({"source_family": "api", "session_source_epoch": {"boot": "b1", "producer": "p1"}})
+        row["session_key"] = key if key is not None else integ.lab02_support_session_id(row["identity"])
+        return row
+
+    def test_lab02_support_session_id_is_reproduced_byte_exactly(self):
+        identity = {"source_family": "api", "session_source_epoch": {"boot": "b1", "producer": "p1"}, "server_session_id": "s1"}
+        expected = hashlib.sha256(b'["api",{"boot":"b1","producer":"p1"},"s1"]').hexdigest()
+        self.assertEqual(integ.lab02_support_session_id(identity), expected)
+        self.assertEqual(integ.session_key_rule_for(identity), "lab02_support_session_id_v4")
+        self.assertEqual(integ.session_key_rule_for({"server_session_id": "s1"}), "server_session_id")
+
+    def test_lab02_rule_hashed_key_verifies_and_binds_by_sid(self):
+        row = self.lab02_row()
+        env = envelope(row)
+        env["entity_and_target_scope"].update({"session_source_epoch": {"boot": "b1", "producer": "p1"},
+                                               "session_key": row["session_key"], "entity_key": "e1"})
+        rec = adapt(row, env)
+        self.assertTrue(rec["gate"]["admissible"], rec["gate"]["reasons"])
+        self.assertEqual(rec["entity_scope"]["session_key_binding"], {"rule": "lab02_support_session_id_v4", "verified": True})
+        self.assertEqual((rec["entity_scope"]["server_session_id"], rec["session_key"]), ("s1", row["session_key"]))
+        out = decide("PI_six_point", c2_events("s1"), rec)  # events are keyed by the SID, not by the hashed key
+        binding = out["phase_set_rule"]["entity_binding"]
+        self.assertEqual((binding["binding_keys"], binding["bound"], binding["source_epoch_checked"]), (["s1"], 3, True))
+        self.assertEqual(out["selected_action"], "aE")
+
+    def test_lab02_rule_rejects_a_key_equal_to_the_sid_and_a_wrong_hash(self):
+        rec = adapt(self.lab02_row(key="s1"), envelope(self.lab02_row(key="s1")))
+        self.assertIn("prediction_session_key_mismatch:lab02_support_session_id_v4", rec["gate"]["hard_refusals"])
+        self.assertFalse(rec["entity_scope"]["sid_verified"])
+        other = self.lab02_row()
+        other["identity"]["session_source_epoch"] = {"boot": "b2", "producer": "p1"}  # key no longer matches the epoch
+        self.assertIn("prediction_session_key_mismatch:lab02_support_session_id_v4", adapt(other, envelope(other))["gate"]["hard_refusals"])
+
+    def test_producer_copies_of_row_keys_must_match_and_are_not_substituted(self):
+        row = self.lab02_row()
+        env = envelope(row)
+        env["entity_and_target_scope"].update({"session_key": "another", "session_source_epoch": {"boot": "b9", "producer": "p1"}})
+        rec = adapt(row, env)
+        self.assertIn("envelope_scope_copy_mismatch:session_source_epoch,session_key", rec["gate"]["hard_refusals"])
+        self.assertFalse(rec["entity_scope"]["sid_verified"])
+        self.assertEqual(rec["entity_scope"]["session_source_epoch"], {"boot": "b1", "producer": "p1"})
+
+    def test_events_of_another_source_epoch_do_not_bind(self):
+        row = self.lab02_row()
+        rec = adapt(row, envelope(row))
+        events = c2_events("s1")
+        events[-1]["session_source_epoch"] = {"boot": "b2", "producer": "p1"}  # the acquisition belongs to another epoch
+        out = decide("PI_six_point", events, rec)
+        binding = out["phase_set_rule"]["entity_binding"]
+        self.assertEqual((binding["bound"], binding["epoch_foreign"]), (2, 1))
+        self.assertEqual(out["phase_set_rule"]["information_rule_action"], "a0")
 
     def test_equal_sids_verify_and_bind(self):
         row = v4_row(P_Q3, state=3)

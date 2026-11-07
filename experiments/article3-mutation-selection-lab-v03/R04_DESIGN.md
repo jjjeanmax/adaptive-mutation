@@ -469,13 +469,27 @@ unconfigured, пределы возраста и τ не назначены.
   подставлялся SID конверта; при отсутствующем SID предсказания, SID s2 в конверте и событиях s1 гейт принимал запись,
   диагностический селектор выбирал aE. Теперь `public_entity_id`, `server_session_id`, `target_scope_id` обязаны быть
   непустыми и в `identity` строки V4, и в `entity_and_target_scope` конверта (`prediction_identity_missing:…`,
-  `envelope_scope_identity_missing:…`), сравниваются точно (`envelope_scope_identity_mismatch:…`), `session_key` строки
-  обязан совпадать с её SID (`prediction_session_key_differs_from_sid`); подстановки нет — запись хранит обе стороны
+  `envelope_scope_identity_missing:…`), сравниваются точно (`envelope_scope_identity_mismatch:…`); копии ключей строки
+  в scope конверта (`entity_key`, `session_key`, `session_source_epoch`), если есть, обязаны совпадать
+  (`envelope_scope_copy_mismatch:…`). Соответствие `session_key` ↔ SID проверяется явным записанным правилом, а не
+  равенством: по возражению Codex в lab02 ключ строки — `support_session_id = sha256(canonical([source_family,
+  session_source_epoch, server_session_id]))` (`train_normal_reference_v4.py`, main bf62bb6), и простое равенство
+  отвергло бы корректные записи. Правило `lab02_support_session_id_v4` выбирается, когда identity несёт `source_family`
+  и `session_source_epoch`, хеш воспроизводится байт в байт (`lab02_support_session_id`); иначе правило
+  `server_session_id` стенда lab03; несоответствие — `prediction_session_key_mismatch:<правило>`, выбор записывается в
+  `session_key_binding`. Привязка событий идёт по проверенному SID, хешированный ключ хранится отдельно; событие, назвавшее
+  другую эпоху источника, не привязывается (`epoch_foreign`). Подстановки нет — запись хранит обе стороны
   раздельно (`prediction_identity`, `envelope_identity`) и `server_session_id` только проверенный. Непроверенный SID не
   привязывает события: `entity_bound_snapshot` даёт пустой снимок и `entity_binding_unavailable`, диагностическое
   действие a0 (пул всех сессий остаётся отдельно названным контролем `broad_mixed_flow_diagnostic`). Гейт
-  `lab03-integration-gate-v3-draft2.1`; тесты `SidBothSidesTests` в `tests/test_fixes_20261108.py`. Для lab02: поле
-  `entity_and_target_scope.server_session_id` в producer-записи обязательно (в примере оно уже есть).
+  `lab03-integration-gate-v3-draft2.2`; тесты `SidBothSidesTests` в `tests/test_fixes_20261108.py`. Для lab02: поле
+  `entity_and_target_scope.server_session_id` в producer-записи обязательно (в примере оно уже есть). Состояние стороны
+  lab02 (main bf62bb6, по Codex): producer `lab03_envelope_v4.py` копирует SID identity в scope и сохраняет child SID;
+  `lab03_wire_view_v4.py` даёт псевдонимы формата draft 2 и закреплён за ревизией lab03 3e4f8f8 (после настоящей правки
+  его нужно перезакрепить и повторить три программных случая); `state_support` в wire view — все False как
+  «не установлено», не отрицательное измерение; проверка `lab03-diagnostic-format-20261107.json` имеет статус
+  `PASS_software_only_real_prediction_input_unavailable` — настоящей prediction‑записи V4 для обмена ещё нет,
+  квалификация V4d подтверждает lineage и child activity, а не выпуск таких записей.
 
 Нерешённое: таблица Pstate не настроена, Pinput не реализован, серия на Linux не выполнена.
 

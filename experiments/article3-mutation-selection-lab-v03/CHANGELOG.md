@@ -52,9 +52,12 @@
   план размера серии по фактическим несогласованным парам; адаптер v3: цепочка времён, отрицательный возраст и
   сверка сущности/SID/scope конверта со строкой предсказания как жёсткие отказы; тесты `tests/test_fixes_20261108.py`.
   Второй круг (остаток п. 6): SID обязателен и непуст с обеих сторон, сравнивается точно и не подставляется
-  (`prediction_identity_missing`, `envelope_scope_identity_missing:server_session_id`, `prediction_session_key_differs_from_sid`);
-  непроверенный SID не привязывает события (`entity_binding_unavailable`, диагностика a0); гейт
-  `lab03-integration-gate-v3-draft2.1`. П. 4: численный план серии `tools/r04_plan.py` (пересчёт несогласованных пар из
+  (`prediction_identity_missing`, `envelope_scope_identity_missing:server_session_id`, `envelope_scope_copy_mismatch`);
+  соответствие `session_key` ↔ SID — явное правило, не равенство: `lab02_support_session_id_v4` (байт‑точный
+  `sha256(canonical([source_family, session_source_epoch, server_session_id]))` lab02, по возражению Codex) или
+  `server_session_id` стенда (`prediction_session_key_mismatch:<правило>`, `session_key_binding` в записи); непроверенный
+  SID не привязывает события (`entity_binding_unavailable`, диагностика a0), чужая эпоха источника — `epoch_foreign`; гейт
+  `lab03-integration-gate-v3-draft2.2`. П. 4: численный план серии `tools/r04_plan.py` (пересчёт несогласованных пар из
   `summary.json`, точный знаковый тест, N семей по p_d; раздел 8 R04_DESIGN), тест `tests/test_r04_plan.py`; всего 97 тестов. Онтология: коды q3/q4 lab02 V4 и lab03 r04 не тождественны, новая
   версия шаблонов по шести состояниям V4 — следующий этап.
 - Документы: `R04_README.md`, `R04_DESIGN.md`, `articles/article3_v0.4_changes.md`. Подготовлено
