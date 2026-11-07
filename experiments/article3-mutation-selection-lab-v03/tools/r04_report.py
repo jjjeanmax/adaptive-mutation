@@ -2,11 +2,17 @@
 from __future__ import annotations
 
 import json
+import statistics
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 POLICIES = ("P0", "PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set", "PI_set_reserve")
+
+
+def median(values):
+    """statistics.median, as used in the article (mean of the two middle values for an even count)."""
+    return statistics.median(values) if values else None
 
 
 def table(headers, rows):
@@ -91,8 +97,8 @@ def main(path):
         sub = [r for r in rows if r["policy"] == p]
         fails = sum(r["legit_work_failures"] for r in sub)
         reqs = sum(r["legit_work_requests"] for r in sub)
-        times = sorted(r["goal_time_s"] for r in sub if r["goal_time_s"] is not None)
-        med = times[len(times)//2] if times else None
+        times = [r["goal_time_s"] for r in sub if r["goal_time_s"] is not None]
+        med = median(times)
         body.append([p, f"{fails}/{reqs}", f"{med:.3f}" if med is not None else "-"])
     print(table(["policy", "legit work failures / requests", "median goal time s"], body) + "\n")
 

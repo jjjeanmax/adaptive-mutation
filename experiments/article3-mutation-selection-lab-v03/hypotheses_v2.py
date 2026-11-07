@@ -118,8 +118,10 @@ def build_hypotheses(snapshot, cutoff_s, phases=None):
     """Return use/acquisition hypotheses and their phase-conditioned activity.
 
     Every distinct (kind, resource, version tuple) is one hypothesis. Equal
-    evidence adds no weight. An acquisition whose exact versions were later
-    used becomes ``used=True``; the q1/q4 templates then no longer activate it.
+    evidence adds no weight. An acquisition becomes ``used=True`` only when a use
+    of the same correspondence was received at or after its LATEST acquisition
+    (review of 8 Nov 2026: an older use never consumes a newer acquisition); the
+    q1/q4 templates then no longer activate it.
     """
     if not _number(cutoff_s):
         raise ValueError("cutoff_s must be a finite number")
@@ -159,10 +161,15 @@ def build_hypotheses(snapshot, cutoff_s, phases=None):
             evidence_ids.add(event_id)
             if event_id not in hypothesis["evidence_ids"]:
                 hypothesis["evidence_ids"].append(event_id)
-    used_keys = {(h["resource_id"], tuple(h["dependencies"])) for h in hypotheses.values() if h["kind"] == "use"}
+    last_use = {}
     for h in hypotheses.values():
-        if h["kind"] == "acquire" and (h["resource_id"], tuple(h["dependencies"])) in used_keys:
-            h["used"] = True
+        if h["kind"] == "use":
+            key = (h["resource_id"], tuple(h["dependencies"]))
+            last_use[key] = max(last_use.get(key, float("-inf")), h["last_received_s"])
+    for h in hypotheses.values():
+        if h["kind"] == "acquire":
+            key = (h["resource_id"], tuple(h["dependencies"]))
+            h["used"] = key in last_use and last_use[key] >= h["last_received_s"]
     unused_acquisition = any(h["kind"] == "acquire" and not h["used"] for h in hypotheses.values())
     for h in hypotheses.values():
         h["active"] = _active(h, labels, unused_acquisition)

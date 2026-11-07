@@ -125,6 +125,11 @@ def _ages(timing, at_s):
 def _age_refusals(timing, at_s, profile, suffix=""):
     state_age, evidence_age = _ages(timing, at_s)
     out = []
+    # A negative age means a state or evidence from the future: causally inconsistent, hard refusal.
+    if state_age < -1e-9:
+        out.append("negative_state_age" + suffix)
+    if evidence_age < -1e-9:
+        out.append("negative_evidence_age" + suffix)
     if profile["max_state_age_upper_s"] is not None and state_age > profile["max_state_age_upper_s"] + 1e-9:
         out.append("state_stale" + suffix)
     if profile["max_evidence_age_upper_s"] is not None and evidence_age > profile["max_evidence_age_upper_s"] + 1e-9:
@@ -174,6 +179,16 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
             hard.append("state_uses_later_observation")
         if timing["actual_admitted_at_interval"][0] < timing["proof_complete_interval"][0]:
             hard.append("admission_before_proof")
+        # Monotone producer chain by lower bounds: occurrence <= first receipt <= proof <= admission <= computation.
+        chain = ("source_occurrence_interval", "source_first_receipt_interval", "proof_complete_interval",
+                 "actual_admitted_at_interval", "actual_computed_at_interval")
+        for earlier, later in zip(chain, chain[1:]):
+            if timing[later][0] < timing[earlier][0] - 1e-9:
+                hard.append("time_order_violation:" + later + "<" + earlier)
+        if timing["state_asof_interval"][1] > timing["actual_computed_at_interval"][0] + 1e-9:
+            hard.append("state_asof_after_computation")
+        if timing["original_logical_input_cutoff"][1] > timing["actual_computed_at_interval"][0] + 1e-9:
+            hard.append("input_cutoff_after_computation")
         state_age, evidence_age, stale = _age_refusals(timing, received_s, profile, "_at_receipt")
         hard += stale
     # --- binding of the envelope to the prediction row, digests, distribution
@@ -236,6 +251,14 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     identity = v4_row.get("identity") if isinstance(v4_row.get("identity"), dict) else {}
     target_scope_id = identity.get("target_scope_id")
     producer_scope = envelope.get("entity_and_target_scope") if isinstance(envelope.get("entity_and_target_scope"), dict) else {}
+    # The envelope scope must name the same entity and target scope as the prediction row.
+    absent = [k for k in ("public_entity_id", "target_scope_id") if producer_scope.get(k) is None]
+    if absent:
+        hard.append("envelope_scope_identity_missing:" + ",".join(absent))
+    mismatch = [k for k in ("public_entity_id", "target_scope_id", "server_session_id")
+                if producer_scope.get(k) is not None and identity.get(k) is not None and producer_scope.get(k) != identity.get(k)]
+    if mismatch:
+        hard.append("envelope_scope_identity_mismatch:" + ",".join(mismatch))
     consumer_targets = native_bridge_v3.scope_targets(registry, target_scope_id)
     producer_resources = producer_scope.get("resources")
     scope_notes = []

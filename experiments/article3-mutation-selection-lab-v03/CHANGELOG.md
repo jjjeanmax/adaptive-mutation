@@ -46,7 +46,11 @@
   состояние множества, сверка конверта со строкой V4, политики `PI_six_point` / `PI_six_hybrid` / `PI_six_set` и
   контроль `PI_six_obs`; построитель принимает события `native_bridge`. Редакция 2.1: `timing_unknown`/`timing_invalid`,
   список ресурсов производителя не расширяется консьюмерским реестром, `diagnostic_exchange()` без действия, пример
-  `config/producer_record_example_v3draft2.json`, тесты `tests/test_integration_v3_exchange.py`. Онтология: коды q3/q4 lab02 V4 и lab03 r04 не тождественны, новая
+  `config/producer_record_example_v3draft2.json`, тесты `tests/test_integration_v3_exchange.py`.
+- Ревью 8 ноября: переход агента к R2 только после `collect_steps` успехов на R1 (исходы `collect_successes`,
+  `collect_complete`, `transitioned`); признак «использовано» по порядку времени; медиана в `tools/r04_report.py`;
+  план размера серии по фактическим несогласованным парам; адаптер v3: цепочка времён, отрицательный возраст и
+  сверка сущности/SID/scope конверта со строкой предсказания как жёсткие отказы; тесты `tests/test_fixes_20261108.py`. Онтология: коды q3/q4 lab02 V4 и lab03 r04 не тождественны, новая
   версия шаблонов по шести состояниям V4 — следующий этап.
 - Документы: `R04_README.md`, `R04_DESIGN.md`, `articles/article3_v0.4_changes.md`. Подготовлено
   ассистентом по поручению автора; научные границы r03 не меняются до ревью команды.

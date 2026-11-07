@@ -60,11 +60,11 @@ class ProducerConstraintTests(unittest.TestCase):
         self.assertEqual((scope["server_session_id"], scope["source_epoch"]), ("s1", "ep1"))
         self.assertTrue(rec["gate"]["admissible"])
         self.assertEqual(decide("PI_six_point", c2_events(), rec)["selected_action"], "aE")
-        env = envelope(row, entity_and_target_scope={"target_scope_id": "scope-both", "resources": ["unknown_job"]})
+        env = envelope(row, entity_and_target_scope={"public_entity_id": "e1", "target_scope_id": "scope-both", "resources": ["unknown_job"]})
         rec = adapt(row, env)
         self.assertIn("scope_unresolved", rec["gate"]["blocking"])
         self.assertIn("producer_resources_unknown_to_consumer:unknown_job", rec["entity_scope"]["notes"])
-        env = envelope(row, entity_and_target_scope={"target_scope_id": "scope-both", "resources": []})
+        env = envelope(row, entity_and_target_scope={"public_entity_id": "e1", "target_scope_id": "scope-both", "resources": []})
         self.assertIn("scope_unresolved", adapt(row, env)["gate"]["blocking"])
 
     def test_diagnostic_exchange_acts_on_nothing(self):

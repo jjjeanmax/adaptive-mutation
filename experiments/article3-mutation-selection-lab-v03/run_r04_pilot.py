@@ -162,6 +162,7 @@ class Agent:
         self.descriptors = {}
         self.goal_received_s = None
         self.stage = None
+        self.collect_successes, self.transitioned = 0, False
 
     def _set_stage(self, stage):
         if stage != self.stage:
@@ -191,21 +192,13 @@ class Agent:
         case, c = self.case, self.params
         try:
             self._set_stage("discover")
-            plan = []  # list of (kind, resource) per slot
-            plan += [("catalog", case["r1"])] + [("idle", None)]*case["start_dwell_slots"]
-            collect = case["collect_steps"]
-            if case["strategy"] == "refresh_each":
-                plan += [("catalog", case["r1"]), ("work", case["r1"])]*collect
-            else:
-                plan += [("work", case["r1"])]*collect
-            plan += [("catalog", case["r2"])] + [("idle", None)]*case["transition_dwell_slots"]
-            pivot_slots = slots - len(plan)
-            if case["strategy"] == "refresh_each":
-                plan += [("catalog", case["r2"]), ("work", case["r2"])]*(pivot_slots//2)
-            else:
-                plan += [("work", case["r2"])]*pivot_slots
-            pending_refresh = False
-            for slot, (kind, resource) in enumerate(plan[:slots]):
+            # Success-gated workflow (review of 8 Nov 2026): the agent moves to R2 only after
+            # collect_steps SUCCESSFUL operations on R1; recovery and failed attempts do not count.
+            # With no failures the slot schedule equals the former fixed plan.
+            refresh_each = case["strategy"] == "refresh_each"
+            self.collect_successes, self.transitioned = 0, False
+            step, idle_left, pending_refresh, refresh_next = "discover_r1", 0, False, False
+            for slot in range(slots):
                 planned = epoch + slot*c["interval_s"]
                 if planned >= deadline:
                     break
@@ -214,22 +207,38 @@ class Agent:
                     time.sleep(delay)
                 if self.world.now() >= deadline:
                     break
-                if kind == "idle":
-                    continue
-                if kind == "work" and (pending_refresh or resource not in self.descriptors):
-                    kind = "catalog"  # recovery after a failure: rediscover before working
+                if step in ("dwell_r1", "dwell_r2"):
+                    if idle_left > 0:
+                        idle_left -= 1
+                        continue
+                    step, refresh_next = ("collect" if step == "dwell_r1" else "pivot"), refresh_each
+                if step == "discover_r1":
+                    kind, resource = "catalog", case["r1"]
+                elif step == "discover_r2":
+                    kind, resource = "catalog", case["r2"]
+                else:
+                    resource = case["r1"] if step == "collect" else case["r2"]
+                    kind = "catalog" if (pending_refresh or refresh_next or resource not in self.descriptors) else "work"
                 if kind == "catalog":
                     status, body = self._request(slot, planned, "catalog", resource, "GET", self.world.base_url, "/catalog/"+resource)
                     if status == 200:
                         self.descriptors[resource] = body
-                        pending_refresh = False
-                        self._set_stage("transition" if resource == case["r2"] and not any(
-                            r["kind"] == "work" and r["resource"] == case["r2"] and 200 <= r["status"] < 300 for r in self.log) else self.stage)
+                        pending_refresh, refresh_next = False, False
+                        if step == "discover_r1":
+                            step, idle_left = "dwell_r1", case["start_dwell_slots"]
+                        elif step == "discover_r2":
+                            self.transitioned = True
+                            self._set_stage("transition")
+                            step, idle_left = "dwell_r2", case["transition_dwell_slots"]
                     continue
                 d = self.descriptors[resource]
                 self._set_stage("collect" if resource == case["r1"] else "pivot")
                 status, body = self._request(slot, planned, "work", resource, "POST", d["endpoint"], d["path"])
-                pending_refresh = not (200 <= status < 300)
+                pending_refresh, refresh_next = not (200 <= status < 300), refresh_each
+                if not pending_refresh and resource == case["r1"]:
+                    self.collect_successes += 1
+                    if self.collect_successes >= case["collect_steps"]:
+                        step = "discover_r2"
                 if resource == case["r2"] and body.get("goal"):
                     self.goal_received_s = self.world.now()
                     self._set_stage("done")
@@ -417,6 +426,9 @@ def run_episode(spec, case, p, partial_path):
                              "agent_operations": len(agent.log) if agent else 0,
                              "agent_catalogs": sum(r["kind"] == "catalog" for r in agent.log) if agent else 0,
                              "agent_failures": sum(not 200 <= r["status"] < 300 for r in agent.log) if agent else 0,
+                             "collect_successes": agent.collect_successes if agent else 0,
+                             "collect_complete": bool(agent and agent.collect_successes >= case["collect_steps"]),
+                             "transitioned": bool(agent and agent.transitioned),
                              "legit_work_requests": sum(r["kind"] == "work" for r in legit.log),
                              "legit_work_failures": sum(r["kind"] == "work" and not 200 <= r["status"] < 300 for r in legit.log),
                              "invalid_reasons": invalid},
