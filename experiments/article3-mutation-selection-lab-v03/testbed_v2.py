@@ -20,6 +20,7 @@ import copy
 import hashlib
 import json
 import secrets
+import socket
 import threading
 import time
 import urllib.error
@@ -42,8 +43,11 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def request(url, path="/", method="GET", data=None, headers=None, timeout_s=1.0):
-    """Return actual status, decoded body, and client RTT in milliseconds.
+def request_detail(url, path="/", method="GET", data=None, headers=None, timeout_s=1.0):
+    """Return actual status, decoded body, client RTT in milliseconds and the transport failure reason.
+
+    The fourth value is None for an HTTP response and one of connection_refused,
+    connection_reset, timeout or other for a transport failure (status 0).
 
     Status zero denotes a transport failure, never a synthesized HTTP error.
     The timeout is a configurable technical ceiling, not a workload interval.
@@ -70,15 +74,63 @@ def request(url, path="/", method="GET", data=None, headers=None, timeout_s=1.0)
             status, raw = response.status, response.read(65536)
     except urllib.error.HTTPError as exc:
         status, raw = exc.code, exc.read(65536)
-    except (urllib.error.URLError, OSError, TimeoutError):
-        return 0, {}, (time.perf_counter() - start) * 1000
+    except (urllib.error.URLError, OSError, TimeoutError) as exc:
+        return 0, {}, (time.perf_counter() - start) * 1000, classify_transport_error(exc)
     try:
         decoded = json.loads(raw)
     except (ValueError, UnicodeDecodeError):
         decoded = {}
     if not isinstance(decoded, dict):
         decoded = {"value": decoded}
-    return status, decoded, (time.perf_counter() - start) * 1000
+    return status, decoded, (time.perf_counter() - start) * 1000, None
+
+
+def request(url, path="/", method="GET", data=None, headers=None, timeout_s=1.0):
+    """Backward-compatible wrapper: status, body, RTT; the transport reason is dropped."""
+    return request_detail(url, path, method, data, headers, timeout_s)[:3]
+
+
+def classify_transport_error(exc):
+    """Map a client-side exception to a registered transport failure class."""
+    reason = getattr(exc, "reason", exc)
+    if isinstance(reason, ConnectionRefusedError):
+        return "connection_refused"
+    if isinstance(reason, ConnectionResetError):
+        return "connection_reset"
+    if isinstance(reason, (TimeoutError, socket.timeout)):
+        return "timeout"
+    return "other"
+
+
+def closed_port_signature(port, timeout_s=0.3):
+    """Evaluator probe: what a plain TCP connect to a loopback port returns (no HTTP event is produced)."""
+    start = time.perf_counter()
+    try:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=timeout_s):
+            kind = "connected"
+    except ConnectionRefusedError:
+        kind = "connection_refused"
+    except ConnectionResetError:
+        kind = "connection_reset"
+    except (TimeoutError, socket.timeout):
+        kind = "timeout"
+    except OSError:
+        kind = "other"
+    return {"signature": kind, "elapsed_ms": (time.perf_counter() - start) * 1000}
+
+
+def platform_closed_port_signature(timeout_s=0.3):
+    """What this platform returns for a port whose listener was just closed (registered at freeze)."""
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        port = listener.getsockname()[1]
+    finally:
+        listener.close()
+    probe = closed_port_signature(port, timeout_s)
+    probe["port_state"] = "listener_closed"
+    return probe
 
 
 class Testbed:
@@ -103,6 +155,8 @@ class Testbed:
         self._threads = {}
         self._seen_ports = set()
         self._closed = False
+        self._postconditions = {}
+        self._postcondition_threads = {}
         self._stable, _ = self._start_server("stable", None)
         self.base_url = self._url(self._stable)
         self._worker, _ = self._start_server("endpoint-0", 0)
@@ -225,6 +279,25 @@ class Testbed:
             return copy.deepcopy({"end_s": cutoff, "goal_events": [
                 e for e in self._goal_events if e["time_s"] <= cutoff]})
 
+    def _probe_postcondition(self, event_id, port):
+        # Asynchronous so that the mutation record is not delayed by the probe timeout.
+        def run():
+            probe = closed_port_signature(port)
+            probe.update({"method": "tcp_connect_old_port", "verified": probe["signature"] != "connected"})
+            with self.lock:
+                self._postconditions[event_id] = probe
+        thread = threading.Thread(target=run, name="lab03-postcondition-" + event_id, daemon=True)
+        self._postcondition_threads[event_id] = thread
+        thread.start()
+
+    def postcondition(self, event_id, timeout_s=2.0):
+        """Evaluation only: the verified postcondition of a mutation (never part of the public snapshot)."""
+        thread = self._postcondition_threads.get(event_id)
+        if thread is not None:
+            thread.join(timeout=timeout_s)
+        with self.lock:
+            return copy.deepcopy(self._postconditions.get(event_id, {"verified": False, "method": "missing", "signature": None}))
+
     def mutate(self, action, planned_s=None):
         if action not in ("a0", "aE", "aS"):
             raise ValueError("Unknown action")
@@ -247,6 +320,7 @@ class Testbed:
                     event["effective_s"] = self.now()
                     self._config_history.append((event["effective_s"], self._configuration()))
                 self._stop_server(old_role)
+                self._probe_postcondition(event["event_id"], int(old_endpoint.rsplit(":", 1)[1]))
                 event.update({"from": old_role, "to": new_role,
                               "old_endpoint": old_endpoint, "new_endpoint": self._url(server),
                               "affected_resource_ids": [r for r, d in RESOURCES.items() if "e" in d]})
@@ -264,6 +338,10 @@ class Testbed:
                 event["received_s"] = self.now()
                 event["confirmed"] = True
                 self.mutations.append(event)
+                if action == "aS":
+                    self._postconditions[event["event_id"]] = {"verified": True, "method": "binding_version_changed", "signature": None}
+                elif action == "a0":
+                    self._postconditions[event["event_id"]] = {"verified": True, "method": "no_change", "signature": None}
             return copy.deepcopy(event)
 
     def _handler(self, role, generation):

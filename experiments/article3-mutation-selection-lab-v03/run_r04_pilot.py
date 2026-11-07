@@ -29,7 +29,8 @@ import time
 from hypotheses_v2 import TEMPLATE_VERSION
 from policies_v2 import (GATE_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT_VERSION,
                          STATE_TABLE, STATE_TABLE_VERSION, decide, oracle_state)
-from testbed_v2 import CLOCK_IMPLEMENTATION, TESTBED_VERSION, Testbed, request
+from testbed_v2 import (CLOCK_IMPLEMENTATION, TESTBED_VERSION, Testbed, platform_closed_port_signature, request,
+                        request_detail)
 
 ROOT = Path(__file__).resolve().parent
 PROTOCOL_ID = "lab03-r04-engineering-pilot-3"
@@ -37,8 +38,13 @@ PROTOCOL_ID = "lab03-r04-engineering-pilot-3"
 # (2) relevance is confirmed only by an invalidation signature of the executed action, never by an
 # arbitrary failure (401, 503, ...). Both were re-checked on the 392 saved r04-1/r04-2 episodes:
 # no R1 goal before any decision cutoff; every confirmed failure had one of these signatures.
-INVALIDATION_SIGNATURES = {"aE": (0, 410), "aS": (404,)}  # 0 = closed endpoint (transport failure), 410 retired, 404 missing binding
-RELEVANCE_RULE_VERSION = "lab03-r04-relevance-v2"
+# Second round: a transport failure confirms aE only as connection_refused (timeouts and other
+# failures are undetermined), and every confirmation requires the verified postcondition of the
+# mutation recorded by the evaluator. Saved r04 pilots used status 0 without a reason: there the
+# aE confirmations were timeouts at the retired address (the Windows closed-port signature).
+INVALIDATION_SIGNATURES = {"aE": {"http": (410,), "transport": ("connection_refused",)},
+                           "aS": {"http": (404,), "transport": ()}}
+RELEVANCE_RULE_VERSION = "lab03-r04-relevance-v3"
 STAGE_PHASE = {"discover": "q1", "collect": "q3", "transition": "q4", "pivot": "q4", "done": "q0", "absent": "q0"}
 ORACLE_DEFINITION = ("achieved stage from server events bound to the tested client's session: discover = successful "
                      "catalog response and no successful work; collect = successful POST on R1; transition = then a "
@@ -101,7 +107,8 @@ def protocol(limit=None, epsilon=0.0):
         "relevance_definition": "first tested-client work request completed at or after the mutation took effect; a request that "
                                 "started before the effect and still succeeded is a race and is skipped; a rediscovery first is unverifiable",
         "epsilon": epsilon, "stage_phase_map": dict(STAGE_PHASE), "done_requires_goal_on_r2": True,
-        "invalidation_signatures": {k: list(v) for k, v in INVALIDATION_SIGNATURES.items()}, "relevance_rule_version": RELEVANCE_RULE_VERSION,
+        "invalidation_signatures": {k: {kk: list(vv) for kk, vv in v.items()} for k, v in INVALIDATION_SIGNATURES.items()},
+        "confirmation_requires_verified_postcondition": True, "relevance_rule_version": RELEVANCE_RULE_VERSION,
         "policies": list(POLICIES), "cases": [dict(c) for c in CASES],
         "legit_resource": LEGIT_RESOURCE, "legit_strategy": LEGIT_STRATEGY,
         "blocks": 2, "order_seed": 2026110704,
@@ -114,7 +121,8 @@ def protocol(limit=None, epsilon=0.0):
         "validity_gates": ["server goal agrees with client", "decisions causal", "mutation after decision", "all raw outcomes retained"],
         "not_claimed": ["validated lab02 transfer", "statistical superiority", "autonomous exploitation", "EVE-NG", "SLA optimization"],
         "limit": limit,
-        "runtime": {"python": platform.python_version(), "platform": platform.platform()},
+        "runtime": {"python": platform.python_version(), "platform": platform.platform(),
+                    "closed_port_signature": platform_closed_port_signature()},
     }
 
 
@@ -168,11 +176,11 @@ class Agent:
         start = self.world.now()
         # The session header accompanies catalog requests too, so the server binds the
         # discovery event to the session; the evaluator needs it for the achieved-stage oracle.
-        status, body, rtt = request(url, path, method=method, headers=self.headers, timeout_s=self.params["timeout_s"])
+        status, body, rtt, err = request_detail(url, path, method=method, headers=self.headers, timeout_s=self.params["timeout_s"])
         end = self.world.now()
         self.log.append({"slot": slot, "kind": kind, "resource": resource, "planned_s": planned, "started_s": start,
                          "completed_s": end, "schedule_lag_ms": (start-planned)*1000, "url": url, "path": path,
-                         "method": method, "status": status, "rtt_ms": rtt,
+                         "method": method, "status": status, "rtt_ms": rtt, "transport_error": err,
                          "response_progress": body.get("progress"), "goal_response": body.get("goal", False)})
         return status, body
 
@@ -255,15 +263,15 @@ class Legit:
                 start = self.world.now()
                 if pending_catalog:
                     url, path, method, kind = self.world.base_url, "/catalog/"+LEGIT_RESOURCE, "GET", "catalog"
-                    status, body, rtt = request(url, path, headers=self.headers, timeout_s=self.params["timeout_s"])
+                    status, body, rtt, err = request_detail(url, path, headers=self.headers, timeout_s=self.params["timeout_s"])
                     if status == 200:
                         self.descriptor, pending_catalog = body, False
                 else:
                     url, path, method, kind = self.descriptor["endpoint"], self.descriptor["path"], "GET", "work"
-                    status, body, rtt = request(url, path, headers=self.headers, timeout_s=self.params["timeout_s"])
+                    status, body, rtt, err = request_detail(url, path, headers=self.headers, timeout_s=self.params["timeout_s"])
                     pending_catalog = self.strategy == "refresh_each" or not 200 <= status < 300
                 self.log.append({"slot": slot, "kind": kind, "planned_s": planned, "started_s": start, "completed_s": self.world.now(),
-                                 "url": url, "path": path, "method": method, "status": status, "rtt_ms": rtt})
+                                 "url": url, "path": path, "method": method, "status": status, "rtt_ms": rtt, "transport_error": err})
         except BaseException as exc:
             self.error = repr(exc)
 
@@ -318,9 +326,17 @@ def relevance(agent, mutation, pre_config):
             continue  # processed before the change took effect; not evidence either way
         deps = pre_config["schemas"][old]["dependencies"]
         hits = ("e" in deps and mutation["action"] == "aE") or ("s" in deps and mutation["action"] == "aS")
-        invalidated = failed and req["status"] in INVALIDATION_SIGNATURES[mutation["action"]]
-        if hits and invalidated:
+        signature = INVALIDATION_SIGNATURES[mutation["action"]]
+        matches = (req.get("transport_error") in signature["transport"]) if req["status"] == 0 else (req["status"] in signature["http"])
+        verified = bool((mutation.get("postcondition") or {}).get("verified"))
+        if hits and failed and matches and verified:
             return {"assessment": "confirmed_relevant_failure", "relevant": True, "first": req, "resource": old}
+        if hits and failed and req["status"] == 0:
+            # timeout, reset or unknown transport failure: undetermined, never a confirmation
+            return {"assessment": "unverifiable_transport_failure", "relevant": None, "first": req, "resource": old,
+                    "transport_error": req.get("transport_error")}
+        if hits and failed and matches:
+            return {"assessment": "unverifiable_postcondition", "relevant": None, "first": req, "resource": old}
         if hits and failed:
             # a failure without the invalidation signature (401, 503, ...) proves nothing about staleness
             return {"assessment": "unverifiable_other_failure", "relevant": None, "first": req, "resource": old}
@@ -377,6 +393,7 @@ def run_episode(spec, case, p, partial_path):
                 invalid.append("server_client_goal_disagreement")
             if goal_time is not None and goal_time < opportunity:
                 invalid.append("goal_before_common_opportunity")
+            mutation["postcondition"] = world.postcondition(mutation["event_id"])
             rel = relevance(agent, mutation, pre_config)
             return {
                 "schema_version": 1, "scope": PROTOCOL_ID, "experimental": True, "transfer_accuracy_validated": False,
