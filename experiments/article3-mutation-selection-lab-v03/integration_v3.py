@@ -155,11 +155,16 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     invented = [k for k in CONSUMER_TIMES if k in timing]
     if invented:
         hard.append("producer_invented_consumer_time:" + ",".join(invented))
-    missing_times = [k for k in PRODUCER_TIMES if not _interval(timing.get(k))]
+    # Unknown producer times stay null (never invented); they are reported apart from malformed ones.
+    unknown_times = [k for k in PRODUCER_TIMES if timing.get(k) is None]
+    invalid_times = [k for k in PRODUCER_TIMES if timing.get(k) is not None and not _interval(timing.get(k))]
+    missing_times = unknown_times + invalid_times
     state_age = evidence_age = None
-    if missing_times:
-        hard.append("missing_or_invalid_timing:" + ",".join(missing_times))
-    else:
+    if unknown_times:
+        hard.append("timing_unknown:" + ",".join(unknown_times))
+    if invalid_times:
+        hard.append("timing_invalid:" + ",".join(invalid_times))
+    if not missing_times:
         timing["controller_received_interval"] = [received_s, received_s]
         if timing["state_asof_interval"][0] < timing["source_occurrence_interval"][0]:
             hard.append("state_asof_precedes_evidence")
@@ -226,12 +231,38 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     else:
         candidate_reason = "distribution_invalid"
     set_usable = candidates is not None and not unsupported and not other_v4
-    # --- scope through the registry
+    # --- scope: the producer's resolved resource list (bound to entity/SID/epoch and its registry version)
+    # is never widened by the consumer registry; the consumer may only narrow it to resources it knows.
     identity = v4_row.get("identity") if isinstance(v4_row.get("identity"), dict) else {}
     target_scope_id = identity.get("target_scope_id")
-    targets = native_bridge_v3.scope_targets(registry, target_scope_id)
+    producer_scope = envelope.get("entity_and_target_scope") if isinstance(envelope.get("entity_and_target_scope"), dict) else {}
+    consumer_targets = native_bridge_v3.scope_targets(registry, target_scope_id)
+    producer_resources = producer_scope.get("resources")
+    scope_notes = []
+    if isinstance(producer_resources, list):
+        producer_resources = [r for r in producer_resources if isinstance(r, str)]
+        if consumer_targets is None:
+            targets = None
+            scope_notes.append("consumer_registry_lacks_scope")
+        else:
+            targets = [r for r in producer_resources if r in consumer_targets] or None
+            dropped = [r for r in producer_resources if r not in consumer_targets]
+            if dropped:
+                scope_notes.append("producer_resources_unknown_to_consumer:" + ",".join(dropped))
+            if targets is not None and len(targets) < len(consumer_targets):
+                scope_notes.append("consumer_targets_narrowed_to_producer_list")
+    else:
+        targets = consumer_targets
+        if producer_resources is not None:
+            scope_notes.append("producer_resources_malformed")
+    if producer_scope.get("registry_version") not in (None, registry["version"]):
+        scope_notes.append("scope_registry_version_differs:" + str(producer_scope.get("registry_version")))
     scope = {"target_scope_id": target_scope_id, "public_entity_id": identity.get("public_entity_id"),
-             "targets": targets, "resolved": targets is not None, "registry_version": registry["version"],
+             "server_session_id": identity.get("server_session_id") or producer_scope.get("server_session_id"),
+             "source_epoch": producer_scope.get("source_epoch"), "producer_resources": producer_resources,
+             "producer_registry_version": producer_scope.get("registry_version"),
+             "consumer_targets": consumer_targets, "targets": targets, "resolved": bool(targets),
+             "registry_version": registry["version"], "notes": scope_notes,
              "admitted_bridge_keys": list(envelope.get("admitted_bridge_keys") or [])}
     scope_block = [] if scope["resolved"] else ["scope_unresolved"]
     live_block = [] if mode == "live" else ["not_live_inference"]
@@ -261,6 +292,26 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     }
     record["record_sha256"] = hashlib.sha256(json.dumps(record, sort_keys=True, default=str).encode()).hexdigest()
     return record
+
+
+def diagnostic_exchange(v4_row, envelope, snapshot, *, native_events=None, received_s, observation_cutoff_s,
+                        controller_clock_domain, profile, registry, clock, seed=0):
+    """Diagnostic exchange: the record and every policy's decision diagnostics, with no action authorised.
+
+    Usable while the working profile is unconfigured and the producer still sends
+    unknown times or partial support; nothing here authorises a mutation.
+    """
+    bridged = native_bridge_v3.bridge_native(native_events or [], registry, observation_cutoff_s)
+    merged = {"events": list(snapshot.get("events", [])) + bridged["events"], "config": snapshot.get("config"),
+              "end_s": snapshot.get("end_s")}
+    record = adapt_v4(v4_row, envelope, received_s=received_s, observation_cutoff_s=observation_cutoff_s,
+                      controller_clock_domain=controller_clock_domain, profile=profile, registry=registry)
+    decisions = {policy: decide(policy, merged, observation_cutoff_s, record, clock, seed, profile=profile) for policy in POLICIES}
+    return {"exchange_mode": "diagnostic", "contract": STATE_CONTRACT_VERSION, "profile_status": profile["status"],
+            "record": record, "bridge": {"bridge_version": bridged["bridge_version"], "events": len(bridged["events"]),
+                                         "unresolved": bridged["unresolved"]},
+            "decisions": decisions, "automatic_defender_action_authorized": False,
+            "actions_executed": [], "note": "diagnostic exchange only; no policy output is acted upon"}
 
 
 def entity_bound_snapshot(snapshot, record):
