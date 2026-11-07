@@ -1,0 +1,49 @@
+{
+  "kind": "actual_joint_DEV16_first_row_release_HOLD_v4f",
+  "date": "2026-11-08",
+  "status": "HOLD_before_native_constructor_or_START_HTTP_release_publisher_race",
+  "original_result_sha256_raw": "befc67bd3220b3a2723ed3f94e77a2d5b21f6a29878a5790e3643faf07bec94b",
+  "readonly_original_client_download_sha256_raw": "f3dfa3a504df05c62627fa8cc2d19accdb3313b4b61feb6221b0c34d2946a03e",
+  "original_suite_state_sha256_raw": "4ce7aa6a86f36dbf791d5c6760628846997d8a273a5ca067558d8067d13b3a8b",
+  "manifest_sha256_raw": "d132b22293bf9164ba5a40dd7f8c8fd0268154a15a7c4d7b225b9e7ff5fe2091",
+  "root_execution_review_sha256_raw": "27afa1d1e3f1897a44cfc72a2e0adfb63828e157c13e77390b24f5ab1eae3658",
+  "original_run_id": "16edb2b3-5c70-570e-9f9f-3aa26e97c4d3",
+  "original_component_id": "e90d31e7-82e8-5403-ae2f-324d9a077ce0",
+  "actual_row_elapsed_seconds": 99.9369999999908,
+  "actual_HTTP_background": {
+    "outcome_sha256_raw": "2e2b30713001f2fca26855ea7ef13a058267330dcc0be0b2b4bcbaa62059732f",
+    "reason": "PermissionError",
+    "process_exit_code": 21,
+    "journal_bytes": 0
+  },
+  "actual_HTTP_primary": {
+    "outcome_sha256_raw": "51517a3c17d6792c45e7a3b2fe687153f8e50aa9d2beeb1c78ba73e5bf7fd7a4",
+    "recorded_client_attempts": 4,
+    "process_exit_code": 0,
+    "source_factory_not_run": true
+  },
+  "API_acquisition": {
+    "status": "complete_API_V4e_acquisition_pending_independent_verification",
+    "result_sha256_raw": "d3d179c4ff64ef35c0b4504a5264c8c69c820b9d73948f8d267879e7b0e077df",
+    "raw_polls": 40,
+    "full_verifier_run": false
+  },
+  "native_capture_or_START_reached": false,
+  "diagnosis": {
+    "legacy_exception_text": "native_client_fixed_stage_failed",
+    "actual_call_site": "HTTP owner.await_steady uses the same legacy console exception; native constructor was not reached.",
+    "code_mechanism": "ROOT RELEASE exposes final continue-* file at O_CREAT0600 before write/fsync/fchown1000; child waits only exists and reads immediately.",
+    "actual_failure_matches": "The retained background outcome is PermissionError before any HTTP or journal append. A deterministic software interleaving also reproduces a read of an empty partially published file.",
+    "prospective_repair": "Publish a complete, correctly owned, fsynced token atomically without replacing any existing destination. Preserve source/client/timer behavior and this failed row."
+  },
+  "actual_HTTP_owned_processes_and_groups_exited": true,
+  "actual_HTTP_remaining_process_groups": [],
+  "API_thread_unresolved": false,
+  "local_Job_empty": true,
+  "next_source_rotation_or_attempt_authorized_by_this_report": false,
+  "old_result_replaced": false,
+  "model_fits": 0,
+  "formal_components_added": 0,
+  "phase_annotations_created": 0,
+  "accuracy_claimed": false
+}
