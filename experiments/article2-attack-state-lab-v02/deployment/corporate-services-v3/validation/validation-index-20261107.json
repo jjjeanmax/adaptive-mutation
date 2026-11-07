@@ -179,6 +179,30 @@
       "known_phase_labels_approved": 0,
       "model_fit_count": 0,
       "historical_partial_and_pause_claim_correction_preserved": true
+    },
+    {
+      "id": "offline-native-V4d-final-tail-clock-fixture-fix-20261107",
+      "date": "2026-11-07",
+      "evidence_scope": "offline_test_fixture_only_not_collection_or_estimator_accuracy",
+      "status": "targeted_14_tests_PASS_independent_source_peer_GO_CI_pending",
+      "path": "tests/test_native_development_collection_v4d.py",
+      "sha256_raw": "9a24e23b57e97d10593d3729ddbdf8b639c56b74ff7b5cd9d39d3c8a1684ec2a",
+      "previous_test_sha256_raw": "b27cff07204d3d9ef3203fe92e5911e2a5b6d2e1458b0b19d311b75c28da687c",
+      "failed_main_commit": "7079de26fd77435ee4aeeadb5fe8ad66d6d6fff4",
+      "failed_CI_run": 42406739461,
+      "meaning": "The shared synthetic clock advanced 3.6s inside a parallel DMZ final clock query, correctly causing a clock-quality HOLD before the intended final-tail test. The fixture now finishes both final clock samples before adding the synthetic return/retention tail. Inner capture must still complete with failure=None; outer D must HOLD with exact actual_final_native_poll_or_clock_consumed_reserved_source_margin. Production source, client and policy are unchanged. No live capture or model fit.",
+      "validation": {
+        "targeted_tests": 14,
+        "failures": 0,
+        "independent_source_peer_review": true,
+        "new_live_runs": 0,
+        "model_fit_count": 0
+      },
+      "unchanged_production_sha256_raw": {
+        "deployment/eve-ng-operator/native_development_collection_v4d.py": "ee4acf864c65fc413a3f5515b07ccf70f631fbe5b083488b712422762a9380f6",
+        "deployment/eve-ng-operator/native_development_client_v4d.py": "67eb4cb1010f0af4c06cb6125e21a3d927aeb96f859bbfc4238fd5a628671803",
+        "deployment/eve-ng-operator/native_development_collection_policy_v4d.json": "cc49163135de9135ee58bb9bf0c2bd06d50dad97026b5592fd4e1e41a871342d"
+      }
     }
   ],
   "API_D0_current_measured_checkpoint": {
@@ -737,7 +761,8 @@
       "tests/test_api_development_collection_v4e.py": "92e95955f0643e9495e3bb046d91f78448a98fe1c55b14eb97adef481696c0c5",
       "tests/test_development_clients_v4e.py": "37135f515594be82b5b8516d4fdb7ff94b57dc95ef794951e82c77cab3d63a97",
       "tests/test_development_joint_supervisor_v4e.py": "bddf6c08eeeeb6a2c20c9ead0d0bd8b8b4a6f82d4897172d49db77b041bfbc37",
-      "tests/test_phase_entry_normalization_v4.py": "52dc97dc95f0b37745f8afc8ba6fa953adc7d9b1be102ec2d0ddc154d6b98c45"
+      "tests/test_phase_entry_normalization_v4.py": "52dc97dc95f0b37745f8afc8ba6fa953adc7d9b1be102ec2d0ddc154d6b98c45",
+      "tests/test_native_development_collection_v4d.py": "9a24e23b57e97d10593d3729ddbdf8b639c56b74ff7b5cd9d39d3c8a1684ec2a"
     },
     "test_only_checkout_byte_normalization": {
       "path": "tests/test_api_development_components_v4.py",
