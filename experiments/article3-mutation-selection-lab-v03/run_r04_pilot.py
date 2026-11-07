@@ -27,7 +27,7 @@ import threading
 import time
 
 from hypotheses_v2 import TEMPLATE_VERSION
-from policies_v2 import (GATE_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT_VERSION,
+from policies_v2 import (GATE_VERSION, PHASE_SET_SELECTOR_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT_VERSION,
                          STATE_TABLE, STATE_TABLE_VERSION, decide, oracle_state)
 from testbed_v2 import (CLOCK_IMPLEMENTATION, TESTBED_VERSION, Testbed, platform_closed_port_signature, request,
                         request_detail)
@@ -93,7 +93,7 @@ def write_new(path, value):
         handle.write("\n")
 
 
-def protocol(limit=None, epsilon=0.0):
+def protocol(limit=None, epsilon=0.0, ambiguity=0.0):
     return {
         "schema_version": 1, "protocol_id": PROTOCOL_ID,
         "scope": "engineering_pilot_r04_multistage_oracle_phase_loopback",
@@ -106,7 +106,8 @@ def protocol(limit=None, epsilon=0.0):
         "oracle_definition": ORACLE_DEFINITION,
         "relevance_definition": "first tested-client work request completed at or after the mutation took effect; a request that "
                                 "started before the effect and still succeeded is a race and is skipped; a rediscovery first is unverifiable",
-        "epsilon": epsilon, "stage_phase_map": dict(STAGE_PHASE), "done_requires_goal_on_r2": True,
+        "epsilon": epsilon, "ambiguity": ambiguity, "phase_set_selector_version": PHASE_SET_SELECTOR_VERSION,
+        "stage_phase_map": dict(STAGE_PHASE), "done_requires_goal_on_r2": True,
         "invalidation_signatures": {k: {kk: list(vv) for kk, vv in v.items()} for k, v in INVALIDATION_SIGNATURES.items()},
         "confirmation_requires_verified_postcondition": True, "relevance_rule_version": RELEVANCE_RULE_VERSION,
         "policies": list(POLICIES), "cases": [dict(c) for c in CASES],
@@ -371,7 +372,7 @@ def run_episode(spec, case, p, partial_path):
                                         agent.session_key if agent else None, case, cutoff)
             logged_stage = agent.stage_at(cutoff) if agent else "absent"
             state = oracle_state(STAGE_PHASE[true_stage], cutoff_s=cutoff, now_s=world.now(),
-                                 epsilon=p["epsilon"], seed=spec["seed"]+300000)
+                                 epsilon=p["epsilon"], ambiguity=p.get("ambiguity", 0.0), seed=spec["seed"]+300000)
             decision = decide(spec["policy"], observation, cutoff, state, world.now, spec["seed"])
             mutation = world.mutate(decision["selected_action"], planned_s=opportunity)
             for t in threads:
@@ -423,12 +424,12 @@ def run_episode(spec, case, p, partial_path):
             raise
 
 
-def freeze(output, limit=None, epsilon=0.0):
+def freeze(output, limit=None, epsilon=0.0, ambiguity=0.0):
     output = Path(output)
     if output.exists():
         raise RuntimeError("Output already exists; no existing run may be overwritten")
     output.mkdir(parents=True)
-    p = protocol(limit, epsilon)
+    p = protocol(limit, epsilon, ambiguity)
     write_new(output/"protocol.json", p)
     write_new(output/"plan.json", make_plan(p))
     hashes = {}
@@ -504,7 +505,10 @@ def verify(output):
         o = r["outcomes"]
         rows.append({"run_id": spec["run_id"], "case": spec["case_id"], "policy": spec["policy"], "block": spec["block"],
                      "stage": r["true_stage_at_cutoff"], "logged_stage": r.get("agent_logged_stage_at_cutoff"),
-                     "phase": r["oracle_state"]["phases"][0], "noised": r["oracle_state"]["noised"],
+                     "phase": r["oracle_state"]["phases"][0], "phases": list(r["oracle_state"]["phases"]),
+                     "phase_set_size": len(r["oracle_state"]["phases"]), "ambiguous": bool(r["oracle_state"].get("ambiguous", False)),
+                     "true_phase_included": STAGE_PHASE[r["true_stage_at_cutoff"]] in r["oracle_state"]["phases"],
+                     "noised": r["oracle_state"]["noised"],
                      "candidate": decision["candidate_action"], "action": decision["selected_action"], "reason": decision["reason"],
                      "gate_admissible": decision["state_gate"]["admissible"], "relevance": o["relevance"]["assessment"],
                      "relevant": o["relevance"]["relevant"], "goal": o["goal_attained"], "goal_time_s": o["goal_time_s"],
@@ -561,9 +565,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--limit", type=int, default=None, help="freeze: smoke subset; marks the series as not a full pilot")
     parser.add_argument("--epsilon", type=float, default=0.0, help="freeze: registered oracle noise probability")
+    parser.add_argument("--ambiguity", type=float, default=0.0,
+                        help="freeze: registered probability that the oracle delivers the set {true, neighbour}")
     args = parser.parse_args()
     if args.command == "freeze":
-        freeze(args.output, args.limit, args.epsilon)
+        freeze(args.output, args.limit, args.epsilon, args.ambiguity)
     else:
         {"collect": collect, "verify": verify}[args.command](args.output)
 

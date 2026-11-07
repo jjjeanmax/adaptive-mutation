@@ -26,7 +26,10 @@ import random
 from hypotheses_v2 import PHASE_CODES, PHASES, choose_action, normalize_phases
 from run_pilot import same_input_rule
 
-POLICIES = ("P0", "PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase")
+# PI_set (7 Nov 2026, interface decisions): PI_phase semantics for one phase; for a phase set with no
+# justified information preference the explicit rule is a0, never a random E/S fallback.
+POLICIES = ("P0", "PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set")
+PHASE_SET_SELECTOR_VERSION = "lab03-r04-phase-set-selector-v1"
 ORACLE_VARIANT = "oracle-scenario-phase-v1"
 STATE_CONTRACT_VERSION = "lab03-state-contract-v2"
 GATE_VERSION = "lab03-r04-state-gate-v1"
@@ -47,7 +50,7 @@ def _number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def oracle_state(true_phase, *, cutoff_s, now_s, epsilon=0.0, seed=0):
+def oracle_state(true_phase, *, cutoff_s, now_s, epsilon=0.0, seed=0, ambiguity=0.0):
     """Evaluator-side oracle: the agent's scenario stage mapped to a phase label.
 
     The evaluator calls this after the public snapshot is frozen. The returned
@@ -58,13 +61,20 @@ def oracle_state(true_phase, *, cutoff_s, now_s, epsilon=0.0, seed=0):
         raise ValueError("unknown scenario phase label")
     if not (_number(epsilon) and 0 <= epsilon <= 1):
         raise ValueError("epsilon must be in [0,1]")
+    if not (_number(ambiguity) and 0 <= ambiguity <= 1):
+        raise ValueError("ambiguity must be in [0,1]")
     noised = random.Random(seed).random() < epsilon
     delivered = CONFUSION[true_phase] if noised else true_phase
+    # Registered ambiguity arm (own seed, so the noise draws of earlier arms are unchanged): the
+    # delivered set is {true phase, confusable neighbour}; the true phase is included by construction.
+    ambiguous = (not noised) and random.Random(seed + 1).random() < ambiguity
+    phases = sorted({true_phase, CONFUSION[true_phase]}) if ambiguous else [delivered]
     return {
         "schema_version": STATE_CONTRACT_VERSION, "variant": ORACLE_VARIANT,
         "oracle": True, "experimental": True, "transfer_accuracy_validated": False,
-        "phases": [delivered], "q_hat": PHASE_CODES[delivered], "unknown": False,
-        "epsilon": epsilon, "noised": noised, "window_end_s": cutoff_s,
+        "phases": phases, "q_hat": None if ambiguous else PHASE_CODES[delivered], "unknown": False,
+        "epsilon": epsilon, "noised": noised, "ambiguity": ambiguity, "ambiguous": ambiguous,
+        "true_phase_included": true_phase in phases, "window_end_s": cutoff_s,
         "input_cutoff_s": cutoff_s, "requested_cutoff_s": cutoff_s, "source_decision_s": now_s,
         "clock_domain": "run_relative_common_perf_counter",
         "semantics": "Scenario stage label supplied by the evaluator; not an estimate from telemetry.",
@@ -161,6 +171,15 @@ def public_snapshot(snapshot, cutoff_s):
     return {"events": events, "config": clean_config, "end_s": cutoff_s}
 
 
+def _state_action_set(state):
+    """Registered Pstate table applied to a phase set: the action only if the table is unanimous."""
+    labels = normalize_phases(state.get("phases")) if isinstance(state, dict) else None
+    if not labels:
+        return None
+    actions = {STATE_TABLE[label] for label in labels}
+    return next(iter(actions)) if len(actions) == 1 else None
+
+
 def _state_action(state):
     labels = normalize_phases(state.get("phases")) if isinstance(state, dict) else None
     if labels is None or len(labels) != 1:
@@ -181,10 +200,11 @@ def decide(policy, snapshot, observation_cutoff_s, state, clock, seed):
     candidates = {
         "pi_obs": choose_action(clean, observation_cutoff_s, phases=None, fallback=fallback, seed=seed),
         "pi_phase": choose_action(clean, observation_cutoff_s, phases=phases, fallback=fallback, seed=seed),
+        "pi_set": choose_action(clean, observation_cutoff_s, phases=phases, fallback="a0", seed=seed),
         "prule": same_input_rule(clean, observation_cutoff_s, fallback, seed),
         "pstate": _state_action(state) if gate["admissible"] else None,
     }
-    uses_state = policy in ("Pstate", "PI_phase")
+    uses_state = policy in ("Pstate", "PI_phase", "PI_set")
     if policy == "P0":
         candidate, reason = "a0", "static_control"
     elif policy in ("PE", "PS"):
@@ -195,6 +215,21 @@ def decide(policy, snapshot, observation_cutoff_s, state, clock, seed):
         candidate, reason = candidates["pi_obs"]["selected_action"], candidates["pi_obs"]["reason"]
     elif policy == "Pstate":
         candidate, reason = (candidates["pstate"], "state_table") if candidates["pstate"] else ("a0", "state_unavailable")
+    elif policy == "PI_set":
+        c = candidates["pi_set"]
+        candidate, reason = c["selected_action"], c["reason"]
+        if c["information_action"] is None and reason != "benign_phase":
+            labels = normalize_phases(phases) if phases is not None else None
+            if labels is not None and len(labels) == 1 and candidates["pstate"] is not None:
+                candidate, reason = candidates["pstate"], reason + "_reserve_pstate"
+            elif labels is not None and len(labels) > 1:
+                unanimous = _state_action_set(state)
+                if unanimous is not None:
+                    candidate, reason = unanimous, reason + "_reserve_pstate_unanimous"
+                else:
+                    candidate, reason = "a0", "no_justified_choice_multiphase"
+            else:
+                candidate, reason = "a0", reason + "_no_reserve"
     else:
         candidate, reason = candidates["pi_phase"]["selected_action"], candidates["pi_phase"]["reason"]
         # Abstention of the information rule resolves through the frozen Pstate reserve.
@@ -211,6 +246,6 @@ def decide(policy, snapshot, observation_cutoff_s, state, clock, seed):
         "selected_action": action,
         "reason": reason if (not uses_state or gate["admissible"]) else "state_gate_rejected",
         "fallback": fallback, "candidates": candidates,
-        "state_table_version": STATE_TABLE_VERSION,
+        "state_table_version": STATE_TABLE_VERSION, "phase_set_selector_version": PHASE_SET_SELECTOR_VERSION,
         "selector_input_sha256": hashlib.sha256(json.dumps(clean, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
     }
