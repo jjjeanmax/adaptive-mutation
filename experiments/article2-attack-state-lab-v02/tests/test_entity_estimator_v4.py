@@ -99,12 +99,36 @@ class EntityEstimatorV4Tests(unittest.TestCase):
         names=estimator.feature_names(estimator.VARIANTS[1])
         self.assertTrue(names)
         self.assertFalse(any("status" in name for name in names))
+        self.assertEqual(len(estimator.STATUS_INFORMATION),8)
+        self.assertEqual(set(estimator.PRIMARY)-set(names),estimator.STATUS_INFORMATION)
+        self.assertNotIn("api_recent_404_object_diversity",names)
+        self.assertIn("api_recent_auth_failure_count",names)
         alternate=fitted(self.observations,self.annotations,variant=estimator.VARIANTS[1])
         self.assertEqual(alternate.artifact()["train_support"],self.model.artifact()["train_support"])
         self.assertNotEqual(alternate.sha256,self.model.sha256)
         no_chain=estimator.feature_names(estimator.VARIANTS[2])
         self.assertFalse(set(no_chain)&set(features.NATIVE_EFFECT_NAMES))
         self.assertEqual(self.model.artifact()["method_profile_raw_sha256"],estimator.METHOD_SHA)
+
+    def test_404_history_cannot_change_ablated_coordinates_or_missingness(self):
+        # Only the indirect 404 history varies; direct status columns are equal.
+        # All four coordinates must disappear, including missingness/deviation.
+        base={"TRAIN_median_filled_values":{n:0. for n in estimator.PRIMARY},
+            "availability":{n:1. for n in estimator.PRIMARY},
+            "deviations":{n:0. for n in estimator.PRIMARY},
+            "deviation_available":{n:1. for n in estimator.PRIMARY},
+            "selected_profile":"same-public-context","context_fallback_used":False}
+        changed=copy.deepcopy(base)
+        name="api_recent_404_object_diversity"
+        changed["TRAIN_median_filled_values"][name]=1000.
+        changed["availability"][name]=0.
+        changed["deviations"][name]=27.
+        changed["deviation_available"][name]=0.
+        names=estimator.feature_names("corrected_entity_without_status")
+        self.assertEqual(estimator.vector(base,names),estimator.vector(changed,names))
+        self.assertNotEqual(estimator.vector(base,estimator.PRIMARY),estimator.vector(changed,estimator.PRIMARY))
+        self.assertEqual(self.model.artifact()["feature_selection_version"],
+            "lab02-v4-status-information-ablation-v2")
 
 
 if __name__=="__main__":unittest.main()

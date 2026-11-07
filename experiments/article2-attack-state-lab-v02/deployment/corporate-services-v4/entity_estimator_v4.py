@@ -31,6 +31,12 @@ QUALITY_ONLY = frozenset(("latest_evidence_age_s", "latest_evidence_age_upper_s"
     "http_latency_mean_ms", "http_computed_body_mean_bytes"))
 PRIMARY = tuple(n for n in reference.DEFAULT_NAMES if n not in QUALITY_ONLY and
     n != "native_command_count" and not n.endswith("new_object_count"))
+# Status-derived history must leave with the direct status statistics. Actual
+# LDAP subfacts remain; this does not assert independent sensors or outcomes.
+STATUS_INFORMATION = frozenset(("status_entropy_bits", "http_status_2xx_fraction",
+    "http_status_4xx_fraction", "http_status_5xx_fraction", "http_status_401_fraction",
+    "http_status_403_fraction", "http_status_404_fraction", "api_recent_404_object_diversity"))
+FEATURE_SELECTION_VERSION = "lab02-v4-status-information-ablation-v2"
 VARIANTS = ("corrected_entity_raw", "corrected_entity_without_status", "corrected_entity_without_chain_history")
 METHOD_PROFILE=Path(__file__).resolve().parents[2]/"config/entity_method_v4.json"
 METHOD_SHA="a9c1265caa08228b32f44a4ff50c01b367bf33ef9b8f39a3938041c8c407a57b"
@@ -56,7 +62,7 @@ def method_profile():
 def feature_names(variant):
     need(variant in VARIANTS, "reserved_V4_classifier_variant_required")
     method_profile()
-    if variant==VARIANTS[1]:return tuple(n for n in PRIMARY if "status" not in n)
+    if variant==VARIANTS[1]:return tuple(n for n in PRIMARY if n not in STATUS_INFORMATION)
     if variant==VARIANTS[2]:return tuple(n for n in PRIMARY if n not in reference.features.NATIVE_EFFECT_NAMES)
     return PRIMARY
 
@@ -225,6 +231,7 @@ def fit(observations, annotations, *, variant, expected_train_digest,
     payload = {"schema_version":4,"kind":KIND,"variant":variant,"software_fixture":software_fixture,
         "module_sha256":MODULE_SHA,"feature_module_sha256":reference.features._MODULE_SHA,
         "method_profile_raw_sha256":METHOD_SHA,
+        "feature_selection_version":FEATURE_SELECTION_VERSION,
         "reference_module_sha256":reference._MODULE_SHA,"feature_names":list(names),
         "TRAIN_inventory_sha256":expected_train_digest,"reference_recipe_sha256_by_family":recipe_pins,
         "provenance":copy.deepcopy(provenance),"train_support":count,"unknown_TRAIN_rows":len(rows)-len(known),
@@ -268,6 +275,7 @@ def load_numeric(raw, *, expected_raw_sha256, allow_software_fixture=False):
     payload = value["model"]
     need(payload["kind"] == KIND and payload["schema_version"] == 4 and sha(payload) == value["model_sha256"] and
          payload["method_profile_raw_sha256"]==METHOD_SHA and
+         payload.get("feature_selection_version")==FEATURE_SELECTION_VERSION and
          payload["module_sha256"] == MODULE_SHA and payload["feature_module_sha256"] == reference.features._MODULE_SHA and
          payload["reference_module_sha256"] == reference._MODULE_SHA,"numeric_implementation_or_model_pin_mismatch")
     need(not payload["software_fixture"] or allow_software_fixture is True,"software_model_cannot_be_measured")
