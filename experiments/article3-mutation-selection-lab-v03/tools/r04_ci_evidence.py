@@ -1,0 +1,172 @@
+"""Fetch the evidence artifact of a Linux CI series and report what the next steps need.
+
+Usage:
+  python tools/r04_ci_evidence.py fetch --run-id 42402502702 --token-file PATH --out results/r04/ci_42402502702
+  python tools/r04_ci_evidence.py report results/r04/ci_42402502702            # or any directory with a series dir
+
+``fetch`` lists the artifacts of the GitHub Actions run, downloads the ``*-evidence-*`` artifact (zip) into ``--out``
+and extracts it. The token is read from the file given by ``--token-file`` (or the GITHUB_TOKEN variable) and is never
+printed. ``report`` reads ci_environment.json / ci_status.json when present, the series ``summary.json`` and
+``collection_complete.json``, and prints: environment and source revision, validity (verify issues, invalid episodes,
+unplanned files), the stopping rule and the block at which it was met, the planned / executed episodes, the paired
+cells of the registered contrasts recounted from the rows (tools/r04_plan.recount), the discordant rate with its
+exact interval, the suppression / abstention counts (tools/r04_suppression) and the registered-plan sensitivity at
+the observed rate. It makes no inference: the confirmatory analysis is the registered one of R04_DESIGN section 8.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import r04_plan  # noqa: E402
+import r04_suppression  # noqa: E402
+
+API = "https://api.github.com/repos/jjjeanmax/adaptive-mutation"
+CONTRASTS = list(r04_plan.PRIMARY_CONTRASTS) + ["paired_relevance_PI_set_minus_PI_phase", "paired_relevance_PI_set_minus_PI_set_reserve"]
+
+
+def _headers(token):
+    return {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "lab03-r04-ci-evidence"}
+
+
+def fetch(run_id, token, out):
+    out = Path(out)
+    with urllib.request.urlopen(urllib.request.Request(f"{API}/actions/runs/{run_id}", headers=_headers(token))) as r:
+        run = json.load(r)
+    print(json.dumps({k: run.get(k) for k in ("status", "conclusion", "head_branch", "head_sha", "run_started_at")}))
+    with urllib.request.urlopen(urllib.request.Request(f"{API}/actions/runs/{run_id}/artifacts", headers=_headers(token))) as r:
+        arts = json.load(r)["artifacts"]
+    names = [a["name"] for a in arts]
+    print("artifacts:", names)
+    evidence = [a for a in arts if "-evidence-" in a["name"]]
+    if not evidence:
+        raise SystemExit("no evidence artifact yet (the run may still be collecting)")
+    art = evidence[-1]
+    with urllib.request.urlopen(urllib.request.Request(art["archive_download_url"], headers=_headers(token))) as r:
+        data = r.read()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / (art["name"] + ".zip")).write_bytes(data)
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        z.extractall(out)
+    print("extracted", len(data), "bytes into", out)
+    return out
+
+
+def _read(path):
+    return json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else None
+
+
+def find_series_dir(root):
+    root = Path(root)
+    hits = sorted(p.parent for p in root.rglob("summary.json"))
+    if not hits:
+        hits = sorted(p.parent for p in root.rglob("protocol.json"))
+    if not hits:
+        raise SystemExit("no series directory (summary.json / protocol.json) under " + str(root))
+    return hits[0]
+
+
+def report(root):
+    root = Path(root)
+    series = find_series_dir(root)
+    env = _read(root / "ci_environment.json") or next((_read(p) for p in root.rglob("ci_environment.json")), None)
+    status = _read(root / "ci_status.json") or next((_read(p) for p in root.rglob("ci_status.json")), None)
+    protocol, summary, complete = _read(series / "protocol.json"), _read(series / "summary.json"), _read(series / "collection_complete.json")
+    lines = [f"# Серия CI: `{series}`", ""]
+    if env:
+        lines += [f"- Среда: {env.get('platform')} | Python {str(env.get('python')).split()[0]} | источники {env.get('source_sha')} | "
+                  f"сигнатура закрытого порта: {(env.get('closed_port_signature') or {}).get('signature')} | запуск {env.get('run_url')}"]
+    if protocol:
+        rule = protocol.get("stopping_rule")
+        lines += [f"- Протокол: {protocol.get('protocol_id')}; ε = {protocol.get('epsilon')}, ρ = {protocol.get('ambiguity')}, ρ₀ = {protocol.get('q0_doubt')}; "
+                  f"блоков {protocol.get('blocks')}; правило останова: {rule}"]
+    if complete:
+        lines += [f"- Сбор: {complete.get('episodes')} из {complete.get('planned_episodes')} эпизодов; остановлен по правилу: {complete.get('stopped_by_rule')}; "
+                  f"правило выполнено после блока {complete.get('rule_met_after_block')}; несогласованных пар на момент останова {complete.get('discordant_pairs')}"]
+    else:
+        lines += ["- Сбор: файла collection_complete.json нет — серия не завершена или прервана"]
+    if status:
+        lines += [f"- Статус CI: valid = {status.get('valid')}, порог достигнут = {status.get('threshold_reached')}, invalid_episodes = {status.get('invalid_episodes')}"]
+    if not summary:
+        lines += ["- summary.json отсутствует: verify не выполнялся"]
+        return "\n".join(lines)
+    st = summary.get("stopping") or {}
+    rf = summary.get("run_files") or {}
+    lines += [f"- Проверка verify: замечаний {len(summary.get('verification_issues', []))} {summary.get('verification_issues') or ''}; недействительных эпизодов {summary.get('invalid_episodes')}; "
+              f"эпизодов в сводке {summary.get('episodes')}; файлов эпизодов план/исполнено/в каталоге/лишних: {rf.get('planned')}/{rf.get('executed')}/{rf.get('present')}/{len(rf.get('unplanned', []))}",
+              f"- Останов по сводке: выполнено блоков {st.get('blocks_executed')} из {st.get('blocks_planned')}; правило выполнено после блока {st.get('met_after_block')}; "
+              f"остановлено по правилу: {st.get('stopped_by_rule')}; несогласованных пар главного контраста {st.get('discordant_pairs')}; не выполнено эпизодов {len(st.get('planned_not_run', []))}",
+              f"- Цели: {summary.get('goals')} из {summary.get('episodes')}; семей {summary.get('families')}; расхождений оракула с журналом агента {summary.get('oracle_vs_agent_log_disagreements')}", "",
+              "| Контраст | (1,0) | (0,1) | (1,1) | (0,0) | Пар с определённой релевантностью | Несогласованных | Доля (95 % ТИ) | Пересчёт по строкам |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    rows = summary["rows"]
+    for key in CONTRASTS:
+        if key not in summary:
+            continue
+        a, b = r04_plan.contrast_policies(key)
+        cells, _ = r04_plan.recount(rows, a, b)
+        stored = summary[key]
+        pairs = sum(cells[c] for c in r04_plan.CELLS)
+        d = cells["(1,0)"] + cells["(0,1)"]
+        lo, hi = r04_plan.clopper_pearson(d, pairs) if pairs else (None, None)
+        ok = all(stored.get(c) == cells[c] for c in r04_plan.CELLS)
+        lines.append(f"| {key.replace('paired_relevance_', '')} | {stored['(1,0)']} | {stored['(0,1)']} | {stored['(1,1)']} | {stored['(0,0)']} | {pairs} | {d} | "
+                     f"{(d / pairs):.3f} ({lo:.3f}–{hi:.3f}) | {'совпадает' if ok else 'РАСХОЖДЕНИЕ'} |" if pairs else
+                     f"| {key.replace('paired_relevance_', '')} | — | — | — | — | 0 | 0 | — | — |")
+    lines += ["", "## Релевантность по политикам", "", "| Политика | Эпизодов | Релевантных | Нерелевантных | Непроверяемых | Действия |", "|---|---|---|---|---|---|"]
+    for pol, s in summary.get("by_policy", {}).items():
+        lines.append(f"| {pol} | {s['episodes']} | {s['relevant']} | {s['irrelevant']} | {s['unverifiable']} | {s['actions']} |")
+    try:
+        per = r04_suppression.analyse(series)
+        lines += ["", r04_suppression.render(str(series), per)]
+    except SystemExit as exc:
+        lines += ["", f"(записи решений недоступны: {exc})"]
+    primary = summary.get("paired_relevance_PI_phase_minus_Prule")
+    if primary:
+        cells, _ = r04_plan.recount(rows, "PI_phase", "Prule")
+        pairs = sum(cells[c] for c in r04_plan.CELLS)
+        d = cells["(1,0)"] + cells["(0,1)"]
+        blocks = len({x["block"] for x in rows}) or 1
+        if pairs and d:
+            rate = d / pairs
+            reg = r04_plan.registered_plan_sensitivity(43, 40, pairs / blocks, [0.7, 0.75, 0.8], [rate], 0.05 / 3, 6)
+            lines += ["", f"## Зарегистрированный план при наблюдённой частоте {rate:.3f} ({pairs / blocks:.2f} проверяемых пар на блок)", "",
+                      r04_plan.render_registered(reg)]
+    lines += ["", "Отчёт описательный: подтверждающий анализ — зарегистрированный точный знаковый тест на несогласованных парах главного контраста "
+              "(R04_DESIGN, раздел 8); величина эффекта и интервал считаются по этим ячейкам, пересчёт мощности по полученному эффекту его не заменяет."]
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="command", required=True)
+    f = sub.add_parser("fetch")
+    f.add_argument("--run-id", required=True)
+    f.add_argument("--token-file", help="file with the GitHub token (default: GITHUB_TOKEN variable)")
+    f.add_argument("--out", required=True)
+    r = sub.add_parser("report")
+    r.add_argument("root")
+    r.add_argument("--md", help="write the report here")
+    args = ap.parse_args()
+    if args.command == "fetch":
+        token = Path(args.token_file).read_text(encoding="utf-8").strip() if args.token_file else os.environ.get("GITHUB_TOKEN", "")
+        if not token:
+            raise SystemExit("no token")
+        fetch(args.run_id, token, args.out)
+    else:
+        text = report(args.root)
+        print(text)
+        if args.md:
+            Path(args.md).write_text(text, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()
