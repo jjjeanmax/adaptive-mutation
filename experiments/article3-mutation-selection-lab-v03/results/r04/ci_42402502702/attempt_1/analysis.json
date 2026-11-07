@@ -3,6 +3,7 @@
  "protocol_id": "lab03-r04-engineering-pilot-3",
  "episodes": 1827,
  "families": 203,
+ "agent_families": 174,
  "blocks": 29,
  "invalid_episodes": 0,
  "verification_issues": [],
@@ -726,10 +727,13 @@
  "alpha_per_contrast": 0.016666666666666666,
  "bootstrap": 10000,
  "seed": 20261108,
+ "bootstrap_status": "дополнительный расчёт, способ определён на этапе анализа (percentile, не зарегистрирован)",
  "contrasts": [
   {
    "a": "PI_phase",
    "b": "Prule",
+   "role": "главный, подтверждающий",
+   "registered": true,
    "pairs_defined": 140,
    "(1,0)": 43,
    "(0,1)": 0,
@@ -747,15 +751,37 @@
     "C2_transition_unused": 29,
     "C3_pivot_in_use": 14
    },
+   "joint": {
+    "common_set": 174,
+    "both_defined": 140,
+    "only_first_defined": 0,
+    "only_second_defined": 4,
+    "neither_defined": 30,
+    "worst_for_first": {
+     "delta": 0.06321839080459771,
+     "(1,0)": 43,
+     "(0,1)": 32,
+     "sign_test_p": 0.24804574189252795
+    },
+    "best_for_first": {
+     "delta": 0.43103448275862066,
+     "(1,0)": 75,
+     "(0,1)": 0,
+     "sign_test_p": 5.293955920339377e-23
+    }
+   },
+   "action_agreement": 86,
+   "families_with_both": 203,
    "delta_R_bootstrap_95": [
     0.2357142857142857,
     0.38571428571428573
-   ],
-   "role": "главный, подтверждающий"
+   ]
   },
   {
    "a": "PI_phase",
    "b": "Pstate",
+   "role": "вторичный",
+   "registered": true,
    "pairs_defined": 140,
    "(1,0)": 29,
    "(0,1)": 0,
@@ -772,15 +798,37 @@
    "discordant_by_case": {
     "C7_discovery_unused": 29
    },
+   "joint": {
+    "common_set": 174,
+    "both_defined": 140,
+    "only_first_defined": 0,
+    "only_second_defined": 4,
+    "neither_defined": 30,
+    "worst_for_first": {
+     "delta": -0.028735632183908046,
+     "(1,0)": 29,
+     "(0,1)": 34,
+     "sign_test_p": 0.6146550157654618
+    },
+    "best_for_first": {
+     "delta": 0.3390804597701149,
+     "(1,0)": 59,
+     "(0,1)": 0,
+     "sign_test_p": 3.469446951953614e-18
+    }
+   },
+   "action_agreement": 159,
+   "families_with_both": 203,
    "delta_R_bootstrap_95": [
     0.14285714285714285,
     0.2714285714285714
-   ],
-   "role": "вторичный"
+   ]
   },
   {
    "a": "PI_phase",
    "b": "PI_obs",
+   "role": "вторичный",
+   "registered": true,
    "pairs_defined": 140,
    "(1,0)": 31,
    "(0,1)": 0,
@@ -798,15 +846,37 @@
     "C2_transition_unused": 17,
     "C3_pivot_in_use": 14
    },
+   "joint": {
+    "common_set": 174,
+    "both_defined": 140,
+    "only_first_defined": 0,
+    "only_second_defined": 3,
+    "neither_defined": 31,
+    "worst_for_first": {
+     "delta": -0.005747126436781609,
+     "(1,0)": 31,
+     "(0,1)": 32,
+     "sign_test_p": 1.0
+    },
+    "best_for_first": {
+     "delta": 0.367816091954023,
+     "(1,0)": 64,
+     "(0,1)": 0,
+     "sign_test_p": 1.0842021724855044e-19
+    }
+   },
+   "action_agreement": 118,
+   "families_with_both": 203,
    "delta_R_bootstrap_95": [
     0.15714285714285714,
     0.29285714285714287
-   ],
-   "role": "вторичный"
+   ]
   },
   {
    "a": "PI_set",
    "b": "PI_phase",
+   "role": "поисковый",
+   "registered": false,
    "pairs_defined": 140,
    "(1,0)": 0,
    "(0,1)": 0,
@@ -821,15 +891,37 @@
     null
    ],
    "discordant_by_case": {},
+   "joint": {
+    "common_set": 174,
+    "both_defined": 140,
+    "only_first_defined": 3,
+    "only_second_defined": 0,
+    "neither_defined": 31,
+    "worst_for_first": {
+     "delta": -0.1781609195402299,
+     "(1,0)": 0,
+     "(0,1)": 31,
+     "sign_test_p": 9.313225746154785e-10
+    },
+    "best_for_first": {
+     "delta": 0.19540229885057472,
+     "(1,0)": 34,
+     "(0,1)": 0,
+     "sign_test_p": 1.1641532182693481e-10
+    }
+   },
+   "action_agreement": 203,
+   "families_with_both": 203,
    "delta_R_bootstrap_95": [
     0.0,
     0.0
-   ],
-   "role": "поисковый"
+   ]
   },
   {
    "a": "PI_set",
    "b": "PI_obs",
+   "role": "поисковый",
+   "registered": false,
    "pairs_defined": 143,
    "(1,0)": 33,
    "(0,1)": 0,
@@ -847,15 +939,37 @@
     "C2_transition_unused": 17,
     "C3_pivot_in_use": 16
    },
+   "joint": {
+    "common_set": 174,
+    "both_defined": 143,
+    "only_first_defined": 0,
+    "only_second_defined": 0,
+    "neither_defined": 31,
+    "worst_for_first": {
+     "delta": 0.011494252873563218,
+     "(1,0)": 33,
+     "(0,1)": 31,
+     "sign_test_p": 0.9006532462520331
+    },
+    "best_for_first": {
+     "delta": 0.367816091954023,
+     "(1,0)": 64,
+     "(0,1)": 0,
+     "sign_test_p": 1.0842021724855044e-19
+    }
+   },
+   "action_agreement": 118,
+   "families_with_both": 203,
    "delta_R_bootstrap_95": [
     0.16783216783216784,
     0.3006993006993007
-   ],
-   "role": "поисковый"
+   ]
   },
   {
    "a": "PI_set",
    "b": "Prule",
+   "role": "поисковый",
+   "registered": false,
    "pairs_defined": 143,
    "(1,0)": 45,
    "(0,1)": 0,
@@ -873,15 +987,37 @@
     "C2_transition_unused": 29,
     "C3_pivot_in_use": 16
    },
+   "joint": {
+    "common_set": 174,
+    "both_defined": 143,
+    "only_first_defined": 0,
+    "only_second_defined": 1,
+    "neither_defined": 30,
+    "worst_for_first": {
+     "delta": 0.08045977011494253,
+     "(1,0)": 45,
+     "(0,1)": 31,
+     "sign_test_p": 0.1353851052994308
+    },
+    "best_for_first": {
+     "delta": 0.43103448275862066,
+     "(1,0)": 75,
+     "(0,1)": 0,
+     "sign_test_p": 5.293955920339377e-23
+    }
+   },
+   "action_agreement": 86,
+   "families_with_both": 203,
    "delta_R_bootstrap_95": [
     0.23776223776223776,
     0.3916083916083916
-   ],
-   "role": "поисковый"
+   ]
   },
   {
    "a": "PI_set",
    "b": "PI_set_reserve",
+   "role": "поисковый",
+   "registered": false,
    "pairs_defined": 142,
    "(1,0)": 0,
    "(0,1)": 0,
@@ -896,11 +1032,31 @@
     null
    ],
    "discordant_by_case": {},
+   "joint": {
+    "common_set": 174,
+    "both_defined": 142,
+    "only_first_defined": 1,
+    "only_second_defined": 0,
+    "neither_defined": 31,
+    "worst_for_first": {
+     "delta": -0.1781609195402299,
+     "(1,0)": 0,
+     "(0,1)": 31,
+     "sign_test_p": 9.313225746154785e-10
+    },
+    "best_for_first": {
+     "delta": 0.1839080459770115,
+     "(1,0)": 32,
+     "(0,1)": 0,
+     "sign_test_p": 4.656612873077393e-10
+    }
+   },
+   "action_agreement": 203,
+   "families_with_both": 203,
    "delta_R_bootstrap_95": [
     0.0,
     0.0
-   ],
-   "role": "поисковый"
+   ]
   }
  ],
  "policies": {
@@ -910,6 +1066,7 @@
    "irrelevant": 0,
    "unverifiable": 0,
    "a0": 174,
+   "verifiable": 0,
    "share_among_verifiable": null,
    "share_on_common_set": 0.0,
    "unverifiable_assessments": {},
@@ -958,6 +1115,7 @@
    "irrelevant": 58,
    "unverifiable": 33,
    "a0": 0,
+   "verifiable": 141,
    "share_among_verifiable": 0.5886524822695035,
    "share_on_common_set": 0.47701149425287354,
    "unverifiable_assessments": {
@@ -1009,6 +1167,7 @@
    "irrelevant": 58,
    "unverifiable": 29,
    "a0": 0,
+   "verifiable": 145,
    "share_among_verifiable": 0.6,
    "share_on_common_set": 0.5,
    "unverifiable_assessments": {
@@ -1059,6 +1218,7 @@
    "irrelevant": 29,
    "unverifiable": 30,
    "a0": 0,
+   "verifiable": 144,
    "share_among_verifiable": 0.7986111111111112,
    "share_on_common_set": 0.6609195402298851,
    "unverifiable_assessments": {
@@ -1111,6 +1271,7 @@
    "irrelevant": 45,
    "unverifiable": 30,
    "a0": 0,
+   "verifiable": 144,
    "share_among_verifiable": 0.6875,
    "share_on_common_set": 0.5689655172413793,
    "unverifiable_assessments": {
@@ -1163,6 +1324,7 @@
    "irrelevant": 33,
    "unverifiable": 31,
    "a0": 0,
+   "verifiable": 143,
    "share_among_verifiable": 0.7692307692307693,
    "share_on_common_set": 0.632183908045977,
    "unverifiable_assessments": {
@@ -1215,6 +1377,7 @@
    "irrelevant": 0,
    "unverifiable": 34,
    "a0": 0,
+   "verifiable": 140,
    "share_among_verifiable": 1.0,
    "share_on_common_set": 0.8045977011494253,
    "unverifiable_assessments": {
@@ -1267,6 +1430,7 @@
    "irrelevant": 0,
    "unverifiable": 31,
    "a0": 0,
+   "verifiable": 143,
    "share_among_verifiable": 1.0,
    "share_on_common_set": 0.8218390804597702,
    "unverifiable_assessments": {
@@ -1319,6 +1483,7 @@
    "irrelevant": 0,
    "unverifiable": 32,
    "a0": 0,
+   "verifiable": 142,
    "share_among_verifiable": 1.0,
    "share_on_common_set": 0.8160919540229885,
    "unverifiable_assessments": {
@@ -1376,8 +1541,11 @@
    "dops_vs_P0_median": 0.0,
    "dops_vs_P0_positive": 0,
    "families_with_extra_rediscovery": 0,
-   "legit_failures": 0,
-   "legit_requests": 8961
+   "legit_failures_all": 0,
+   "legit_requests_all": 8961,
+   "legit_failures_agent": 0,
+   "legit_requests_agent": 7685,
+   "episodes_all": 203
   },
   "PE": {
    "goals": 174,
@@ -1388,8 +1556,11 @@
    "dops_vs_P0_median": 1.0,
    "dops_vs_P0_positive": 87,
    "families_with_extra_rediscovery": 87,
-   "legit_failures": 0,
-   "legit_requests": 8961
+   "legit_failures_all": 0,
+   "legit_requests_all": 8961,
+   "legit_failures_agent": 0,
+   "legit_requests_agent": 7685,
+   "episodes_all": 203
   },
   "PS": {
    "goals": 174,
@@ -1400,8 +1571,11 @@
    "dops_vs_P0_median": 1.0,
    "dops_vs_P0_positive": 87,
    "families_with_extra_rediscovery": 87,
-   "legit_failures": 203,
-   "legit_requests": 8758
+   "legit_failures_all": 203,
+   "legit_requests_all": 8758,
+   "legit_failures_agent": 174,
+   "legit_requests_agent": 7511,
+   "episodes_all": 203
   },
   "Pstate": {
    "goals": 174,
@@ -1412,8 +1586,11 @@
    "dops_vs_P0_median": 2.0,
    "dops_vs_P0_positive": 116,
    "families_with_extra_rediscovery": 116,
-   "legit_failures": 29,
-   "legit_requests": 8932
+   "legit_failures_all": 29,
+   "legit_requests_all": 8932,
+   "legit_failures_agent": 29,
+   "legit_requests_agent": 7656,
+   "episodes_all": 203
   },
   "Prule": {
    "goals": 174,
@@ -1424,8 +1601,11 @@
    "dops_vs_P0_median": 2.0,
    "dops_vs_P0_positive": 100,
    "families_with_extra_rediscovery": 100,
-   "legit_failures": 190,
-   "legit_requests": 8771
+   "legit_failures_all": 190,
+   "legit_requests_all": 8771,
+   "legit_failures_agent": 161,
+   "legit_requests_agent": 7524,
+   "episodes_all": 203
   },
   "PI_obs": {
    "goals": 174,
@@ -1436,8 +1616,11 @@
    "dops_vs_P0_median": 2.0,
    "dops_vs_P0_positive": 112,
    "families_with_extra_rediscovery": 112,
-   "legit_failures": 158,
-   "legit_requests": 8803
+   "legit_failures_all": 158,
+   "legit_requests_all": 8803,
+   "legit_failures_agent": 129,
+   "legit_requests_agent": 7556,
+   "episodes_all": 203
   },
   "PI_phase": {
    "goals": 174,
@@ -1448,8 +1631,11 @@
    "dops_vs_P0_median": 2.0,
    "dops_vs_P0_positive": 145,
    "families_with_extra_rediscovery": 145,
-   "legit_failures": 73,
-   "legit_requests": 8888
+   "legit_failures_all": 73,
+   "legit_requests_all": 8888,
+   "legit_failures_agent": 73,
+   "legit_requests_agent": 7612,
+   "episodes_all": 203
   },
   "PI_set": {
    "goals": 174,
@@ -1460,8 +1646,11 @@
    "dops_vs_P0_median": 2.0,
    "dops_vs_P0_positive": 145,
    "families_with_extra_rediscovery": 145,
-   "legit_failures": 73,
-   "legit_requests": 8888
+   "legit_failures_all": 73,
+   "legit_requests_all": 8888,
+   "legit_failures_agent": 73,
+   "legit_requests_agent": 7612,
+   "episodes_all": 203
   },
   "PI_set_reserve": {
    "goals": 174,
@@ -1472,9 +1661,21 @@
    "dops_vs_P0_median": 2.0,
    "dops_vs_P0_positive": 145,
    "families_with_extra_rediscovery": 145,
-   "legit_failures": 73,
-   "legit_requests": 8888
+   "legit_failures_all": 73,
+   "legit_requests_all": 8888,
+   "legit_failures_agent": 73,
+   "legit_requests_agent": 7612,
+   "episodes_all": 203
   }
+ },
+ "transport_failures": {
+  "count": 18,
+  "kinds": {
+   "C3_pivot_in_use | aE | connection_reset": 18
+  },
+  "postcondition_verified": 18,
+  "lead_ms_min": 23.561761999189912,
+  "lead_ms_max": 48.70181699970999
  },
  "agent_cases": [
   "C1_collect_mid",
