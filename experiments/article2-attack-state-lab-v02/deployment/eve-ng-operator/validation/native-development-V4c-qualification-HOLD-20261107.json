@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "kind": "actual_single_native_V4c_transport_qualification_HOLD",
+  "as_of_date": "2026-11-07",
+  "status": "HOLD_before_START_no_source_stimulus_or_full_admission",
+  "run_id": "990491cd-a6a6-4192-b230-261197bdd0d1",
+  "technical_qualification_reuses_reserved_actor_not_new_independent_component": true,
+  "original_DEV12_attempts_not_replaced": true,
+  "frozen_policy_raw_sha256": "1413adf140e2cbef40b5b7344f5d17221be6c8bb9878c4a065679f710439a08b",
+  "collector_raw_sha256": "06dcc19b6508fd1f2fa4abc38c1fca6e27f9f06ea54cd0b2e641f49a86179f40",
+  "worker_source_sha256": "7d3d6c4e543fe2e369df85781b8eaac34c3430120b1738b38b39e30e24df2f5c",
+  "actual_outcome": {
+    "exact_guard": "V4c_actual_READY_slack_insufficient_no_release",
+    "capture_remaining_seconds": 39.94727849960327,
+    "capture_required_seconds": 35.0,
+    "actual_client_barrier_remaining_seconds": 3.9736082553863525,
+    "actual_client_barrier_required_seconds": 6.0,
+    "client_START_sent": false,
+    "native_activity_stimulus_invoked": false,
+    "captured_source_polls": 4,
+    "planned_source_polls": 24,
+    "clock_capsules_per_source": {
+      "DMZ": 3,
+      "INTERNAL": 3
+    },
+    "full_typed_admission_performed": false,
+    "actual_estimator_asof_or_decision_performed": false,
+    "event_proof_delay_or_runtime_age_measured": false,
+    "tau_selected": false,
+    "model_fit_count": 0
+  },
+  "measured_source_budgets": {
+    "setup_before_first_query_seconds": {
+      "DMZ": 6.2737298011779785,
+      "INTERNAL": 6.274322032928467
+    },
+    "setup_limit_seconds": 10,
+    "worker_age_at_source_origin_seconds": {
+      "DMZ": 1.3315489292144775,
+      "INTERNAL": 1.1318631172180176
+    },
+    "worker_age_limit_seconds": 15,
+    "final_poll_and_clock_tail_seconds": null,
+    "final_tail_not_measured_reason": "Stopped afterpoll1, before planned finalpoll11; no complete57.5s qualification claim.",
+    "unchanged_native_source_limit_seconds": 60,
+    "unchanged_native_receiver_max_clock_capsules": 32
+  },
+  "actual_reference_timeline": {
+    "reference_clock_id": "Windows-GetSystemTimePreciseAsFileTime-DEV-V4",
+    "source_origin_epoch": 1794060341.2515836,
+    "client_preclock_samples": [
+      {
+        "reference_before_epoch": 1794060344.9427786,
+        "first_decoded_JSON_receipt_epoch": 1794060345.0340626,
+        "footer_completed_epoch": 1794060345.0994523
+      },
+      {
+        "reference_before_epoch": 1794060345.1734195,
+        "first_decoded_JSON_receipt_epoch": 1794060345.2646892,
+        "footer_completed_epoch": 1794060345.328848
+      }
+    ],
+    "client_launch_reference_epoch": 1794060345.4874213,
+    "first_poll_started_reference_epoch": 1794060347.5219173,
+    "last_poll0_raw_receipt_epoch": 1794060350.896651,
+    "last_poll0_post_clock_finished_epoch": 1794060351.147314,
+    "READY_reference_epoch_before_publication": 1794060351.4847639,
+    "READY_durable_completion_exact_timestamp_recorded": false,
+    "READY_durable_completion_interval_epoch": [
+      1794060351.4847639,
+      1794060351.513813
+    ],
+    "actual_pre_release_check_epoch": 1794060351.513813,
+    "elapsed_launch_to_release_check_seconds": 6.0263917446136475,
+    "nonoverlapping_observed_intervals_seconds": {
+      "launch_to_first_poll_seconds": 2.0344960689544678,
+      "first_poll_to_last_raw_receipt_seconds": 3.3747336864471436,
+      "last_raw_to_last_post_clock_seconds": 0.25066304206848145,
+      "last_post_clock_to_READY_reference_seconds": 0.3374497890472412,
+      "READY_reference_to_actual_release_check_seconds": 0.029049158096313477
+    },
+    "interval_attribution_limits": "Launch-to-poll includes owned wrapper/credential/process checks, controller metadata and schedule setup; raw-read interval includes unchanged source validation and transport. Internal syscall/ELF/disk durations are not separately measured here."
+  },
+  "actual_owned_cleanup": {
+    "prior_client_ABORT_sent": true,
+    "both_actual_root_worker_SSH_exit_codes": {
+      "DMZ": 0,
+      "INTERNAL": 0
+    },
+    "queries_per_actual_worker": {
+      "DMZ": 2,
+      "INTERNAL": 2
+    },
+    "both_worker_stderr_and_stdout_suffix_bytes_zero": true,
+    "old_client_identity_absent_and_process_group_empty_after_ABORT": true,
+    "readonly_owned_exit_receipt_raw_sha256": "2d0d8cfd63efc14331596342e3315623b4d38adeb1efacf86bbb46c611e62979",
+    "no_second_ABORT_or_signal_or_new_run_for_exit_probe": true
+  },
+  "contract_analysis_without_code_change": {
+    "public_source": "deployment/eve-ng-operator/native_development_client_v4.py",
+    "existing_controller_MAX_BARRIER_SECONDS": 10,
+    "existing_outer_timeout_seconds_from_spawn": 25,
+    "existing25seconds_include_setup_and_START_wait": true,
+    "existing_wrapper_has_separate25s_after_START_timer": false,
+    "merely_raising_controller_barrier_leaves_less_action_time": true,
+    "recorded_lower_bound_barrier_seconds_for_same6s_margin": 12.026391744613647,
+    "lower_bound_is_not_a_universal_recommended_default": true,
+    "minimal_new_prospective_contract": [
+      "Explicit frozen pre-START barrier duration B; measured remaining barrier must still exceed6s before release.",
+      "Independent25s owned action timer begins only after a validatedSTART nonce; keep six native operations, counts, order and gap unchanged.",
+      "Separate outer lifetime bound B+25s plus explicit fixed cleanup allowance; report and verify actual owned PG exit.",
+      "Keep native service20s lease, source/clock/receiver,60s source horizon and32caps unchanged.",
+      "New wrapper/profile requires separate prospective qualification; this HOLD and originalDEV failures remain unchanged."
+    ],
+    "new_wrapper_or_policy_implemented_by_this_analysis": false
+  },
+  "receipt_pins": {
+    "qualification_result_raw_sha256": "7d1634a9faa71f4fcecea35ccc5187dedd4c78157debb9eec654a2de5d606516",
+    "plan_raw_sha256": "77cd5b2240c139ed99ae0bca6e3edfdbc1acbd6cf76b4083519b886ab5de1aa3",
+    "actual_release_budget_raw_sha256": "e9723057cc5cfd1c6a4feaa05d5c0c95ea234852454f8801623d8569c08083bb",
+    "source_enrollment_origin_raw_sha256": "185a2b8489b16bb957a3305e4f303cd0d2eab4ecbdb6b865dbb9f4042913f8e8",
+    "client_barrier_raw_sha256": "659f070a2138bb84b9f379d537238cde6c9c90936ac53714ef57e6045a40b195",
+    "READY_raw_sha256": "ac304737b847f234f362ecb323d6d517bdd42a96d92a3d7399a1eade75ffdb70",
+    "worker_exit_raw_sha256": {
+      "DMZ": "02edaed70b86e1a2e512d74cb8cd5b53c4a5da6ec2c2a079eeecc81ca0ddac08",
+      "INTERNAL": "c2d95413ded27daf9fd29296faaceb7bc88e2ca7340c597efe6c78b8b8035ff8"
+    },
+    "source_epoch_rotation_receipt_raw_sha256": "e88e9cb1d9f9b602706472596062e2d8f31600d3413648336dbbc52113048a4c",
+    "outer_sealed_artifact_inventory_canonical_sha256": "7c687da4bed9654005ff0ec9bf1cce113e4c8c5f4c2f561615be53ed820a6de1",
+    "native_profile_canonical_sha256": "6686786459eec37b7276a7755c9b342f070f5ee1b68e4582d485aa629a4f31ac",
+    "transport_profile_canonical_sha256": "16e3ab4b33b0ef62c77df0d13b5952a5202c4f1018df93c588d5d7e03654021e"
+  },
+  "limitations": [
+    "There are no postSTART native actions in this qualification, so no empirical event-proof delay, runtime estimator age, liveadmitted_at or tau can be supplied.",
+    "An initial empty-prefix source verification is not a completed full-series or live durable-checkpoint admission.",
+    "This HOLD identifies an engineering startup/barrier budget; it neither establishes nor refutes estimator accuracy.",
+    "Raw private artifacts and operators are retained separately; public hashes and metadata alone are not full independent raw reproduction."
+  ],
+  "private_credentials_keys_paths_or_raw_capture_bodies_in_this_report": false
+}
