@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-POLICIES = ("PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase")
+POLICIES = ("PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set")
 
 
 def table(headers, rows):
@@ -20,25 +20,28 @@ def table(headers, rows):
 
 def load(path):
     s = json.loads(Path(path).read_text(encoding="utf-8"))
-    eps = None
-    for r in s["rows"]:
-        pass
+    eps, rho = None, 0.0
     proto = Path(path).parent / "protocol.json"
     if proto.is_file():
-        eps = json.loads(proto.read_text(encoding="utf-8")).get("epsilon")
-    return eps, s
+        p = json.loads(proto.read_text(encoding="utf-8"))
+        eps, rho = p.get("epsilon"), p.get("ambiguity", 0.0) or 0.0
+    label = f"eps={eps}" + (f",rho={rho}" if rho else "")
+    return label, s
 
 
 def main(paths):
     arms = [load(p) for p in paths]
-    arms.sort(key=lambda a: (a[0] is None, a[0]))
+    arms.sort(key=lambda a: a[0])
     print("# r04 oracle-noise comparison\n")
-    headers = ["policy"] + [f"eps={a[0]} relevant/mutations" for a in arms]
+    headers = ["policy"] + [f"{a[0]} relevant/mutations" for a in arms]
     body = []
     for p in POLICIES:
         line = [p]
         for eps, s in arms:
-            b = s["by_policy"][p]
+            b = s["by_policy"].get(p)
+            if b is None:
+                line.append("-")
+                continue
             mut = b["relevant"] + b["irrelevant"] + b["unverifiable"]
             line.append(f"{b['relevant']}/{mut}" + (f" ({b['relevant']/mut:.2f})" if mut else ""))
         body.append(line)
@@ -54,15 +57,26 @@ def main(paths):
                      sum(r["relevant"] is True for r in state_rows), sum(r["relevant"] is False for r in state_rows),
                      sum(r["action"] == "a0" for r in state_rows),
                      "; ".join(f"{k}:{v}" for k, v in sorted(Counter(f"{r['stage']}->{r['phase']}" for r in noised).items()))])
-    print(table(["eps", "noised episodes", "of them Pstate/PI_phase", "relevant", "irrelevant", "a0", "stage->delivered"], body) + "\n")
+    print(table(["arm", "noised episodes", "of them Pstate/PI_phase", "relevant", "irrelevant", "a0", "stage->delivered"], body) + "\n")
+    print("## Multiphase (ambiguity) episodes by arm\n")
+    body = []
+    for eps, s in arms:
+        multi = [r for r in s["rows"] if r.get("phase_set_size", 1) > 1]
+        body.append([eps, len(multi), s.get("multiphase_families"), s.get("families"),
+                     sum(r["policy"] == "PI_set" and r["action"] == "a0" for r in multi),
+                     "; ".join(f"{k}:{v}" for k, v in sorted(Counter(r["decision_kind"] for r in multi if r["policy"] == "PI_set").items())) if multi else ""])
+    print(table(["arm", "multiphase episodes", "multiphase families", "families", "PI_set a0 in them", "PI_set decision kinds"], body) + "\n")
 
     print("## Paired PI_phase contrasts by arm\n")
     body = []
     for eps, s in arms:
-        for key in ("paired_relevance_PI_phase_minus_Prule", "paired_relevance_PI_phase_minus_Pstate", "paired_relevance_PI_phase_minus_PI_obs"):
-            d = s[key]
+        for key in ("paired_relevance_PI_phase_minus_Prule", "paired_relevance_PI_phase_minus_Pstate", "paired_relevance_PI_phase_minus_PI_obs",
+                    "paired_relevance_PI_set_minus_PI_phase", "paired_relevance_PI_set_minus_PI_obs"):
+            d = s.get(key)
+            if d is None:
+                continue
             body.append([eps, key.replace("paired_relevance_", ""), d["(1,0)"], d["(0,1)"], d["difference"]])
-    print(table(["eps", "contrast", "(1,0)", "(0,1)", "difference"], body) + "\n")
+    print(table(["arm", "contrast", "(1,0)", "(0,1)", "difference"], body) + "\n")
 
     print("## Legitimate client failures by policy and arm\n")
     body = []
@@ -72,12 +86,12 @@ def main(paths):
             sub = [r for r in s["rows"] if r["policy"] == p]
             line.append(f"{sum(r['legit_work_failures'] for r in sub)}/{sum(r['legit_work_requests'] for r in sub)}")
         body.append(line)
-    print(table(["policy"] + [f"eps={a[0]}" for a in arms], body) + "\n")
+    print(table(["policy"] + [a[0] for a in arms], body) + "\n")
 
     print("## Validity by arm\n")
     body = [[eps, s["episodes"], s["invalid_episodes"], len(s["verification_issues"]), s.get("oracle_vs_agent_log_disagreements")]
             for eps, s in arms]
-    print(table(["eps", "episodes", "invalid", "replay issues", "oracle vs agent log disagreements"], body))
+    print(table(["arm", "episodes", "invalid", "replay issues", "oracle vs agent log disagreements"], body))
 
 
 if __name__ == "__main__":

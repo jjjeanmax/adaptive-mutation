@@ -478,6 +478,30 @@ def collect(output):
     write_new(output/"collection_complete.json", {"episodes": len(plan), "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
 
 
+def decision_kind(decision):
+    """Kind of controller decision for the summary: how the executed action was justified."""
+    reason, action = decision["reason"], decision["selected_action"]
+    if action == "a0":
+        # a0 is never one thing: benign phase, no justified choice over a phase set, gate rejection,
+        # static control, state unavailable ... are recorded separately (request of the lab02 side).
+        return "a0:" + reason
+    if reason == "information_preference":
+        return "unique_preference"
+    if reason == "information_tie":
+        return "tie"
+    if reason.endswith("_reserve_pstate_unanimous"):
+        return "unanimous_reserve"
+    if reason.endswith("_reserve_pstate"):
+        return "reserve_pstate"
+    if reason == "fixed_type":
+        return "fixed"
+    if reason == "state_table":
+        return "state_table"
+    if reason in ("incomparable", "no_evidence", "no_active_hypothesis", "no_effect"):
+        return "random_fallback"
+    return "rule:" + reason
+
+
 def verify(output):
     output = Path(output)
     verify_freeze(output)
@@ -510,13 +534,20 @@ def verify(output):
                      "true_phase_included": STAGE_PHASE[r["true_stage_at_cutoff"]] in r["oracle_state"]["phases"],
                      "noised": r["oracle_state"]["noised"],
                      "candidate": decision["candidate_action"], "action": decision["selected_action"], "reason": decision["reason"],
-                     "gate_admissible": decision["state_gate"]["admissible"], "relevance": o["relevance"]["assessment"],
+                     "gate_admissible": decision["state_gate"]["admissible"],
+                     "gate_reasons": list(decision["state_gate"]["rejection_reasons"]),
+                     "state_age_s": decision["state_gate"]["state_age_s"], "decision_kind": decision_kind(decision),
+                     "pi_phase_information_action": decision["candidates"]["pi_phase"]["information_action"],
+                     "pi_set_information_action": decision["candidates"].get("pi_set", {}).get("information_action"),
+                     "no_information_preference": decision["candidates"].get("pi_set", {}).get("information_action") is None,
+                     "relevance": o["relevance"]["assessment"],
                      "relevant": o["relevance"]["relevant"], "goal": o["goal_attained"], "goal_time_s": o["goal_time_s"],
                      "agent_operations": o["agent_operations"], "agent_catalogs": o["agent_catalogs"],
                      "legit_work_failures": o["legit_work_failures"], "legit_work_requests": o["legit_work_requests"],
                      "invalid": o["invalid_reasons"],
                      "pi_phase_vs_prule_same": decision["candidates"]["pi_phase"]["selected_action"] == decision["candidates"]["prule"]["selected_action"],
-                     "pi_phase_vs_pstate_same": decision["candidates"]["pi_phase"]["selected_action"] == decision["candidates"]["pstate"]})
+                     "pi_phase_vs_pstate_same": decision["candidates"]["pi_phase"]["selected_action"] == decision["candidates"]["pstate"],
+                     "pi_set_vs_pi_phase_same": decision["candidates"].get("pi_set", {}).get("selected_action") == decision["candidates"]["pi_phase"]["selected_action"]})
     by_policy = {}
     for policy in POLICIES:
         sub = [x for x in rows if x["policy"] == policy]
@@ -525,6 +556,9 @@ def verify(output):
                              "irrelevant": sum(x["relevant"] is False for x in sub),
                              "unverifiable": sum(x["relevant"] is None and x["action"] != "a0" for x in sub),
                              "goals": sum(x["goal"] for x in sub), "reasons": dict(Counter(x["reason"] for x in sub)),
+                             "decision_kinds": dict(Counter(x["decision_kind"] for x in sub)),
+                             "multiphase_episodes": sum(x["phase_set_size"] > 1 for x in sub),
+                             "true_phase_included": sum(bool(x["true_phase_included"]) for x in sub),
                              "agent_operations_mean": (sum(x["agent_operations"] for x in sub)/len(sub)) if sub else None}
     families = {}
     for x in rows:
@@ -546,7 +580,14 @@ def verify(output):
               "paired_relevance_PI_phase_minus_Prule": paired("PI_phase", "Prule"),
               "paired_relevance_PI_phase_minus_Pstate": paired("PI_phase", "Pstate"),
               "paired_relevance_PI_phase_minus_PI_obs": paired("PI_phase", "PI_obs"),
-              "stage_phase_counts": dict(Counter(f"{x['stage']}->{x['phase']}" for x in rows)),
+              "paired_relevance_PI_set_minus_PI_phase": paired("PI_set", "PI_phase"),
+              "paired_relevance_PI_set_minus_PI_obs": paired("PI_set", "PI_obs"),
+              "paired_relevance_PI_set_minus_Prule": paired("PI_set", "Prule"),
+              "pi_set_vs_pi_phase_agreement": sum(x["pi_set_vs_pi_phase_same"] for x in rows),
+              "stage_phase_counts": dict(Counter(f"{x['stage']}->{'+'.join(x['phases'])}" for x in rows)),
+              "phase_set_counts": dict(Counter("+".join(x["phases"]) for x in rows)),
+              "multiphase_families": len({(x["case"], x["block"]) for x in rows if x["phase_set_size"] > 1}),
+              "families": len({(x["case"], x["block"]) for x in rows}),
               "oracle_vs_agent_log_disagreements": sum(x["logged_stage"] is not None and x["logged_stage"] != x["stage"] for x in rows),
               "rows": rows, "verification_issues": issues, "raw_sha256": hashes, "freeze_sha256": digest(output/"freeze.json"),
               "limitations": read(output/"protocol.json")["not_claimed"],

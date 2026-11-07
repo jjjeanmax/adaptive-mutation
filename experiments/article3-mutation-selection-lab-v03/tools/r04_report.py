@@ -6,7 +6,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-POLICIES = ("P0", "PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase")
+POLICIES = ("P0", "PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set")
 
 
 def table(headers, rows):

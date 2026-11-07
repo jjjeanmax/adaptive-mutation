@@ -65,9 +65,11 @@ def oracle_state(true_phase, *, cutoff_s, now_s, epsilon=0.0, seed=0, ambiguity=
         raise ValueError("ambiguity must be in [0,1]")
     noised = random.Random(seed).random() < epsilon
     delivered = CONFUSION[true_phase] if noised else true_phase
-    # Registered ambiguity arm (own seed, so the noise draws of earlier arms are unchanged): the
+    # Registered ambiguity arm with its own seed stream (seed + 500000: distinct from the epsilon
+    # stream of every case; seed + 1 would coincide with the next case's epsilon seed). The
     # delivered set is {true phase, confusable neighbour}; the true phase is included by construction.
-    ambiguous = (not noised) and random.Random(seed + 1).random() < ambiguity
+    # Ambiguity is drawn only for an undistorted phase, so its nominal frequency is (1 - epsilon) * ambiguity.
+    ambiguous = (not noised) and random.Random(seed + 500000).random() < ambiguity
     phases = sorted({true_phase, CONFUSION[true_phase]}) if ambiguous else [delivered]
     return {
         "schema_version": STATE_CONTRACT_VERSION, "variant": ORACLE_VARIANT,
