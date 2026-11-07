@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120">
+<title>Lab02: сеть, наблюдения и метод оценки состояния</title>
+<desc>Логическая схема существующего EVE-NG стенда и исследуемого конвейера. Прикладной трафик, административный сбор и будущий интерфейс к lab03 разделены. Схема не утверждает измеренную точность или работу автоматического контроллера защиты.</desc>
+<defs>
+  <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3276b6"/></marker>
+  <marker id="violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7958aa"/></marker>
+  <marker id="gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#788493"/></marker>
+  <style>
+    text{font-family:Arial,"DejaVu Sans",sans-serif;fill:#24354b}
+    .title{font-size:32px;font-weight:700}.sub{font-size:19px;fill:#607187}
+    .label{font-size:19px;font-weight:700;letter-spacing:.5px}.name{font-size:23px;font-weight:700}
+    .body{font-size:18px}.small{font-size:16px;fill:#607187}.step{font-size:21px;font-weight:700}
+    .panel{fill:#fff;stroke:#d8e2ed;stroke-width:1.5}.node{fill:#fff;stroke:#a5bdd3;stroke-width:2}
+    .traffic{fill:none;stroke:#3276b6;stroke-width:3;marker-end:url(#blue)}
+    .proof{fill:none;stroke:#7958aa;stroke-width:2.5;stroke-dasharray:8 6;marker-end:url(#violet)}
+    .future{fill:none;stroke:#788493;stroke-width:2;stroke-dasharray:7 6;marker-end:url(#gray)}
+  </style>
+</defs>
+<rect width="1600" height="1120" fill="#f3f6fa"/>
+<text x="42" y="57" class="title">Lab02 · Наблюдения → оценка состояния атаки</text>
+<text x="42" y="90" class="sub">Существующая сеть EVE-NG и исследуемый конвейер · логическая схема</text>
+
+<rect x="32" y="116" width="1536" height="442" rx="18" class="panel"/>
+<text x="56" y="153" class="label">A / ПРИКЛАДНЫЕ СЕГМЕНТЫ И ОТДЕЛЬНЫЙ КОНТУР СБОРА</text>
+<rect x="64" y="195" width="282" height="150" rx="12" class="node"/>
+<path d="M76 195H334Q346 195 346 207V233H64V207Q64 195 76 195" fill="#e9f1fa"/>
+<text x="86" y="222" class="name">USERS-QA</text>
+<text x="86" y="267" class="body">Штатные сессии</text>
+<text x="86" y="296" class="body">Контролируемые сценарии</text>
+<text x="86" y="324" class="small">Фон и темп агента разделены</text>
+
+<rect x="435" y="225" width="238" height="136" rx="12" class="node"/>
+<text x="459" y="263" class="name">EDGE</text>
+<text x="459" y="301" class="body">Маршрутизация</text>
+<text x="459" y="330" class="body">Правила сегментации</text>
+
+<rect x="790" y="184" width="302" height="143" rx="12" class="node"/>
+<text x="814" y="221" class="name">DMZ</text>
+<text x="814" y="258" class="body">Reverse proxy / WAF</text>
+<text x="814" y="289" class="body">Native-сервис</text>
+
+<rect x="1176" y="184" width="348" height="143" rx="12" class="node"/>
+<text x="1200" y="221" class="name">INTERNAL</text>
+<text x="1200" y="258" class="body">API · LDAP · БД · DNS</text>
+<text x="1200" y="289" class="body">Native-сервис</text>
+
+<path d="M346 270H435" class="traffic"/>
+<path d="M673 266H734V246H790" class="traffic"/>
+<path d="M554 361V393H1350V327" class="traffic"/>
+<text x="756" y="383" class="small">Межсегментные обращения проходят через EDGE</text>
+<rect x="64" y="375" width="282" height="70" rx="10" fill="#f5f6f8" stroke="#c8d0d9" stroke-dasharray="6 5"/>
+<text x="86" y="404" class="body">EXT-ATTACKER · резерв</text>
+<text x="86" y="430" class="small">В текущем режиме выключен</text>
+
+<rect x="64" y="474" width="1028" height="56" rx="10" fill="#f1edf7"/>
+<text x="86" y="509" class="body">SOC / MGMT → административный сбор исходных журналов и проверка часов</text>
+<path d="M941 327V474" class="proof"/>
+<path d="M1420 327V450H1106V502H1092" class="proof"/>
+<text x="1176" y="469" class="small">API journal + kernel audit</text>
+<text x="1176" y="496" class="small">Событие ≠ доказательство атаки</text>
+<text x="1176" y="523" class="small">Разрешение ≠ штатное намерение</text>
+
+<rect x="32" y="582" width="1536" height="280" rx="18" class="panel"/>
+<text x="56" y="620" class="label">B / МЕТОД ОЦЕНКИ ПО ПОДТВЕРЖДЁННЫМ НАБЛЮДЕНИЯМ</text>
+<path d="M202 530V582" class="proof"/>
+
+<rect x="64" y="665" width="266" height="148" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="84" y="700" class="step">1 · Сбор и часы</text>
+<text x="84" y="736" class="body">Исходные байты</text>
+<text x="84" y="765" class="body">Первое получение</text>
+<text x="84" y="794" class="body">Интервалы времени</text>
+
+<rect x="363" y="665" width="266" height="148" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="383" y="700" class="step">2 · Допуск фактов</text>
+<text x="383" y="736" class="body">Источник и подписи</text>
+<text x="383" y="765" class="body">Сессия, процесс, связь</text>
+<text x="383" y="794" class="body">Доступность к моменту t</text>
+
+<rect x="662" y="665" width="266" height="148" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="682" y="700" class="step">3 · Сущность</text>
+<text x="682" y="736" class="body">Окна и история</text>
+<text x="682" y="765" class="body">Нормировка по TRAIN</text>
+<text x="682" y="794" class="body">Явные пропуски</text>
+
+<rect x="961" y="665" width="266" height="148" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="981" y="700" class="step">4 · Распределение</text>
+<text x="981" y="736" class="body">Классификатор</text>
+<text x="981" y="765" class="body">Контроли памяти</text>
+<text x="981" y="794" class="body">Калибровка итогового bₜ</text>
+
+<rect x="1260" y="665" width="264" height="148" rx="12" fill="#edf5f2" stroke="#a5c5b8"/>
+<text x="1280" y="700" class="step">5 · Решение</text>
+<text x="1280" y="736" class="body">q₀…q₅ или unknown</text>
+<text x="1280" y="765" class="body">OOD, возраст, причины</text>
+<text x="1280" y="794" class="body">Бюджет тревог по сессиям</text>
+<path d="M330 739H363M629 739H662M928 739H961M1227 739H1260" class="traffic"/>
+
+<rect x="32" y="888" width="1536" height="190" rx="18" class="panel"/>
+<text x="56" y="926" class="label">C / ПРОВЕРКА И ИНТЕРФЕЙС К СЛЕДУЮЩЕМУ ЭТАПУ</text>
+<text x="64" y="966" class="body">DEV → TRAIN → CALIBRATION → POLICY → TEST</text>
+<text x="64" y="998" class="small">Связанные кампании разделяются целиком; прогнозы TEST сохраняются до открытия эталона.</text>
+<text x="64" y="1032" class="small">Уверенность, покрытие и ложные тревоги измеряются отдельно. Отказ не считается верным ответом.</text>
+<rect x="1015" y="942" width="509" height="101" rx="12" fill="#f6f7f9" stroke="#a9b2bd" stroke-dasharray="7 5"/>
+<text x="1039" y="976" class="step">MTD-CONTROLLER / lab03</text>
+<text x="1039" y="1007" class="body">Состояние, уверенность, наблюдаемые эффекты</text>
+<text x="1039" y="1031" class="small">Выбор защитного изменения — отдельный этап</text>
+<path d="M1392 813V942" class="future"/>
+<text x="42" y="1105" class="small">Сплошные линии: прикладной поток · фиолетовый пунктир: наблюдения · серый пунктир: последующий интерфейс</text>
+</svg>

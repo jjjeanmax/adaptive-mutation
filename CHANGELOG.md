@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-11-07 — Article 2 / lab02: entity estimator and V4 development checkpoint
+
+- Implemented an entity/session-scoped six-state estimator, TRAIN-only normal references with component cross-fitting, separate final calibration and policy selection, source-support/OOD refusals, and both window and whole-session false-alert constraints. The V4 prospective profile fixes the method before formal collection; no new fitted model or measured accuracy is claimed.
+- Added raw/static-prior/elapsed-memory controls, separate HTTP-status and native-chain ablations, causal session history, and an output contract that preserves observed effects independently of state acceptance. Insufficient memory support remains explicitly unavailable.
+- Verified six short API capacity conditions at 1/5/20 requests/s with 1680 uniquely reconciled client/server records. Added source/component operators and a distinct V4b native cadence policy; original failed acquisitions remain unchanged.
+- One dedicated V4b native source qualification completed 24 polls with 13 admitted records and verified repeated operations in one child session. The first original DEV12 component subsequently retained a native cadence HOLD, so the qualification is not twelve-component readiness or a formal-series result.
+- Added the separated lab02 architecture figure. Actual captures remain outside Git; the working VM remains on G. Formal TRAIN/CALIBRATION/POLICY/TEST collection, estimator fitting, accuracy measurement and the new completed article remain pending.
+
+## 2026-11-07 — Article 2 / lab02: API source checkpoint and evidence index
+
+- Recorded one EVE-NG API development acquisition: 25 polls, 26 clock capsules and 25 uniquely reconciled client/server records. This validates the source/correlation path, not attack-state accuracy.
+- Retained the failed expected-200 resource contract: the ten measurement requests produced seven 200 and three 404 outcomes, giving source-confirmed expected-outcome goodput of 0.7 requests/s. A separate read-only owner projection confirmed that item 1 belongs to `alice`, while the client used `emp_tr`; the original acquisition and expected-status contract remain unchanged.
+- Added the [readable validation index](experiments/article2-attack-state-lab-v02/deployment/corporate-services-v3/validation/validation-index-20261107.json) with dated evidence pins, the historical/current source-epoch distinction, six PARTIAL execution gates and explicit missing twelve-component work.
+- Registered the four exact private acquisition/controller/client wrapper names and hashes. Public core modules remain available; private wrapper bodies and raw runtime inputs are not a complete public reproduction package.
+- No new formal TRAIN/CALIBRATION/POLICY/TEST series, V3 fitted estimator, online decision-latency result or production-corporate accuracy claim follows from this checkpoint. Frozen protocols retain their original bytes.
+
+## 2026-11-06 — Article 2 / lab02: native positive proofs and software boundaries
+
+- Recorded one controlled native D0 episode: 20 source prefixes, 11 admitted positive activity observations and one context-only lineage update. Repeated discovery and fixture reads used the same actual child session; parent and child remained distinct.
+- Separated source-prerequisite availability (0.589–1.233 s in that episode) from later offline admission (107.508–110.274 s). Five of ten cumulative offline prefix verifications exceeded the two-second acquisition cadence; sustainable online processing was not established.
+- Preserved V3a positive-record semantics without fabricating EOE or whole-audit-group completeness. Added software checks for binary acquisition, outcome-specific goodput, TRAIN-only normal references and separate window/session false-alert budgets.
+- These development and software observations do not assign attack phases, establish benign intent, fit a new model or complete the planned twelve-component capability study.
+
 ## 2026-11-03 — Article 3 / lab03 r03
 - Published the third article's unique experiment folder with exact frozen lab03 source, pinned lab02 model and method, and 63-test suite.
 - Added immutable 60-episode pilot, 24 cadence sensitivity episodes and 12 r03 transfer-gate episodes as 12 content-addressed evidence pieces; the reconstruction verifies SHA-256 before extraction and never overwrites differing raw files.

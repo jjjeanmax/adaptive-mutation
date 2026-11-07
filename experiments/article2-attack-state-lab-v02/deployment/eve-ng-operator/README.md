@@ -175,3 +175,109 @@ names and operator receipts outside collector input. A route sequence can be
 authorized QA or unauthorized activity: the mode is not an intent label,
 identity binding, Source Trust assertion, q-state or proof of autonomy. Future
 ground truth requires separate action outcomes and independent target audit.
+
+## API DEVELOPMENT V4 capacity collection
+
+`api_development_collection_v4.py` provides a reusable acquisition function and
+an offline typed verifier. It uses the unchanged genuine V3 API reader,
+durable acquisition series and admission boundary. It does not open SSH
+connections, start services, obtain credentials or send HTTP. Root supplies
+the enrolled Paramiko route and a trusted callback that launches the fixed
+client immediately after the first empty live prefix and its clock proof pass.
+The callback runs concurrently with polling; no chat message releases it.
+
+Freeze `api_development_collection_policy_v4.json` before a V4 capacity run.
+Every load/arm uses 40 polls two seconds apart, at offsets 0 through 78 seconds
+within an 80-second slot envelope. There are two actual pre-clock samples,
+one post-sample after each poll and 41 API clock capsules. A capsule retains
+the first two anchors and its latest received sample. The fixed clock-loop
+wire is identical to the existing native pilot; native receiver limits remain
+32 capsules and 60 seconds. The API receiver still permits 149 extra capsules.
+
+Each arm requires an independently pinned, newly activated API producer with
+an empty journal. Reserve prior producer IDs in `CollectionConfigV4` so the
+same source cannot be counted as a new capacity arm. A producer's metadata
+age alone does not invalidate an otherwise empty source. The first live poll
+must also be empty before the callback is submitted. The client has a 72-second
+hard wall and five seconds of launch allowance; insufficient remaining capture
+time prevents release.
+
+The public entry points are `collect_api_development_v4(...)` and
+`verify_api_development_collection_v4(...)`. Collection accepts an actual
+source receipt path plus its SHA, the prospective policy bytes plus their SHA,
+`CollectionConfigV4`, an existing root-pinned connection route, a create-only
+output directory and `on_ready_callback(ready)`. Root must pin the public
+collector and clock modules before importing them. The callback receives the
+run/arm/source/profile/policy bindings and the actual remaining deadline. Its
+result must be JSON serializable. Client inputs are prepared before collection.
+
+Failed raw polls, first receipts, clock replies and actual attempt accounting
+remain on disk. Missed cadence causes HOLD without catch-up or inferred slots.
+The genuine series keeps its 128 MiB capacity limit. A source failure can leave
+the bounded client callback running: abort the suite and await that client's
+owned cleanup before rotating a producer; never terminate it blindly or launch
+it again. Capacity labels, fixture IDs and permissions are provenance, not
+state labels or estimator features.
+
+The collector seals its complete output directory and a separate flat admission
+inventory. Save client artifacts in a sibling directory, since adding files to
+the sealed collection invalidates verification. The offline verifier requires
+the independent artifact/admission/profile/policy pins and returns the genuine
+immutable `VerifiedAPIBatchV3`. No model is fitted and no production accuracy is
+inferred by these software checks.
+
+### Native DEVELOPMENT V4 collection
+
+`native_development_collection_v4.py` uses the unchanged native V3a root
+reader, durable series and evidence verifier. Its separately pinned prospective
+policy fixes 25 polls at two-second intervals on both DMZ and INTERNAL. Each
+source receives two clock anchors plus a sample after every poll, producing
+26 capsules within the existing 32-capsule and 60-second source limits. Source
+queries run concurrently and enter the series in actual first-receipt order.
+Failed original polls are retained; missed cadence causes HOLD without retry.
+
+`collect_native_development_v4(...)` accepts independently pinned actual source
+lifecycles, existing authenticated SSH connections, a create-only output
+directory and an owned client controller. Before stimulus, it reads the actual
+complete-line audit offset, pins the current listener/context/source, and
+verifies both first source captures with genuine V3a clock/evidence admission.
+It then releases the reserved client exactly once. Source activation, actor
+provisioning and keys are outside this collector.
+
+`NativeDevelopmentClientV4` in `native_development_client_v4.py` implements the
+single USERS-console controller. Reserve the actual node-6 QEMU/boot, EVE SSH
+key, actor identity, public certificate DER/SPKI pins and source-receipt SHA.
+Credentials stay in the actor's protected USERS directory; the existing key is
+loaded locally by TLS and is never exported or hashed by the controller. The
+fixed native client uses one persistent session, a ten-second READY barrier and
+a 25-second owned timeout. Its default actions request inventory and two
+delegated inventory/read pairs. Four actual USERS clock queries provide timing
+support for the private client/oracle; those receipts are not native evidence
+or ground truth. A failed client or unverified owned exit keeps collection on
+HOLD, with originals preserved. Never rotate a source while its client remains
+unresolved.
+
+The bounded client's public result and process-exit metadata are drained after
+the source polling ends. Its own timeout continues independently. This keeps
+console/QEMU inventory work outside the fixed source-acquisition interval;
+the receipt records the actual later drain time. It does not retime source
+events, source receipts or client-reported operation clocks.
+
+`verify_native_development_collection_v4(...)` requires independent sealed
+artifact, admission, profile and policy hashes and returns the genuine
+`VerifiedNativeV3Series`. The optional feasibility summary counts two inventory
+and two collection facts only within the same actual INTERNAL process/SID
+with a verified parent-child TLS lineage record. It reports evidence-delay
+intervals, pending proof and unresolved attribution. Permission and successful
+execution do not establish benign intent, compromise or classifier accuracy.
+
+The frozen V3 transport and delegated-credential contracts each allow at most
+three peer mappings. `native_actor_epoch_v4.rotate_exact_actor(...)` keeps
+these limits and activates the original QA leaf plus one current DEV actor.
+It accepts pinned public signed policy and actual old lifecycles, verifies both
+sources before any mutation, then stops only the existing owned native units,
+archives each old context intact, creates the new protected context and starts
+each unit once. The existing DMZ service key is copied only inside DMZ; its
+shared identity is infrastructure context and does not identify the original
+actor. Any unexpected partial state remains on HOLD without retry or rollback.
+Source epochs are provenance boundaries and are not independent components.

@@ -1,0 +1,44 @@
+{
+  "schema_version": 4,
+  "kind": "API_development_V4_collector_software_boundary_review",
+  "date": "2026-11-07",
+  "scope": "Synthetic signed source and transport fixtures only; no live collection or estimator accuracy claim",
+  "public_sources_sha256": {
+    "api_development_collection_v4.py": "6e2d5aa8417a073d3381445fcba3c45e2555b503ec87731c677fcc6848779748",
+    "api_clock_channel_v4.py": "e08e9b22a94e3984ed49f891c2c8fee37f7d506b61d8c0e82ba22147b8bfb719",
+    "api_development_collection_policy_v4.json": "576a83ef55b0fbcb58993f3aef3ac1bcfc8e64a3b360ea6ca9367fbf7405ed4f",
+    "../../tests/test_api_development_collection_v4.py": "a83a9aabb421c9906f994b512effe59279ddc7bc45cd613758a6d87e19aafd07"
+  },
+  "unchanged_API_provider_sha256": "b4447a91f178ab44e083778a9c8f29081efce5d02900508fde926fa0e98b8a72",
+  "checks": [
+    {"command": "python -B -m unittest discover -s experiments/article2-attack-state-lab-v02/tests -p test_api_development_collection_v4.py -v", "passed": 12, "failed": 0},
+    {"command": "python -B -m unittest discover -s experiments/article2-attack-state-lab-v02/tests -p test_api_capture_admission_v3.py -v", "passed": 24, "failed": 0}
+  ],
+  "verified_software_properties": [
+    "40 fixed two-second polls and 41 actual API clock capsules",
+    "unchanged Linux clock-loop wire; native receiver limits unchanged",
+    "genuine immutable VerifiedAPIBatchV3 from signed full-series replay",
+    "earliest raw receipt survives repeated cumulative prefixes",
+    "original malformed clock bytes and first receipts survive refusal",
+    "reference discontinuity and repeated capsule support are refused",
+    "fresh live empty baseline and acquired clock proof precede concurrent READY callback",
+    "dirty baseline, reused producer and wrong SSH host pin prevent client release",
+    "missed cadence causes HOLD without catch-up or slot interpolation",
+    "genuine cumulative 128 MiB series capacity refusal retains current original raw poll",
+    "post-failure clock support and original failed poll receipts remain available",
+    "complete sealed artifact inventory rejects altered or extra artifacts"
+  ],
+  "source_only_peer_review": "PASS by independent implementation agent for the pinned collector and clock sources",
+  "operational_conditions": [
+    "root pins public modules before import and supplies existing authenticated pinned SSH connections",
+    "each arm reserves a fresh actual empty producer and prior producer IDs",
+    "client inputs precede acquisition; READY callback is trusted root code and launches once",
+    "on early HOLD the suite aborts and awaits bounded client cleanup before any producer rotation",
+    "client artifacts stay in a sibling directory outside the sealed source collection"
+  ],
+  "live_HTTP_requests_sent": 0,
+  "live_20_RPS_capacity_validated": false,
+  "native_or_API_receiver_modified": false,
+  "model_or_ground_truth_modified": false,
+  "production_transfer_or_estimator_accuracy_validated": false
+}
