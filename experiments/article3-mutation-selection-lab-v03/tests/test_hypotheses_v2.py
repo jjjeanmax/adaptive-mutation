@@ -101,6 +101,16 @@ class PhaseTemplateTests(unittest.TestCase):
                 self.assertEqual(result["reason"], "incomparable")
                 self.assertIsNone(result["information_action"])
 
+    def test_c7_acquisition_stays_active_in_q1_when_another_client_uses_the_same_correspondence(self):
+        # Pilot r04-1 finding: the legitimate client used collect_job, which marked the
+        # agent's identical acquisition as used and made PI_phase fall back to the reserve.
+        events = [acquire("collect_job", "c0", 0.1,
+                          advertised={"resource_id": "collect_job", "endpoint_version": "stable", "binding_version": "b1-fixture"}),
+                  use("collect_job", "legit1", 0.15), use("collect_job", "legit2", 0.25)]
+        result = choose_action(snap(events), 1.0, phases=["q1"], fallback="aE")
+        self.assertEqual(result["information_action"], "aS")
+        self.assertEqual(result["reason"], "information_preference")
+
     def test_c7_discovery_before_first_use_prefers_acquired_dependency(self):
         events = [acquire("collect_job", "c0", 0.1,
                           advertised={"resource_id": "collect_job", "endpoint_version": "stable", "binding_version": "b1-fixture"})]

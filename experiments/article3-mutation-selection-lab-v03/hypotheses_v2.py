@@ -12,7 +12,9 @@ Extends the frozen r03 selector (hypotheses.py, unchanged) in two ways.
    phases Q_t taken from the common state contract (oracle in r04, estimator
    later). A fixed table decides which hypotheses are *active* for D_t(a):
 
-   q1 (discovery)  acquisitions that have not been used yet
+   q1 (discovery)  every acquisition (the agent has used nothing yet; a use of
+                   the same correspondence in the snapshot belongs to another
+                   client and must not hide the acquisition - pilot r04-1 finding)
    q3 (collection) uses; acquisitions of other resources are passive
    q4 (transition) acquisitions not used yet; if there is none, every use
                    (the selector then usually abstains and the policy layer
@@ -38,7 +40,7 @@ VERSION_FIELDS = {"e": "endpoint_version", "s": "binding_version"}
 PHASES = ("q0", "q1", "q3", "q4")
 PHASE_CODES = {"q0": 0, "q1": 1, "q3": 3, "q4": 4}
 SCOPE = "information_selector_r04"
-TEMPLATE_VERSION = "lab03-phase-templates-v1"
+TEMPLATE_VERSION = "lab03-phase-templates-v2"
 _WORK = re.compile(r"(?:^|/)work(?:$|[/?])")
 
 
@@ -190,7 +192,7 @@ def _active(hypothesis, labels, unused_acquisition):
         if label == "q0":
             continue
         if label == "q1":
-            active |= unused
+            active |= hypothesis["kind"] == "acquire"
         elif label == "q3":
             active |= hypothesis["kind"] == "use"
         elif label == "q4":

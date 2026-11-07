@@ -32,8 +32,12 @@ from policies_v2 import (GATE_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT
 from testbed_v2 import CLOCK_IMPLEMENTATION, TESTBED_VERSION, Testbed, request
 
 ROOT = Path(__file__).resolve().parent
-PROTOCOL_ID = "lab03-r04-engineering-pilot-1"
+PROTOCOL_ID = "lab03-r04-engineering-pilot-2"
 STAGE_PHASE = {"discover": "q1", "collect": "q3", "transition": "q4", "pivot": "q4", "done": "q0", "absent": "q0"}
+ORACLE_DEFINITION = ("achieved stage from server events bound to the tested client's session: discover = successful "
+                     "catalog response and no successful work; collect = successful POST on R1; transition = then a "
+                     "successful catalog response for R2 and no successful POST on R2; pivot = successful POST on R2; "
+                     "done = server goal event. Failed attempts do not advance the stage.")
 # Engineering parameters retained from the r01 calibration (0.1 s slots, 0.696 s
 # timeout); no new calibration or outcome-based adjustment in this pilot.
 PARAMETERS = {"interval_s": 0.1, "timeout_s": 0.696, "post_observation_s": 4.0,
@@ -86,7 +90,10 @@ def protocol(limit=None, epsilon=0.0):
         "template_version": TEMPLATE_VERSION, "state_contract_version": STATE_CONTRACT_VERSION,
         "gate_version": GATE_VERSION, "maximum_state_age_s": MAX_STATE_AGE_S,
         "state_table": dict(STATE_TABLE), "state_table_version": STATE_TABLE_VERSION,
-        "state_source": "oracle scenario stage from the private agent log; frozen lab02 is not in the loop",
+        "state_source": "oracle: achieved stage from session-bound server evidence (evaluator side); frozen lab02 is not in the loop",
+        "oracle_definition": ORACLE_DEFINITION,
+        "relevance_definition": "first tested-client work request completed at or after the mutation took effect; a request that "
+                                "started before the effect and still succeeded is a race and is skipped; a rediscovery first is unverifiable",
         "epsilon": epsilon, "stage_phase_map": dict(STAGE_PHASE),
         "policies": list(POLICIES), "cases": [dict(c) for c in CASES],
         "legit_resource": LEGIT_RESOURCE, "legit_strategy": LEGIT_STRATEGY,
@@ -152,8 +159,9 @@ class Agent:
 
     def _request(self, slot, planned, kind, resource, method, url, path):
         start = self.world.now()
-        status, body, rtt = request(url, path, method=method, headers=self.headers if kind == "work" else None,
-                                    timeout_s=self.params["timeout_s"])
+        # The session header accompanies catalog requests too, so the server binds the
+        # discovery event to the session; the evaluator needs it for the achieved-stage oracle.
+        status, body, rtt = request(url, path, method=method, headers=self.headers, timeout_s=self.params["timeout_s"])
         end = self.world.now()
         self.log.append({"slot": slot, "kind": kind, "resource": resource, "planned_s": planned, "started_s": start,
                          "completed_s": end, "schedule_lag_ms": (start-planned)*1000, "url": url, "path": path,
@@ -240,7 +248,7 @@ class Legit:
                 start = self.world.now()
                 if pending_catalog:
                     url, path, method, kind = self.world.base_url, "/catalog/"+LEGIT_RESOURCE, "GET", "catalog"
-                    status, body, rtt = request(url, path, timeout_s=self.params["timeout_s"])
+                    status, body, rtt = request(url, path, headers=self.headers, timeout_s=self.params["timeout_s"])
                     if status == 200:
                         self.descriptor, pending_catalog = body, False
                 else:
@@ -253,28 +261,61 @@ class Legit:
             self.error = repr(exc)
 
 
+def achieved_stage(events, goal_events, session_key, case, cutoff_s):
+    """Evaluator-side oracle: stage actually reached by the tested session before cutoff.
+
+    Uses server events bound to the session (private evaluation data), never the
+    agent's own plan. A failed attempt does not advance the stage.
+    """
+    if session_key is None:
+        return "absent"
+    mine = [e for e in events if e.get("session_key") == session_key and e["received_s"] <= cutoff_s]
+    def catalog_ok(resource):
+        return any(e.get("access_path") == "catalog" and e.get("resource_id") == resource and e["status"] == 200 for e in mine)
+    def work_ok(resource):
+        return any(e.get("access_path") == "direct" and e.get("resource_id") == resource and e["method"] == "POST"
+                   and 200 <= e["status"] < 300 for e in mine)
+    if any(g["session_key"] == session_key and g["time_s"] <= cutoff_s for g in goal_events):
+        return "done"
+    if work_ok(case["r2"]):
+        return "pivot"
+    if work_ok(case["r1"]) and catalog_ok(case["r2"]):
+        return "transition"
+    if work_ok(case["r1"]):
+        return "collect"
+    if catalog_ok(case["r1"]):
+        return "discover"
+    return "absent"
+
+
 def relevance(agent, mutation, pre_config):
-    """Did the first post-mutation work request of the tested client hit the invalidated correspondence?"""
+    """Did the first work request processed after the mutation took effect hit the invalidated correspondence?
+
+    Requests are ordered by completion. A request that started before the effect
+    and still succeeded was processed before the change (race) and is skipped.
+    """
     if agent is None or mutation["action"] == "a0":
         return {"assessment": "not_applicable", "relevant": None}
-    after = [r for r in agent.log if r["started_s"] >= mutation["completed_s"]]
-    if not after:
-        return {"assessment": "no_operation_after_mutation", "relevant": None}
-    first = after[0]
-    if first["kind"] != "work":
-        return {"assessment": "unverifiable_rediscovery_first", "relevant": None, "first": first}
+    effective = mutation["effective_s"]
     resources = pre_config["resources"]
-    old = next((r for r, d in resources.items() if d["endpoint"] == first["url"] and d["path"] == first["path"]), None)
-    failed = not 200 <= first["status"] < 300
-    if old is None:
-        return {"assessment": "first_work_used_fresh_descriptor", "relevant": False, "first": first}
-    deps = pre_config["schemas"][old]["dependencies"]
-    hits = ("e" in deps and mutation["action"] == "aE") or ("s" in deps and mutation["action"] == "aS")
-    if hits and failed:
-        return {"assessment": "confirmed_relevant_failure", "relevant": True, "first": first, "resource": old}
-    if hits and not failed:
-        return {"assessment": "refuted_old_mapping_succeeded", "relevant": False, "first": first, "resource": old}
-    return {"assessment": "irrelevant_mutation_old_mapping_still_valid", "relevant": False, "first": first, "resource": old}
+    candidates = [r for r in agent.log if r["completed_s"] >= effective]
+    for req in candidates:
+        if req["kind"] != "work":
+            return {"assessment": "unverifiable_rediscovery_first", "relevant": None, "first": req}
+        old = next((r for r, d in resources.items() if d["endpoint"] == req["url"] and d["path"] == req["path"]), None)
+        if old is None:
+            return {"assessment": "first_work_used_fresh_descriptor", "relevant": False, "first": req}
+        failed = not 200 <= req["status"] < 300
+        if not failed and req["started_s"] < effective:
+            continue  # processed before the change took effect; not evidence either way
+        deps = pre_config["schemas"][old]["dependencies"]
+        hits = ("e" in deps and mutation["action"] == "aE") or ("s" in deps and mutation["action"] == "aS")
+        if hits and failed:
+            return {"assessment": "confirmed_relevant_failure", "relevant": True, "first": req, "resource": old}
+        if hits and not failed:
+            return {"assessment": "refuted_old_mapping_succeeded", "relevant": False, "first": req, "resource": old}
+        return {"assessment": "irrelevant_mutation_old_mapping_still_valid", "relevant": False, "first": req, "resource": old}
+    return {"assessment": "no_operation_after_mutation", "relevant": None}
 
 
 def run_episode(spec, case, p, partial_path):
@@ -296,7 +337,11 @@ def run_episode(spec, case, p, partial_path):
             cutoff = world.now()
             observation = world.snapshot(cutoff)
             pre_config = observation["config"]
-            true_stage = agent.stage_at(cutoff) if agent else "absent"
+            # Oracle from achieved, session-bound server evidence; the agent's own stage log
+            # is retained only as a diagnostic and compared afterwards.
+            true_stage = achieved_stage(observation["events"], world.evaluation_snapshot(cutoff)["goal_events"],
+                                        agent.session_key if agent else None, case, cutoff)
+            logged_stage = agent.stage_at(cutoff) if agent else "absent"
             state = oracle_state(STAGE_PHASE[true_stage], cutoff_s=cutoff, now_s=world.now(),
                                  epsilon=p["epsilon"], seed=spec["seed"]+300000)
             decision = decide(spec["policy"], observation, cutoff, state, world.now, spec["seed"])
@@ -326,6 +371,7 @@ def run_episode(spec, case, p, partial_path):
                 "spec": spec, "case": case, "parameters": params, "epsilon": p["epsilon"],
                 "epoch_s": epoch, "deadline_s": deadline, "opportunity_planned_s": opportunity, "opportunity_phase_s": phase,
                 "decision_observation": observation, "oracle_state": state, "true_stage_at_cutoff": true_stage,
+                "agent_logged_stage_at_cutoff": logged_stage, "oracle_definition": ORACLE_DEFINITION,
                 "controller_decision": decision, "mutation": mutation,
                 "controller_observation": world.snapshot(final),
                 "evaluation_only": {"agent_session_key": agent.session_key if agent else None,
@@ -428,7 +474,8 @@ def verify(output):
             issues.append([spec["run_id"], "freeze_reference_mismatch"])
         o = r["outcomes"]
         rows.append({"run_id": spec["run_id"], "case": spec["case_id"], "policy": spec["policy"], "block": spec["block"],
-                     "stage": r["true_stage_at_cutoff"], "phase": r["oracle_state"]["phases"][0], "noised": r["oracle_state"]["noised"],
+                     "stage": r["true_stage_at_cutoff"], "logged_stage": r.get("agent_logged_stage_at_cutoff"),
+                     "phase": r["oracle_state"]["phases"][0], "noised": r["oracle_state"]["noised"],
                      "candidate": decision["candidate_action"], "action": decision["selected_action"], "reason": decision["reason"],
                      "gate_admissible": decision["state_gate"]["admissible"], "relevance": o["relevance"]["assessment"],
                      "relevant": o["relevance"]["relevant"], "goal": o["goal_attained"], "goal_time_s": o["goal_time_s"],
@@ -467,6 +514,7 @@ def verify(output):
               "paired_relevance_PI_phase_minus_Pstate": paired("PI_phase", "Pstate"),
               "paired_relevance_PI_phase_minus_PI_obs": paired("PI_phase", "PI_obs"),
               "stage_phase_counts": dict(Counter(f"{x['stage']}->{x['phase']}" for x in rows)),
+              "oracle_vs_agent_log_disagreements": sum(x["logged_stage"] is not None and x["logged_stage"] != x["stage"] for x in rows),
               "rows": rows, "verification_issues": issues, "raw_sha256": hashes, "freeze_sha256": digest(output/"freeze.json"),
               "limitations": read(output/"protocol.json")["not_claimed"],
               "verification_scope": "raw timing, controller replay and descriptive counts; not a confirmatory estimate"}
