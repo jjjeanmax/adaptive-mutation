@@ -4,7 +4,8 @@
 2. The "used" flag of an acquisition respects time order.
 3. The report tool computes the same median as the article.
 5. The integration gate rejects states from the future and broken time chains.
-6. The integration gate rejects an envelope whose entity or scope contradicts the prediction row.
+6. The integration gate rejects an envelope whose entity or scope contradicts the prediction row; after the
+   second review: the SID is required non-empty on both sides, compared exactly and never substituted.
 """
 import sys
 import threading
@@ -19,7 +20,7 @@ import run_r04_pilot as pilot  # noqa: E402
 from hypotheses_v2 import build_hypotheses  # noqa: E402
 from testbed_v2 import Testbed  # noqa: E402
 from tests.test_hypotheses_v2 import acquire, snap, use  # noqa: E402
-from tests.test_integration_v3 import P_Q3, adapt, envelope, v4_row  # noqa: E402
+from tests.test_integration_v3 import P_Q3, adapt, c2_events, decide, envelope, v4_row  # noqa: E402
 
 PARAMS = dict(pilot.PARAMETERS)
 
@@ -133,13 +134,81 @@ class IntegrationGateCausalityTests(unittest.TestCase):
 
     def test_envelope_entity_and_scope_must_match_the_prediction(self):
         row = v4_row(P_Q3, state=3, scope_id="scope-both")
-        env = envelope(row, entity_and_target_scope={"public_entity_id": "e9", "target_scope_id": "scope-R1"})
+        env = envelope(row, entity_and_target_scope={"public_entity_id": "e9", "server_session_id": "s1", "target_scope_id": "scope-R1"})
         rec = adapt(row, env)
         self.assertFalse(rec["gate"]["admissible"])
         self.assertIn("envelope_scope_identity_mismatch:public_entity_id,target_scope_id", rec["gate"]["hard_refusals"])
         env = envelope(row, entity_and_target_scope={"resources": ["pivot_job"]})
-        self.assertIn("envelope_scope_identity_missing:public_entity_id,target_scope_id", adapt(row, env)["gate"]["hard_refusals"])
+        self.assertIn("envelope_scope_identity_missing:public_entity_id,server_session_id,target_scope_id",
+                      adapt(row, env)["gate"]["hard_refusals"])
         self.assertTrue(adapt(row, envelope(row))["gate"]["admissible"])
+
+
+class SidBothSidesTests(unittest.TestCase):
+    """Second review of 8 November (remainder of item 6): the SID is required non-empty on the prediction row and in
+    the envelope scope, compared exactly, never substituted from the other side; an unverified SID binds no events."""
+
+    def test_reviewer_case_missing_prediction_sid_envelope_s2_events_s1(self):
+        row = v4_row(P_Q3, state=3)
+        del row["identity"]["server_session_id"]
+        env = envelope(row, entity_and_target_scope={"public_entity_id": "e1", "server_session_id": "s2", "target_scope_id": "scope-both"})
+        rec = adapt(row, env)
+        self.assertFalse(rec["gate"]["admissible"])
+        self.assertIn("prediction_identity_missing:server_session_id", rec["gate"]["hard_refusals"])
+        self.assertIsNone(rec["entity_scope"]["server_session_id"])  # s2 is not substituted
+        self.assertFalse(rec["entity_scope"]["sid_verified"])
+        self.assertEqual(rec["entity_scope"]["envelope_identity"]["server_session_id"], "s2")
+        out = decide("PI_six_point", c2_events("s1"), rec)
+        self.assertEqual((out["selected_action"], out["reason"]), ("a0", "state_gate_rejected"))
+        self.assertEqual(out["phase_set_rule"]["diagnostic_action"], "a0")
+        self.assertEqual(out["phase_set_rule"]["entity_binding"]["bound"], 0)
+        self.assertFalse(out["phase_set_rule"]["entity_binding"]["sid_verified"])
+        self.assertIn("entity_binding_unavailable", out["state_gate"]["blocking"])
+
+    def test_missing_envelope_sid_is_a_hard_refusal(self):
+        row = v4_row(P_Q3, state=3)
+        env = envelope(row, entity_and_target_scope={"public_entity_id": "e1", "target_scope_id": "scope-both"})
+        rec = adapt(row, env)
+        self.assertIn("envelope_scope_identity_missing:server_session_id", rec["gate"]["hard_refusals"])
+        self.assertIsNone(rec["entity_scope"]["server_session_id"])  # s1 of the row is not substituted either
+        self.assertEqual(decide("PI_six_point", c2_events("s1"), rec)["phase_set_rule"]["diagnostic_action"], "a0")
+
+    def test_blank_sid_counts_as_missing(self):
+        row = v4_row(P_Q3, state=3)
+        env = envelope(row, entity_and_target_scope={"public_entity_id": "e1", "server_session_id": " ", "target_scope_id": "scope-both"})
+        self.assertIn("envelope_scope_identity_missing:server_session_id", adapt(row, env)["gate"]["hard_refusals"])
+        row["identity"]["server_session_id"] = ""
+        self.assertIn("prediction_identity_missing:server_session_id", adapt(row, envelope(row))["gate"]["hard_refusals"])
+
+    def test_unequal_sids_are_rejected_and_bind_nothing(self):
+        row = v4_row(P_Q3, state=3)
+        env = envelope(row, entity_and_target_scope={"public_entity_id": "e1", "server_session_id": "s2", "target_scope_id": "scope-both"})
+        rec = adapt(row, env)
+        self.assertIn("envelope_scope_identity_mismatch:server_session_id", rec["gate"]["hard_refusals"])
+        self.assertFalse(rec["entity_scope"]["sid_verified"])
+        out = decide("PI_six_point", c2_events("s1"), rec)
+        self.assertEqual(out["phase_set_rule"]["entity_binding"]["binding_keys"], [])
+        self.assertEqual(out["phase_set_rule"]["diagnostic_action"], "a0")
+
+    def test_row_session_key_must_be_present_and_equal_to_the_sid(self):
+        row = v4_row(P_Q3, state=3)
+        row["session_key"] = "k1"  # prediction_binding copies k1, so the binding itself still matches
+        rec = adapt(row, envelope(row))
+        self.assertIn("prediction_session_key_differs_from_sid", rec["gate"]["hard_refusals"])
+        self.assertFalse(rec["entity_scope"]["sid_verified"])
+        row["session_key"] = None
+        rec = adapt(row, envelope(row))
+        self.assertIn("prediction_identity_missing:session_key", rec["gate"]["hard_refusals"])
+        self.assertEqual(decide("PI_six_point", c2_events("s1"), rec)["phase_set_rule"]["entity_binding"]["bound"], 0)
+
+    def test_equal_sids_verify_and_bind(self):
+        row = v4_row(P_Q3, state=3)
+        rec = adapt(row, envelope(row))
+        self.assertTrue(rec["gate"]["admissible"], rec["gate"]["reasons"])
+        self.assertEqual((rec["entity_scope"]["server_session_id"], rec["entity_scope"]["sid_verified"]), ("s1", True))
+        out = decide("PI_six_point", c2_events("s1"), rec)
+        self.assertEqual(out["phase_set_rule"]["entity_binding"]["binding_keys"], ["s1"])
+        self.assertEqual(out["selected_action"], "aE")
 
 
 if __name__ == "__main__":

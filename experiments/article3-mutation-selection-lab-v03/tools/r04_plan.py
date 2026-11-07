@@ -1,0 +1,175 @@
+"""Series-size plan for the r04 main series from the actual discordant pairs of a pilot ``summary.json``.
+
+Unit: a family (one condition, one block/seed, all policies). Contrast: paired relevance of PI_phase against a
+competitor inside a family, counted only where both policies have a defined relevance (the same rule as
+``paired`` in run_r04_pilot.summarize; families with an a0 decision or an unverifiable outcome drop out of that
+contrast). Primary test: exact two-sided sign test on the discordant pairs.
+
+Two quantities come from the pilot and are recounted here from ``rows`` so that the text of R04_DESIGN can be
+checked against the data: the share of discordant pairs p_d among pairs with defined relevance (exact
+Clopper-Pearson interval) and the list of discordant families. One quantity is an assumption and is printed as
+such: the split pi = P(PI_phase relevant | discordant) under the alternative. The pilot's observed split (every
+discordant pair in favour of PI_phase) is deliberately not the planning value: a plan built on it would need
+almost nothing and would rest on the pilot's own noise.
+
+For each contrast and each assumed pi the tool prints the smallest number m of discordant pairs at which the
+exact test with two-sided level alpha (Bonferroni over the contrasts) reaches power >= 1 - beta, and the number of
+families N = ceil(m / p_d) from the point estimate and from the lower confidence bound of p_d (conservative).
+Nothing here is a measured result of the main series; it is the registered way to derive its size.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from collections import Counter
+from pathlib import Path
+
+PRIMARY_CONTRASTS = ("paired_relevance_PI_phase_minus_Prule", "paired_relevance_PI_phase_minus_Pstate",
+                     "paired_relevance_PI_phase_minus_PI_obs")
+CELLS = ("(1,0)", "(0,1)", "(1,1)", "(0,0)")
+
+
+def binom_pmf(k, n, p):
+    return math.comb(n, k) * p ** k * (1.0 - p) ** (n - k)
+
+
+def binom_cdf(k, n, p):
+    return sum(binom_pmf(i, n, p) for i in range(0, k + 1))
+
+
+def clopper_pearson(k, n, conf=0.95):
+    """Exact two-sided interval for a binomial proportion by bisection on the binomial CDF."""
+    if n == 0:
+        return (None, None)
+    alpha = 1.0 - conf
+
+    def solve(target, lo, hi, f):
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            if f(mid) > target:
+                hi = mid
+            else:
+                lo = mid
+        return 0.5 * (lo + hi)
+
+    lower = 0.0 if k == 0 else solve(alpha / 2, 0.0, 1.0, lambda p: 1.0 - binom_cdf(k - 1, n, p))
+    upper = 1.0 if k == n else solve(1.0 - alpha / 2, 0.0, 1.0, lambda p: 1.0 - binom_cdf(k, n, p))
+    # f is increasing in p; the upper bound solves P(X <= k | p) = alpha/2 through the upper tail
+    return (lower, upper)
+
+
+def sign_test_power(m, pi, alpha):
+    """Power of the exact two-sided sign test on m discordant pairs when P(pair favours PI_phase) = pi."""
+    c_hi = next((c for c in range(0, m + 1) if 1.0 - binom_cdf(c - 1, m, 0.5) <= alpha / 2), None)
+    if c_hi is None:
+        return 0.0
+    c_lo = m - c_hi
+    return (1.0 - binom_cdf(c_hi - 1, m, pi)) + binom_cdf(c_lo, m, pi)
+
+
+def min_discordant(pi, alpha, power, limit=5000):
+    """Smallest m with sign_test_power(m, pi, alpha) >= power; None if not reached below ``limit``."""
+    for m in range(1, limit + 1):
+        if sign_test_power(m, pi, alpha) >= power:
+            return m
+    return None
+
+
+def recount(rows, a, b):
+    """Recount the paired cells of ``paired`` in run_r04_pilot and list the discordant families."""
+    families = {}
+    for x in rows:
+        families.setdefault((x["case"], x["block"]), {})[x["policy"]] = x
+    cells, discordant = Counter(), []
+    for (case, block), fam in sorted(families.items()):
+        if a in fam and b in fam and fam[a]["relevant"] is not None and fam[b]["relevant"] is not None:
+            cell = (int(fam[a]["relevant"]), int(fam[b]["relevant"]))
+            cells[cell] += 1
+            if cell[0] != cell[1]:
+                discordant.append({"case": case, "block": block, "cell": "(%d,%d)" % cell})
+    return ({"(1,0)": cells[(1, 0)], "(0,1)": cells[(0, 1)], "(1,1)": cells[(1, 1)], "(0,0)": cells[(0, 0)],
+             "difference": cells[(1, 0)] - cells[(0, 1)]}, discordant)
+
+
+def contrast_policies(key):
+    a, b = key.replace("paired_relevance_", "").split("_minus_")
+    return a, b
+
+
+def plan(summary, contrasts, alpha, power, pis, conf=0.95):
+    rows = summary["rows"]
+    k = len(contrasts)
+    per_test_alpha = alpha / k
+    out = {"scope": summary.get("scope"), "episodes": summary.get("episodes"), "alpha_family": alpha,
+           "alpha_per_contrast": per_test_alpha, "power": power, "assumed_splits": list(pis), "contrasts": {}}
+    for key in contrasts:
+        a, b = contrast_policies(key)
+        cells, discordant = recount(rows, a, b)
+        stored = summary.get(key)
+        consistent = stored is None or all(stored.get(c) == cells[c] for c in CELLS)
+        pairs = sum(cells[c] for c in CELLS)
+        d = cells["(1,0)"] + cells["(0,1)"]
+        p_d = d / pairs if pairs else None
+        lo, hi = clopper_pearson(d, pairs, conf) if pairs else (None, None)
+        sizes = {}
+        for pi in pis:
+            m = min_discordant(pi, per_test_alpha, power)
+            sizes[str(pi)] = {"m_discordant": m,
+                              "families_point": (math.ceil(m / p_d) if m is not None and p_d else None),
+                              "families_lower_bound": (math.ceil(m / lo) if m is not None and lo else None)}
+        out["contrasts"][key] = {"policies": [a, b], "cells": cells, "stored_cells_consistent": consistent,
+                                 "pairs_defined": pairs, "discordant": d, "p_discordant": p_d,
+                                 "p_discordant_interval": [lo, hi], "discordant_families": discordant, "sizes": sizes}
+    return out
+
+
+def fmt(x, nd=3):
+    return "—" if x is None else (str(x) if isinstance(x, int) else f"{x:.{nd}f}")
+
+
+def render(result, path):
+    lines = [f"## План размера серии из `{path}`", "",
+             f"Протокол пилота: {result['scope']}, эпизодов {result['episodes']}. Семейный уровень α = {result['alpha_family']}, "
+             f"на контраст α/k = {result['alpha_per_contrast']:.4f} ({len(result['contrasts'])} контраста), мощность {result['power']}. "
+             f"Доля π — допущение, не измерение.", "",
+             "| Контраст | Пар с определённой релевантностью | (1,0) | (0,1) | Несогласованных | p_d | 95 % ТИ p_d | Несогласованные семьи | Сверка с summary |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for key, c in result["contrasts"].items():
+        fams = "; ".join(f"{f['case'].split('_')[0]} b{f['block']} {f['cell']}" for f in c["discordant_families"]) or "—"
+        lo, hi = c["p_discordant_interval"]
+        lines.append(f"| {key.replace('paired_relevance_', '')} | {c['pairs_defined']} | {c['cells']['(1,0)']} | {c['cells']['(0,1)']} | "
+                     f"{c['discordant']} | {fmt(c['p_discordant'])} | [{fmt(lo)}; {fmt(hi)}] | {fams} | "
+                     f"{'совпадает' if c['stored_cells_consistent'] else 'РАСХОЖДЕНИЕ'} |")
+    lines += ["", "| Контраст | π (допущение) | m несогласованных пар | N семей по точечной p_d | N семей по нижней границе p_d |",
+              "|---|---|---|---|---|"]
+    for key, c in result["contrasts"].items():
+        for pi, s in c["sizes"].items():
+            lines.append(f"| {key.replace('paired_relevance_', '')} | {pi} | {fmt(s['m_discordant'])} | {fmt(s['families_point'])} | "
+                         f"{fmt(s['families_lower_bound'])} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("summaries", nargs="+", help="summary.json of registered or pilot runs")
+    ap.add_argument("--alpha", type=float, default=0.05, help="family-wise two-sided level (Bonferroni over contrasts)")
+    ap.add_argument("--power", type=float, default=0.8)
+    ap.add_argument("--pi", type=float, nargs="+", default=[0.75, 0.9], help="assumed P(discordant pair favours PI_phase)")
+    ap.add_argument("--contrasts", nargs="+", default=list(PRIMARY_CONTRASTS))
+    ap.add_argument("--json", help="write the machine-readable plan here")
+    args = ap.parse_args()
+    results = {}
+    for s in args.summaries:
+        summary = json.loads(Path(s).read_text(encoding="utf-8"))
+        results[s] = plan(summary, args.contrasts, args.alpha, args.power, args.pi)
+        print(render(results[s], s))
+    if args.json:
+        Path(args.json).write_bytes(json.dumps(results, ensure_ascii=False, indent=1).encode("utf-8"))
+    bad = [s for s, r in results.items() for c in r["contrasts"].values() if not c["stored_cells_consistent"]]
+    return 2 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

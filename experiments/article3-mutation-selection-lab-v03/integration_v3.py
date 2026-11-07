@@ -15,9 +15,11 @@ lab03 side of experiments/article2-attack-state-lab-v02/config/lab02_lab03_inter
 * scope: the V4 target_scope_id is resolved through the explicit registry of
   native_bridge_v3 into resource targets; missing or empty targets are
   ``scope_unresolved`` (unavailable for mutation, never "every resource");
-  hypotheses are built from an entity-bound snapshot (events of the scored
-  session or of positively admitted bridge keys), so another session's use cannot
-  mask this entity's acquisition;
+  hypotheses are built from an entity-bound snapshot (events of the verified
+  server session or of positively admitted bridge keys), so another session's use
+  cannot mask this entity's acquisition. The SID must be non-empty on the
+  prediction row and in the envelope scope and exactly equal; a side missing it
+  is a hard refusal, nothing is substituted, an unverified SID binds no events;
 * support: every state interpreted by a set policy needs its declared support;
   unsupported mass is never dropped and renormalized; the point refusal
   (confidence/margin) is kept separately from hard refusals;
@@ -40,9 +42,10 @@ import hypotheses_v3
 import native_bridge_v3
 
 STATE_CONTRACT_VERSION = "lab03-state-contract-v3-draft2"
-GATE_VERSION = "lab03-integration-gate-v3-draft2"
+GATE_VERSION = "lab03-integration-gate-v3-draft2.1"
 SELECTOR_VERSION = "lab03-integration-selector-v3-draft2"
 RULES_ID = "lab02-lab03-phase-set-rules-v1"
+IDENTITY_FIELDS = ("public_entity_id", "server_session_id", "target_scope_id")
 ONTOLOGY_VERSION = hypotheses_v3.ONTOLOGY_VERSION
 STATES = hypotheses_v3.STATES
 POLICIES = ("P0", "PI_six_obs", "PI_six_point", "PI_six_hybrid", "PI_six_set")
@@ -72,6 +75,11 @@ def _number(value):
 def _interval(value):
     return (isinstance(value, (list, tuple)) and len(value) == 2 and all(_number(v) and v >= 0 for v in value)
             and value[0] <= value[1])
+
+
+def _nonempty(value):
+    """A present identity value: a string with visible characters. None, "" and blanks are absent."""
+    return isinstance(value, str) and value.strip() != ""
 
 
 def profile(*, max_state_age_upper_s=None, max_evidence_age_upper_s=None, tau=None, fixture=False, fixture_note=None):
@@ -249,16 +257,29 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     # --- scope: the producer's resolved resource list (bound to entity/SID/epoch and its registry version)
     # is never widened by the consumer registry; the consumer may only narrow it to resources it knows.
     identity = v4_row.get("identity") if isinstance(v4_row.get("identity"), dict) else {}
-    target_scope_id = identity.get("target_scope_id")
     producer_scope = envelope.get("entity_and_target_scope") if isinstance(envelope.get("entity_and_target_scope"), dict) else {}
-    # The envelope scope must name the same entity and target scope as the prediction row.
-    absent = [k for k in ("public_entity_id", "target_scope_id") if producer_scope.get(k) is None]
+    # The prediction row and the envelope scope must each carry a non-empty public_entity_id, server_session_id
+    # and target_scope_id, and the two sides must be exactly equal. A value missing on one side is a hard refusal;
+    # it is never substituted from the other side, and an unverified SID binds no events (entity_bound_snapshot).
+    row_absent = [k for k in IDENTITY_FIELDS if not _nonempty(identity.get(k))]
+    if not _nonempty(v4_row.get("session_key")):
+        row_absent.append("session_key")
+    if row_absent:
+        hard.append("prediction_identity_missing:" + ",".join(row_absent))
+    absent = [k for k in IDENTITY_FIELDS if not _nonempty(producer_scope.get(k))]
     if absent:
         hard.append("envelope_scope_identity_missing:" + ",".join(absent))
-    mismatch = [k for k in ("public_entity_id", "target_scope_id", "server_session_id")
-                if producer_scope.get(k) is not None and identity.get(k) is not None and producer_scope.get(k) != identity.get(k)]
+    mismatch = [k for k in IDENTITY_FIELDS if k not in absent and k not in row_absent and producer_scope.get(k) != identity.get(k)]
     if mismatch:
         hard.append("envelope_scope_identity_mismatch:" + ",".join(mismatch))
+    key_differs = ("session_key" not in row_absent and "server_session_id" not in row_absent
+                   and v4_row.get("session_key") != identity.get("server_session_id"))
+    if key_differs:
+        hard.append("prediction_session_key_differs_from_sid")
+    sid_verified = ("server_session_id" not in row_absent + absent + mismatch and "session_key" not in row_absent
+                    and not key_differs)
+    verified_sid = identity.get("server_session_id") if sid_verified else None
+    target_scope_id = identity.get("target_scope_id") if "target_scope_id" not in row_absent else None
     consumer_targets = native_bridge_v3.scope_targets(registry, target_scope_id)
     producer_resources = producer_scope.get("resources")
     scope_notes = []
@@ -281,7 +302,9 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     if producer_scope.get("registry_version") not in (None, registry["version"]):
         scope_notes.append("scope_registry_version_differs:" + str(producer_scope.get("registry_version")))
     scope = {"target_scope_id": target_scope_id, "public_entity_id": identity.get("public_entity_id"),
-             "server_session_id": identity.get("server_session_id") or producer_scope.get("server_session_id"),
+             "server_session_id": verified_sid, "sid_verified": sid_verified,
+             "prediction_identity": {k: identity.get(k) for k in IDENTITY_FIELDS},
+             "envelope_identity": {k: producer_scope.get(k) for k in IDENTITY_FIELDS},
              "source_epoch": producer_scope.get("source_epoch"), "producer_resources": producer_resources,
              "producer_registry_version": producer_scope.get("registry_version"),
              "consumer_targets": consumer_targets, "targets": targets, "resolved": bool(targets),
@@ -338,17 +361,21 @@ def diagnostic_exchange(v4_row, envelope, snapshot, *, native_events=None, recei
 
 
 def entity_bound_snapshot(snapshot, record):
-    """Events of the scored session or of positively admitted bridge keys; unbound events are counted, not used."""
-    keys = {record["session_key"]} | set(record["entity_scope"]["admitted_bridge_keys"])
+    """Events of the verified server session or of positively admitted bridge keys; unbound events are counted, not used.
+
+    The binding key is the SID verified by adapt_v4 (present on both sides and equal). While it is unverified
+    nothing binds: the row's own session_key and the bridge keys are not substitutes for the entity identity."""
+    sid = record["entity_scope"]["server_session_id"]
+    keys = ({sid} | set(record["entity_scope"]["admitted_bridge_keys"])) if sid else set()
     keys.discard(None)
     events = snapshot.get("events", [])
     bound = [e for e in events if e.get("session_key") in keys]
     unbound = sum(1 for e in events if not e.get("session_key"))
     foreign = sum(1 for e in events if e.get("session_key") and e.get("session_key") not in keys)
-    unavailable = bool(events) and not any(e.get("session_key") for e in events)
+    unavailable = bool(events) and (not keys or not any(e.get("session_key") for e in events))
     return ({"events": bound, "config": snapshot.get("config"), "end_s": snapshot.get("end_s")},
             {"bound": len(bound), "unbound": unbound, "foreign": foreign, "binding_unavailable": unavailable,
-             "binding_keys": sorted(keys)})
+             "sid_verified": bool(sid), "binding_keys": sorted(keys)})
 
 
 def _states_for(policy, record):

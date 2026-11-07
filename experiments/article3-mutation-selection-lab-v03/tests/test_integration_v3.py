@@ -53,7 +53,8 @@ def envelope(row, **over):
          "actual_computed_at_interval": [0.70, 0.72]}
     e = {"source_method_and_model_digest": M, "calibration_and_policy_digest": {"calibration": C, "policy": P},
          "ontology_version": "lab02.attack-state.v4",
-         "entity_and_target_scope": {"public_entity_id": "e1", "target_scope_id": row["identity"]["target_scope_id"]},
+         "entity_and_target_scope": {"public_entity_id": "e1", "server_session_id": row["identity"].get("server_session_id"),
+                                    "target_scope_id": row["identity"]["target_scope_id"]},
          "source_boot_and_producer_epochs": {"boot": "b1", "producer": "p1"}, "reference_clock_domain": CLOCK,
          "source_evidence_ids": ["ev1", "ev2"], "state_distribution": list(row["distribution"]),
          "state_acceptance_and_refusal_reasons": {"accepted": row["accepted"], "reasons": list(row["reasons"])},

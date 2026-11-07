@@ -3,7 +3,7 @@
   "contract": "lab03-state-contract-v3-draft2",
   "rules_id": "lab02-lab03-phase-set-rules-v1",
   "fixture": true,
-  "note": "Explicitly marked FIXTURE VALUES for software tests and adapter development. Not measured timings, not a selected tau, not a fitted model. Unknown producer times must be null in real records, never invented. state_support must reflect declared statistical support per state, not a confirmed effect alone. The producer resource list is bound to the entity/SID/epoch and registry_version and is never widened by the consumer.",
+  "note": "Explicitly marked FIXTURE VALUES for software tests and adapter development. Not measured timings, not a selected tau, not a fitted model. Unknown producer times must be null in real records, never invented. state_support must reflect declared statistical support per state, not a confirmed effect alone. The producer resource list is bound to the entity/SID/epoch and registry_version and is never widened by the consumer. public_entity_id, server_session_id and target_scope_id are required non-empty both in v4_row.identity and in envelope.entity_and_target_scope and must be equal; a side missing them is a hard refusal and is never filled from the other side.",
   "producer_fields": {
     "v4_row": "one entity_decision_v4.decide() row",
     "envelope": "13 identity fields, 7 producer time intervals, inference_mode, state_support, prediction_binding, digests"
