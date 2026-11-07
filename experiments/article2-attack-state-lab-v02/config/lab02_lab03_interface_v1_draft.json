@@ -14,7 +14,8 @@
     "lab02_method_id": "lab02-entity-state-positive-source-v4",
     "lab02_profile_raw_sha256": "a9c1265caa08228b32f44a4ff50c01b367bf33ef9b8f39a3938041c8c407a57b",
     "lab02_source_checkpoint": "dc8f42f50ddef5ffd43b9dd7f4c0848dc1c5ec93",
-    "lab03_reviewed_revision": "3bbc5b26916ba9aad266b87548b266f6d7f57a5b",
+    "lab03_reviewed_revision": "183bb37c9328dbcc699f6340778d710f6908722f",
+    "lab03_previous_reviewed_revision": "3bbc5b26916ba9aad266b87548b266f6d7f57a5b",
     "lab03_state_contract": "lab03-state-contract-v2",
     "historical_lab03_state_age_limit_s": 0.2,
     "lab02_prospective_research_evidence_age_upper_limit_s": 10
@@ -27,6 +28,7 @@
     "source_proof_verification_may_not_be_bypassed": true
   },
   "input_identity": {
+    "producer_record": "One matching V4 runtime prediction, its original genuine entity window and its model/calibration/policy artifacts. A bare decide() row is not the complete source envelope.",
     "required": [
       "source_method_and_model_digest",
       "calibration_and_policy_digest",
@@ -48,7 +50,10 @@
       "renamed actual SID to force attribution",
       "an approved role treated as evidence of benign intent"
     ],
-    "source_families": "Keep API and native entities distinct until a public source-supported identity bridge is admitted."
+    "source_families": "Keep API and native entities distinct until a public source-supported identity bridge is admitted.",
+    "binding_checks": "Match feature/entity/session identity, distribution and exact model/calibration/policy digests across the prediction and envelope; presence of field names or a metadata SHA alone is not source authority.",
+    "support_for_sets": "Carry per-state genuine effect support and statistical source/quality support, not only a boolean for the point argmax. Every state interpreted by a set policy requires its declared support; do not drop unsupported probability and renormalize.",
+    "distribution_checks": "Require six finite nonnegative probabilities with a normalized sum under a declared numeric tolerance; reject bool class codes, NaN, infinity and malformed intervals."
   },
   "ontology": {
     "source_namespace": "lab02.attack-state.v4",
@@ -97,7 +102,29 @@
     "unmapped_mass_policy": "This draft is strictly unavailable until a complete mapping or a direct six-state selector exists. Softmax generally assigns positive mass to every state; a later nonzero unmapped-mass allowance needs its own prospective risk budget and cannot be silently inferred from a small tail.",
     "target_phase_projection": "A versioned public-evidence projection must be validated independently before an operational mapping is accepted."
   },
+  "scope_and_hypothesis_bridge": {
+    "producer_scope": "V4 already preserves identity.target_scope_id, public_entity_id and the actual server SID/source epoch. Its scope is an observed source/target boundary, not a prediction of the next target.",
+    "consumer_resource_scope": "Resolve that public scope and source evidence through an explicit versioned resource/dependency/version registry. R04 collect_job/pivot_job names are not automatically V4 target_scope_id values.",
+    "entity_binding": "A hypothesis must be bound to the scored entity or to a positively admitted parent/child bridge. Filtering resource_id alone does not prevent another session's use from masking this entity's acquisition.",
+    "missing_or_empty_targets": "Unavailable for automatic mutation, with scope_unresolved; do not interpret an absent or empty list as every resource. A broad mixed-flow snapshot is a separately named diagnostic/control.",
+    "native_evidence": "Inventory, child-open and local collection prove those observed operations. They do not automatically prove acquisition or use of an e/s correspondence and its version. A dedicated evidence-to-correspondence bridge is required before such events enter D(a).",
+    "six_state_activity_table": "The lab03 q3/q4/q5 acquire/use filters are a prospective policy hypothesis to compare with a phase-independent control. They are not implied by the V4 class meanings or validated by fixture tests."
+  },
   "timing": {
+    "assembly": "The complete integration record has nine time fields, but two are supplied by the lab03 consumer. The lab02 outbound producer must never invent a future receipt or decision time.",
+    "producer_fields": [
+      "source_occurrence_interval",
+      "source_first_receipt_interval",
+      "proof_complete_interval",
+      "original_logical_input_cutoff",
+      "state_asof_interval",
+      "actual_admitted_at_interval",
+      "actual_computed_at_interval"
+    ],
+    "consumer_fields": [
+      "controller_received_interval",
+      "controller_decision_interval"
+    ],
     "required_times": [
       "source_occurrence_interval",
       "source_first_receipt_interval",
@@ -110,6 +137,8 @@
       "controller_decision_interval"
     ],
     "clock_conversion": "Compare only within the same named clock domain/boot/origin, or through a pinned conversion with uncertainty and validity bounds.",
+    "decision_time_revalidation": "The consumer records its actual receipt and rechecks clock, causality, state/evidence ages and profile at every actual action decision. A previously admissible adapter record cannot stay fresh indefinitely in a queue.",
+    "live_and_replay": "Tag actual live inference separately from source-causal retrospective replay. Logical scheduled epochs or proof availability do not substitute for actual admission/computation times. Missing actual times keep operational admission unavailable.",
     "state_age_upper": "controller_decision_upper - state_asof_lower",
     "evidence_age_upper": "controller_decision_upper - latest_relevant_source_occurrence_lower",
     "source_availability_delay": "proof_complete_upper - source_occurrence_lower",
@@ -142,6 +171,7 @@
     "probability_contract": "Use final per-variant calibrated distributions; record empirical true-phase set inclusion at actual decision points. Calibration alone is not a guaranteed set-coverage theorem.",
     "source_gate": "OOD, source/support failure, unmapped mass and stale input remain explicit refusal reasons; a phase set cannot rehabilitate an invalid source/state.",
     "point_refusal": "Retain the original confidence/margin refusal. A separately versioned phase-set policy may interpret a valid calibrated distribution under its own POLICY constraints; it must not relabel the point-state policy as accepted.",
+    "point_vs_set_variant": "Declare whether a policy always uses the cumulative-mass set, always uses the accepted point, or uses a set only after a point refusal. The last is a distinct hybrid control; candidate-set diagnostics must not be mistaken for the set actually used by the selector.",
     "union": "The selector may union active hypothesis sets, as in r04; this need not produce incomparability and does not by itself guarantee a safe action.",
     "prospective_integration_rules": {
       "rules_id": "lab02-lab03-phase-set-rules-v1",
