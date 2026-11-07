@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-POLICIES = ("PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set")
+POLICIES = ("PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set", "PI_set_reserve")
 
 
 def table(headers, rows):
@@ -24,8 +24,8 @@ def load(path):
     proto = Path(path).parent / "protocol.json"
     if proto.is_file():
         p = json.loads(proto.read_text(encoding="utf-8"))
-        eps, rho = p.get("epsilon"), p.get("ambiguity", 0.0) or 0.0
-    label = f"eps={eps}" + (f",rho={rho}" if rho else "")
+        eps, rho, q0d = p.get("epsilon"), p.get("ambiguity", 0.0) or 0.0, p.get("q0_doubt", 0.0) or 0.0
+    label = f"eps={eps}" + (f",rho={rho}" if rho else "") + (f",q0={q0d}" if q0d else "")
     return label, s
 
 

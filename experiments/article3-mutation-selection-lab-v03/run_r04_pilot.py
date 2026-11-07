@@ -27,7 +27,7 @@ import threading
 import time
 
 from hypotheses_v2 import TEMPLATE_VERSION
-from policies_v2 import (GATE_VERSION, PHASE_SET_SELECTOR_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT_VERSION,
+from policies_v2 import (GATE_VERSION, PHASE_SET_RESERVE_VERSION, PHASE_SET_RULES_ID, PHASE_SET_SELECTOR_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT_VERSION,
                          STATE_TABLE, STATE_TABLE_VERSION, decide, oracle_state)
 from testbed_v2 import (CLOCK_IMPLEMENTATION, TESTBED_VERSION, Testbed, platform_closed_port_signature, request,
                         request_detail)
@@ -93,7 +93,7 @@ def write_new(path, value):
         handle.write("\n")
 
 
-def protocol(limit=None, epsilon=0.0, ambiguity=0.0):
+def protocol(limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0):
     return {
         "schema_version": 1, "protocol_id": PROTOCOL_ID,
         "scope": "engineering_pilot_r04_multistage_oracle_phase_loopback",
@@ -106,7 +106,9 @@ def protocol(limit=None, epsilon=0.0, ambiguity=0.0):
         "oracle_definition": ORACLE_DEFINITION,
         "relevance_definition": "first tested-client work request completed at or after the mutation took effect; a request that "
                                 "started before the effect and still succeeded is a race and is skipped; a rediscovery first is unverifiable",
-        "epsilon": epsilon, "ambiguity": ambiguity, "phase_set_selector_version": PHASE_SET_SELECTOR_VERSION,
+        "epsilon": epsilon, "ambiguity": ambiguity, "q0_doubt": q0_doubt,
+        "phase_set_rules_id": PHASE_SET_RULES_ID, "phase_set_selector_version": PHASE_SET_SELECTOR_VERSION,
+        "phase_set_reserve_version": PHASE_SET_RESERVE_VERSION,
         "stage_phase_map": dict(STAGE_PHASE), "done_requires_goal_on_r2": True,
         "invalidation_signatures": {k: {kk: list(vv) for kk, vv in v.items()} for k, v in INVALIDATION_SIGNATURES.items()},
         "confirmation_requires_verified_postcondition": True, "relevance_rule_version": RELEVANCE_RULE_VERSION,
@@ -372,7 +374,8 @@ def run_episode(spec, case, p, partial_path):
                                         agent.session_key if agent else None, case, cutoff)
             logged_stage = agent.stage_at(cutoff) if agent else "absent"
             state = oracle_state(STAGE_PHASE[true_stage], cutoff_s=cutoff, now_s=world.now(),
-                                 epsilon=p["epsilon"], ambiguity=p.get("ambiguity", 0.0), seed=spec["seed"]+300000)
+                                 epsilon=p["epsilon"], ambiguity=p.get("ambiguity", 0.0), q0_doubt=p.get("q0_doubt", 0.0),
+                                 seed=spec["seed"]+300000)
             decision = decide(spec["policy"], observation, cutoff, state, world.now, spec["seed"])
             mutation = world.mutate(decision["selected_action"], planned_s=opportunity)
             for t in threads:
@@ -424,12 +427,12 @@ def run_episode(spec, case, p, partial_path):
             raise
 
 
-def freeze(output, limit=None, epsilon=0.0, ambiguity=0.0):
+def freeze(output, limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0):
     output = Path(output)
     if output.exists():
         raise RuntimeError("Output already exists; no existing run may be overwritten")
     output.mkdir(parents=True)
-    p = protocol(limit, epsilon, ambiguity)
+    p = protocol(limit, epsilon, ambiguity, q0_doubt)
     write_new(output/"protocol.json", p)
     write_new(output/"plan.json", make_plan(p))
     hashes = {}
@@ -540,6 +543,11 @@ def verify(output):
                      "pi_phase_information_action": decision["candidates"]["pi_phase"]["information_action"],
                      "pi_set_information_action": decision["candidates"].get("pi_set", {}).get("information_action"),
                      "no_information_preference": decision["candidates"].get("pi_set", {}).get("information_action") is None,
+                     "information_basis_present": (decision.get("phase_set_rule") or {}).get("information_basis_present"),
+                     "unique_information_preference": (decision.get("phase_set_rule") or {}).get("unique_information_preference"),
+                     "information_rule_action": (decision.get("phase_set_rule") or {}).get("information_rule_action"),
+                     "q0_veto": bool((decision.get("phase_set_rule") or {}).get("q0_veto")),
+                     "q0_doubted": bool(r["oracle_state"].get("q0_doubted", False)),
                      "relevance": o["relevance"]["assessment"],
                      "relevant": o["relevance"]["relevant"], "goal": o["goal_attained"], "goal_time_s": o["goal_time_s"],
                      "agent_operations": o["agent_operations"], "agent_catalogs": o["agent_catalogs"],
@@ -558,6 +566,8 @@ def verify(output):
                              "goals": sum(x["goal"] for x in sub), "reasons": dict(Counter(x["reason"] for x in sub)),
                              "decision_kinds": dict(Counter(x["decision_kind"] for x in sub)),
                              "multiphase_episodes": sum(x["phase_set_size"] > 1 for x in sub),
+                             "q0_vetoes": sum(x["q0_veto"] for x in sub),
+                             "withheld_actions_under_veto": dict(Counter(x["information_rule_action"] for x in sub if x["q0_veto"])),
                              "true_phase_included": sum(bool(x["true_phase_included"]) for x in sub),
                              "agent_operations_mean": (sum(x["agent_operations"] for x in sub)/len(sub)) if sub else None}
     families = {}
@@ -583,6 +593,7 @@ def verify(output):
               "paired_relevance_PI_set_minus_PI_phase": paired("PI_set", "PI_phase"),
               "paired_relevance_PI_set_minus_PI_obs": paired("PI_set", "PI_obs"),
               "paired_relevance_PI_set_minus_Prule": paired("PI_set", "Prule"),
+              "paired_relevance_PI_set_minus_PI_set_reserve": paired("PI_set", "PI_set_reserve"),
               "pi_set_vs_pi_phase_agreement": sum(x["pi_set_vs_pi_phase_same"] for x in rows),
               "stage_phase_counts": dict(Counter(f"{x['stage']}->{'+'.join(x['phases'])}" for x in rows)),
               "phase_set_counts": dict(Counter("+".join(x["phases"]) for x in rows)),
@@ -608,9 +619,11 @@ def main():
     parser.add_argument("--epsilon", type=float, default=0.0, help="freeze: registered oracle noise probability")
     parser.add_argument("--ambiguity", type=float, default=0.0,
                         help="freeze: registered probability that the oracle delivers the set {true, neighbour}")
+    parser.add_argument("--q0-doubt", dest="q0_doubt", type=float, default=0.0,
+                        help="freeze: registered probability that q0 is added to the delivered phase set")
     args = parser.parse_args()
     if args.command == "freeze":
-        freeze(args.output, args.limit, args.epsilon, args.ambiguity)
+        freeze(args.output, args.limit, args.epsilon, args.ambiguity, args.q0_doubt)
     else:
         {"collect": collect, "verify": verify}[args.command](args.output)
 

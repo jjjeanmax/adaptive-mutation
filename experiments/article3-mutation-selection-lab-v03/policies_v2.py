@@ -26,10 +26,14 @@ import random
 from hypotheses_v2 import PHASE_CODES, PHASES, choose_action, normalize_phases
 from run_pilot import same_input_rule
 
-# PI_set (7 Nov 2026, interface decisions): PI_phase semantics for one phase; for a phase set with no
-# justified information preference the explicit rule is a0, never a random E/S fallback.
-POLICIES = ("P0", "PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set")
-PHASE_SET_SELECTOR_VERSION = "lab03-r04-phase-set-selector-v1"
+# PI_set (contract rules lab02-lab03-phase-set-rules-v1, main 63de9ce): PI_phase behaviour for one phase;
+# for several phases q0 in the delivered set vetoes any mutation, an information tie is actionable with
+# the frozen tiebreaker, and without an information basis the action is a0 even when the Pstate table
+# is unanimous. PI_set_reserve is the separately registered control that keeps the unanimous reserve.
+POLICIES = ("P0", "PE", "PS", "Pstate", "Prule", "PI_obs", "PI_phase", "PI_set", "PI_set_reserve")
+PHASE_SET_RULES_ID = "lab02-lab03-phase-set-rules-v1"
+PHASE_SET_SELECTOR_VERSION = "lab03-r04-phase-set-selector-v2"
+PHASE_SET_RESERVE_VERSION = "lab03-r04-phase-set-selector-v2-unanimous-reserve"
 ORACLE_VARIANT = "oracle-scenario-phase-v1"
 STATE_CONTRACT_VERSION = "lab03-state-contract-v2"
 GATE_VERSION = "lab03-r04-state-gate-v1"
@@ -50,7 +54,7 @@ def _number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def oracle_state(true_phase, *, cutoff_s, now_s, epsilon=0.0, seed=0, ambiguity=0.0):
+def oracle_state(true_phase, *, cutoff_s, now_s, epsilon=0.0, seed=0, ambiguity=0.0, q0_doubt=0.0):
     """Evaluator-side oracle: the agent's scenario stage mapped to a phase label.
 
     The evaluator calls this after the public snapshot is frozen. The returned
@@ -71,11 +75,20 @@ def oracle_state(true_phase, *, cutoff_s, now_s, epsilon=0.0, seed=0, ambiguity=
     # Ambiguity is drawn only for an undistorted phase, so its nominal frequency is (1 - epsilon) * ambiguity.
     ambiguous = (not noised) and random.Random(seed + 500000).random() < ambiguity
     phases = sorted({true_phase, CONFUSION[true_phase]}) if ambiguous else [delivered]
+    # Registered q0-doubt arm (own seed stream, seed + 600000): q0 is added to the delivered set so that the
+    # contract veto can be exercised under benign and active truth, including pairs the confusion table never
+    # produces (e.g. {q0, q4}). The true phase is not removed, so true_phase_included is unaffected.
+    if not (_number(q0_doubt) and 0 <= q0_doubt <= 1):
+        raise ValueError("q0_doubt must be in [0,1]")
+    doubted = random.Random(seed + 600000).random() < q0_doubt
+    if doubted:
+        phases = sorted(set(phases) | {"q0"})
     return {
         "schema_version": STATE_CONTRACT_VERSION, "variant": ORACLE_VARIANT,
         "oracle": True, "experimental": True, "transfer_accuracy_validated": False,
-        "phases": phases, "q_hat": None if ambiguous else PHASE_CODES[delivered], "unknown": False,
+        "phases": phases, "q_hat": None if len(phases) != 1 else PHASE_CODES[phases[0]], "unknown": False,
         "epsilon": epsilon, "noised": noised, "ambiguity": ambiguity, "ambiguous": ambiguous,
+        "q0_doubt": q0_doubt, "q0_doubted": doubted,
         "true_phase_included": true_phase in phases, "window_end_s": cutoff_s,
         "input_cutoff_s": cutoff_s, "requested_cutoff_s": cutoff_s, "source_decision_s": now_s,
         "clock_domain": "run_relative_common_perf_counter",
@@ -206,7 +219,7 @@ def decide(policy, snapshot, observation_cutoff_s, state, clock, seed):
         "prule": same_input_rule(clean, observation_cutoff_s, fallback, seed),
         "pstate": _state_action(state) if gate["admissible"] else None,
     }
-    uses_state = policy in ("Pstate", "PI_phase", "PI_set")
+    uses_state = policy in ("Pstate", "PI_phase", "PI_set", "PI_set_reserve")
     if policy == "P0":
         candidate, reason = "a0", "static_control"
     elif policy in ("PE", "PS"):
@@ -217,21 +230,33 @@ def decide(policy, snapshot, observation_cutoff_s, state, clock, seed):
         candidate, reason = candidates["pi_obs"]["selected_action"], candidates["pi_obs"]["reason"]
     elif policy == "Pstate":
         candidate, reason = (candidates["pstate"], "state_table") if candidates["pstate"] else ("a0", "state_unavailable")
-    elif policy == "PI_set":
+    elif policy in ("PI_set", "PI_set_reserve"):
         c = candidates["pi_set"]
         candidate, reason = c["selected_action"], c["reason"]
-        if c["information_action"] is None and reason != "benign_phase":
-            labels = normalize_phases(phases) if phases is not None else None
+        labels = normalize_phases(phases) if phases is not None else None
+        if labels is not None and len(labels) > 1 and "q0" in labels:
+            # Contract veto: q0 in the validated delivered set withholds any mutation before preference,
+            # tie or reserve. Triggered by set membership, never by a positive probability tail.
+            candidate, reason = "a0", "benign_phase_possible"
+        elif c["information_action"] is None and reason != "benign_phase":
             if labels is not None and len(labels) == 1 and candidates["pstate"] is not None:
                 candidate, reason = candidates["pstate"], reason + "_reserve_pstate"
+            elif labels is not None and len(labels) > 1 and policy == "PI_set_reserve" and _state_action_set(state):
+                candidate, reason = _state_action_set(state), reason + "_reserve_pstate_unanimous"
             elif labels is not None and len(labels) > 1:
-                unanimous = _state_action_set(state)
-                if unanimous is not None:
-                    candidate, reason = unanimous, reason + "_reserve_pstate_unanimous"
-                else:
-                    candidate, reason = "a0", "no_justified_choice_multiphase"
+                candidate, reason = "a0", "no_justified_choice_multiphase"
             else:
                 candidate, reason = "a0", reason + "_no_reserve"
+        phase_set_rule = {
+            "rules_id": PHASE_SET_RULES_ID,
+            "selector_version": PHASE_SET_SELECTOR_VERSION if policy == "PI_set" else PHASE_SET_RESERVE_VERSION,
+            "information_basis_present": c["information_action"] is not None,
+            "unique_information_preference": c["reason"] == "information_preference",
+            "information_rule_action": c["selected_action"], "information_rule_reason": c["reason"],
+            "q0_veto": reason == "benign_phase_possible",
+            "reserve_branch": reason if reason.endswith(("_reserve_pstate", "_reserve_pstate_unanimous")) else None,
+            "phase_set_size": len(labels) if labels is not None else None,
+        }
     else:
         candidate, reason = candidates["pi_phase"]["selected_action"], candidates["pi_phase"]["reason"]
         # Abstention of the information rule resolves through the frozen Pstate reserve.
@@ -240,6 +265,8 @@ def decide(policy, snapshot, observation_cutoff_s, state, clock, seed):
             if reserve is not None:
                 candidate, reason = reserve, reason + "_reserve_pstate"
     action = candidate if not uses_state or gate["admissible"] else "a0"
+    if policy not in ("PI_set", "PI_set_reserve"):
+        phase_set_rule = None
     return {
         "controller_version": "lab03-r04", "policy": policy, "experimental": True,
         "transfer_accuracy_validated": False, "decision_s": now_s,
@@ -249,5 +276,6 @@ def decide(policy, snapshot, observation_cutoff_s, state, clock, seed):
         "reason": reason if (not uses_state or gate["admissible"]) else "state_gate_rejected",
         "fallback": fallback, "candidates": candidates,
         "state_table_version": STATE_TABLE_VERSION, "phase_set_selector_version": PHASE_SET_SELECTOR_VERSION,
+        "phase_set_rule": phase_set_rule,
         "selector_input_sha256": hashlib.sha256(json.dumps(clean, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
     }
