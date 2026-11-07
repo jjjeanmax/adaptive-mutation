@@ -65,6 +65,20 @@ class ExecutedReserveTests(unittest.TestCase):
         self.assertEqual((obs["reason"], obs["candidates"]["pi_obs"]["information_action"]), ("incomparable", None))
         self.assertEqual(sup.reserve_executed(obs, obs["candidates"]["pi_obs"]), "random_fallback")
 
+    def test_phase_independent_policy_mutating_without_a_state_record_is_a_reserve(self):
+        from tests.test_phase_set_v2 import c3_events, decide
+        absent = decide("PI_obs", c3_events(), None)  # no state record: the contract is rejected, PI_obs does not use it
+        self.assertFalse(absent["state_gate"]["admissible"])
+        self.assertFalse(absent["state_used"])
+        self.assertIn(absent["selected_action"], ("aE", "aS"))
+        self.assertIsNone(absent["candidates"]["pi_obs"]["information_action"])
+        self.assertEqual(sup.reserve_executed(absent, absent["candidates"]["pi_obs"]), "random_fallback")
+        per = sup.analyse_records([{"spec": {"policy": "PI_obs"}, "controller_decision": absent}])
+        self.assertEqual((per["pi_obs"]["own_reserve_used"], dict(per["pi_obs"]["own_reserve_kinds"])), (1, {"random_fallback": 1}))
+        withheld = decide("PI_set", c3_events(), None)  # the state-using policy is withheld: a0, no reserve
+        self.assertEqual((withheld["selected_action"], withheld["state_used"]), ("a0", True))
+        self.assertIsNone(sup.reserve_executed(withheld, withheld["candidates"]["pi_set"]))
+
 
 class PilotTests(unittest.TestCase):
     def test_second_pilot_exact_oracle_denominators(self):

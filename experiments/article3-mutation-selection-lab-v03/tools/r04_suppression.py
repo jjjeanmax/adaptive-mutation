@@ -76,12 +76,15 @@ def reserve_executed(decision, candidate=None):
 
     A mutation executed while the selector had no information choice is a reserve by definition: ``pstate`` when the
     final reason carries the Pstate reserve suffix (or the reserve branch is set), ``random_fallback`` otherwise (the
-    common seeded fallback of the phase-independent selector, recorded in ``fallback``). An inadmissible contract or a
-    final a0 is never a reserve. The candidate's own ``fallback_used`` is not consulted: a PI_set candidate falls back
+    common seeded fallback of the phase-independent selector, recorded in ``fallback``). A final a0 is never a reserve;
+    an inadmissible contract withholds only the state-using policies, so a phase-independent policy that mutated with
+    the state record absent still counts. The candidate's own ``fallback_used`` is not consulted: a PI_set candidate falls back
     to a0 while the executed policy may still take the Pstate reserve for a single phase."""
     admissible = bool((decision.get("state_gate") or {}).get("admissible", True))
     action = decision.get("selected_action")
-    if not admissible or action == "a0":
+    # The contract refusal withholds mutations only of the state-using policies; a phase-independent policy
+    # (state_used False) executes its fallback regardless of the state record, and that is a reserve too.
+    if action == "a0" or (decision.get("state_used") and not admissible):
         return None
     reason = decision.get("reason") or ""
     branch = (decision.get("phase_set_rule") or {}).get("reserve_branch")
