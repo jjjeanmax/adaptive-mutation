@@ -616,6 +616,13 @@ def verify(output):
     p, plan = read(output/"protocol.json"), read(output/"plan.json")
     issues, rows, hashes = [], [], {}
     executed = [spec for spec in plan if (output/"runs"/(spec["run_id"]+".json")).exists()]
+    # The run directory must contain nothing but planned episodes: a file whose name is not in the plan is a
+    # discrepancy, not an extra record (review of 8 November, third round).
+    planned_names = {spec["run_id"] + ".json" for spec in plan}
+    present_names = sorted(f.name for f in (output/"runs").glob("*.json")) if (output/"runs").exists() else []
+    for name in present_names:
+        if name not in planned_names:
+            issues.append(["runs", "unplanned_run_file:" + name])
     for spec in executed:
         file = output/"runs"/(spec["run_id"]+".json")
         hashes[file.name] = digest(file)
@@ -708,6 +715,8 @@ def verify(output):
               "multiphase_families": len({(x["case"], x["block"]) for x in rows if x["phase_set_size"] > 1}),
               "families": len({(x["case"], x["block"]) for x in rows}),
               "blocks": p["blocks"], "stopping": stopping,
+              "run_files": {"planned": len(plan), "executed": len(executed), "present": len(present_names),
+                            "unplanned": [n for n in present_names if n not in planned_names]},
               "oracle_vs_agent_log_disagreements": sum(x["logged_stage"] is not None and x["logged_stage"] != x["stage"] for x in rows),
               "rows": rows, "verification_issues": issues, "raw_sha256": hashes, "freeze_sha256": digest(output/"freeze.json"),
               "limitations": read(output/"protocol.json")["not_claimed"],

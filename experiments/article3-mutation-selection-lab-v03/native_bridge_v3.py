@@ -84,6 +84,8 @@ def bridge_native(native_events, reg, cutoff_s):
         event = {"event_id": "bridge:" + eid, "source": "native_bridge", "occurred_s": raw.get("occurred_s", received),
                  "received_s": received, "status": 200, "resource_id": resource, "target": "native",
                  "session_key": raw.get("session_key"),
+                 # the source epoch travels with the event: entity binding rejects another epoch of the same SID
+                 "session_source_epoch": raw.get("session_source_epoch", raw.get("source_epoch")),
                  "bridge": {"bridge_version": BRIDGE_VERSION, "registry_version": reg["version"], "native_event_id": eid,
                             "native_kind": raw.get("kind"), "target_scope_id": raw.get("target_scope_id"),
                             "evidence": entry["evidence"], "dependencies": entry["dependencies"]}}

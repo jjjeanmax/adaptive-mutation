@@ -8,6 +8,7 @@
 """
 import json
 import random
+import shutil
 import sys
 import tempfile
 import unittest
@@ -157,6 +158,18 @@ class EndToEndStopTests(unittest.TestCase):
                               len(stopping["planned_not_run"]), stopping["discordant_pairs"]), (True, 0, 2, 4, 1))
             self.assertEqual(summary["paired_relevance_PI_phase_minus_Pstate"]["(1,0)"], 1)
             self.assertEqual(json.loads((out / "protocol.json").read_text(encoding="utf-8"))["blocks"], 3)
+            self.assertEqual(summary["run_files"], {"planned": 6, "executed": 2, "present": 2, "unplanned": []})
+            # an unplanned file in runs/ is a discrepancy of verify, never an extra record (third review round)
+            copy = Path(tmp) / "series_extra"
+            shutil.copytree(out, copy)
+            (copy / "summary.json").unlink()
+            (copy / "runs" / "999_unplanned_extra_episode.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                pilot.verify(copy)
+            extra = pilot.read(copy / "summary.json")
+            self.assertIn(["runs", "unplanned_run_file:999_unplanned_extra_episode.json"], extra["verification_issues"])
+            self.assertEqual(extra["run_files"]["unplanned"], ["999_unplanned_extra_episode.json"])
+            self.assertEqual(extra["episodes"], 2)
 
 
 if __name__ == "__main__":

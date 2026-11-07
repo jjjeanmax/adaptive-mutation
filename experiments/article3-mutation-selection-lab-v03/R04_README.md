@@ -67,14 +67,17 @@ python tools/r04_report.py results/r04/new_run/summary.json
 параметрами правила.
 
 ```bash
-python run_r04_pilot.py freeze results/r04/main_eps0 --epsilon 0.0 --blocks 40 --stop-discordant 40
-python run_r04_pilot.py freeze results/r04/main_rho --ambiguity 0.5 --blocks 40 --stop-discordant 40
+python run_r04_pilot.py freeze results/r04/main_eps0 --epsilon 0.0 --blocks 40 --stop-discordant 43
+python run_r04_pilot.py freeze results/r04/main_rho --ambiguity 0.5 --blocks 40 --stop-discordant 43
 python run_r04_pilot.py collect results/r04/main_eps0
 python run_r04_pilot.py verify results/r04/main_eps0
 python tools/r04_plan.py results/r04/main_eps0/summary.json
 ```
 
-Без `--blocks` и `--stop-discordant` план совпадает с двухблочным планом пилотов в точности.
+Порог 43 и предел 40 блоков — решение команды от 8 ноября (R04_DESIGN.md, раздел 8: порог покрывает перелёт за целый блок,
+ориентир по пилотной частоте около 29 блоков, 1827 эпизодов на плечо). Без `--blocks` и `--stop-discordant` сохраняется
+прежняя двухблочная раскладка для заданного набора политик: сейчас 9 политик и 126 эпизодов, в опубликованных пилотах было
+7 политик и 98.
 
 ## Пилот r04‑1 (Windows, ε = 0): результат и исправления
 

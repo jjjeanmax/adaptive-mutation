@@ -68,6 +68,23 @@ def sign_test_power(m, pi, alpha):
     return (1.0 - binom_cdf(c_hi - 1, m, pi)) + binom_cdf(c_lo, m, pi)
 
 
+def power_table(m, pi, alpha, upto):
+    """Power of the exact sign test for every discordant count from m to upto (it is not monotone in the count)."""
+    return {k: sign_test_power(k, pi, alpha) for k in range(m, upto + 1)}
+
+
+def block_safe_threshold(m, pi, alpha, power, overshoot, limit=5000):
+    """Smallest threshold t >= m such that every count in [t, t + overshoot] reaches the power.
+
+    Collection stops only after a completed block, so the final discordant count may exceed the threshold by up to
+    ``overshoot`` pairs (cases per block minus one); the power of the exact discrete test is not monotone in the
+    count, so the plan threshold must cover the whole crossing range, not only its lower end."""
+    for t in range(m, limit):
+        if all(sign_test_power(k, pi, alpha) >= power for k in range(t, t + overshoot + 1)):
+            return t
+    return None
+
+
 def min_discordant(pi, alpha, power, limit=5000):
     """Smallest m with sign_test_power(m, pi, alpha) >= power; None if not reached below ``limit``."""
     for m in range(1, limit + 1):
@@ -97,12 +114,17 @@ def contrast_policies(key):
     return a, b
 
 
-def plan(summary, contrasts, alpha, power, pis, conf=0.95):
+def plan(summary, contrasts, alpha, power, pis, conf=0.95, policies=9):
     rows = summary["rows"]
     k = len(contrasts)
     per_test_alpha = alpha / k
+    cases = len({x["case"] for x in rows})
+    pilot_blocks = len({x["block"] for x in rows})
+    overshoot = max(cases - 1, 0)
     out = {"scope": summary.get("scope"), "episodes": summary.get("episodes"), "alpha_family": alpha,
-           "alpha_per_contrast": per_test_alpha, "power": power, "assumed_splits": list(pis), "contrasts": {}}
+           "alpha_per_contrast": per_test_alpha, "power": power, "assumed_splits": list(pis), "contrasts": {},
+           "cases": cases, "pilot_blocks": pilot_blocks, "overshoot": overshoot, "policies_in_series": policies,
+           "episodes_per_block": cases * policies}
     for key in contrasts:
         a, b = contrast_policies(key)
         cells, discordant = recount(rows, a, b)
@@ -112,15 +134,29 @@ def plan(summary, contrasts, alpha, power, pis, conf=0.95):
         d = cells["(1,0)"] + cells["(0,1)"]
         p_d = d / pairs if pairs else None
         lo, hi = clopper_pearson(d, pairs, conf) if pairs else (None, None)
+        pairs_per_block = pairs / pilot_blocks if pilot_blocks else None  # verifiable families per block in the pilot
         sizes = {}
         for pi in pis:
             m = min_discordant(pi, per_test_alpha, power)
-            sizes[str(pi)] = {"m_discordant": m,
-                              "families_point": (math.ceil(m / p_d) if m is not None and p_d else None),
-                              "families_lower_bound": (math.ceil(m / lo) if m is not None and lo else None)}
+            t = block_safe_threshold(m, pi, per_test_alpha, power, overshoot) if m is not None else None
+
+            def need(count, rate):
+                return math.ceil(count / rate) if count is not None and rate else None
+
+            def blocks(n_pairs):
+                return math.ceil(n_pairs / pairs_per_block) if n_pairs is not None and pairs_per_block else None
+
+            pairs_point, pairs_low = need(t, p_d), need(t, lo)
+            sizes[str(pi)] = {"m_discordant": m, "threshold": t,
+                              "power_by_count": ({str(c): round(v, 4) for c, v in power_table(m, pi, per_test_alpha, (t or m) + overshoot).items()}
+                                                 if m is not None else {}),
+                              "pairs_point": pairs_point, "blocks_point": blocks(pairs_point),
+                              "episodes_point": (blocks(pairs_point) * cases * policies if blocks(pairs_point) is not None else None),
+                              "pairs_lower_bound": pairs_low, "blocks_lower_bound": blocks(pairs_low)}
         out["contrasts"][key] = {"policies": [a, b], "cells": cells, "stored_cells_consistent": consistent,
                                  "pairs_defined": pairs, "discordant": d, "p_discordant": p_d,
-                                 "p_discordant_interval": [lo, hi], "discordant_families": discordant, "sizes": sizes}
+                                 "p_discordant_interval": [lo, hi], "pairs_per_block": pairs_per_block,
+                                 "discordant_families": discordant, "sizes": sizes}
     return out
 
 
@@ -141,12 +177,18 @@ def render(result, path):
         lines.append(f"| {key.replace('paired_relevance_', '')} | {c['pairs_defined']} | {c['cells']['(1,0)']} | {c['cells']['(0,1)']} | "
                      f"{c['discordant']} | {fmt(c['p_discordant'])} | [{fmt(lo)}; {fmt(hi)}] | {fams} | "
                      f"{'совпадает' if c['stored_cells_consistent'] else 'РАСХОЖДЕНИЕ'} |")
-    lines += ["", "| Контраст | π (допущение) | m несогласованных пар | N семей по точечной p_d | N семей по нижней границе p_d |",
-              "|---|---|---|---|---|"]
+    lines += ["", f"Порог останова покрывает перелёт до {result['overshoot']} пар (остановка после целого блока из {result['cases']} условий); "
+              f"пар с определённой релевантностью на блок — по пилоту; эпизодов на блок {result['episodes_per_block']} "
+              f"({result['cases']} условий × {result['policies_in_series']} политик).", "",
+              "| Контраст | π (допущение) | m | Порог t | Мощность при t…t+перелёт | N пар по точечной p_d | Блоков | Эпизодов | N пар по нижней границе p_d | Блоков |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
     for key, c in result["contrasts"].items():
         for pi, s in c["sizes"].items():
-            lines.append(f"| {key.replace('paired_relevance_', '')} | {pi} | {fmt(s['m_discordant'])} | {fmt(s['families_point'])} | "
-                         f"{fmt(s['families_lower_bound'])} |")
+            span = [v for k_, v in s["power_by_count"].items() if s["threshold"] is not None and int(k_) >= s["threshold"]]
+            pw = f"{min(span):.3f}–{max(span):.3f}" if span else "—"
+            lines.append(f"| {key.replace('paired_relevance_', '')} | {pi} | {fmt(s['m_discordant'])} | {fmt(s['threshold'])} | {pw} | "
+                         f"{fmt(s['pairs_point'])} | {fmt(s['blocks_point'])} | {fmt(s['episodes_point'])} | "
+                         f"{fmt(s['pairs_lower_bound'])} | {fmt(s['blocks_lower_bound'])} |")
     lines.append("")
     return "\n".join(lines)
 
@@ -158,12 +200,13 @@ def main():
     ap.add_argument("--power", type=float, default=0.8)
     ap.add_argument("--pi", type=float, nargs="+", default=[0.75, 0.9], help="assumed P(discordant pair favours PI_phase)")
     ap.add_argument("--contrasts", nargs="+", default=list(PRIMARY_CONTRASTS))
+    ap.add_argument("--policies", type=int, default=9, help="policies per family in the planned series (episodes per block)")
     ap.add_argument("--json", help="write the machine-readable plan here")
     args = ap.parse_args()
     results = {}
     for s in args.summaries:
         summary = json.loads(Path(s).read_text(encoding="utf-8"))
-        results[s] = plan(summary, args.contrasts, args.alpha, args.power, args.pi)
+        results[s] = plan(summary, args.contrasts, args.alpha, args.power, args.pi, policies=args.policies)
         print(render(results[s], s))
     if args.json:
         Path(args.json).write_bytes(json.dumps(results, ensure_ascii=False, indent=1).encode("utf-8"))

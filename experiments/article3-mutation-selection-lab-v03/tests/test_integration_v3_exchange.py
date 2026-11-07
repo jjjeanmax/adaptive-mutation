@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import integration_v3 as integ  # noqa: E402
-from tests.test_hypotheses_v2 import snap  # noqa: E402
+from tests.test_hypotheses_v2 import snap, use  # noqa: E402
 from tests.test_integration_v3 import (CLOCK, CUTOFF, FIXTURE, NOW, P_Q3, RECEIVED, REG, UNCONFIGURED, adapt,  # noqa: E402
                                        c2_events, decide, envelope, v4_row)
 
@@ -85,6 +85,27 @@ class ProducerConstraintTests(unittest.TestCase):
             self.assertEqual(d["selected_action"], "a0", policy)
         self.assertEqual(out["decisions"]["PI_six_point"]["reason"], "profile_unconfigured")
         self.assertEqual(out["decisions"]["PI_six_point"]["phase_set_rule"]["diagnostic_action"], "aE")
+
+    def test_bridged_event_keeps_its_source_epoch_and_a_foreign_epoch_does_not_bind(self):
+        row = v4_row(P_Q3, state=3)
+        row["identity"].update({"source_family": "api", "session_source_epoch": {"boot": "b1", "producer": "p1"}})
+        row["session_key"] = integ.lab02_support_session_id(row["identity"])
+        base = [use("collect_job", "u1", 0.2, session_key="s1"), use("collect_job", "u2", 0.3, session_key="s1")]
+
+        def native(epoch):
+            return [{"event_id": "n1", "kind": "inventory", "target_scope_id": "scope-R2", "session_key": "s1", "received_s": 0.4,
+                     "occurred_s": 0.39, "status": "ok", "observed_versions": {"endpoint_version": 1}, "session_source_epoch": epoch}]
+
+        kw = dict(received_s=RECEIVED, observation_cutoff_s=CUTOFF, controller_clock_domain=CLOCK, profile=FIXTURE, registry=REG,
+                  clock=lambda: NOW)
+        same = integ.diagnostic_exchange(row, envelope(row), snap(base), native_events=native({"boot": "b1", "producer": "p1"}), **kw)
+        self.assertEqual(same["bridge"]["events"], 1)
+        self.assertEqual(same["decisions"]["PI_six_point"]["phase_set_rule"]["diagnostic_action"], "aE")
+        other = integ.diagnostic_exchange(row, envelope(row), snap(base), native_events=native({"boot": "b2", "producer": "p1"}), **kw)
+        binding = other["decisions"]["PI_six_point"]["phase_set_rule"]["entity_binding"]
+        self.assertEqual((binding["bound"], binding["epoch_foreign"]), (2, 1))
+        self.assertEqual(other["decisions"]["PI_six_point"]["phase_set_rule"]["diagnostic_action"], "a0")
+        self.assertEqual(other["actions_executed"], [])
 
     def test_example_producer_record_is_consistent_with_the_adapter(self):
         example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
