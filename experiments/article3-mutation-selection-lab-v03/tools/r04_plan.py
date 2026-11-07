@@ -174,8 +174,39 @@ def sensitivity(pis, p_ds, alpha, power, overshoot, pairs_per_block, cases, poli
     return rows
 
 
+def registered_plan_sensitivity(threshold, max_blocks, pairs_per_block, pis, p_ds, alpha, overshoot):
+    """The registered plan held fixed (threshold and block cap): its power over the crossing range for each assumed
+    split pi, and for each discordant rate p_d the expected number of blocks to reach the threshold and the probability
+    of reaching it within the cap, the verifiable pairs of the cap being modelled as Bin(cap * pairs_per_block, p_d)."""
+    power_rows = []
+    for pi in pis:
+        span = [sign_test_power(k, pi, alpha) for k in range(threshold, threshold + overshoot + 1)]
+        power_rows.append({"pi": pi, "power_min": min(span), "power_max": max(span)})
+    n = int(round(max_blocks * pairs_per_block)) if pairs_per_block else 0
+    reach_rows = []
+    for pd in p_ds:
+        expected_blocks = math.ceil(threshold / (pd * pairs_per_block)) if pd and pairs_per_block else None
+        reach = (1.0 - binom_cdf(threshold - 1, n, pd)) if n else None
+        reach_rows.append({"p_d": pd, "expected_blocks": expected_blocks,
+                           "within_cap": expected_blocks is not None and expected_blocks <= max_blocks,
+                           "p_reach_within_cap": reach})
+    return {"threshold": threshold, "max_blocks": max_blocks, "pairs_in_cap": n, "power_by_pi": power_rows, "reach_by_rate": reach_rows}
+
+
+def render_registered(reg):
+    lines = [f"### Зарегистрированный план (порог {reg['threshold']}, предел {reg['max_blocks']} блоков, до {reg['pairs_in_cap']} проверяемых пар): "
+             "мощность по π и достижимость порога по частоте", "", "| π (допущение) | Мощность при порог…порог+перелёт |", "|---|---|"]
+    for r in reg["power_by_pi"]:
+        lines.append(f"| {r['pi']} | {r['power_min']:.3f}–{r['power_max']:.3f} |")
+    lines += ["", "| p_d (частота несогласованных пар) | Ожидаемых блоков до порога | В пределе | P(порог достигнут в пределе) |", "|---|---|---|---|"]
+    for r in reg["reach_by_rate"]:
+        lines.append(f"| {r['p_d']} | {fmt(r['expected_blocks'])} | {'да' if r['within_cap'] else 'нет'} | {fmt(r['p_reach_within_cap'])} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def render_sensitivity(rows, alpha, power):
-    lines = [f"### Чувствительность объёма к π и к частоте несогласованных пар (α на контраст {alpha:.4f}, мощность {power})", "",
+    lines = [f"### Требуемый объём альтернативных планов: порог выбирается заново для каждого π (α на контраст {alpha:.4f}, мощность {power})", "",
              "| π | m | порог t | p_d | N пар | Блоков | Эпизодов |", "|---|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['pi']} | {fmt(r['m'])} | {fmt(r['threshold'])} | {r['p_d']} | {fmt(r['pairs'])} | {fmt(r['blocks'])} | {fmt(r['episodes'])} |")
@@ -225,6 +256,8 @@ def main():
     ap.add_argument("--contrasts", nargs="+", default=list(PRIMARY_CONTRASTS))
     ap.add_argument("--policies", type=int, default=9, help="policies per family in the planned series (episodes per block)")
     ap.add_argument("--sensitivity", action="store_true", help="also print the size over a grid of pi and p_d")
+    ap.add_argument("--registered-threshold", dest="registered_threshold", type=int, default=43, help="threshold of the registered plan")
+    ap.add_argument("--registered-max-blocks", dest="registered_max_blocks", type=int, default=40, help="block cap of the registered plan")
     ap.add_argument("--p-discordant", dest="p_discordant", type=float, nargs="+", default=[0.067, 0.2, 0.3, 0.4],
                     help="discordant-pair rates for the sensitivity grid (pairs per block come from the summary)")
     ap.add_argument("--json", help="write the machine-readable plan here")
@@ -241,6 +274,10 @@ def main():
                                primary["pairs_per_block"], res["cases"], args.policies)
             res["sensitivity"] = rows
             print(render_sensitivity(rows, res["alpha_per_contrast"], args.power))
+            reg = registered_plan_sensitivity(args.registered_threshold, args.registered_max_blocks, primary["pairs_per_block"],
+                                              args.pi, args.p_discordant, res["alpha_per_contrast"], res["overshoot"])
+            res["registered_plan"] = reg
+            print(render_registered(reg))
     if args.json:
         Path(args.json).write_bytes(json.dumps(results, ensure_ascii=False, indent=1).encode("utf-8"))
     bad = [s for s, r in results.items() for c in r["contrasts"].values() if not c["stored_cells_consistent"]]

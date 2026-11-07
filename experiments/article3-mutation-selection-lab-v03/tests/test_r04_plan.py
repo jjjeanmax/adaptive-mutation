@@ -45,6 +45,22 @@ class ExactTestTests(unittest.TestCase):
         self.assertEqual(next(r for r in rows if r['pi'] == 0.9 and r['p_d'] == 0.3)['blocks'], 12)
         self.assertIn('| 0.75 | 40 | 43 | 0.3 | 144 | 29 | 1827 |', r04_plan.render_sensitivity(rows, 0.05 / 3, 0.8))
 
+    def test_registered_plan_sensitivity_holds_threshold_and_cap_fixed(self):
+        reg = r04_plan.registered_plan_sensitivity(43, 40, 5.0, [0.7, 0.75, 0.8], [0.2, 0.3], 0.05 / 3, 6)
+        p07 = next(r for r in reg['power_by_pi'] if r['pi'] == 0.7)
+        self.assertAlmostEqual(p07['power_min'], 0.548, places=3)
+        self.assertAlmostEqual(p07['power_max'], 0.642, places=3)
+        p075 = next(r for r in reg['power_by_pi'] if r['pi'] == 0.75)
+        self.assertAlmostEqual(p075['power_min'], 0.810, places=3)
+        self.assertEqual(reg['pairs_in_cap'], 200)
+        r03 = next(r for r in reg['reach_by_rate'] if r['p_d'] == 0.3)
+        self.assertEqual((r03['expected_blocks'], r03['within_cap']), (29, True))
+        self.assertGreater(r03['p_reach_within_cap'], 0.99)
+        r02 = next(r for r in reg['reach_by_rate'] if r['p_d'] == 0.2)
+        self.assertEqual((r02['expected_blocks'], r02['within_cap']), (43, False))
+        self.assertAlmostEqual(r02['p_reach_within_cap'], 0.324, places=2)
+        self.assertIn('| 0.7 | 0.548–0.642 |', r04_plan.render_registered(reg))
+
     def test_clopper_pearson_known_values(self):
         lo, hi = r04_plan.clopper_pearson(3, 10)
         self.assertAlmostEqual(lo, 0.0667, places=3)
