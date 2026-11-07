@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+from threading import Event
 import unittest
 from unittest.mock import patch
 
@@ -149,17 +150,30 @@ class NativeV4cAdapterTests(unittest.TestCase):
         self.assertEqual(value["required_capture_seconds"],35.)
 
     def test_final_poll_without_next_cadence_slot_still_must_preserve_reserved_margin(self):
-        original = self.f.poll
-        def slow_last(query, *args, **kwargs):
-            value = original(query, *args, **kwargs)
-            if query["asset_id"] == "INTERNAL" and self.f.calls["INTERNAL"] == 12:
-                self.f.timer.sleep(3.6)
+        # Both sources share a virtual clock. Advancing it inside one reader
+        # can instead span the other source's final clock query and test the
+        # .25s clock guard. Finish BOTH capsules before adding only the final
+        # return/retention tail, while the final poll is still in progress.
+        original = comparison.ActualClockChannel.capsule
+        DMZ_final_clock_complete = Event()
+        def slow_final_clock_return(channel):
+            value = original(channel)
+            if len(channel.capsules) == adapter.NativeCollectionPolicyV4c().clock_capsules_per_asset:
+                if channel.asset == "DMZ":
+                    DMZ_final_clock_complete.set()
+                else:
+                    self.assertTrue(DMZ_final_clock_complete.wait(5), "DMZ final clock did not complete")
+                    self.f.timer.sleep(3.6)
             return value
-        self.f.poll = slow_last
-        result = self.collect(); self.assertEqual(result.status,"HOLD")
+        with patch.object(comparison.ActualClockChannel, "capsule", slow_final_clock_return):
+            result = self.collect()
+        self.assertEqual(result.status,"HOLD")
         self.assertEqual(self.f.calls,{"DMZ":12,"INTERNAL":12})
         inner=json.loads((result.directory/"comparison-engine/result.json").read_bytes())
-        self.assertTrue(inner["status"].startswith("complete_native_V4b"))
+        self.assertTrue(inner["status"].startswith("complete_native_V4b"), inner["failure"])
+        self.assertIsNone(inner["failure"])
+        outer=json.loads((result.directory/"result.json").read_bytes())
+        self.assertEqual(outer["failure"]["reason"], "actual_final_native_poll_or_clock_consumed_reserved_source_margin")
         final=json.loads((result.directory/"actual-completed-source-budget.json").read_bytes())
         self.assertGreater(final["last_poll_and_clock_tail_seconds"],3.5)
 
