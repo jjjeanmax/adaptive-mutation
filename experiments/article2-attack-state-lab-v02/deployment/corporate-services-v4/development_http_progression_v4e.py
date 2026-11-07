@@ -2,10 +2,11 @@
 
 Bounded own-account HTTP progression; controls and receipts are never GT.
 
-Closed local catalog -> three actual failed own LDAP logins -> successful own
-login -> owned reads. Every advance requires a complete, correlated response;
-failed effects remain failed. An independent genuine API batch is necessary
-to establish server effects and their reference-clock intervals.
+Closed local catalog -> reserved own-account LDAP failures (one in the default
+progression plan) -> successful own login -> owned reads. Every advance requires
+a complete, correlated response; failed effects remain failed. An independent
+genuine API batch is necessary to establish server effects and their
+reference-clock intervals.
 """
 from __future__ import annotations
 import argparse
