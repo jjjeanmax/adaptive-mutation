@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "source_archive": "article2_final_20261101T182938Z.tar.gz",
+  "source_model_path": "article2_final_20261101T182938Z/models.json",
+  "source_method_path": "article2_final_20261101T182938Z/source_snapshot/method.py",
+  "source_model_lab_id": "lab02",
+  "source_model_code_revision": "r05",
+  "source_final_validation_revision": "r06",
+  "source_model_frozen_before_test_utc": "2026-10-31T21:02:16Z",
+  "frozen_models_sha256": "79f1718de454bb5322161519951da608d2bf565dbbd5a91c737daada23c128e7",
+  "lab02_method_sha256": "d4670df5efb8580e055ed3fe903d1605d4c5bedc72b7a74a22d42b59402ef0f0",
+  "source_selection": "P1-reaction and P0-matched as constructed in source_snapshot/final_validation.py:estimators",
+  "adapter_version": "lab03-frozen-shadow-v1",
+  "model_or_method_modified": false,
+  "fit_or_calibrate_called": false,
+  "role": "recorded_shadow_not_policy_input",
+  "window_s": 0.2,
+  "window_source": "source_snapshot/FINAL_PROTOCOL.json window_s",
+  "window_rationale": "Frozen count-feature definitions and training/evaluation granularity; not a newly optimized lab03 window.",
+  "settings_source": "models.json P1-reaction_settings, also used for P0-matched",
+  "settings": {
+    "horizon": 4.0,
+    "alpha": 0.5,
+    "lambda_min": 0.15,
+    "lambda_max": 0.6,
+    "theta_u": 0.35,
+    "theta_m": 0.05,
+    "theta_fast": 0.92,
+    "confirmations": 1,
+    "max_age": 2.0,
+    "min_context_pairs": 8,
+    "detection_horizon": 1.5,
+    "weight_rule": "constant"
+  },
+  "reaction_horizon_source": "Previously selected on lab02 validation among [1,2,4] seconds; no claim of lab03 optimality.",
+  "source_mask": [
+    1,
+    0,
+    0
+  ],
+  "missing_collectors": [
+    "auth",
+    "flow"
+  ],
+  "source_mask_meaning": "HTTP collector implemented; auth and flow collectors absent. Source availability is not inferred from event silence.",
+  "latency_feature": "server handler elapsed milliseconds; client RTT is excluded",
+  "byte_feature": "serialized response body length; not request size or wire bytes",
+  "context_variant": "P1-reaction-aE-only",
+  "supported_action_types": [
+    "aE"
+  ],
+  "omitted_action_types": [
+    "aS"
+  ],
+  "altered_control_context": true,
+  "context_exclusion_reason": "Original reaction matching uses endpoint identity and cannot represent a route-only mutation at an unchanged endpoint.",
+  "validation_context_separate_from_frozen_features": true,
+  "timing": "causal on-demand shadow; actual decision_s is measured at evaluation, not retroactively assigned to window boundary",
+  "transfer_accuracy_validated": false,
+  "actual_target_schema": "Real server identity: stable or endpoint-N; paths remain paths.",
+  "lookup_feature_transfer_limit": "The new catalog is served by target=stable; unchanged lab02 counts post_change_lookups only for target=registry. No synthetic registry target is created, so catalog lookups do not increment that frozen reaction feature.",
+  "transport_failure_transfer_limit": "A closed old TCP port yields no server HTTP event. Client status 0 remains separate; no 409 or server latency is fabricated.",
+  "occurred_time_semantics": "Event emit time after handler processing, matching lab02; actual request start is separately request_started_s and excluded.",
+  "validation_context": {
+    "function": "adapter.validation_context",
+    "mutation_identity": "Confirmed mutation plus affected_resource_ids recorded at commit time",
+    "aE_match": "2xx after completion for exact resource_id and target==mutation.to",
+    "aS_match": "2xx after completion for exact resource_id and binding_version==mutation.binding_to",
+    "direct_recovery_requirement": "access_path==direct; gateway success is separately service availability evidence",
+    "no_actor_or_hidden_cache": true,
+    "no_current_config_lookup": true,
+    "injected_into_frozen_features": false
+  }
+}

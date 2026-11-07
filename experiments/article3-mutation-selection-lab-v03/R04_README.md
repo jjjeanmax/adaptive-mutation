@@ -88,6 +88,35 @@ PI_phase не лучше PI_obs. Сводки и архивы: `results/r04/pilo
 `results/r04/pilot02_eps_compare.md`. Это инженерный пилот, по две семьи на условие, без статистического
 вывода.
 
+## Воспроизведение проверки `verify` по зафиксированным результатам
+
+Каждый каталог `results/r04/<пилот>/` содержит `freeze.json` с SHA-256 всех исходников лаборатории на момент
+фиксации, точную копию этих исходников `source_snapshot/` и архив сырых записей `raw_runs.zip` (каталог
+`runs/`, 98 файлов). Команда `verify` требует, чтобы с хешами совпадали и копия, и текущие файлы каталога
+лаборатории. Документы `CHANGELOG.md`, `R04_README.md` и `R04_DESIGN.md` входят в хешируемый набор и были
+дополнены после сбора, поэтому при вершине ветки `verify` останавливается на `CHANGELOG.md`. Исполняемый код
+(`testbed_v2.py`, `hypotheses_v2.py`, `policies_v2.py`, `run_r04_pilot.py`, тесты) после пилота r04‑2 не
+менялся. Коммиты ветки, при которых совпадают все хеши фиксации:
+
+| Пилот | Коммит |
+|---|---|
+| `pilot01_eps0` | `f90def3` |
+| `pilot02_eps0.0` | `9c5b109` или `d604917` |
+| `pilot02_eps0.1` | `d604917` |
+| `pilot02_eps0.25` | `d604917` |
+
+Порядок проверки (пример для плеча ε = 0,1; `summary.json` удаляется, так как `verify` не перезаписывает файлы):
+
+```bash
+git worktree add --detach ../r04-verify d604917
+mkdir -p /tmp/p && cp -r results/r04/pilot02_eps0.1/. /tmp/p && rm /tmp/p/summary.json
+python -c "import zipfile; zipfile.ZipFile('/tmp/p/raw_runs.zip').extractall('/tmp/p')"
+cd ../r04-verify/experiments/article3-mutation-selection-lab-v03 && python run_r04_pilot.py verify /tmp/p
+```
+
+Выполнено 7 ноября 2026 года для всех четырёх пилотов: 0 замечаний проверки, 0 недействительных эпизодов,
+полученный `summary.json` совпал с зафиксированным по всем 98 строкам и сводным полям в каждом пилоте.
+
 ## Ограничения
 
 - На Windows в CPython 3.12 `time.monotonic()` имеет разрешение 15,6 мс; из-за этого 3 из 63 тестов r03

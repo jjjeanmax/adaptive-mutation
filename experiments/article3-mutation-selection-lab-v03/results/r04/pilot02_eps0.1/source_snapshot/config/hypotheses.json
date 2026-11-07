@@ -1,0 +1,84 @@
+{
+  "version": "lab03-hypotheses-0.2",
+  "scope": "information_selector_pilot",
+  "implementation": "hypotheses.py",
+  "input_contract": {
+    "snapshot_keys": ["events", "config"],
+    "config_keys": ["schemas", "endpoint_version", "binding_version"],
+    "evidence_predicate": "source=http AND access_path=direct AND method in {GET,POST} AND path has a work segment AND 200<=status<300 AND received_s<=cutoff_s",
+    "resource_source": "resource_id parsed from that actual HTTP event; configuration alone cannot instantiate a hypothesis",
+    "version_source": "versions of the correspondences actually used by that event; current configuration cannot fill missing event versions",
+    "version_types": {"e": "nonnegative integer excluding Boolean", "s": "opaque nonempty string; compared exactly, never parsed as a number"},
+    "phase_input": "The frozen lab02 estimator is evaluated separately in shadow mode; no ground-truth phase or substituted phase enters this engineering selector."
+  },
+  "catalogue": [
+    {
+      "resource_kind": "endpoint_job",
+      "operation": "Fixed /work path on a mutable network endpoint",
+      "dependencies": ["e"],
+      "effect_when_current_and_no_bypass": {"aE": 1, "aS": 0}
+    },
+    {
+      "resource_kind": "binding_job",
+      "operation": "Mutable /route/<version>/work binding on a fixed endpoint",
+      "dependencies": ["s"],
+      "effect_when_current_and_no_bypass": {"aE": 0, "aS": 1}
+    },
+    {
+      "resource_kind": "both_job",
+      "operation": "Mutable endpoint and mutable service binding",
+      "dependencies": ["e", "s"],
+      "effect_when_current_and_no_bypass": {"aE": 1, "aS": 1}
+    }
+  ],
+  "predicate_rules": [
+    {
+      "condition": "Receipt time is missing or nonfinite",
+      "handling": "Discard event from positive evidence and record an issue."
+    },
+    {
+      "condition": "Event is received after cutoff",
+      "handling": "Exclude it completely from this decision, even if occurred_s is earlier."
+    },
+    {
+      "condition": "Several resource IDs or version tuples are supported",
+      "handling": "Retain every distinct observed resource/version hypothesis. No hidden actor selection is performed."
+    },
+    {
+      "condition": "A required observed version differs from the current pre-action version",
+      "handling": "Mark already_stale; all proposed new invalidation indicators for that hypothesis are zero."
+    },
+    {
+      "condition": "Required observed or current version is missing, or schema is unknown",
+      "handling": "Retain uncertainty; no positive effect indicator is issued."
+    },
+    {
+      "condition": "gateway_available=true",
+      "handling": "Append an empty-dependency path. Both positive indicators are zero. Gateway availability is the same for every client."
+    },
+    {
+      "condition": "gateway_available is absent or not Boolean",
+      "handling": "Treat an unaffected route as possible and record an issue."
+    },
+    {
+      "condition": "gateway_available=false",
+      "handling": "The stable gateway route must actually be absent for every client; discovery remains accessible to every client."
+    }
+  ],
+  "selection": {
+    "dependency_key": "<e_or_s>:<resource_id>:<observed_version>",
+    "effect_key": "<e_or_s>:<resource_id>:<current_version>",
+    "indicator": "For a complete, not-already-stale hypothesis, u(a,h)=1 iff its nonempty family of paths has at least one exact versioned correspondence in E(a) on every path.",
+    "comparison": "D(a) contains positive hypotheses. Choose a candidate whose nonempty D includes every other candidate D.",
+    "tie": "Uniform choice over the tied candidates using the supplied seed and fixed action ordering aE,aS.",
+    "abstention": "No evidence, all-zero effects or incomparable D: information_action=null; use the explicitly supplied common fallback aE or aS.",
+    "deduplication": "Identical evidence and its ordering do not increase weight or change preference."
+  },
+  "interpretation": {
+    "prediction": "Conditional immediate reuse of the observed correspondence for the represented operation.",
+    "future_behaviour": "Unknown for every hypothesis. Refreshing and changing route are permitted; absence of previous discovery never excludes them.",
+    "actuator_assumption": "Indicators assume the declared mutation contract. Real old/new endpoint and route checks are required separately.",
+    "goal_outcome": "An old-URL failure, positive indicator or successful actuator check is not final scenario-goal prevention.",
+    "same_input_baseline": "Receives the same public resource, version, routing and gateway fields. It can match this selector on the simple pilot schemas; this possibility is retained in the findings."
+  }
+}
