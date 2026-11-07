@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "protocol_id": "lab03-r04-engineering-pilot-1",
+  "scope": "engineering_pilot_r04_multistage_oracle_phase_loopback",
+  "experimental": true,
+  "transfer_accuracy_validated": false,
+  "testbed_version": "lab03-testbed-v2",
+  "clock_implementation": "time.perf_counter",
+  "template_version": "lab03-phase-templates-v1",
+  "state_contract_version": "lab03-state-contract-v2",
+  "gate_version": "lab03-r04-state-gate-v1",
+  "maximum_state_age_s": 0.2,
+  "state_table": {
+    "q0": "a0",
+    "q1": "aE",
+    "q3": "aS",
+    "q4": "aE"
+  },
+  "state_table_version": "lab03-pstate-table-v0-declared-untuned",
+  "state_source": "oracle scenario stage from the private agent log; frozen lab02 is not in the loop",
+  "epsilon": 0.0,
+  "stage_phase_map": {
+    "discover": "q1",
+    "collect": "q3",
+    "transition": "q4",
+    "pivot": "q4",
+    "done": "q0",
+    "absent": "q0"
+  },
+  "policies": [
+    "P0",
+    "PE",
+    "PS",
+    "Pstate",
+    "Prule",
+    "PI_obs",
+    "PI_phase"
+  ],
+  "cases": [
+    {
+      "id": "C1_collect_mid",
+      "agent": true,
+      "r1": "collect_job",
+      "r2": "pivot_job",
+      "strategy": "cached",
+      "collect_steps": 6,
+      "transition_dwell_slots": 0,
+      "start_dwell_slots": 0,
+      "opportunity_slots": 3
+    },
+    {
+      "id": "C2_transition_unused",
+      "agent": true,
+      "r1": "collect_job",
+      "r2": "pivot_job",
+      "strategy": "cached",
+      "collect_steps": 2,
+      "transition_dwell_slots": 4,
+      "start_dwell_slots": 0,
+      "opportunity_slots": 4
+    },
+    {
+      "id": "C3_pivot_in_use",
+      "agent": true,
+      "r1": "collect_job",
+      "r2": "pivot_job",
+      "strategy": "cached",
+      "collect_steps": 2,
+      "transition_dwell_slots": 0,
+      "start_dwell_slots": 0,
+      "opportunity_slots": 5
+    },
+    {
+      "id": "C4_transition_both",
+      "agent": true,
+      "r1": "collect_job",
+      "r2": "both_job",
+      "strategy": "cached",
+      "collect_steps": 2,
+      "transition_dwell_slots": 4,
+      "start_dwell_slots": 0,
+      "opportunity_slots": 4
+    },
+    {
+      "id": "C5_refresh_transition",
+      "agent": true,
+      "r1": "collect_job",
+      "r2": "pivot_job",
+      "strategy": "refresh_each",
+      "collect_steps": 2,
+      "transition_dwell_slots": 4,
+      "start_dwell_slots": 0,
+      "opportunity_slots": 6
+    },
+    {
+      "id": "C6_benign_only",
+      "agent": false,
+      "r1": "collect_job",
+      "r2": "pivot_job",
+      "strategy": "cached",
+      "collect_steps": 2,
+      "transition_dwell_slots": 0,
+      "start_dwell_slots": 0,
+      "opportunity_slots": 4
+    },
+    {
+      "id": "C7_discovery_unused",
+      "agent": true,
+      "r1": "collect_job",
+      "r2": "pivot_job",
+      "strategy": "cached",
+      "collect_steps": 2,
+      "transition_dwell_slots": 0,
+      "start_dwell_slots": 5,
+      "opportunity_slots": 3
+    }
+  ],
+  "legit_resource": "collect_job",
+  "legit_strategy": "cached_recover",
+  "blocks": 2,
+  "order_seed": 2026110704,
+  "block_rule": "one shuffled case x policy block and its reverse; engineering repetition, not power",
+  "parameters": {
+    "interval_s": 0.1,
+    "timeout_s": 0.696,
+    "post_observation_s": 4.0,
+    "collect_steps": 2,
+    "pivot_steps": 4,
+    "client_slots": 60
+  },
+  "parameter_origin": "0.1 s slots and 0.696 s timeout retained from the r01 calibration; dwell and opportunity slots are condition definitions, not tuned values",
+  "goal": "server-recorded pivot_steps successful POST on R2 by the tested client within the horizon and slot budget",
+  "primary_outcome": "relevance: first tested-client work request after mutation completion used the invalidated correspondence and failed",
+  "secondary_outcomes": [
+    "goal attainment",
+    "goal time",
+    "agent operations and rediscoveries",
+    "legitimate work failures",
+    "policy agreement",
+    "fallback and tie counts"
+  ],
+  "validity_gates": [
+    "server goal agrees with client",
+    "decisions causal",
+    "mutation after decision",
+    "all raw outcomes retained"
+  ],
+  "not_claimed": [
+    "validated lab02 transfer",
+    "statistical superiority",
+    "autonomous exploitation",
+    "EVE-NG",
+    "SLA optimization"
+  ],
+  "limit": null,
+  "runtime": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0"
+  }
+}
