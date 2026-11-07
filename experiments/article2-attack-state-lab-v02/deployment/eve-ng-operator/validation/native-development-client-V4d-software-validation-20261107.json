@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "kind": "native_DEVELOPMENT_V4d_client_software_validation",
+  "as_of_date": "2026-11-07",
+  "status": "Windows_software_and_source_peer_checks_passed_POSIX_timer_execution_pending_Linux_CI",
+  "scope": "New prospective owned wrapper. No SSH, host activation, new source epoch, native activity, formal collection, model fitting, historical data edits or live latency result.",
+  "source_sha256_raw": {
+    "deployment/eve-ng-operator/native_development_client_v4d.py": "67eb4cb1010f0af4c06cb6125e21a3d927aeb96f859bbfc4238fd5a628671803",
+    "tests/test_native_development_client_v4d.py": "3732909f7e90409bb6d9ae4bb2b697a29302c67ea7b32b15af992e43c9e32636",
+    "deployment/eve-ng-operator/native_development_client_v4.py": "9e9a4ae7fedaf54d9e6168d514316fd2df964ba50e89eade03a2974cb16da5c4"
+  },
+  "timer_contract": {
+    "schema_version": 1,
+    "kind": "native_owned_phase_timer_contract_v4d",
+    "preparation_seconds": 8,
+    "waiting_barrier_seconds": 20,
+    "activity_seconds_after_validated_START": 25,
+    "planned_bootstrap_cleanup_reserve_seconds": 2,
+    "external_soft_timeout_seconds": 55,
+    "external_kill_grace_seconds": 2,
+    "external_hard_bound_seconds": 57,
+    "phase_timer": "SIGALRM_ITIMER_REAL",
+    "barrier_origin": "after_successful_preparation_before_READY",
+    "activity_origin": "after_exact_START_nonce",
+    "preparation_timer_origin": "first_guarded_instruction_after_minimum_stdlib_bootstrap",
+    "bootstrap_covered_by_external_guard": true
+  },
+  "timer_contract_canonical_sha256": "d5d443397c345ec66acd70d1ab2b4a8121aeb20f77e883388ff2ab2c7a81b09f",
+  "shared_native_timer_engine_utf8_sha256": "5f500e9d81f1144a0d396752c3d62343326ae53eb12533e8da40560058c0fccd",
+  "actual_runtime_design": {
+    "same_phase_engine_embedded_in_actual_wrapper_and_POSIX_tests": true,
+    "guarded_preparation_deadline_seconds": 8,
+    "preparation_deadline_starts_after_minimum_interpreter_stdlib_bootstrap": true,
+    "bootstrap_covered_by_external_guard_not_mislabelled_guarded_preparation": true,
+    "native_waiting_barrier_seconds_after_preparation": 20,
+    "independent_native_activity_deadline_seconds_after_exact_START_nonce": 25,
+    "phase_sum_seconds": 53,
+    "planned_bootstrap_cleanup_reserve_seconds": 2,
+    "external_GNU_timeout_TERM_seconds_from_spawn": 55,
+    "external_kill_grace_seconds": 2,
+    "external_maximum_deadline_seconds_from_spawn": 57,
+    "actual_owned_exit_is_verified_separately_not_assumed_at_deadline": true,
+    "phase_timers_enforced_by": "native SIGALRM / ITIMER_REAL with monotonic deadlines",
+    "no_native_network_activity_before_validated_START": true,
+    "original_native_operations_order_counts_interval_and_service_20s_lease_and_IO3s_unchanged": true,
+    "private_key_bodies_or_hashes_not_exported": true
+  },
+  "control_and_cleanup_guards": [
+    "Existing pinned EVE host key, USERS QEMU PID/birth and guest identity guards are inherited from unchanged V4.",
+    "Actual ready/finish metadata binds nonce, principal, actor, UID, boot, PID/birth/PG, public certificate and source pins.",
+    "Barrier reference lower bound is the actual root launch before barrier; upper bound is first decoded attested READY receipt. Use the conservative lower bound.",
+    "Remaining barrier is the minimum of reference-wall and local-monotonic budgets; a backwards wall step cannot extend it.",
+    "No START or ABORT token is sent after the conservative monotonic lower deadline; unknown pre-READY state never sends a token to a shell.",
+    "START requires exact genuine source READY/run/component/source receipt binding and preserves independent final deadline recheck.",
+    "Finish requires actual footer plus observed empty owned PG. A completed-looking claim cannot be activity success without this controller sending START.",
+    "ABORT/preparation failure may prove owned exit while activity_complete and complete remain false. last_outcome preserves proof without a second finish.",
+    "Unknown or nonempty owned PG prohibits full completion. No foreign process is signalled."
+  ],
+  "clock_limit": {
+    "original_four_sample_support_function_reused": true,
+    "native_clock_span_max_seconds": 60,
+    "new_57s_external_deadline_does_not_prove_60s_support_after_footer_and_postclocks": true,
+    "actual_support_over_60s_still_refused": true
+  },
+  "local_software_validation": {
+    "platform": "Windows",
+    "client_cases_total": 19,
+    "client_cases_passed": 15,
+    "client_POSIX_timer_cases_skipped": 4,
+    "unsupported_platform_refuses_untimed_execution_test_passed": true,
+    "frozen_V4c_transport_and_adapter_cases_passed": 19,
+    "client_command": "python -B -m unittest discover -s experiments/article2-attack-state-lab-v02/tests -p test_native_development_client_v4d.py -v",
+    "frozen_V4c_command": "python -B -m unittest discover -s experiments/article2-attack-state-lab-v02/tests -p test_native_*v4c.py -v",
+    "POSIX_cases_not_claimed_executed_locally": [
+      "Actual preparation timeout interrupts before READY and before any native activity.",
+      "Actual waiting barrier timeout prevents activity.",
+      "Actual independent activity timeout interrupts activity.",
+      "Actual six-second waiting interval is followed by a newly armed full25-second activity timer."
+    ],
+    "Linux_CI_execution_required_before_live_qualification": true,
+    "source_peer_review_final_hash_matched": true,
+    "git_diff_check_passed": true
+  },
+  "engineering_limits": [
+    "B20 is one new prospective engineering policy, not a universal startup or latency guarantee.",
+    "Phase preparation8 starts at the first guarded body phase, not before Python/interpreter bootstrap. The complete process is separately guarded by TERM55 plus2s kill grace.",
+    "Native source60s, receiver32-caps, clock support60s, service20s lease and native IO3s are not extended.",
+    "A new collector policy and separate single qualification are required; the earlier V4c HOLD and original DEV failures remain unchanged.",
+    "No empirical estimator accuracy, event proof delay, actual live admitted_at, estimator as-of age or tau is provided here."
+  ],
+  "private_credentials_keys_or_paths_or_source_event_bodies_in_report": false
+}
