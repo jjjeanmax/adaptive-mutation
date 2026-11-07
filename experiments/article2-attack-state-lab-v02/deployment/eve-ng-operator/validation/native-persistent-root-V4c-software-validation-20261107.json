@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "kind": "native_persistent_root_transport_V4c_software_validation",
+  "as_of_date": "2026-11-07",
+  "status": "software_checks_passed_live_V4c_qualification_not_performed",
+  "scope": "Additive offline acquisition-transport prototype. No live SSH, guest, service, source epoch, stimulus, capture, ground truth or model action was performed by this validation.",
+  "source_sha256_raw": {
+    "deployment/eve-ng-operator/native_persistent_root_transport_v4c.py": "9ccb3134419d283ca9912659ae690c4a7bac6bf6b5f056887c7c765e9912a385",
+    "tests/test_native_persistent_root_transport_v4c.py": "854b623ba67a52833813a9502307491e54b0c5ad8ad6180a425cefa87d790a10"
+  },
+  "new_explicit_TCB": {
+    "worker_source_utf8_sha256": "7d3d6c4e543fe2e369df85781b8eaac34c3430120b1738b38b39e30e24df2f5c",
+    "read_only_worker_exit_probe_utf8_sha256": "b069c5efc213f0c74d92303045ee9caa36b7db79f4d084c081e2f4fe561dc91b",
+    "worker_invocation": "sudo -n -- /usr/bin/timeout --signal=TERM --kill-after=2 90s /usr/bin/python3 -u -B -c <pinned-public-worker> <fresh-nonce> <asset> <actual-boot>",
+    "worker_PID_is_distinct_from_listener_PID": true,
+    "actual_worker_PID_start_boot_root_UID_nonce_and_argv_hash_required": true,
+    "snapshot_or_validation_cache": false,
+    "per_query_success_is_actual_SSH_process_exit": false,
+    "failed_query_retry_or_reconnect": false,
+    "actual_original_worker_exit_required_before_source_rotation": true,
+    "constructor_failure_without_valid_worker_identity_remains_unresolved": true
+  },
+  "unchanged_boundaries": {
+    "protected_root_snapshot_called_for_every_query": true,
+    "both_full_python_ELF_reads_and_source_context_custody_checks_retained": true,
+    "native_JSON_first_receipt_series_and_evidence_receiver_unchanged": true,
+    "native_source_epoch_limit_seconds": 60,
+    "native_maximum_clock_capsules": 32,
+    "existing_V4_and_V4b_policy_or_failed_capture_modified": false,
+    "existing_native_capture_source_raw_sha256": "cb50871d867df26afe638bed5ab73c491d670ecedfddbe9cc76b02e0cdf1e06c",
+    "existing_native_evidence_source_raw_sha256": "68aa3176787eac78cd5cdc9c19da00e6c8a8aefee96a9dc4456ce59f34488286"
+  },
+  "software_validation": {
+    "tests_passed": 12,
+    "test_wall_seconds": 1.414,
+    "command": "python -B -m unittest discover -s experiments/article2-attack-state-lab-v02/tests -p test_native_persistent_root_transport_v4c.py -v",
+    "independent_source_only_peer_review": "PASS_for_exact_transport_source_pin",
+    "checked": [
+      "fragmented and coalesced frames share one actual worker invocation",
+      "strict worker nonce identity query sequence and bounded body hashes",
+      "original capture and first receipt are durable before footer interpretation",
+      "coalesced payload receipt uses actual channel-read time, without header-fsync retiming",
+      "partial EOF and timeout preserve the actual partial original body",
+      "receipt-fsync failure cannot become a successful query",
+      "unchanged snapshot invoked twice and second integrity failure propagated",
+      "wrong worker boot rejects before any source query",
+      "concurrent query attempt never sends a second packet or promotes the first after HOLD",
+      "invalid close and live or unresolved worker exit prohibit rotation",
+      "one separate pinned read-only process-exit observation can prove the original worker absent",
+      "constructed genuine signed-PKI native payloads and original first receipts pass unchanged typed series replay with collection and parent-child lineage"
+    ]
+  },
+  "time_semantics": {
+    "occurred_interval": "The source event interval mapped by independent clocks; it is not reset when a later proof is received.",
+    "raw_receipt_epoch": "Actual reference time when the last captured body bytes were read from the SSH channel; original bytes and receipt are then made durable.",
+    "proof_complete_epoch": "First reference time at which all genuine Journal, kernel and clock prerequisites are available. This is not the actual verifier execution time.",
+    "admitted_at_epoch": "Actual admission call time, or an explicitly identified offline replay time; neither may be presented as a historical live callback.",
+    "estimated_state_asof": "Declared target time of the state estimate. Prediction to a newer target time does not refresh its evidence watermark.",
+    "decision_time": "Actual downstream controller decision time; evidence age and admission delay remain separate inputs."
+  },
+  "limitations": [
+    "No real persistent-worker latency, throughput, storage endurance or live source readiness has been measured.",
+    "Removing per-poll process startup cannot establish 0.2-second evidence freshness while source acquisition remains every four seconds and decisions every two seconds.",
+    "The proof reader still performs both complete interpreter reads and all protected checks. A disk or scheduling tail may therefore remain.",
+    "The root worker is an explicitly enlarged local root/SSH operator TCB, not cryptographic remote attestation of a compromised host.",
+    "The genuine native admission implementation remains offline replay only; this transport does not activate a live durable admission checkpoint.",
+    "A separate prospectively pinned V4c collection profile, policy, lifecycle inventory and engineering qualification are required before any actual run. Existing V4b HOLDs must remain unchanged.",
+    "No formal collection, classifier accuracy, calibration, superiority, corporate portability or additional independent component is claimed."
+  ],
+  "private_credentials_keys_paths_or_raw_capture_bodies_in_this_report": false
+}
