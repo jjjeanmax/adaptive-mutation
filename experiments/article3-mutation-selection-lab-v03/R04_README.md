@@ -61,6 +61,21 @@ python tools/r04_report.py results/r04/new_run/summary.json
 
 Параметры 0,1 с и 0,696 с взяты из калибровки r01 без новой настройки. Один эпизод около 4,7 с.
 
+Основная серия (только Linux, см. R04_DESIGN.md, раздел 8): блоки по 7 условий × 9 политик = 63 эпизода, правило останова
+регистрируется при `freeze` и проверяется после каждого завершённого блока; `verify` проверяет, что выполнено ровно то,
+что разрешало правило, и пишет блок `stopping` в `summary.json`. Плечи ε, ρ и q0‑doubt — отдельные каталоги с теми же
+параметрами правила.
+
+```bash
+python run_r04_pilot.py freeze results/r04/main_eps0 --epsilon 0.0 --blocks 40 --stop-discordant 40
+python run_r04_pilot.py freeze results/r04/main_rho --ambiguity 0.5 --blocks 40 --stop-discordant 40
+python run_r04_pilot.py collect results/r04/main_eps0
+python run_r04_pilot.py verify results/r04/main_eps0
+python tools/r04_plan.py results/r04/main_eps0/summary.json
+```
+
+Без `--blocks` и `--stop-discordant` план совпадает с двухблочным планом пилотов в точности.
+
 ## Пилот r04‑1 (Windows, ε = 0): результат и исправления
 
 98 эпизодов, 0 недействительных, 0 расхождений воспроизведения, стадии агента на срезе совпали с замыслом во

@@ -93,7 +93,33 @@ def write_new(path, value):
         handle.write("\n")
 
 
-def protocol(limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0):
+DEFAULT_STOP_CONTRAST = ("PI_phase", "Prule")
+
+
+def stopping_rule(blocks, stop_discordant, stop_contrast):
+    """Registered stopping rule of the main series (R04_DESIGN, section 8), or None for a fixed-size run.
+
+    Collection proceeds block by block (one block = every case x policy once) and stops after the first completed
+    block at which the families with a defined relevance for both contrast policies contain at least
+    ``stop_discordant`` discordant pairs, but not later than ``blocks``. The count ignores the direction of the
+    discordance, so the exact sign test conditional on the number of discordant pairs keeps its level."""
+    if stop_discordant is None:
+        return None
+    if not (isinstance(stop_discordant, int) and stop_discordant >= 1):
+        raise ValueError("stop_discordant must be a positive integer")
+    a, b = stop_contrast
+    if a not in POLICIES or b not in POLICIES or a == b:
+        raise ValueError("stop_contrast must name two different registered policies")
+    return {"contrast": [a, b], "discordant_pairs": stop_discordant, "max_blocks": blocks,
+            "checked_after_each_completed_block": True, "direction_blind": True,
+            "pairs_counted": "families (case, block) where both contrast policies have a defined relevance",
+            "basis": "R04_DESIGN section 8; exact two-sided sign test conditional on the discordant count"}
+
+
+def protocol(limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0, blocks=2, stop_discordant=None,
+             stop_contrast=DEFAULT_STOP_CONTRAST):
+    if not (isinstance(blocks, int) and blocks >= 1):
+        raise ValueError("blocks must be a positive integer")
     return {
         "schema_version": 1, "protocol_id": PROTOCOL_ID,
         "scope": "engineering_pilot_r04_multistage_oracle_phase_loopback",
@@ -114,8 +140,10 @@ def protocol(limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0):
         "confirmation_requires_verified_postcondition": True, "relevance_rule_version": RELEVANCE_RULE_VERSION,
         "policies": list(POLICIES), "cases": [dict(c) for c in CASES],
         "legit_resource": LEGIT_RESOURCE, "legit_strategy": LEGIT_STRATEGY,
-        "blocks": 2, "order_seed": 2026110704,
-        "block_rule": "one shuffled case x policy block and its reverse; engineering repetition, not power",
+        "blocks": blocks, "order_seed": 2026110704,
+        "block_rule": ("one shuffled case x policy block and its reverse; engineering repetition, not power" if blocks == 2 else
+                       "pairs of blocks: block 2k is a case x policy order shuffled with order_seed + k, block 2k + 1 its reverse"),
+        "stopping_rule": stopping_rule(blocks, stop_discordant, tuple(stop_contrast)),
         "parameters": dict(PARAMETERS),
         "parameter_origin": "0.1 s slots and 0.696 s timeout retained from the r01 calibration; dwell and opportunity slots are condition definitions, not tuned values",
         "goal": "server-recorded pivot_steps successful POST on R2 by the tested client within the horizon and slot budget",
@@ -130,10 +158,14 @@ def protocol(limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0):
 
 
 def make_plan(p):
-    block = [(case["id"], policy) for case in p["cases"] for policy in p["policies"]]
-    random.Random(p["order_seed"]).shuffle(block)
+    base = [(case["id"], policy) for case in p["cases"] for policy in p["policies"]]
+    orders = []
+    for pair in range((p["blocks"] + 1) // 2):
+        block = list(base)
+        random.Random(p["order_seed"] + pair).shuffle(block)  # pair 0 reproduces the two-block plan of the pilots
+        orders += [block, list(reversed(block))]
     entries = []
-    for rep, order in enumerate((block, list(reversed(block)))):
+    for rep, order in enumerate(orders[:p["blocks"]]):
         for case_id, policy in order:
             case_index = next(i for i, c in enumerate(p["cases"]) if c["id"] == case_id)
             entries.append({"run_id": f"{len(entries)+1:03d}_{case_id}_{policy}_b{rep}", "case_id": case_id,
@@ -439,12 +471,13 @@ def run_episode(spec, case, p, partial_path):
             raise
 
 
-def freeze(output, limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0):
+def freeze(output, limit=None, epsilon=0.0, ambiguity=0.0, q0_doubt=0.0, blocks=2, stop_discordant=None,
+           stop_contrast=DEFAULT_STOP_CONTRAST):
     output = Path(output)
     if output.exists():
         raise RuntimeError("Output already exists; no existing run may be overwritten")
+    p = protocol(limit, epsilon, ambiguity, q0_doubt, blocks, stop_discordant, stop_contrast)
     output.mkdir(parents=True)
-    p = protocol(limit, epsilon, ambiguity, q0_doubt)
     write_new(output/"protocol.json", p)
     write_new(output/"plan.json", make_plan(p))
     hashes = {}
@@ -473,24 +506,84 @@ def verify_freeze(output):
     return f
 
 
+def discordant_pairs(rows, a, b):
+    """Families (case, block) where policies a and b both have a defined relevance and it differs; direction ignored."""
+    families = {}
+    for x in rows:
+        families.setdefault((x["case"], x["block"]), {})[x["policy"]] = x
+    return sum(1 for fam in families.values() if a in fam and b in fam and fam[a]["relevant"] is not None
+               and fam[b]["relevant"] is not None and fam[a]["relevant"] != fam[b]["relevant"])
+
+
+def rule_met_after_block(p, rows):
+    """The first block index after whose completion the stopping rule is met over all rows up to it; None otherwise."""
+    rule = p.get("stopping_rule")
+    if not rule:
+        return None
+    a, b = rule["contrast"]
+    for k in range(p["blocks"]):
+        if any(x["block"] == k for x in rows) and discordant_pairs([x for x in rows if x["block"] <= k], a, b) >= rule["discordant_pairs"]:
+            return k
+    return None
+
+
+def audit_stopping(p, plan, executed_run_ids, rows):
+    """Verify that what was run is exactly what the registered rule allowed: a prefix of whole blocks, stopped after the
+    first block that met the rule (or the whole plan without a rule / when the rule was never met)."""
+    issues, executed = [], set(executed_run_ids)
+    prefix = [s for s in plan if s["run_id"] in executed]
+    if [s["run_id"] for s in prefix] != [s["run_id"] for s in plan[:len(prefix)]]:
+        issues.append(["plan", "executed_episodes_not_a_prefix_of_the_plan"])
+    not_run = [s["run_id"] for s in plan if s["run_id"] not in executed]
+    rule, met = p.get("stopping_rule"), rule_met_after_block(p, rows)
+    blocks_executed = sorted({s["block"] for s in prefix})
+    complete_blocks = [k for k in blocks_executed if sum(s["block"] == k for s in plan) == sum(s["block"] == k for s in prefix)]
+    if not_run:
+        if not rule:
+            issues.append(["plan", "episodes_not_run_without_a_stopping_rule"])
+        elif met is None:
+            issues.append(["plan", "stopped_before_the_rule_was_met"])
+        elif blocks_executed != list(range(met + 1)) or complete_blocks != blocks_executed:
+            issues.append(["plan", "stop_not_at_the_first_block_meeting_the_rule"])
+    elif rule and met is not None and met < p["blocks"] - 1:
+        issues.append(["plan", "collection_continued_after_the_rule_was_met"])
+    info = {"rule": rule, "met_after_block": met, "blocks_executed": len(blocks_executed), "blocks_planned": p["blocks"],
+            "episodes_planned": len(plan), "episodes_executed": len(prefix), "stopped_by_rule": bool(not_run and rule and not issues),
+            "planned_not_run": not_run,
+            "discordant_pairs": (discordant_pairs(rows, *rule["contrast"]) if rule else None)}
+    return issues, info
+
+
 def collect(output):
     output = Path(output)
     verify_freeze(output)
     p, plan = read(output/"protocol.json"), read(output/"plan.json")
     write_new(output/"collection_started.json", {"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                                                  "freeze_sha256": digest(output/"freeze.json"), "planned_episodes": len(plan)})
+    rule, mini, current_block, executed = p.get("stopping_rule"), [], None, 0
     for spec in plan:
+        if rule and current_block is not None and spec["block"] != current_block and rule_met_after_block(p, mini) is not None:
+            print(json.dumps({"stage": "stopping_rule_met", "after_block": current_block, "episodes": executed,
+                              "discordant_pairs": discordant_pairs(mini, *rule["contrast"])}), flush=True)
+            break
+        current_block = spec["block"]
         verify_freeze(output)
         case = next(c for c in p["cases"] if c["id"] == spec["case_id"])
         result = run_episode(spec, case, p, output/"partial"/(spec["run_id"]+".json"))
         result["freeze_sha256"] = digest(output/"freeze.json")
         write_new(output/"runs"/(spec["run_id"]+".json"), result)
         d, o = result["controller_decision"], result["outcomes"]
+        executed += 1
+        mini.append({"case": spec["case_id"], "block": spec["block"], "policy": spec["policy"], "relevant": o["relevance"]["relevant"]})
         print(json.dumps({"stage": "episode_complete", "run_id": spec["run_id"], "stage_at_cutoff": result["true_stage_at_cutoff"],
                           "phase": result["oracle_state"]["phases"], "action": d["selected_action"], "reason": d["reason"],
                           "relevance": o["relevance"]["assessment"], "goal": o["goal_attained"], "ops": o["agent_operations"],
                           "invalid": o["invalid_reasons"]}), flush=True)
-    write_new(output/"collection_complete.json", {"episodes": len(plan), "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+    write_new(output/"collection_complete.json", {"episodes": executed, "planned_episodes": len(plan),
+                                                  "stopped_by_rule": bool(rule) and executed < len(plan),
+                                                  "rule_met_after_block": rule_met_after_block(p, mini),
+                                                  "discordant_pairs": discordant_pairs(mini, *rule["contrast"]) if rule else None,
+                                                  "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
 
 
 def decision_kind(decision):
@@ -520,9 +613,10 @@ def decision_kind(decision):
 def verify(output):
     output = Path(output)
     verify_freeze(output)
-    plan = read(output/"plan.json")
+    p, plan = read(output/"protocol.json"), read(output/"plan.json")
     issues, rows, hashes = [], [], {}
-    for spec in plan:
+    executed = [spec for spec in plan if (output/"runs"/(spec["run_id"]+".json")).exists()]
+    for spec in executed:
         file = output/"runs"/(spec["run_id"]+".json")
         hashes[file.name] = digest(file)
         r = read(file)
@@ -582,6 +676,8 @@ def verify(output):
                              "withheld_actions_under_veto": dict(Counter(x["information_rule_action"] for x in sub if x["q0_veto"])),
                              "true_phase_included": sum(bool(x["true_phase_included"]) for x in sub),
                              "agent_operations_mean": (sum(x["agent_operations"] for x in sub)/len(sub)) if sub else None}
+    stop_issues, stopping = audit_stopping(p, plan, [s["run_id"] for s in executed], rows)
+    issues += stop_issues
     families = {}
     for x in rows:
         families.setdefault((x["case"], x["block"]), {})[x["policy"]] = x
@@ -611,6 +707,7 @@ def verify(output):
               "phase_set_counts": dict(Counter("+".join(x["phases"]) for x in rows)),
               "multiphase_families": len({(x["case"], x["block"]) for x in rows if x["phase_set_size"] > 1}),
               "families": len({(x["case"], x["block"]) for x in rows}),
+              "blocks": p["blocks"], "stopping": stopping,
               "oracle_vs_agent_log_disagreements": sum(x["logged_stage"] is not None and x["logged_stage"] != x["stage"] for x in rows),
               "rows": rows, "verification_issues": issues, "raw_sha256": hashes, "freeze_sha256": digest(output/"freeze.json"),
               "limitations": read(output/"protocol.json")["not_claimed"],
@@ -633,9 +730,15 @@ def main():
                         help="freeze: registered probability that the oracle delivers the set {true, neighbour}")
     parser.add_argument("--q0-doubt", dest="q0_doubt", type=float, default=0.0,
                         help="freeze: registered probability that q0 is added to the delivered phase set")
+    parser.add_argument("--blocks", type=int, default=2, help="freeze: number of case x policy blocks (2 = the pilot plan)")
+    parser.add_argument("--stop-discordant", dest="stop_discordant", type=int, default=None,
+                        help="freeze: stop after the first completed block with at least this many discordant pairs of --stop-contrast")
+    parser.add_argument("--stop-contrast", dest="stop_contrast", nargs=2, default=list(DEFAULT_STOP_CONTRAST),
+                        metavar=("POLICY_A", "POLICY_B"), help="freeze: the contrast of the stopping rule (default PI_phase Prule)")
     args = parser.parse_args()
     if args.command == "freeze":
-        freeze(args.output, args.limit, args.epsilon, args.ambiguity, args.q0_doubt)
+        freeze(args.output, args.limit, args.epsilon, args.ambiguity, args.q0_doubt, args.blocks, args.stop_discordant,
+               tuple(args.stop_contrast))
     else:
         {"collect": collect, "verify": verify}[args.command](args.output)
 

@@ -58,7 +58,9 @@
   `server_session_id` стенда (`prediction_session_key_mismatch:<правило>`, `session_key_binding` в записи); непроверенный
   SID не привязывает события (`entity_binding_unavailable`, диагностика a0), чужая эпоха источника — `epoch_foreign`; гейт
   `lab03-integration-gate-v3-draft2.2`. П. 4: численный план серии `tools/r04_plan.py` (пересчёт несогласованных пар из
-  `summary.json`, точный знаковый тест, N семей по p_d; раздел 8 R04_DESIGN), тест `tests/test_r04_plan.py`; всего 97 тестов. Онтология: коды q3/q4 lab02 V4 и lab03 r04 не тождественны, новая
+  `summary.json`, точный знаковый тест, N семей по p_d; раздел 8 R04_DESIGN), тест `tests/test_r04_plan.py`. Раннер основной серии: `--blocks`, `--stop-discordant`, `--stop-contrast` (правило останова в
+  `protocol.json`, проверка после каждого завершённого блока в `collect`, аудит и блок `stopping` в `verify`); двухблочный план
+  пилотов воспроизводится в точности; сквозной тест остановки на реальном стенде; тесты `tests/test_r04_series.py`; всего 111 тестов. Онтология: коды q3/q4 lab02 V4 и lab03 r04 не тождественны, новая
   версия шаблонов по шести состояниям V4 — следующий этап.
 - Документы: `R04_README.md`, `R04_DESIGN.md`, `articles/article3_v0.4_changes.md`. Подготовлено
   ассистентом по поручению автора; научные границы r03 не меняются до ревью команды.
