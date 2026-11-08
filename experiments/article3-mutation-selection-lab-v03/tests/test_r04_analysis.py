@@ -21,6 +21,25 @@ class SignTestTests(unittest.TestCase):
         self.assertAlmostEqual(an.sign_test_p(43, 32), 0.248, places=3)  # the worst-case substitution of the main contrast
 
 
+class BoundsWithAbstentionTests(unittest.TestCase):
+    """Review of 92683fe: a0 keeps R undefined for the conditional relevance but contributes 0 to the bounds."""
+
+    def row(self, policy, action, relevant):
+        return {"case": "C2_transition_unused", "block": 0, "policy": policy, "action": action, "relevant": relevant}
+
+    def test_a0_never_becomes_a_relevant_mutation_under_substitution(self):
+        fam = an.families([self.row("PI_set", "a0", None), self.row("Prule", "aS", False)])
+        j = an.joint_verifiability(fam, "PI_set", "Prule", {"C2_transition_unused"})
+        self.assertEqual((j["common_set"], j["both_defined"], j["only_second_defined"], j["a0_first"]), (1, 0, 1, 1))
+        self.assertEqual((j["worst_for_first"]["delta"], j["best_for_first"]["delta"]), (0.0, 0.0))
+
+    def test_unverifiable_executed_mutation_is_still_substituted(self):
+        fam = an.families([self.row("PI_set", "aE", None), self.row("Prule", "aS", False)])
+        j = an.joint_verifiability(fam, "PI_set", "Prule", {"C2_transition_unused"})
+        self.assertEqual((j["worst_for_first"]["delta"], j["best_for_first"]["delta"]), (0.0, 1.0))
+        self.assertEqual(j["a0_first"], 0)
+
+
 @unittest.skipUnless((SERIES / "summary.json").exists(), "series evidence not present")
 class SeriesTests(unittest.TestCase):
     @classmethod

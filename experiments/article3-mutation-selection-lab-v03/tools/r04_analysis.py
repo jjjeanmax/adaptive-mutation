@@ -87,16 +87,28 @@ def _rel(r):
 
 
 def joint_verifiability(fam, a, b, agent_cases):
-    """Joint verifiability on the common set of agent families and the scenario bounds of the difference."""
-    common = [(key, _rel(f[a]), _rel(f[b])) for key, f in sorted(fam.items()) if key[0] in agent_cases and a in f and b in f]
+    """Joint verifiability on the common set of agent families and the scenario bounds of the difference.
+
+    For the conditional relevance a0 keeps R undefined; for the bounds on the common set a0 has the fixed
+    contribution 0 (section 4.4: no mutation can never become a relevant one), and the substitution 0 / 1 applies
+    only to an executed mutation whose outcome is unverifiable."""
+    common = [(key, _rel(f[a]), _rel(f[b]), f[a]["action"], f[b]["action"]) for key, f in sorted(fam.items())
+              if key[0] in agent_cases and a in f and b in f]
     n = len(common)
-    counts = {"both_defined": sum(x is not None and y is not None for _, x, y in common),
-              "only_first_defined": sum(x is not None and y is None for _, x, y in common),
-              "only_second_defined": sum(x is None and y is not None for _, x, y in common),
-              "neither_defined": sum(x is None and y is None for _, x, y in common)}
+    counts = {"both_defined": sum(x is not None and y is not None for _, x, y, _, _ in common),
+              "only_first_defined": sum(x is not None and y is None for _, x, y, _, _ in common),
+              "only_second_defined": sum(x is None and y is not None for _, x, y, _, _ in common),
+              "neither_defined": sum(x is None and y is None for _, x, y, _, _ in common),
+              "a0_first": sum(1 for _, _, _, ax, _ in common if ax == "a0"),
+              "a0_second": sum(1 for _, _, _, _, ay in common if ay == "a0")}
+
+    def value(r, action, fill):
+        if r is not None:
+            return r
+        return 0 if action == "a0" else fill
 
     def substituted(fill_a, fill_b):
-        xs = [(x if x is not None else fill_a, y if y is not None else fill_b) for _, x, y in common]
+        xs = [(value(x, ax, fill_a), value(y, ay, fill_b)) for _, x, y, ax, ay in common]
         bb = sum(1 for x, y in xs if x == 1 and y == 0)
         cc = sum(1 for x, y in xs if x == 0 and y == 1)
         return {"delta": (sum(x for x, _ in xs) - sum(y for _, y in xs)) / n if n else None, "(1,0)": bb, "(0,1)": cc, "sign_test_p": sign_test_p(bb, cc)}
