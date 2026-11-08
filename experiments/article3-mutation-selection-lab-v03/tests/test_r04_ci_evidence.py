@@ -102,7 +102,8 @@ class ReportTests(unittest.TestCase):
         self.assertIn("| PI_phase_minus_Prule | 3 | 0 | 7 | 0 | 10 | 3 | 0.300 (0.067–0.652) | совпадает |", text)
         self.assertIn("| PI_phase | 14 | 10 | 0 | 2 |", text)
         self.assertIn("| pi_phase | 98 | 266 | 98 | 0 (—) | 28 (benign_phase: 14; incomparable: 14) | 14 | 4 | 2 (pstate: 2) | 2 |", text)
-        self.assertIn("Зарегистрированный план при наблюдённой частоте 0.300", text)
+        self.assertIn("План плеча: 2 фиксированных блоков без правила останова", text)  # the pilot protocol has no stopping rule
+        self.assertNotIn("Зарегистрированный план при наблюдённой частоте", text)
         self.assertIn("Отчёт описательный", text)
         self.assertEqual(ev.find_series_dir(PILOT), PILOT)
 
@@ -122,8 +123,8 @@ class ReportTests(unittest.TestCase):
             self.assertIn("| " + key.replace("paired_relevance_", "") + " |", text)
         self.assertIn("Сбор: файла collection_complete.json нет", text)
         self.assertIn("записи решений недоступны", text)
-        self.assertIn("Зарегистрированный план при наблюдённой частоте 1.000 (1.00 проверяемых пар на блок, 1 блок(ов) в данных)", text)
-        self.assertIn("| 1.0 | 43 | нет | < 0,001 |", text)  # 43 pairs cannot be reached with at most 40 verifiable pairs
+        self.assertIn("protocol.json недоступен", text)
+        self.assertNotIn("Зарегистрированный план при наблюдённой частоте", text)
 
     def test_missing_series_dir_is_refused(self):
         with self.assertRaises(SystemExit):

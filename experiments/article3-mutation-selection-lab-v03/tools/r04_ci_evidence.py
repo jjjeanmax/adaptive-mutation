@@ -188,7 +188,13 @@ def report(root):
         lines += ["", r04_suppression.render(str(series), per)]
     except SystemExit as exc:
         lines += ["", f"(записи решений недоступны: {exc})"]
-    if "paired_relevance_PI_phase_minus_Prule" in summary and rows:
+    rule = (protocol or {}).get("stopping_rule")
+    if not protocol:
+        lines += ["", "## План: protocol.json недоступен — расчёт зарегистрированного плана не применяется"]
+    elif not rule:
+        lines += ["", f"## План плеча: {protocol.get('blocks')} фиксированных блоков без правила останова (ε = {protocol.get('epsilon')}, "
+                  f"ρ = {protocol.get('ambiguity')}, ρ₀ = {protocol.get('q0_doubt')}); вторичный анализ чувствительности, расчёт плана 43/40 основной серии не применяется"]
+    elif "paired_relevance_PI_phase_minus_Prule" in summary and rows:
         cells, _ = r04_plan.recount(rows, "PI_phase", "Prule")
         pairs = sum(cells[c] for c in r04_plan.CELLS)
         d = cells["(1,0)"] + cells["(0,1)"]
@@ -200,8 +206,10 @@ def report(root):
                       r04_plan.render_registered(reg)]
         else:
             lines += ["", "## Зарегистрированный план при наблюдённой частоте: несогласованных пар главного контраста пока нет, расчёт не выполняется"]
-    lines += ["", "Отчёт описательный: подтверждающий анализ — зарегистрированный точный знаковый тест на несогласованных парах главного контраста "
-              "(R04_DESIGN, раздел 8); величина эффекта и интервал считаются по этим ячейкам, пересчёт мощности по полученному эффекту его не заменяет."]
+    lines += ["", ("Отчёт описательный: подтверждающий анализ — зарегистрированный точный знаковый тест на несогласованных парах главного контраста "
+                   "(R04_DESIGN, раздел 8); величина эффекта и интервал считаются по этим ячейкам, пересчёт мощности по полученному эффекту его не заменяет."
+                   if rule else
+                   "Отчёт описательный; плечо вторичного анализа чувствительности (или пилот): подтверждающий анализ и пороги основной серии к нему не применяются.")]
     return "\n".join(lines)
 
 

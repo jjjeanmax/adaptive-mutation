@@ -115,13 +115,25 @@ def joint_verifiability(fam, a, b, agent_cases):
     return {"common_set": n, **counts, "worst_for_first": substituted(0, 1), "best_for_first": substituted(1, 0)}
 
 
-def contrast(fam, a, b, role, agent_cases, bootstrap, seed):
+def series_mode(protocol):
+    """``confirmatory`` only for the registered main series: a stopping rule in the protocol and an exact oracle
+    (epsilon = ambiguity = q0_doubt = 0); every other arm is a secondary sensitivity analysis — no H1 status, no
+    level marks, p-values descriptive. ``unknown`` without a protocol."""
+    if not protocol:
+        return "unknown"
+    exact = all(float(protocol.get(k) or 0.0) == 0.0 for k in ("epsilon", "ambiguity", "q0_doubt"))
+    return "confirmatory" if protocol.get("stopping_rule") and exact else "secondary"
+
+
+def contrast(fam, a, b, role, agent_cases, bootstrap, seed, mode="confirmatory"):
     pairs = [(key, _rel(f[a]), _rel(f[b])) for key, f in sorted(fam.items())
              if a in f and b in f and f[a]["relevant"] is not None and f[b]["relevant"] is not None]
     n = len(pairs)
     cells = Counter((x, y) for _, x, y in pairs)
     bb, cc = cells[(1, 0)], cells[(0, 1)]
-    out = {"a": a, "b": b, "role": role, "registered": role in REGISTERED_ROLES, "pairs_defined": n,
+    confirmatory = mode == "confirmatory"
+    out = {"a": a, "b": b, "role": role if confirmatory else "описательный (" + role.split(",")[0] + " в основной серии)",
+           "registered": confirmatory and role in REGISTERED_ROLES, "pairs_defined": n,
            "(1,0)": bb, "(0,1)": cc, "(1,1)": cells[(1, 1)], "(0,0)": cells[(0, 0)],
            "delta_R": (bb - cc) / n if n else None, "sign_test_p": sign_test_p(bb, cc) if n else None,
            "discordant": bb + cc, "discordant_rate": (bb + cc) / n if n else None,
@@ -217,8 +229,11 @@ def analyse(series_dir, bootstrap=10000, seed=20261108):
     rows = summary["rows"]
     agent_cases = {c["id"] for c in protocol.get("cases", []) if c.get("agent", True)} if protocol else {r["case"] for r in rows if "benign" not in r["case"]}
     fam = families(rows)
-    contrasts = [contrast(fam, a, b, role, agent_cases, bootstrap, seed) for a, b, role in CONTRASTS]
-    return {"series": str(series), "protocol_id": summary.get("scope"), "episodes": summary.get("episodes"), "families": len(fam),
+    mode = series_mode(protocol)
+    contrasts = [contrast(fam, a, b, role, agent_cases, bootstrap, seed, mode) for a, b, role in CONTRASTS]
+    params = {k: protocol.get(k) for k in ("epsilon", "ambiguity", "q0_doubt", "blocks", "stopping_rule")} if protocol else {}
+    return {"series": str(series), "mode": mode, "protocol_params": params,
+            "protocol_id": summary.get("scope"), "episodes": summary.get("episodes"), "families": len(fam),
             "agent_families": sum(1 for k in fam if k[0] in agent_cases),
             "blocks": len({r["block"] for r in rows}), "invalid_episodes": summary.get("invalid_episodes"),
             "verification_issues": summary.get("verification_issues"), "stopping": summary.get("stopping"),
@@ -235,14 +250,23 @@ def f3(x):
 def render(res):
     a = res["alpha_per_contrast"]
     st = res.get("stopping") or {}
-    lines = [f"# Анализ зарегистрированной серии `{res['series']}`", "",
+    pp = res.get("protocol_params") or {}
+    conf = res.get("mode") == "confirmatory"
+    arm = f"ε = {pp.get('epsilon')}, ρ = {pp.get('ambiguity')}, ρ₀ = {pp.get('q0_doubt')}; блоков по протоколу {pp.get('blocks')}, " + \
+          ("правило останова: " + json.dumps(pp.get("stopping_rule"), ensure_ascii=False) if pp.get("stopping_rule") else "без правила останова")
+    title = "# Анализ зарегистрированной серии" if conf else "# Вторичный анализ чувствительности (не подтверждающий)"
+    lines = [f"{title} `{res['series']}`", "", f"Плечо: {arm}.", "",
              f"Протокол {res['protocol_id']}; эпизодов {res['episodes']}, семей {res['families']} (с агентом {res['agent_families']}), блоков {res['blocks']}; "
              f"недействительных {res['invalid_episodes']}; замечаний verify {len(res['verification_issues'] or [])}. Останов: "
              f"{json.dumps({k: st.get(k) for k in ('met_after_block', 'blocks_executed', 'episodes_executed', 'stopped_by_rule', 'discordant_pairs')}) if st else '—'}.",
-             f"Основной тест — по зарегистрированному плану (R04_DESIGN, раздел 8): точный двусторонний знаковый тест на несогласованных парах, семейный уровень "
-             f"{res['alpha_family']}, на контраст {a:.4f} (Бонферрони по трём зарегистрированным контрастам); отметка «< α» ставится только зарегистрированным "
-             f"контрастам. Бутстреп по семьям (B = {res['bootstrap']}, зерно {res['seed']}) — {res['bootstrap_status']}.", "",
-             "## Зарегистрированные и поисковые контрасты (пары с определённой релевантностью у обеих политик)", "",
+             (f"Основной тест — по зарегистрированному плану (R04_DESIGN, раздел 8): точный двусторонний знаковый тест на несогласованных парах, семейный уровень "
+              f"{res['alpha_family']}, на контраст {a:.4f} (Бонферрони по трём зарегистрированным контрастам); отметка «< α» ставится только зарегистрированным "
+              f"контрастам." if conf else
+              "Плечо вторичного анализа чувствительности: подтверждающий статус H1, уровень и порог основной серии к нему не применяются; p знакового "
+              "теста приведены описательно, без отметок уровня; роли контрастов даны по основной серии только для соотнесения.")
+             + f" Бутстреп по семьям (B = {res['bootstrap']}, зерно {res['seed']}) — {res['bootstrap_status']}.", "",
+             ("## Зарегистрированные и поисковые контрасты (пары с определённой релевантностью у обеих политик)" if conf else
+              "## Контрасты, описательно (пары с определённой релевантностью у обеих политик)"), "",
              "| Контраст | Роль | N пар | (1,0) | (0,1) | (1,1) | (0,0) | Δ_R | 95 % бутстреп (дополнительно) | p знакового теста | Доля пар в пользу первого (95 % ТИ) | Несогласованные по условиям |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in res["contrasts"]:
@@ -259,9 +283,10 @@ def render(res):
         j, w, b = c["joint"], c["joint"]["worst_for_first"], c["joint"]["best_for_first"]
         lines.append(f"| {c['a']} − {c['b']} | {j['common_set']} | {j['both_defined']} | {j['only_first_defined']} | {j['only_second_defined']} | {j['neither_defined']} | "
                      f"{f3(w['delta'])}, {w['(1,0)']} : {w['(0,1)']}, {w['sign_test_p']:.3g} | {f3(b['delta'])}, {b['(1,0)']} : {b['(0,1)']}, {b['sign_test_p']:.3g} |")
-    lines += ["", "Границы получены подстановкой каждого неопределённого R значениями 0 или 1 на общем наборе; они описывают диапазон выборочной разности, "
-              "а не неопределённость оценки. Совпадение действий поисковых пар по всем семьям: "
-              + "; ".join(f"{c['a']} − {c['b']}: {c['action_agreement']} из {c['families_with_both']}" for c in res["contrasts"] if not c["registered"]) + ".",
+    lines += ["", "Границы получены подстановкой неопределённого R исполненной мутации значениями 0 или 1 на общем наборе; сохранение конфигурации a0 "
+              "вносит фиксированный нулевой вклад и не подставляется; границы описывают диапазон выборочной разности, а не неопределённость оценки. "
+              "Совпадение действий пар с участием PI_set по всем семьям: "
+              + "; ".join(f"{c['a']} − {c['b']}: {c['action_agreement']} из {c['families_with_both']}" for c in res["contrasts"] if c["a"] == "PI_set") + ".",
               "", "## Релевантность по политикам на возможностях вмешательства с агентом (два знаменателя)", "",
               "| Политика | Возможностей | Релевантных | Нерелевантных | Непроверяемых | a0 | Проверяемых | Доля среди проверяемых | Доля на общем наборе | Непроверяемые исходы | Действия в условии без агента |",
               "|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -283,8 +308,11 @@ def render(res):
     if tf:
         lines += ["", f"Непроверяемые транспортные сбои по сырым записям: {tf['count']}; виды {tf['kinds']}; постусловие проверено в {tf['postcondition_verified']}; "
                   f"запрос начат за {tf['lead_ms_min']:.2f}–{tf['lead_ms_max']:.2f} мс до вступления мутации в силу."]
-    lines += ["", "Подтверждающий вывод относится только к главному контрасту при точном оракуле на парах с определённой релевантностью обеих политик; "
-              "вторичные контрасты описательны, поисковые — без отметки уровня. Мощность по полученному эффекту не пересчитывается."]
+    lines += ["", ("Подтверждающий вывод относится только к главному контрасту при точном оракуле на парах с определённой релевантностью обеих политик; "
+                   "вторичные контрасты описательны, поисковые — без отметки уровня." if conf else
+                   "Плечо вторичного анализа чувствительности: ни один контраст здесь не является подтверждающим; результаты описывают изменение "
+                   "выбора при заданном искажении или неоднозначности фазы относительно основной серии с теми же семьями.")
+              + " Мощность по полученному эффекту не пересчитывается."]
     return "\n".join(lines)
 
 

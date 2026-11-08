@@ -21,6 +21,37 @@ class SignTestTests(unittest.TestCase):
         self.assertAlmostEqual(an.sign_test_p(43, 32), 0.248, places=3)  # the worst-case substitution of the main contrast
 
 
+class ModeTests(unittest.TestCase):
+    """Review of a156064: the confirmatory role exists only for the registered main series."""
+
+    RULE = {"contrast": ["PI_phase", "Prule"], "discordant_pairs": 43}
+
+    def test_mode_follows_the_protocol(self):
+        self.assertEqual(an.series_mode({"stopping_rule": self.RULE, "epsilon": 0.0, "ambiguity": 0.0, "q0_doubt": 0.0}), "confirmatory")
+        self.assertEqual(an.series_mode({"stopping_rule": self.RULE, "epsilon": 0.1, "ambiguity": 0.0, "q0_doubt": 0.0}), "secondary")
+        self.assertEqual(an.series_mode({"stopping_rule": None, "epsilon": 0.0, "ambiguity": 0.0, "q0_doubt": 0.0}), "secondary")
+        self.assertEqual(an.series_mode({"stopping_rule": None, "epsilon": 0.0, "ambiguity": 0.5, "q0_doubt": 0.0}), "secondary")
+        self.assertEqual(an.series_mode({}), "unknown")
+
+    def test_secondary_mode_has_no_confirmatory_role_or_level_marks(self):
+        rows = [{"case": "C2_transition_unused", "block": b, "policy": p, "action": "aE" if p != "Prule" else "aS",
+                 "relevant": p != "Prule"} for b in range(6) for p in ("PI_phase", "Prule", "PI_set")]
+        fam = an.families(rows)
+        c = an.contrast(fam, "PI_phase", "Prule", "главный, подтверждающий", {"C2_transition_unused"}, 0, 1, mode="secondary")
+        self.assertFalse(c["registered"])
+        self.assertTrue(c["role"].startswith("описательный"))
+        self.assertEqual((c["(1,0)"], c["(0,1)"]), (6, 0))
+        res = {"series": "x", "mode": "secondary", "protocol_params": {"epsilon": 0.1, "ambiguity": 0.0, "q0_doubt": 0.0, "blocks": 29, "stopping_rule": None},
+               "protocol_id": "p", "episodes": 18, "families": 6, "agent_families": 6, "blocks": 6, "invalid_episodes": 0, "verification_issues": [],
+               "stopping": None, "alpha_family": 0.05, "alpha_per_contrast": 0.05 / 3, "bootstrap": 0, "seed": 1, "bootstrap_status": "x",
+               "contrasts": [c], "policies": {}, "secondary": {}, "transport_failures": None, "agent_cases": ["C2_transition_unused"]}
+        text = an.render(res)
+        self.assertIn("Вторичный анализ чувствительности (не подтверждающий)", text)
+        self.assertIn("без правила останова", text)
+        self.assertNotIn("(< α)", text)
+        self.assertNotIn("Основной тест — по зарегистрированному плану", text)
+
+
 class BoundsWithAbstentionTests(unittest.TestCase):
     """Review of 92683fe: a0 keeps R undefined for the conditional relevance but contributes 0 to the bounds."""
 
@@ -52,6 +83,7 @@ class SeriesTests(unittest.TestCase):
         self.assertEqual((r["episodes"], r["families"], r["agent_families"], r["blocks"], r["invalid_episodes"], r["verification_issues"]),
                          (1827, 203, 174, 29, 0, []))
         self.assertEqual((r["stopping"]["stopped_by_rule"], r["stopping"]["met_after_block"], r["stopping"]["discordant_pairs"]), (True, 28, 43))
+        self.assertEqual(r["mode"], "confirmatory")
 
     def test_main_contrast_registered_test(self):
         c = self.by[("PI_phase", "Prule")]
