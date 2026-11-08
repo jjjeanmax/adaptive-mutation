@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120">
+<title>Экспериментальный стенд, гипотезы применимости и выбор мутации</title>
+<desc>Логическая схема экспериментального стенда и метода выбора мутации. Фаза подаётся эталонным источником по серверным событиям сессии агента с зарегистрированным искажением; оцениватель состояния подключается в интеграционной проверке. Схема не утверждает статистического превосходства какой-либо политики: пилот инженерный.</desc>
+<defs>
+  <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3276b6"/></marker>
+  <marker id="violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7958aa"/></marker>
+  <marker id="gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#788493"/></marker>
+  <style>
+    text{font-family:Arial,"DejaVu Sans",sans-serif;fill:#24354b}
+    .title{font-size:32px;font-weight:700}.sub{font-size:19px;fill:#607187}
+    .label{font-size:19px;font-weight:700;letter-spacing:.5px}.name{font-size:23px;font-weight:700}
+    .body{font-size:18px}.b2{font-size:16px}.small{font-size:16px;fill:#607187}.step{font-size:21px;font-weight:700}
+    .panel{fill:#fff;stroke:#d8e2ed;stroke-width:1.5}.node{fill:#fff;stroke:#a5bdd3;stroke-width:2}
+    .traffic{fill:none;stroke:#3276b6;stroke-width:3;marker-end:url(#blue)}
+    .proof{fill:none;stroke:#7958aa;stroke-width:2.5;stroke-dasharray:8 6;marker-end:url(#violet)}
+    .future{fill:none;stroke:#788493;stroke-width:2;stroke-dasharray:7 6;marker-end:url(#gray)}
+  </style>
+</defs>
+<rect width="1600" height="1120" fill="#f3f6fa"/>
+<text x="42" y="57" class="title">Наблюдения → гипотезы применимости → выбор мутации</text>
+<text x="42" y="90" class="sub">Экспериментальный стенд и контур выбора · логическая схема</text>
+
+<rect x="32" y="116" width="1536" height="442" rx="18" class="panel"/>
+<text x="56" y="153" class="label">А / СТЕНД: КЛИЕНТЫ, КАТАЛОГ, РЕСУРСЫ, ИСПОЛНИТЕЛЬ МУТАЦИЙ</text>
+
+<rect x="64" y="195" width="300" height="160" rx="12" class="node"/>
+<path d="M76 195H352Q364 195 364 207V233H64V207Q64 195 76 195" fill="#e9f1fa"/>
+<text x="86" y="222" class="name">АГЕНТ · тестируемый клиент</text>
+<text x="86" y="267" class="body">обнаружение R1 → сбор на R1</text>
+<text x="86" y="296" class="body">обнаружение R2 → работа на R2</text>
+<text x="86" y="324" class="small">цель: четыре успешных POST</text>
+<text x="86" y="346" class="small">кэш дескрипторов; C5 — без кэша</text>
+
+<rect x="64" y="375" width="300" height="100" rx="12" class="node"/>
+<text x="86" y="405" class="name">ШТАТНЫЙ КЛИЕНТ</text>
+<text x="86" y="435" class="body">дескриптор R1 получает один раз</text>
+<text x="86" y="461" class="small">обновляет только после отказа</text>
+
+<rect x="470" y="225" width="300" height="150" rx="12" class="node"/>
+<text x="492" y="263" class="name">ШЛЮЗ · КАТАЛОГ</text>
+<text x="492" y="299" class="body">обнаружение: запрос каталога</text>
+<text x="492" y="327" class="body">в ответе: ресурс,</text>
+<text x="492" y="353" class="body">версия адреса, версия привязки</text>
+
+<rect x="860" y="184" width="290" height="190" rx="12" class="node"/>
+<text x="882" y="221" class="name">РЕСУРСЫ</text>
+<text x="882" y="258" class="body">R1 — ресурс сбора · {s}</text>
+<text x="882" y="287" class="body">R2 — ресурс перехода · {e}</text>
+<text x="882" y="316" class="body">третий ресурс · {e, s}</text>
+<text x="882" y="350" class="small">рабочий запрос по версии привязки</text>
+
+<rect x="1200" y="184" width="324" height="190" rx="12" class="node"/>
+<text x="1222" y="221" class="name">ИСПОЛНИТЕЛЬ</text>
+<text x="1222" y="258" class="body">aE: новый порт, старый закрыт</text>
+<text x="1222" y="287" class="body">aS: новая привязка, прежняя 404</text>
+<text x="1222" y="316" class="body">a0: сохранение конфигурации</text>
+<text x="1222" y="350" class="small">момент вступления в силу фиксируется</text>
+
+<path d="M364 270H470" class="traffic"/>
+<path d="M364 425H430V330H470" class="traffic"/>
+<path d="M770 300H860" class="traffic"/>
+<path d="M1200 300H1150" class="traffic"/>
+<text x="1200" y="420" class="small">Событие после момента t контроллеру недоступно</text>
+<text x="1200" y="446" class="small">Версия в событии связывает его с конфигурацией</text>
+<text x="1200" y="472" class="small">Актор события не идентифицируется</text>
+
+<rect x="64" y="500" width="1120" height="44" rx="10" fill="#f1edf7"/>
+<text x="86" y="529" class="body">ЖУРНАЛЫ · публичные наблюдения (HTTP-события с версиями и временем получения) · серверные события сессии (оценочная истина)</text>
+<path d="M620 375V500" class="proof"/>
+<path d="M1005 374V500" class="proof"/>
+
+<rect x="32" y="582" width="1536" height="280" rx="18" class="panel"/>
+<text x="56" y="620" class="label">Б / МЕТОД ВЫБОРА: ОТ СВИДЕТЕЛЬСТВ К ДЕЙСТВИЮ (PI_phase)</text>
+<path d="M202 544V582" class="proof"/>
+
+<rect x="64" y="655" width="266" height="185" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="84" y="690" class="step">1 · Свидетельства</text>
+<text x="84" y="724" class="b2">использование: успешный POST</text>
+<text x="84" y="749" class="b2">с версией соответствия</text>
+<text x="84" y="774" class="b2">приобретение: каталог 200</text>
+<text x="84" y="799" class="b2">с версией из ответа</text>
+<text x="84" y="826" class="small">срез: события, полученные до t</text>
+
+<rect x="363" y="655" width="266" height="185" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="383" y="690" class="step">2 · Гипотезы Hₜ</text>
+<text x="383" y="724" class="b2">шаблон × ресурс × версия</text>
+<text x="383" y="749" class="b2">Vₜ(h): исходная пригодность</text>
+<text x="383" y="774" class="b2">обход и альтернативы</text>
+<text x="383" y="799" class="b2">«использовано»: та же версия</text>
+<text x="383" y="826" class="small">без смешения акторов</text>
+
+<rect x="662" y="655" width="266" height="185" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="682" y="690" class="step">3 · Фаза Qₜ</text>
+<text x="682" y="724" class="b2">контракт состояния</text>
+<text x="682" y="749" class="b2">проверка: причинность, свежесть</text>
+<text x="682" y="774" class="b2">≤ 0,2 с, полнота записи</text>
+<text x="682" y="799" class="b2">таблица шаблонов 3а →</text>
+<text x="682" y="826" class="small">активные и пассивные гипотезы</text>
+
+<rect x="961" y="655" width="266" height="185" rx="12" fill="#eef4fb" stroke="#b3c9de"/>
+<text x="981" y="690" class="step">4 · Оценка</text>
+<text x="981" y="724" class="b2">Eₜ(a) по контракту мутации</text>
+<text x="981" y="749" class="b2">uₜ(a,h), Dₜ(a) по (2)–(3)</text>
+<text x="981" y="774" class="b2">включение множеств (4)</text>
+<text x="981" y="799" class="b2">несопоставимость и ничья</text>
+<text x="981" y="826" class="small">фиксируются явно</text>
+
+<rect x="1260" y="655" width="264" height="185" rx="12" fill="#edf5f2" stroke="#a5c5b8"/>
+<text x="1280" y="690" class="step">5 · Решение</text>
+<text x="1280" y="724" class="b2">A*ₜ → aE | aS | a0</text>
+<text x="1280" y="749" class="b2">воздержание → резерв Pstate</text>
+<text x="1280" y="774" class="b2">(учитывается отдельно)</text>
+<text x="1280" y="799" class="b2">журнал оснований решения</text>
+<text x="1280" y="826" class="small">одно решение на эпизод</text>
+<path d="M330 745H363M629 745H662M928 745H961M1227 745H1260" class="traffic"/>
+
+<rect x="32" y="888" width="1536" height="190" rx="18" class="panel"/>
+<text x="56" y="926" class="label">В / ПРОВЕРКА, ИСХОДЫ И ВНЕШНИЕ ИНТЕРФЕЙСЫ</text>
+<text x="64" y="966" class="body">фиксация протокола → сбор → проверка · контрольные суммы · 7 условий × 7 политик × 2 блока = 98 эпизодов</text>
+<text x="64" y="998" class="small">Исход: релевантность — первая операция агента после вступления мутации в силу использовала затронутое соответствие.</text>
+<text x="64" y="1026" class="small">Вторичные: цель, Δt, операции и обнаружения агента, отказы штатного клиента · пилот инженерный.</text>
+<text x="64" y="1054" class="small">Политики: P0 · PE · PS · Pstate · Prule · PI_obs · PI_phase · Pinput (этап 2)</text>
+
+<rect x="1015" y="942" width="250" height="101" rx="12" fill="#f6f7f9" stroke="#a9b2bd" stroke-dasharray="7 5"/>
+<text x="1039" y="976" class="step">ЭТАЛОННАЯ ФАЗА</text>
+<text x="1039" y="1004" class="b2">фаза q0/q1/q3/q4 по событиям</text>
+<text x="1039" y="1028" class="small">сессии; искажение ε по протоколу</text>
+<path d="M1140 942V900H795V840" class="future"/>
+
+<rect x="1290" y="942" width="234" height="101" rx="12" fill="#f6f7f9" stroke="#a9b2bd" stroke-dasharray="7 5"/>
+<text x="1314" y="976" class="step">ДАЛЕЕ · КОНТРОЛЛЕР</text>
+<text x="1314" y="1004" class="b2">многокритериальный выбор</text>
+<text x="1314" y="1028" class="small">вход: действие и основания</text>
+<path d="M1392 840V942" class="future"/>
+<text x="42" y="1105" class="small">Сплошные линии: прикладной поток и воздействие · фиолетовый пунктир: наблюдения и журналы · серый пунктир: внешние интерфейсы</text>
+</svg>

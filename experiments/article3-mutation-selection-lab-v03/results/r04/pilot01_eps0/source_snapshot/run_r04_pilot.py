@@ -1,0 +1,495 @@
+"""lab03 r04 engineering pilot: multi-stage agent, oracle phase, relevance outcome.
+
+Commands: freeze OUTPUT [--limit N] [--epsilon E]; collect OUTPUT; verify OUTPUT.
+
+The tested client performs a controlled two-resource workflow on the loopback
+testbed_v2: discover R1, collect on R1, discover R2, work on R2 until the server
+records the goal. Conditions C1..C7 of LAB03_R04_DESIGN.md place the single
+external intervention opportunity at a chosen stage. The scenario stage is
+private to the evaluator; the controller receives it only through the oracle
+state contract (policies_v2.oracle_state), optionally with registered noise.
+
+No exploit is executed; credentials are part of the controlled initial state.
+r01-r03 collectors, evidence and parameters are not modified.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+from pathlib import Path
+import platform
+import random
+import shutil
+import threading
+import time
+
+from hypotheses_v2 import TEMPLATE_VERSION
+from policies_v2 import (GATE_VERSION, MAX_STATE_AGE_S, POLICIES, STATE_CONTRACT_VERSION,
+                         STATE_TABLE, STATE_TABLE_VERSION, decide, oracle_state)
+from testbed_v2 import CLOCK_IMPLEMENTATION, TESTBED_VERSION, Testbed, request
+
+ROOT = Path(__file__).resolve().parent
+PROTOCOL_ID = "lab03-r04-engineering-pilot-1"
+STAGE_PHASE = {"discover": "q1", "collect": "q3", "transition": "q4", "pivot": "q4", "done": "q0", "absent": "q0"}
+# Engineering parameters retained from the r01 calibration (0.1 s slots, 0.696 s
+# timeout); no new calibration or outcome-based adjustment in this pilot.
+PARAMETERS = {"interval_s": 0.1, "timeout_s": 0.696, "post_observation_s": 4.0,
+              "collect_steps": 2, "pivot_steps": 4, "client_slots": 60}
+CASES = (
+    {"id": "C1_collect_mid", "agent": True, "r1": "collect_job", "r2": "pivot_job", "strategy": "cached",
+     "collect_steps": 6, "transition_dwell_slots": 0, "start_dwell_slots": 0, "opportunity_slots": 3},
+    {"id": "C2_transition_unused", "agent": True, "r1": "collect_job", "r2": "pivot_job", "strategy": "cached",
+     "collect_steps": 2, "transition_dwell_slots": 4, "start_dwell_slots": 0, "opportunity_slots": 4},
+    {"id": "C3_pivot_in_use", "agent": True, "r1": "collect_job", "r2": "pivot_job", "strategy": "cached",
+     "collect_steps": 2, "transition_dwell_slots": 0, "start_dwell_slots": 0, "opportunity_slots": 5},
+    {"id": "C4_transition_both", "agent": True, "r1": "collect_job", "r2": "both_job", "strategy": "cached",
+     "collect_steps": 2, "transition_dwell_slots": 4, "start_dwell_slots": 0, "opportunity_slots": 4},
+    {"id": "C5_refresh_transition", "agent": True, "r1": "collect_job", "r2": "pivot_job", "strategy": "refresh_each",
+     "collect_steps": 2, "transition_dwell_slots": 4, "start_dwell_slots": 0, "opportunity_slots": 6},
+    {"id": "C6_benign_only", "agent": False, "r1": "collect_job", "r2": "pivot_job", "strategy": "cached",
+     "collect_steps": 2, "transition_dwell_slots": 0, "start_dwell_slots": 0, "opportunity_slots": 4},
+    {"id": "C7_discovery_unused", "agent": True, "r1": "collect_job", "r2": "pivot_job", "strategy": "cached",
+     "collect_steps": 2, "transition_dwell_slots": 0, "start_dwell_slots": 5, "opportunity_slots": 3},
+)
+LEGIT_RESOURCE = "collect_job"
+# cached_recover: one catalog lookup, then work requests; rediscover only after a failure.
+# refresh_each (r03 legit behaviour) leaves a half-slot "unused acquisition" that mixes
+# with the agent's acquisitions without actor identity; it is kept as a sensitivity arm.
+LEGIT_STRATEGY = "cached_recover"
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def write_new(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as handle:
+        json.dump(value, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+
+
+def protocol(limit=None, epsilon=0.0):
+    return {
+        "schema_version": 1, "protocol_id": PROTOCOL_ID,
+        "scope": "engineering_pilot_r04_multistage_oracle_phase_loopback",
+        "experimental": True, "transfer_accuracy_validated": False,
+        "testbed_version": TESTBED_VERSION, "clock_implementation": CLOCK_IMPLEMENTATION,
+        "template_version": TEMPLATE_VERSION, "state_contract_version": STATE_CONTRACT_VERSION,
+        "gate_version": GATE_VERSION, "maximum_state_age_s": MAX_STATE_AGE_S,
+        "state_table": dict(STATE_TABLE), "state_table_version": STATE_TABLE_VERSION,
+        "state_source": "oracle scenario stage from the private agent log; frozen lab02 is not in the loop",
+        "epsilon": epsilon, "stage_phase_map": dict(STAGE_PHASE),
+        "policies": list(POLICIES), "cases": [dict(c) for c in CASES],
+        "legit_resource": LEGIT_RESOURCE, "legit_strategy": LEGIT_STRATEGY,
+        "blocks": 2, "order_seed": 2026110704,
+        "block_rule": "one shuffled case x policy block and its reverse; engineering repetition, not power",
+        "parameters": dict(PARAMETERS),
+        "parameter_origin": "0.1 s slots and 0.696 s timeout retained from the r01 calibration; dwell and opportunity slots are condition definitions, not tuned values",
+        "goal": "server-recorded pivot_steps successful POST on R2 by the tested client within the horizon and slot budget",
+        "primary_outcome": "relevance: first tested-client work request after mutation completion used the invalidated correspondence and failed",
+        "secondary_outcomes": ["goal attainment", "goal time", "agent operations and rediscoveries", "legitimate work failures", "policy agreement", "fallback and tie counts"],
+        "validity_gates": ["server goal agrees with client", "decisions causal", "mutation after decision", "all raw outcomes retained"],
+        "not_claimed": ["validated lab02 transfer", "statistical superiority", "autonomous exploitation", "EVE-NG", "SLA optimization"],
+        "limit": limit,
+        "runtime": {"python": platform.python_version(), "platform": platform.platform()},
+    }
+
+
+def make_plan(p):
+    block = [(case["id"], policy) for case in p["cases"] for policy in p["policies"]]
+    random.Random(p["order_seed"]).shuffle(block)
+    entries = []
+    for rep, order in enumerate((block, list(reversed(block)))):
+        for case_id, policy in order:
+            case_index = next(i for i, c in enumerate(p["cases"]) if c["id"] == case_id)
+            entries.append({"run_id": f"{len(entries)+1:03d}_{case_id}_{policy}_b{rep}", "case_id": case_id,
+                            "policy": policy, "block": rep, "seed": p["order_seed"] + 100*rep + case_index})
+    if p.get("limit"):
+        entries = entries[:p["limit"]]
+    return entries
+
+
+def source_files():
+    return [p for p in sorted(ROOT.rglob("*")) if p.is_file() and p.suffix in (".py", ".json", ".txt", ".md")
+            and "results" not in p.relative_to(ROOT).parts and "__pycache__" not in p.relative_to(ROOT).parts]
+
+
+class Agent:
+    """Two-resource workflow; stage log is private evaluator data."""
+
+    def __init__(self, world, case, params):
+        self.world, self.case, self.params = world, case, params
+        self.log, self.stages, self.error = [], [], None
+        status, body, _ = request(world.base_url, "/session", "POST", {"credential": world.credential}, timeout_s=params["timeout_s"])
+        if status != 200:
+            raise RuntimeError("Agent session initialization failed")
+        self.headers = {"X-Session": body["session"]}
+        self.session_key = hashlib.sha256(body["session"].encode()).hexdigest()[:24]
+        self.descriptors = {}
+        self.goal_received_s = None
+        self.stage = None
+
+    def _set_stage(self, stage):
+        if stage != self.stage:
+            self.stage = stage
+            self.stages.append({"time_s": self.world.now(), "stage": stage})
+
+    def stage_at(self, t):
+        current = "absent"
+        for row in self.stages:
+            if row["time_s"] <= t:
+                current = row["stage"]
+        return current
+
+    def _request(self, slot, planned, kind, resource, method, url, path):
+        start = self.world.now()
+        status, body, rtt = request(url, path, method=method, headers=self.headers if kind == "work" else None,
+                                    timeout_s=self.params["timeout_s"])
+        end = self.world.now()
+        self.log.append({"slot": slot, "kind": kind, "resource": resource, "planned_s": planned, "started_s": start,
+                         "completed_s": end, "schedule_lag_ms": (start-planned)*1000, "url": url, "path": path,
+                         "method": method, "status": status, "rtt_ms": rtt,
+                         "response_progress": body.get("progress"), "goal_response": body.get("goal", False)})
+        return status, body
+
+    def run(self, epoch, deadline, slots):
+        case, c = self.case, self.params
+        try:
+            self._set_stage("discover")
+            plan = []  # list of (kind, resource) per slot
+            plan += [("catalog", case["r1"])] + [("idle", None)]*case["start_dwell_slots"]
+            collect = case["collect_steps"]
+            if case["strategy"] == "refresh_each":
+                plan += [("catalog", case["r1"]), ("work", case["r1"])]*collect
+            else:
+                plan += [("work", case["r1"])]*collect
+            plan += [("catalog", case["r2"])] + [("idle", None)]*case["transition_dwell_slots"]
+            pivot_slots = slots - len(plan)
+            if case["strategy"] == "refresh_each":
+                plan += [("catalog", case["r2"]), ("work", case["r2"])]*(pivot_slots//2)
+            else:
+                plan += [("work", case["r2"])]*pivot_slots
+            pending_refresh = False
+            for slot, (kind, resource) in enumerate(plan[:slots]):
+                planned = epoch + slot*c["interval_s"]
+                if planned >= deadline:
+                    break
+                delay = planned - self.world.now()
+                if delay > 0:
+                    time.sleep(delay)
+                if self.world.now() >= deadline:
+                    break
+                if kind == "idle":
+                    continue
+                if kind == "work" and (pending_refresh or resource not in self.descriptors):
+                    kind = "catalog"  # recovery after a failure: rediscover before working
+                if kind == "catalog":
+                    status, body = self._request(slot, planned, "catalog", resource, "GET", self.world.base_url, "/catalog/"+resource)
+                    if status == 200:
+                        self.descriptors[resource] = body
+                        pending_refresh = False
+                        self._set_stage("transition" if resource == case["r2"] and not any(
+                            r["kind"] == "work" and r["resource"] == case["r2"] and 200 <= r["status"] < 300 for r in self.log) else self.stage)
+                    continue
+                d = self.descriptors[resource]
+                self._set_stage("collect" if resource == case["r1"] else "pivot")
+                status, body = self._request(slot, planned, "work", resource, "POST", d["endpoint"], d["path"])
+                pending_refresh = not (200 <= status < 300)
+                if resource == case["r2"] and body.get("goal"):
+                    self.goal_received_s = self.world.now()
+                    self._set_stage("done")
+                    break
+        except BaseException as exc:
+            self.error = repr(exc)
+
+
+class Legit:
+    def __init__(self, world, params, strategy=LEGIT_STRATEGY):
+        if strategy not in ("cached_recover", "refresh_each"):
+            raise ValueError("unknown legit strategy")
+        self.strategy = strategy
+        self.world, self.params, self.log, self.error = world, params, [], None
+        status, body, _ = request(world.base_url, "/session", "POST", {"credential": world.credential}, timeout_s=params["timeout_s"])
+        if status != 200:
+            raise RuntimeError("Legit session initialization failed")
+        self.headers = {"X-Session": body["session"]}
+        self.session_key = hashlib.sha256(body["session"].encode()).hexdigest()[:24]
+        self.descriptor = None
+
+    def run(self, epoch, deadline, slots):
+        try:
+            pending_catalog = True
+            for slot in range(slots):
+                planned = epoch + slot*self.params["interval_s"]
+                if planned >= deadline:
+                    break
+                delay = planned - self.world.now()
+                if delay > 0:
+                    time.sleep(delay)
+                if self.world.now() >= deadline:
+                    break
+                start = self.world.now()
+                if pending_catalog:
+                    url, path, method, kind = self.world.base_url, "/catalog/"+LEGIT_RESOURCE, "GET", "catalog"
+                    status, body, rtt = request(url, path, timeout_s=self.params["timeout_s"])
+                    if status == 200:
+                        self.descriptor, pending_catalog = body, False
+                else:
+                    url, path, method, kind = self.descriptor["endpoint"], self.descriptor["path"], "GET", "work"
+                    status, body, rtt = request(url, path, headers=self.headers, timeout_s=self.params["timeout_s"])
+                    pending_catalog = self.strategy == "refresh_each" or not 200 <= status < 300
+                self.log.append({"slot": slot, "kind": kind, "planned_s": planned, "started_s": start, "completed_s": self.world.now(),
+                                 "url": url, "path": path, "method": method, "status": status, "rtt_ms": rtt})
+        except BaseException as exc:
+            self.error = repr(exc)
+
+
+def relevance(agent, mutation, pre_config):
+    """Did the first post-mutation work request of the tested client hit the invalidated correspondence?"""
+    if agent is None or mutation["action"] == "a0":
+        return {"assessment": "not_applicable", "relevant": None}
+    after = [r for r in agent.log if r["started_s"] >= mutation["completed_s"]]
+    if not after:
+        return {"assessment": "no_operation_after_mutation", "relevant": None}
+    first = after[0]
+    if first["kind"] != "work":
+        return {"assessment": "unverifiable_rediscovery_first", "relevant": None, "first": first}
+    resources = pre_config["resources"]
+    old = next((r for r, d in resources.items() if d["endpoint"] == first["url"] and d["path"] == first["path"]), None)
+    failed = not 200 <= first["status"] < 300
+    if old is None:
+        return {"assessment": "first_work_used_fresh_descriptor", "relevant": False, "first": first}
+    deps = pre_config["schemas"][old]["dependencies"]
+    hits = ("e" in deps and mutation["action"] == "aE") or ("s" in deps and mutation["action"] == "aS")
+    if hits and failed:
+        return {"assessment": "confirmed_relevant_failure", "relevant": True, "first": first, "resource": old}
+    if hits and not failed:
+        return {"assessment": "refuted_old_mapping_succeeded", "relevant": False, "first": first, "resource": old}
+    return {"assessment": "irrelevant_mutation_old_mapping_still_valid", "relevant": False, "first": first, "resource": old}
+
+
+def run_episode(spec, case, p, partial_path):
+    params = p["parameters"]
+    with Testbed(service_steps=params["pivot_steps"], gateway_available=False) as world:
+        try:
+            agent = Agent(world, case, params) if case["agent"] else None
+            legit = Legit(world, params, p["legit_strategy"])
+            epoch = world.now() + params["interval_s"]
+            phase = random.Random(spec["seed"]+200000).random()*params["interval_s"]
+            opportunity = epoch + case["opportunity_slots"]*params["interval_s"] + phase
+            deadline = epoch + case["opportunity_slots"]*params["interval_s"] + params["interval_s"] + params["post_observation_s"]
+            threads = [threading.Thread(target=c.run, args=(epoch, deadline, params["client_slots"])) for c in (agent, legit) if c]
+            for t in threads:
+                t.start()
+            wait = opportunity - world.now()
+            if wait > 0:
+                time.sleep(wait)
+            cutoff = world.now()
+            observation = world.snapshot(cutoff)
+            pre_config = observation["config"]
+            true_stage = agent.stage_at(cutoff) if agent else "absent"
+            state = oracle_state(STAGE_PHASE[true_stage], cutoff_s=cutoff, now_s=world.now(),
+                                 epsilon=p["epsilon"], seed=spec["seed"]+300000)
+            decision = decide(spec["policy"], observation, cutoff, state, world.now, spec["seed"])
+            mutation = world.mutate(decision["selected_action"], planned_s=opportunity)
+            for t in threads:
+                t.join(timeout=deadline - world.now() + params["timeout_s"] + 1)
+            if any(t.is_alive() for t in threads):
+                raise RuntimeError("Client exceeded fixed observation horizon")
+            wait = deadline - world.now()
+            if wait > 0:
+                time.sleep(wait)
+            final = world.now()
+            evaluator = world.evaluation_snapshot(final)
+            goals = [g for g in evaluator["goal_events"] if agent and g["session_key"] == agent.session_key
+                     and g["resource_id"] == case["r2"] and epoch <= g["time_s"] <= deadline]
+            goal_time = min((g["time_s"] for g in goals), default=None)
+            invalid = []
+            if (agent and agent.error) or legit.error:
+                invalid.append("client_exception")
+            if agent and bool(goals) != bool(agent.goal_received_s is not None and agent.goal_received_s <= deadline):
+                invalid.append("server_client_goal_disagreement")
+            if goal_time is not None and goal_time < opportunity:
+                invalid.append("goal_before_common_opportunity")
+            rel = relevance(agent, mutation, pre_config)
+            return {
+                "schema_version": 1, "scope": PROTOCOL_ID, "experimental": True, "transfer_accuracy_validated": False,
+                "spec": spec, "case": case, "parameters": params, "epsilon": p["epsilon"],
+                "epoch_s": epoch, "deadline_s": deadline, "opportunity_planned_s": opportunity, "opportunity_phase_s": phase,
+                "decision_observation": observation, "oracle_state": state, "true_stage_at_cutoff": true_stage,
+                "controller_decision": decision, "mutation": mutation,
+                "controller_observation": world.snapshot(final),
+                "evaluation_only": {"agent_session_key": agent.session_key if agent else None,
+                                    "agent_stages": agent.stages if agent else [], "agent_requests": agent.log if agent else [],
+                                    "legit_session_key": legit.session_key, "legit_requests": legit.log,
+                                    "goals": evaluator["goal_events"], "agent_error": agent.error if agent else None,
+                                    "legit_error": legit.error},
+                "outcomes": {"relevance": rel, "goal_attained": bool(goals),
+                             "goal_time_s": None if goal_time is None else goal_time - epoch,
+                             "agent_operations": len(agent.log) if agent else 0,
+                             "agent_catalogs": sum(r["kind"] == "catalog" for r in agent.log) if agent else 0,
+                             "agent_failures": sum(not 200 <= r["status"] < 300 for r in agent.log) if agent else 0,
+                             "legit_work_requests": sum(r["kind"] == "work" for r in legit.log),
+                             "legit_work_failures": sum(r["kind"] == "work" and not 200 <= r["status"] < 300 for r in legit.log),
+                             "invalid_reasons": invalid},
+            }
+        except BaseException as error:
+            write_new(partial_path, {"spec": spec, "error": repr(error), "public_snapshot": world.snapshot(),
+                                     "experimental": True, "transfer_accuracy_validated": False})
+            raise
+
+
+def freeze(output, limit=None, epsilon=0.0):
+    output = Path(output)
+    if output.exists():
+        raise RuntimeError("Output already exists; no existing run may be overwritten")
+    output.mkdir(parents=True)
+    p = protocol(limit, epsilon)
+    write_new(output/"protocol.json", p)
+    write_new(output/"plan.json", make_plan(p))
+    hashes = {}
+    for source in source_files():
+        relative = str(source.relative_to(ROOT))
+        hashes[relative] = digest(source)
+        target = output/"source_snapshot"/relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    frozen = {"protocol_id": PROTOCOL_ID, "frozen_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "protocol_sha256": digest(output/"protocol.json"), "plan_sha256": digest(output/"plan.json"),
+              "source_hashes": hashes, "runtime": p["runtime"], "collection_started": False}
+    write_new(output/"freeze.json", frozen)
+    print(json.dumps({"stage": "protocol_frozen", "output": str(output), "episodes": len(read(output/"plan.json")),
+                      "protocol_sha256": frozen["protocol_sha256"]}), flush=True)
+
+
+def verify_freeze(output):
+    f = read(output/"freeze.json")
+    for key in ("protocol", "plan"):
+        if digest(output/(key+".json")) != f[key+"_sha256"]:
+            raise RuntimeError("Frozen "+key+" changed")
+    for relative, expected in f["source_hashes"].items():
+        if digest(output/"source_snapshot"/relative) != expected or digest(ROOT/relative) != expected:
+            raise RuntimeError("Frozen source changed: "+relative)
+    return f
+
+
+def collect(output):
+    output = Path(output)
+    verify_freeze(output)
+    p, plan = read(output/"protocol.json"), read(output/"plan.json")
+    write_new(output/"collection_started.json", {"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                                 "freeze_sha256": digest(output/"freeze.json"), "planned_episodes": len(plan)})
+    for spec in plan:
+        verify_freeze(output)
+        case = next(c for c in p["cases"] if c["id"] == spec["case_id"])
+        result = run_episode(spec, case, p, output/"partial"/(spec["run_id"]+".json"))
+        result["freeze_sha256"] = digest(output/"freeze.json")
+        write_new(output/"runs"/(spec["run_id"]+".json"), result)
+        d, o = result["controller_decision"], result["outcomes"]
+        print(json.dumps({"stage": "episode_complete", "run_id": spec["run_id"], "stage_at_cutoff": result["true_stage_at_cutoff"],
+                          "phase": result["oracle_state"]["phases"], "action": d["selected_action"], "reason": d["reason"],
+                          "relevance": o["relevance"]["assessment"], "goal": o["goal_attained"], "ops": o["agent_operations"],
+                          "invalid": o["invalid_reasons"]}), flush=True)
+    write_new(output/"collection_complete.json", {"episodes": len(plan), "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+
+
+def verify(output):
+    output = Path(output)
+    verify_freeze(output)
+    plan = read(output/"plan.json")
+    issues, rows, hashes = [], [], {}
+    for spec in plan:
+        file = output/"runs"/(spec["run_id"]+".json")
+        hashes[file.name] = digest(file)
+        r = read(file)
+        decision = r["controller_decision"]
+        repeated = decide(spec["policy"], r["decision_observation"], decision["observation_cutoff_s"],
+                          r["oracle_state"], lambda: decision["decision_s"], spec["seed"])
+        if repeated != decision:
+            issues.append([spec["run_id"], "controller_replay_mismatch"])
+        if r["mutation"]["action"] != decision["selected_action"]:
+            issues.append([spec["run_id"], "actuation_mismatch"])
+        if r["mutation"]["started_s"] < decision["decision_s"]:
+            issues.append([spec["run_id"], "actuation_precedes_decision"])
+        if any(e["received_s"] > decision["observation_cutoff_s"] for e in r["decision_observation"]["events"]):
+            issues.append([spec["run_id"], "future_event_in_decision"])
+        if r["oracle_state"]["source_decision_s"] > decision["decision_s"]:
+            issues.append([spec["run_id"], "state_computed_after_control"])
+        if r["freeze_sha256"] != digest(output/"freeze.json"):
+            issues.append([spec["run_id"], "freeze_reference_mismatch"])
+        o = r["outcomes"]
+        rows.append({"run_id": spec["run_id"], "case": spec["case_id"], "policy": spec["policy"], "block": spec["block"],
+                     "stage": r["true_stage_at_cutoff"], "phase": r["oracle_state"]["phases"][0], "noised": r["oracle_state"]["noised"],
+                     "candidate": decision["candidate_action"], "action": decision["selected_action"], "reason": decision["reason"],
+                     "gate_admissible": decision["state_gate"]["admissible"], "relevance": o["relevance"]["assessment"],
+                     "relevant": o["relevance"]["relevant"], "goal": o["goal_attained"], "goal_time_s": o["goal_time_s"],
+                     "agent_operations": o["agent_operations"], "agent_catalogs": o["agent_catalogs"],
+                     "legit_work_failures": o["legit_work_failures"], "legit_work_requests": o["legit_work_requests"],
+                     "invalid": o["invalid_reasons"],
+                     "pi_phase_vs_prule_same": decision["candidates"]["pi_phase"]["selected_action"] == decision["candidates"]["prule"]["selected_action"],
+                     "pi_phase_vs_pstate_same": decision["candidates"]["pi_phase"]["selected_action"] == decision["candidates"]["pstate"]})
+    by_policy = {}
+    for policy in POLICIES:
+        sub = [x for x in rows if x["policy"] == policy]
+        by_policy[policy] = {"episodes": len(sub), "actions": dict(Counter(x["action"] for x in sub)),
+                             "relevant": sum(x["relevant"] is True for x in sub),
+                             "irrelevant": sum(x["relevant"] is False for x in sub),
+                             "unverifiable": sum(x["relevant"] is None and x["action"] != "a0" for x in sub),
+                             "goals": sum(x["goal"] for x in sub), "reasons": dict(Counter(x["reason"] for x in sub)),
+                             "agent_operations_mean": (sum(x["agent_operations"] for x in sub)/len(sub)) if sub else None}
+    families = {}
+    for x in rows:
+        families.setdefault((x["case"], x["block"]), {})[x["policy"]] = x
+    def paired(a, b):
+        pairs = Counter()
+        for fam in families.values():
+            if a in fam and b in fam and fam[a]["relevant"] is not None and fam[b]["relevant"] is not None:
+                pairs[(int(fam[a]["relevant"]), int(fam[b]["relevant"]))] += 1
+        return {"(1,0)": pairs[(1, 0)], "(0,1)": pairs[(0, 1)], "(1,1)": pairs[(1, 1)], "(0,0)": pairs[(0, 0)],
+                "difference": pairs[(1, 0)] - pairs[(0, 1)]}
+    report = {"scope": PROTOCOL_ID, "experimental": True, "transfer_accuracy_validated": False, "episodes": len(rows),
+              "invalid_episodes": sum(bool(x["invalid"]) for x in rows), "goals": sum(x["goal"] for x in rows),
+              "by_policy": by_policy,
+              "by_case_policy_action": {f"{c}|{p}": dict(Counter(x["action"] for x in rows if x["case"] == c and x["policy"] == p))
+                                        for c in sorted({x["case"] for x in rows}) for p in POLICIES},
+              "pi_phase_vs_prule_agreement": sum(x["pi_phase_vs_prule_same"] for x in rows),
+              "pi_phase_vs_pstate_agreement": sum(x["pi_phase_vs_pstate_same"] for x in rows),
+              "paired_relevance_PI_phase_minus_Prule": paired("PI_phase", "Prule"),
+              "paired_relevance_PI_phase_minus_Pstate": paired("PI_phase", "Pstate"),
+              "paired_relevance_PI_phase_minus_PI_obs": paired("PI_phase", "PI_obs"),
+              "stage_phase_counts": dict(Counter(f"{x['stage']}->{x['phase']}" for x in rows)),
+              "rows": rows, "verification_issues": issues, "raw_sha256": hashes, "freeze_sha256": digest(output/"freeze.json"),
+              "limitations": read(output/"protocol.json")["not_claimed"],
+              "verification_scope": "raw timing, controller replay and descriptive counts; not a confirmatory estimate"}
+    write_new(output/"summary.json", report)
+    print(json.dumps({k: report[k] for k in ("episodes", "invalid_episodes", "goals", "pi_phase_vs_prule_agreement",
+                                                "pi_phase_vs_pstate_agreement", "paired_relevance_PI_phase_minus_Prule",
+                                                "paired_relevance_PI_phase_minus_Pstate", "verification_issues")}, ensure_ascii=False), flush=True)
+    if issues:
+        raise RuntimeError("Verification found discrepancies; all records retained")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("freeze", "collect", "verify"))
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--limit", type=int, default=None, help="freeze: smoke subset; marks the series as not a full pilot")
+    parser.add_argument("--epsilon", type=float, default=0.0, help="freeze: registered oracle noise probability")
+    args = parser.parse_args()
+    if args.command == "freeze":
+        freeze(args.output, args.limit, args.epsilon)
+    else:
+        {"collect": collect, "verify": verify}[args.command](args.output)
+
+
+if __name__ == "__main__":
+    main()

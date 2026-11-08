@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "lab_id": "lab03",
+  "revision": "r02",
+  "date_utc": "2026-11-03",
+  "title": "Информационно обоснованный выбор воздействия",
+  "status": "engineering_pilot_completed_main_study_pending",
+  "article": 3,
+  "scope": "actual_loopback_http_controlled_workflow",
+  "next_lab_scope": "lab04_multicriteria_protection_availability_latency_resources",
+  "runtime": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.39",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit_learn": "1.8.0",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0",
+    "requirements": "requirements.txt"
+  },
+  "network": {
+    "bind_host": "127.0.0.1",
+    "external_targets_allowed": false,
+    "protocol": "HTTP/1.0",
+    "persistent_tcp_tested": false,
+    "application_sessions_survive_mutation": true,
+    "progress_survives_mutation": true,
+    "gateway_availability_is_global": true,
+    "rediscovery_available_to_all_clients": true
+  },
+  "resources": {
+    "endpoint_job": {
+      "dependencies": [
+        "e"
+      ]
+    },
+    "binding_job": {
+      "dependencies": [
+        "s"
+      ]
+    },
+    "both_job": {
+      "dependencies": [
+        "e",
+        "s"
+      ]
+    }
+  },
+  "actions": {
+    "a0": "record_only_static_control",
+    "aE": "start_fresh_endpoint_and_close_old_socket",
+    "aS": "rotate_opaque_binding_path_preserving_endpoint"
+  },
+  "policies": [
+    "P0",
+    "PE",
+    "PS",
+    "PI",
+    "Prule"
+  ],
+  "selector": {
+    "module": "hypotheses.py",
+    "inputs": [
+      "causally_received_http_metadata",
+      "public_resource_schema",
+      "current_configuration_at_cutoff"
+    ],
+    "hidden_actor_or_cache_input": false,
+    "lab02_state_used_for_selection": false,
+    "fallback": "published_seed_symmetric_aE_or_aS",
+    "rule_competitor": "same_input_rule_in_run_pilot.py",
+    "trained_Pinput_implemented": false
+  },
+  "frozen_lab02": {
+    "model": "vendor/frozen_models.json",
+    "model_sha256": "79f1718de454bb5322161519951da608d2bf565dbbd5a91c737daada23c128e7",
+    "method": "vendor/lab02_method.py",
+    "method_sha256": "d4670df5efb8580e055ed3fe903d1605d4c5bedc72b7a74a22d42b59402ef0f0",
+    "provenance": "vendor/provenance.json",
+    "modified": false,
+    "trained_or_recalibrated": false,
+    "adapter": "adapter.py",
+    "adapter_is_new_lab03_code": true,
+    "role": "recorded_shadow_not_policy_input",
+    "variants": [
+      "P0-matched",
+      "P1-reaction-aE-only"
+    ],
+    "source_mask": [
+      1,
+      0,
+      0
+    ],
+    "window_s": 0.2,
+    "reaction_horizon_s": 4.0,
+    "calls": "on_demand_before_action_and_after_episode",
+    "aS_context_separate": true,
+    "transfer_accuracy_validated": false,
+    "confidence_calibration_validated": false,
+    "feature_semantics_transfer_pending": true,
+    "reliability_validation_pending": true,
+    "adapter_version": "lab03-frozen-shadow-v1.1",
+    "published_data_adapter_version": "lab03-frozen-shadow-v1"
+  },
+  "datasets": {
+    "initial_engineering_pilot": {
+      "directory": "results/published/engineering_pilot_20261103",
+      "summary": "results/published/engineering_pilot_20261103/summary.json",
+      "verification": "results/published/engineering_pilot_20261103/verification.json",
+      "freeze": "results/published/engineering_pilot_20261103/collection_freeze.json",
+      "cases": 6,
+      "policies": 5,
+      "blocks": 2,
+      "episodes": 60,
+      "goals_attained": 60,
+      "invalid_episodes": 0,
+      "audit_issues": 0,
+      "pi_rule_same_action_snapshots": 60,
+      "pi_executed_episodes": 12,
+      "interpretation": "descriptive_engineering_pilot_not_confirmatory_effectiveness_study"
+    },
+    "cadence_sensitivity": {
+      "directory": "results/published/cadence_sensitivity_20261103",
+      "protocol": "results/published/cadence_sensitivity_20261103/sensitivity_protocol.json",
+      "status": "collection_and_saved_run_audit_complete",
+      "designed_after_initial_pilot": true,
+      "interval_grid_s": [
+        0.15,
+        0.2
+      ],
+      "reference_interval_s": 0.1,
+      "cases_per_interval": 3,
+      "policies_per_interval": 4,
+      "blocks_per_interval": 1,
+      "episodes_per_interval": 12,
+      "episodes_collected": 24,
+      "goals_per_interval": [
+        12,
+        12
+      ],
+      "invalid_episodes": 0,
+      "audit_issues": 0,
+      "pooled_with_initial_pilot": false
+    },
+    "preliminary_calibration": {
+      "directory": "results/published/calibration_r0_retained",
+      "status": "retained_excluded_from_r1_pilot_parameter_selection"
+    },
+    "smoke": {
+      "included_in_pilot": false,
+      "included_in_sensitivity": false
+    },
+    "raw_archive": {
+      "path": "results/published/raw_runs.zip",
+      "member_path_base": "results/published",
+      "extract_to": "results/published"
+    },
+    "collected_source": {
+      "directory": "results/published/collected_source",
+      "run_sensitivity": "results/published/collected_source/run_sensitivity.py",
+      "later_description_change": "New runner derives the timeout description from the actual base calibration; published data used 0.696 seconds."
+    }
+  },
+  "published_pilot_parameters": {
+    "calibration_contracts_per_action": 59,
+    "calibration_contracts_total": 177,
+    "calibration_contracts_all_passed": true,
+    "maximum_calibration_rtt_ms": 6.958452000617399,
+    "interval_s": 0.1,
+    "opportunity_base_s": 0.4,
+    "opportunity_phase_range_s": [
+      0.0,
+      0.1
+    ],
+    "opportunity_phase_right_endpoint_excluded": true,
+    "service_steps": 8,
+    "post_observation_s": 4.0,
+    "total_horizon_s": 4.5,
+    "timeout_s": 0.696,
+    "client_slots": 45,
+    "initial_operations_per_client": 3,
+    "order_seed": 3103,
+    "main_parameters_frozen": false
+  },
+  "verification": {
+    "unit_tests_passed": 44,
+    "saved_run_replay_passed": true,
+    "goal_source": "independent_server_goal_events",
+    "request_or_window_counts_are_not_independent_repetitions": true,
+    "collection_revision_unit_tests_passed": 40,
+    "postpilot_reanalysis_and_independent_audit_passed": true
+  },
+  "commands_from_lab_directory": {
+    "create_venv": "python3.12 -m venv .venv",
+    "install": "python -m pip install -r requirements.txt",
+    "tests": "python -m unittest discover -s tests -p 'test_*.py' -v",
+    "calibrate": "python run_pilot.py calibrate --output results/reproduction_01",
+    "collect": "python run_pilot.py collect --output results/reproduction_01",
+    "analyze": "python analyze.py results/reproduction_01",
+    "sensitivity": "python run_sensitivity.py --base results/reproduction_01 --output results/reproduction_cadence_01",
+    "restore_published_raw": "python -m zipfile -e results/published/raw_runs.zip results/published",
+    "reanalyze_published_pilot": "python analyze.py results/published/engineering_pilot_20261103 --output results/reanalysis_01/pilot",
+    "independent_pilot": "python verify_independent.py results/published/engineering_pilot_20261103 --output results/reanalysis_01/independent_pilot.json",
+    "independent_cadence_150ms": "python verify_independent.py results/published/cadence_sensitivity_20261103/interval_150ms --base-pilot results/published/engineering_pilot_20261103 --output results/reanalysis_01/independent_150ms.json",
+    "independent_cadence_200ms": "python verify_independent.py results/published/cadence_sensitivity_20261103/interval_200ms --base-pilot results/published/engineering_pilot_20261103 --output results/reanalysis_01/independent_200ms.json"
+  },
+  "not_established": [
+    "prevention_of_a_complete_autonomous_attack",
+    "credential_revocation_or_host_foothold_removal",
+    "restoration_of_trusted_system_state",
+    "PI_superiority_over_Prule_on_this_catalogue",
+    "validated_transfer_of_lab02_accuracy_or_confidence",
+    "persistent_TCP_or_distributed_deployment_behaviour",
+    "EVE_NG_execution",
+    "multicriteria_optimization"
+  ],
+  "data_revision": "r01",
+  "post_pilot_maintenance": {
+    "revision": "r02",
+    "new_experimental_series": 0,
+    "published_data_rewritten": false,
+    "changes": [
+      "validation_context mutation_id links to the actual mutation event_id",
+      "every frozen source hash checked against exact current or archived bytes; executed replay selectors must match current bytes",
+      "analysis output directory and provenance; limitations derived from actual repetitions and interval",
+      "independent cadence audit uses explicitly supplied SHA-256-verified base pilot freeze"
+    ],
+    "snapshot_addendum": "results/published/collected_source/postpilot_snapshot_addendum.json",
+    "validation": "results/published/postpilot_audit_r02/maintenance_validation.json",
+    "historical_null_mutation_links_retained": true,
+    "original_summary_descriptive_strings_retained": true,
+    "lab02_model_or_selection_policy_changed": false
+  }
+}

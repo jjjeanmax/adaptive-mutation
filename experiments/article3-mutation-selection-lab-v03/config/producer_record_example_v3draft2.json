@@ -1,0 +1,195 @@
+{
+  "kind": "lab02_lab03_producer_record_example",
+  "contract": "lab03-state-contract-v3-draft2",
+  "rules_id": "lab02-lab03-phase-set-rules-v1",
+  "fixture": true,
+  "note": "Explicitly marked FIXTURE VALUES for software tests and adapter development. Not measured timings, not a selected tau, not a fitted model. Unknown producer times must be null in real records, never invented. state_support must reflect declared statistical support per state, not a confirmed effect alone. The producer resource list is bound to the entity/SID/epoch and registry_version and is never widened by the consumer. public_entity_id, server_session_id and target_scope_id are required non-empty both in v4_row.identity and in envelope.entity_and_target_scope and must be equal; a side missing them is a hard refusal and is never filled from the other side. session_key corresponds to the SID by an explicit rule: lab02 support_session_id = sha256(canonical([source_family, session_source_epoch, server_session_id])) when the identity carries source_family and session_source_epoch (as lab02 identities do), else the SID itself (lab03 testbed rows, this fixture).",
+  "producer_fields": {
+    "v4_row": "one entity_decision_v4.decide() row",
+    "envelope": "13 identity fields, 7 producer time intervals, inference_mode, state_support, prediction_binding, digests"
+  },
+  "consumer_fields": {
+    "received_s": "set by lab03 at receipt (controller_received_interval)",
+    "observation_cutoff_s": "logical cutoff of the public snapshot used for the decision",
+    "controller_clock_domain": "must equal envelope.reference_clock_domain",
+    "controller_decision_interval": "set by lab03 in decide(), never by the producer"
+  },
+  "registry_expected_by_consumer": {
+    "version": "reg-test-1",
+    "scopes": {
+      "scope-R1": [
+        "collect_job"
+      ],
+      "scope-R2": [
+        "pivot_job"
+      ],
+      "scope-both": [
+        "collect_job",
+        "pivot_job",
+        "both_job"
+      ]
+    },
+    "bridges": [
+      {
+        "native_kind": "inventory",
+        "target_scope_id": "scope-R2",
+        "resource_id": "pivot_job",
+        "evidence": "acquire",
+        "dependencies": [
+          "e"
+        ],
+        "version_source": "event_observed_versions"
+      },
+      {
+        "native_kind": "collection",
+        "target_scope_id": "scope-R1",
+        "resource_id": "collect_job",
+        "evidence": "use",
+        "dependencies": [
+          "s"
+        ],
+        "version_source": "event_observed_versions"
+      }
+    ]
+  },
+  "v4_row": {
+    "feature_id": "f1",
+    "entity_key": "e1",
+    "session_key": "s1",
+    "identity": {
+      "public_entity_id": "e1",
+      "server_session_id": "s1",
+      "target_scope_id": "scope-both"
+    },
+    "distribution": [
+      0.02,
+      0.03,
+      0.05,
+      0.75,
+      0.1,
+      0.05
+    ],
+    "candidate_state": 3,
+    "state": 3,
+    "accepted": true,
+    "alarm": true,
+    "confidence": 0.75,
+    "margin": 0.3,
+    "reasons": [],
+    "model_sha256": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "calibration_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "policy_sha256": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "physical_actor_attribution": "unresolved",
+    "automatic_defender_action_authorized": false
+  },
+  "envelope": {
+    "source_method_and_model_digest": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "calibration_and_policy_digest": {
+      "calibration": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "policy": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+    },
+    "ontology_version": "lab02.attack-state.v4",
+    "entity_and_target_scope": {
+      "public_entity_id": "e1",
+      "server_session_id": "s1",
+      "source_epoch": "boot-b1/producer-p1",
+      "target_scope_id": "scope-both",
+      "resources": [
+        "collect_job",
+        "pivot_job",
+        "both_job"
+      ],
+      "registry_version": "reg-test-1"
+    },
+    "source_boot_and_producer_epochs": {
+      "boot": "b1",
+      "producer": "p1"
+    },
+    "reference_clock_domain": "run_relative_common_perf_counter",
+    "source_evidence_ids": [
+      "ev1",
+      "ev2"
+    ],
+    "state_distribution": [
+      0.02,
+      0.03,
+      0.05,
+      0.75,
+      0.1,
+      0.05
+    ],
+    "state_acceptance_and_refusal_reasons": {
+      "accepted": true,
+      "reasons": []
+    },
+    "source_support_mask": true,
+    "state_support": {
+      "q0": true,
+      "q1": true,
+      "q2": true,
+      "q3": true,
+      "q4": true,
+      "q5": true
+    },
+    "OOD_status": {
+      "ood": false,
+      "distance_quantile": 0.4
+    },
+    "original_timing": {
+      "source_occurrence_interval": [
+        0.3,
+        0.31
+      ],
+      "source_first_receipt_interval": [
+        0.32,
+        0.33
+      ],
+      "proof_complete_interval": [
+        0.4,
+        0.45
+      ],
+      "original_logical_input_cutoff": [
+        0.5,
+        0.5
+      ],
+      "state_asof_interval": [
+        0.5,
+        0.5
+      ],
+      "actual_admitted_at_interval": [
+        0.6,
+        0.62
+      ],
+      "actual_computed_at_interval": [
+        0.7,
+        0.72
+      ]
+    },
+    "inference_mode": "live",
+    "prediction_binding": {
+      "feature_id": "f1",
+      "entity_key": "e1",
+      "session_key": "s1",
+      "distribution": [
+        0.02,
+        0.03,
+        0.05,
+        0.75,
+        0.1,
+        0.05
+      ],
+      "model_sha256": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+      "calibration_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "policy_sha256": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+    },
+    "observable_effects_and_configuration_versions": {
+      "endpoint_version": 1,
+      "binding_version": "b1-fixture"
+    }
+  },
+  "consumer": {
+    "received_s": 1.02,
+    "observation_cutoff_s": 1.0,
+    "controller_clock_domain": "run_relative_common_perf_counter"
+  }
+}
