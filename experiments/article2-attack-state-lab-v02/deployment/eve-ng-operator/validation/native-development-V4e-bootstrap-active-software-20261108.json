@@ -1,0 +1,61 @@
+{
+  "schema_version": 4,
+  "kind": "native_V4e_bootstrap_active_software_validation_only",
+  "date": "2026-11-08",
+  "status": "prepared_source_peer_GO_12_software_tests_PASS",
+  "files_sha256_raw": {
+    "deployment/eve-ng-operator/native_development_collection_v4e.py": "8a519f49cea8f5faba88d271305532b346346ab6ad9fb6a2fc6b5cef7567af30",
+    "deployment/eve-ng-operator/native_development_collection_policy_v4e.json": "62b15c8842a28f50b1ef3af77f86d02c7d4ac6fb23e67042f92fb21ab2434386",
+    "tests/test_native_development_collection_v4e.py": "c8908a69b7a2f770dc7e9395c9da41b1ee964f301b1a906427dff50371e383ad"
+  },
+  "validation": {
+    "platform": "Windows Python 3.12.10",
+    "runner": "stdlib unittest discovery via CMD, with only the test process tempfile directory fixed to C",
+    "fixture_boundary": "Worker/client controls are explicit software doubles; source wire and admission use genuine signed V3 fixtures. No actual SSH worker exit or native-host execution was measured.",
+    "equivalent_test_selection": "python -B -m unittest discover -s tests -p test_native_development_collection_v4e.py -v",
+    "tests": 12,
+    "passed": 12,
+    "skipped": 0,
+    "elapsed_seconds": 27.525,
+    "independent_source_review": "GO for code/preparation only"
+  },
+  "prospective_schedule": {
+    "bootstrap_queries_per_asset": 1,
+    "active_poll_count": 11,
+    "active_offsets_seconds": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40],
+    "total_queries_per_asset": 12,
+    "clock_capsules_per_asset": 13,
+    "maximum_active_start_jitter_seconds": 0.25,
+    "retry_or_catchup": false,
+    "maximum_source_origin_to_active_anchor_seconds": 14,
+    "final_poll_and_clock_reserved_seconds": 3.5,
+    "minimum_source_tail_margin_seconds": 2.5,
+    "source_epoch_limit_seconds": 60,
+    "owned_worker_external_timeout_seconds": 90,
+    "unchanged_D_client_soft_timeout_and_kill_grace_seconds": [55, 2]
+  },
+  "tested_boundaries": [
+    "The old frozen D engine fails on the measured startup critical-path components 3.372 + 0.329 + 0.687 seconds; the new separate bootstrap/active schedule completes on a separate signed software attempt.",
+    "Bootstrap originals remain first in the genuine contiguous V3 series; they are not q0 or full-epoch authority.",
+    "Durable policy, offsets and READY lower bound precede the actual active anchor; no durable write separates that anchor from the first worker dispatches.",
+    "Late first dispatch or origin-to-anchor over14 refuses START; later active overrun never catches up.",
+    "Uncertain START acceptance prevents parallel console cleanup and prevents a claimed owned exit.",
+    "The last active query must preserve the final source margin even without a following cadence slot.",
+    "Both actual worker exit records are required before the full genuine V3 factory is returned.",
+    "Original four-sample private client clock support still rejects spans over60 seconds.",
+    "Changed original receipts are rejected; the full verifier compares the complete artifact inventory, including extra files.",
+    "A HOLD inventory is explicitly a point-in-time observation snapshot, not final full admission; pending originals may still arrive."
+  ],
+  "limitations": {
+    "live_qualification_performed": false,
+    "VM_or_guest_actions_performed": false,
+    "current_B_C_D_attempts_modified": false,
+    "source_reader_client_or_native_admission_contract_modified": false,
+    "measured_performance_improvement_claimed": false,
+    "estimator_accuracy_or_GT_measured": false,
+    "formal_or_TEST_data_opened": false,
+    "model_fit_performed": false,
+    "nominal_4_second_acquisition_latency_reduced": false,
+    "note": "Source60, client55+2, client clock support60 and worker90 are separate measured budgets; the source14+40+3.5+2.5 equation does not cover later client drain, worker close or offline verification. Future live qualification requires a separate root readiness GO."
+  }
+}
