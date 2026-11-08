@@ -1,5 +1,14 @@
 # Изменения lab02
 
+## 9 ноября 2026 — исходные фазовые знаменатели H1/H2 и capsule-only I
+
+- [Независимые исходные тики H1/H2](deployment/eve-ng-operator/validation/H1-H2-native-two-second-source-observability-20261108.json): короткие q3/q4/q5 имеют необходимую поддержку 3/5, 1/2, 0/1; удерживаемая q4 — 5/7. Сохранены все 48/52 возможностей и 40/45 unknown. Эти конечные количества не являются точностью модели или статистическим эффектом относительно R4.
+- [Все шесть H source-family слотов](deployment/eve-ng-operator/validation/joint-H3-C-only-family-audit-partial-and-native2-recovery-20261108.json) учтены независимо: четыре prefix+V4 результата, один API20 compute-incomplete, один исходный native HOLD. Единственное дополнение — native2 compute recovery над теми же raw/clock/window bytes; старый wrapper HOLD сохранён.
+- [I software](deployment/eve-ng-operator/validation/native-I-FIFO-clock-capsule-software-validation-20261108.json): только производные clock-capsule/receipt переходят в прежний bounded FIFO. Первичные sample RAW и receipts синхронны, callback не появляется до фактических fsync и drain. 16 содержательных software-тестов PASS; H/G/оригинальный clock остаются неизменны.
+- [Живой I-контроль](deployment/eve-ng-operator/validation/native-development-V4i-first-joint-qualification-timeout-and-diagnostics-20261108.json): один watchdog HOLD без финального source receipt, два случая не выполнялись. Последующая диагностика не установила причину или удалённое завершение. Новых захватов и переобучения по результатам этой попытки нет; I не объявлен квалифицированным.
+- Предыдущее опубликованное дерево b6303e9 прошло Linux CI: 1638 тестов, 26 пропущено. Статус модели остаётся unfitted; формальные части не собраны.
+
+
 ## 8 ноября 2026 — NativeH: bounded FIFO и два парных PASS из трёх попыток
 
 - [Новый H](deployment/eve-ng-operator/validation/native-H-bounded-async-retention-software-validation-20261108.json) допускает один активный и один ожидающий metadata job. Опрос и исходные часы сохраняют расписание; callback появляется после реальной записи и публикации завершения. Bootstrap, полный drain и запрет seal при незавершённом writer проверены 11 содержательными программными тестами.
