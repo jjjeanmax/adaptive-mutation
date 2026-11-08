@@ -1,0 +1,34 @@
+{
+  "kind": "test_only_V4c_final_tail_virtual_clock_order_fix",
+  "date": "2026-11-08",
+  "status": "targeted_seven_tests_passed_source_peer_GO",
+  "source_sha256_raw": {
+    "tests/test_native_development_collection_v4c.py": "67a6551fe99390558dc1352ed8f3ca1dddd1fb119d450cf73e109157e78aaa67"
+  },
+  "original_CI_failure": {
+    "run": 42425808780,
+    "job": 128563709720,
+    "commit": "edd186257185fb65e62a14a114977e3dad848ac7",
+    "tests_run": 1552,
+    "tests_skipped": 26,
+    "failed_test": "test_final_poll_without_next_cadence_slot_still_must_preserve_reserved_margin",
+    "new_atomic_publisher_tests_passed": 7
+  },
+  "deterministic_original_interleaving": {
+    "evidence_sha256_raw": "2dc414485707a14291cc5b27231932afeef162e614b5086c8d3bd0b7ad395c80",
+    "DMZ_clock_query_duration_ns": 3620000000,
+    "inner_refusal": "native_clock_uncertain_or_reference_step",
+    "meaning": "Advancing the shared fake clock3.6s inside INTERNAL reader can occur while another source clock query is open. This accidentally exercises the clock guard, not final retention margin."
+  },
+  "test_only_change": "Finish both final genuine software clock capsules before injecting the3.6s final retention tail. Require complete inner acquisition and the exact outer final-margin refusal.",
+  "validation": {
+    "targeted_tests_passed": 7,
+    "failures": 0,
+    "elapsed_seconds": 14.909,
+    "peer_review": "GO_on_exact_test_bytes"
+  },
+  "production_B_C_D_collectors_policies_clocks_publishers_changed": false,
+  "actual_VM_actions": 0,
+  "model_fits": 0,
+  "accuracy_claimed": false
+}

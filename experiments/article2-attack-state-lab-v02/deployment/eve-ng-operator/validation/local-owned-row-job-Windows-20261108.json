@@ -1,0 +1,36 @@
+{
+  "kind": "actual_local_Windows_owned_row_job_software_validation_v4",
+  "status": "four_actual_Windows_process_tests_passed_no_VM_execution",
+  "source_sha256_raw": {
+    "local_owned_row_job_v4.py": "2dd22f7b33ec79acf0997ab3df5e7c51d2868507be5b38b07b3d76f9726b53c2",
+    "tests/test_local_owned_row_job_v4.py": "16e777d41c35a39f2e6401fe327a66a0bc0dbad5b4ce7cc58d96358834e17bdf"
+  },
+  "source_newlines": "LF",
+  "actual_validation": {
+    "command_from_lab": "python -B -m unittest tests.test_local_owned_row_job_v4",
+    "platform": "Windows",
+    "tests_passed": 4,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "elapsed_seconds": 3.172,
+    "cases": [
+      "Target executes only after owned Job assignment and nonce release; requested venv prefix/site are restored while sys.executable is the direct native image.",
+      "Three-second timeout terminates target and spawned descendant, verified through retained exact process handles; a separately started unrelated peer remains alive.",
+      "Injected Job assignment failure leaves the target marker absent and terminates only the newly created blocked child.",
+      "A fast successful target producing 8192 bytes with a 1024-byte cap returns HOLD after final size verification and leaves the owned job empty."
+    ]
+  },
+  "important_interpreter_fix": "The initial software prototype exposed Microsoft Store/venv activation redirectors that could escape inherited Job ownership. The final helper invokes the actual native image directly and keeps descendant sys.executable on that image. The successful descendant-handle test covers the corrected path.",
+  "execution_contract": {
+    "target_loading": "Isolated stdlib bootstrap blocks on a RAM-only stdin nonce; AssignProcessToJobObject precedes all target loading/site initialization.",
+    "ownership": "KILL_ON_JOB_CLOSE; only the created process handle and its inherited Job are terminated. No PID-based selection of unrelated processes.",
+    "secrets": "Caller environment stays in RAM and is never returned, logged or placed in argv.",
+    "output": "Create-only optional stdout/stderr files, per-stream limit checked during execution and again after final exit.",
+    "row_timeout": "Caller supplies 360 seconds; after timeout termination, a separate bounded five-second local cleanup check may run.",
+    "remote_cleanup": "Local Job emptiness does not prove remote guest exit. A timed-out or unresolved row must halt the cohort until the existing remote ownership proof is resolved.",
+    "non_Windows": "Production helper refuses non-Windows; these four actual Win32 tests are skipped on other platforms."
+  },
+  "VM_or_SSH_actions": 0,
+  "source_captures": 0,
+  "model_fits": 0
+}

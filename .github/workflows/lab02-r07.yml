@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Native client phase timers on Linux
+        run: python -B -m unittest discover -s tests -p test_native_development_client_v4d.py -v
       - run: bash run_r07.sh
       - name: Deployment boundary regressions
         shell: bash

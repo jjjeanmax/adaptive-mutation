@@ -1,0 +1,44 @@
+name: lab03-tests
+
+on:
+  pull_request:
+    paths:
+      - 'experiments/article3-mutation-selection-lab-v03/**'
+      - 'experiments/article2-attack-state-lab-v02/config/lab02_lab03_interface_v1_draft.json'
+      - '.github/workflows/lab03-tests.yml'
+      - '.gitattributes'
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/article3-mutation-selection-lab-v03/**'
+      - 'experiments/article2-attack-state-lab-v02/config/lab02_lab03_interface_v1_draft.json'
+      - '.github/workflows/lab03-tests.yml'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab03-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    defaults:
+      run:
+        working-directory: experiments/article3-mutation-selection-lab-v03
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run complete lab03 regressions on Linux
+        run: python -B -m unittest discover -s tests -v

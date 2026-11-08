@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "kind": "API_V4f_sparse_clock_and_genuine_replay_software_validation",
+  "snapshot_date_UTC": "2026-11-08",
+  "status": "SOFTWARE_ONLY_PASS_LIVE_QUALIFICATION_NOT_RUN",
+  "scope": "New prospective API-F collector, clock adapter and retrospective sparse-clock feature replay. Signed software fixtures only; no production-source capture or classifier evaluation is claimed.",
+  "file_pins": {
+    "deployment/eve-ng-operator/api_development_collection_v4f.py": {
+      "sha256_raw": "7d3a1ecd2ed97baa0d270cad9abb7bc142e54976da7a3fbbb299ff4eb8b91bb7",
+      "bytes": 40591
+    },
+    "deployment/eve-ng-operator/api_clock_channel_v4f.py": {
+      "sha256_raw": "928992a53c684cc13643851afaf26bfe86abd5ee2f8819530a9d95da85f637eb",
+      "bytes": 4881
+    },
+    "deployment/eve-ng-operator/api_development_collection_policy_v4f.json": {
+      "sha256_raw": "9736f916381c226d219c89ea981a429c154a99f6c2ca53502f02f0378a0bb175",
+      "bytes": 557
+    },
+    "deployment/eve-ng-operator/development_prefix_replay_v4f.py": {
+      "sha256_raw": "67e0b2138348503f7769a2d6ccedd41c414a7692762ecf3eb80501350f1fa6ab",
+      "bytes": 13587
+    },
+    "tests/test_api_development_collection_v4f.py": {
+      "sha256_raw": "54ae7ee43a15423effae628f00959cbfd136f528d1fb3a97fe06ed601e180a56",
+      "bytes": 14029
+    },
+    "tests/test_development_prefix_replay_v4f.py": {
+      "sha256_raw": "fca0f100fae8779d7a5048310990f388c22789f33def636100cb52f7f68daabd",
+      "bytes": 8354
+    },
+    "deployment/eve-ng-operator/api_clock_channel_v4.py": {
+      "sha256_raw": "e08e9b22a94e3984ed49f891c2c8fee37f7d506b61d8c0e82ba22147b8bfb719",
+      "bytes": 8698
+    },
+    "deployment/eve-ng-operator/api_development_collection_v4e.py": {
+      "sha256_raw": "e3e42dfeb41294935bae7ccbc334f95b44de8f679279f4b2246ba3a5f3de8017",
+      "bytes": 28402
+    },
+    "deployment/eve-ng-operator/development_prefix_replay_v4.py": {
+      "sha256_raw": "38952e7aff1b3c48e0598307ce7d4511bdbd869cb587ca2f7e569df9690618f6",
+      "bytes": 13200
+    },
+    "deployment/corporate-services-v3/api_capture_admission_v3.py": {
+      "sha256_raw": "b4447a91f178ab44e083778a9c8f29081efce5d02900508fde926fa0e98b8a72",
+      "bytes": 52508
+    },
+    "deployment/corporate-services-v3/development_replay_v3.py": {
+      "sha256_raw": "8951ddbc50329c9a43b1084d278931ca9f037cff634be6e241a786870730a647",
+      "bytes": 29956
+    },
+    "deployment/corporate-services-v4/entity_runtime_v4.py": {
+      "sha256_raw": "d4796af3592573cf108e9cc10a55cfc0431d40d88c2a8393ca5ad7f1541c5ef5",
+      "bytes": 10305
+    }
+  },
+  "software_validation": {
+    "total_passed": 20,
+    "total_failed": 0,
+    "suites": [
+      {
+        "path": "tests/test_api_development_collection_v4f.py",
+        "sha256_raw": "54ae7ee43a15423effae628f00959cbfd136f528d1fb3a97fe06ed601e180a56",
+        "result": "PASS",
+        "passed": 14,
+        "failed": 0,
+        "elapsed_seconds_reported_for_targeted_software_test_process": 34.067,
+        "test_cases": [
+          "test_only_post_poll_RTT_can_defer_and_originals_survive",
+          "test_slow_initial_anchor_is_fatal_without_retry",
+          "test_slow_wrong_boot_and_nonfinite_packet_are_fatal",
+          "test_reference_QPC_mismatch_and_negative_elapsed_are_not_deferrable",
+          "test_regression_through_rejected_packet_cannot_be_hidden",
+          "test_later_good_clock_keeps_first_RAW_and_delays_proof_without_extra_queries",
+          "test_deferred_bootstrap_releases_only_after_next_genuine_empty_good_read",
+          "test_deferred_baseline_does_not_hide_unexpected_activity_before_READY",
+          "test_sealed_rejected_reply_cannot_be_replaced_after_collection",
+          "test_terminal_uncovered_tail_is_HOLD_but_covered_prefix_stays_genuine",
+          "test_wrong_boot_stops_and_retains_failed_reply_no_READY_repeat",
+          "test_slow_packet_does_not_relax_fixed_cadence_or_retry",
+          "test_bad_initial_anchor_never_releases_and_policy_guards_are_closed",
+          "test_original_sources_and_provider_are_unchanged"
+        ]
+      },
+      {
+        "path": "tests/test_development_prefix_replay_v4f.py",
+        "sha256_raw": "fca0f100fae8779d7a5048310990f388c22789f33def636100cb52f7f68daabd",
+        "result": "PASS",
+        "passed": 6,
+        "failed": 0,
+        "elapsed_seconds_reported_for_targeted_software_test_process": 154.392,
+        "test_cases": [
+          "test_slow_clock_is_pending_then_actual_typed_features_arrive_only_after_good_proof",
+          "test_terminal_uncovered_raw_remains_pending_without_reducing40_opportunities",
+          "test_no_future_even_unused_capsule_can_complete_earlier_callback",
+          "test_root_outer_pin_and_original_poll_denominator_are_mandatory",
+          "test_original_blobs_are_shared_unchanged_and_bad_clock_never_enters_recipe",
+          "test_old_fixed_k_plus_one_builder_and_API_E_are_unchanged"
+        ]
+      }
+    ],
+    "evidence": "Completed targeted runs reported by the module owner; exact current source/test bytes independently rehashed and source-reviewed. Tests were not repeated solely to produce this report.",
+    "genuine_factory_scope": "Original V3 API enrollment/capture-series factories, original reserved replay and actual sealed V4 ReferenceObservation construction are exercised using signed software fixtures. No detached dictionary is presented as a source capability.",
+    "test_process_durations_are_not_capture_or_admission_latency": true
+  },
+  "frozen_policy": {
+    "client_wall_seconds": 60,
+    "deferral_rule": "complete_monotone_RTT_only_next_scheduled_poll",
+    "kind": "prospective_API_concurrent_development_collection_v4f",
+    "launch_budget_seconds": 5,
+    "max_artifact_bytes": 285212672,
+    "max_series_bytes": 134217728,
+    "max_total_events": 10000,
+    "maximum_clock_RTT_seconds": 0.25,
+    "maximum_clock_capsules": 41,
+    "maximum_start_jitter_seconds": 0.25,
+    "maximum_wall_QPC_difference_seconds": 0.05,
+    "minimum_READY_extra_margin_seconds": 5.0,
+    "poll_count": 40,
+    "poll_period_seconds": 2.0,
+    "pre_clock_samples": 2,
+    "schema_version": 4,
+    "slot_envelope_seconds": 80
+  },
+  "clock_semantics": {
+    "unchanged_maximum_RTT_seconds": 0.25,
+    "unchanged_maximum_wall_minus_QPC_difference_seconds": 0.05,
+    "two_initial_good_anchors_required": true,
+    "slow_initial_anchor_is_fatal": true,
+    "eligible_deferral": "Only a complete, identified, correctly framed, finite, correct-boot post-poll packet with RTT above 0.25 seconds, wall/QPC difference at most 0.05 seconds and nonregressing native/reference chronology can remain pending.",
+    "other_errors_are_fatal": "Malformed or missing packets, wrong query/boot/source identity, nonfinite values, reference/QPC disagreement, regression and transport failures do not become accepted clock support.",
+    "rejected_packets": "Every original raw reply and first receipt is retained. The deferred packet is not appended to accepted clock samples or capsules; later samples must also preserve its monotonic floor.",
+    "queries": "Two startup queries plus one original post-poll query for each of 40 scheduled polls: 42 total on a completed transcript. Deferral sends no retry or extra clock query.",
+    "clock_capsules": "Only accepted original samples create capsules, at most 41. Sparse capsule indices are explicitly mapped to original query IDs and polls."
+  },
+  "source_and_schedule_invariants": {
+    "source_reader_and_V3_receiver_unchanged": true,
+    "original_API_E_and_fixed_prefix_builder_unchanged": true,
+    "source_epoch_PID_FD_signature_and_custody_checks_retained": true,
+    "polls": 40,
+    "period_seconds": 2.0,
+    "source_envelope_seconds": 80,
+    "maximum_start_jitter_seconds": 0.25,
+    "retry_or_catchup": false,
+    "READY": "A genuine empty source baseline with acquired good proof is required before one READY callback. A deferred first poll does not hide pre-READY activity or shift the fixed source anchor.",
+    "actual_release_budget_seconds": 70,
+    "release_budget_decomposition": "60-second physical client bound + 5-second launch budget + 5-second extra margin.",
+    "payload_exit_scope": "The collector records READY callback completion only. An owned external operator must separately verify physical payload exit and all process groups."
+  },
+  "genuine_sparse_prefix_semantics": {
+    "outer_verification": "The root-pinned, closed full 40-poll outer transcript and original source/clock inventory are checked before deriving any recipe or verified identity prefix.",
+    "later_clock": "A later acquired good capsule can cover an older contiguous original RAW prefix only at or after that capsule first receipt. The first RAW receipt is retained; proof availability is never moved earlier.",
+    "as_of_filter": "The public prefix verifier includes only original good clock receipts available by the requested as_of epoch and still calls the unchanged V3 series factory.",
+    "derived_bytes": "Only unsigned acquisition-series manifests and replay reservation metadata are derived. Original captures, receipts, entries, enrollment profile and clock capsules remain byte-identical.",
+    "storage": "Original input bytes are shared once in the recipe blob mapping; cumulative prefixes reference them rather than persisting 40 copies of a source tree.",
+    "terminal_uncovered_tail": "If the final RAW lacks acquired covering clock proof, the collection remains HOLD and the full-40 verifier refuses it. A separately verified covered contiguous prefix, such as 39 entries, can remain genuine; the final original RAW and failure are not removed.",
+    "identity_roster": "A genuine verified identity prefix supplies retrospective public identity/history accounting only. An uncovered final RAW does not add identities or events to that verified roster.",
+    "opportunity_denominator": "All 40 original source callback opportunities and at least 40 original 2-second decision ticks remain in the reservation, including an uncovered final tail. Pending callbacks are retained, not counted as successful admissions.",
+    "feature_frontend": "The original reserved replay and original V4 runtime projector produce actual sealed observations. A source prefix batch alone is not a classifier result.",
+    "retrospective_clock": "Callback epochs are original captured receipt/attempt cutoffs used for deterministic retrospective replay. They are not measured online admission or inference timestamps.",
+    "no_final_batch_backdating": true
+  },
+  "validation_limits": {
+    "actual_API_F_qualification": "NOT_RUN_AS_OF_THIS_SOFTWARE_CHECKPOINT",
+    "actual_F_production_source_events": 0,
+    "actual_F_paired_native_capture_runs": 0,
+    "new_independent_components": 0,
+    "formal_TRAIN_CALIBRATION_POLICY_TEST_data": 0,
+    "V4_model_fits": 0,
+    "accuracy_or_detection_delay_measured": false,
+    "online_admission_or_inference_latency_measured": false,
+    "source_observability_or_classifier_coverage_guaranteed": false,
+    "old_R4_API_E_HOLDs_repaired_or_relabelled": false,
+    "GT_created_by_clock_deferral": false,
+    "native_source_wire_caps_profile_or_existing_E_collector_changed": false,
+    "readiness": "Software/source review does not close the empirical source, independent cohort, model-fit, calibration/policy, formal TEST or online operational gates."
+  },
+  "prospective_followup": {
+    "status": "PREPARED_ONLY_NOT_AN_ACTUAL_RESULT",
+    "plan_basename": "API-F-three-case-prospective-qualification-plan-20261108.json",
+    "plan_sha256_raw": "9975e86b2254cb90fb6170ea3c6f97fb26d2d1a55cd3183e3b099ac5292c0111",
+    "fixed_background_RPS": [
+      1,
+      5,
+      20
+    ],
+    "no_native_primary_or_fault_stimulus": true,
+    "live_execution_requires_separate_exact_review": true
+  }
+}

@@ -54,7 +54,9 @@ def envelope(row, **over):
     e = {"source_method_and_model_digest": M, "calibration_and_policy_digest": {"calibration": C, "policy": P},
          "ontology_version": "lab02.attack-state.v4",
          "entity_and_target_scope": {"public_entity_id": "e1", "server_session_id": row["identity"].get("server_session_id"),
-                                    "target_scope_id": row["identity"]["target_scope_id"]},
+                                    "target_scope_id": row["identity"]["target_scope_id"],
+                                    "resources": list(REG["scopes"].get(row["identity"]["target_scope_id"], [])),
+                                    "registry_version": REG["version"]},
          "source_boot_and_producer_epochs": {"boot": "b1", "producer": "p1"}, "reference_clock_domain": CLOCK,
          "source_evidence_ids": ["ev1", "ev2"], "state_distribution": list(row["distribution"]),
          "state_acceptance_and_refusal_reasons": {"accepted": row["accepted"], "reasons": list(row["reasons"])},
@@ -211,6 +213,90 @@ class DecisionTimeTests(unittest.TestCase):
         self.assertEqual((late["selected_action"], late["reason"]), ("a0", "state_gate_rejected"))
         self.assertIn("state_stale_at_decision", late["state_gate"]["blocking"])
         self.assertAlmostEqual(late["phase_set_rule"]["state_age_at_decision_s"], 3.5)
+
+
+class ConsumerBoundaryRegressionTests(unittest.TestCase):
+    BAD_TIMES = (float("nan"), float("inf"), float("-inf"), -0.01, True, False, None, "1.0")
+
+    def test_invalid_consumer_receipt_or_cutoff_never_produces_an_admitted_record(self):
+        row = v4_row(P_Q3, state=3)
+        self.assertTrue(adapt(row)["gate"]["admissible"])
+        for field in ("received_s", "observation_cutoff_s"):
+            for value in self.BAD_TIMES:
+                with self.subTest(field=field, value=value):
+                    kwargs = {"received_s": RECEIVED, "observation_cutoff_s": CUTOFF}
+                    kwargs[field] = value
+                    with self.assertRaises(ValueError):
+                        integ.adapt_v4(row, envelope(row), controller_clock_domain=CLOCK,
+                                       profile=FIXTURE, registry=REG, **kwargs)
+
+    def test_invalid_decision_clock_or_cutoff_never_produces_an_action(self):
+        record = adapt(v4_row(P_Q3, state=3))
+        self.assertEqual(decide("PI_six_point", c2_events(), record)["selected_action"], "aE")
+        for value in self.BAD_TIMES:
+            with self.subTest(field="clock", value=value):
+                with self.assertRaises(ValueError):
+                    decide("PI_six_point", c2_events(), record, now=value)
+            with self.subTest(field="observation_cutoff_s", value=value):
+                with self.assertRaises(ValueError):
+                    integ.decide("PI_six_point", snap(c2_events()), value, record,
+                                 lambda: NOW, 0, profile=FIXTURE)
+
+    def test_accepted_class_requires_an_integer_code_and_cannot_be_healed_by_a_set(self):
+        for state in (True, False, 3.0, "3", None, -1, 6):
+            with self.subTest(state=state):
+                row = v4_row(P_Q3, state=state, accepted=True)
+                # v4_row is a fixture builder; preserve the malformed wire value explicitly.
+                row["state"] = state
+                record = adapt(row)
+                self.assertFalse(record["accepted"])
+                self.assertIsNone(record["point_state"])
+                self.assertIn("point_state_invalid", record["gate"]["hard_refusals"])
+                for policy in ("PI_six_point", "PI_six_hybrid", "PI_six_set"):
+                    out = decide(policy, c2_events(), record)
+                    self.assertEqual((out["selected_action"], out["reason"]), ("a0", "state_gate_rejected"))
+
+    def test_a_point_refusal_does_not_rehabilitate_a_malformed_class_code(self):
+        valid = adapt(v4_row(P_Q3, accepted=False, reasons=["margin_below_POLICY_threshold"]))
+        self.assertTrue(valid["gate"]["admissible"])
+        self.assertTrue(valid["set_usable"])
+        for state in (True, False, 3.0, "3", -1, 6):
+            with self.subTest(state=state):
+                row = v4_row(P_Q3, accepted=False, reasons=["margin_below_POLICY_threshold"])
+                row["state"] = state
+                record = adapt(row)
+                self.assertIn("point_state_invalid", record["gate"]["hard_refusals"])
+                for policy in ("PI_six_hybrid", "PI_six_set"):
+                    out = decide(policy, c2_events(), record)
+                    self.assertEqual((out["selected_action"], out["reason"]), ("a0", "state_gate_rejected"))
+
+    def test_acceptance_flag_is_a_boolean_not_a_numeric_or_truthy_substitute(self):
+        for accepted in (1, 0, None, "true", [], {}):
+            with self.subTest(accepted=accepted):
+                row = v4_row(P_Q3, state=3)
+                row["accepted"] = accepted
+                record = adapt(row)
+                self.assertFalse(record["accepted"])
+                self.assertIn("state_acceptance_invalid", record["gate"]["hard_refusals"])
+                for policy in ("PI_six_point", "PI_six_hybrid", "PI_six_set"):
+                    out = decide(policy, c2_events(), record)
+                    self.assertEqual((out["selected_action"], out["reason"]), ("a0", "state_gate_rejected"))
+
+    def test_missing_empty_or_malformed_producer_resources_never_expand_the_scope(self):
+        row = v4_row(P_Q3, state=3)
+        valid = adapt(row)
+        self.assertEqual(decide("PI_six_point", c2_events(), valid)["selected_action"], "aE")
+        for resources in (None, [], "pivot_job", ["pivot_job", None], ["pivot_job", True], [""], [" "]):
+            with self.subTest(resources=resources):
+                env = envelope(row)
+                env["entity_and_target_scope"]["resources"] = resources
+                record = adapt(row, env)
+                self.assertIsNone(record["entity_scope"]["targets"])
+                self.assertIn("scope_unresolved", record["gate"]["blocking"])
+                self.assertEqual(decide("PI_six_point", c2_events(), record)["selected_action"], "a0")
+        env = envelope(row)
+        del env["entity_and_target_scope"]["resources"]
+        self.assertIn("scope_unresolved", adapt(row, env)["gate"]["blocking"])
 
 
 class EntityBindingTests(unittest.TestCase):

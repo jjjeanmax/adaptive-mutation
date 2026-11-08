@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "kind": "prepared_native_DEVELOPMENT_V4d_phase_timer_software_validation",
+  "as_of_date": "2026-11-07",
+  "status": "offline_checks_and_source_peer_passed_no_live_qualification",
+  "source_sha256_raw": {
+    "deployment/eve-ng-operator/native_development_collection_v4d.py": "ee4acf864c65fc413a3f5515b07ccf70f631fbe5b083488b712422762a9380f6",
+    "deployment/eve-ng-operator/native_development_collection_policy_v4d.json": "cc49163135de9135ee58bb9bf0c2bd06d50dad97026b5592fd4e1e41a871342d",
+    "tests/test_native_development_collection_v4d.py": "b27cff07204d3d9ef3203fe92e5911e2a5b6d2e1458b0b19d311b75c28da687c",
+    "deployment/eve-ng-operator/native_development_client_v4d.py": "67eb4cb1010f0af4c06cb6125e21a3d927aeb96f859bbfc4238fd5a628671803",
+    "tests/test_native_development_client_v4d.py": "3732909f7e90409bb6d9ae4bb2b697a29302c67ea7b32b15af992e43c9e32636"
+  },
+  "motivation_from_retained_actual_V4c_HOLD": {
+    "qualification_result_raw_sha256": "7d1634a9faa71f4fcecea35ccc5187dedd4c78157debb9eec654a2de5d606516",
+    "exact_guard": "V4c_actual_READY_slack_insufficient_no_release",
+    "elapsed_launch_to_release_check_seconds": 6.0263917446136475,
+    "remaining_original_barrier_seconds": 3.9736082553863525,
+    "required_barrier_remaining_seconds": 6,
+    "old_START_sent": false,
+    "old_actual_native_activity": false,
+    "old_result_or_original_DEV_component_replaced": false
+  },
+  "new_client_timer_contract": {
+    "canonical_sha256": "d5d443397c345ec66acd70d1ab2b4a8121aeb20f77e883388ff2ab2c7a81b09f",
+    "preparation_phase_seconds": 8,
+    "preparation_phase_origin": "first guarded instruction after minimum standard-library bootstrap",
+    "waiting_barrier_seconds": 20,
+    "waiting_barrier_origin": "after successful preparation before READY",
+    "activity_seconds": 25,
+    "activity_origin": "after accepted exact START nonce",
+    "phase_enforcement": "SIGALRM_ITIMER_REAL in the same runtime source embedded in the actual USERS wrapper",
+    "planned_bootstrap_cleanup_reserve_seconds": 2,
+    "parent_TERM_seconds_from_spawn": 55,
+    "parent_KILL_grace_seconds": 2,
+    "physical_owned_bound_seconds": 57,
+    "reserve_is_a_separate_enforced_phase": false,
+    "bootstrap_covered_by_parent_watchdog": true,
+    "actual_owned_process_group_exit_required": true,
+    "backward_reference_wall_step_can_extend_barrier": false
+  },
+  "unchanged_source_and_transport": {
+    "persistent_transport_raw_sha256": "9ccb3134419d283ca9912659ae690c4a7bac6bf6b5f056887c7c765e9912a385",
+    "capture_source_raw_sha256": "cb50871d867df26afe638bed5ab73c491d670ecedfddbe9cc76b02e0cdf1e06c",
+    "evidence_source_raw_sha256": "68aa3176787eac78cd5cdc9c19da00e6c8a8aefee96a9dc4456ce59f34488286",
+    "polls_per_source": 12,
+    "period_seconds": 4,
+    "clock_capsules_per_source": 13,
+    "native_source_epoch_seconds": 60,
+    "native_receiver_maximum_clock_capsules": 32,
+    "persistent_worker_external_seconds": 90,
+    "original_client_clock_support_seconds": 60,
+    "both_complete_ELF_reads_and_all_source_checks_every_query": true,
+    "both_actual_worker_exits_before_full_series_return": true,
+    "old_V4_V4b_V4c_sources_policies_and_captures_modified": false
+  },
+  "collector_cleanup_and_binding": {
+    "client_module_and_closed_timer_contract_pinned_in_policy_and_profile": true,
+    "actual_start_phase_contract_and_barrier_bracket_required": true,
+    "root_barrier_guard_uses_interval_lower_bound": true,
+    "existing_preSTART_ABORT_followed_by_one_finish_and_actual_empty_group_proof": true,
+    "no_second_ABORT_or_duplicate_finish": true,
+    "verified_early_preparation_exit_outcome_reused": true,
+    "missing_accounting_or_uncertain_start_or_pending_callback_prohibits_rotation": true,
+    "ABORT_can_be_reported_as_completed_activity": false
+  },
+  "software_validation": {
+    "collector_tests_passed": 14,
+    "client_tests_passed_on_Windows": 15,
+    "actual_POSIX_signal_tests_skipped_on_Windows": 4,
+    "combined_tests_discovered": 33,
+    "combined_tests_passed": 29,
+    "combined_tests_skipped": 4,
+    "combined_wall_seconds": 6.757,
+    "command": "python -B -m unittest discover -s experiments/article2-attack-state-lab-v02/tests -p test_native_*v4d.py -v",
+    "independent_collector_and_client_source_peer_review": "PASS for exact current source pins",
+    "shared_runtime_with_explicit_software_signal_clock_fixture": {
+      "barrier_wait_seconds": 6,
+      "fresh_activity_deadline_seconds_after_START": 25,
+      "genuine_signed_native_series_fixture_verification": true,
+      "actual_Linux_signal_or_live_host_measurement": false
+    }
+  },
+  "limitations": [
+    "No actual V4d source epoch, client activity, capture, latency measurement or independent live qualification was executed by this preparation.",
+    "Real SIGALRM interruption tests require POSIX and were skipped on Windows; software clock/signal fixtures do not replace them.",
+    "The 57-second process bound does not guarantee the unchanged 60-second private clock-support span after footer and post-clock delays; the original span guard must still pass.",
+    "Native acquisition and decision latency remain separate from state-estimate as-of, actual admission and downstream decision times. No0.2-second evidence-freshness claim follows.",
+    "No source service lease, native proof contract, feature, label, calibration threshold, model fit or formal data was changed.",
+    "An engineering qualification reusing an actor remains excluded from extra independent-component or training counts."
+  ],
+  "private_credentials_keys_paths_or_raw_capture_bodies_in_report": false
+}

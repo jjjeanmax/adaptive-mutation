@@ -1,0 +1,48 @@
+{
+  "kind": "atomic_owned_control_publisher_prospective_repair_v4",
+  "date": "2026-11-08",
+  "status": "source_peer_reviewed_Windows_grammar_passed_real_POSIX_tests_required",
+  "source_sha256_raw": {
+    "deployment/eve-ng-operator/atomic_control_token_v4.py": "db5aa6ad3184d12cff22d58a43f27aa467415d85fc3786b6f3c27e7d9b1eff58",
+    "tests/test_atomic_control_token_v4.py": "5206d4560eca1567664255e1fc03a7762f33f8fd94dce9695e59f685ca70494f"
+  },
+  "embedded_source_sha256": "c5fabcf5d8283c4fcb181222ebf3deeb716d568ed5ef10e6d80ddb8b5966c175",
+  "failure_repaired": "Final continue-* token was visible before write/fsync/fchown. Actual retained background PermissionError had zero requests.",
+  "publication_order": [
+    "Create private staging directory and O_EXCL/O_NOFOLLOW payload.",
+    "Write all bytes, fchown, fsync and validate exact custody.",
+    "Publish final fixed filename by atomic no-replace hardlink.",
+    "Remove only owned temporary payload/directory and fsync destination directory."
+  ],
+  "tests": {
+    "Windows_passed": 2,
+    "POSIX_ownership_tests_skipped_on_Windows": 5,
+    "root_repeat_elapsed_seconds": 0.005,
+    "Linux_POSIX_tests_required_before_live_release": true,
+    "cases": [
+      "Unchanged reader deterministically observes old empty visible token.",
+      "New publisher hides both partial-write and prepublication-owner intervals from unchanged reader.",
+      "Existing destination bytes/inode and competing-at-link winner are preserved.",
+      "Zero-progress writes and chown failures publish no visible token.",
+      "Symlink directories and final targets are refused."
+    ]
+  },
+  "private_operator_pins": {
+    "new_atomic_owner": "a56eea67bbef6a1881ea602adea994346e8730d33e6d3e3a308ba91b6c2849ca",
+    "new_preserved_clock_coordinator": "2573c94ea26a9ab0f29c2ecf050e75b16320979509b512395fe9428ec174cdbc",
+    "new_manifest": "45215b365af2104921fc4356a94932b346614efe3b36201efefee6ae789ba99b",
+    "actual_closed_failure_initial_source_chain": "11e99fe82378c47884f2408df736aa6ec4cdc9131f144280bc7d2dd1cfe6eed8",
+    "actual_offline_assigned_job_entrypoint": "8fcf083b1b0dc3c4264ea8856f4b3cc770fd7beffe0d22334dd0d5bf42106b68",
+    "original_suite_clock_unchanged": "5e18144ef6655fe4a87ed257b004d4c49cbb523f9529a9d0e405f24e4aec2150"
+  },
+  "limits": [
+    "Old failed row and its raw source/client files are immutable.",
+    "R3 changes only series/run IDs; all16 scenario requests,12 original roots,34 materials and source/client/timer limits remain identical.",
+    "All repair time counts against original7200-second deadline. No new suite clock or restage path is permitted.",
+    "Exact prior remote/local ownership closure and actual partial current source chain are required for this specific recovery.",
+    "No fitted model, formal component, empirical accuracy or new live capture is supplied by this software checkpoint."
+  ],
+  "model_fits": 0,
+  "formal_components_added": 0,
+  "new_live_captures_claimed": 0
+}

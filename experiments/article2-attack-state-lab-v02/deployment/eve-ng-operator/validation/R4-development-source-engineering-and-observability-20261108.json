@@ -1,0 +1,896 @@
+{
+  "construction": "Derived only from bounded saved C metadata and existing figure bytes; no VM, source query, G read, factory or replay executed for this report.",
+  "date": "2026-11-08",
+  "denominators": {
+    "attempted_cases": 16,
+    "cases_are_not_independent_roots": true,
+    "existing_engineering_actors": 34,
+    "original_independent_roots": 12,
+    "paired_PASS_rows": [
+      1,
+      3,
+      4,
+      7,
+      9,
+      10,
+      11,
+      13,
+      15,
+      16
+    ],
+    "paired_original_collection_and_full_factories_PASS": 10,
+    "retained_failed_cases": 6,
+    "retained_failed_rows": [
+      2,
+      5,
+      6,
+      8,
+      12,
+      14
+    ],
+    "unattempted_cases": 0
+  },
+  "figures": [
+    {
+      "filename": "R4_API_clock_source_audit_20261108T161806Z-1794154686456410300_artifact_manifest.json",
+      "sha256_raw": "dde349206cb24648f2447fc26c590ba84ab415433aebb5a1d0522240876870e0"
+    },
+    {
+      "filename": "R4_API_clock_source_audit_20261108T161806Z-1794154686456410300_caption_ru.txt",
+      "sha256_raw": "47cbaaa5e896e858483faa7e6b2711690637131e8bdb1f426803e70d1bfcf49e"
+    },
+    {
+      "filename": "R4_API_clock_source_audit_20261108T161806Z-1794154686456410300_per_case.json",
+      "sha256_raw": "7c0f8ec5961de218fd0c11ff3e74bcc12d6f805046da9c4ce4e6c6142ccb6629"
+    },
+    {
+      "filename": "R4_API_clock_source_audit_20261108T161806Z-1794154686456410300_per_query.csv",
+      "sha256_raw": "b3a373eead1cd1c33c5292d37c101e5a41d4856e9e2213d3fb967673fcc177b7"
+    },
+    {
+      "filename": "R4_API_clock_source_audit_20261108T161806Z-1794154686456410300_RTT_by_assigned_load_and_case.png",
+      "sha256_raw": "1a60ba29241747c423d9ab2dd9bcae65addb63dfa5aea50168259c1f67203c8b"
+    },
+    {
+      "filename": "R4_API_clock_source_audit_20261108T161806Z-1794154686456410300_RTT_by_assigned_load_and_case.svg",
+      "sha256_raw": "8f74ac462c58d2a4681bcdc05ad090e6b0605f0e29fdffafa1c3d2686aa10b30"
+    },
+    {
+      "filename": "R4_short_held_native_observability_20261108T164025Z-1794156025542690200.png",
+      "sha256_raw": "8d0f962d8955b001a5980424c7ccb2c9caf7d24a3890935a47f0c5307bee819c"
+    },
+    {
+      "filename": "R4_short_held_native_observability_20261108T164025Z-1794156025542690200.svg",
+      "sha256_raw": "19bc775e7cef7f99a72739caab173c75aa998e0e37e15c403d81a9de59ab15f2"
+    },
+    {
+      "filename": "R4_short_held_native_observability_20261108T164025Z-1794156025542690200_caption_ru.txt",
+      "sha256_raw": "7469bec8ed2e97dbaa0ebbcc56102b74118e28cc85e249f4038e110ec168e130"
+    },
+    {
+      "filename": "R4_short_held_native_observability_20261108T164025Z-1794156025542690200_original_timeline.csv",
+      "sha256_raw": "8eaa0099156b93ed729384178e5fd2366e5a9dfcc2a6085a142b202f10960777"
+    },
+    {
+      "filename": "R4_short_held_native_observability_20261108T164025Z-1794156025542690200_provenance.json",
+      "sha256_raw": "5846fd2bf9b7e81794770cabd57bb3b571c393cc7b720a137c88a8fdaeb3c4b7"
+    }
+  ],
+  "guards_retained": {
+    "API_maximum_abs_wall_minus_QPC_seconds": 0.05,
+    "API_query_maximum_reference_span_seconds": 0.25,
+    "API_source_poll_schedule": "40 polls at 2-second fixed cadence, no catch-up",
+    "R4_case_recollection_or_failed_case_replacement": false,
+    "decision_grid_seconds": 2,
+    "missed_or_failed_source_not_repaired_by_later_proof": true,
+    "native_source_maximum_horizon_seconds": 60,
+    "native_source_poll_schedule": "1 bootstrap plus 11 active polls per asset at 4-second fixed cadence",
+    "original_suite_clock_reset": false
+  },
+  "kind": "public_R4_DEVELOPMENT_source_engineering_and_observability_checkpoint",
+  "observability": {
+    "artifact_sha256_raw": "36b76f345f7f072bc9ba6dd003d0247f4c8c0543cacff8a3bff3cca21a53f707",
+    "effect_gate_is_not_statistical_confidence_or_malicious_intent": true,
+    "required_timing_condition": "Let t* be an original scheduled decision tick with an admissible genuine window, all required same-entity proof/lineage complete by t*, and the required state-specific observable effects. It must lie in the independent conservative phase interval [entry_upper, phase_end_lower), hence t* < phase_end_lower. A shorter proof delay than phase duration alone is insufficient because grid alignment, clock bounds and window admission also matter.",
+    "reviewed_observation_horizon_is_not_physical_phase_end": true,
+    "root_phase_review_sha256_raw": "c55062552f0642902a92e2d20b013c62a701bd056ee045318966cdc92a6c16ea",
+    "rows": [
+      {
+        "known_phase_entity_ticks": 8,
+        "per_known_phase": [
+          {
+            "known_scheduled_entity_ticks": 5,
+            "missing_nonempty_observation_reasons": {
+              "positive_original_source_proof_or_callback_still_future": 3
+            },
+            "nonempty_but_true_phase_effect_not_yet_supported": 0,
+            "nonempty_observations": 2,
+            "state": "q3",
+            "true_phase_effect_admissible_observations": 2
+          },
+          {
+            "known_scheduled_entity_ticks": 2,
+            "missing_nonempty_observation_reasons": {
+              "positive_original_source_proof_or_callback_still_future": 2
+            },
+            "nonempty_but_true_phase_effect_not_yet_supported": 0,
+            "nonempty_observations": 0,
+            "state": "q4",
+            "true_phase_effect_admissible_observations": 0
+          },
+          {
+            "known_scheduled_entity_ticks": 1,
+            "missing_nonempty_observation_reasons": {},
+            "nonempty_but_true_phase_effect_not_yet_supported": 1,
+            "nonempty_observations": 1,
+            "state": "q5",
+            "true_phase_effect_admissible_observations": 0
+          }
+        ],
+        "registered_grid_ticks": 23,
+        "retrospective_entity_tick_opportunities": 46,
+        "reviewed_phase_time_brackets": [
+          {
+            "confirmed_observed_phase_span_lower_s": 10.147337198257446,
+            "entry_bracket": [
+              1794151107.9259253,
+              1794151107.92842
+            ],
+            "next_entry_or_reviewed_horizon_bracket": [
+              1794151118.0757573,
+              1794151118.1251185
+            ],
+            "possible_observed_span_upper_s": 10.199193239212036,
+            "right_boundary_is_reviewed_observation_horizon_NOT_physical_end": true,
+            "state": "q3"
+          },
+          {
+            "confirmed_observed_phase_span_lower_s": 4.046906471252441,
+            "entry_bracket": [
+              1794151112.0416749,
+              1794151112.0435207
+            ],
+            "next_entry_or_reviewed_horizon_bracket": [
+              1794151116.0904272,
+              1794151116.0920007
+            ],
+            "possible_observed_span_upper_s": 4.050325870513916,
+            "right_boundary_is_reviewed_observation_horizon_NOT_physical_end": false,
+            "state": "q4"
+          },
+          {
+            "confirmed_observed_phase_span_lower_s": 1.9837565422058105,
+            "entry_bracket": [
+              1794151116.0904272,
+              1794151116.0920007
+            ],
+            "next_entry_or_reviewed_horizon_bracket": [
+              1794151118.0757573,
+              1794151118.1251185
+            ],
+            "possible_observed_span_upper_s": 2.034691333770752,
+            "right_boundary_is_reviewed_observation_horizon_NOT_physical_end": true,
+            "state": "q5"
+          }
+        ],
+        "row": 7,
+        "unknown_phase_entity_ticks": 38,
+        "witnesses_sha256_raw": {
+          "emitted_genuine_projection_sha256_raw": "8671d5b1e9bccf8609d03b115eed16c47137ba0225f814f31555604261bef4cf",
+          "recipe_sha256_raw": "a74edb9b12ceae673c36ec444612933c3d628c847ff75ab219488697c2a5ac38",
+          "root_reviewed_normalization_sha256_raw": "ca19ff260dd9001485054a08afd7774f49230067722471e59f648ab46b29c4d2"
+        }
+      },
+      {
+        "known_phase_entity_ticks": 6,
+        "per_known_phase": [
+          {
+            "known_scheduled_entity_ticks": 6,
+            "missing_nonempty_observation_reasons": {
+              "positive_original_source_proof_or_callback_still_future": 3
+            },
+            "nonempty_but_true_phase_effect_not_yet_supported": 0,
+            "nonempty_observations": 3,
+            "state": "q4",
+            "true_phase_effect_admissible_observations": 3
+          }
+        ],
+        "registered_grid_ticks": 25,
+        "retrospective_entity_tick_opportunities": 50,
+        "reviewed_phase_time_brackets": [
+          {
+            "confirmed_observed_phase_span_lower_s": 12.914263725280762,
+            "entry_bracket": [
+              1794153298.0583882,
+              1794153298.0605836
+            ],
+            "next_entry_or_reviewed_horizon_bracket": [
+              1794153310.9748473,
+              1794153311.0233827
+            ],
+            "possible_observed_span_upper_s": 12.964994430541992,
+            "right_boundary_is_reviewed_observation_horizon_NOT_physical_end": true,
+            "state": "q4"
+          }
+        ],
+        "row": 15,
+        "unknown_phase_entity_ticks": 44,
+        "witnesses_sha256_raw": {
+          "emitted_genuine_projection_sha256_raw": "013c8e105df9660dfaab1f0dc09d9571993b2305edf0c63fafa8689d43704b04",
+          "recipe_sha256_raw": "848100b0829eb73a90d5aeeb494afb37f1dc87872d58641b0b8e8f0e988f73b8",
+          "root_reviewed_normalization_sha256_raw": "8e96f9d517dc4ea2042cab6a70c2d6b3beebd5aee211a39cbc5e6ccca878c416"
+        }
+      },
+      {
+        "known_phase_entity_ticks": 6,
+        "per_known_phase": [
+          {
+            "known_scheduled_entity_ticks": 6,
+            "missing_nonempty_observation_reasons": {
+              "positive_original_source_proof_or_callback_still_future": 3
+            },
+            "nonempty_but_true_phase_effect_not_yet_supported": 0,
+            "nonempty_observations": 3,
+            "state": "q5",
+            "true_phase_effect_admissible_observations": 3
+          }
+        ],
+        "registered_grid_ticks": 24,
+        "retrospective_entity_tick_opportunities": 48,
+        "reviewed_phase_time_brackets": [
+          {
+            "confirmed_observed_phase_span_lower_s": 13.673398494720459,
+            "entry_bracket": [
+              1794153495.460246,
+              1794153495.4627218
+            ],
+            "next_entry_or_reviewed_horizon_bracket": [
+              1794153509.1361203,
+              1794153509.178738
+            ],
+            "possible_observed_span_upper_s": 13.718492031097412,
+            "right_boundary_is_reviewed_observation_horizon_NOT_physical_end": true,
+            "state": "q5"
+          }
+        ],
+        "row": 16,
+        "unknown_phase_entity_ticks": 42,
+        "witnesses_sha256_raw": {
+          "emitted_genuine_projection_sha256_raw": "f1fb7d32f341f1aed503ca2abdca9ab7315ed84d4f6615b6395aed3e4e56a58c",
+          "recipe_sha256_raw": "7946dcfa11fb9a2e026a050c749e6d3cb815d35eba970a1590decdd6c22ad04f",
+          "root_reviewed_normalization_sha256_raw": "d7d697ad6d709d6f8e80e32195da1d62a6804f4038cc09f6b38b24c12d72b931"
+        }
+      }
+    ],
+    "scope": "Selected independently reviewed phase intervals intersected with original genuine windows and original 2-second decision opportunities. This is retrospective source observability, not predictions or measured online admission.",
+    "short7_q5_warning": "The one nonempty q5-time window carries earlier q4 effects; its q5 effect gate is false. Nonempty count 1/1 must not be presented as q5 support.",
+    "unknown_is_not_q0": true
+  },
+  "preservation": {
+    "all16_originals_in_incremental_C_backups": true,
+    "backups": [
+      {
+        "bytes": 35328421,
+        "files": 984,
+        "receipt_sha256_raw": "c62a382682f041d39b65b2b281654b97196fb70643692c8bdaa34dab4cd9c146",
+        "rows": [
+          1
+        ],
+        "verification": "source_SHA256_fsync_destination_readback_SHA256"
+      },
+      {
+        "bytes": 3134554,
+        "files": 527,
+        "receipt_sha256_raw": "086c57c5aa936d289812dd0bcaa71d5549a40d772ebff3c7889e50b8d6ff6285",
+        "rows": [
+          2
+        ],
+        "verification": "source_SHA256_fsync_destination_readback_SHA256"
+      },
+      {
+        "bytes": 197144868,
+        "files": 2663,
+        "receipt_sha256_raw": "ee674739d71b1426eea5fdf7b39a1bef804284eff894c98b4e321ea51f051f36",
+        "rows": [
+          3,
+          4,
+          5
+        ],
+        "verification": "source_SHA256_fsync_destination_readback_SHA256"
+      },
+      {
+        "bytes": 757102658,
+        "files": 9460,
+        "receipt_sha256_raw": "0b48185ca3b079ac405dfade9841a5e33eb22f5fc0900481cd28d4f480d5956d",
+        "rows": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "verification": "source_SHA256_fsync_destination_readback_SHA256"
+      }
+    ],
+    "bytes": 992710501,
+    "files": 13634,
+    "preservation_is_not_source_admission_or_current_liveness": true,
+    "raw_paths_intentionally_omitted": true
+  },
+  "rows": [
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 1.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 45,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 1,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "69001ba0fa3cdd2d9c7c1a94b8f7e2a4ad4558808eeecf341e3f0d29e6a8e34d"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "2b44b9a6720a281e9202674e79fa74330a5d885097c24385c99ffb347f32e400",
+          "genuine_prefix_recipe_sha256_raw": "d03acd3cd03a68e7aeb40ad233171272fea5b72cde6af10568e0d9b1eab9e7df",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "b8830042772256c6d74e2d795a007b11aef72543478064f888acdb3582c25fd2"
+        }
+      },
+      "original_control_result_sha256_raw": "9578856893c26439b08f9915d9efd9f5e2973ddc832bbfff15308d3259febbb6",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 1
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": null,
+      "assigned_background_RPS": 1,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "a79c1940619699207c8bb35d04061a847c01f0e596e6022cee387769f2182110"
+        },
+        "native-source": {
+          "acquisition_status": "not_started_or_not_written",
+          "full_admission": false,
+          "later_original_full_outer_and_genuine_prefixes": "not_admitted"
+        }
+      },
+      "original_control_result_sha256_raw": "31656a344a7dc547bbb7cc307e1b3ea3a0fab32156a0501a906ea4fe6afa37f9",
+      "original_paired_collection_and_factories": "FAILED_retained",
+      "retained_failure": {
+        "interpretation": "A final control filename became visible before complete JSON bytes. The generic outer error occurred during await_steady; it is not evidence of a native stage failure. Both HTTP ledgers were empty; the native family did not start.",
+        "original_outer_error": "Refused/native_client_fixed_stage_failed",
+        "original_owner_error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "reason": "non_atomic_release_json_publication",
+        "stage": "HTTP_owner_root_release_before_application_activity"
+      },
+      "row": 2
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 5.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 225,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 5,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "fb6ec47a10a3714fe5a2724f518b5b87a8dca1b8d72346eecb2682ee5f9a09ff"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "6dc89a2feac3d51fb740e577de36b7bcfc44f357bc3a7e1abc47314152aa2d43",
+          "genuine_prefix_recipe_sha256_raw": "cce965779f9abd1b6951ab12212552a8b556d4119e012575cb9380b696043c4b",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "fd3d2d07c443afb531a9a37b3157e182fa5c0beda103ce28ce99235236240fe5"
+        }
+      },
+      "original_control_result_sha256_raw": "8ba777808b701e05f85b8d0af2c369ff73c705a860b6a0aa122bbcf3b9e55215",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 3
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 5.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 225,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 5,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "35dca5afa500df9245df9f4862b3aebde5ee8df36b7c45b68b4c8de709d4f352"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "7af6ebdae6ebadb12c1c23c4a6a0c8545af9ea5da6c85eb50ff0470b41fdcfdb",
+          "genuine_prefix_recipe_sha256_raw": "213ad4b77696b4da430b91543188591af38b2d99a74270a85d72cc35534a41c7",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "c811f34258a52adf17acbd40a96ed5099b8faa75e4912328c397d69d9db0971c"
+        }
+      },
+      "original_control_result_sha256_raw": "52a597efbaa42aa9151de321403404ad23f964b8670784e663ab3ac6ad929225",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 4
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": null,
+      "assigned_background_RPS": 20,
+      "families": {
+        "API-source": {
+          "acquisition_status": "HOLD",
+          "original_acquisition_failure": {
+            "error_type": "ValueError",
+            "reason": "API_clock_uncertain_or_reference_step"
+          },
+          "original_result_sha256_raw": "b48e54a3245563244966b80021ecdc6ef5fbe28179f7360e7d3c78bbf0f9da54"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "15b9ce8c4a544ee1723d9c7f24623809c90313db7a8ee5d65ac6a99653fdd48f",
+          "genuine_prefix_recipe_sha256_raw": "a694d278893dac13c143354f4fe8521368cb2c24815daee81bec8f61344966b0",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "51684f48c33faa27c474af9b2493595d98f9c663db18dbbc3c1bbb7824e0df1a"
+        }
+      },
+      "original_control_result_sha256_raw": "4ddd01b5239c87a58178b2deaefb71f3e4eb89a9dbe823c42bbc9f2ef7e4200d",
+      "original_paired_collection_and_factories": "FAILED_retained",
+      "retained_failure": {
+        "QPC_duration_seconds": 0.2506453,
+        "failed_poll_index": 17,
+        "failed_query_id": 20,
+        "interpretation": "The original quarter-second query-span bound failed; the recorded wall/QPC agreement does not establish a wall-clock step.",
+        "reason": "API_clock_uncertain_or_reference_step",
+        "stage": "API_clock",
+        "wall_RTT_seconds": 0.25065064430236816
+      },
+      "row": 5
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": null,
+      "assigned_background_RPS": 20,
+      "families": {
+        "API-source": {
+          "acquisition_status": "HOLD",
+          "original_acquisition_failure": {
+            "error_type": "ValueError",
+            "reason": "API_clock_uncertain_or_reference_step"
+          },
+          "original_result_sha256_raw": "f7d8ef8c8628ce458d3c57ff6e0591b9c6a26188225ef01d4835c477e1ddcdfb"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "188baa4740f46387806273639aad2abaaf21d44a6a297871c481109a2c543ee1",
+          "genuine_prefix_recipe_sha256_raw": "1f1a58cbff17f79f4351204d1c5dc1494e730b624547ecc718492a5c800cfa8c",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "e64accb593adae1e4fc3f0bcc8a5e7b75ca745fef0970f72af76a6b49e56f5fa"
+        }
+      },
+      "original_control_result_sha256_raw": "37a98c8e75a167c4af0c19cdc06ed3eddd6d59d26c1de252ab113a9f1d923f5d",
+      "original_paired_collection_and_factories": "FAILED_retained",
+      "retained_failure": {
+        "QPC_duration_seconds": 0.3809863,
+        "failed_poll_index": 9,
+        "failed_query_id": 12,
+        "interpretation": "The original quarter-second query-span bound failed; the recorded wall/QPC agreement does not establish a wall-clock step.",
+        "reason": "API_clock_uncertain_or_reference_step",
+        "stage": "API_clock",
+        "wall_RTT_seconds": 0.38098978996276855
+      },
+      "row": 6
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 5.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 225,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 5,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "95dd58714d7fe1c66e308cf86a45f5af88c99f9a7cd10585b69d5d540d2c0625"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "abab6d7211c735061efa34440afcf8453e1b25ffe6f5c11f120b99eacd60a1d1",
+          "genuine_prefix_recipe_sha256_raw": "a74edb9b12ceae673c36ec444612933c3d628c847ff75ab219488697c2a5ac38",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "09888c0a2e6ea8b86c076e55a5a568354daca4c0171a970870d819448f028205"
+        }
+      },
+      "original_control_result_sha256_raw": "c8013848f6cd8030727fc470b7d1f3ba3e21259703d6c3db47a17e24af4b640d",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 7
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": null,
+      "assigned_background_RPS": 20,
+      "families": {
+        "API-source": {
+          "acquisition_status": "HOLD",
+          "original_acquisition_failure": {
+            "error_type": "ValueError",
+            "reason": "API_clock_uncertain_or_reference_step"
+          },
+          "original_result_sha256_raw": "4576bfdaa1c21f7a4045407f35120093c105488a403de13a4bc0e0f68acab1d6"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "a677d31a5c300f7111014ecfc965a9776f506698dd997b9d61e3c5af28b239b8",
+          "genuine_prefix_recipe_sha256_raw": "963f18aded09166d5f94a46f448bc74a1032268671a2425f33c2397fec2938ee",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "f328cbf9976641861c8b04b422042298e6de5e707f538d72d37fbbabe17f4b9c"
+        }
+      },
+      "original_control_result_sha256_raw": "4cfd92bfd53897992c767e014f98c235d9a2c97aa4e647a00acfd6c671942fba",
+      "original_paired_collection_and_factories": "FAILED_retained",
+      "retained_failure": {
+        "QPC_duration_seconds": 0.2996372,
+        "failed_poll_index": 9,
+        "failed_query_id": 12,
+        "interpretation": "The original quarter-second query-span bound failed; the recorded wall/QPC agreement does not establish a wall-clock step.",
+        "reason": "API_clock_uncertain_or_reference_step",
+        "stage": "API_clock",
+        "wall_RTT_seconds": 0.2996373176574707
+      },
+      "row": 8
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 0.9777777777777777,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 44,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 1,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "b8d49c10187aeafa08e42534a9a49df4768e98e0abd0950b71f14d096814bf80"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "846bd64758ede47f28d960ea7b55948ec9fb2d4f54e98457b081052313b1525f",
+          "genuine_prefix_recipe_sha256_raw": "5d135dd46af38a1e4c5f849d383e5fb1c9f927496521115a8874e69596263619",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "a802da484b3200faa3a7ac3febcc228e231e6f17d826640695d87d6a5c798760"
+        }
+      },
+      "original_control_result_sha256_raw": "0225a2484fd6550a7e1757f6cc094d4bcc9681644465555f9b0ee32dde809a1a",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 9
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 5.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 225,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 5,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "2984057afc1de8cbd820337af6ced0f2aca9ba7e3c46f0222ad257001c220c74"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "9ea3fee78528bc7cfacabb53aa48e3503a7e5d6120aa59d4c98680ffd9656344",
+          "genuine_prefix_recipe_sha256_raw": "27ba4e3f20995fb0f63297255a4bafef37b7692affe95c1c09fac439f2b0e6ba",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "b88e2d52ff48859df433586e39fe27d40e6b0357d9d3dbb7a4a38fcee013169d"
+        }
+      },
+      "later_API_prefix_replay": {
+        "exact_underlying_stage": "UNKNOWN_pending_diagnostic",
+        "full_outer_evidence": "Original row10 control reports genuine full verification. Later replay reached the logical-refusals assertion, which occurs after builder full-outer verification; no separate replay full-outer certificate was saved.",
+        "not_evidence_of_source_corruption": true,
+        "partial_run_receipt_sha256_raw": "191eb141ca2c3ceeff4435ce4b0722d83d3f7d00d7630e2bd2df27dc8a0ff701",
+        "status": "refused_NOT_silently_skipped",
+        "wrapper_assertion": "genuine_prefix_refusals_not_silently_skipped"
+      },
+      "original_control_result_sha256_raw": "0e7fb58e70f122a9a7804747099d64dc352c40d0c4079a9588a217179e0c6010",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 10
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 5.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 225,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 5,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "4eea317ed5a871d6a5c028454cf426f49d9071f2ec571b7cd992b941404d55a1"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "79c2b2fa7083824e26e68e05c258b7cee68d2b87f6b729d03eba958977dee769",
+          "genuine_prefix_recipe_sha256_raw": "72dce7cec9beb48e61b7fa211c9f20100bc34010344b51df84bfe637672a67cd",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "e0207a5cb5ac57cc39ff1d9669547627a5564804fc5ebb529ef790b768c762b3"
+        }
+      },
+      "original_control_result_sha256_raw": "03c5409fba1a2670ce090fb50c69bd6c71a98268f28967df39c083aec45fe200",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 11
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": null,
+      "assigned_background_RPS": 20,
+      "families": {
+        "API-source": {
+          "acquisition_status": "HOLD",
+          "original_acquisition_failure": {
+            "error_type": "ValueError",
+            "reason": "fixed_API_collection_cadence_overrun_no_catchup"
+          },
+          "original_result_sha256_raw": "cf3c3dc3553eff6f4fa60f2120ffff29fc83a9f309ba8177235e57147b6cd3c0"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "ca0f1377b32bd274d9e637da26824ae4777e2e4744a2f0c5856c0a1a6d924271",
+          "genuine_prefix_recipe_sha256_raw": "626ebcfa359f51bdd0ebf202fd9bcf7ac9e800d4b4b59874c08aa271d98d1f9e",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "52bba5ad39cb910b8e22859406d9155403418a1bdea882943b9c0fec6978ae4d"
+        }
+      },
+      "original_control_result_sha256_raw": "27c44889778cbed281b4b7f475a6e2534559876feff2ce6a12fb66c3f7f0408f",
+      "original_paired_collection_and_factories": "FAILED_retained",
+      "retained_failure": {
+        "interpretation": "The missed slot was retained; no catch-up samples or replacement case were created.",
+        "lateness_seconds": 0.489925099973334,
+        "later_polls": "22_to_39_not_attempted",
+        "missed_poll_index": 21,
+        "reason": "fixed_API_collection_cadence_overrun_no_catchup",
+        "stage": "API_fixed_cadence",
+        "unchanged_maximum_lateness_seconds": 0.25
+      },
+      "row": 12
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 1.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 45,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 1,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "ebc1fdaad4e905ba23f8e5b175ecb771d680e2bbaa4bf4da8a0602ab384a81a8"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "87660b72394fad61a7ffbe6e26c167c7e5fc6d762ae37aed2b85dbfa6786b937",
+          "genuine_prefix_recipe_sha256_raw": "8e4956625200a9fbc1eb89a56788d3163118f7ffaf245197f2ccae0eee80022c",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "98e4184112666846564b159212063d4571e1dd033dfb693cb3f0173b9d478f5e"
+        }
+      },
+      "original_control_result_sha256_raw": "8ffd8c8df25b6b0fdffec1cdf2a3610b4790de3770e762c444f275c25d0090bc",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 13
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": null,
+      "assigned_background_RPS": 5,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "2b5044156c3b9da172b325be03f7d7d56eb72022622871a7a5455a33094f6924"
+        },
+        "native-source": {
+          "acquisition_status": "HOLD",
+          "later_original_full_outer_and_genuine_prefixes": "not_admitted",
+          "original_acquisition_failure": {
+            "assets": [
+              "DMZ"
+            ],
+            "reason": "E_actual_worker_exit_unresolved"
+          },
+          "original_result_sha256_raw": "0c4b6b7f519e29683b9bba4c532dfaf8480fad04cd8b0ddba3bc82658c38bb1d"
+        }
+      },
+      "original_control_result_sha256_raw": "1f01eb0735d7d69530b3da6ebbce0ff41448b2f9ccc2f125c91c5f2de16dca0e",
+      "original_paired_collection_and_factories": "FAILED_retained",
+      "retained_failure": {
+        "independent_worker_absence_receipt_sha256_raw": "632b63198c84b6ebee2e633baa6a355bd2f1db920abe6978f754f9074ab3278b",
+        "later_closure": "Exact nonce/PID/birth/boot probe found both original workers absent; no signals were sent. Original native HOLD and lack of full admission remain.",
+        "later_healthy_metadata_does_not_explain_original_failure": true,
+        "later_metadata_only_receipt_sha256_raw": "c4404f23520d566003660a8ca2a37936cf43ae6662426ed39e7c9e643c142051",
+        "original_inner_error_type": "ValueError",
+        "original_inner_reason": "UNKNOWN_not_retained_by_worker_header",
+        "original_outer_reason": "E_actual_worker_exit_unresolved",
+        "reason": "unchanged_native_root_snapshot_failed",
+        "stage": "native_DMZ_first_active_snapshot_then_exit_attestation"
+      },
+      "row": 14
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 19.666666666666668,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 885,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 20,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "adf385c84d8b613b4f3675d26f0a206a03bf3b83131906c50b80f78e011ea4ac"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "bf41e85b1a7ab4efff4998d98d38ef74cd5ab5d169823e2cb0a8199ddc64a53a",
+          "genuine_prefix_recipe_sha256_raw": "848100b0829eb73a90d5aeeb494afb37f1dc87872d58641b0b8e8f0e988f73b8",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "45ec408722b49d5cdbf4f0e44e3e0144617c1032c662c382ff2333e22ea2ea9e"
+        }
+      },
+      "original_control_result_sha256_raw": "4d65689c77626455329f0561e1ce35ee1759503d8c97a29c863dd31bd2c9d23b",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 15
+    },
+    {
+      "actual_background_goodput_from_original_paired_result": {
+        "measurement_seconds": 45,
+        "requests_per_second": 1.0,
+        "scope": "Original paired row-result source reconciliation; not an assertion of continuous load at every native action.",
+        "server_confirmed_measurement_HTTP_200": 45,
+        "warmup_excluded": true
+      },
+      "assigned_background_RPS": 1,
+      "families": {
+        "API-source": {
+          "acquisition_status": "complete_API_V4e_acquisition_pending_independent_verification",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "ad6f68b46a7ff2eaf824a8f6d672a01333a93df27eefebb7fa5f5f1fcac005b5"
+        },
+        "native-source": {
+          "acquisition_status": "complete_native_V4e_bootstrap_active_workers_exited_pending_independent_verification",
+          "genuine_prefix_provenance_sha256_raw": "b9024a7539131ee2398de4473a1e6a91ff34bf84e84de45ec6cc51129506c8ee",
+          "genuine_prefix_recipe_sha256_raw": "7946dcfa11fb9a2e026a050c749e6d3cb815d35eba970a1590decdd6c22ad04f",
+          "later_original_full_outer_and_genuine_prefixes": "verified",
+          "original_acquisition_failure": null,
+          "original_result_sha256_raw": "12982d5758446216dc718fbe45b70317d10f633887d51978c584bcf6db6c9900"
+        }
+      },
+      "original_control_result_sha256_raw": "8b1ce2e804051f2dd355701d60f3a04a09b5fa3576314ce9c74b95b5d43c000e",
+      "original_paired_collection_and_factories": "PASS",
+      "retained_failure": null,
+      "row": 16
+    }
+  ],
+  "schema_version": 1,
+  "scientific_limits": {
+    "TEST_opened": false,
+    "actual_online_admission_or_end_to_end_inference_latency_measured": false,
+    "all_case_GT_approval_claimed": false,
+    "classifier_predictions_or_accuracy_reported": false,
+    "deployment_readiness_claimed": false,
+    "formal_collection_performed": false,
+    "model_fits": 0,
+    "new_TRAIN_components": 0,
+    "short_and_held_cases_must_both_be_retained_in_future_design": true,
+    "statistical_generalization_or_causal_load_effect_claimed": false
+  },
+  "scope": "Engineering DEVELOPMENT only; bounded native fixture operations and controlled HTTP background on existing actors. Not an independently sampled formal evaluation.",
+  "source_family_stage_accounting": {
+    "API10_underlying_replay_refusal_stage": "UNKNOWN; original full outer PASS is separate from later replay acceptance",
+    "API_original_acquisition_HOLD_rows": [
+      5,
+      6,
+      8,
+      12
+    ],
+    "API_original_acquisition_complete_rows": [
+      1,
+      2,
+      3,
+      4,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      16
+    ],
+    "API_row2_control_failed_no_activity_not_promoted": true,
+    "later_API_replay_completion_for_all_cases": false,
+    "native_genuine_families": 14,
+    "native_genuine_output_inventory_sha256_raw": "eae94044e2398c8e170971b615af6ab3a94a6e708c906766b4aff1af4626a3f2",
+    "native_not_started_rows": [
+      2
+    ],
+    "native_original_HOLD_rows": [
+      14
+    ],
+    "native_original_complete_and_later_genuine_full_outer_prefix_rows": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      15,
+      16
+    ]
+  },
+  "status": "16_original_attempts_accounted_partial_source_quality_failures_retained",
+  "witnesses": {
+    "all14_native_genuine_output_inventory_sha256_raw": "eae94044e2398c8e170971b615af6ab3a94a6e708c906766b4aff1af4626a3f2",
+    "complete_all16_control_index_sha256_raw": "97db0be708b63462dad4a6f8c0434ca6a844570bf2151cdeb315bb27bfe13ba1",
+    "final_mixed_outcome_suite_sha256_raw": "b7b7b99dd04d91d43f30778293759e88a7f979692ceee4e6185cb8fc153ad4b6",
+    "later_partial_genuine_replay_receipt_sha256_raw": "191eb141ca2c3ceeff4435ce4b0722d83d3f7d00d7630e2bd2df27dc8a0ff701",
+    "original_tick_and_effect_denominators_sha256_raw": "36b76f345f7f072bc9ba6dd003d0247f4c8c0543cacff8a3bff3cca21a53f707",
+    "prospective_manifest_sha256_raw": "c09679b2b4f8396d25c4c93c80a550374b5ab70a95c15f4d988415ffb5fb4f30"
+  }
+}

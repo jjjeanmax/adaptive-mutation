@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "kind": "software_validation_lab02_producer_and_lab03_wire_view",
+  "date": "2026-11-07",
+  "status": "PASS_software_only_real_prediction_input_unavailable",
+  "consumer_revision": "3e4f8f88866ef13d1513ffffa858e2e877be493d",
+  "public_source_and_test_sha256_raw": {
+    "deployment/corporate-services-v4/lab03_envelope_v4.py": "e3dba25ecc7f39e298642f278d0db7d0e24797a49bf9fc2df7e3add6dab98de7",
+    "deployment/corporate-services-v4/lab03_wire_view_v4.py": "aef521e7165b0cbf02705741000bca3dd630a4e3a64c0e6eea50af0080ddc67a",
+    "tests/test_lab03_envelope_v4.py": "599d4fdaa959b43b9d70b527e836127700a8e0393504b44880e1a0af55ba962e",
+    "tests/test_lab03_wire_view_v4.py": "a5fcc03c929b147a109125adb5cf0a3c0943c12f5b982d9581449eecca61548a"
+  },
+  "root_local_tests": {
+    "producer": 9,
+    "wire_view": 5,
+    "result": "PASS",
+    "scope": "software fixtures; no empirical estimator fit"
+  },
+  "isolated_exact_consumer_software_exchange": {
+    "cases": [
+      {
+        "actions_executed": [],
+        "all_five_policy_actions_a0": true,
+        "blocking": [
+          "profile_unconfigured",
+          "timing_unknown:source_first_receipt_interval,actual_admitted_at_interval,actual_computed_at_interval",
+          "source_support_unavailable",
+          "not_live_inference"
+        ],
+        "case": "producer_subset",
+        "consumer_targets": [
+          "only-this-public-resource",
+          "unrelated-resource"
+        ],
+        "fixture": true,
+        "input_scope_resources": [
+          "only-this-public-resource"
+        ],
+        "scope_notes": [
+          "consumer_targets_narrowed_to_producer_list",
+          "scope_registry_version_differs:fixture-v1"
+        ],
+        "selected_targets": [
+          "only-this-public-resource"
+        ],
+        "source_first_receipt_retained_unknown": true,
+        "state_support": {
+          "q0": false,
+          "q1": false,
+          "q2": false,
+          "q3": false,
+          "q4": false,
+          "q5": false
+        }
+      },
+      {
+        "actions_executed": [],
+        "all_five_policy_actions_a0": true,
+        "blocking": [
+          "profile_unconfigured",
+          "timing_unknown:source_first_receipt_interval,actual_admitted_at_interval,actual_computed_at_interval",
+          "source_support_unavailable",
+          "scope_unresolved",
+          "not_live_inference"
+        ],
+        "case": "unresolved_null",
+        "consumer_targets": [
+          "only-this-public-resource",
+          "unrelated-resource"
+        ],
+        "fixture": true,
+        "input_scope_resources": [],
+        "scope_notes": [
+          "scope_registry_version_differs:fixture-v1"
+        ],
+        "selected_targets": null,
+        "source_first_receipt_retained_unknown": true,
+        "state_support": {
+          "q0": false,
+          "q1": false,
+          "q2": false,
+          "q3": false,
+          "q4": false,
+          "q5": false
+        }
+      },
+      {
+        "actions_executed": [],
+        "all_five_policy_actions_a0": true,
+        "blocking": [
+          "profile_unconfigured",
+          "timing_unknown:source_first_receipt_interval,actual_admitted_at_interval,actual_computed_at_interval",
+          "source_support_unavailable",
+          "scope_unresolved",
+          "not_live_inference"
+        ],
+        "case": "unresolved_empty",
+        "consumer_targets": [
+          "only-this-public-resource",
+          "unrelated-resource"
+        ],
+        "fixture": true,
+        "input_scope_resources": [],
+        "scope_notes": [
+          "scope_registry_version_differs:fixture-v1"
+        ],
+        "selected_targets": null,
+        "source_first_receipt_retained_unknown": true,
+        "state_support": {
+          "q0": false,
+          "q1": false,
+          "q2": false,
+          "q3": false,
+          "q4": false,
+          "q5": false
+        }
+      }
+    ],
+    "consumer_revision": "3e4f8f88866ef13d1513ffffa858e2e877be493d",
+    "exact_GitHub_blobs": [
+      {
+        "git_blob_sha1": "b350588e415354e0fe6abf2dcd68f004200ec0be",
+        "name": "integration_v3.py"
+      },
+      {
+        "git_blob_sha1": "1abb5efd7c9b2ee9ef1ca1bee0b0973806646eea",
+        "name": "hypotheses_v2.py"
+      },
+      {
+        "git_blob_sha1": "173debf5bc73a097cf4ccfd77156eaf32d1bbe2e",
+        "name": "hypotheses_v3.py"
+      },
+      {
+        "git_blob_sha1": "8fe3db174c411d2552b652f2f3556e3fc7f4f3d0",
+        "name": "native_bridge_v3.py"
+      }
+    ],
+    "fixture": true,
+    "kind": "software_only_pinned_3e_consumer_compatibility_fixture",
+    "model_fit_performed": false,
+    "real_DEVELOPMENT_prediction_record_created": false,
+    "status": "PASS_three_software_cases_not_real_estimator_exchange",
+    "private_receipt_sha256_raw": "a92f0ccd38c156b133314d28d5282ec2f66d6e080ba80dd7fe058d4182450c34",
+    "reported_by": "next_estimator_integration_review"
+  },
+  "missing_actual_input": "No non-fixture V4 runtime bundle with existing trained model, calibration and policy artifacts. Source capture is not a prediction.",
+  "scope_and_timing": {
+    "unknown_first_receipt_and_processing_times_retained_null": true,
+    "consumer_times_not_fabricated": true,
+    "statistical_support_not_replaced_by_effect_support": true,
+    "producer_resource_list_not_expanded": true,
+    "scheduled_cutoff_not_renamed_state_asof": true,
+    "future_older_asof_regression_is_explicit_metadata_fixture_not_new_genuine_V3_timing_support": true
+  },
+  "model_fit_performed": false,
+  "real_producer_prediction_record_created": false,
+  "operational_age_or_tau_selected": false,
+  "automatic_defensive_action_authorized": false
+}

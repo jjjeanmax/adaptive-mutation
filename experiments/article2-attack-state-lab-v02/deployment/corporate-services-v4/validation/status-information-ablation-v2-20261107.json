@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-07",
+  "kind": "prospective_HTTP_status_derived_feature_ablation_correction",
+  "status": "software_PASS_before_empirical_fit",
+  "version": "lab02-v4-status-information-ablation-v2",
+  "variant": "corrected_entity_without_status",
+  "old_published_estimator_raw_sha256": "dba2e4cab75c2c96311b957f234d1fe6af65d7ea31805236f167eca1f8798f70",
+  "current_estimator_raw_sha256": "5cff240325ad4d94a65cb064816fff296dc5bcffa97c6af0482cfd32d71fafd4",
+  "tests_raw_sha256": "7572beda47ec71985cf5320ff9c47f28b6037522a2d82de75ced0aa00f686ab5",
+  "unchanged_method_profile_raw_sha256": "a9c1265caa08228b32f44a4ff50c01b367bf33ef9b8f39a3938041c8c407a57b",
+  "excluded_features": [
+    "status_entropy_bits",
+    "http_status_2xx_fraction",
+    "http_status_4xx_fraction",
+    "http_status_5xx_fraction",
+    "http_status_401_fraction",
+    "http_status_403_fraction",
+    "http_status_404_fraction",
+    "api_recent_404_object_diversity"
+  ],
+  "unchanged_primary_features": 65,
+  "previous_ablated_features": 58,
+  "current_ablated_features": 57,
+  "current_vector_width": 230,
+  "regression": "Changing only 404 object history, availability, deviation and deviation availability leaves ablated coordinates equal; original coordinates differ. Same admitted training rows retained.",
+  "validation": {
+    "root_targeted_core_and_producer_wire_tests_passed": 32,
+    "root_final_estimator_tests_passed": 6,
+    "independent_source_peer": "GO",
+    "fixtures_only_not_empirical_training": true
+  },
+  "retained_LDAP_semantics": "Actual LDAP subfacts are retained, even where API contract makes them correlated with HTTP outcomes. This is not an outcome-free control or proof of independent sensors.",
+  "context_boundary": "Public context mapping remains an explicit prospective external TCB; no measured mapping is approved by this code review. Outcome-derived context would invalidate this ablation.",
+  "historical_data_or_fitted_artifacts_rewritten": false,
+  "real_model_fit_performed": false,
+  "TEST_labels_opened": false,
+  "accuracy_claimed": false
+}

@@ -42,7 +42,7 @@ import hypotheses_v3
 import native_bridge_v3
 
 STATE_CONTRACT_VERSION = "lab03-state-contract-v3-draft2"
-GATE_VERSION = "lab03-integration-gate-v3-draft2.2"
+GATE_VERSION = "lab03-integration-gate-v3-draft2.3"
 SELECTOR_VERSION = "lab03-integration-selector-v3-draft2"
 RULES_ID = "lab02-lab03-phase-set-rules-v1"
 IDENTITY_FIELDS = ("public_entity_id", "server_session_id", "target_scope_id")
@@ -175,6 +175,10 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     """Build the v3 state record from one V4 decision row and the producer envelope; the consumer adds its receipt time."""
     if not isinstance(v4_row, dict) or not isinstance(envelope, dict):
         raise ValueError("v4_row and envelope must be dicts")
+    if not (_number(received_s) and received_s >= 0):
+        raise ValueError("received_s must be a finite nonnegative number")
+    if not (_number(observation_cutoff_s) and observation_cutoff_s >= 0):
+        raise ValueError("observation_cutoff_s must be a finite nonnegative number")
     hard = []
     missing_identity = [k for k in REQUIRED_IDENTITY if k not in envelope]
     if missing_identity:
@@ -264,7 +268,13 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     other_v4 = [r for r in v4_reasons if r not in POINT_ONLY_REFUSALS]
     if other_v4:
         hard.append("v4_refusal:" + ",".join(sorted(other_v4)))
-    accepted = v4_row.get("accepted") is True and v4_row.get("state") in range(len(STATES))
+    state = v4_row.get("state")
+    state_valid = type(state) is int and state in range(len(STATES))
+    if type(v4_row.get("accepted")) is not bool:
+        hard.append("state_acceptance_invalid")
+    if (state is not None and not state_valid) or (v4_row.get("accepted") is True and state is None):
+        hard.append("point_state_invalid")
+    accepted = v4_row.get("accepted") is True and state_valid
     point_state = "q" + str(v4_row["state"]) if accepted else None
     if point_state is not None and not support[point_state]:
         hard.append("point_state_support_unavailable")
@@ -327,8 +337,7 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
     consumer_targets = native_bridge_v3.scope_targets(registry, target_scope_id)
     producer_resources = producer_scope.get("resources")
     scope_notes = []
-    if isinstance(producer_resources, list):
-        producer_resources = [r for r in producer_resources if isinstance(r, str)]
+    if isinstance(producer_resources, list) and all(_nonempty(r) for r in producer_resources):
         if consumer_targets is None:
             targets = None
             scope_notes.append("consumer_registry_lacks_scope")
@@ -340,9 +349,11 @@ def adapt_v4(v4_row, envelope, *, received_s, observation_cutoff_s, controller_c
             if targets is not None and len(targets) < len(consumer_targets):
                 scope_notes.append("consumer_targets_narrowed_to_producer_list")
     else:
-        targets = consumer_targets
-        if producer_resources is not None:
-            scope_notes.append("producer_resources_malformed")
+        # A known consumer registry is not evidence of the producer's resource scope.
+        # Missing or malformed producer lists never widen the scored entity to every
+        # resource of the consumer scope (integration contract, missing_or_empty_targets).
+        targets = None
+        scope_notes.append("producer_resources_missing" if producer_resources is None else "producer_resources_malformed")
     if producer_scope.get("registry_version") not in (None, registry["version"]):
         scope_notes.append("scope_registry_version_differs:" + str(producer_scope.get("registry_version")))
     scope = {"target_scope_id": target_scope_id, "public_entity_id": identity.get("public_entity_id"),
@@ -450,7 +461,11 @@ def decide(policy, snapshot, observation_cutoff_s, record, clock, seed, *, profi
     """One integration decision with decision-time re-validation (rules lab02-lab03-phase-set-rules-v1)."""
     if policy not in POLICIES:
         raise ValueError("Unknown integration policy")
+    if not (_number(observation_cutoff_s) and observation_cutoff_s >= 0):
+        raise ValueError("observation_cutoff_s must be a finite nonnegative number")
     now_s = clock()
+    if not (_number(now_s) and now_s >= 0):
+        raise ValueError("controller decision time must be a finite nonnegative number")
     timing = copy.deepcopy(record["timing"])
     gate = copy.deepcopy(record["gate"])
     decision_block = []
