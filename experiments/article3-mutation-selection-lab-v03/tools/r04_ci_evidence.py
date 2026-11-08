@@ -81,23 +81,28 @@ def _get_bytes(url):
         return r.read()
 
 
-def select_artifact(run, artifacts):
-    """Exactly one unexpired evidence artifact of the run's own (last) attempt; the run must be completed."""
+def select_artifact(run, artifacts, arm=None):
+    """Exactly one unexpired evidence artifact of the run's own (last) attempt; the run must be completed.
+
+    A matrix run (the sensitivity arms) uploads one evidence artifact per arm, named ``lab03-arm-<arm>-evidence-…``;
+    ``arm`` selects it. Without ``arm`` the run must have a single evidence artifact."""
     if run.get("status") != "completed":
         raise SystemExit(f"run {run.get('id')} is {run.get('status')}: wait for completion before fetching")
     suffix = f"-evidence-{run['id']}-{run['run_attempt']}"
     hits = [a for a in artifacts if str(a.get("name", "")).endswith(suffix) and not a.get("expired")]
+    if arm is not None:
+        hits = [a for a in hits if a["name"].endswith(f"-{arm}{suffix}")]
     if len(hits) != 1:
-        raise SystemExit(f"expected exactly one unexpired artifact named *{suffix}, found {[a.get('name') for a in hits]}")
+        raise SystemExit(f"expected exactly one unexpired artifact named *{'-' + arm if arm else ''}{suffix}, found {[a.get('name') for a in hits]}")
     return hits[0]
 
 
-def fetch(run_id, token, out, *, api_json=_api_json, resolve=_resolve_download_url, get_bytes=_get_bytes):
+def fetch(run_id, token, out, *, arm=None, api_json=_api_json, resolve=_resolve_download_url, get_bytes=_get_bytes):
     run = api_json(f"{API}/actions/runs/{run_id}", token)
     print(json.dumps({k: run.get(k) for k in ("status", "conclusion", "run_attempt", "head_branch", "head_sha", "run_started_at")}))
     artifacts = api_json(f"{API}/actions/runs/{run_id}/artifacts", token)["artifacts"]
-    art = select_artifact(run, artifacts)
-    target = Path(out) / f"attempt_{run['run_attempt']}"
+    art = select_artifact(run, artifacts, arm)
+    target = Path(out) / (f"attempt_{run['run_attempt']}" + (f"_{arm}" if arm else ""))
     if target.exists() and any(target.iterdir()):
         raise SystemExit("target directory is not empty: " + str(target))
     location, data = resolve(art["archive_download_url"], token)
@@ -206,7 +211,8 @@ def main():
     f = sub.add_parser("fetch")
     f.add_argument("--run-id", required=True)
     f.add_argument("--token-file", help="file with the GitHub token (default: GITHUB_TOKEN variable)")
-    f.add_argument("--out", required=True, help="base directory; the archive goes to <out>/attempt_<run_attempt> (must be new or empty)")
+    f.add_argument("--out", required=True, help="base directory; the archive goes to <out>/attempt_<run_attempt>[_<arm>] (must be new or empty)")
+    f.add_argument("--arm", help="matrix arm name (eps0.10, eps0.25, rho0.50, q0doubt0.50) when the run has one evidence artifact per arm")
     r = sub.add_parser("report")
     r.add_argument("root")
     r.add_argument("--md", help="write the report here")
@@ -215,7 +221,7 @@ def main():
         token = Path(args.token_file).read_text(encoding="utf-8").strip() if args.token_file else os.environ.get("GITHUB_TOKEN", "")
         if not token:
             raise SystemExit("no token")
-        fetch(args.run_id, token, args.out)
+        fetch(args.run_id, token, args.out, arm=args.arm)
     else:
         text = report(args.root)
         print(text)

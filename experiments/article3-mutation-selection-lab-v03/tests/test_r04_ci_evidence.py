@@ -67,6 +67,21 @@ class FetchTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ev.select_artifact(RUN, expired)
 
+    def test_matrix_run_needs_the_arm_to_pick_one_of_several_evidence_artifacts(self):
+        arms = [{"name": f"lab03-arm-{a}-evidence-42482307360-1", "expired": False, "archive_download_url": f"https://api.github.com/a/{a}"}
+                for a in ("eps0.10", "eps0.25", "rho0.50", "q0doubt0.50")]
+        run = dict(RUN, id=42482307360, run_attempt=1)
+        with self.assertRaises(SystemExit):
+            ev.select_artifact(run, arms)  # four candidates without an arm
+        self.assertEqual(ev.select_artifact(run, arms, "rho0.50")["name"], "lab03-arm-rho0.50-evidence-42482307360-1")
+        with self.assertRaises(SystemExit):
+            ev.select_artifact(run, arms, "eps0.5")
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            target = ev.fetch("42482307360", "secret", Path(tmp) / "ci", arm="eps0.25", **self.stubs(calls, run=run, arts=arms))
+            self.assertEqual(target, Path(tmp) / "ci" / "attempt_1_eps0.25")
+        self.assertEqual(calls[2][1], "https://api.github.com/a/eps0.25")
+
     def test_refuses_a_non_empty_target_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             stale = Path(tmp) / "ci" / "attempt_2" / "main_eps0" / "runs"
