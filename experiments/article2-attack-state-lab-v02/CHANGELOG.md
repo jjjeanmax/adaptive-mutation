@@ -1,5 +1,12 @@
 # Изменения lab02
 
+## 8 ноября 2026 — genuine prefix replay и отдельные формальные пути клиентов
+
+- Новый prefix-builder сначала выполняет full outer verification, затем передаёт исходным фабрикам непрерывные префиксы с доступными к отсечению часами. Исходные profile/run/origin, bytes записей и first receipts сохранены; derived manifests явно отделены от оригиналов. Шесть содержательных тестов прошли.
+- На настоящей C-копии первого штатного R4: API 40 префиксов → 59 непустых окон; native 12 → 4. По независимому review 51 q₀ и 12 unknown/outside-horizon, 43 stay-пары и ни одного перехода. Один исходный DEV-компонент не выполняет минимумы обучения и памяти. 504 roster opportunities и 441 opportunity without activity window не превращены в q₀.
+- Обработка офлайн: native 25,254 с, API 106,558 с. Фактический онлайн-допуск, fit, новая точность и корпоративная переносимость не измерены. [Отчёт](deployment/eve-ng-operator/validation/genuine-prefix-replay-and-R4-row1-support-20261108.json) сохраняет provenance и точные исходные pins.
+- Добавлены отдельные formal native/HTTP namespace adapters с проверкой полного request и actual bindings. Восемь native- и девять HTTP-тестов прошли; старые DEV/R4 клиенты и таймеры не менялись. Provisioning и formal collection не выполнялись.
+
 ## 8 ноября 2026 — отдельная квалификация Native E Q2: source PASS, совместная R4 впереди
 
 - После отдельно утверждённого исправления режима audit-ancestor новая перспективная Q2 получила полный genuine-допуск: 13 записей (12 activity и одна lineage), 0 pending, два inventory и два чтения в одном child SID. Первая f20 HOLD и её исходные квитанции сохранены.
