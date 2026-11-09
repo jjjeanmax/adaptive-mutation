@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-09 — Article 2 / lab02: workflow lifecycle and selective measurement
+
+- Prepared an independent controller-workflow lifecycle journal and interval-label builder. Per-mechanism entry and joined-body exit, uncertain boundaries, concurrent tasks and complete-roster negatives remain distinct. SOFTWARE crash, partial-write and raw-clock chronology checks do not activate actual ground truth.
+- Added selective multilabel metric equations over every registered tick. Source gaps cannot remove known ground truth from the primary denominator; a refusal counts as a miss for its true binary class. Workflow activity, attacker intent and defensive false alarms are separate outcomes.
+- Prepared a new local eight-section Article 2 V5 reading draft. The old six-class method and labels remain a distinct comparison. Actual controller hooks, clock/custody admission, the operational task registry, independent training and current-workflow accuracy remain unqualified at this checkpoint.
+
 ## 2026-11-09 — Article 2 / lab02: historical activity facts and revised workflow target
 
 - Fixed the research target by the user's explicit choice: role-invariant current workflow state, separate attack context and uncertainty, with the old six-class V4 kept as a comparison. New independent lifecycle ground truth and prospective validation remain necessary before formal training.

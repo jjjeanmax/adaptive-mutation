@@ -1,0 +1,88 @@
+{
+  "activation": {
+    "MAIN_or_old_protocol_changed": false,
+    "actual_labels_created": false,
+    "historical_data_or_GT_changed": false,
+    "model_fit_or_formal_collection_authorized": false,
+    "source_or_VM_actions_authorized": false
+  },
+  "actual_controller_hook": {
+    "failure_semantics": [
+      "Request or ACK-requested/observed is not actual execution start.",
+      "Timeout, cancellation request or deadline is not verified task exit.",
+      "Controller exit is not automatically a server-workflow end.",
+      "Missing begin/end remains unknown where the missing boundary matters; no infinite-active or last-event end fill."
+    ],
+    "required_new_hook": [
+      "Independently reserve all workflow instances and original decision ticks before capture.",
+      "Durably record each mechanism's entry immediately at its first actual operation, with workflow/operation IDs, resolved parent/session/scope binding, wall and monotonic times and independent clock support.",
+      "Durably record actual exit from that mechanism's body after its last operation or handled failure; retain outcome separately.",
+      "Preserve a monotone ordinal and hash chain, controller process/boot identity, durable-write receipts and independently reconciled roster completeness.",
+      "Qualify marker placement, crash/lost-ACK retention, clock conversion and custody before any actual GT labels can be admitted."
+    ],
+    "status": "UNCONFIGURED_NO_ACTUAL_GT_FACTORY",
+    "why_existing_records_are_insufficient": "Existing native packet start/finish and successful returned operation records do not provide durable independent begin/end markers for every actual mechanism; lost replies and exceptions may remove operation boundaries."
+  },
+  "distinctions": {
+    "current_workflow": "Independent controller task or held mode with physical entry/exit boundaries, not continuous CPU use or a source event count.",
+    "future_forecast": "Z(t+h), h>0, is a separately registered target; this contract labels Z(t).",
+    "historical_observed_activity_ledger": "Causal input/diagnostic about occurred operations; receipt or proof time does not define current GT.",
+    "intent_policy_context": "Separate axes. Experimental role, permit, deny, compromise premise and old q0..q5 are excluded from lifecycle labels.",
+    "old_six_class_model": "Unchanged, separately versioned comparison; no renaming into the new multilabel target."
+  },
+  "identity_keys": [
+    "source_family",
+    "initiating_entity_id",
+    "parent_server_session_id",
+    "session_epoch_id",
+    "target_scope_id",
+    "experiment_run_id",
+    "reference_clock_id"
+  ],
+  "identity_rules": [
+    "The initial target is the initiating controller task in its established parent session and declared target scope.",
+    "A child transport SID remains a child. A separately qualified effective-interval registry is required to link it to an initiating task; no parent/child identity rewriting.",
+    "Unresolved identity or scope can block negative labels for a potentially matching workflow. It cannot create a positive resolved label.",
+    "Source, boot, producer, parent/session epoch or target-scope changes do not inherit another task's lifecycle."
+  ],
+  "interval_truth": {
+    "OR_positive": "One definitely active fully resolved instance makes that code present, even when other instances/roster are incomplete.",
+    "controller_reference_chronology": "Across global controller ordinals a nondecreasing reference-time selection must exist: running max of interval lower bounds must never exceed the current upper bound. Original bounds are retained; no midpoint or retiming.",
+    "definitely_active": "sU <= t < eL means independently bounded workflow TASK active, including prospectively declared internal waits; not continuous CPU/read/syscall and not planned later packet mechanisms.",
+    "definitely_inactive": "t < sL or t >= eU",
+    "empty_set": "All absent_verified means no active REGISTERED task in the independently covered namespace; it does not mean benign or old q0.",
+    "invalid_order": "eU < sL is inconsistent and refused. A reference interval overlap alone is not an invented ordering repair.",
+    "known_masks": "Each code has its own mask. One present code does not mark any other code absent.",
+    "lifecycle": "Half-open [s,e). Independent reference bounds are s in [sL,sU], e in [eL,eU].",
+    "missing_end": "Before a known start lower bound the instance is inactive; at/after that start, missing end gives unknown, not indefinite active.",
+    "missing_start": "After a verified end upper bound the instance is inactive; before it, a missing start gives unknown.",
+    "negative": "Absent_verified requires independently complete enumeration for this identity/code/tick and definite inactivity of every potentially matching instance.",
+    "uncertain_boundary": "Otherwise unknown. Overlapping start/end uncertainty bands remain unknown; no midpoint substitution."
+  },
+  "kind": "prospective_V5_current_workflow_lifecycle_GT_and_controller_journal_contract_v2",
+  "mechanism_registry": {
+    "actual_status": "UNCONFIGURED_REQUIRES_PROSPECTIVE_OPERATION_AND_HELD_MODE_DEFINITIONS",
+    "each_mechanism_requires_its_own_actual_first_operation_marker": true,
+    "one_packet_may_contain_multiple_mechanisms": true,
+    "per_code_definition_required": [
+      "actual first operation",
+      "permitted internal waits",
+      "actual exit condition",
+      "resource/scope class",
+      "controller-side or server-side estimand"
+    ],
+    "planned_later_operations_do_not_start_a_mechanism": true,
+    "software_fixture_codes_are_not_an_approved_actual_alphabet": true
+  },
+  "previous_builder_sha256_raw": "d66a9032d2504d8e4cee543c46575be2038c2973a0a36a809527b4b929d53fe4",
+  "primary_estimand": "Z_k(u,v,t): at least one independently started task of registered mechanism k is active for the resolved initiating entity, parent SID, session epoch and target scope at the original decision tick t",
+  "pure_builder_boundary": {
+    "accepted_input": "Explicit SOFTWARE fixture journal only, with a SOFTWARE reference clock domain, hash-chained controller records and original registered ticks.",
+    "actual_input": "Always refused as UNCONFIGURED until a new durable controller hook and actual admission factory are independently qualified.",
+    "output": "SOFTWARE interval labels and per-code masks for every supplied registered tick; no source capability, actual GT approval, model, prediction or calibration.",
+    "private_context": "Optional private experimental context is ignored by label construction and excluded from labels.",
+    "source_quality": "Independent from target truth. No source observation, late receipt, gap or feature mask is used to move or fill target boundaries."
+  },
+  "schema_version": 1,
+  "status": "B_ONLY_REVIEW_DRAFT_ACTUAL_JOURNAL_UNCONFIGURED"
+}
