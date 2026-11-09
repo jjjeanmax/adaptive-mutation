@@ -1,0 +1,51 @@
+{
+  "kind": "SOFTWARE_fixture_bootstrap_clock_fault_placement_correction_v1",
+  "original_CI": {
+    "commit": "1eccf8634f34298000366d433bf8f0903d31db8b",
+    "run_id": 42605729378,
+    "job_id": 129121113359,
+    "tests": 1718,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 26,
+    "elapsed_seconds": 343.815,
+    "failed_test": "test_fixed_cadence_overrun_holds_without_catchup",
+    "assertion": "controller.released expected1 actual0",
+    "old_test_sha256_raw": "89d5cf4ad2b4b72296b92e68042a83d4d024dc7fbc1bf1ae4b63ec4accd0c33a",
+    "new_D_tests_passed": true,
+    "status": "FAILED_retained_not_relabelled"
+  },
+  "deterministic_counterexample": {
+    "result_sha256_raw": "8fdfc4cca21ae136c38daed13fe37a2e395b941b6b3e7dc4fff00433a2120bad",
+    "original_production_and_test_bytes_unchanged_during_reproduction": true,
+    "interleaving": "INTERNAL postpoll clock query3 records reference-before, then DMZ poll0 advances the shared SOFTWARE clock5s.",
+    "actual_failure": "native_clock_uncertain_or_reference_step",
+    "clock_capsules": {"DMZ": 2, "INTERNAL": 1},
+    "queries_per_asset": 1,
+    "client_release_count": 0,
+    "interpretation": "The unchanged clock guard correctly refuses before READY. This is a different failure boundary from the cadence overrun the old test intended."
+  },
+  "correction": {
+    "test_sha256_raw": "3553093211db0e4e4f1320a9e94f8653e6601cc422097bb1b019c53e7278a0ea",
+    "scope": "Only the cadence-overrun test method and one deterministic counterexample regression.",
+    "cadence_fault": "The fixture completes both genuine bootstrap proofs and READY, performs the exact release callable synchronously through a completed Future, then advances5s before the next cadence check. Other pool submissions remain threaded.",
+    "cadence_path_expected_release_count": 1,
+    "early_clock_path_expected_release_count": 0,
+    "shared_Timer_poll_collect_helpers_changed": false,
+    "production_source_clock_policy_or_limits_changed": false,
+    "new_live_capture_or_historical_result_retiming": false
+  },
+  "focused_validation": {
+    "result_sha256_raw": "490d4c8df0f3515610e5d1c5ec372c6d24e36120764f97be394d054e619cf2e1",
+    "modules": {"test_native_development_collection_v4b": 11, "test_native_persistent_root_transport_v4d": 8},
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 10.439556799996353,
+    "new_linux_CI_status": "PENDING"
+  },
+  "model_fits": 0,
+  "accuracy_measured": false,
+  "formal_TRAIN_promoted": false
+}

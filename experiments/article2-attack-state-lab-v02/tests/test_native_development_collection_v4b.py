@@ -214,11 +214,73 @@ class NativeCollectionV4Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete_native"): self.verify(result)
 
     def test_fixed_cadence_overrun_holds_without_catchup(self):
-        self.overrun = True; result = self.collect()
+        # Advance the shared SOFTWARE clock only after BOTH bootstrap queries,
+        # their genuine clock proofs and READY. The old DMZ poll-0 injection
+        # could instead cross INTERNAL's outstanding clock RPC before READY.
+        from concurrent.futures import Future
+        original_release = self.controller.release
+        collector_thread = threading.get_ident()
+        def release_then_overrun(ready):
+            self.assertEqual(threading.get_ident(), collector_thread)
+            receipt = original_release(ready)
+            self.timer.sleep(5)
+            return receipt
+        self.controller.release = release_then_overrun
+        original_pool = collection.ThreadPoolExecutor
+        class MainThreadReleasePool(original_pool):
+            def submit(pool, fn, *args, **kwargs):
+                if fn is not release_then_overrun:
+                    return super().submit(fn, *args, **kwargs)
+                # Only this fixture's release is synchronous. Polls retain
+                # the original real threaded executor and production code.
+                future = Future()
+                try: future.set_result(fn(*args, **kwargs))
+                except BaseException as error: future.set_exception(error)
+                return future
+        with patch.object(collection, "ThreadPoolExecutor", MainThreadReleasePool):
+            result = self.collect()
         self.assertEqual(result.status, "HOLD")
         self.assertEqual(self.calls, {"DMZ":1, "INTERNAL":1})
         self.assertEqual(self.controller.released, 1)
         self.assertIn("no_catchup", (result.directory/"result.json").read_text())
+        accounting = json.loads((result.directory/"attempt-accounting.json").read_bytes())
+        self.assertEqual(accounting["clock_capsules"], {"DMZ":2, "INTERNAL":2})
+        self.assertTrue(accounting["single_async_release_submitted"])
+
+    def test_original_bootstrap_clock_jump_holds_before_READY_and_does_not_release(self):
+        # Deterministically expose the old fixture race: INTERNAL has recorded
+        # clock query 3's reference-before time when DMZ's original poll-0
+        # sleep advances the global virtual clock by 5s. The unchanged clock
+        # guard must reject this earlier failure, without ever sending START.
+        entered = threading.Event(); jump_done = threading.Event()
+        original_poll, original_write = self.poll, ClockConnection.write
+        def clock_write(connection, text):
+            if connection is self.connections["INTERNAL"] and json.loads(text).get("query_id") == 3:
+                entered.set()
+                if not jump_done.wait(5):
+                    raise AssertionError("controlled_DMZ_bootstrap_jump_not_reached")
+            return original_write(connection, text)
+        def ordered_poll(query, connection, **kwargs):
+            if query["asset_id"] == "DMZ" and self.calls["DMZ"] == 0:
+                if not entered.wait(5):
+                    raise AssertionError("controlled_INTERNAL_postclock_not_reached")
+                try: return original_poll(query, connection, **kwargs)
+                finally: jump_done.set()
+            return original_poll(query, connection, **kwargs)
+        self.poll = ordered_poll; self.overrun = True
+        with patch.object(ClockConnection, "write", clock_write):
+            result = self.collect()
+        self.assertEqual(result.status, "HOLD")
+        self.assertEqual(self.calls, {"DMZ":1, "INTERNAL":1})
+        self.assertEqual(self.controller.released, 0)
+        outcome = json.loads((result.directory/"result.json").read_bytes())
+        self.assertEqual(outcome["failure"]["reason"], "native_poll_failed_originals_retained")
+        accounting = json.loads((result.directory/"attempt-accounting.json").read_bytes())
+        self.assertFalse(accounting["single_async_release_submitted"])
+        self.assertEqual(accounting["clock_capsules"], {"DMZ":2, "INTERNAL":1})
+        internal = next(row for row in accounting["attempts"]
+                        if row["asset_id"] == "INTERNAL" and row["poll"] == 0)
+        self.assertEqual(internal["reason"], "native_clock_uncertain_or_reference_step")
 
     def test_async_single_release_does_not_block_next_fixed_source_polls(self):
         gate=threading.Event();original_poll=self.poll;sent_after_counts=[]
