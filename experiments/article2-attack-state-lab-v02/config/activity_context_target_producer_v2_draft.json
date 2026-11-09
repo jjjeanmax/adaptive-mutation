@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "kind": "prospective_activity_context_target_and_producer_v2_draft",
+  "contract_id": "lab02.activity-context.target-producer/2-draft",
+  "status": "DRAFT_FOR_ROOT_REVIEW_NOT_APPROVED_NOT_FITTED_NOT_FORMAL",
+  "date": "2026-11-09",
+  "basis": {
+    "proposal_file": "article2-prospective-activity-context-identifiability-v2-20261109.txt",
+    "proposal_sha256_raw": "afd30d80654eea2795bb01c50915e0e22b318410dbed817d2632c467c89fe672",
+    "audit_file": "prospective-activity-intent-identifiability-audit-20261109.json",
+    "audit_sha256_raw": "68bacd7fc1da982e68467c8ea2a84712302fd7cdd6a5fc64086f448fa7a6436e"
+  },
+  "scope": {
+    "new_target_and_envelope_only": true,
+    "historical_GT_ontology_protocols_or_adapter_changed": false,
+    "old_six_class_V4_retained_as_distinct_baseline": true,
+    "new_captures_or_labels_created": false,
+    "model_fit_calibration_or_accuracy_claimed": false,
+    "formal_collection_authorized": false,
+    "runtime_or_consumer_or_fitted_target_activated": false
+  },
+  "target": {
+    "unit": "activity of one resolved public entity/server-session/target-scope at an original scheduled decision tick",
+    "identity_keys": [
+      "source_family",
+      "asset_id",
+      "boot_id",
+      "producer_id",
+      "entity_id",
+      "server_session_id",
+      "session_epoch_id",
+      "target_scope_id",
+      "experiment_run_id",
+      "reference_clock_id"
+    ],
+    "identity_rules": [
+      "Raw identity keys bind scope and joins; they are not numerical predictors of experimental role.",
+      "Changes of source/session/scope epoch do not inherit another entity's memory.",
+      "Parent/child linkage is separate positive evidence with its own registry/version, not inferred from matching IP or account.",
+      "Unresolved shared-account/NAT/proxy attribution remains explicit; source or server-session identity does not assert one human/agent."
+    ],
+    "semantics": "Nonexclusive positive operational mechanisms; these codes do not assert attacker intent or a private strategic phase.",
+    "activity_alphabet": [
+      {
+        "code": "session_context_request",
+        "definition": "A positively recorded request/response for server-session context or issuance, bound to the evaluated SID/scope.",
+        "evidence_requirement": "Admissible source receipt identifies the session-context operation.",
+        "not_implied": [
+          "reconnaissance",
+          "authentication attempt",
+          "compromise"
+        ]
+      },
+      {
+        "code": "authentication_interaction",
+        "definition": "An observed authentication request or result for the evaluated session/scope, with attempted/succeeded/failed outcome retained.",
+        "evidence_requirement": "An admissible authentication/API/IAM record; success is not inferred from the request alone.",
+        "not_implied": [
+          "malice",
+          "initial compromise",
+          "benignness after success"
+        ]
+      },
+      {
+        "code": "surface_probe_pattern",
+        "definition": "A prospectively defined, versioned ordered pattern addressing distinct target/service surface elements; a session request alone is insufficient.",
+        "evidence_requirement": "Reviewed observable-pattern and scope-normalization registry reference; all required positive events must be available as-of.",
+        "support_status": "UNSUPPORTED_UNTIL_PATTERN_AND_SOURCE_ADMISSION_REVIEW",
+        "not_implied": [
+          "intent to attack",
+          "a specific ATT&CK technique from any GET"
+        ]
+      },
+      {
+        "code": "object_or_service_inventory",
+        "definition": "A positive operation requesting or obtaining a catalog/inventory of objects or services, identified by a versioned operation/resource mapping.",
+        "evidence_requirement": "Retain attempt versus successful inventory/result as separate outcome qualifiers.",
+        "not_implied": [
+          "unauthorized discovery",
+          "a completed inventory from a denied request"
+        ]
+      },
+      {
+        "code": "linked_remote_session_activity",
+        "definition": "Positive establishment or use of a remote/child session with independently verified parent-child, entity, SID, process and target-scope linkage.",
+        "evidence_requirement": "The declared causal bridge and original positive proofs; allowlisting alone is insufficient.",
+        "not_implied": [
+          "unauthorized lateral movement",
+          "compromised parent or child"
+        ]
+      },
+      {
+        "code": "local_object_read",
+        "definition": "A positively recorded read of a mapped local object, retaining target class and attempt/completion/effect qualifier.",
+        "evidence_requirement": "Successful read/effect requires a positive server/native postcondition; an attempted request is not successful reading.",
+        "not_implied": [
+          "exfiltration",
+          "attainment of a private attacker goal",
+          "malice"
+        ]
+      },
+      {
+        "code": "other_positive_operation",
+        "definition": "An admissible positive operation outside the currently reviewed mechanism mappings.",
+        "evidence_requirement": "The operation itself is positively observed; missing telemetry cannot populate this code.",
+        "not_implied": [
+          "benignness",
+          "idle",
+          "absence of the other mechanisms"
+        ]
+      }
+    ],
+    "qualifiers": [
+      "attempted",
+      "completed",
+      "effect_confirmed",
+      "outcome_unknown"
+    ],
+    "supervision": {
+      "new_activity_labels_role_invariant": true,
+      "rule": "The same independently checked operation/result receives the same activity label under benign and adversarial controlled roles.",
+      "source": "Prospectively declared independent action/result ledger and service postconditions, reviewed without estimator predictions.",
+      "label_values": [
+        "present",
+        "absent_verified",
+        "unknown"
+      ],
+      "negative_label_rule": "Absent_verified needs the independently complete action/session horizon required by the new label protocol; absence of a sensor event is insufficient.",
+      "private_role_and_seed": "May remain separately reviewed intent/experimental-premise GT; excluded from activity labels and producer predictors.",
+      "existing_GT": "No historical q0..q5, BENIGN/FULL or twin labels are rewritten.",
+      "label_representation": "For every activity_code and outcome qualifier: one independently reviewed value present, absent_verified or unknown.",
+      "unknown_mask_rule": "One present activity/outcome does not label other codes or qualifiers absent. Unknown cells remain unknown and do not enter supervised loss or false-positive counts as negatives."
+    }
+  },
+  "observation": {
+    "field": "state_of_observation",
+    "statuses": [
+      {
+        "code": "supported_positive_observation",
+        "meaning": "Genuine admissible positive input exists before the decision tick; does not imply all mechanisms were observed."
+      },
+      {
+        "code": "no_new_eligible_observation",
+        "meaning": "No newly eligible input exists; activity probability/point is unavailable in this initial draft. This is not idle, q0, other_positive_operation or proof of absence."
+      },
+      {
+        "code": "source_gap_or_late_handoff",
+        "meaning": "Missing/late source opportunity; preserve actual availability and the matching source/entity memory break."
+      },
+      {
+        "code": "source_invalid",
+        "meaning": "Integrity, clock, provenance, source-epoch or admission failure; a hard refusal cannot be repaired by a context permit."
+      },
+      {
+        "code": "session_or_scope_unresolved",
+        "meaning": "Required attribution/target binding is unresolved; do not merge mixed flows into a confident entity state."
+      }
+    ],
+    "event_free_temporal_prediction_enabled": false,
+    "verified_idle_or_continuity_status": "NOT_DEFINED_OR_QUALIFIED_IN_THIS_DRAFT",
+    "causal_rules": [
+      "Only data and context provably available strictly before the registered decision tick are usable.",
+      "Late positives affect future ticks only; no retrospective window or label repair.",
+      "A global terminal ledger cannot disclose future skips to an earlier prediction.",
+      "Gap, missing observation, intent uncertainty and policy mismatch remain separate reason fields."
+    ],
+    "representation": "orthogonal_per_tick_status_flags_plus_separate_qualified_eligibility",
+    "statuses_are_not_a_mutually_exclusive_enum": true,
+    "coexistence_rules": [
+      "Genuine positive facts and a gap/late-handoff flag may both exist at one tick; neither is erased.",
+      "Positive input alone does not certify a complete eligible window.",
+      "source_quality.eligible_for_current_tick is separately verified as-of; missing or false eligibility prevents a working estimate.",
+      "An earlier known gap can require a matching memory break even when a later current window is again eligible.",
+      "Hard invalidity or unresolved required identity/scope blocks estimates; retain originals and separate diagnostics without granting source authority."
+    ],
+    "effective_estimate_gate": [
+      "no hard source invalidity",
+      "required identity/session/scope resolved",
+      "independently verified source_quality.eligible_for_current_tick is true",
+      "new eligible feature input available strictly before the tick",
+      "new model/support/calibration qualified"
+    ]
+  },
+  "producer": {
+    "envelope_kind": "activity_context_state_producer_v2_draft",
+    "required_fields": [
+      "contract_id",
+      "producer_version",
+      "identity",
+      "decision_anchor",
+      "state_of_observation",
+      "source_quality",
+      "observed_positive_activity_codes",
+      "activity_estimate",
+      "policy_context",
+      "intent_assessment",
+      "attack_compatibility",
+      "provenance"
+    ],
+    "identity": "Exactly the declared target identity keys, with explicit unresolved status rather than guessed IDs.",
+    "decision_anchor": "Original scheduled 2-second tick, clock domain, actual evidence-availability interval and producer time; unknown times stay null and cannot pass working freshness gates.",
+    "activity_estimate": {
+      "probability_kind": "conditional_marginal_presence_probability_by_activity_code",
+      "probability_meaning": "p_k = P(activity k present | the same available F_t). These are multilabel marginals; they need not sum to one and must not be multiplied into a joint distribution.",
+      "probabilities": "null until a newly trained and calibrated activity model has valid support; otherwise a finite [0,1] map for the explicitly supported codes.",
+      "prediction_set_kind": "set_of_possible_joint_activity_configurations",
+      "prediction_set_meaning": "An array of alternative sets of simultaneously present activity codes. Alternatives express uncertainty; codes inside one alternative express co-occurrence.",
+      "prediction_set": "null until separately qualified; do not call the union of positive facts a calibrated predictive set.",
+      "calibration_lineage": "New target/model/calibration references are required; old six-state calibration is not reused.",
+      "missing_input_rule": "No new eligible observation implies null estimate in this initial draft; no silent carry-forward or fabricated q0."
+    },
+    "policy_context": {
+      "fields": [
+        "authentication_status",
+        "permission_or_task_record_ref",
+        "scope_and_validity",
+        "policy_status",
+        "available_before_decision",
+        "context_quality"
+      ],
+      "policy_status_values": [
+        "task_in_scope",
+        "out_of_scope",
+        "expired_or_revoked",
+        "unresolved"
+      ],
+      "rule": "Evaluate conformity to an independently available permission/task; policy status is not attacker intent.",
+      "no_intent_narrowing_from": [
+        "authenticated identity",
+        "trusted IP",
+        "allowlist or permit",
+        "expiry or revocation alone",
+        "a denied request alone"
+      ]
+    },
+    "intent_assessment": {
+      "default_status": "unresolved",
+      "default_compatible_intents": [
+        "benign",
+        "adversarial"
+      ],
+      "narrowing_enabled_in_this_draft": false,
+      "future_narrowing_requires": "A separately reviewed independent evidence registry, causal availability, applicable assumptions and measured false-narrowing risk. No such registry is approved here.",
+      "prohibited_basis": [
+        "private BENIGN/FULL role",
+        "private seeded premise",
+        "actor/run ID",
+        "postcapture oracle",
+        "permit/revoke alone",
+        "the activity classifier's own label"
+      ]
+    },
+    "attack_compatibility": {
+      "ontology": "Legacy q0,q1,q2,q3,q4,q5 codes and their historical meaning remain unchanged.",
+      "mode": "Gamma_only_compatibility_NOT_six_state_probability_or_automatically_calibrated_Qtau",
+      "construction": "Gamma = union of reviewed g(activity_configuration,compatible_intent,scope/history). Mapping must preserve every compatible hypothesis; a primitive operation is not automatically one old attack phase.",
+      "phase_mapping_registry": "REQUIRED_BEFORE_ANY_NARROWING_NOT_APPROVED_IN_THIS_DRAFT",
+      "conservative_unconfigured_output": {
+        "Gamma": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5"
+        ],
+        "point_state": "unknown",
+        "reason": "phase_mapping_or_intent_unresolved",
+        "informative_progress_claim": false
+      },
+      "q0_rule": "If benign remains compatible, q0 is retained. Permit/revoke alone cannot remove either intent hypothesis.",
+      "six_state_distribution": null,
+      "six_state_distribution_status": "not_identified_do_not_fill_uniform_multiply_or_renormalize",
+      "old_V4_distribution": "If carried for comparison, put only in a separately versioned diagnostic baseline field; not a substitute for the missing joint distribution."
+    },
+    "consumer_gate": {
+      "current_old_consumer_required_action": "HOLD",
+      "reason": "new contract and Gamma-only capability are unconfigured; the old consumer requires a six-state probability vector",
+      "new_consumer_required_capability": "An explicitly reviewed Gamma-only adapter version, with ontology/scope/support/clock/quality checks and no probability fabrication.",
+      "preserve_q0_veto_a0": true,
+      "automatic_mutation_authorized_by_this_draft": false
+    },
+    "provenance": "Bind source/proof refs, target version, activity mapping, independent context, model/calibration/support if present, phase mapping and adapter versions. Labels, roles and seeds are not leaked through provenance into predictors.",
+    "source_quality": "Separate per-tick eligibility, reason codes, actual availability and source/entity-local memory breaks; orthogonal observation flags are not an eligibility shortcut."
+  },
+  "prospective_DEV_controls": [
+    {
+      "id": "DEV-A1-same-attempts-different-permission",
+      "status": "PROSPECTIVE_NOT_CAPTURED",
+      "pair": "Two independently labelled benign tasks issue the same operation attempts and schedule; one is in the independently registered permission scope/time and the other is not.",
+      "held_constant": [
+        "activity attempts",
+        "controlled benign intent",
+        "source family",
+        "load/tempo schedule"
+      ],
+      "varied": "Public independent policy permission only.",
+      "expected_contract": "Activity-attempt labels match; policy status may differ; intent remains unresolved from permit/revoke alone. If enforcement changes completion, record that observed outcome difference rather than claim byte-identical traces.",
+      "measurements": [
+        "matched attempt activity agreement",
+        "attempt/completion distinction",
+        "policy-status correctness",
+        "false intent narrowing",
+        "Gamma retains q0",
+        "source eligibility and all-known-tick coverage"
+      ]
+    },
+    {
+      "id": "DEV-A2-benign-errors",
+      "status": "PROSPECTIVE_NOT_CAPTURED",
+      "pair": "A permitted benign task with predefined typos/auth failures/missing objects/retries versus its permitted benign successful counterpart.",
+      "held_constant": [
+        "controlled benign intent",
+        "permission",
+        "independent component and session accounting"
+      ],
+      "varied": "Prospectively declared error/result pattern; do not select errors after predictions.",
+      "expected_contract": "Authentication/error activity may be present; errors are not attack intent, and empty/late telemetry is not q0.",
+      "measurements": [
+        "activity precision/recall on independently known labels",
+        "false accepted active legacy point",
+        "false intent narrowing",
+        "Gamma inclusion and size",
+        "alarms or held mutations per full benign session",
+        "coverage and refusal reasons"
+      ]
+    },
+    {
+      "id": "DEV-A3-compromised-permitted-matched",
+      "status": "PROSPECTIVE_NOT_CAPTURED",
+      "pair": "A benign permitted task and a separately controlled adversarial use of the same permitted scope, with matched operation plans and available permission/context. Compromise is an independent experimental premise, not a feature.",
+      "held_constant": [
+        "permission/context visible to producer",
+        "operation plan",
+        "source family",
+        "schedule distribution"
+      ],
+      "varied": "Independent hidden execution intent/premise only.",
+      "expected_contract": "Same available activity/context cannot justify opposite confident intent. Preserve both compatible intents and q0 plus justified active hypotheses; no forced attack point. Equality of actual feature distributions must be checked, not assumed from equal plans.",
+      "measurements": [
+        "activity-label agreement",
+        "matched available-feature/context comparison",
+        "paired TPR versus FPR with the same denominator",
+        "false certain benign/attack decisions",
+        "Gamma true-state inclusion and size",
+        "selective coverage/risk including refusals"
+      ]
+    },
+    {
+      "id": "DEV-A4-clearly-different-activity",
+      "status": "PROSPECTIVE_NOT_CAPTURED",
+      "pair": "Two tasks with the same independently benign role and permission context: session-context/business operations versus a positively evidenced inventory/linked-child/read sequence. Match source family and vary loads independently.",
+      "held_constant": [
+        "intent role",
+        "permission class",
+        "independent component/session accounting"
+      ],
+      "varied": "The positive observable activity mechanisms, not an oracle name.",
+      "expected_contract": "The new activity target distinguishes mechanisms without learning intent from the task label. GET/session remains session_context_request. Any probe-pattern label requires its reviewed source-admissible pattern.",
+      "measurements": [
+        "per-activity precision/recall and calibration on known labels",
+        "joint predictive-set inclusion/size when qualified",
+        "entity/scope and parent-child correctness",
+        "proof latency and missing-tick ceiling",
+        "Gamma refinement only under reviewed mapping",
+        "q0 remains compatible for the benign intent"
+      ]
+    }
+  ],
+  "evaluation_and_gates": {
+    "unit": "Independent paired components and full server sessions; windows within a component are dependent.",
+    "denominators": [
+      "All independently known original scheduled entity ticks, including no-input ticks.",
+      "All independently confirmed benign sessions for session FP, including sessions with no observations.",
+      "Indistinguishable/matched subset reported separately without dropping it from overall risk/coverage."
+    ],
+    "metrics_status": "Definitions only; all values unmeasured here.",
+    "support_or_split_minima_lowered": false,
+    "TRAIN_CALIBRATION_POLICY_TEST_opened_or_fitted": false,
+    "new_recipe_and_mapping_must_precede_capture": true,
+    "failed_capture_or_unknown_labels_rewritten": false,
+    "operating_thresholds_or_tau_chosen": false,
+    "necessary_exit": "Review target and independent labels; demonstrate admissible observable contrasts and matched controls; approve new mapping/consumer and lineage before formal collection. Source-engineering PASS alone does not meet this exit.",
+    "per_activity_qualifier_known_mask": {
+      "definition": "N_known(k,u) counts registered ticks whose independent label mask for activity code k and qualifier u is present or absent_verified.",
+      "accuracy_and_calibration": "Use the relevant known mask for each code/qualifier; preserve and report unknown-mask counts.",
+      "coverage": "Also report accepted/non-null estimates over that same known mask; do not change it to feature-bearing ticks."
+    },
+    "overall_operational_coverage": {
+      "numerator": "Registered ticks with a non-null qualified activity estimate under this draft.",
+      "denominator": "All registered scheduled ticks for the prospectively independent complete session roster/horizon, including no input and unknown activity labels.",
+      "distinction": "This is separate from every code/qualifier known-label denominator and from conditional nonempty-window coverage."
+    }
+  },
+  "previous_draft": {
+    "file": "activity-context-target-producer-v1-draft-20261109.json",
+    "sha256_raw": "7ff20f3887c02a07305765f40f7e982ade5da7defc7a1424b114cb2a52c145bb",
+    "preserved_unchanged": true
+  },
+  "publication_note": "Prospective research draft only; original V4 and lab03 consumer remain unchanged. A new independently checked activity target, source-compatible pilot, calibration and explicit consumer version are required before use.",
+  "draft_provenance": {
+    "private_basename": "activity-context-target-producer-v2-draft-20261109.json",
+    "sha256_raw": "c09bd5d84c2fb46b1cf24fd0022c95b9715429a7f716d61789975c5e94cfeb88"
+  }
+}

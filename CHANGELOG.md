@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-09 — Article 2 / lab02: activity and intent target audit
+
+- Audited the prospective formal recipes before new TRAIN collection. BENIGN and progression roles share HTTP and native operation plans, while the private-role oracle assigns benign activity to q0 and progression activity to q1–q5. Public execution/lineage evidence does not establish intent or compromise.
+- Placed formal collection on hold until the target, observable contrasts and ambiguous controls are revised prospectively. This structural finding does not prove that all noisy feature vectors or empirical distributions are identical. Historical labels, protocols and fitted artifacts remain unchanged.
+- The next method draft separates observable activity from authorization/intent context and preserves ambiguous attack states as an explicit set. No six-class attack probabilities, fitted replacement or corporate accuracy are asserted by this draft.
+
 ## 2026-11-09 — Article 2 / lab02: prospective API-G and joint G/K source quality
 
 - Added a separate API-G development collector with irregular opportunities, immutable causal prefixes, explicit missing opportunities and uniform handoff deadlines. Historical F collections and their results retain their original contracts.
