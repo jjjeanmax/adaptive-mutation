@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-09 — Article 2 / lab02: causal controller-workflow DEV
+
+- Completed and independently reviewed a real EVE-NG DEV with one confirmed native parent session, four inventory exchanges and three registered controller tasks. Two tasks retain causal BEGIN/END brackets; the deliberate third END omission remains unknown. The first failed attempt is preserved, with the client/source certificate-join preflight corrected for the new attempt.
+- Added portable bounded transcript/journal and exact-QPC interval-diagnostic components with 19 SOFTWARE regressions. The public report retains the prospective plan and a sanitized relative timing trace: 25 original diagnostic ticks give 8 present, 8 absent and 9 unknown; the fixed 2-second subset is `[1, 0, unknown]`.
+- This qualifies a scoped controller-boundary DEV, not estimator accuracy, natural loss rates or corporate traffic. The new workflow head is not fitted, the general actual-GT factory remains unconfigured, and formal TRAIN/CALIBRATION/POLICY/TEST have not been admitted. Article 2 `article2.v0.14.docx` and PDF are local working manuscripts.
+
 ## 2026-11-09 — Article 2 / lab02: workflow lifecycle and selective measurement
 
 - Prepared an independent controller-workflow lifecycle journal and interval-label builder. Per-mechanism entry and joined-body exit, uncertain boundaries, concurrent tasks and complete-roster negatives remain distinct. SOFTWARE crash, partial-write and raw-clock chronology checks do not activate actual ground truth.

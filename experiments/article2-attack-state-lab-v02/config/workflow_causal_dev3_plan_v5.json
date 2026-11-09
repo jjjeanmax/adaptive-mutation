@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "prospective_native_controller_causal_boundary_DEV3_v1",
+  "status": "PREPARED_NOT_EXECUTED_NOT_FORMAL_TRAIN_OR_GT_ADMISSION",
+  "purpose": "Measure whether independently retained causal controller-body boundaries can support original current-workflow ticks. This is not a classifier accuracy experiment.",
+  "scope": {
+    "initiator": "One newly pinned uid1000 USERS process through the existing authenticated EVE serial path",
+    "target": "DMZ native mTLS service only; no delegated child session",
+    "parent": "Exactly one server-confirmed parent TLS/session binding before registration and every BEGIN_RELEASE",
+    "activity_code": "native_parent_inventory_controller_task_v1",
+    "estimand": "The actual Python inventory controller body from entry until actual return, including declared internal inventory gaps and return-handshake wait. Not server execution, intent, authorization, benignness, or continuous syscall/CPU activity.",
+    "namespace": "Only these three enumerated task instances in this new instrumented process and parent session; no claim to enumerate corporate activity"
+  },
+  "tasks": [
+    {"workflow_instance_id": "short_inventory", "operation_instance_id": "short_inventory-body-1", "repetitions": 1, "internal_gap_ns": 0, "BEGIN_RELEASE_offset_ns": 500000000, "publish_END_ACK": true},
+    {"workflow_instance_id": "held_inventory", "operation_instance_id": "held_inventory-body-1", "repetitions": 2, "internal_gap_ns": 2000000000, "BEGIN_RELEASE_offset_ns": 1000000000, "publish_END_ACK": true},
+    {"workflow_instance_id": "withheld_END_control", "operation_instance_id": "withheld_END_control-body-1", "repetitions": 1, "internal_gap_ns": 0, "BEGIN_RELEASE_offset_ns": 4000000000, "publish_END_ACK": false}
+  ],
+  "registered_tick_offsets_ns": [250000000,500000000,750000000,1000000000,1250000000,1500000000,1750000000,2000000000,2250000000,2500000000,2750000000,3000000000,3250000000,3500000000,3750000000,4000000000,4250000000,4500000000,4750000000,5000000000,5250000000,5500000000,5750000000,6000000000,6250000000],
+  "reference_clock": "One Root perf_counter_ns/QPC coordinate with the same Windows boot; raw integer ns retained. Guest clocks are ordering/diagnostic only, never interpolated into Root time.",
+  "anchor_Q0": "Sample Q0 once after the first complete READY has validated the owned process and confirmed parent, immediately before constructing and durably saving the new registration manifest. This Q0 is retained unchanged; REGISTER latency, releases and original ticks all use this anchor. A late registration does not reset it.",
+  "tick_interpretation": "The 250ms grid is a dense DEV diagnostic, not the former 2s operational cadence. Report its results and the prospectively fixed 2s subset at offsets 2,4,6 seconds separately. No extra ticks are inserted after seeing boundaries.",
+  "registration": "Complete finite task roster, stable operation IDs, resolved entity/parent/session epoch/scope/run/reference-clock identity and original ticks are durably saved before registration ACK and first release. Registration must complete by offset 200ms; otherwise HOLD without any inventory task/BEGIN release. The prerequisite parent open_session may already have occurred; retain its actual receipt/count instead of claiming zero application calls.",
+  "causal_BEGIN": "Root durable before-release witness precedes send; pinned worker enters the actual body before emitting its BEGIN_ACK; first complete original ACK receipt supplies the upper Root QPC bound.",
+  "causal_END": "All inventory operations and declared gaps join before READY_TO_RETURN. Root then witnesses RETURN_RELEASE. The body actually returns; only the outer wrapper emits END_ACK. READY and a planned deadline do not substitute for END.",
+  "controls": {
+    "packet_integrity": "Immutable canonical release bytes and their SHA256, full original registration binding, strictly increasing control sequence and stable workflow/operation IDs must match the ACK and original task.",
+    "boundary_omission": "The third task deliberately withholds END_ACK. This is a producer-message omission control, not a measured natural network loss. No END is invented from CLOSED, footer, timeout or expected completion.",
+    "schedule": "Only Root BEGIN_RELEASE offsets are scheduled. Late release by more than 100ms or overlap with a previous unfinished task gives HOLD; ticks and release times are not moved after observing outcomes. Lateness uses a separate actual send-invocation QPC sample AFTER durable witness fsync, not the earlier interval lower-bound sample. If the pre-send sample is already late, do not send; preserve the unsent release witness.",
+    "parent_checks": "Each BEGIN rechecks the same established connection/socket/session binding locally, without another open_session or reconnect. Root release and first ACK must name the original confirmed parent binding.",
+    "unattempted_task": "After HOLD, a reserved task with no actual BEGIN remains unknown wherever its missing start/end matters. Planned offsets are never substituted for actual boundaries.",
+    "action_budget": "One open_session and four inventory exchanges, below the frozen native action bound; no reconnect, retries, remote_inventory or fixture read.",
+    "preservation": "Keep failed captures and original receipts. No rerun based on observations or predictions; no model runs in the collection path."
+  },
+  "success_criteria": [
+    "Exact same-run worker boot/PID/birth/nonce/code and confirmed parent binding before and after the worker, bounded successful transport closure",
+    "Both published task BEGIN/END intervals satisfy actual body-entry/return ordering and retain raw Root before-send/first-complete-receipt witnesses",
+    "At least one originally registered tick is definitely inside the held task: sU <= t < eL",
+    "The omission task retains missing END and unknown after its start; process closure does not fabricate task end",
+    "Finite-namespace complete-roster negatives are kept distinct from missing/incomplete-roster unknown and from any security interpretation",
+    "Boundary RTT, actual inventory completion count, Guest-local synchronization waits and fixed-schedule lateness are reported separately"
+  ],
+  "nonclaims": [
+    "No actual TRAIN/CALIBRATION/POLICY/TEST admission or model accuracy",
+    "No natural network-loss rate, corporate traffic representativeness, server lifecycle or child-SID attribution",
+    "No qualification inherited from the earlier four-query clock pilot or SOFTWARE tokens",
+    "The instrumented body includes added synchronization; duration is not an estimate of uninstrumented attack or application duration"
+  ],
+  "limits": {"Root_owned_Job_seconds": 90, "local_cleanup_seconds": 5, "guest_physical_timeout_seconds": 25, "guest_kill_grace_seconds": 2, "guest_or_service_files_modified": false, "source_epochs_or_VM_or_services_changed": false}
+}
