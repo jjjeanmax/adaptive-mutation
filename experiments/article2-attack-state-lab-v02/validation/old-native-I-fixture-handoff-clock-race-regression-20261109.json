@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "kind": "old_native_I_SOFTWARE_handoff_and_clock_interleaving_regression_validation",
+  "date": "2026-11-09",
+  "status": "PASS_fixture_only_two_targeted_and_full_18_I_regressions_no_production_change",
+  "baseline_main_commit": "54a38e61db28b61b42bde067e921dce236901003",
+  "historical_CI": {
+    "run_id": 42610431063,
+    "job_id": 129137126766,
+    "commit": "cf9ff669cee85bd37c41fe180e13d0d367574a4f",
+    "job_conclusion": "failure",
+    "tests": 1732,
+    "skipped": 26,
+    "failures": 1,
+    "old_test": "test_source_query_clock_over2p25_HOLD_without_later_query_or_catchup",
+    "expected_reason": "I_fixed_active_cadence_overrun_no_catchup",
+    "observed_reason": "I_native_poll_failed_originals_retained",
+    "all_13_new_K_tests_explicitly_passed": true,
+    "exact_failed_CI_thread_interleaving_recorded": false
+  },
+  "deterministic_original_fixture_counterexample": {
+    "receipt_file": "old-I-active-virtual-clock-race-counterexample-20261109.json",
+    "receipt_sha256_raw": "98e5220a40818d30a9a50a6589c8c70fe1ca40f578d8eeaf17051ce4a0c58051",
+    "elapsed_seconds": 0.422,
+    "source_calls_per_asset": {
+      "DMZ": 2,
+      "INTERNAL": 2
+    },
+    "unchanged_INTERNAL_virtual_raw_delay_seconds": 2.4,
+    "controlled_overlap": "INTERNAL global virtual jump inside DMZ active postclock SAMPLE4",
+    "DMZ_refusal": "native_clock_uncertain_or_reference_step",
+    "parent_refusal": "I_native_poll_failed_originals_retained",
+    "conclusion": "the old negative fixture can validly stop at the earlier genuine clock guard; exact CI interleaving remains unproven"
+  },
+  "fixture_change": {
+    "file": "tests/test_native_development_collection_v4i.py",
+    "before_sha256_raw": "1d195f5a85fd5b2105081258e879fdc287afdc7e608090bc1d785789f9e4a12d",
+    "after_sha256_raw": "c23ecd1e0ba57665049fb67f6cb8a5ca0d6809df0aff50b01acd84665dba059e",
+    "handoff_test": "test_source_pair_handoff_over2p25_HOLD_without_later_query_or_catchup",
+    "delay_point": "after both genuine source/postclock Futures completed, before parent pair-handoff deadline check",
+    "separate_clock_race_test": "test_original_active_clock_jump_holds_before_pair_handoff_deadline",
+    "early_clock_failure_and_no_later_query_still_asserted": true,
+    "shared_I_helpers_exact_before_after": {
+      "setUp": {
+        "before_sha256_raw": "650095a9a3b5abc1cf70aa267a06b92a7749b91b2b935bdc013fd1d51ebb27ba",
+        "after_sha256_raw": "650095a9a3b5abc1cf70aa267a06b92a7749b91b2b935bdc013fd1d51ebb27ba"
+      },
+      "collect": {
+        "before_sha256_raw": "f4038de09e6ea4dccec3b360d6c60ddc18b6d976fc4bf8005482afcb9796ece6",
+        "after_sha256_raw": "f4038de09e6ea4dccec3b360d6c60ddc18b6d976fc4bf8005482afcb9796ece6"
+      },
+      "pins": {
+        "before_sha256_raw": "7bff97db5b9cc49ffe9703acac788e71193e81861ba46b6c133352810a1f87a5",
+        "after_sha256_raw": "7bff97db5b9cc49ffe9703acac788e71193e81861ba46b6c133352810a1f87a5"
+      },
+      "verify": {
+        "before_sha256_raw": "757a7aeab41d413298e34df57262d53dac4dbdb5b96361d4a0033edf3a6a7faa",
+        "after_sha256_raw": "757a7aeab41d413298e34df57262d53dac4dbdb5b96361d4a0033edf3a6a7faa"
+      },
+      "assert_complete": {
+        "before_sha256_raw": "c21eac0172e116e612ad3c5935c0795fd0dfc06a970c1f8fac25c4873dbe3563",
+        "after_sha256_raw": "c21eac0172e116e612ad3c5935c0795fd0dfc06a970c1f8fac25c4873dbe3563"
+      }
+    },
+    "other_shared_fixture_files_exact_before_after": [
+      {
+        "file": "tests/test_native_development_collection_v4b.py",
+        "before_sha256_raw": "3553093211db0e4e4f1320a9e94f8653e6601cc422097bb1b019c53e7278a0ea",
+        "after_sha256_raw": "3553093211db0e4e4f1320a9e94f8653e6601cc422097bb1b019c53e7278a0ea"
+      },
+      {
+        "file": "tests/test_native_development_collection_v4d.py",
+        "before_sha256_raw": "9a24e23b57e97d10593d3729ddbdf8b639c56b74ff7b5cd9d39d3c8a1684ec2a",
+        "after_sha256_raw": "9a24e23b57e97d10593d3729ddbdf8b639c56b74ff7b5cd9d39d3c8a1684ec2a"
+      },
+      {
+        "file": "tests/test_native_development_collection_v4k.py",
+        "before_sha256_raw": "7bc4cec77e520139ff9c1e37f5ec56d25069afcbe0b955b5023e5168a2151113",
+        "after_sha256_raw": "7bc4cec77e520139ff9c1e37f5ec56d25069afcbe0b955b5023e5168a2151113"
+      },
+      {
+        "file": "tests/test_source_opportunity_quality_v4k.py",
+        "before_sha256_raw": "355e6e112c1803c72b9c18095517419fcaeb1296ae3ab8b74c19836fd2dea4c7",
+        "after_sha256_raw": "355e6e112c1803c72b9c18095517419fcaeb1296ae3ab8b74c19836fd2dea4c7"
+      }
+    ]
+  },
+  "actual_C_only_validation": {
+    "targeted_regressions": {
+      "tests": 2,
+      "passed": 2,
+      "seconds": 1.777
+    },
+    "one_full_I_only_suite": {
+      "tests": 18,
+      "passed": 18,
+      "seconds": 97.531,
+      "wall_seconds": 97.766,
+      "receipt_file": "old-I-fixture-only-full-focused-validation-20261109.json",
+      "receipt_sha256_raw": "711012678dd1ede6665368a46f96ffb434c06a14923c7f95ac6f171dfa937a85",
+      "log_sha256_raw": "8707b2769d23d6e215ba048bc5d31b736b87cc62e3d16356051f9eafe374425d"
+    },
+    "earlier_I_suite_interrupted_for_live_source_work": "INCOMPLETE_not_counted_as_PASS",
+    "B_D_K_G_suites_repeated": false
+  },
+  "production_before_sha256_raw": {
+    "native_development_collection_v4b.py": "bcfc2dc046db2753a6885f6a2f5388f0e878fc603471e3f7552ba854213dcf02",
+    "native_development_collection_v4d.py": "ee4acf864c65fc413a3f5515b07ccf70f631fbe5b083488b712422762a9380f6",
+    "native_development_collection_v4i.py": "205967271e4026be4111446225c51765050128a66a4d646eb7131a3bba2d021e",
+    "native_development_collection_v4k.py": "ca1d390b3291d0d988d4c729b1c4b5c64dd94e71dff05c3721836a8b2606a380",
+    "native_clock_channel_v4.py": "6157fff3ea418e282fca85b1294e39c02340c5218bf4beeffe1dd925a01ecb54"
+  },
+  "production_after_sha256_raw": {
+    "native_development_collection_v4b.py": "bcfc2dc046db2753a6885f6a2f5388f0e878fc603471e3f7552ba854213dcf02",
+    "native_development_collection_v4d.py": "ee4acf864c65fc413a3f5515b07ccf70f631fbe5b083488b712422762a9380f6",
+    "native_development_collection_v4i.py": "205967271e4026be4111446225c51765050128a66a4d646eb7131a3bba2d021e",
+    "native_development_collection_v4k.py": "ca1d390b3291d0d988d4c729b1c4b5c64dd94e71dff05c3721836a8b2606a380",
+    "native_clock_channel_v4.py": "6157fff3ea418e282fca85b1294e39c02340c5218bf4beeffe1dd925a01ecb54"
+  },
+  "production_source_policy_clock_admission_or_timeout_guards_changed": false,
+  "model_features_coefficients_calibration_thresholds_or_support_minima_changed": false,
+  "VM_source_or_formal_capture_actions": false,
+  "model_fit_or_accuracy_measurement": false,
+  "remaining_validation": "Linux CI on the publication commit remains pending; no rerun authorized by this receipt"
+}

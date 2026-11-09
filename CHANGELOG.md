@@ -5,6 +5,7 @@
 - Added a separate API-G development collector with irregular opportunities, immutable causal prefixes, explicit missing opportunities and uniform handoff deadlines. Historical F collections and their results retain their original contracts.
 - Added typed API-G/native-K quality admission and entity-scoped replay/training bridges. Identical protected quality records are counted once; conflicting records fail admission. A source gap interrupts only the linked entity/source memory and cannot become a benign observation.
 - Twenty-three focused software checks passed, including genuine source factories, no-gap replay parity, causal prefix snapshots and TRAIN memory discontinuities. The new joint engineering acquisitions, independent formal training, estimator fitting and accuracy measurement remain pending at this checkpoint.
+- Linux CI passed for revision `54a38e6` with 1755 tests and 26 skips. A separate older native-I negative-test race was reproduced deterministically and corrected in the fixture: delayed source-pair handoff and an earlier clock-uncertainty refusal are now independent controls. All 18 native-I checks passed locally; production source, clock and cadence guards retain their exact bytes.
 
 ## 2026-11-07 — Article 2 / lab02: entity estimator and V4 development checkpoint
 

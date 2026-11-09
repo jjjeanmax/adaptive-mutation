@@ -195,13 +195,70 @@ class NativeCollectionV4iTests(unittest.TestCase):
         self.assertFalse(list((result.directory/'series').glob('capture-*.json')))
         self.assertEqual(self.f.controller.released,1)
 
-    def test_source_query_clock_over2p25_HOLD_without_later_query_or_catchup(self):
-        self.raw_delay=2.4;result=self.collect();self.assertEqual(result.status,'HOLD')
+    def test_source_pair_handoff_over2p25_HOLD_without_later_query_or_catchup(self):
+        # Delay the parent's receipt only after BOTH original source/postclock
+        # futures completed. Advancing the shared software clock from inside
+        # INTERNAL's source poll could instead inflate DMZ's concurrent clock
+        # RTT and correctly trigger that earlier, different HOLD.
+        owner=self;original_pool=collection.ThreadPoolExecutor
+        class HandoffDelayedPool(original_pool):
+            def submit(pool,fn,*args,**kwargs):
+                future=super().submit(fn,*args,**kwargs)
+                if fn.__name__!='poll'or args[:2]!=('INTERNAL',1):return future
+                class OnceDelayedResult:
+                    delayed=False
+                    def done(self):return future.done()
+                    def result(self,timeout=None):
+                        value=future.result(timeout=timeout)
+                        if not self.delayed:
+                            owner.assertEqual(value[0]['status'],'captured')
+                            owner.assertEqual(owner.f.calls,{'DMZ':2,'INTERNAL':2})
+                            owner.f.timer.sleep(2.4);self.delayed=True
+                        return value
+                return OnceDelayedResult()
+        self.pool_class=HandoffDelayedPool
+        result=self.collect();self.assertEqual(result.status,'HOLD')
         self.assertEqual(self.f.calls,{'DMZ':2,'INTERNAL':2})
         outcome=json.loads((result.directory/'result.json').read_bytes())
         self.assertEqual(outcome['failure']['reason'],'I_fixed_active_cadence_overrun_no_catchup')
         account=json.loads((result.directory/'attempt-accounting.json').read_bytes())
+        self.assertTrue(all(v['status']=='captured'for v in account['attempts']if v['query_index']==1))
         self.assertEqual(sum(v['status']=='not_attempted_after_HOLD'for v in account['attempts']),40)
+        with self.assertRaisesRegex(ValueError,'incomplete_I'):self.verify(result)
+
+    def test_original_active_clock_jump_holds_before_pair_handoff_deadline(self):
+        # Preserve a deterministic counterexample to the original fixture:
+        # DMZ has recorded SAMPLE4's reference-before time when INTERNAL's
+        # unchanged raw-delay stimulus advances the global virtual clock.
+        # Production must reject that clock interval before the cadence gate.
+        entered=Event();jump_done=Event();self.raw_delay=2.4
+        clock_class=type(self.f.connections['DMZ'])
+        original_write,original_sleep=clock_class.write,self.f.timer.sleep
+        def sleep(seconds):
+            value=original_sleep(seconds)
+            if seconds==2.4:jump_done.set()
+            return value
+        def hook(asset,index):
+            if asset=='INTERNAL'and index==1:
+                if not entered.wait(5):raise AssertionError('controlled_DMZ_active_postclock_not_reached')
+        def write(connection,text):
+            if connection is self.f.connections['DMZ']and json.loads(text).get('query_id')==4:
+                entered.set()
+                if not jump_done.wait(5):raise AssertionError('controlled_INTERNAL_active_clock_jump_not_reached')
+            return original_write(connection,text)
+        self.f.timer.sleep=sleep;self.source_hook=hook
+        try:
+            with patch.object(clock_class,'write',write):result=self.collect()
+        finally:jump_done.set()
+        self.assertEqual(result.status,'HOLD');self.assertEqual(self.f.calls,{'DMZ':2,'INTERNAL':2})
+        outcome=json.loads((result.directory/'result.json').read_bytes())
+        self.assertEqual(outcome['failure']['reason'],'I_native_poll_failed_originals_retained')
+        account=json.loads((result.directory/'attempt-accounting.json').read_bytes())
+        dmz=next(v for v in account['attempts']if v['asset_id']=='DMZ'and v['query_index']==1)
+        self.assertEqual(dmz['reason'],'native_clock_uncertain_or_reference_step')
+        self.assertEqual(sum(v['status']=='not_attempted_after_HOLD'for v in account['attempts']),40)
+        receipt=json.loads((result.directory/'clock-DMZ/reply-004-receipt.json').read_bytes())
+        self.assertGreater(receipt['qpc_duration_ns']/1e9,2.25)
         with self.assertRaisesRegex(ValueError,'incomplete_I'):self.verify(result)
 
     def test_actual_collector_next_poll_overlaps038_writer_after2197_source_handoff(self):
