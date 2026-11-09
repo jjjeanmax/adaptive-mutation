@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-09 — Article 2 / lab02: historical activity facts and revised workflow target
+
+- Fixed the research target by the user's explicit choice: role-invariant current workflow state, separate attack context and uncertainty, with the old six-class V4 kept as a comparison. New independent lifecycle ground truth and prospective validation remain necessary before formal training.
+- Added a protected historical-activity ledger over genuine API-G/native-K source capabilities. Session requests are not automatically reconnaissance; attempts, computed application results, positive effects and delivery remain distinct. Full-batch facts become known only at an actual receiver receipt. Seven genuine software regressions passed; this ledger does not predict current workflow, intent or attack-state probabilities.
+- Recorded source engineering at 1 and 20 global requests/s: respectively 45 and 900 source-confirmed expected-200 measurement requests in 45 seconds. The held-read condition retained a native audit-health HOLD; actual failed-worker exit21 and all originals were preserved. Later healthy audit counters do not explain that historical failure.
+- Reproduced and corrected the older native-H shared-virtual-clock fixture race without changing production source, policy or timing guards. All twelve focused H tests passed; the original CI failure remains documented.
+
 ## 2026-11-09 — Article 2 / lab02: activity and intent target audit
 
 - Audited the prospective formal recipes before new TRAIN collection. BENIGN and progression roles share HTTP and native operation plans, while the private-role oracle assigns benign activity to q0 and progression activity to q1–q5. Public execution/lineage evidence does not establish intent or compromise.

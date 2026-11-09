@@ -1,0 +1,111 @@
+{
+  "baseline_commit": "8faefa4ebd06c6c490001f36471211d33a15efe6",
+  "boundaries": {
+    "actual_source_VM_service_actor_or_remote_actions_performed": false,
+    "formal_partitions_or_GT_changed": false,
+    "historical_CI_actual_capture_reports_and_pins_rewritten": false,
+    "model_fit_calibration_policy_selection_or_accuracy_measured": false,
+    "production_source_clock_validator_or_policy_changed": false,
+    "source_client_cadence_clock_integrity_exit_or_timeout_limits_changed": false,
+    "target_estimand_or_draft_contract_changed": false
+  },
+  "date": "2026-11-09",
+  "deterministic_SOFTWARE_counterexample": {
+    "DMZ_attempt_reason": "native_clock_uncertain_or_reference_step",
+    "DMZ_clock_bracket_elapsed_seconds": 2.42,
+    "actual_queries_per_asset": {
+      "DMZ": 2,
+      "INTERNAL": 2
+    },
+    "collector_failure_reason": "H_native_poll_failed_originals_retained",
+    "interleaving": [
+      "Open the DMZ active-query1 post-clock bracket after its reference-before sample.",
+      "Inside the simultaneous INTERNAL raw poll, advance the shared SOFTWARE clock by2.4s.",
+      "Return the original DMZ clock reply only after that virtual advance."
+    ],
+    "interpretation": "The original fixture admits an earlier legitimate clock HOLD; the CI log alone does not prove this exact thread schedule.",
+    "original_test_sha256_raw": "b3e96280dc41517b89fd474b60daa200f07e4d1598132567aa72b55fd0f9f6bd",
+    "result_raw_sha256": "84d6e0bb8d6942b0c93117a65836ae1b9f23393935546d4c0b19b0645d08354d"
+  },
+  "fixture_only_corrections": {
+    "existing_subdeadline_overlap_test_reuses_same_handoff_helper": "test_actual_collector_next_poll_overlaps038_writer_after2197_source_handoff",
+    "handoff_overrun_branch": {
+      "both_original_query_results_captured_before_handoff_check": true,
+      "delay_boundary": "Parent receives INTERNAL Future after both DMZ and INTERNAL query/post-clock Futures have completed.",
+      "expected_reason": "H_fixed_active_cadence_overrun_no_catchup",
+      "subsequent_queries_not_attempted": 40,
+      "test": "test_source_query_clock_over2p25_HOLD_without_later_query_or_catchup",
+      "virtual_handoff_delay_seconds": 2.4
+    },
+    "separate_early_clock_branch": {
+      "expected_DMZ_reason": "native_clock_uncertain_or_reference_step",
+      "expected_collector_reason": "H_native_poll_failed_originals_retained",
+      "first_original_capture_retained": true,
+      "gated_parallel_clock_interleaving": true,
+      "incomplete_source_factory_refuses": true,
+      "test": "test_shared_software_clock_jump_inside_peer_bracket_HOLDs_before_cadence_check"
+    }
+  },
+  "focused_SOFTWARE_validation": {
+    "duration_seconds": 64.2599349000011,
+    "errors": 0,
+    "failures": 0,
+    "log_raw_sha256": "78f21573d0df5ab3a5820b7938fdfd793799fc81d774a7172d5c8bc60821d87a",
+    "module": "test_native_development_collection_v4h",
+    "platform": "Windows local C-only execution",
+    "result_raw_sha256": "e8614fab91a1680a5b6f32a98ba1dde620c7a74c82af66ec5dfe99075a448a27",
+    "skipped": 0,
+    "subsequent_Linux_CI": "PENDING_new_commit_publication_and_run",
+    "tests_run": 12
+  },
+  "frozen_production_and_J_test_after": {
+    "deployment/eve-ng-operator/native-development-collection-policy-v4h.json": "72a08f7d9e8c68e92c58d226d59e56a8759c4f78cd6a338338f606470fc6f87e",
+    "deployment/eve-ng-operator/native_clock_channel_v4.py": "6157fff3ea418e282fca85b1294e39c02340c5218bf4beeffe1dd925a01ecb54",
+    "deployment/eve-ng-operator/native_development_collection_v4h.py": "f21628b2d63416d6842ea3856992c1e0396ac1af5aae97733cb7b5c1462f4998",
+    "deployment/eve-ng-operator/native_development_collection_v4k.py": "ca1d390b3291d0d988d4c729b1c4b5c64dd94e71dff05c3721836a8b2606a380",
+    "deployment/eve-ng-operator/native_retention_writer_v4h.py": "bbb5304b6a049f61f115b8504941318ee409d3bb1c046c06815abbf4fc7ab051",
+    "tests/test_native_development_collection_v4j.py": "1e1b3991628bf0770e2cf9c404e7f1ed688c3e077c6f2ab5c3f95cd1326fad41"
+  },
+  "frozen_production_and_J_test_before": {
+    "deployment/eve-ng-operator/native-development-collection-policy-v4h.json": "72a08f7d9e8c68e92c58d226d59e56a8759c4f78cd6a338338f606470fc6f87e",
+    "deployment/eve-ng-operator/native_clock_channel_v4.py": "6157fff3ea418e282fca85b1294e39c02340c5218bf4beeffe1dd925a01ecb54",
+    "deployment/eve-ng-operator/native_development_collection_v4h.py": "f21628b2d63416d6842ea3856992c1e0396ac1af5aae97733cb7b5c1462f4998",
+    "deployment/eve-ng-operator/native_development_collection_v4k.py": "ca1d390b3291d0d988d4c729b1c4b5c64dd94e71dff05c3721836a8b2606a380",
+    "deployment/eve-ng-operator/native_retention_writer_v4h.py": "bbb5304b6a049f61f115b8504941318ee409d3bb1c046c06815abbf4fc7ab051",
+    "tests/test_native_development_collection_v4j.py": "1e1b3991628bf0770e2cf9c404e7f1ed688c3e077c6f2ab5c3f95cd1326fad41"
+  },
+  "kind": "SOFTWARE_H_shared_clock_and_handoff_fixture_correction_validation_v1",
+  "original_Linux_CI": {
+    "actual_reason": "H_native_poll_failed_originals_retained",
+    "duration_seconds": 304.729,
+    "errors": 0,
+    "expected_reason": "H_fixed_active_cadence_overrun_no_catchup",
+    "failed_test": "test_native_development_collection_v4h.NativeCollectionV4hTests.test_source_query_clock_over2p25_HOLD_without_later_query_or_catchup",
+    "failures": 1,
+    "job_id": 129168042709,
+    "per_thread_CI_interleaving_available": false,
+    "run_id": 42619605889,
+    "skipped": 26,
+    "status": "FAILED_retained_not_relabelled",
+    "tests_run": 1756,
+    "url": "https://github.com/jjjeanmax/adaptive-mutation/actions/runs/42619605889"
+  },
+  "schema_version": 1,
+  "shared_helpers_unchanged_vs_CI_baseline": {
+    "tests/test_native_development_collection_v4b.py": {
+      "CI_baseline_sha256_raw": "3553093211db0e4e4f1320a9e94f8653e6601cc422097bb1b019c53e7278a0ea",
+      "byte_identical": true,
+      "current_sha256_raw": "3553093211db0e4e4f1320a9e94f8653e6601cc422097bb1b019c53e7278a0ea"
+    },
+    "tests/test_native_development_collection_v4d.py": {
+      "CI_baseline_sha256_raw": "9a24e23b57e97d10593d3729ddbdf8b639c56b74ff7b5cd9d39d3c8a1684ec2a",
+      "byte_identical": true,
+      "current_sha256_raw": "9a24e23b57e97d10593d3729ddbdf8b639c56b74ff7b5cd9d39d3c8a1684ec2a"
+    }
+  },
+  "status": "LOCAL_12_PASS_SUBSEQUENT_LINUX_CI_PENDING_NO_PRODUCTION_OR_CAPTURE_CHANGE",
+  "updated_SOFTWARE_test": {
+    "path": "tests/test_native_development_collection_v4h.py",
+    "sha256_raw": "5bfb488648e315a43d79ec1392b6810fbdc4fdd999de456d291aed8183467173"
+  }
+}

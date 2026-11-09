@@ -146,6 +146,27 @@ class NativeCollectionV4hTests(unittest.TestCase):
     def assert_complete(self,result):
         if result.status=='HOLD':self.fail((result.directory/'result.json').read_text())
 
+    def delay_first_active_pair_handoff(self,seconds):
+        owner=self;original_pool=collection.ThreadPoolExecutor
+        class DelayedPool(original_pool):
+            def submit(self,fn,*args,**kwargs):
+                future=super().submit(fn,*args,**kwargs)
+                if fn.__name__!='poll'or args[:2]!=('INTERNAL',1):return future
+                class OnceDelayedResult:
+                    delayed=False
+                    def done(self):return future.done()
+                    def result(self,timeout=None):
+                        result=future.result(timeout=timeout)
+                        if not self.delayed:
+                            # retain_results waits for DMZ first, then INTERNAL.
+                            # Both real query/post-clock Futures have completed;
+                            # this software handoff delay cannot span a clock
+                            # bracket in the other asset's parallel query.
+                            owner.f.timer.sleep(seconds);self.delayed=True
+                        return result
+                return OnceDelayedResult()
+        self.pool_class=DelayedPool
+
     def test_closed_async_policy_keeps_original_source_clock_client_and_queue_limits(self):
         p=collection.NativeCollectionPolicyV4h.from_bytes(self.raw,sha(self.raw))
         self.assertEqual((p.total_queries_per_asset,p.clock_capsules_per_asset,p.active_period_seconds),(22,23,2.))
@@ -166,35 +187,51 @@ class NativeCollectionV4hTests(unittest.TestCase):
         self.assertEqual(self.f.controller.released,1)
 
     def test_source_query_clock_over2p25_HOLD_without_later_query_or_catchup(self):
-        self.raw_delay=2.4;result=self.collect();self.assertEqual(result.status,'HOLD')
+        self.delay_first_active_pair_handoff(2.4)
+        result=self.collect();self.assertEqual(result.status,'HOLD')
         self.assertEqual(self.f.calls,{'DMZ':2,'INTERNAL':2})
         outcome=json.loads((result.directory/'result.json').read_bytes())
         self.assertEqual(outcome['failure']['reason'],'H_fixed_active_cadence_overrun_no_catchup')
         account=json.loads((result.directory/'attempt-accounting.json').read_bytes())
+        self.assertTrue(all(v['status']=='captured'for v in account['attempts']if v['query_index']==1))
         self.assertEqual(sum(v['status']=='not_attempted_after_HOLD'for v in account['attempts']),40)
+        with self.assertRaisesRegex(ValueError,'incomplete_H'):self.verify(result)
+
+    def test_shared_software_clock_jump_inside_peer_bracket_HOLDs_before_cadence_check(self):
+        entered=Event();jumped=Event();trace=[]
+        dmz=self.f.connections['DMZ'];internal=self.f.connections['INTERNAL']
+        old_read=dmz.readline;old_write=internal.write
+        def dmz_read(limit):
+            if len(dmz.sent)==4:  # two initial samples + bootstrap + active query1
+                trace.append('DMZ_clock_bracket_open');entered.set()
+                if not jumped.wait(3):raise ValueError('test_internal_clock_jump_not_observed')
+            return old_read(limit)
+        def internal_write(text):
+            if len(internal.sent)==3:
+                trace.append('INTERNAL_raw_delay_finished');jumped.set()
+            return old_write(text)
+        def before_source(asset,index):
+            if asset=='INTERNAL'and index==1:
+                if not entered.wait(3):raise ValueError('test_peer_clock_bracket_not_observed')
+        dmz.readline=dmz_read;internal.write=internal_write
+        self.source_hook=before_source;self.raw_delay=2.4
+        result=self.collect();self.assertEqual(result.status,'HOLD')
+        self.assertEqual(trace,['DMZ_clock_bracket_open','INTERNAL_raw_delay_finished'])
+        self.assertEqual(self.f.calls,{'DMZ':2,'INTERNAL':2})
+        outcome=json.loads((result.directory/'result.json').read_bytes())
+        self.assertEqual(outcome['failure']['reason'],'H_native_poll_failed_originals_retained')
+        account=json.loads((result.directory/'attempt-accounting.json').read_bytes())
+        dmz_attempt=next(v for v in account['attempts']if v['asset_id']=='DMZ'and v['query_index']==1)
+        self.assertEqual(dmz_attempt['status'],'failed')
+        self.assertEqual(dmz_attempt['reason'],'native_clock_uncertain_or_reference_step')
+        self.assertEqual(sum(v['status']=='not_attempted_after_HOLD'for v in account['attempts']),40)
+        self.assertTrue((result.directory/'poll-001-DMZ/capture.json').exists())
         with self.assertRaisesRegex(ValueError,'incomplete_H'):self.verify(result)
 
     def test_actual_collector_next_poll_overlaps038_writer_after2197_source_handoff(self):
         owner=self;active=Event();next_source=Event();seen=[]
         self.sleep_pace=.01;self.metadata_real_wait={1:(active,next_source,.38)}
-        original_pool=collection.ThreadPoolExecutor
-        class DelayedPool(original_pool):
-            def submit(self,fn,*args,**kwargs):
-                future=super().submit(fn,*args,**kwargs)
-                if fn.__name__!='poll'or args[:2]!=('INTERNAL',1):return future
-                class OnceDelayedResult:
-                    delayed=False
-                    def done(self):return future.done()
-                    def result(self,timeout=None):
-                        result=future.result(timeout=timeout)
-                        if not self.delayed:
-                            # Both real software query/post-clock Futures have
-                            # completed; emulate a2.197s source handoff outside
-                            # clock brackets. It remains below2+.25.
-                            owner.f.timer.sleep(2.197);self.delayed=True
-                        return result
-                return OnceDelayedResult()
-        self.pool_class=DelayedPool
+        self.delay_first_active_pair_handoff(2.197)
         def hook(asset,index):
             if index==2:
                 self.assertTrue(active.wait(2))
