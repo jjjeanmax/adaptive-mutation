@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-09 — Article 2 / lab02: joint-workflow DEV registration and v0.15
+
+- Registered the next joint telemetry/lifecycle DEV before execution: short, held and overlapping controller tasks, one native parent per component, a fixed 4 s source cadence, separate task-instance and source-entity attribution, original decision ticks and explicit unknown clock joins. Twelve conditional native/API design slots are not twelve independent components. Same-session controller overlap does not imply parallel server execution.
+- Saved Article 2 as new local `article2.v0.15.docx` and PDF: 24 pages, an academic algorithm flowchart and the independently checked causal DEV3 trace. Earlier manuscript versions and Article 3 are preserved. The new joint capture has not run: its read-only preflight timed out before any source or actor command. No new workflow model, accuracy estimate or formal training data is claimed. Linux CI on the previous `cf62ce1` code tree passed: 1814 tests collected, 1788 executed and 26 skipped.
+
 ## 2026-11-09 — Article 2 / lab02: causal controller-workflow DEV
 
 - Completed and independently reviewed a real EVE-NG DEV with one confirmed native parent session, four inventory exchanges and three registered controller tasks. Two tasks retain causal BEGIN/END brackets; the deliberate third END omission remains unknown. The first failed attempt is preserved, with the client/source certificate-join preflight corrected for the new attempt.
