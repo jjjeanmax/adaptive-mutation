@@ -126,6 +126,7 @@ class NativeCollectionV4Tests(unittest.TestCase):
         self.connections = {asset:ClockConnection(self.timer, self.f.boots[asset]) for asset in collection.ASSETS}
         self.calls = {asset:0 for asset in collection.ASSETS}
         self.fail_poll = None; self.overrun = False
+        self.software_wire_transit_seconds = 0.
 
     def baseline(self, connection, expected, folder, wall_ns, perf_ns):
         folder.mkdir(); asset = expected["asset_id"]
@@ -139,16 +140,23 @@ class NativeCollectionV4Tests(unittest.TestCase):
 
     def poll(self, query, connection, *, expected_host_key_fingerprint, reference_clock_id, output_directory):
         asset = query["asset_id"]; index = self.calls[asset]; self.calls[asset] += 1
+        before_ns = self.timer.wall()
+        if self.software_wire_transit_seconds:
+            self.timer.sleep(self.software_wire_transit_seconds)
         now = self.timer.perf()
         value = self.f.snapshot(asset, journal=[] if index == 0 else None, audit=b"" if index == 0 else None)
         value["source_start_epoch"] = query["source_start_epoch"]
         value["read_started_epoch"] = value["read_completed_epoch"] = now
         value["read_started_monotonic_ns"] = value["read_completed_monotonic_ns"] = round((1000+now-T)*1e9)
         raw = clock.canonical(value)+b"\n"
+        if self.software_wire_transit_seconds:
+            self.timer.sleep(self.software_wire_transit_seconds)
+        received_ns = self.timer.wall()
         receipt = clock.canonical({"schema_version":3, "kind":capture.RECEIPT_KIND, "asset_id":asset,
             "boot_id":self.f.boots[asset], "reference_clock_id":reference_clock_id, "sha256":clock.sha(raw),
-            "bytes":len(raw), "reference_before_epoch":now, "reference_received_epoch":now,
-            "qpc_duration_ns":0})+b"\n"
+            "bytes":len(raw), "reference_before_epoch":before_ns/1e9 if self.software_wire_transit_seconds else now,
+            "reference_received_epoch":received_ns/1e9 if self.software_wire_transit_seconds else now,
+            "qpc_duration_ns":received_ns-before_ns if self.software_wire_transit_seconds else 0})+b"\n"
         clock.durable_write(output_directory/"capture.json", raw)
         clock.durable_write(output_directory/"receipt.json", receipt)
         if self.overrun and index == 0 and asset == "DMZ": self.timer.sleep(5)

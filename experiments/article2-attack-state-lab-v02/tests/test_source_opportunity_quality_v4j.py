@@ -24,7 +24,9 @@ class SourceOpportunityQualityV4jTests(unittest.TestCase):
         cls.fixture = fixture.NativeCollectionV4jTests("runTest")
         cls.fixture.setUp()
         def repeated_native_activity(asset, index):
-            if index not in {1, 2, 3, 4, 5}:
+            # Keep several genuine observations after the deliberately wider
+            # gap so memory segmentation is tested on a nonempty later segment.
+            if index not in set(range(1, 8)):
                 return
             source = cls.fixture.h.f.f
             rows = source.native[asset]
@@ -42,7 +44,11 @@ class SourceOpportunityQualityV4jTests(unittest.TestCase):
             source.audits[asset] += source.syscall(63, 100 + index, instant - origin - .004,
                 pid=223 if asset == "INTERNAL" else 123, ppid=200 if asset == "INTERNAL" else 100)
         cls.fixture.h.source_hook = repeated_native_activity
-        cls.fixture.delay_handoff(3, 2.374)
+        # A 2.374s handoff can be late between two registered decision ticks
+        # without making either tick ineligible on a fast host. Span a whole
+        # 2s decision period so this integration fixture genuinely exercises a
+        # missing observation; preserve all original receipts and hard bounds.
+        cls.fixture.delay_handoff(3, 4.374)
         cls.result = cls.fixture.collect()
         if cls.result.status != collection.COMPLETE:
             raise AssertionError((cls.result.directory / "result.json").read_text())
@@ -69,9 +75,9 @@ class SourceOpportunityQualityV4jTests(unittest.TestCase):
 
     def test_actual_dense_prefix_factory_retains_originals_and_no_future_gap_leak(self):
         record = self.quality.record()
-        self.assertEqual(len(record["actual_pairs"]), 21)
+        self.assertEqual(len(record["actual_pairs"]), 20)
         self.assertEqual(record["actual_pairs"][3]["planned_slot_index"], 2)
-        self.assertEqual(record["actual_pairs"][4]["planned_slot_index"], 4)
+        self.assertEqual(record["actual_pairs"][4]["planned_slot_index"], 5)
         before = record["actual_pairs"][3]
         recovered = record["actual_pairs"][4]
         self.assertEqual([r["planned_slot_index"] for r in before["opportunities_snapshot"]], list(range(3)))
@@ -80,7 +86,7 @@ class SourceOpportunityQualityV4jTests(unittest.TestCase):
         self.assertGreater(skip["known_at_epoch"], before["available_epoch"])
         self.assertFalse(record["formal_capture_authorized"])
         self.assertEqual(self.replay.authorized_record()["logical_result"]["refusals"], [])
-        self.assertEqual(self.recipe.provenance["prefixes"][-1]["source_clock_pairs_by_asset"], {"DMZ": 22, "INTERNAL": 22})
+        self.assertEqual(self.recipe.provenance["prefixes"][-1]["source_clock_pairs_by_asset"], {"DMZ": 21, "INTERNAL": 21})
 
     def test_callback_at_tick_is_unavailable_and_later_prefix_never_backfills(self):
         record = self.quality.record()

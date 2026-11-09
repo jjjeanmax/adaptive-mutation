@@ -81,6 +81,13 @@ class NativeCollectionV4iTests(unittest.TestCase):
     def setUp(self):
         self.d=fixture.NativeV4dAdapterTests('runTest');self.d.setUp();self.addCleanup(self.d.doCleanups)
         self.f=self.d.f;self.policy=collection.NativeCollectionPolicyV4i()
+        # A software source read is inside its original request/first-receipt
+        # bracket, not exactly on both boundaries. At Unix epoch scale the
+        # genuine clock interval's two float operations can round by one ULP;
+        # zero synthetic transit made otherwise valid I/J fixtures depend on
+        # thread scheduling. Record both 1ms wire legs and their real virtual
+        # qpc duration; the production clock admission remains unchanged.
+        self.f.software_wire_transit_seconds=.001
         self.raw=canonical(asdict(self.policy))+b'\n';self.config=collection.NativeCollectionConfigV4i(**asdict(self.d.config))
         self.bootstrap_delay=2.;self.final_metadata_delay=0.;self.raw_delay=0.;self.fail_close=None
         self.sleep_pace=.001;self.metadata_real_wait={};self.source_hook=None
@@ -153,6 +160,29 @@ class NativeCollectionV4iTests(unittest.TestCase):
         self.assertEqual((p.source_epoch_max_seconds,p.worker_external_timeout_seconds,p.client_parent_physical_seconds),(60,90,57))
         for key,value in [('retention_queue_capacity_pairs',2),('maximum_start_jitter_seconds',.3),('source_epoch_max_seconds',61)]:
             with self.subTest(key=key),self.assertRaises(ValueError):replace(p,**{key:value}).validate()
+
+    def test_software_first_receipt_brackets_native_read_at_epoch_float_boundary(self):
+        # This exact clock interval reconstructs the zero-transit upper bound
+        # one epoch ULP below the read, despite offset+uncertainty being zero.
+        offset=-.009999871253967285;uncertainty=.009999871253967285
+        self.f.timer.ns=1700000001924024384
+        folder=self.f.root/'software-transit-boundary';folder.mkdir()
+        source=self.f.f.profile['native_delegated_admission_v3']['sources']['DMZ']
+        raw,receipt_raw=self.f.poll({'asset_id':'DMZ','source_start_epoch':source['source_start_epoch']},
+            self.f.connections['DMZ'],expected_host_key_fingerprint='software-only',
+            reference_clock_id='fixture-clock',output_directory=folder)
+        capture=json.loads(raw);receipt=json.loads(receipt_raw)
+        read=capture['read_started_epoch']
+        self.assertEqual(read,1700000001.9250243)
+        self.assertLess(read+offset+uncertainty,read)
+        self.assertGreater(read-receipt['reference_before_epoch'],.0009)
+        self.assertGreater(receipt['reference_received_epoch']-capture['read_completed_epoch'],.0009)
+        self.assertEqual(receipt['qpc_duration_ns'],2_000_000)
+        self.assertLessEqual(receipt['reference_before_epoch'],read+offset+uncertainty)
+        self.assertLessEqual(capture['read_completed_epoch']+offset-uncertainty,
+                             receipt['reference_received_epoch'])
+        self.assertEqual((folder/'capture.json').read_bytes(),raw)
+        self.assertEqual((folder/'receipt.json').read_bytes(),receipt_raw)
 
     def test_genuine_full_factory_after_actual_FIFO_exit_order_and_first_originals(self):
         result=self.collect();self.assert_complete(result);batch=self.verify(result)
