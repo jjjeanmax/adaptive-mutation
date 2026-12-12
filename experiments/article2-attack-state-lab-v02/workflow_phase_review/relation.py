@@ -1,8 +1,8 @@
 """Passive set-valued interpretation of scoped, available evidence, independent of phase truth."""
 from dataclasses import dataclass
 
-from workflow_queue_admission.method import Session as QueueSession
 from workflow_queue_lineage.method import CODES
+from .receipts import BLOCKING, ReceiptCheckedSession
 
 
 VERSION = 'lab02.scoped-queue-phase/1'
@@ -55,7 +55,7 @@ class Witness:
             raise ValueError('invalid observable queue token')
 
 
-class Observation(QueueSession):
+class Observation(ReceiptCheckedSession):
     """Status of matching work in the last causal queue census, alongside the learned point."""
 
     def snapshot_status(self, tick):
@@ -70,7 +70,8 @@ class Observation(QueueSession):
             receipt = self.admissions.get(token)
             proof = receipt[0] == 3 if isinstance(receipt, tuple) else None
             observed = {'three': True, 'other': False}.get(trajectory)
-            contradictory = (receipt == 'conflict' or self.attached[token] == 'contradicts_birth' or
+            contradictory = (self.receipt_state[token] in BLOCKING or receipt == 'conflict' or
+                             self.attached[token] == 'contradicts_birth' or
                              (observed is not None and proof is not None and proof != observed))
             if not contradictory and (observed is True or proof is True):
                 result[code] = ACTIVE

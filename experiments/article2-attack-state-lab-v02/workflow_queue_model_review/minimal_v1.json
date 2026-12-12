@@ -1,0 +1,169 @@
+{
+  "analysis": "exploratory retrospective replay; no model promotion",
+  "model_sha256": "2f016e46e3476e82fdabfad8b0cc03243d8a68bf5baa74c61d08deefbc605250",
+  "original_test_report_sha256": "7da6937d9e13c3af52bd6f05a6ffd7af7b15a8ef3f0ccf433771fa741b7842e0",
+  "transfer_report_sha256": {
+    "measured": "56409d48a1ba4f501bfd656a3d5d637a9ded25be6d97b78e74b50752499f894f",
+    "measured_qpc": "1f0b5e959579f12e025ecf46bea477bae1e2c1f05f3f893e480a8c616c779533"
+  },
+  "retained_features": [
+    "fresh",
+    "initial_3"
+  ],
+  "heads": {
+    "A": {
+      "temperature": 0.75,
+      "threshold": 0.5,
+      "intercept": -3.4149842485164896,
+      "parameters": {
+        "fresh": {
+          "mean": 0.9066666666666666,
+          "scale": 0.29089898972361905,
+          "weights": -1.3705764165556085
+        },
+        "initial_3": {
+          "mean": 0.1438888888888889,
+          "scale": 0.3509770313613269,
+          "weights": 3.2701911929963448
+        }
+      },
+      "known_training_labels": 3600,
+      "train_objective": 0.08730089859902321,
+      "solver": "registered Newton with line search"
+    },
+    "B": {
+      "temperature": 0.75,
+      "threshold": 0.5,
+      "intercept": -3.0984592449091064,
+      "parameters": {
+        "fresh": {
+          "mean": 0.9066666666666666,
+          "scale": 0.29089898972361905,
+          "weights": -1.2037713812817346
+        },
+        "initial_3": {
+          "mean": 0.14277777777777778,
+          "scale": 0.3498460860873211,
+          "weights": 3.121787059632724
+        }
+      },
+      "known_training_labels": 3600,
+      "train_objective": 0.09794576684470371,
+      "solver": "registered Newton with line search"
+    }
+  },
+  "original_test": {
+    "A": {
+      "ticks": 3600,
+      "sessions": 24,
+      "confusion": {
+        "TP": 512,
+        "FN": 131,
+        "FP": 0,
+        "TN": 2957,
+        "unknown": 0
+      },
+      "differences_from_received_binary": {
+        "q4": 0,
+        "fit": 0
+      },
+      "negative_sessions": 12,
+      "negative_sessions_marked": 0,
+      "log_loss": 0.06940378762919729,
+      "Brier": 0.022972288787785032
+    },
+    "B": {
+      "ticks": 3600,
+      "sessions": 24,
+      "confusion": {
+        "TP": 535,
+        "FN": 126,
+        "FP": 0,
+        "TN": 2939,
+        "unknown": 0
+      },
+      "differences_from_received_binary": {
+        "q4": 0,
+        "fit": 0
+      },
+      "negative_sessions": 12,
+      "negative_sessions_marked": 0,
+      "log_loss": 0.07544342400958032,
+      "Brier": 0.02352382133712677
+    }
+  },
+  "transfer_replay": {
+    "measured": {
+      "A": {
+        "ticks": 7296,
+        "sessions": 96,
+        "confusion": {
+          "TP": 312,
+          "FN": 266,
+          "FP": 10,
+          "TN": 6708,
+          "unknown": 0
+        },
+        "differences_from_received_binary": {
+          "rule": 0,
+          "fit": 0
+        },
+        "negative_sessions": 72,
+        "negative_sessions_marked": 0
+      },
+      "B": {
+        "ticks": 7296,
+        "sessions": 96,
+        "confusion": {
+          "TP": 314,
+          "FN": 261,
+          "FP": 10,
+          "TN": 6711,
+          "unknown": 0
+        },
+        "differences_from_received_binary": {
+          "rule": 0,
+          "fit": 2
+        },
+        "negative_sessions": 72,
+        "negative_sessions_marked": 0
+      }
+    },
+    "measured_qpc": {
+      "A": {
+        "ticks": 7296,
+        "sessions": 96,
+        "confusion": {
+          "TP": 304,
+          "FN": 269,
+          "FP": 0,
+          "TN": 6723,
+          "unknown": 0
+        },
+        "differences_from_received_binary": {
+          "rule": 0,
+          "fit": 0
+        },
+        "negative_sessions": 72,
+        "negative_sessions_marked": 0
+      },
+      "B": {
+        "ticks": 7296,
+        "sessions": 96,
+        "confusion": {
+          "TP": 304,
+          "FN": 270,
+          "FP": 0,
+          "TN": 6722,
+          "unknown": 0
+        },
+        "differences_from_received_binary": {
+          "rule": 0,
+          "fit": 1
+        },
+        "negative_sessions": 72,
+        "negative_sessions_marked": 0
+      }
+    }
+  }
+}

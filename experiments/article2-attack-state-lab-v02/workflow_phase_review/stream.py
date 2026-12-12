@@ -7,7 +7,7 @@ from workflow_queue_admission_fit.model import Session
 from workflow_queue_admission_fit.stream import HERE, load_model
 from workflow_queue_lineage.stream import DecisionStream, PERIOD_NS, publish
 from workflow_queue_v2.stream import read_lines, MAX_INPUT_MESSAGES
-from .relation import Observation, Witness, binding_key, interpret, natural
+from .relation import UNKNOWN, Observation, Witness, binding_key, interpret, natural
 
 
 class PhaseStream(DecisionStream):
@@ -28,8 +28,13 @@ class PhaseStream(DecisionStream):
             self.witnesses = {k:w for k,w in self.witnesses.items() if w.end_ns > t}
             result = interpret(self.key, t, model_row['point'], work, self.witnesses.values(),
                                snapshot_ns=self.session.last_source, work_tokens=self.session.active_tokens)
+            # Same scoped context at the same cutoff, with both work observations masked.
+            context = interpret(self.key, t, model_row['point'], dict.fromkeys(work, UNKNOWN),
+                                self.witnesses.values())
             self.emit({**result, 'type':'decision', 'issued_for_binding':self.binding,
+                       'context_only_phases':context['phases'],
                        'work_probability':model_row['probability'], 'work_basis':model_row['basis'],
+                       'admission_integrity':self.session.receipt_diagnostics(),
                        'snapshot_ns':self.session.last_source})
             self.next_tick += PERIOD_NS
 

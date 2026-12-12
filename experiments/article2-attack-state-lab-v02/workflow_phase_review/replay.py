@@ -19,7 +19,7 @@ CODES = ('A', 'B')
 TICKS = 150
 
 
-def build():
+def build(*, compare_contexts=False):
     roster, predictions = [], []
     counts = {code: Counter() for code in CODES}
     action_counts = {}
@@ -74,6 +74,17 @@ def build():
                     action_counts.setdefault(policy, Counter())[action] += 1
     if len(seen) != 24:
         raise ValueError('incomplete session roster')
+    if compare_contexts:
+        from .compare_context import compare
+        outcome = compare(roster, predictions, [], timing_mode='retrospective')
+        return {'series': 'W-Q4-L original TEST, retrospective paired context controls',
+                'scheduled_pairs': len(predictions),
+                'equal_candidate_sets': sum(r['context_only_phases'] == r['phases'] for r in predictions),
+                'context_only_ambiguity': outcome['context_only']['by_context']['all']['ambiguous'],
+                'context_and_work_ambiguity': outcome['context_and_work']['by_context']['all']['ambiguous'],
+                'known_oracle_singletons': outcome['known_phase_reference']['by_context']['all']['singleton'],
+                'known_phase_ticks': outcome['all_known_ticks'],
+                'truth_exclusion_fraction_from_adding_work': outcome['truth_exclusion_fraction_from_adding_work']}
     assessment = evaluate(roster, predictions, [], timing_mode='retrospective')
     return {
         'series': 'W-Q4-L original TEST, retrospective phase interpretation',
@@ -89,12 +100,14 @@ def build():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--save', action='store_true')
+    parser.add_argument('--compare-context', action='store_true')
     options = parser.parse_args()
-    result = build()
-    path = HERE / 'result.json'
+    result = build(compare_contexts=options.compare_context)
+    path = HERE / ('context_controls_v1.json' if options.compare_context else 'result.json')
     if options.save:
         path.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     elif result != json.loads(path.read_text(encoding='utf-8')):
         raise SystemExit('archived result differs')
     print(json.dumps({k: v for k,v in result.items() if k != 'phase_evaluation'}))
-    print(json.dumps(result['phase_evaluation']['by_context']['all']))
+    if not options.compare_context:
+        print(json.dumps(result['phase_evaluation']['by_context']['all']))

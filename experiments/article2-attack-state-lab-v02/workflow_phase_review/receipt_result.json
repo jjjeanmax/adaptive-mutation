@@ -1,0 +1,329 @@
+{
+  "version": "lab02.queue-admission-integrity/1",
+  "unique_archive_sessions": 96,
+  "original_archive": {
+    "TRAIN": {
+      "paired_ticks": 3600,
+      "fresh_paired_ticks": 3264,
+      "request_instances_at_scheduled_ticks": {
+        "A": {
+          "verified": 1907
+        },
+        "B": {
+          "verified": 1895
+        }
+      },
+      "comparison": {
+        "frozen_binary_disagreements": 0
+      }
+    },
+    "CALIBRATION": {
+      "paired_ticks": 3600,
+      "fresh_paired_ticks": 3264,
+      "request_instances_at_scheduled_ticks": {
+        "A": {
+          "verified": 1887
+        },
+        "B": {
+          "verified": 1903
+        }
+      },
+      "comparison": {
+        "frozen_binary_disagreements": 0
+      }
+    },
+    "POLICY": {
+      "paired_ticks": 3600,
+      "fresh_paired_ticks": 3264,
+      "request_instances_at_scheduled_ticks": {
+        "A": {
+          "verified": 1915
+        },
+        "B": {
+          "verified": 1901
+        }
+      },
+      "comparison": {
+        "frozen_binary_disagreements": 0
+      }
+    },
+    "TEST": {
+      "paired_ticks": 3600,
+      "fresh_paired_ticks": 3264,
+      "request_instances_at_scheduled_ticks": {
+        "A": {
+          "verified": 1895
+        },
+        "B": {
+          "verified": 1920
+        }
+      },
+      "comparison": {
+        "frozen_binary_disagreements": 0,
+        "learned_test_points_reproduced": 7200
+      }
+    }
+  },
+  "controlled_software_fixtures": {
+    "A": {
+      "missing_then_return": [
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 1,
+          "learned": 0,
+          "integrity": "missing_after_verified",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 1,
+          "learned": 0,
+          "integrity": "missing_after_verified",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        }
+      ],
+      "replace_other_with_target": [
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "verified",
+          "work": "absent_at_snapshot"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        }
+      ],
+      "replace_target_with_other": [
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        }
+      ],
+      "changed_stamp": [
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        }
+      ]
+    },
+    "B": {
+      "missing_then_return": [
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 1,
+          "learned": 0,
+          "integrity": "missing_after_verified",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 1,
+          "learned": 0,
+          "integrity": "missing_after_verified",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        }
+      ],
+      "replace_other_with_target": [
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "verified",
+          "work": "absent_at_snapshot"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        }
+      ],
+      "replace_target_with_other": [
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 0,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        }
+      ],
+      "changed_stamp": [
+        {
+          "rule": 1,
+          "learned": 1,
+          "integrity": "verified",
+          "work": "present_at_snapshot"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        },
+        {
+          "rule": 0,
+          "learned": 1,
+          "integrity": "conflicting_receipt",
+          "work": "insufficient_observations"
+        }
+      ]
+    }
+  }
+}
