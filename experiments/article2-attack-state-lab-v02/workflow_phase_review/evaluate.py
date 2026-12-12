@@ -267,10 +267,36 @@ def evaluate(roster, predictions, truth, *, timing_mode='live'):
             'records':episodes}}
 
 
-def score_archive(folder, manifest_sha):
+def resolve_attestation(document, ref, index):
+    """Derive the scored label from the keyed assertion in the pinned reviewer document."""
+    require(isinstance(document, dict) and document.get('profile')=='Lab02-independent-attestation/1'
+            and isinstance(document.get('assertions'), dict), 'invalid primary attestation document')
+    assertion = document['assertions'].get(ref)
+    required = {'kind','value','binding','start_ns','end_ns'}
+    require(isinstance(assertion, dict) and required <= assertion.keys()
+            and not assertion.keys() - required - {'onset_ns'}, 'missing or malformed attested assertion')
+    derived = {**assertion, 'source_id':document.get('source_id'), 'authority':document.get('authority')}
+    for field in ('source_id','authority'):
+        require(type(derived[field]) is str and derived[field].strip(), 'missing authority or source in primary record')
+    require(natural(derived['start_ns']) and natural(derived['end_ns']) and derived['start_ns']<derived['end_ns'],
+            'invalid interval in primary record')
+    if 'onset_ns' in derived:
+        require(derived['kind']=='phase_review' and natural(derived['onset_ns'])
+                and derived['onset_ns']==derived['start_ns'], 'invalid asserted phase onset')
+    for field, value in index.items():
+        if field in ('sha256','file'):
+            continue
+        # Equality alone conflates bool/int in JSON time fields.
+        require(field in derived and type(value) is type(derived[field]) and value==derived[field],
+                'adjudication index differs from primary assertion')
+    return {**derived, 'file':index['file'], 'sha256':index['sha256']}
+
+
+def score_archive(folder, manifest_sha, *, paired=False):
     folder = Path(folder).resolve(strict=True)
     manifest = parse(pinned(anchored(folder,'manifest.json'),manifest_sha))
-    require(manifest.get('profile')=='Lab02-phase-review/1','unknown archive format')
+    profile = manifest.get('profile')
+    require(profile in ('Lab02-phase-review/1','Lab02-phase-review/2'),'unknown archive format')
     files = manifest['files_sha256']
     require(set(files)=={'roster.json','predictions.jsonl','truth.json'},'incomplete archive')
     paths = {name:anchored(folder,name) for name in files}
@@ -279,18 +305,39 @@ def score_archive(folder, manifest_sha):
     require(isinstance(truth,dict),'expected a truth manifest')
     for ref in truth.get('online_evidence',{}).values():
         pinned(anchored(folder,ref['file']),ref['sha256'])
-    for ref in truth['evidence'].values():
-        path = anchored(folder,ref['file'])
+    documents = {}
+    resolved = {}
+    for ref_id, ref in truth['evidence'].items():
+        path = anchored(folder, ref['file'])
         require(path not in paths.values() and path!=folder/'manifest.json' and
                 ref['sha256'] not in files.values(),'ground truth derived from model archive')
-        pinned(path,ref['sha256'])
-    return evaluate(parse(raw['roster.json']),[parse(row) for row in raw['predictions.jsonl'].splitlines()],truth,
-                    timing_mode=manifest.get('timing_mode','live'))
+        if profile == 'Lab02-phase-review/1':
+            pinned(path, ref['sha256'])
+        else:
+            fingerprint = path, ref['sha256']
+            if fingerprint not in documents:
+                documents[fingerprint] = parse(pinned(*fingerprint))
+            resolved[ref_id] = resolve_attestation(documents[fingerprint], ref_id, ref)
+    if profile == 'Lab02-phase-review/2':
+        truth = {**truth, 'evidence': resolved}
+        for interval in truth['intervals']:
+            if interval.get('onset_confirmed') is True:
+                source = resolved.get(interval.get('phase_evidence_id'), {})
+                require('onset_ns' in source and source['onset_ns']==interval.get('start_ns'),
+                        'claimed onset not confirmed by the primary phase record')
+    roster = parse(raw['roster.json'])
+    predictions = [parse(row) for row in raw['predictions.jsonl'].splitlines()]
+    timing_mode = manifest.get('timing_mode','live')
+    if paired:
+        from .compare_context import compare
+        return compare(roster, predictions, truth, timing_mode=timing_mode)
+    return evaluate(roster, predictions, truth, timing_mode=timing_mode)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive',type=Path)
     parser.add_argument('--manifest-sha256',required=True)
+    parser.add_argument('--paired', action='store_true', help='compare archived context-only and context-plus-work predictions')
     options = parser.parse_args()
-    print(json.dumps(score_archive(options.archive,options.manifest_sha256),indent=2,allow_nan=False))
+    print(json.dumps(score_archive(options.archive,options.manifest_sha256,paired=options.paired),indent=2,allow_nan=False))

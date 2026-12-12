@@ -134,6 +134,54 @@ class PhaseEvaluationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 score_archive(folder,pin)
 
+    def test_strict_archive_derives_labels_and_onset_from_primary_record(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def put(name, value):
+                data = json.dumps(value).encode()
+                (root/name).write_bytes(data)
+                return hashlib.sha256(data).hexdigest()
+
+            refs = {}
+            for kind,ref,value,authority in [('phase_review','phase_q1','q1','reviewer 1'),
+                                              ('context_review','incident','incident','reviewer 2')]:
+                row = dict(kind=kind, value=value, binding=self.bind, start_ns=7, end_ns=28)
+                if kind=='phase_review':
+                    row['onset_ns'] = 7
+                name = ref + '.json'
+                digest = put(name, dict(profile='Lab02-independent-attestation/1',source_id=ref+'-source',
+                                        authority=authority,assertions={ref:row}))
+                refs[ref] = dict(file=name, sha256=digest)
+
+            truth = {'evidence':refs, 'intervals':[self.interval(7,28,'q1',True)],
+                     'online_source_ids':['queue'], 'online_evidence':{}}
+            roster_pin = put('roster.json',self.roster)
+            prediction = {**self.row(10,11,['q1']), 'context_only_phases':['q1','q2'], 'evidence_ids':[]}
+            pred_pin = put('predictions.jsonl',prediction)
+            def score(**kwargs):
+                pins = {'truth.json':put('truth.json',truth), 'roster.json':roster_pin, 'predictions.jsonl':pred_pin}
+                manifest = put('manifest.json',{'profile':'Lab02-phase-review/2','files_sha256':pins})
+                return score_archive(root,manifest,**kwargs)
+
+            self.assertEqual(score()['phase_episodes']['known_onset'],1)
+            self.assertEqual(score(paired=True)['paired_correct_singleton']['only_context_and_work'],1)
+            truth['intervals'][0]['phase'] = 'q2'
+            refs['phase_q1']['value'] = 'q2'
+            with self.assertRaisesRegex(ValueError,'differs from primary assertion'):
+                score()
+            del refs['phase_q1']['value']
+            with self.assertRaisesRegex(ValueError,'mislabeled'):
+                score()
+            truth['intervals'] = [self.interval(9,28,'q1',True)]
+            with self.assertRaisesRegex(ValueError,'claimed onset'):
+                score()
+            truth['intervals'][0]['onset_confirmed'] = False
+            self.assertEqual(score()['phase_episodes']['known_onset'],0)
+            truth['evidence']['renamed_ref'] = truth['evidence'].pop('phase_q1')
+            truth['intervals'][0]['phase_evidence_id'] = 'renamed_ref'
+            with self.assertRaisesRegex(ValueError,'missing or malformed attested assertion'):
+                score()
+
 
 if __name__ == '__main__':
     unittest.main()

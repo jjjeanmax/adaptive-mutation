@@ -63,6 +63,10 @@ jobs:
           .venv/bin/python -B -m workflow_phase_review.replay --compare-context
           .venv/bin/python -B -m workflow_queue_model_review.minimal_v1
           .venv/bin/python -B -m workflow_queue_sensor_restart.score
+          .venv/bin/python -B -m workflow_phase_review.source_overlap
+          .venv/bin/python -B -m workflow_phase_review.learned_contribution
+          .venv/bin/python -B -m workflow_phase_review.work_support
+          .venv/bin/python -B -m unittest workflow_phase_review.test_learned_contribution workflow_phase_review.work_support_test
       - name: Deployment boundary regressions
         shell: bash
         run: |
