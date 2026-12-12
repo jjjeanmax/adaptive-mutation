@@ -292,7 +292,7 @@ def resolve_attestation(document, ref, index):
     return {**derived, 'file':index['file'], 'sha256':index['sha256']}
 
 
-def score_archive(folder, manifest_sha, *, paired=False):
+def load_archive(folder, manifest_sha):
     folder = Path(folder).resolve(strict=True)
     manifest = parse(pinned(anchored(folder,'manifest.json'),manifest_sha))
     profile = manifest.get('profile')
@@ -328,6 +328,11 @@ def score_archive(folder, manifest_sha, *, paired=False):
     roster = parse(raw['roster.json'])
     predictions = [parse(row) for row in raw['predictions.jsonl'].splitlines()]
     timing_mode = manifest.get('timing_mode','live')
+    return manifest, roster, predictions, truth, timing_mode
+
+
+def score_archive(folder, manifest_sha, *, paired=False):
+    _, roster, predictions, truth, timing_mode = load_archive(folder, manifest_sha)
     if paired:
         from .compare_context import compare
         return compare(roster, predictions, truth, timing_mode=timing_mode)
