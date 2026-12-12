@@ -1,0 +1,44 @@
+{
+  "schema": "w-independent-campaigns-v1",
+  "stage": "registered_design_only",
+  "target": "Two independently witnessed kinds of ordinary session work in one qualified environment",
+  "engineering_gate": {
+    "split": "fresh TEST with frozen model, input contract and thresholds",
+    "minimum_recall_each_code": 0.90,
+    "maximum_absent_session_false_positive_fraction_each_code": 0.05,
+    "blocked_if_any_code_fails": true
+  },
+  "sampling": {
+    "independent_unit": "One newly initialized campaign with its own server process, randomized nuisance conditions, fresh task/session IDs and independent seed; document shared boot, storage, queue and adjacent campaign dependence before using binomial intervals.",
+    "frame": "Draw each campaign independently from the same declared distribution of durations, background levels and concurrency. Keep the environment and fitted model fixed. Sample each campaign with equal weight. Scope is this deployment.",
+    "registration": "Before TEST seal roster schema, model SHA-256, randomized selection_seed independent of outcomes, opaque campaign id, independent_unit_id and each session id plus ordered original tick IDs. Outcomes and observations are separate. Do not select or repeat a component after looking at predictions.",
+    "accuracy": "Within each campaign and code, select one original tick uniformly by deterministic pseudorandom rank among all ticks with independently known truth. Correct decisions are the numerator. A refusal at a known tick is an error.",
+    "recall": "Select by the same method among known positive ticks of that code. A refusal is a missed positive.",
+    "absent_session_fp": "Select one independently confirmed absent-task session per campaign and code. Its outcome is 1 if any registered tick in that session received a positive decision. Count refusals alongside FP and recall so a silent method is visible.",
+    "missing": "Retain every reserved campaign and tick. Eligible unit unavailable means no contribution to that denominator, with a recorded counter. A source outage is a refusal on a known reference, not unknown reference. Report GT coverage. Prospective recruitment count is fixed before collection; if any denominator undershoots, report achieved precision only.",
+    "analysis": "SHA-256 rank over [seed,campaign,code,measure,candidate], lexicographically smallest digest; the seed is drawn and published before any TEST capture. Predictions, case IDs and time of response cannot change rank."
+  },
+  "precision": {
+    "endpoints": 6,
+    "method": "two-sided exact Clopper-Pearson, Bonferroni for family coverage of at least 0.95 across six endpoints",
+    "alpha": 0.05,
+    "max_distance_from_estimate_to_either_limit": 0.02,
+    "target_independent_observations_per_denominator": 4400,
+    "acceptance": "Report actual intervals. Confirm the performance target only if both recall lower limits reach 0.90 and both absent-session FP upper limits are at most 0.05. Confirm precision of all six only with the observed interval widths and verified independent frame.",
+    "source": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm"
+  },
+  "score_input": {
+    "roster": {
+      "schema": "w-independent-campaigns-v1",
+      "model_sha256": "<frozen SHA-256>",
+      "selection_seed": "<public random seed>",
+      "campaigns": [
+        {"id":"campaign-id","independent_unit_id":"fresh independent unit ID","sessions":[{"id":"session-id","ticks":["registered-tick-id"]}]}
+      ]
+    },
+    "records_jsonl": {"campaign_id":"campaign-id","model_sha256":"<same SHA-256>","absence_confirmed":{"session-id":{"A":0,"B":1}},"ticks":[{"session":"session-id","tick":"registered-tick-id","truth":{"A":1,"B":0},"decision":{"A":null,"B":0}}]},
+    "encoding": "1 present, 0 absent, null unknown in truth. For absence_confirmed, 1 means signed off as definitely absent for the whole session, 0 means absence not certified, null means unresolved. Decision null includes missed, late and refused outputs. All clocks, deadlines, labels and outcomes must be reconciled in the upstream independent audit.",
+    "design_command": "python workflow_confirmatory_validation.py design",
+    "score_command": "python workflow_confirmatory_validation.py score roster.json results.jsonl --roster-sha256 DIGEST_PINNED_BEFORE_TEST"
+  }
+}
