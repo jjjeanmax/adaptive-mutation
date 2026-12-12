@@ -89,3 +89,10 @@ python -B -m workflow_queue_v2.stream --run-id RUN --group 32 --sid SID --pid PI
 python -B -m workflow_queue_v2.check_operator_view QUAL_ROOT Q2_TEST_ROOT --output NEW_FILE
 python -B -m unittest discover -s tests -p test_workflow_queue_operator.py
 ```
+
+Для потребителя с резервным источником используйте отдельное представление `W-Q2-dual-operator/1`. Ключ решения включает `binding`, `tick_id` и `mode`. На одном такте `primary` описывает оценку по основному пути, а `dual` — оценку с разрешённым переключением на резерв. Оба сохраняют собственные A/B, причину и флаг недоступной телеметрии. В сообщении о квитанции `channel=reserve` обозначает физический канал. Допустимые значения поля `mode` у решения — только `primary` и `dual`.
+
+```text
+python -B -m workflow_queue_redundancy_live.continuous --run-id RUN --group 32 --sid SID --pid PID --pid-start START --source-sid SOURCE_SID --epoch EPOCH | python -B -m workflow_queue_redundancy_live.operator_view
+python -B -m unittest discover -s tests -p test_workflow_queue_dual_operator.py
+```
