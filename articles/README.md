@@ -6,9 +6,11 @@
 
 | Статья | Что исследуется | Рукопись и материалы |
 | --- | --- | --- |
-| 2, v0.36 | Как по телеметрии распознать текущую операцию и при каких условиях можно определить фазу атаки | [Word](article2.v0.36.docx) · [PDF](article2.v0.36.pdf) · Экспериментальное приложение v1.4 в [Word](article2.v0.35_lab02_appendix.v1.4.docx) и [PDF](article2.v0.35_lab02_appendix.v1.4.pdf) |
-| 4, v0.3 | Выбор допустимого защитного изменения при ограничениях на работу сервиса | [Word](article4.v0.3.docx) · [PDF](article4.v0.3.pdf) · [Протокол и численные результаты](article4.v0.2_materials/) |
-| 5, v0.3 | Влияние задержки между оценкой состояния и применением решения | [Word](article5.v0.3.docx) · [PDF](article5.v0.3.pdf) · [Архив и пересчёт](article5.v0.2_materials/) |
+| 2, v0.37 | Что именно наблюдал защитник в сети EVE-NG и когда по этим сведениям удалось установить фазу | [Word](article2.v0.37.docx) · [PDF](article2.v0.37.pdf) · [Сводка проверки по независимому эталону](../experiments/article2-attack-state-lab-v02/deployment/corporate-cohort/validation/heldout-independent-metric-audit-20261104.json) |
+| 4, v0.4 | Как выбрать изменение службы документов с учётом риска и допустимых потерь качества обслуживания | [Word](article4.v0.4.docx) · [PDF](article4.v0.4.pdf) · [Протокол и численные результаты](article4.v0.2_materials/) |
+| 5, v0.4 | Как проверить, что наблюдаемая задача ещё выполняется, когда контроллер использует полученный ответ | [Word](article5.v0.4.docx) · [PDF](article5.v0.4.pdf) · [Архив и пересчёт](article5.v0.2_materials/) |
+
+Предыдущие редакции для сопоставления: [статья 2 v0.36](article2.v0.36.pdf), [статья 4 v0.3](article4.v0.3.pdf), [статья 5 v0.3](article5.v0.3.pdf). Техническое приложение к опытам статьи 2 доступно отдельно в [Word](article2.v0.35_lab02_appendix.v1.4.docx) и [PDF](article2.v0.35_lab02_appendix.v1.4.pdf).
 
 ## Статья 2 и Lab02
 
