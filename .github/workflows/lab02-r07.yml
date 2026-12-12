@@ -78,6 +78,8 @@ jobs:
           .venv/bin/python -B -m unittest workflow_phase_guard.test_estimator workflow_phase_guard.test_study workflow_phase_guard.test_consumer_guard workflow_phase_external.test_audit workflow_phase_scenario.test_evaluate
           .venv/bin/python -B -m workflow_phase_guard.score
           .venv/bin/python -B -m workflow_phase_guard.historical_check
+          .venv/bin/python -B -m unittest workflow_phase_delivery_trial.test_trial
+          .venv/bin/python -B -m workflow_phase_delivery_trial.score --verify
       - name: Deployment boundary regressions
         shell: bash
         run: |
