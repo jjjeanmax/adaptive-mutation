@@ -44,6 +44,11 @@ jobs:
           .venv/bin/python -B -m workflow_queue_admission.independent_check
           .venv/bin/python -B -m workflow_queue_admission.boundary_audit
           .venv/bin/python -B -m workflow_queue_admission.check_stream
+      - name: Verify the learned operator on the independent four-cohort study
+        run: |
+          .venv/bin/python -B -m unittest workflow_queue_admission_fit.test_model
+          .venv/bin/python -B -m workflow_queue_admission_fit.reproduce
+          .venv/bin/python -B -m workflow_queue_admission_fit.check_stream
       - name: Deployment boundary regressions
         shell: bash
         run: |
