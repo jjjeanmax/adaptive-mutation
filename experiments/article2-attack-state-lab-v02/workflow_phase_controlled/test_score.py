@@ -1,9 +1,22 @@
 import unittest
+import multiprocessing
+from .collect import poll_event
 from .design import ARMS, EXPECTED, observations, reference, schedule
 from .score import endpoint, PERIOD_NS, upper95
 
 
 class PhaseFixtureTest(unittest.TestCase):
+    def test_end_of_local_publication_does_not_cancel_timer(self):
+        reader, writer = multiprocessing.Pipe(duplex=False)
+        try:
+            writer.send(('snapshot',[]))
+            writer.close()
+            self.assertEqual(poll_event(reader,.1),(('snapshot',[]),True))
+            self.assertEqual(poll_event(reader,.1),(None,False))
+        finally:
+            reader.close()
+            writer.close()
+
     def test_reference_is_verified_call_not_dispatch_plan(self):
         labels=[reference({'ticket':t,'contents':EXPECTED[r]}) for t,r in schedule()]
         self.assertEqual([labels.count(f'q{i}') for i in range(6)],[12]*6)

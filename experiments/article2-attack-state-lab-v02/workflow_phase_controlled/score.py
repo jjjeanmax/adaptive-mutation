@@ -130,7 +130,7 @@ def endpoint(rows):
 
 
 def score():
-    measured = HERE/'measured'
+    measured = HERE/'measured-v2'
     reg = (HERE/'registration.json').read_bytes()
     registry=json.loads(reg)
     for f,h in registry['sha256'].items():

@@ -126,6 +126,16 @@ def feed(stream,arm,item,now,metadata):
         raise ValueError('unexpected operational evidence')
 
 
+def poll_event(events, timeout):
+    """A closed publications pipe is readable on Windows; timer decisions still continue."""
+    try:
+        if events.poll(timeout):
+            return events.recv(), True
+    except (EOFError, BrokenPipeError):
+        return None, False
+    return None, True
+
+
 def observe(events, receiver, metadata, arm_order):
     streams = {}
     journal = []
@@ -134,14 +144,18 @@ def observe(events, receiver, metadata, arm_order):
             receiver.send([mode,CLOCK(),row])
         streams[arm] = make_stream(metadata,emit)
     final = metadata['origin']+TICKS*PERIOD_NS
+    open_feed = True
     while True:
         now = CLOCK()
         for stream in streams.values():
             stream.advance(min(now,final))
         if now>=final:
             break
-        if events.poll(.0005):
-            item = events.recv()
+        if not open_feed:
+            nap_until(min(final,*(s.next_tick for s in streams.values())))
+            continue
+        item,open_feed = poll_event(events,.0005)
+        if item is not None:
             ing = CLOCK()
             if ing>=final:
                 continue
@@ -210,7 +224,7 @@ def main(commit):
     for f, pin in json.loads(reg)['sha256'].items():
         if sha256((LAB/f).read_bytes()).hexdigest()!=pin:
             raise ValueError('preregistered bytes changed: '+f)
-    output = HERE/'measured'
+    output = HERE/'measured-v2'
     output.mkdir()
     for i, order in enumerate(schedule()):
         (output/f'start-{i:02}.json').write_bytes(canonical({'index':i,'start_utc_ns':time.time_ns()}))
@@ -218,7 +232,7 @@ def main(commit):
             with tempfile.TemporaryDirectory() as work:
                 acquire(i,order,Path(work),output,commit,sha256(reg).hexdigest())
         except Exception as exc:
-            (output/f'failed-{i:02}.json').write_bytes(canonical({'error':str(exc)}))
+            (output/f'failed-{i:02}.json').write_bytes(canonical({'exception':type(exc).__name__,'error':str(exc)}))
             raise
 
 
