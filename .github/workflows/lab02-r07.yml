@@ -37,6 +37,13 @@ jobs:
           .venv/bin/python -B workflow_queue_lineage/run_registered.py
           .venv/bin/python -B -m workflow_queue_lineage.independent_check
           .venv/bin/python -B -m workflow_queue_lineage.check_stream
+      - name: Reproduce admission measurements and delivery through telemetry outages
+        run: |
+          .venv/bin/python -B -m unittest workflow_queue_admission.test_method workflow_queue_admission.test_stream
+          .venv/bin/python -B -m workflow_queue_admission.score
+          .venv/bin/python -B -m workflow_queue_admission.independent_check
+          .venv/bin/python -B -m workflow_queue_admission.boundary_audit
+          .venv/bin/python -B -m workflow_queue_admission.check_stream
       - name: Deployment boundary regressions
         shell: bash
         run: |

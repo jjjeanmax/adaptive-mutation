@@ -6,7 +6,7 @@ from pathlib import Path
 from .stream import DecisionStream, PERIOD_NS
 
 
-def verify(root):
+def verify(root, stream_type=DecisionStream, mode='q3'):
     session_count = 0
     pair_count = 0
     for path in sorted(root.glob('g*.json.gz')):
@@ -15,14 +15,14 @@ def verify(root):
         for actor, sid in enumerate(data['sid']):
             actual = []
             # The capture stores all event times relative to the same enrollment clock.
-            service = DecisionStream(sid, data['epoch'][actor], 'archive-clock', 0, actual.append)
+            service = stream_type(sid, data['epoch'][actor], 'archive-clock', 0, actual.append)
             for _, owner, revision, source, receipt, _, items in data['reads']:
                 if owner == actor:
                     service.ingest({'type': 'snapshot', 'binding': service.binding, 'revision': revision,
                                     'source_ns': source, 'complete': True, 'items': items}, receipt)
             expected = [(tick, {'A': a, 'B': b}, basis)
-                        for _, owner, mode, tick, _, a, b, basis in data['events']
-                        if owner == actor and mode == 'q3']
+                        for _, owner, captured_mode, tick, _, a, b, basis in data['events']
+                        if owner == actor and captured_mode == mode]
             if len(expected) != 150:
                 raise ValueError(f'{path.name}: incomplete capture')
             service.advance(expected[-1][0])

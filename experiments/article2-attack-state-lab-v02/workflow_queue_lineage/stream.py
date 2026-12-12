@@ -15,11 +15,14 @@ VERSION = 'W-Q3-local-stream/1'
 
 
 class DecisionStream:
+    version = VERSION
+    observer = Session
+
     def __init__(self, sid, epoch, boot, origin_ns, emit):
         if not boot or type(origin_ns) is not int or origin_ns < 0:
             raise ValueError('invalid clock binding')
         self.binding = (sid, epoch, boot, 'CLOCK_MONOTONIC', origin_ns)
-        self.session = Session(sid, epoch)
+        self.session = self.observer(sid, epoch)
         self.emit = emit
         self.next_tick = origin_ns + PERIOD_NS
         self.stopped = False
@@ -27,8 +30,8 @@ class DecisionStream:
     def advance(self, now):
         while not self.stopped and self.next_tick <= now:
             row = self.session.decide(self.next_tick)
-            self.emit({'type':'decision', 'version':VERSION, 'binding':self.binding, 'tick_ns':self.next_tick,
-                       'point':row['point'], 'basis':row['basis']})
+            self.emit({'type': 'decision', 'version': self.version, 'binding': self.binding,
+                       'tick_ns': self.next_tick, **row})
             self.next_tick += PERIOD_NS
 
     def ingest(self, event, now):
@@ -55,8 +58,8 @@ class DecisionStream:
                                     stamp, now, event.get('items'), complete=event.get('complete'))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(stream_type=DecisionStream):
+    parser = argparse.ArgumentParser(description=f'Periodic local operator output for {stream_type.version}')
     parser.add_argument('--sid', required=True)
     parser.add_argument('--epoch', required=True)
     parser.add_argument('--boot', help='local clock boot identifier (automatically read on Linux)')
@@ -68,11 +71,11 @@ def main():
             parser.error('specify --boot for the local monotonic clock')
         boot = path.read_text().strip()
 
-    service = DecisionStream(args.sid, args.epoch, boot, time.monotonic_ns(), publish)
+    service = stream_type(args.sid, args.epoch, boot, time.monotonic_ns(), publish)
     pipe = os.fdopen(os.dup(sys.stdin.fileno()), 'rb', buffering=0)
     events = queue.Queue(maxsize=MAX_INPUT_MESSAGES)
     threading.Thread(target=read_lines, args=(pipe,events),daemon=True).start()
-    publish({'type':'ready','version':VERSION,'binding':service.binding,'period_ns':PERIOD_NS})
+    publish({'type':'ready','version':service.version,'binding':service.binding,'period_ns':PERIOD_NS})
     while not service.stopped:
         service.advance(time.monotonic_ns())
         try:
