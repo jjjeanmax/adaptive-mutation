@@ -57,9 +57,20 @@ class KBridgeTests(unittest.TestCase):
         self.assertEqual(replay.authorized_record()['logical_result']['refusals'],[]);self.assertEqual(len(r.source_quality.record()['actual_pairs']),22)
     def test_gap_dense_counts_frozen_snapshot_and_strict_tick_availability(self):
         q=self.gap[2].source_quality;v=q.record();self.assertEqual(len(v['actual_pairs']),20);before=v['actual_pairs'][3];after=v['actual_pairs'][4];self.assertEqual(before['planned_slot_index'],2);self.assertEqual(after['planned_slot_index'],5);self.assertEqual([x['planned_slot_index']for x in before['opportunities_snapshot']],list(range(3)))
-        event=next(e for e in v['memory_break_events']if e['kind']=='missed_nominal_source_opportunity');self.assertEqual(event['known_at_epoch'],after['available_epoch']);ident=self.identity(q)
+        events = v['memory_break_events']
+        event, = [e for e in events if e['kind'] == 'missed_nominal_source_opportunity'
+                  and e['planned_slot_index'] == before['planned_slot_index'] + 1]
+        boundary = event['known_at_epoch']
+        self.assertEqual(boundary, after['available_epoch'])
+        ident = self.identity(q)
         exact=q.assess(ident,before['available_epoch']);self.assertNotEqual(exact['latest_actual_query_index'],3);q.assess(ident,after['available_epoch']+.0001);self.assertEqual(q.assess(ident,before['available_epoch']),exact);self.assertFalse(exact['later_prefix_backfills_this_decision'])
-        self.assertEqual(q.breaks_between(ident,event['known_at_epoch']-1,event['known_at_epoch']),[]);self.assertTrue(q.breaks_between(ident,event['known_at_epoch'],event['known_at_epoch']+2))
+        # A previous pair can publish its own late-prefix recovery during the preceding second.
+        earlier = q.breaks_between(ident, boundary - 1, boundary)
+        later = q.breaks_between(ident, boundary, boundary + 2)
+        self.assertNotIn(event, earlier)
+        self.assertIn(event, later)
+        self.assertEqual(earlier, [e for e in events if boundary - 1 <= e['known_at_epoch'] < boundary])
+        self.assertEqual(later, [e for e in events if boundary <= e['known_at_epoch'] < boundary + 2])
     def test_source_scope_run_and_family_do_not_contaminate_other_streams(self):
         q=self.gap[2].source_quality;ident=self.identity(q);self.assertTrue(q.matches(ident));instant=q.record()['actual_pairs'][-1]['available_epoch']+1
         for changed in(dict(ident,source_family='api'),dict(ident,run_id='foreign-run'),dict(ident,session_source_epoch={**ident['session_source_epoch'],'producer_id':'foreign-source'})):
