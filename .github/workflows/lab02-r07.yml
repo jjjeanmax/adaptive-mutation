@@ -75,7 +75,7 @@ jobs:
           .venv/bin/python -B -m unittest workflow_phase_controlled.test_score
           .venv/bin/python -B -m workflow_phase_controlled.score
           .venv/bin/python -B -m workflow_phase_controlled.crosscheck
-          .venv/bin/python -B -m unittest workflow_phase_guard.test_estimator workflow_phase_guard.test_study workflow_phase_external.test_audit workflow_phase_scenario.test_evaluate
+          .venv/bin/python -B -m unittest workflow_phase_guard.test_estimator workflow_phase_guard.test_study workflow_phase_guard.test_consumer_guard workflow_phase_external.test_audit workflow_phase_scenario.test_evaluate
           .venv/bin/python -B -m workflow_phase_guard.score
           .venv/bin/python -B -m workflow_phase_guard.historical_check
       - name: Deployment boundary regressions
