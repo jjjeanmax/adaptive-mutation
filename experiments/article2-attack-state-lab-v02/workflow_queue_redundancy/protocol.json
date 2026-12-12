@@ -1,0 +1,19 @@
+{
+  "profile": "W-Q2-dual-local-queue/1",
+  "purpose": "Engineering qualification of a second local queue-reading path during a physical endpoint failure. No training or threshold selection.",
+  "work_target": "For each enrolled SID, A is a real three-page directory traversal, B is a real three-page block read. Ordinary calls of the same kind receive the same label. One-page requests and the other SID never create a positive label for this SID.",
+  "truth": "Observer external to dispatcher records brackets around caller function entry and return for every invocation, clock CLOCK_MONOTONIC. Within any definite three-page call the code is positive. Possible but not definite gives unknown, otherwise absent. Reject incomplete call inventory. Caller oracle is never an observer input.",
+  "source": "One real unprivileged work scheduler. Two UNIX datagram socketpairs with separate service threads and per-channel pinned source SID per entity. Four physically separate links for two entities. No independent scheduler, process, clock, host, or out-of-band coverage is claimed.",
+  "phases": ["ordinary","primary_cut","both_cut","reserve_wrong_sid","restored"],
+  "phase_ms": 1050,
+  "phases_detail": "For each SID physically close its primary service endpoint after processing a clean stop, retain the read endpoint and perform actual sends. Later close both reserve peers. Replace reserve links with new endpoints bound to the other real SID, leaving primary disconnected. Finally replace both endpoints with newly bound correct pairs. Keep all transition delays and skipped slots.",
+  "work_schedule": "In each phase and each SID start two three-page calls at +65 and +325 ms, code order AB/BA according to SID. Start two single-page requests of the same code at +595 and +605 ms, and one three-page call at +795 ms, code alternating across phase/SID. First page at +14 ms, final page of short, held, and last calls at +110, +205, +140 ms respectively; single-page requests execute +65 ms after entry. Includes simultaneous work in the other SID.",
+  "poll_period_ms": 4,
+  "tick_period_ms": 15,
+  "max_source_age_ms": 18,
+  "budget": "Two sequential observed transport reads per SID/slot, each with a 20 ms timeout. A transport timeout is a failure and the outstanding request is never accepted under the next sequence token.",
+  "selection": "Prefer a matching successful primary receipt; otherwise use a matching successful reserve. If neither validates, issue a failed sample at the time the final attempt completes. For primary-only, use its own actual receipt time. On foreign SID reject its entire reading. Old data and future receipts never revise a past tick.",
+  "decision": "Offline causal replay of the pinned W-Q2 streaming algorithm at the original 15 ms ticks, source available only after observed read and binding validation. Raw ages, resets and TRAIN-prevalence gap fallbacks remain unchanged. No online latency claim.",
+  "comparison": "Report TP FN FP TN, unknown-GT, fresh and fallback for A and B in each phase on every registered tick, plus combined table. Report tick pairs recovered/lost. Technical acceptance: both codes have at least one fewer FN with reserve in primary_cut; all physically failed readings and wrong SID responses denied; no fresh decisions in common-failure phases after the 18 ms grace and receipt of a failed poll; normal restored measurements resume. Empirical engineering counts only.",
+  "disclosure": "Input retention includes successful, failed and wrong-SID reads with anonymized SID aliases, monotonic relative ns, explicit receipt bounds, completed ordinary calls and actual phase-boundary times. No scores used to repeat the run. No attack, no attack context labels."
+}

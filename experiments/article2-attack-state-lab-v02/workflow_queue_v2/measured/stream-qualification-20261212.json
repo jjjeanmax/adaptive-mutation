@@ -1,0 +1,62 @@
+{
+  "binary_answers": 798,
+  "boot_id": "b43f4649-1224-443f-a107-013c06933f12",
+  "deployment_sha256": {
+    "positions.py": "95e28558a13bacc50777d7c75a40fdc0e4d6b9b029d4084c6712cc1967cab15f",
+    "qualify_stream_guest.py": "8849af4581fb54ac0c106a0001e23e9976933a542491616ec816177b877f87ba",
+    "queue_base_runtime.py": "352003f9d95ec8892dfd84f369a93ed4c42a1928dcf5cd724d5e7dc605d58214",
+    "runtime.py": "78edaee8bf8ca3cf41d591fd1220e1a7ca1851937655ff678d98ded11411a268",
+    "scheduler.py": "1233dc5fb78e10d89f59c2b60517000770c3b103fdeec53d41da2e98261ed74e",
+    "stream.py": "b677723e9a07a4334d5f8399fc56742dbf43f3a3f6f78d8873c2c21e2d58d87b",
+    "stream_qualification_workload.py": "ba1cc16d4ae93e0b626fbd96766915723b034c4621826234e555e267f7c69bf2",
+    "wq2-model.json": "193894e56edcd2655657655fb76cedd350b21422222cd80b25b961d5380818af",
+    "wq2-policy.json": "a196aeffb1fa0d7ecf46af108eaeda10dabe772327063bb64dc560cb1995aece"
+  },
+  "duplicate_ticks": 0,
+  "duration_to_stop_seconds": 5.997223281,
+  "expected_ticks_before_stop": 399,
+  "external_receiver_delay": {
+    "late_over_15ms": 0,
+    "max_ms": 9.594155,
+    "p50_ms": 0.56873,
+    "p95_ms": 0.856842
+  },
+  "extra_ticks_after_stop_send_began": 0,
+  "fallback_ticks": 133,
+  "first_fresh_tick_after_failure_s": 3.615,
+  "independent_decision_reconstruction_mismatches": 0,
+  "last_event": "stopped",
+  "missing_ticks_before_stop": 0,
+  "observed_ticks": 399,
+  "process_exit_status": 0,
+  "producer_delay": {
+    "late_over_15ms": 0,
+    "max_ms": 1.365927,
+    "p50_ms": 0.451998,
+    "p95_ms": 0.677616
+  },
+  "qualification": "Final retest after stream stdin reader changed from BufferedReader to a raw descriptor to honor explicit stop with the input writer held open. The writer deliberately remained open until the child exited. Previous 5ff91ca7 development smoke is archived separately.",
+  "qualification_receipt_sha256": "ab640ff5bf0c1801c4ee5bc5f82507df14ae028d1b2d4c280fdd428c876fd337",
+  "real_observer_failure": [
+    {
+      "errno": 111,
+      "ns": 10618001692003,
+      "type": "ConnectionRefusedError"
+    }
+  ],
+  "reasons": {
+    "fresh_queue": 266,
+    "no_received_sample": 26,
+    "queue_sample_failed": 107
+  },
+  "receiver_log_sha256": "316bc55ba5c5ee812b17c2ebb80d2dd56c947d60b92ba0014a149510a9d5525e",
+  "registered_and_foreign_three_page_calls": {
+    "foreign": 24,
+    "registered": 24
+  },
+  "run_id": "5698fdcb-e69b-4329-ac85-ad5d6948892c",
+  "scope": "One benign real stream/CLI reliability test. No ground-truth labels or accuracy estimate.",
+  "skipped_source_poll_slots": 2,
+  "source_receipts": 1001,
+  "source_receipts_sha256": "e01bda8bd0ca5ff43d40000cec3d352045b839a797932d7c7669773109c9edc9"
+}
