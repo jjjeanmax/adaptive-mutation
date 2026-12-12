@@ -83,7 +83,12 @@ jobs:
       - name: Replay the registered within-task trial and verify its de-identified journal
         run: |
           .venv/bin/python -B -m unittest workflow_phase_link_public.test_cert workflow_phase_link_trial.test_trial workflow_phase_link_trial.test_journal
-          .venv/bin/python -B -m workflow_phase_link_trial.score | diff -u workflow_phase_link_trial/result.json -
+          .venv/bin/python -B - <<'PY'
+          import json
+          from workflow_phase_link_trial.score import HERE, score
+          if score() != json.loads((HERE / "result.json").read_bytes()):
+              raise SystemExit("Replayed metrics differ from the recorded trial")
+          PY
           .venv/bin/python -B -m workflow_phase_link_trial.journal
       - name: Deployment boundary regressions
         shell: bash
