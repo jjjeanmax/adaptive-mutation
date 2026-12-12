@@ -1,0 +1,73 @@
+{
+  "archive": "https://zenodo.org/records/5789064/files/russellmitchell.zip",
+  "assumptions": [
+    "source seconds on gateway interpreted as UTC; cross-clock offset bound unreported",
+    "address allocation plus peer number is repeatable over the scenario",
+    "controller binding uses one run and one task UUID; gateway match is conditional on clock alignment and negotiated assignment",
+    "peer initiation to inactivity timeout measures gateway bookkeeping; retention or continuous reachability is unknown"
+  ],
+  "confirmed_corporate_incident": false,
+  "durations": {
+    "connect_action_us": 4291962,
+    "controller_connected_to_disconnect_state_commits_us": 5814045880,
+    "end_of_actual_network_connectivity": null,
+    "gateway_peer_to_timeout_elapsed_seconds_open_lower_upper": [
+      6064,
+      6066
+    ],
+    "gateway_peer_to_timeout_seconds_difference": 6065,
+    "gateway_records_matching_full_peer_endpoint": 51,
+    "timeout_author_labeled": false
+  },
+  "eligibility": {
+    "assigned_record_second_fully_inside_client_action": true,
+    "author_labeled_gateway_records": 28,
+    "author_labels": [
+      "attacker_vpn",
+      "foothold"
+    ],
+    "client_visible_tls_ids": 1,
+    "connect_task_ids": 1,
+    "control_runs_selected": 1,
+    "controller_nonempty_transition_ids": 55,
+    "controller_records": 509,
+    "direct_same_controller_run_or_task_id_in_gateway": false,
+    "gateway_records": 5537,
+    "identical_tls_ids_across_sources": 0,
+    "matching_assignment_and_overlapping_client_action": 1,
+    "selected_assignment_carries_both_authors_labels": true,
+    "selected_connect_records": 46,
+    "service_labeled_tls_ids": 1,
+    "service_records_with_matching_assignment_all_times": 23
+  },
+  "guard_decisions_measured": 0,
+  "lab02_phase_ground_truth": null,
+  "member_compressed_bytes_total": 144621,
+  "member_sha256": {
+    "authors_labels": "24a46d40bf7e6ca91ee9f25f499ab1f709e881271d6944173e157f607c0d8e0d",
+    "controller": "6026edd1b36b4710770018b13315b143b2e6c5b683b8bb539348f605c1800b94",
+    "gateway": "08042e1ad03874326960ef3eef91a50305009cb2e7afe88827750dd839701bb1"
+  },
+  "record": "https://zenodo.org/records/5789064",
+  "reference_source": "independent controller action and response; authors gateway annotations independently exported, derived from service log labeling rules",
+  "schema": "Lab02-AIT-documented-VPN-transition/1",
+  "scope": "one selected author-labeled action in one externally published simulated attack scenario",
+  "timeline_us_relative_to_client_action_begin": {
+    "client_begins_connect": 0,
+    "client_reports_connected": 4291962,
+    "controller_commits_connected_state": 17656964,
+    "controller_commits_disconnect_transition": 5831702843,
+    "gateway_inactivity_timeout_second": [
+      6064935226,
+      6065935226
+    ],
+    "gateway_peer_connection_second": [
+      -64774,
+      935226
+    ],
+    "gateway_unique_assignment_second": [
+      935226,
+      1935226
+    ]
+  }
+}

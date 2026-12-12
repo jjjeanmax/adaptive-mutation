@@ -1,0 +1,73 @@
+{
+  "schema": "lab02.lanl-event-audit/2",
+  "source": "https://csr.lanl.gov/data/cyber1/",
+  "doi": "10.17021/1179829",
+  "download_mirror": "https://lanl.ma.ic.ac.uk/data/cyber1/",
+  "population": "58 days of real corporate telemetry; marked activity comes from a red-team exercise.",
+  "author_clock": "De-identified seconds starting at 1; absolute calendar times withheld.",
+  "author_coverage": "Failed authentication is included only for users with a successful authentication somewhere in the dataset.",
+  "redteam": {
+    "file": "redteam.txt.gz",
+    "gzip_bytes": 4858,
+    "gzip_sha256": "e8ffba5383035389b0de67ccbe8ec61ba10d3cb4467e754cb9f5188b3d7a4aff",
+    "key": [
+      "second",
+      "user_at_domain",
+      "source_computer",
+      "destination_computer"
+    ],
+    "rows": 749,
+    "distinct_keys": 715,
+    "repeated_keys": 12,
+    "rows_in_repeated_keys": 46,
+    "excess_duplicate_rows": 34,
+    "minimum_second": 150885,
+    "maximum_second": 2557047
+  },
+  "auth_prefix": {
+    "file": "auth.txt.gz",
+    "file_gzip_bytes": 7626505167,
+    "prefix_gzip_bytes": 208666624,
+    "prefix_sha256": "bf4c2b4a5a552c217256cfbd8e4f807f1171e5e5ff03d10dcf1b3322a1c3d935",
+    "complete_rows": 29883261,
+    "minimum_second": 1,
+    "maximum_second": 152169,
+    "chronological_prefix_verified": true,
+    "window_seconds_inclusive": [
+      150885,
+      151485
+    ],
+    "stop_rule": "First 1 MiB boundary with a complete row later than earliest annotation + 600 seconds. Maximum 256 MiB.",
+    "window_closed": true,
+    "join_auth_fields_one_based": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "annotation_rows_in_window": 2,
+    "distinct_keys_in_window": 2,
+    "closed_annotation_rows": 2,
+    "closed_distinct_keys": 2,
+    "unscored_distinct_keys": 0,
+    "closed_keys_with_no_candidate": 0,
+    "closed_keys_with_one_candidate": 2,
+    "closed_keys_with_multiple_candidates": 0,
+    "matching_auth_rows": 2,
+    "counts_by_offset_and_multiplicity": [
+      {
+        "seconds_from_first_annotation": 0,
+        "annotation_rows_per_key": 1,
+        "auth_candidates_per_key": 1,
+        "distinct_keys": 1
+      },
+      {
+        "seconds_from_first_annotation": 151,
+        "annotation_rows_per_key": 1,
+        "auth_candidates_per_key": 1,
+        "distinct_keys": 1
+      }
+    ]
+  },
+  "interpretation": "Red-team rows mark authentication events. Missing labels do not establish benign activity. Session/task phases, execution intervals and q0 controls cannot be scored from this audit."
+}

@@ -1,0 +1,58 @@
+{
+  "episode_1999": {
+    "detection_rows": 1400,
+    "example": {
+      "detection_rows_for_instance": 3,
+      "distinct_observed_time_intervals_s": [
+        [
+          0,
+          1
+        ],
+        [
+          616,
+          617
+        ],
+        [
+          1231,
+          1232
+        ]
+      ],
+      "incident_scoring_duration_s": 1232
+    },
+    "identical_instance_keys_in_both_lists": 201,
+    "identification_instances": 201,
+    "instances_containing_every_reported_segment": 174,
+    "instances_passing_diagnostic_example_filter": 29,
+    "instances_with_multiple_detection_rows": 115,
+    "instances_with_same_first_start": 198,
+    "instances_with_same_last_end": 175
+  },
+  "ground_truth_within_session_phase": null,
+  "guard_decisions_scored": 0,
+  "independently_observed_child_task_id": null,
+  "schema": "Lab02-MIT-1998-session-and-1999-episode-link/1",
+  "scope": "1998 has file-local session identifiers. 1999 has scoring-instance identifiers across two tables, both produced by the same evaluator. Multiple session intervals share a single instance key. These are different releases and no cross-year identity join was performed.",
+  "scoring_semantics": "https://archive.ll.mit.edu/ideval/docs/id99-eval-ll.html",
+  "selection": "First identification-file entry with 2 to 5 nonoverlapping distinct positive-length intervals and matching outer bounds; illustrative post hoc, not prevalence or validation.",
+  "session_1998": {
+    "benign_labels_inferred_from_unannotated_test_file": 0,
+    "distinct_numeric_row_ids": 393,
+    "file": "first Monday, week one test BSM session index",
+    "rows": 393,
+    "rows_with_dash_in_name_field": 393
+  },
+  "sources": {
+    "detection_1999": {
+      "sha256": "1096218e9656c4d293d4f0fb2fb5487675658699240a08459ce1fb39c384e061",
+      "url": "https://archive.ll.mit.edu/ideval/files/master-listfile-condensed.txt"
+    },
+    "identification_1999": {
+      "sha256": "a846461887d3d9f9203137d631ac001648b9ecec97d21c4edc88ee19db5e9335",
+      "url": "https://archive.ll.mit.edu/ideval/files/master_identifications.list"
+    },
+    "session_1998": {
+      "sha256": "7dbba58ba19ed2680856e407297af3668d7349c733a4b3e068e20a3c203d3d24",
+      "url": "https://archive.ll.mit.edu/ideval/data/1998/testing/week1/monday/bsm.list.gz"
+    }
+  }
+}
