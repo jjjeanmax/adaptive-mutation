@@ -1,0 +1,12 @@
+{
+  "profile": "W-Q2",
+  "source_contract": "operational_queue/v1",
+  "target": "The original W-Q1 operational per-session A/B three-page work target, regardless of controller origin, with unchanged negative multi-operation and foreign-session controls.",
+  "selection": "Q2 design and feature selection declared while the original W-Q1 TEST labels were withheld. No W-Q1 TEST group enters fitting, calibration or threshold selection. Reuse disjoint original TRAIN/CALIBRATION/POLICY cohorts, and run a separately registered fresh 20-group TEST.",
+  "features": ["a","b","a_depth","b_depth","a_peak","b_peak"],
+  "memory": "At each original decision tick consume every receipt delivered strictly earlier in the current enrolled process. While current resource outstanding count >0, record the largest observed transaction depth since the start of its contiguous positive segment. A measured zero resets only that resource. Failed receipt, skipped scheduled poll slot, first receipt of a new session, or inter-receipt gap >18 ms resets both. If the latest sample is unavailable, failed or older than 18 ms, issue TRAIN prevalence only and discard history. The first valid observation after a gap starts a new segment with its own depth. Neither configured request length nor controller role/lifecycle enters these features.",
+  "fit": "Same as W-Q1: unweighted per-code L2 LR C=1, max_iter=3000, tol=1e-8, numeric values and availability masks, TRAIN-only StandardScaler and medians, known supported positive/negative groups at least five on TRAIN and CAL. Each CAL temperature bounded [.2,8], tol=1e-8, no TEST data.",
+  "policy": "Per code, scan 0..1 in steps .05, apply >= threshold, maximize hits with <=5% wholly negative sessions ever marked; then correct known ticks, fewer false sessions, lower threshold. On source gap TRAIN known-eligible prevalence, measured probability null. The 100% issuance/90% recall/5% whole-session FP empirical gate, original 15ms deadline and secondary strata unchanged.",
+  "baselines": "Fixed A/B peak>=2 (zero on gaps), raw outstanding>0, raw current maximum depth>=2 and always absent.",
+  "scope": "One instrumented benign Linux scheduler; fresh data, no security action."
+}

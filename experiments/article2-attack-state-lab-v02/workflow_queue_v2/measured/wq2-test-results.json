@@ -1,0 +1,1152 @@
+{
+  "active_session_timing": {
+    "A": {
+      "confirmed_active_sessions": 80,
+      "detected_on_known_active_tick": 80,
+      "missed_all_known_active_ticks": 0,
+      "no_known_active_tick": 0,
+      "sessions_with_known_active_tick": 80,
+      "timely_detected_on_known_active_tick": 80
+    },
+    "B": {
+      "confirmed_active_sessions": 80,
+      "detected_on_known_active_tick": 78,
+      "missed_all_known_active_ticks": 0,
+      "no_known_active_tick": 2,
+      "sessions_with_known_active_tick": 78,
+      "timely_detected_on_known_active_tick": 78
+    }
+  },
+  "empirical_recall_and_session_fp_and_point_issuance_pass": true,
+  "groups": 20,
+  "issued_binary_answers": 6720,
+  "labeled_dataset_sha256": "c2c5eb2742d8ea6cda31ac7f4cce32e5b6307b78ad6a36880c3e1057d6c459b0",
+  "live_issue": {
+    "binary_mismatches": 0,
+    "compute_time_nearest_rank": {
+      "p100_ms": 0.584199,
+      "p50_ms": 0.037948,
+      "p95_ms": 0.065743,
+      "p99_ms": 0.097788
+    },
+    "deadline_from_original_tick_ns": 15000000,
+    "issue_delay_nearest_rank": {
+      "p100_ms": 3.379389,
+      "p50_ms": 0.334342,
+      "p95_ms": 0.667978,
+      "p99_ms": 0.978158
+    },
+    "kind": "decision returned inside consumer on shared Linux guest CLOCK_MONOTONIC",
+    "late_ticks": 0,
+    "max_abs_probability_difference": 0.0,
+    "probability_abs_tolerance": 1e-12,
+    "timely_ticks": 3360
+  },
+  "methods": {
+    "W-Q2": {
+      "A": {
+        "sessions": {
+          "FN": 0,
+          "FP": 3,
+          "TN": 77,
+          "TP": 80,
+          "error_on_known": 0.01875,
+          "false_positive_rate_on_known_absent": 0.0375,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 21,
+          "FP": 21,
+          "TN": 2756,
+          "TP": 562,
+          "error_on_known": 0.0125,
+          "false_positive_rate_on_known_absent": 0.007562117392870004,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.9639794168096055,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "B": {
+        "sessions": {
+          "FN": 0,
+          "FP": 3,
+          "TN": 77,
+          "TP": 80,
+          "error_on_known": 0.01875,
+          "false_positive_rate_on_known_absent": 0.0375,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 17,
+          "FP": 16,
+          "TN": 2730,
+          "TP": 562,
+          "error_on_known": 0.009924812030075189,
+          "false_positive_rate_on_known_absent": 0.005826656955571741,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.9706390328151986,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      }
+    },
+    "always_absent": {
+      "A": {
+        "sessions": {
+          "FN": 80,
+          "FP": 0,
+          "TN": 80,
+          "TP": 0,
+          "error_on_known": 0.5,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 0.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 583,
+          "FP": 0,
+          "TN": 2777,
+          "TP": 0,
+          "error_on_known": 0.17351190476190476,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "B": {
+        "sessions": {
+          "FN": 80,
+          "FP": 0,
+          "TN": 80,
+          "TP": 0,
+          "error_on_known": 0.5,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 0.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 579,
+          "FP": 0,
+          "TN": 2746,
+          "TP": 0,
+          "error_on_known": 0.17413533834586467,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.0,
+          "truth_unknown_answer_0": 35,
+          "truth_unknown_answer_1": 0
+        }
+      }
+    },
+    "any_outstanding": {
+      "A": {
+        "sessions": {
+          "FN": 0,
+          "FP": 31,
+          "TN": 49,
+          "TP": 80,
+          "error_on_known": 0.19375,
+          "false_positive_rate_on_known_absent": 0.3875,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 21,
+          "FP": 98,
+          "TN": 2679,
+          "TP": 562,
+          "error_on_known": 0.035416666666666666,
+          "false_positive_rate_on_known_absent": 0.03528988116672668,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.9639794168096055,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "B": {
+        "sessions": {
+          "FN": 0,
+          "FP": 25,
+          "TN": 55,
+          "TP": 80,
+          "error_on_known": 0.15625,
+          "false_positive_rate_on_known_absent": 0.3125,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 17,
+          "FP": 80,
+          "TN": 2666,
+          "TP": 562,
+          "error_on_known": 0.02917293233082707,
+          "false_positive_rate_on_known_absent": 0.029133284777858703,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.9706390328151986,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      }
+    },
+    "max_depth_at_least_two": {
+      "A": {
+        "sessions": {
+          "FN": 0,
+          "FP": 1,
+          "TN": 79,
+          "TP": 80,
+          "error_on_known": 0.00625,
+          "false_positive_rate_on_known_absent": 0.0125,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 294,
+          "FP": 1,
+          "TN": 2776,
+          "TP": 289,
+          "error_on_known": 0.08779761904761904,
+          "false_positive_rate_on_known_absent": 0.00036010082823190496,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.4957118353344768,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "B": {
+        "sessions": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 80,
+          "TP": 80,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 299,
+          "FP": 0,
+          "TN": 2746,
+          "TP": 280,
+          "error_on_known": 0.08992481203007519,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.4835924006908463,
+          "truth_unknown_answer_0": 31,
+          "truth_unknown_answer_1": 4
+        }
+      }
+    },
+    "paired_W-Q1": {
+      "A": {
+        "sessions": {
+          "FN": 0,
+          "FP": 1,
+          "TN": 79,
+          "TP": 80,
+          "error_on_known": 0.00625,
+          "false_positive_rate_on_known_absent": 0.0125,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 284,
+          "FP": 1,
+          "TN": 2776,
+          "TP": 299,
+          "error_on_known": 0.08482142857142858,
+          "false_positive_rate_on_known_absent": 0.00036010082823190496,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.5128644939965694,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "B": {
+        "sessions": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 80,
+          "TP": 80,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 253,
+          "FP": 0,
+          "TN": 2746,
+          "TP": 326,
+          "error_on_known": 0.07609022556390978,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.5630397236614854,
+          "truth_unknown_answer_0": 31,
+          "truth_unknown_answer_1": 4
+        }
+      }
+    },
+    "peak_at_least_two": {
+      "A": {
+        "sessions": {
+          "FN": 0,
+          "FP": 3,
+          "TN": 77,
+          "TP": 80,
+          "error_on_known": 0.01875,
+          "false_positive_rate_on_known_absent": 0.0375,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 21,
+          "FP": 21,
+          "TN": 2756,
+          "TP": 562,
+          "error_on_known": 0.0125,
+          "false_positive_rate_on_known_absent": 0.007562117392870004,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.9639794168096055,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "B": {
+        "sessions": {
+          "FN": 0,
+          "FP": 3,
+          "TN": 77,
+          "TP": 80,
+          "error_on_known": 0.01875,
+          "false_positive_rate_on_known_absent": 0.0375,
+          "issued": 160,
+          "known": 160,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "ticks": {
+          "FN": 17,
+          "FP": 16,
+          "TN": 2730,
+          "TP": 562,
+          "error_on_known": 0.009924812030075189,
+          "false_positive_rate_on_known_absent": 0.005826656955571741,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.9706390328151986,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      }
+    }
+  },
+  "model_sha256": "193894e56edcd2655657655fb76cedd350b21422222cd80b25b961d5380818af",
+  "paired_known_ticks": {
+    "A": {
+      "truth0_Q10_Q20": 2756,
+      "truth0_Q10_Q21": 20,
+      "truth0_Q11_Q20": 0,
+      "truth0_Q11_Q21": 1,
+      "truth1_Q10_Q20": 21,
+      "truth1_Q10_Q21": 263,
+      "truth1_Q11_Q20": 0,
+      "truth1_Q11_Q21": 299
+    },
+    "B": {
+      "truth0_Q10_Q20": 2730,
+      "truth0_Q10_Q21": 16,
+      "truth0_Q11_Q20": 0,
+      "truth0_Q11_Q21": 0,
+      "truth1_Q10_Q20": 17,
+      "truth1_Q10_Q21": 236,
+      "truth1_Q11_Q20": 0,
+      "truth1_Q11_Q21": 326
+    }
+  },
+  "paired_predictions_sha256": "51b950ad7095d51a23b9d78625af473323812f6620e6b2e20768bf72916fc5db",
+  "paired_sessions": {
+    "A": {
+      "truth0_Q10_Q20": 77,
+      "truth0_Q10_Q21": 2,
+      "truth0_Q11_Q20": 0,
+      "truth0_Q11_Q21": 1,
+      "truth1_Q10_Q20": 0,
+      "truth1_Q10_Q21": 0,
+      "truth1_Q11_Q20": 0,
+      "truth1_Q11_Q21": 80
+    },
+    "B": {
+      "truth0_Q10_Q20": 77,
+      "truth0_Q10_Q21": 3,
+      "truth0_Q11_Q20": 0,
+      "truth0_Q11_Q21": 0,
+      "truth1_Q10_Q20": 0,
+      "truth1_Q10_Q21": 0,
+      "truth1_Q11_Q20": 0,
+      "truth1_Q11_Q21": 80
+    }
+  },
+  "paired_source_dataset_sha256": "9006d93e36712de1f76b6fb971ec8b269cc4b2471e58c424d0cc87a6f3183080",
+  "per_code": {
+    "A": {
+      "concurrent_codes": {
+        "0_active": {
+          "FN": 0,
+          "FP": 19,
+          "TN": 2289,
+          "TP": 0,
+          "error_on_known": 0.008232235701906412,
+          "false_positive_rate_on_known_absent": 0.008232235701906412,
+          "issued": 2308,
+          "known": 2308,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "1_active": {
+          "FN": 15,
+          "FP": 2,
+          "TN": 453,
+          "TP": 423,
+          "error_on_known": 0.019036954087346025,
+          "false_positive_rate_on_known_absent": 0.004395604395604396,
+          "issued": 893,
+          "known": 893,
+          "recall_on_known_active": 0.9657534246575342,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "2_active": {
+          "FN": 6,
+          "FP": 0,
+          "TN": 0,
+          "TP": 118,
+          "error_on_known": 0.04838709677419355,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 124,
+          "known": 124,
+          "recall_on_known_active": 0.9516129032258065,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "unknown": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 14,
+          "TP": 21,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 35,
+          "known": 35,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "deadline": {
+        "timely": {
+          "FN": 21,
+          "FP": 21,
+          "TN": 2756,
+          "TP": 562,
+          "error_on_known": 0.0125,
+          "false_positive_rate_on_known_absent": 0.007562117392870004,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.9639794168096055,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "nominal_duration": {
+        "165ms": {
+          "FN": 9,
+          "FP": 12,
+          "TN": 1228,
+          "TP": 431,
+          "error_on_known": 0.0125,
+          "false_positive_rate_on_known_absent": 0.00967741935483871,
+          "issued": 1680,
+          "known": 1680,
+          "recall_on_known_active": 0.9795454545454545,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "50ms": {
+          "FN": 12,
+          "FP": 9,
+          "TN": 1528,
+          "TP": 131,
+          "error_on_known": 0.0125,
+          "false_positive_rate_on_known_absent": 0.005855562784645413,
+          "issued": 1680,
+          "known": 1680,
+          "recall_on_known_active": 0.916083916083916,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "registered_control": {
+        "callbacks": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 672,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 672,
+          "known": 672,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "incidental_batch": {
+          "FN": 12,
+          "FP": 5,
+          "TN": 692,
+          "TP": 131,
+          "error_on_known": 0.02023809523809524,
+          "false_positive_rate_on_known_absent": 0.007173601147776184,
+          "issued": 840,
+          "known": 840,
+          "recall_on_known_active": 0.916083916083916,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "metadata_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 336,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 336,
+          "known": 336,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "postread_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 336,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 336,
+          "known": 336,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "registered": {
+          "FN": 9,
+          "FP": 7,
+          "TN": 393,
+          "TP": 431,
+          "error_on_known": 0.01904761904761905,
+          "false_positive_rate_on_known_absent": 0.0175,
+          "issued": 840,
+          "known": 840,
+          "recall_on_known_active": 0.9795454545454545,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "two_then_one": {
+          "FN": 0,
+          "FP": 9,
+          "TN": 327,
+          "TP": 0,
+          "error_on_known": 0.026785714285714284,
+          "false_positive_rate_on_known_absent": 0.026785714285714284,
+          "issued": 336,
+          "known": 336,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "same_code_active_intervals": {
+        "0": {
+          "FN": 0,
+          "FP": 21,
+          "TN": 2756,
+          "TP": 0,
+          "error_on_known": 0.007562117392870004,
+          "false_positive_rate_on_known_absent": 0.007562117392870004,
+          "issued": 2777,
+          "known": 2777,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "1": {
+          "FN": 21,
+          "FP": 0,
+          "TN": 0,
+          "TP": 538,
+          "error_on_known": 0.03756708407871199,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 559,
+          "known": 559,
+          "recall_on_known_active": 0.962432915921288,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "2": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 24,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 24,
+          "known": 24,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "session_control": {
+        "callbacks": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 32,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 32,
+          "known": 32,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "incidental_batch": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 40,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 40,
+          "known": 40,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "metadata_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 16,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 16,
+          "known": 16,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "postread_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 16,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 16,
+          "known": 16,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "registered": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 40,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 40,
+          "known": 40,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "two_then_one": {
+          "FN": 0,
+          "FP": 3,
+          "TN": 13,
+          "TP": 0,
+          "error_on_known": 0.1875,
+          "false_positive_rate_on_known_absent": 0.1875,
+          "issued": 16,
+          "known": 16,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "source": {
+        "fresh": {
+          "FN": 21,
+          "FP": 21,
+          "TN": 2756,
+          "TP": 562,
+          "error_on_known": 0.0125,
+          "false_positive_rate_on_known_absent": 0.007562117392870004,
+          "issued": 3360,
+          "known": 3360,
+          "recall_on_known_active": 0.9639794168096055,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "source_age": {
+        "0_to_4ms": {
+          "FN": 21,
+          "FP": 21,
+          "TN": 2747,
+          "TP": 562,
+          "error_on_known": 0.012533572068039392,
+          "false_positive_rate_on_known_absent": 0.007586705202312138,
+          "issued": 3351,
+          "known": 3351,
+          "recall_on_known_active": 0.9639794168096055,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "4_to_8ms": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 9,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 9,
+          "known": 9,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      }
+    },
+    "B": {
+      "concurrent_codes": {
+        "0_active": {
+          "FN": 0,
+          "FP": 12,
+          "TN": 2296,
+          "TP": 0,
+          "error_on_known": 0.005199306759098787,
+          "false_positive_rate_on_known_absent": 0.005199306759098787,
+          "issued": 2308,
+          "known": 2308,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "1_active": {
+          "FN": 12,
+          "FP": 4,
+          "TN": 434,
+          "TP": 443,
+          "error_on_known": 0.01791713325867861,
+          "false_positive_rate_on_known_absent": 0.0091324200913242,
+          "issued": 893,
+          "known": 893,
+          "recall_on_known_active": 0.9736263736263736,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "2_active": {
+          "FN": 5,
+          "FP": 0,
+          "TN": 0,
+          "TP": 119,
+          "error_on_known": 0.04032258064516129,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 124,
+          "known": 124,
+          "recall_on_known_active": 0.9596774193548387,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "unknown": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 0,
+          "error_on_known": null,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 35,
+          "known": 0,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      },
+      "deadline": {
+        "timely": {
+          "FN": 17,
+          "FP": 16,
+          "TN": 2730,
+          "TP": 562,
+          "error_on_known": 0.009924812030075189,
+          "false_positive_rate_on_known_absent": 0.005826656955571741,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.9706390328151986,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      },
+      "nominal_duration": {
+        "165ms": {
+          "FN": 8,
+          "FP": 11,
+          "TN": 1219,
+          "TP": 442,
+          "error_on_known": 0.01130952380952381,
+          "false_positive_rate_on_known_absent": 0.00894308943089431,
+          "issued": 1680,
+          "known": 1680,
+          "recall_on_known_active": 0.9822222222222222,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "50ms": {
+          "FN": 9,
+          "FP": 5,
+          "TN": 1511,
+          "TP": 120,
+          "error_on_known": 0.00851063829787234,
+          "false_positive_rate_on_known_absent": 0.0032981530343007917,
+          "issued": 1680,
+          "known": 1645,
+          "recall_on_known_active": 0.9302325581395349,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      },
+      "registered_control": {
+        "callbacks": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 672,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 672,
+          "known": 672,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "incidental_batch": {
+          "FN": 8,
+          "FP": 5,
+          "TN": 385,
+          "TP": 442,
+          "error_on_known": 0.015476190476190477,
+          "false_positive_rate_on_known_absent": 0.01282051282051282,
+          "issued": 840,
+          "known": 840,
+          "recall_on_known_active": 0.9822222222222222,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "metadata_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 336,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 336,
+          "known": 336,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "postread_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 336,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 336,
+          "known": 336,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "registered": {
+          "FN": 9,
+          "FP": 2,
+          "TN": 674,
+          "TP": 120,
+          "error_on_known": 0.013664596273291925,
+          "false_positive_rate_on_known_absent": 0.0029585798816568047,
+          "issued": 840,
+          "known": 805,
+          "recall_on_known_active": 0.9302325581395349,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        },
+        "two_then_one": {
+          "FN": 0,
+          "FP": 9,
+          "TN": 327,
+          "TP": 0,
+          "error_on_known": 0.026785714285714284,
+          "false_positive_rate_on_known_absent": 0.026785714285714284,
+          "issued": 336,
+          "known": 336,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "same_code_active_intervals": {
+        "0": {
+          "FN": 0,
+          "FP": 16,
+          "TN": 2730,
+          "TP": 0,
+          "error_on_known": 0.005826656955571741,
+          "false_positive_rate_on_known_absent": 0.005826656955571741,
+          "issued": 2746,
+          "known": 2746,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "1": {
+          "FN": 17,
+          "FP": 0,
+          "TN": 0,
+          "TP": 462,
+          "error_on_known": 0.03549060542797495,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 479,
+          "known": 479,
+          "recall_on_known_active": 0.964509394572025,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "2": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 100,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 100,
+          "known": 100,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "unknown": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 0,
+          "error_on_known": null,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 35,
+          "known": 0,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      },
+      "session_control": {
+        "callbacks": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 32,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 32,
+          "known": 32,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "incidental_batch": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 40,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 40,
+          "known": 40,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "metadata_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 16,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 16,
+          "known": 16,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "postread_twin": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 16,
+          "TP": 0,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 16,
+          "known": 16,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "registered": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 0,
+          "TP": 40,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": null,
+          "issued": 40,
+          "known": 40,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        },
+        "two_then_one": {
+          "FN": 0,
+          "FP": 3,
+          "TN": 13,
+          "TP": 0,
+          "error_on_known": 0.1875,
+          "false_positive_rate_on_known_absent": 0.1875,
+          "issued": 16,
+          "known": 16,
+          "recall_on_known_active": null,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      },
+      "source": {
+        "fresh": {
+          "FN": 17,
+          "FP": 16,
+          "TN": 2730,
+          "TP": 562,
+          "error_on_known": 0.009924812030075189,
+          "false_positive_rate_on_known_absent": 0.005826656955571741,
+          "issued": 3360,
+          "known": 3325,
+          "recall_on_known_active": 0.9706390328151986,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        }
+      },
+      "source_age": {
+        "0_to_4ms": {
+          "FN": 17,
+          "FP": 16,
+          "TN": 2723,
+          "TP": 560,
+          "error_on_known": 0.009951749095295536,
+          "false_positive_rate_on_known_absent": 0.005841548010222709,
+          "issued": 3351,
+          "known": 3316,
+          "recall_on_known_active": 0.9705372616984402,
+          "truth_unknown_answer_0": 27,
+          "truth_unknown_answer_1": 8
+        },
+        "4_to_8ms": {
+          "FN": 0,
+          "FP": 0,
+          "TN": 7,
+          "TP": 2,
+          "error_on_known": 0.0,
+          "false_positive_rate_on_known_absent": 0.0,
+          "issued": 9,
+          "known": 9,
+          "recall_on_known_active": 1.0,
+          "truth_unknown_answer_0": 0,
+          "truth_unknown_answer_1": 0
+        }
+      }
+    }
+  },
+  "policy_sha256": "a196aeffb1fa0d7ecf46af108eaeda10dabe772327063bb64dc560cb1995aece",
+  "predictions_sha256": "c2101bd7dfec8be9434af62a9badea3a4b2be103693198c55ac1a53b37497666",
+  "profile": "W-Q2",
+  "registered_ticks": 3360,
+  "registration_sha256": "0904fabd7cc5d50e6536863438d9f5dfb2bfbfc27161a78b6cdc29086279a393",
+  "run_id": "f0f380e1-d005-4dd3-8dda-9ab7b8cdfd2a",
+  "sessions": 160,
+  "source_dataset_sha256": "9726e6c3ad9e8ec123e3d08fda097bc4d2cd9ff8af914b7143cb48db63a15d40",
+  "verifier_sha256": "5daed51a9bf087fd6ed4e38bfe93d5c7a7fd1cad280ce24a9ac74cd995214179"
+}
