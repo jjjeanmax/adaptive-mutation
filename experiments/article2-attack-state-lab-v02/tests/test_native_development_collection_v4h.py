@@ -277,6 +277,9 @@ class NativeCollectionV4hTests(unittest.TestCase):
 
     def test_prefix_original_factories_never_backdate_actual_writer_or_final_drain(self):
         import development_prefix_replay_v4h as prefix
+        # Bracket the simulated source read with both virtual wire legs, as in
+        # the I/J prefix fixtures. Coincident timestamps can miss by one epoch ULP.
+        self.f.software_wire_transit_seconds=.001
         result=self.collect();self.assert_complete(result)
         with patch.object(collection,'_providers',return_value=engine):
             recipe=prefix.build_prefix_reservation(result.directory,family='native_delegated',verification_pins=self.pins(result))
