@@ -28,6 +28,16 @@ NATIVE_FEATURE_NAMES = (
     'observed_fact_count', 'observed_inventory_count', 'observed_collection_count',
     'latest_fact_age_upper_s', 'latest_inventory_age_upper_s', 'latest_collection_age_upper_s')
 SOFTWARE_NUMERICAL_FEATURE_SCHEMA = 'SOFTWARE_numeric_head_features_v5'
+FD_SCHEMA_ID = 'W5-owned-linux-fd-counts-v1'
+FD_SCHEMA = {
+    'feature_names': ('directory_fd_count', 'file_fd_count'),
+    'source_contract_version': 'owned-linux-pid-fd-observer-v1',
+    'target_contract_version': 'independent-controller-task-interval-v1',
+    'source_families': ('owned_linux_fd',),
+    'dataset_origins': ('measured_owned_linux_process_descriptors',),
+    'software_only': False,
+    'semantics': 'Two counts from the last eligible observer sample of an enrolled process.'
+}
 IDENTITY_KEYS = ('source_family', 'initiating_entity_id', 'parent_server_session_id',
     'session_epoch_id', 'target_scope_id', 'experiment_run_id', 'reference_clock_id')
 SPLITS = frozenset(('TRAIN', 'CALIBRATION', 'POLICY', 'TEST'))
@@ -187,6 +197,23 @@ class WorkflowDevDatasetV5:
     @property
     def software_fixture(self):
         return self.record()['software_fixture']
+
+
+def build_owned_linux_fd_dataset(root, split, *, with_truth=False):
+    """Admit only the measured FD observer's registered on-disk input format."""
+    from workflow_fd_v1.admission import read_partition
+
+    rows, provenance = read_partition(root, split, with_truth=with_truth)
+    names = FD_SCHEMA['feature_names']
+    return WorkflowDevDatasetV5({
+        'schema_version': 5, 'kind': 'measured_linux_fd_workflow_dataset',
+        'software_fixture': False, 'origin': FD_SCHEMA['dataset_origins'][0],
+        'feature_schema_id': FD_SCHEMA_ID, 'feature_names': list(names),
+        'source_contract_version': FD_SCHEMA['source_contract_version'],
+        'target_contract_version': FD_SCHEMA['target_contract_version'],
+        'codes': ['A', 'B'], 'rows': _checked_rows(rows, names, ('A', 'B')),
+        'provenance': provenance, 'implementation_sha256': MODULE_SHA
+    }, _authority=_TOKEN)
 
 
 def build_software_numerical_fixture(*, rows, feature_names, codes, feature_schema_id,

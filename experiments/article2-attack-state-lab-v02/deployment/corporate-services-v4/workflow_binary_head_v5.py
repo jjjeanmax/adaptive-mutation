@@ -33,6 +33,7 @@ _FORBIDDEN = frozenset(('Y', 'm_GT', 'role', 'intent', 'attack_label', 'planned_
 # This is a closed reviewed registry, not a user-registerable name blacklist.
 # New actual extractors need their own admission, schema entry and code review.
 _FEATURE_SCHEMAS = {
+    datasets.FD_SCHEMA_ID: datasets.FD_SCHEMA,
     'W5-native-finite-positive-prefix-count-and-age-v1': {
         'feature_names': ('observed_fact_count', 'observed_inventory_count',
             'observed_collection_count', 'latest_fact_age_upper_s',
@@ -294,6 +295,22 @@ class WorkflowBinaryHeadV5:
         need(hashlib.sha256(Path(datasets.__file__).read_bytes()).hexdigest() == value['dataset_module_sha256'],
              'workflow_dataset_implementation_changed')
         return value
+
+    @classmethod
+    def restore_fd_model(cls, raw, expected_sha256):
+        """Reload a trusted, independently pinned calibrated FD study artifact."""
+        need(isinstance(raw, bytes) and hashlib.sha256(raw).hexdigest() == expected_sha256,
+             'pinned_model_file_required')
+        value = json.loads(raw)
+        need(value['kind'] == KIND and value['software_fixture'] is False
+             and value['configuration']['feature_schema_id'] == datasets.FD_SCHEMA_ID
+             and value['module_sha256'] == MODULE_SHA and value['calibration'] is not None
+             and value['closed_feature_schema_sha256'] == _sha(datasets.FD_SCHEMA)
+             and value['feature_names'] == list(datasets.FD_SCHEMA['feature_names'])
+             and value['codes'] == ['A', 'B'], 'unexpected_FD_model_format_or_implementation')
+        restored = cls(value, _authority=_TOKEN)
+        restored.record()
+        return restored
 
     def predict(self, dataset, *, allow_software_fixture=False):
         artifact = self.record()
