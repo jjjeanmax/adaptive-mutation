@@ -1,5 +1,15 @@
 # Article versions
 
+## Статья 2 и Lab02
+
+Рабочая редакция v0.27 описывает оценивание двух видов работы сеанса по состоянию очереди. Экспериментальное приложение v1.1 разбирает ошибки на независимом TEST и измерения в EVE-NG при отключении каналов телеметрии. Проверка на независимо подтверждённых инцидентах остаётся открытой.
+
+- Рукопись v0.27. [PDF](article2.v0.27.pdf) · [Word](article2.v0.27.docx)
+- Экспериментальное приложение v1.1. [PDF](article2.v0.27_lab02_appendix.v1.1.pdf) · [Word](article2.v0.27_lab02_appendix.v1.1.docx)
+- [Обзор экспериментов Lab02](../experiments/article2-attack-state-lab-v02/README.md) · [Обученные веса и результаты TEST](../experiments/article2-attack-state-lab-v02/workflow_queue_v2/measured) · [Проверка резервного канала](../experiments/article2-attack-state-lab-v02/workflow_queue_redundancy_live)
+
+## Early article versions
+
 Working title:
 
 **«Модель адаптивного управления динамической мутацией инфраструктуры информационной системы с учётом состояния автономной атаки»**
