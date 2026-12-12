@@ -5,6 +5,7 @@
 Рабочая редакция v0.28 содержит расчёт предела различения по зафиксированным входам W-Q2 и парную серию с уведомлениями об изменении очереди на 24 сеансах. Экспериментальное приложение к предыдущей редакции v0.27 разбирает ошибки на независимом TEST и измерения в EVE-NG при отключении каналов телеметрии. Проверка на независимо подтверждённых инцидентах остаётся открытой.
 
 - Рукопись v0.28. [PDF](article2.v0.28.pdf) · [Word](article2.v0.28.docx)
+- Экспериментальное приложение к v0.28. Различение отдельных заявок, ошибки при восстановлении и доставка ответа на каждом такте. [PDF](article2.v0.28_lab02_appendix.v1.0.pdf) · [Word](article2.v0.28_lab02_appendix.v1.0.docx)
 - Рукопись v0.27. [PDF](article2.v0.27.pdf) · [Word](article2.v0.27.docx)
 - Экспериментальное приложение v1.1. [PDF](article2.v0.27_lab02_appendix.v1.1.pdf) · [Word](article2.v0.27_lab02_appendix.v1.1.docx)
 - [Обзор экспериментов Lab02](../experiments/article2-attack-state-lab-v02/README.md) · [Обученные веса и результаты TEST](../experiments/article2-attack-state-lab-v02/workflow_queue_v2/measured) · [Проверка резервного канала](../experiments/article2-attack-state-lab-v02/workflow_queue_redundancy_live)
