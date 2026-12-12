@@ -1,0 +1,28 @@
+{
+  "version": "lab04-offline-0.1",
+  "design": "Full Cartesian product, deterministic enumeration, no random seeds or sampling. Each case is a finite numeric decision problem with stipulated forecasts.",
+  "units": ["new failed operations until window end", "p95 latency of successful operations in full window, milliseconds", "peak CPU, percent", "recovery time, seconds"],
+  "limits_axes": [[0,1],[110,130],[65,75],[4,8]],
+  "reference_action": "A0",
+  "tie_order": ["AE","AS"],
+  "scales": [1,20,10,4],
+  "dependent_paths": {
+    "E_first": [["E","E","ES","S"],["E","ES"]],
+    "S_first": [["S","S","ES","E"],["S","ES"]],
+    "tie": [["E","S"],["E","S"]],
+    "no_hits": [["X","X"],["X"]]
+  },
+  "forecasts_in_A0_AE_AS_order": {
+    "split": [[0,95,50,0],[0,110,62,4],[1,125,70,8]],
+    "reverse": [[0,95,50,0],[1,125,70,8],[0,110,62,4]],
+    "tie": [[0,95,50,0],[0,110,65,4],[0,110,65,4]],
+    "dominated_equal_max_cost": [[0,95,50,0],[0,110,65,4],[0,105,65,4]],
+    "outside": [[2,140,80,0],[2,150,80,10],[3,145,85,11]]
+  },
+  "availability": ["ok","AE_stale","all_stale","missing_A0_forecast","no_independent_evidence"],
+  "input_semantics": "A path word lists required version keys. AE invalidates E and AS invalidates S. Every path has weight one. Take the minimum covered fraction over the listed hypotheses. Every defined forecast is stipulated and is used identically by all rules. Mutation catalog assumes technical preconditions and original applicability. Stale mutation means unavailable. Missing A0 forecast or evidence makes comparison unavailable for both. Ineligible candidates are removed individually. A0 is a non-intervention fallback even if A0 exceeds its own limits.",
+  "expected_cases": 1600,
+  "reference": "Evaluate each candidate independently against every competitor: count a winner only when admissible, positive coverage, undominated among admissible positive candidates, and no higher ranking undominated competitor using (-G,C,id). No feasible winner gives A0. The ablation uses the same completeness, Pareto, ranking and fallback but ignores the four numeric limits.",
+  "metrics": ["selector/reference exact action mismatches out of all cases","number of chosen mutations whose forecast violates at least one limit, among all cases and among chosen mutations","number of cases without any admissible mutation, including unavailable or stale mutation forecasts","number of A0 outputs overall and stratified reasons","number of returned A0 with defined violating A0 forecast; missing A0 forecast counted separately","results by family and forecast profile"],
+  "interpretation": "Descriptive counts on the specified grid only. Prediction accuracy, online latency, real SLA violations, task recognition and attack prevention are unmeasured."
+}
