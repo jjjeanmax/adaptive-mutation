@@ -67,6 +67,7 @@ jobs:
           .venv/bin/python -B -m workflow_phase_review.learned_contribution
           .venv/bin/python -B -m workflow_phase_review.work_support
           .venv/bin/python -B -m unittest workflow_phase_review.test_learned_contribution workflow_phase_review.work_support_test
+          .venv/bin/python -B -m workflow_phase_benign_control.score
       - name: Deployment boundary regressions
         shell: bash
         run: |
