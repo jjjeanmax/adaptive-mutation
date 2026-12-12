@@ -1,4 +1,4 @@
-"""Passive audit of sealed W-Q2-stream/1 output and independent external adjudications."""
+"""Passive audit of sealed queue estimates and independent external adjudications."""
 import argparse
 from bisect import bisect_right
 from collections import Counter
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from workflow_queue_v2.operator_view import MAX_AGE_NS, check, distinct_fields, invalid_number, operator_view, verify_binding
 from workflow_queue_v2.stream import MODEL_SHA, PERIOD_NS, POLICY_SHA, VERSION
+from workflow_queue_context import fitted
 
 
 STRATA = ('all', 'incident', 'benign', 'unknown')
@@ -37,10 +38,12 @@ def fields(row, names):
     check(type(row) is dict and row.keys() == set(names.split()), 'unexpected archive fields')
 
 
-def identity(row):
-    verify_binding(row['binding'])
+def identity(row, verify=verify_binding):
+    verify(row['binding'])
     values = tuple(row[k] for k in ('entity_id', 'scope_id', 'session_epoch_id'))
     check(all(type(v) is str and v.strip() for v in values), 'unresolved enrolled identity')
+    if verify is fitted.verify_binding:
+        check(values[-1]==row['binding'][1],'independent enrollment disagrees with fitted stream epoch')
     return (tuple(row['binding']), *values)
 
 
@@ -61,12 +64,12 @@ def index_evidence(archive, manifest, data_paths):
     return evidence
 
 
-def collect_intervals(rows, roster, evidence, work):
+def collect_intervals(rows, roster, evidence, work, verify=verify_binding):
     intervals = {}
     for row in rows:
         fields(row, 'binding entity_id scope_id session_epoch_id start_ns end_ns value evidence_id'
                + (' code' if work else ''))
-        key = identity(row)
+        key = identity(row,verify)
         check(key in roster, 'adjudication does not match enrolled identity')
         a, b = row['start_ns'], row['end_ns']
         check(type(a) is int and type(b) is int and key[0][-1] <= a < b <= roster[key]['end_ns'],
@@ -115,7 +118,11 @@ def score(archive, manifest_sha):
     m = parse(pinned(archive/'manifest.json',manifest_sha))
     fields(m, 'profile files_sha256 evidence')
     expected = {role + ('.jsonl' if role == 'predictions' else '.json') for role in ROLES}
-    check(m['profile'] == PROFILE and set(m['files_sha256']) == expected, 'unsupported archive manifest')
+    is_fitted = m['profile'] == fitted.PROFILE
+    verify = fitted.verify_binding if is_fitted else verify_binding
+    if is_fitted:
+        expected.add(fitted.ARCHIVE_WITNESS)
+    check((m['profile']==PROFILE or is_fitted) and set(m['files_sha256'])==expected,'unsupported archive manifest')
     paths = {name:anchored(archive,name) for name in expected}
     raw = {name:pinned(path,m['files_sha256'][name]) for name,path in paths.items()}
     evidence = index_evidence(archive,m,set(paths.values()))
@@ -125,16 +132,24 @@ def score(archive, manifest_sha):
     enrolled_sessions = set()
     for row in parse(raw['registration.json']):
         fields(row, 'binding entity_id scope_id session_epoch_id end_ns complete_session')
-        key = identity(row)
-        session = (key[0][0], key[0][2], *key[1:])
+        key = identity(row,verify)
+        session = tuple(key[0][:3]) if is_fitted else (key[0][0], key[0][2], *key[1:])
         check(key[0] not in by_binding and session not in enrolled_sessions and type(row['complete_session']) is bool
               and type(row['end_ns']) is int and row['end_ns'] > key[0][-1], 'ambiguous binding or horizon')
         enrolled_sessions.add(session)
         roster[key] = row
         by_binding[key[0]] = key
     check(roster, 'empty session inventory')
-    work = collect_intervals(parse(raw['work.json']),roster,evidence,True)
-    context = collect_intervals(parse(raw['context.json']),roster,evidence,False)
+    work = collect_intervals(parse(raw['work.json']),roster,evidence,True,verify)
+    context = collect_intervals(parse(raw['context.json']),roster,evidence,False,verify)
+    if is_fitted:
+        decisions = fitted.read_decisions(raw,by_binding,roster,parse,fields,pinned)
+    else:
+        decisions = read_q2_decisions(raw,by_binding,roster)
+    return summarize(roster,work,context,decisions,m['profile'],manifest_sha)
+
+
+def read_q2_decisions(raw,by_binding,roster):
     measured = Path(__file__).resolve().parents[1]/'workflow_queue_v2'/'measured'
     prevalence = parse(pinned(measured/'wq2-model.json',MODEL_SHA))['train_prevalence']
     thresholds = parse(pinned(measured/'wq2-policy.json',POLICY_SHA))['thresholds']
@@ -173,7 +188,10 @@ def score(archive, manifest_sha):
             check(binding in ready and t < roster[key]['end_ns'] and (t-binding[-1]) % PERIOD_NS == 0
                   and (key,t) not in decisions, 'duplicate, unregistered or unsealed prediction')
             decisions[key,t] = view
+    return decisions
 
+
+def summarize(roster,work,context,decisions,profile,manifest_sha):
     outcomes = {s:{code:Counter() for code in ('A','B')} for s in STRATA}
     telemetry = {s:Counter() for s in STRATA}
     sessions = {s:{code:Counter() for code in ('A','B')} for s in (*STRATA, 'mixed')}
@@ -219,7 +237,9 @@ def score(archive, manifest_sha):
                 'precision_known_issued':count[1,1]/(count[1,1]+count[0,1]) if count[1,1]+count[0,1] else None}
     session_fields = ('whole_negative','confirmed_activity','unknown_whole_work','with_any_positive_prediction',
                       'with_missing_predictions','without_registered_ticks')
-    return {'profile':PROFILE,'manifest_sha256':manifest_sha,'model_sha256':MODEL_SHA,'policy_sha256':POLICY_SHA,
+    provenance = ({'model_sha256':fitted.MODEL_SHA,'test_registration_sha256':fitted.TEST_SEAL_SHA}
+                  if profile==fitted.PROFILE else {'model_sha256':MODEL_SHA,'policy_sha256':POLICY_SHA})
+    return {'profile':profile,'manifest_sha256':manifest_sha,**provenance,
             'registered_sessions':len(roster),'registered_ticks':sum(telemetry['all'].values()),
             'issued_ticks':len(decisions),'whole_sessions_by_context': {
                 s:{c:{k:n[k] for k in session_fields} for c,n in data.items()} for s,data in sessions.items()},
