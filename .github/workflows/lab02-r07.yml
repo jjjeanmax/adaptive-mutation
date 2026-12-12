@@ -31,6 +31,12 @@ jobs:
           .venv/bin/python -B -m unittest workflow_queue_equivalence.test_audit
           .venv/bin/python -B workflow_queue_notify/score.py
           .venv/bin/python -B workflow_queue_notify/independent_check.py
+      - name: Reproduce admission lineage on the live file workload
+        run: |
+          .venv/bin/python -B -m unittest workflow_queue_lineage.test_method workflow_queue_lineage.test_stream
+          .venv/bin/python -B workflow_queue_lineage/run_registered.py
+          .venv/bin/python -B -m workflow_queue_lineage.independent_check
+          .venv/bin/python -B -m workflow_queue_lineage.check_stream
       - name: Deployment boundary regressions
         shell: bash
         run: |
