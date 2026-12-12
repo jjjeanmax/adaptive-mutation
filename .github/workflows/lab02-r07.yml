@@ -72,6 +72,9 @@ jobs:
           .venv/bin/python -B -m workflow_phase_historical.replay
           .venv/bin/python -B -m unittest workflow_phase_review.test_delivery_endpoint
           .venv/bin/python -B -m workflow_queue_model_review.decision_pairs
+          .venv/bin/python -B -m unittest workflow_phase_controlled.test_score
+          .venv/bin/python -B -m workflow_phase_controlled.score
+          .venv/bin/python -B -m workflow_phase_controlled.crosscheck
       - name: Deployment boundary regressions
         shell: bash
         run: |
