@@ -49,6 +49,15 @@ jobs:
           .venv/bin/python -B -m unittest workflow_queue_admission_fit.test_model
           .venv/bin/python -B -m workflow_queue_admission_fit.reproduce
           .venv/bin/python -B -m workflow_queue_admission_fit.check_stream
+      - name: Verify the transfer cohorts, calibration ablations and passive phase exchange
+        run: |
+          .venv/bin/python -B -m unittest workflow_queue_model_review.test_audit workflow_phase_review.test_relation workflow_phase_review.test_evaluate workflow_phase_review.test_lab03_bridge
+          .venv/bin/python -B -m workflow_queue_model_review.audit
+          .venv/bin/python -B -m workflow_queue_transfer_review.score
+          .venv/bin/python -B -m workflow_queue_transfer_review.score --qpc
+          .venv/bin/python -B -m workflow_queue_transfer_review.verify
+          .venv/bin/python -B -m workflow_queue_transfer_review.verify --qpc
+          .venv/bin/python -B -m workflow_phase_review.replay
       - name: Deployment boundary regressions
         shell: bash
         run: |
