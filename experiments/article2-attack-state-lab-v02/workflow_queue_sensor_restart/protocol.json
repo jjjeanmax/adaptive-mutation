@@ -1,0 +1,22 @@
+{
+  "profile": "Lab02-sensor-restart/1",
+  "question": "Can the frozen work estimators recover operations born while publication is paused or the volatile queue observer is absent?",
+  "platform": "Windows, same QPC boot domain in service, caller and external receiver; local temporary directory and file only",
+  "study_unit": "fresh SID/epoch, paired by identical scheduled client workload, not by identical actual OS timing",
+  "groups_per_profile_and_arm": 12,
+  "target_positive_groups_per_profile_and_arm": 8,
+  "wholly_negative_groups_per_profile_and_arm": 4,
+  "profiles_ms": [
+    {"suppression": [330,570], "background_parallel_lanes_per_code":2},
+    {"suppression": [435,780], "background_parallel_lanes_per_code":3}
+  ],
+  "steps": "15 ms, 76 scheduled points per SID; physical queue polls every 4 ms and on changes. Each target-positive component includes before, fully contained, spanning recovery and after for each work type.",
+  "arms": {
+    "delivery_pause": "Volatile observer remains attached and retains birth receipts. Suppress transport of all samples (left,right]. No delayed backlog.",
+    "sensor_restart": "Detach the observer, release its instance and receipt dictionary at first occasion inside (left,right]. Reattach a new empty instance on first post-gap occasion. Current inventory is left-censored. New receipts only for births observed after that inventory. The file service and independent caller continue."
+  },
+  "estimators": "Original published W-Q4 rule and W-Q4-L learned heads, unchanged bytes; same causal prefix for both. NO use of credential, attack, phase, scenario ID, call size or oracle inside fitted models.",
+  "analysis": "Compare experimentally observed cross-recovery call detection before client return by arm, profile and code; all tick confusion matrices, missing source receipts, first actual delivery if detected, unknown truth, counts of fully negative sessions and false alarms; count delivery after 15ms separately. Print observed temporal stratum even when scheduled tag differs. No hypothesis significance or 5% population assurance from four negatives per cell. Do not select or refit methods.",
+  "freshness": "For a file-service reading the experiment evaluates operational W only. The physical trace checks whether the sensor actually saw a birth and never enters prediction. The client call brackets independently label W.",
+  "reproducibility": "Pair order and within-pair order set by seed 1732910. First acquisition only after supervisor confirms the registration commit on GitHub. All 48 attempts retained, no selective repeats."
+}
