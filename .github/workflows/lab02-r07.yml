@@ -26,6 +26,11 @@ jobs:
       - name: Native client phase timers on Linux
         run: python -B -m unittest discover -s tests -p test_native_development_client_v4d.py -v
       - run: bash run_r07.sh
+      - name: Reproduce paired queue observations and check empirical error bounds
+        run: |
+          .venv/bin/python -B -m unittest workflow_queue_equivalence.test_audit
+          .venv/bin/python -B workflow_queue_notify/score.py
+          .venv/bin/python -B workflow_queue_notify/independent_check.py
       - name: Deployment boundary regressions
         shell: bash
         run: |
