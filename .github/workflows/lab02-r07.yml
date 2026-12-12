@@ -90,6 +90,20 @@ jobs:
               raise SystemExit("Replayed metrics differ from the recorded trial")
           PY
           .venv/bin/python -B -m workflow_phase_link_trial.journal
+      - name: Verify the history bound and paired task status checks
+        run: |
+          .venv/bin/python -B -m unittest workflow_phase_delivery_trial.test_snapshot_age_audit workflow_phase_use_probe.test_study workflow_phase_use_probe.test_score
+          .venv/bin/python -B -m workflow_phase_link_trial.history_audit
+          .venv/bin/python -B -m workflow_phase_delivery_trial.snapshot_age_audit
+          .venv/bin/python -B - <<'PY'
+          import json
+          from pathlib import Path
+          from workflow_phase_use_probe.score import score
+          pilot = Path("workflow_phase_use_probe")
+          report = score(pilot / "measured")
+          if report["integrity_errors"] or report != json.loads((pilot / "result.json").read_bytes()):
+              raise SystemExit("Use-time decisions differ from the frozen study")
+          PY
       - name: Deployment boundary regressions
         shell: bash
         run: |
