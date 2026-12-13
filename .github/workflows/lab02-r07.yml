@@ -25,6 +25,17 @@ jobs:
           python-version: "3.12"
       - name: Native client phase timers on Linux
         run: python -B -m unittest discover -s tests -p test_native_development_client_v4d.py -v
+      - name: Verify the external event comparisons and label leakage checks offline
+        run: |
+          python -B -m unittest \
+            workflow_phase_link_public.registry_releases.test_audit \
+            workflow_phase_link_public.registry_releases.test_intent \
+            workflow_phase_link_public.registry_releases.public_events.test_coverage \
+            workflow_phase_link_public.registry_releases.public_events.test_tag_transfer \
+            workflow_phase_link_public.pan_edits.test_audit \
+            workflow_phase_link_public.spedia_files.test_spedia \
+            workflow_phase_link_public.review_d4a3433.test_audit
+          python -B -m workflow_phase_link_public.review_d4a3433.audit --verify
       - run: bash run_r07.sh
       - name: Reproduce paired queue observations and check empirical error bounds
         run: |
@@ -104,6 +115,13 @@ jobs:
           if report["integrity_errors"] or report != json.loads((pilot / "result.json").read_bytes()):
               raise SystemExit("Use-time decisions differ from the frozen study")
           PY
+      - name: Reproduce paired purpose observations and task status at application
+        run: |
+          .venv/bin/python -B -m unittest workflow_phase_purpose_pilot.test_pilot workflow_phase_matched_use.test_score
+          .venv/bin/python -B -m workflow_phase_purpose_pilot.score --verify
+          .venv/bin/python -B -m workflow_phase_matched_use.score workflow_phase_matched_use/measured --verify
+          .venv/bin/python -B -m workflow_phase_purpose_pilot.distinctness
+          .venv/bin/python -B -m workflow_phase_use_probe.review_audit
       - name: Deployment boundary regressions
         shell: bash
         run: |
