@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 
-from .evaluate import (PHASES, anchored, binding, load_archive, names, natural, parse,
+from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, names, natural, parse,
                        pinned, pred_index, ratio, require, roster_index, truth_index)
 
 
@@ -13,8 +13,9 @@ ARMS = ('context', 'combined')
 PHASE_FIELD = {'context': 'context_only_phases', 'combined': 'phases'}
 
 
-def policy_settings(policy, roster):
-    require(policy.get('profile') == 'Lab02-phase-delivery-policy/1', 'invalid delivery policy')
+def policy_settings(policy, roster, *, task_bound=False):
+    profile = 'Lab02-phase-delivery-policy/2' if task_bound else 'Lab02-phase-delivery-policy/1'
+    require(policy.get('profile') == profile, 'invalid delivery policy')
     require(natural(policy.get('deadline_ns')) and policy['deadline_ns'] > 0, 'positive deadline required')
     budget = policy.get('max_exclusion_risk')
     require(isinstance(budget, list) and len(budget) == 2 and all(natural(x) for x in budget)
@@ -24,7 +25,7 @@ def policy_settings(policy, roster):
             and policy['receiver_source_id'].strip(), 'receiver source required')
     groups = {}
     for row in policy['groups']:
-        key, name = binding(row), row['group_id']
+        key, name = binding(row, task_bound=task_bound), row['group_id']
         require(key not in groups and isinstance(name, str) and name.strip(), 'invalid group assignment')
         groups[key] = name
     require(groups.keys() == roster.keys(), 'registered groups must cover the entire roster')
@@ -44,21 +45,22 @@ def arm_times(row, layout):
     return separate
 
 
-def receiver_index(document, policy, rows, truth, timing_mode):
+def receiver_index(document, policy, rows, truth, timing_mode, *, task_bound=False):
     deliveries = {}
     if document is None:
         return deliveries
     require(timing_mode == 'live', 'retrospective outputs cannot acquire a live receipt')
-    require(document.get('profile') == 'Lab02-phase-receiver/1'
+    profile = 'Lab02-phase-receiver/2' if task_bound else 'Lab02-phase-receiver/1'
+    require(document.get('profile') == profile
             and document.get('source_id') == policy['receiver_source_id'], 'unregistered receiver source')
     sources = set(truth['online_source_ids'])
     sources.update(r['source_id'] for r in truth['evidence'].values())
     require(document['source_id'] not in sources, 'receiver source also supplied prediction inputs or phase labels')
     for receipt in document['receipts']:
-        key, tick, arrival = binding(receipt), receipt['tick_ns'], receipt['received_ns']
+        key, tick, arrival = binding(receipt, task_bound=task_bound), receipt['tick_ns'], receipt['received_ns']
         require(natural(tick) and natural(arrival) and arrival >= tick and (key, tick) in rows,
                 'receipt missing a matching decision or impossible time')
-        require(receipt.get('receiver_clock_domain') == key[-1], 'different receiver clock')
+        require(receipt.get('receiver_clock_domain') == key[4], 'different receiver clock')
         expected = set(ARMS) if policy['layout'] == 'paired_envelope' else None
         payload = receipt['observed_phase_sets']
         require(isinstance(payload, dict) and
@@ -136,20 +138,20 @@ def summarize(c, budget):
     return result
 
 
-def measure(roster, records, truth, policy, receiver=None, timing_mode='live'):
+def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *, task_bound=False):
     require(timing_mode in ('live', 'retrospective'), 'invalid timing mode')
-    enrollment = roster_index(roster)
-    groups = policy_settings(policy, enrollment)
-    _, online_refs = pred_index(records, enrollment, timing_mode)
-    labels = truth_index(truth, enrollment, online_refs)
+    enrollment = roster_index(roster, task_bound=task_bound)
+    groups = policy_settings(policy, enrollment, task_bound=task_bound)
+    _, online_refs = pred_index(records, enrollment, timing_mode, task_bound=task_bound)
+    labels = truth_index(truth, enrollment, online_refs, task_bound=task_bound)
     rows = {}
     for row in records:
         plain = row['context_only_phases']
         require(names(plain) and set(plain) <= set(PHASES) and set(row['phases']) <= set(plain),
                 'invalid pair of phase sets')
         arm_times(row, policy['layout'])
-        rows[binding(row),row['tick_ns']] = row
-    receipts = receiver_index(receiver, policy, rows, truth, timing_mode)
+        rows[binding(row, task_bound=task_bound),row['tick_ns']] = row
+    receipts = receiver_index(receiver, policy, rows, truth, timing_mode, task_bound=task_bound)
     total, by_phase, by_group = Counter(), defaultdict(Counter), defaultdict(Counter)
     for key, (origin, period, count, _) in enrollment.items():
         group = by_group[groups[key]]
@@ -188,6 +190,8 @@ def score(folder, manifest_sha, policy_sha, receiver_sha=None, predictions_sha=N
         require(predictions_sha == manifest['files_sha256']['predictions.jsonl'],
                 'predictions differ from independent pre-adjudication pin')
     primary = {r['sha256'] for r in [*truth.get('online_evidence',{}).values(), *truth['evidence'].values()]}
+    if manifest['profile'] == TASK_PROFILE:
+        primary.update(r['observation_sha256'] for r in truth.get('online_evidence',{}).values())
     primary.update(manifest['files_sha256'].values())
     require(policy_sha not in primary, 'policy overlaps decision input or labels')
     receiver = None
@@ -196,7 +200,8 @@ def score(folder, manifest_sha, policy_sha, receiver_sha=None, predictions_sha=N
         receiver = parse(pinned(anchored(folder,'receiver.json'),receiver_sha))
     return {'manifest_sha256':manifest_sha,'policy_sha256':policy_sha,'receiver_sha256':receiver_sha,
             'prediction_pin_supplied':predictions_sha is not None,
-            'label_profile':manifest['profile'], **measure(roster,records,truth,policy,receiver,timing)}
+            'label_profile':manifest['profile'], **measure(roster,records,truth,policy,receiver,timing,
+                                                         task_bound=manifest['profile']==TASK_PROFILE)}
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ from workflow_queue_context.score import anchored, parse, pinned
 PHASES = tuple(f'q{i}' for i in range(6))
 CONTEXTS = ('benign', 'incident', 'unknown')
 EVIDENCE_TYPES = {'context_review', 'phase_review'}
+TASK_PROFILE = 'Lab02-phase-review/3'
 
 
 def require(condition, message):
@@ -27,17 +28,28 @@ def names(value):
     return isinstance(value, list) and all(type(s) is str and s.strip() for s in value) and len(set(value)) == len(value)
 
 
-def binding(row):
+def binding(row, *, task_bound=False):
     values = row.get('binding')
     require(isinstance(values,(list,tuple)) and len(values)==5 and
             all(type(v) is str and v.strip() for v in values),'invalid entity/SID/epoch/scope/clock binding')
+    if task_bound:
+        task = row.get('task_id')
+        require(type(task) is str and task.strip(), 'nonempty task_id required')
+        return (*values, task)
     return tuple(values)
 
 
-def roster_index(roster):
+def binding_fields(key):
+    fields = {'binding': list(key[:5])}
+    if len(key) == 6:
+        fields['task_id'] = key[5]
+    return fields
+
+
+def roster_index(roster, *, task_bound=False):
     result = {}
     for row in roster:
-        key = binding(row)
+        key = binding(row, task_bound=task_bound)
         origin, period, count = (row[k] for k in ('origin_ns','period_ns','tick_count'))
         require(key not in result and natural(origin) and natural(period) and period > 0 and natural(count),
                 'duplicate enrollment or invalid clock grid')
@@ -48,11 +60,11 @@ def roster_index(roster):
     return result
 
 
-def pred_index(rows, roster, timing_mode):
+def pred_index(rows, roster, timing_mode, *, task_bound=False):
     result = {}
-    referenced = set()
+    referenced = {}
     for row in rows:
-        key = binding(row)
+        key = binding(row, task_bound=task_bound)
         require(key in roster, 'prediction not in enrollment')
         origin, period, count, _ = roster[key]
         t, issued, phases = (row[k] for k in ('tick_ns','issued_ns','phases'))
@@ -65,20 +77,26 @@ def pred_index(rows, roster, timing_mode):
         require(telemetry in ('observed','unavailable','unknown'),'invalid telemetry status')
         sources = row.get('evidence_ids',[])
         require(names(sources),'invalid online source identifiers')
-        referenced.update(sources)
+        for ref in sources:
+            if task_bound and ref in referenced:
+                require(referenced[ref][0] == key, 'online observation reused for another task')
+            previous = referenced.get(ref)
+            if previous is None or t < previous[1]:
+                referenced[ref] = key, t
         result[key,t] = (tuple(phases),issued,telemetry)
     return result, referenced
 
 
-def truth_index(truth, roster, referenced):
+def truth_index(truth, roster, referenced, *, task_bound=False):
     intervals = defaultdict(list)
     if truth == []:
+        require(not task_bound or not referenced, 'missing registered task observations')
         return intervals
     require(isinstance(truth,dict) and {'intervals','evidence','online_source_ids'} <= truth.keys(),
             'adjudication requires an independent evidence registry')
     sources = truth['online_source_ids']
     online = truth.get('online_evidence',{})
-    require(names(sources) and isinstance(online,dict) and referenced <= online.keys(),
+    require(names(sources) and isinstance(online,dict) and set(referenced) <= online.keys(),
             'unregistered online evidence')
     online_digests = set()
     for ref, record in online.items():
@@ -87,6 +105,17 @@ def truth_index(truth, roster, referenced):
         require(type(digest) is str and len(digest)==64 and all(v in '0123456789abcdef' for v in digest),
                 'invalid online source digest')
         online_digests.add(digest)
+        if task_bound:
+            key = binding(record, task_bound=True)
+            raw_digest = record.get('observation_sha256')
+            require(key in roster and natural(record.get('available_ns')) and
+                    type(raw_digest) is str and len(raw_digest)==64 and
+                    all(v in '0123456789abcdef' for v in raw_digest), 'invalid task observation')
+            online_digests.add(raw_digest)
+            if ref in referenced:
+                owner, first_tick = referenced[ref]
+                require(key == owner and record['available_ns'] < first_tick,
+                        'foreign or late task observation')
     require(isinstance(truth['evidence'],dict) and isinstance(truth['intervals'],list),'invalid adjudication manifest')
     origins = {k:set() for k in EVIDENCE_TYPES}
     roles = {k:set() for k in EVIDENCE_TYPES}
@@ -101,7 +130,7 @@ def truth_index(truth, roster, referenced):
         value = record.get('value')
         require(value in (('benign','incident') if kind=='context_review' else PHASES),
                 'adjudication must attest a particular value')
-        require(binding(record) in roster and natural(record.get('start_ns')) and natural(record.get('end_ns'))
+        require(binding(record, task_bound=task_bound) in roster and natural(record.get('start_ns')) and natural(record.get('end_ns'))
                 and record['start_ns']<record['end_ns'],'invalid evidence scope or interval')
         roles[kind].add(digest)
         origins[kind].add(origin)
@@ -109,18 +138,20 @@ def truth_index(truth, roster, referenced):
                  origins['context_review'] & origins['phase_review']),
             'context and phase evidence not independently sourced')
     for row in truth['intervals']:
-        key = binding(row)
+        key = binding(row, task_bound=task_bound)
         require(key in roster, 'unregistered truth binding')
         require(bool(sources),'labeled enrollment requires attested online source identity')
         start, end, context, phase = (row[k] for k in ('start_ns','end_ns','context','phase'))
         require(natural(start) and natural(end) and roster[key][0]<=start<end<=roster[key][3],
                 'truth outside registered horizon')
         require(context in CONTEXTS and (phase is None or phase in PHASES), 'invalid ground truth')
+        if task_bound and phase is not None and context != 'unknown':
+            require((context=='benign') == (phase=='q0'), 'task context contradicts the attested phase')
         for field, known, kind, value in (('context_evidence_id',context!='unknown','context_review',context),
                                           ('phase_evidence_id',phase is not None,'phase_review',phase)):
             ref = row.get(field)
             record = truth['evidence'].get(ref,{}) if isinstance(ref,str) else {}
-            valid = (record.get('kind')==kind and record.get('value')==value and binding(record)==key and
+            valid = (record.get('kind')==kind and record.get('value')==value and binding(record, task_bound=task_bound)==key and
                      record['start_ns']<=start<end<=record['end_ns'])
             require(valid if known else ref is None, 'missing, mislabeled or excess evidence')
         onset_known = row.get('onset_confirmed',False)
@@ -197,7 +228,7 @@ def episode_record(key, episode, grid, predictions):
     uncertain = any(i is None and (issued is None or t < issued) for i,t in matching)
     if uncertain:
         issued,tick = None,None
-    return {'binding':list(key),'start_ns':start,'end_ns':end,'phase':phase,'contexts':sorted(contexts),
+    return {**binding_fields(key),'start_ns':start,'end_ns':end,'phase':phase,'contexts':sorted(contexts),
             'onset_known':onset_known,'enrolled_ticks':max(0,last-first+1),
             'has_correct_singleton_record':bool(matching),'first_correct_issue_timing_unknown':uncertain,
             'first_correct_singleton_issued_ns':issued,'original_tick_ns':tick,
@@ -205,12 +236,12 @@ def episode_record(key, episode, grid, predictions):
             'issue_delay_from_onset_ns':issued-start if onset_known and issued is not None else None}
 
 
-def evaluate(roster, predictions, truth, *, timing_mode='live'):
+def evaluate(roster, predictions, truth, *, timing_mode='live', task_bound=False):
     """Score the enrolled grid. Only retrospective rows may have unobserved issuance times."""
     require(timing_mode in ('live','retrospective'),'invalid timing mode')
-    enroll = roster_index(roster)
-    points, origins = pred_index(predictions,enroll,timing_mode)
-    windows = truth_index(truth,enroll,origins)
+    enroll = roster_index(roster, task_bound=task_bound)
+    points, origins = pred_index(predictions,enroll,timing_mode, task_bound=task_bound)
+    windows = truth_index(truth,enroll,origins, task_bound=task_bound)
     counts = {k:Counter() for k in ('all',*CONTEXTS)}
     matrix = {c:Counter() for c in PHASES}
     episodes = []
@@ -252,8 +283,12 @@ def evaluate(roster, predictions, truth, *, timing_mode='live'):
                 matrix[gt][predicted[0] if label=='singleton' else label] += 1
         episodes.extend(episode_record(key,r,grid,points) for r in phase_episodes(seq))
     delays = [r['issue_delay_from_onset_ns'] for r in episodes if r['issue_delay_from_onset_ns'] is not None]
+    population = {'enrolled_sessions':len(enroll)}
+    if task_bound:
+        sessions = {(entity, sid, epoch, clock) for entity, sid, epoch, scope, clock, task in enroll}
+        population = {'enrolled_sessions':len(sessions), 'enrolled_task_bindings':len(enroll)}
     return {
-        'timing_mode':timing_mode,'enrolled_sessions':len(enroll),'by_context':{k:summary(v) for k,v in counts.items()},
+        'timing_mode':timing_mode, **population, 'by_context':{k:summary(v) for k,v in counts.items()},
         'matrix_known_truth':{p:{k:matrix[p][k] for k in (*PHASES,'empty_set','ambiguous','missing')} for p in PHASES},
         'phase_episodes':{
             'labeled':len(episodes),'with_enrolled_tick':sum(r['enrolled_ticks']>0 for r in episodes),
@@ -267,15 +302,19 @@ def evaluate(roster, predictions, truth, *, timing_mode='live'):
             'records':episodes}}
 
 
-def resolve_attestation(document, ref, index):
+def resolve_attestation(document, ref, index, *, task_bound=False):
     """Derive the scored label from the keyed assertion in the pinned reviewer document."""
-    require(isinstance(document, dict) and document.get('profile')=='Lab02-independent-attestation/1'
+    profile = 'Lab02-independent-attestation/2' if task_bound else 'Lab02-independent-attestation/1'
+    require(isinstance(document, dict) and document.get('profile')==profile
             and isinstance(document.get('assertions'), dict), 'invalid primary attestation document')
     assertion = document['assertions'].get(ref)
     required = {'kind','value','binding','start_ns','end_ns'}
+    if task_bound:
+        required.add('task_id')
     require(isinstance(assertion, dict) and required <= assertion.keys()
             and not assertion.keys() - required - {'onset_ns'}, 'missing or malformed attested assertion')
     derived = {**assertion, 'source_id':document.get('source_id'), 'authority':document.get('authority')}
+    binding(derived, task_bound=task_bound)
     for field in ('source_id','authority'):
         require(type(derived[field]) is str and derived[field].strip(), 'missing authority or source in primary record')
     require(natural(derived['start_ns']) and natural(derived['end_ns']) and derived['start_ns']<derived['end_ns'],
@@ -292,19 +331,43 @@ def resolve_attestation(document, ref, index):
     return {**derived, 'file':index['file'], 'sha256':index['sha256']}
 
 
+def load_task_observation(folder, ref_id, ref):
+    require(isinstance(ref,dict) and set(ref) == {'file','sha256','source_id','observation_file'},
+            'invalid task observation index')
+    receipt = parse(pinned(anchored(folder,ref['file']),ref['sha256']))
+    require(isinstance(receipt,dict) and set(receipt) ==
+            {'profile','evidence_id','source_id','binding','task_id','available_ns','observation_sha256'} and
+            receipt['profile']=='Lab02-task-observation-receipt/1' and receipt['evidence_id']==ref_id
+            and natural(receipt['available_ns']), 'invalid primary observation receipt')
+    binding(receipt, task_bound=True)
+    require(ref['source_id']==receipt['source_id'], 'observation index differs from primary receipt')
+    payload = pinned(anchored(folder,ref['observation_file']),receipt['observation_sha256'])
+    return {**receipt, **ref}, payload
+
+
 def load_archive(folder, manifest_sha):
     folder = Path(folder).resolve(strict=True)
     manifest = parse(pinned(anchored(folder,'manifest.json'),manifest_sha))
     profile = manifest.get('profile')
-    require(profile in ('Lab02-phase-review/1','Lab02-phase-review/2'),'unknown archive format')
+    require(profile in ('Lab02-phase-review/1','Lab02-phase-review/2',TASK_PROFILE),'unknown archive format')
+    task_bound = profile == TASK_PROFILE
     files = manifest['files_sha256']
     require(set(files)=={'roster.json','predictions.jsonl','truth.json'},'incomplete archive')
     paths = {name:anchored(folder,name) for name in files}
     raw = {name:pinned(path,files[name]) for name,path in paths.items()}
     truth = parse(raw['truth.json'])
     require(isinstance(truth,dict),'expected a truth manifest')
-    for ref in truth.get('online_evidence',{}).values():
-        pinned(anchored(folder,ref['file']),ref['sha256'])
+    task_evidence = {}
+    for ref_id, ref in truth.get('online_evidence',{}).items():
+        if task_bound:
+            observation, _ = load_task_observation(folder,ref_id,ref)
+            require(anchored(folder,ref['observation_file']) not in {*paths.values(),folder/'manifest.json'} and
+                    observation['observation_sha256'] not in files.values(), 'online evidence overlaps scoring files')
+            task_evidence[ref_id] = observation
+        else:
+            pinned(anchored(folder,ref['file']),ref['sha256'])
+    if task_bound:
+        truth = {**truth, 'online_evidence':task_evidence}
     documents = {}
     resolved = {}
     for ref_id, ref in truth['evidence'].items():
@@ -317,8 +380,8 @@ def load_archive(folder, manifest_sha):
             fingerprint = path, ref['sha256']
             if fingerprint not in documents:
                 documents[fingerprint] = parse(pinned(*fingerprint))
-            resolved[ref_id] = resolve_attestation(documents[fingerprint], ref_id, ref)
-    if profile == 'Lab02-phase-review/2':
+            resolved[ref_id] = resolve_attestation(documents[fingerprint], ref_id, ref, task_bound=task_bound)
+    if profile != 'Lab02-phase-review/1':
         truth = {**truth, 'evidence': resolved}
         for interval in truth['intervals']:
             if interval.get('onset_confirmed') is True:
@@ -332,11 +395,12 @@ def load_archive(folder, manifest_sha):
 
 
 def score_archive(folder, manifest_sha, *, paired=False):
-    _, roster, predictions, truth, timing_mode = load_archive(folder, manifest_sha)
+    manifest, roster, predictions, truth, timing_mode = load_archive(folder, manifest_sha)
+    options = dict(timing_mode=timing_mode, task_bound=manifest['profile']==TASK_PROFILE)
     if paired:
         from .compare_context import compare
-        return compare(roster, predictions, truth, timing_mode=timing_mode)
-    return evaluate(roster, predictions, truth, timing_mode=timing_mode)
+        return compare(roster, predictions, truth, **options)
+    return evaluate(roster, predictions, truth, **options)
 
 
 if __name__ == '__main__':

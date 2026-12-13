@@ -2,23 +2,23 @@
 from bisect import bisect_right
 from collections import Counter
 
-from .evaluate import binding, evaluate, pred_index, require, roster_index, truth_index
+from .evaluate import binding, binding_fields, evaluate, pred_index, require, roster_index, truth_index
 
 
-def compare(roster, records, truth, *, timing_mode='live'):
+def compare(roster, records, truth, *, timing_mode='live', task_bound=False):
     """Records carry both causal sets. Independent truth is opened only for scoring."""
-    enrollment = roster_index(roster)
-    _, online_refs = pred_index(records, enrollment, timing_mode)
-    intervals = truth_index(truth, enrollment, online_refs)
+    enrollment = roster_index(roster, task_bound=task_bound)
+    _, online_refs = pred_index(records, enrollment, timing_mode, task_bound=task_bound)
+    intervals = truth_index(truth, enrollment, online_refs, task_bound=task_bound)
     context_rows = []
     for row in records:
         plain = row['context_only_phases']
         require(isinstance(plain, list) and set(row['phases']).issubset(plain),
                 'work evidence must only narrow the context set')
         context_rows.append({**row, 'phases': plain})
-    context = evaluate(roster, context_rows, truth, timing_mode=timing_mode)
-    combined = evaluate(roster, records, truth, timing_mode=timing_mode)
-    by_tick = {(binding(row), row['tick_ns']): row for row in records}
+    context = evaluate(roster, context_rows, truth, timing_mode=timing_mode, task_bound=task_bound)
+    combined = evaluate(roster, records, truth, timing_mode=timing_mode, task_bound=task_bound)
+    by_tick = {(binding(row, task_bound=task_bound), row['tick_ns']): row for row in records}
     oracle_rows = []
     paired = Counter()
     for key, (origin, period, count, _) in enrollment.items():
@@ -40,10 +40,10 @@ def compare(roster, records, truth, *, timing_mode='live'):
             if true_phase in c and true_phase not in w:
                 paired['truth_excluded_by_work'] += 1
             # The known phase is a retrospective reference with no measured delivery time.
-            oracle_rows.append({'binding': list(key), 'tick_ns': tick, 'issued_ns': None,
+            oracle_rows.append({**binding_fields(key), 'tick_ns': tick, 'issued_ns': None,
                                 'phases': [true_phase], 'evidence_ids': []})
     return {'context_only': context, 'context_and_work': combined,
-            'known_phase_reference': evaluate(roster, oracle_rows, truth, timing_mode='retrospective'),
+            'known_phase_reference': evaluate(roster, oracle_rows, truth, timing_mode='retrospective', task_bound=task_bound),
             'all_known_ticks': len(oracle_rows),
             'paired_correct_singleton': {k:paired[k] for k in ('both','only_context','only_context_and_work','neither')},
             'truth_excluded_by_work': paired['truth_excluded_by_work'],
