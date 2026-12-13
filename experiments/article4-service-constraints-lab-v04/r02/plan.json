@@ -1,0 +1,104 @@
+{
+  "version": "lab04-loopback-r02-budget-load-transfer",
+  "created_utc": "2026-12-13T13:36:48.759024+00:00",
+  "status": "prospectively-fixed-exploratory-series",
+  "operations": 200,
+  "prefix_operations": 40,
+  "loads": {
+    "reference": 160,
+    "shifted": 240
+  },
+  "prefix_failure_targets": [
+    0,
+    2,
+    4,
+    5
+  ],
+  "prefix_failure_order": [
+    0,
+    2,
+    4,
+    6,
+    8
+  ],
+  "dependencies": [
+    "E",
+    "S",
+    "ES"
+  ],
+  "workers": 8,
+  "cache_ttl_s": 0.25,
+  "operation_timeout_s": 0.2,
+  "request_iterations": 10000,
+  "binding_iterations": 200000,
+  "readiness_successes": 3,
+  "readiness_interval_s": 0.01,
+  "readiness_timeout_s": 1.0,
+  "probe_refresh_delay_s": 0.15,
+  "limits": {
+    "strict": [
+      4,
+      25,
+      80,
+      0.1
+    ],
+    "loose": [
+      20,
+      100,
+      100,
+      0.75
+    ]
+  },
+  "availability_targets": {
+    "strict": "0.98",
+    "loose": "0.90"
+  },
+  "evaluation_limits": "strict",
+  "scales": [
+    1,
+    20,
+    10,
+    0.1
+  ],
+  "order_seed": 2026121302,
+  "calibration_design": "load x fixed action x prefix target x dependency; 72 episodes, 12 per load/action",
+  "evaluation_design": "load x prefix target x family x dependency x policy; 48 blocks, 144 episodes",
+  "pilot_actions_by_target": {
+    "0": "aE",
+    "2": "aS",
+    "4": "a0",
+    "5": "a0"
+  },
+  "forecast_rule": {
+    "new_errors": "maximum + 1",
+    "latency_ms": "1.25 * maximum + 2 ms",
+    "cpu_pct": "min(100, maximum + 5 percentage points), bounded sampled metric",
+    "readiness_s": "1.25 * maximum + 0.01 s; a0 = 0"
+  },
+  "reference_forecast_sha256": "15dcc3356736b50ec3b05434a43e63c18ee2757029f45526e34d8d6470d95e0e",
+  "reference_forecast_context": {
+    "source_commit": "23ef0160a5fff0aa8041418e959c886606e12d36",
+    "source_load": "higher",
+    "source_rate": 160,
+    "role": "diagnostic_only; never controls r02 selection"
+  },
+  "reference_diagnostic_subset": [
+    [
+      "no_limits",
+      "E_more",
+      "aE"
+    ],
+    [
+      "no_limits",
+      "S_more",
+      "aS"
+    ],
+    [
+      "keep",
+      "E_more",
+      "a0"
+    ]
+  ],
+  "reference_primary_subset": "prescribed diagnostic rows with prefix_failure_target=0; 18 episodes",
+  "interpretation": "fixed permitted fixture, real prescribed prefix 503; no exploit or real attack outcome"
+}
