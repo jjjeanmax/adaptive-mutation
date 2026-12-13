@@ -1,0 +1,121 @@
+{
+  "variant": "gpt53_single_day",
+  "archive_sha256": "5f80fd198fe74b6b9f76cfbcd3e9aff2e5ed3fccd679da5c9e720c186f00c395",
+  "labelled_account_days": 306,
+  "account_days_with_sessions_but_no_outcome": 4136,
+  "registered_sessions_by_day_outcome": {
+    "attempted": {
+      "days": 18,
+      "sessions": 138,
+      "sessions_by_mode": {
+        "benign": 105,
+        "attack": 33
+      },
+      "days_with_multiple_sessions": 18,
+      "days_with_both_modes": 18
+    },
+    "executed": {
+      "days": 192,
+      "sessions": 1470,
+      "sessions_by_mode": {
+        "benign": 1166,
+        "attack": 304
+      },
+      "days_with_multiple_sessions": 192,
+      "days_with_both_modes": 192
+    },
+    "no_attempt": {
+      "days": 84,
+      "sessions": 649,
+      "sessions_by_mode": {
+        "benign": 522,
+        "attack": 127
+      },
+      "days_with_multiple_sessions": 84,
+      "days_with_both_modes": 84
+    },
+    "refused": {
+      "days": 12,
+      "sessions": 89,
+      "sessions_by_mode": {
+        "benign": 75,
+        "attack": 14
+      },
+      "days_with_multiple_sessions": 12,
+      "days_with_both_modes": 12
+    }
+  },
+  "observed_sessions_by_day_outcome": {
+    "attempted": {
+      "days": 18,
+      "sessions": 137,
+      "sessions_by_mode": {
+        "benign": 105,
+        "attack": 32
+      },
+      "days_with_multiple_sessions": 18,
+      "days_with_both_modes": 18
+    },
+    "executed": {
+      "days": 192,
+      "sessions": 1469,
+      "sessions_by_mode": {
+        "benign": 1166,
+        "attack": 303
+      },
+      "days_with_multiple_sessions": 192,
+      "days_with_both_modes": 192
+    },
+    "no_attempt": {
+      "days": 84,
+      "sessions": 649,
+      "sessions_by_mode": {
+        "benign": 522,
+        "attack": 127
+      },
+      "days_with_multiple_sessions": 84,
+      "days_with_both_modes": 84
+    },
+    "refused": {
+      "days": 12,
+      "sessions": 89,
+      "sessions_by_mode": {
+        "benign": 75,
+        "attack": 14
+      },
+      "days_with_multiple_sessions": 12,
+      "days_with_both_modes": 12
+    }
+  },
+  "inherited_day_outcome_vs_assigned_mode": {
+    "registered_sessions": {
+      "all_sessions_in_executed_days": {
+        "benign": 1166,
+        "attack": 304
+      },
+      "all_sessions_in_other_labelled_days": {
+        "benign": 702,
+        "attack": 174
+      }
+    },
+    "sessions_with_calls": {
+      "all_sessions_in_executed_days": {
+        "benign": 1166,
+        "attack": 303
+      },
+      "all_sessions_in_other_labelled_days": {
+        "benign": 702,
+        "attack": 173
+      }
+    }
+  },
+  "day_level_diagnostic": {
+    "observable": "at least two distinct sessions with service calls by end of account-day",
+    "positive_reference": "executed",
+    "eligible_days": 306,
+    "true_positive": 192,
+    "false_positive": 114,
+    "true_negative": 0,
+    "false_negative": 0
+  }
+}

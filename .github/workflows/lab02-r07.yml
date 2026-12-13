@@ -28,6 +28,7 @@ jobs:
       - name: Verify the external event comparisons and label leakage checks offline
         run: |
           python -B -m unittest workflow_phase_review.test_task_work workflow_phase_review.test_external_gate workflow_phase_link_public.agent_task_context.test_audit
+          python -B -m unittest workflow_phase_link_public.mole.test_mole
           python -B -m workflow_phase_endpoint_trial.score workflow_phase_endpoint_trial/measured --verify
           python -B -m workflow_phase_endpoint_trial.crosscheck workflow_phase_endpoint_trial/measured
           python -B -m workflow_phase_review.native_service_replay
