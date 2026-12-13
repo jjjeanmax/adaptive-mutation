@@ -1,0 +1,199 @@
+{
+  "version": "lab04-loopback-r04-controlled-forecast-revocation",
+  "created_utc": "2026-12-13T19:30:35.474791+00:00",
+  "status": "prospectively-fixed-functional-perturbation-study",
+  "operations": 200,
+  "prefix_operations": 40,
+  "loads": {
+    "reference": 160
+  },
+  "prefix_failure_targets": [
+    0
+  ],
+  "prefix_failure_order": [
+    0,
+    2,
+    4,
+    6,
+    8
+  ],
+  "dependencies": [
+    "E",
+    "S",
+    "ES"
+  ],
+  "workers": 8,
+  "cache_ttl_s": 0.25,
+  "operation_timeout_s": 0.2,
+  "request_iterations": 10000,
+  "binding_iterations": 200000,
+  "cpu_sampling_interval_s": 0.05,
+  "post_decision_delay_s": 0.005,
+  "readiness_successes": 3,
+  "readiness_interval_s": 0.01,
+  "readiness_timeout_s": 1.0,
+  "probe_refresh_delay_s": 0.15,
+  "limits": {
+    "strict": [
+      20,
+      25,
+      100,
+      0.75
+    ],
+    "loose": [
+      20,
+      25,
+      100,
+      0.75
+    ]
+  },
+  "availability_targets": {
+    "strict": ".90",
+    "loose": ".90"
+  },
+  "evaluation_limits": "strict",
+  "scales": [
+    1,
+    20,
+    10,
+    0.1
+  ],
+  "order_seed": 2026121313,
+  "seed_offsets": {
+    "pilot": 0,
+    "calibration": 1,
+    "qualification": 2,
+    "evaluation": 3
+  },
+  "stage_sizes": {
+    "pilot": 3,
+    "calibration": 36,
+    "qualification": 18,
+    "evaluation": 72
+  },
+  "calibration_repeats": 4,
+  "qualification_repeats": 2,
+  "evaluation_families": [
+    "E_more",
+    "S_more"
+  ],
+  "evaluation_policies": [
+    "monitor",
+    "frozen",
+    "keep"
+  ],
+  "pilot_design": "one shared technical pilot: three fixed actions, ES dependency; no prescribed delay; never used in calibration",
+  "calibration_design": "per cycle: 3 fixed actions x 3 dependencies x 4 repeats; 12 per action; no prescribed delay",
+  "qualification_design": "per cycle: 3 fixed actions x 3 dependencies x 2 repeats; six per action; no prescribed delay; no conditional reruns",
+  "evaluation_design": "per cycle: 2 families x 2 modes x 3 policies x 6 own sequential steps; 12 distinct histories",
+  "forecast_rule": {
+    "new_errors": "maximum + 2",
+    "latency_ms": "max(10 ms, 1.5 * maximum + 5 ms)",
+    "cpu_pct": "100, the exact upper endpoint of the predefined bounded sampled metric; not a statistical forecast",
+    "readiness_s": "max(0.15 s, 1.5 * maximum + 0.02 s); a0 = 0"
+  },
+  "forecast_context": {
+    "fixture": "lab04-fixture-v1",
+    "rate_ops_s": 160,
+    "operations": 200,
+    "prefix_operations": 40,
+    "prefix_failure_target": 0,
+    "prescribed_prefix_failure_count": 0,
+    "prefix_errors": 0,
+    "prefix_sealed": true,
+    "initial_generation": 0,
+    "initial_ready": true,
+    "workers": 8,
+    "cache_ttl_s": 0.25,
+    "operation_timeout_s": 0.2,
+    "request_iterations": 10000,
+    "binding_iterations": 200000,
+    "service_cpu_affinity_count": 1,
+    "cpu_sampling_interval_s": 0.05,
+    "readiness_successes": 3,
+    "readiness_interval_s": 0.01,
+    "readiness_timeout_s": 1.0,
+    "probe_refresh_delay_s": 0.15,
+    "post_decision_delay_s": 0.005,
+    "endpoint_scope": "fixed_loopback_fixture",
+    "mutation_delay_hook_version": "r04-post-decision-wait-v1"
+  },
+  "qualification_rule": {
+    "observations_per_action": 6,
+    "required": "all six complete in-context observations have every Xj defined and Xj <= Uj",
+    "prefix_errors": 0,
+    "mask_meaning": "historical qualification, not a guarantee of current or future coverage",
+    "failed_action": "false; no margin adjustment, selective rerun, or replacement observations"
+  },
+  "monitor_rule": {
+    "effective": "historical_mask AND exact_context_match, for every action including a0",
+    "revoke": "only selected action after own in-context window with any undefined Xj or Xj > Uj",
+    "scope": "update applies to next own window; no use of another policy's outcomes",
+    "context_mismatch": "all effective bits false; retain historical mask; diagnostic X-U is not comparable",
+    "readmission": "none during evaluation; successful later windows never reopen a false bit",
+    "frozen_control": "same qualified start, same forecast, all numeric limits, no historical revocation",
+    "service_reset": "every window; only historical information masks carry between windows",
+    "history_key": "cycle, family, mode, policy; no transfer between keys",
+    "cycles": "each cycle starts fresh calibration, separate qualification and fresh service process; no learned state passes between cycles",
+    "replication": "two independently initialized process cycles on the same host; not independent hardware or iid sequential decisions"
+  },
+  "source_origin": {
+    "service.py_r03_sha256": "f2203e9906dc6b49bf6ecafdef4c47412e09b0271db6614cfa4056f35bf9158e",
+    "measurement.py_r03_sha256": "818aa3074e50794237018a1433c4ed5a4e5647c3ced030cff6f78b228af55ca3",
+    "controller.py_r03_sha256": "0496e26047af45bef38c5583dbca638a136e032a75a01fdf5fc360c28f655d48",
+    "selector.py_r03_sha256": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+    "analyze.py_r03_sha256": "000ffeb525432b03a856f41fe0c9a7e59a292bef5ca7b9a7fb9e0eaf638b0464",
+    "analyzer_r02_sha256": "5a948ccb8feda28862411643c735bb08f3a184ec4984f29533afd0824417bd3f"
+  },
+  "interpretation": "Permitted fixed loopback fixture; hypothetical continuation sets are prescribed by plan, independent of Lab02. CPU limit is non-discriminating in r04. No real intrusion, natural error-frequency, probability-coverage, independent-node, or production-SLA claim.",
+  "cycles": [
+    1,
+    2
+  ],
+  "evaluation_steps": 6,
+  "evaluation_modes": [
+    "nominal",
+    "challenge"
+  ],
+  "evaluation_dependency": "ES",
+  "challenge": {
+    "delay_s": 0.4,
+    "target_by_family": {
+      "E_more": "aE",
+      "S_more": "aS"
+    },
+    "application": "only after the action is selected, after mutation_start and before ready=False; no state lock held during sleep; old service remains available",
+    "none_for": [
+      "pilot",
+      "calibration",
+      "qualification",
+      "nominal",
+      "a0",
+      "non-target action"
+    ],
+    "steps_without_delay": [
+      1,
+      5,
+      6
+    ],
+    "interpretation": "Controlled functional disturbance after the recorded predecision context. Not a sample of naturally occurring forecast errors.",
+    "active_steps": [
+      2,
+      3,
+      4
+    ]
+  },
+  "forecast_observation_scope": {
+    "when": "before each decision, after the prefix is completed and sealed",
+    "context_keys": "exactly forecast_context; immutable source identity additionally checked by manifests",
+    "unobserved_by_selector": [
+      "evaluation mode",
+      "challenge schedule",
+      "target action",
+      "prescribed delay amplitude"
+    ],
+    "limitation": "The declared match refers to observed predecision features. It does not assert that every postdecision condition remained invariant or that calibration covered the prescribed disturbance.",
+    "purpose": "Measure the update of eligibility after a real observed loss of forecast coverage, separately from predecision context mismatch."
+  },
+  "cycle_seed_stride": 3
+}
