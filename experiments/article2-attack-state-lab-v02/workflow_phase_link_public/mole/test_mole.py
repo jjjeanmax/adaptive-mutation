@@ -63,6 +63,20 @@ class MoleTests(unittest.TestCase):
                              result['assigned_session_modes'])
         self.assertIsNone(result['task_phase_accuracy'])
 
+    def test_day_comparison_covers_all_registered_corpora_and_keeps_unlabelled_days(self):
+        root = Path(__file__).parent
+        seal = json.loads((root / 'daily_seal.json').read_bytes())
+        result = json.loads((root / 'daily_result.json').read_bytes())
+        self.assertEqual(seal['predictions_sha256'], result['predictions_sha256'])
+        self.assertEqual(set(daily_transfer.PLAN['splits']), set(result['by_corpus']))
+        for split, counts in result['by_corpus'].items():
+            self.assertEqual(counts['labels_outside_original_enrollment'], 0)
+            self.assertEqual(counts['known_outcomes'] + counts['without_outcome'],
+                             seal['by_corpus'][split]['registered_days'])
+            for matrix in counts['counts'].values():
+                self.assertEqual(sum(matrix.values()), counts['known_outcomes'])
+        self.assertIsNone(result['current_phase_accuracy'])
+
 
 if __name__ == '__main__':
     unittest.main()
