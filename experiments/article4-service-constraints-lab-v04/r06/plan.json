@@ -1,0 +1,276 @@
+{
+  "version": "lab04-loopback-r06-latency100-forecast-revocation",
+  "created_utc": "2026-12-13T21:40:34.175883+00:00",
+  "status": "prospectively-fixed-new-functional-profile-after-completed-r05; no r05 data reused in fitting",
+  "operations": 200,
+  "prefix_operations": 40,
+  "loads": {
+    "reference": 40
+  },
+  "prefix_failure_targets": [
+    0
+  ],
+  "prefix_failure_order": [
+    0,
+    2,
+    4,
+    6,
+    8
+  ],
+  "dependencies": [
+    "E",
+    "S",
+    "ES"
+  ],
+  "workers": 8,
+  "cache_ttl_s": 0.25,
+  "operation_timeout_s": 0.2,
+  "request_iterations": 10000,
+  "binding_iterations": 200000,
+  "cpu_sampling_interval_s": 0.05,
+  "post_decision_delay_s": 0.005,
+  "readiness_successes": 3,
+  "readiness_interval_s": 0.01,
+  "readiness_timeout_s": 1.0,
+  "probe_refresh_delay_s": 0.15,
+  "limits": {
+    "strict": [
+      20,
+      100,
+      100,
+      0.75
+    ],
+    "loose": [
+      20,
+      100,
+      100,
+      0.75
+    ]
+  },
+  "availability_targets": {
+    "strict": ".90",
+    "loose": ".90"
+  },
+  "evaluation_limits": "strict",
+  "scales": [
+    1,
+    20,
+    10,
+    0.1
+  ],
+  "order_seed": 2026121321,
+  "seed_offsets": {
+    "pilot": 0,
+    "calibration": 1,
+    "qualification": 2,
+    "evaluation": 3
+  },
+  "stage_sizes": {
+    "pilot": 3,
+    "calibration": 36,
+    "qualification": 18,
+    "evaluation": 72
+  },
+  "calibration_repeats": 4,
+  "qualification_repeats": 2,
+  "evaluation_families": [
+    "E_more",
+    "S_more"
+  ],
+  "evaluation_policies": [
+    "monitor",
+    "frozen",
+    "keep"
+  ],
+  "pilot_design": "one shared technical pilot: three fixed actions, ES dependency; no prescribed delay; never used in calibration",
+  "calibration_design": "per cycle: 3 fixed actions x 3 dependencies x 4 repeats; 12 per action; no prescribed delay",
+  "qualification_design": "per cycle: 3 fixed actions x 3 dependencies x 2 repeats; six per action; no prescribed delay; no conditional reruns",
+  "evaluation_design": "per cycle: 2 families x 2 modes x 3 policies x 6 own sequential steps; 12 distinct histories",
+  "forecast_rule": {
+    "new_errors": "maximum + 2",
+    "latency_ms": "max(10 ms, 1.5 * maximum + 5 ms)",
+    "cpu_pct": "100, the exact upper endpoint of the predefined bounded sampled metric; not a statistical forecast",
+    "readiness_s": "max(0.15 s, 1.5 * maximum + 0.02 s); a0 = 0"
+  },
+  "forecast_context": {
+    "fixture": "lab04-fixture-v1",
+    "rate_ops_s": 40,
+    "operations": 200,
+    "prefix_operations": 40,
+    "prefix_failure_target": 0,
+    "prescribed_prefix_failure_count": 0,
+    "prefix_errors": {
+      "kind": "integer_range",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "prefix_sealed": true,
+    "initial_generation": 0,
+    "initial_ready": true,
+    "workers": 8,
+    "cache_ttl_s": 0.25,
+    "operation_timeout_s": 0.2,
+    "request_iterations": 10000,
+    "binding_iterations": 200000,
+    "service_cpu_affinity_count": 1,
+    "cpu_sampling_interval_s": 0.05,
+    "readiness_successes": 3,
+    "readiness_interval_s": 0.01,
+    "readiness_timeout_s": 1.0,
+    "probe_refresh_delay_s": 0.15,
+    "post_decision_delay_s": 0.005,
+    "endpoint_scope": "fixed_loopback_fixture",
+    "mutation_delay_hook_version": "r04-post-decision-wait-v1"
+  },
+  "qualification_rule": {
+    "observations_per_action": 6,
+    "required": "all six complete in-domain observations have every Xj defined and Xj <= Uj; actual e determines B=20-e separately",
+    "mask_meaning": "historical qualification, not a guarantee of current or future coverage",
+    "failed_action": "false; no margin adjustment, selective rerun, or replacement observations",
+    "prefix_errors_domain": {
+      "kind": "integer_range",
+      "minimum": 0,
+      "maximum": 20
+    }
+  },
+  "monitor_rule": {
+    "effective": "historical_mask AND exact_context_match, for every action including a0",
+    "revoke": "only selected action after own in-context window with any undefined Xj or Xj > Uj",
+    "scope": "update applies to next own window; no use of another policy's outcomes",
+    "context_mismatch": "all effective bits false; retain historical mask; diagnostic X-U is not comparable",
+    "readmission": "none during evaluation; successful later windows never reopen a false bit",
+    "frozen_control": "same qualified start, same forecast, all numeric limits, no historical revocation",
+    "service_reset": "every window; only historical information masks carry between windows",
+    "history_key": "cycle, family, mode, policy; no transfer between keys",
+    "cycles": "each cycle starts fresh calibration, separate qualification and fresh service process; no learned state passes between cycles",
+    "replication": "two independently initialized process cycles in the same execution environment; not independent hardware or iid sequential decisions"
+  },
+  "source_origin": {
+    "service.py_r04_sha256": "b6a7e2ef2fed6a6a9ec77d4f8f0e9550e4352a17d488150ee536e99e6a69009d",
+    "measurement.py_r04_sha256": "7994e538a2056fdc26a5b0b19651c52e8cd22dec5d6e4ccdadf6c8001380e266",
+    "controller.py_r04_sha256": "8b8e23fffc6bbccc0836f392ed24c74bab6156763fb5bbdf7ee66f1311136620",
+    "selector.py_r04_sha256": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+    "runner.py_r04_sha256": "6d8f9356cedad004bcde730d9759320242fe5de324bc6ce0bd0dcb25cdbddab6",
+    "analyze.py_r04_sha256": "480b44a37ffd6ca1de15ed626beb968085d4761e7dc332cb84a80a5d7d8eacbc",
+    "analyzer_r02_sha256": "5a948ccb8feda28862411643c735bb08f3a184ec4984f29533afd0824417bd3f",
+    "r05_preserved_sha256": {
+      "measurement.py": "7994e538a2056fdc26a5b0b19651c52e8cd22dec5d6e4ccdadf6c8001380e266",
+      "controller.py": "912ebcd541a0903b83714d190d52394d69b4af34e71cb2c023d32da9a28df251",
+      "service.py": "b6a7e2ef2fed6a6a9ec77d4f8f0e9550e4352a17d488150ee536e99e6a69009d",
+      "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112"
+    }
+  },
+  "interpretation": "Fixed harmless loopback fixture. Same two-cycle 255-window design, load, margins, qualification and 0.4-second disturbance as r05. Only the latency SLO limit is changed prospectively from 25 to the previously used expanded 100 ms profile after r05 was disclosed. This is a new functional profile, not a correction of r05 and not causal evidence of latency-limit benefit across runs. Hypotheses are assigned independently of Article 2. No natural error-frequency, probability-coverage, independent-hardware, production-SLA or real intrusion claim.",
+  "cycles": [
+    1,
+    2
+  ],
+  "evaluation_steps": 6,
+  "evaluation_modes": [
+    "nominal",
+    "challenge"
+  ],
+  "evaluation_dependency": "ES",
+  "challenge": {
+    "delay_s": 0.4,
+    "target_by_family": {
+      "E_more": "aE",
+      "S_more": "aS"
+    },
+    "application": "only after the action is selected, after mutation_start and before ready=False; no state lock held during sleep; old service remains available",
+    "none_for": [
+      "pilot",
+      "calibration",
+      "qualification",
+      "nominal",
+      "a0",
+      "non-target action"
+    ],
+    "steps_without_delay": [
+      1,
+      5,
+      6
+    ],
+    "interpretation": "Controlled functional disturbance after the recorded predecision context. Not a sample of naturally occurring forecast errors.",
+    "active_steps": [
+      2,
+      3,
+      4
+    ]
+  },
+  "forecast_observation_scope": {
+    "when": "before each decision, after the prefix is completed and sealed",
+    "context_keys": "exactly forecast_context, with the single predeclared integer-range predicate for prefix_errors; immutable source identity additionally checked by manifests",
+    "unobserved_by_selector": [
+      "evaluation mode",
+      "challenge schedule",
+      "target action",
+      "prescribed delay amplitude"
+    ],
+    "limitation": "The declared match refers to observed predecision features. It does not assert that every postdecision condition remained invariant or that calibration covered the prescribed disturbance.",
+    "purpose": "Measure the update of eligibility after a real observed loss of forecast coverage, separately from predecision context mismatch."
+  },
+  "cycle_seed_stride": 3,
+  "context_rule": {
+    "exact_match": "all declared observed keys except prefix_errors; no unknown or missing fields",
+    "prefix_errors": "type(value) is int and 0 <= value <= 20; actual value remains recorded and sets residual budget",
+    "raw_prefix_range": [
+      0,
+      40
+    ],
+    "application_domain_not_coverage": "Declared domain does not establish empirical coverage at every e. Report observed counts and ranges for each stage/action/mode."
+  },
+  "calibration_rule": {
+    "complete_windows": 36,
+    "observations_per_action": 12,
+    "all_observations": "all fixed assigned windows retained; positive e in domain is not excluded; no conditional reruns",
+    "ineligible": "any out-of-domain context or undefined metric in a complete valid set prevents U for that cycle",
+    "X1": "new post-decision failures only; no prefix errors added to U1",
+    "e_pooling": "one action-wise envelope over all observed e in the declared domain; no assertion of conditional coverage or independence from e"
+  },
+  "lifecycle_rule": {
+    "calibration_outcome": "freeze records eligibility or terminal refusal after the complete fixed calibration; no downstream stage if ineligible",
+    "second_cycle": "independently assigned; starts after first complete evaluation or recorded terminal calibration, regardless of success",
+    "negative_qualification": "retain qualified mask including false bits and execute the fixed evaluation; no forced qualification",
+    "no_extra_cycles": true,
+    "raw_validity_separate_from_eligibility": true
+  },
+  "process_identity_rule": {
+    "scope": "new service process for each measured CLI stage on one execution environment; not independent hardware",
+    "linux_identity_components": [
+      "boot_id",
+      "pid_namespace_inode",
+      "pid",
+      "start_ticks"
+    ],
+    "numeric_pid_alone": "not a global identity; reuse between disjoint processes is allowed",
+    "episode_begin_ns": "reset marker, never OS process birth",
+    "capture": "read-only identity records before first and after last measured window, stage UUID, agreement with service metadata PID"
+  },
+  "shadow_choice_rule": {
+    "input": "same factual U, hypotheses, scales, observed context, actual e and B=20-e at that decision",
+    "mask": "replace only historical mask by the cycle initial qualified c0; apply the same context gate",
+    "scope": "independent post-hoc deterministic calculation at every evaluation decision; never sent to execution and never counted as a physical outcome",
+    "attribution": "action difference for monitor identifies effect of historical mask on that fixed decision input, not causal QoS or attacker outcome",
+    "subsequent_decisions": "report separately step>1 and after a previous own revocation; keep/frozen are not physical counterfactuals of monitor"
+  },
+  "profile_change": {
+    "previous_series": "r05",
+    "previous_results_commit": "3178f0f2ee0ffb23fc4249dc61f3574272d2b7a5",
+    "previous_manuscript_commit": "9a2317a5dc0dbd8b7d81461c5d0e5c380c2d0060",
+    "changed_parameter": "p95 latency SLO bound",
+    "old_ms": 25,
+    "new_ms": 100,
+    "rationale": "100 ms is the expanded test profile already used in the article. Its selection follows disclosed r05 numerical inadmissibility; not a new minimally fitted cutoff. New calibration and separate qualification remain mandatory.",
+    "unchanged": "load, operation deadlines, window, forecast rule, observed context, 6/6 qualification, selector, historical update, 0.4-second challenge, two cycles, stage sizes, seed and schedule",
+    "negative_outcomes_allowed": [
+      "terminal calibration",
+      "baseline or target qualification failure",
+      "empty numerical feasible set",
+      "no target action",
+      "no forecast exceedance",
+      "no subsequent changed action"
+    ],
+    "no_retuning": "No bound, margin, disturbance, rule, number of windows or stopping condition may be changed after the first physical window."
+  }
+}
