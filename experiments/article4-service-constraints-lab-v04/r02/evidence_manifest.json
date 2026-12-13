@@ -1,0 +1,937 @@
+{
+  "version": "r02-evidence-1",
+  "recorded_date": "2026-12-13",
+  "registration_commit": "a739aeccf777739bf98d29078f9b24940426deea",
+  "archive": {
+    "name": "evidence_r02_20261213.zip",
+    "bytes": 4883647,
+    "sha256": "f7a6267fa58b116f8eade2899ff2aa30e41cbd93b113abd9b27ba6f2e176bc20"
+  },
+  "stages": {
+    "pilot": 8,
+    "calibration": 72,
+    "evaluation": 144
+  },
+  "source_sha256": {
+    "runner.py": "3c4951fe31985aa945aed3942692ba7feba0d6f77e4b2cb7872a9be7b4f1f82d",
+    "service.py": "f2203e9906dc6b49bf6ecafdef4c47412e09b0271db6614cfa4056f35bf9158e",
+    "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+    "plan.json": "ec8044b0b61c6731052077100e7f8fe33523012415a0464d53914fe910631a30",
+    "reference_v01_forecasts.json": "15dcc3356736b50ec3b05434a43e63c18ee2757029f45526e34d8d6470d95e0e",
+    "PROTOCOL_RU.md": "164a9a127819d4290156126a7defc635772e008a61abf06e805400a0380cdce0"
+  },
+  "files": {
+    "data/calibration/episode-000.json.gz": {
+      "bytes": 24092,
+      "sha256": "aaf2dffa9b5b2753932627ae3888a73a86fd0686e700ffb2257e5d9ee758ebf1"
+    },
+    "data/calibration/episode-001.json.gz": {
+      "bytes": 24871,
+      "sha256": "b8d70a86eb9f631b53bfdc5f778d6ce39cffeadf76e09be9fe19bb537a90f1bf"
+    },
+    "data/calibration/episode-002.json.gz": {
+      "bytes": 23707,
+      "sha256": "b23c29e9fcec69cea320e86d1f5974eae9f9bbeb1d139cd68df5efe90fa64b96"
+    },
+    "data/calibration/episode-003.json.gz": {
+      "bytes": 24274,
+      "sha256": "af16b49f173a52c1ded937da2f6da3bf753a8148a08621d9c91b0ff2feee847c"
+    },
+    "data/calibration/episode-004.json.gz": {
+      "bytes": 23674,
+      "sha256": "cda3f5073f24671f806c5b8db59133d7a29cf9fe5b009e88198159dc1188650f"
+    },
+    "data/calibration/episode-005.json.gz": {
+      "bytes": 24236,
+      "sha256": "81813e9700c220c46d6e3910c3be64652ed3219ff709af7f4ab4d422b4010a96"
+    },
+    "data/calibration/episode-006.json.gz": {
+      "bytes": 24921,
+      "sha256": "584e415dca0a8a2872e332f849271a6a59e88b809c242096df567515b5e84759"
+    },
+    "data/calibration/episode-007.json.gz": {
+      "bytes": 24176,
+      "sha256": "465ddb0c2f7f9aa5c477f881db6858911b14ea101d3dfc908cc8ccb6b97a5494"
+    },
+    "data/calibration/episode-008.json.gz": {
+      "bytes": 24890,
+      "sha256": "d0731b5246ef65fd7228d58b7f882e9fc4d7740698203b3532c5b258523cb653"
+    },
+    "data/calibration/episode-009.json.gz": {
+      "bytes": 24032,
+      "sha256": "c079b79090d77d776a6d6e5d803bf59ea94292820e4f212192a80402e4f09f34"
+    },
+    "data/calibration/episode-010.json.gz": {
+      "bytes": 24805,
+      "sha256": "e2cf80ae3347da7f09dc696075b30e9fed8d1bee20d9771da1dadfaafa921fd8"
+    },
+    "data/calibration/episode-011.json.gz": {
+      "bytes": 24184,
+      "sha256": "d574dbe4149105dc686bbb849d18a2fc64879c5399b2c2db2857b14c77b53178"
+    },
+    "data/calibration/episode-012.json.gz": {
+      "bytes": 23403,
+      "sha256": "069cc1d6b902faec8925ce4dbdb664bdd65fe1dee4eaa18cf9da7cf99dd03409"
+    },
+    "data/calibration/episode-013.json.gz": {
+      "bytes": 24572,
+      "sha256": "ea0d983a6327f7250c90d654ec1d260215d3ac9dff2038638ede4c10223330bd"
+    },
+    "data/calibration/episode-014.json.gz": {
+      "bytes": 23426,
+      "sha256": "5ae9ef8193a5c769e775df1b9faf68363415ed20a3e826434c4978c0c4fd18bc"
+    },
+    "data/calibration/episode-015.json.gz": {
+      "bytes": 24072,
+      "sha256": "07d4b9dde143922b285a6786254b3e9f6d2ac6a503670002a1276188979a66bd"
+    },
+    "data/calibration/episode-016.json.gz": {
+      "bytes": 24569,
+      "sha256": "5ad15903c882e0dfd9ed403104925a7d8c07a9355db50021419b732fb4981491"
+    },
+    "data/calibration/episode-017.json.gz": {
+      "bytes": 23985,
+      "sha256": "23f8d22693220ef2a918f2d3e679b4e0cccd95e47703199137fb1e5e25a16a6b"
+    },
+    "data/calibration/episode-018.json.gz": {
+      "bytes": 24473,
+      "sha256": "e0bdc7d8d916527df6ed97c8c6a3d32bb5e20833541a284188dbfbb2ed4d2cc1"
+    },
+    "data/calibration/episode-019.json.gz": {
+      "bytes": 23754,
+      "sha256": "30d4ee25fadb775209579b78b4a478fa867a673792f7ce20cc41cf02019072ef"
+    },
+    "data/calibration/episode-020.json.gz": {
+      "bytes": 23647,
+      "sha256": "f0ab7316f4febe8006d55cb2b39c0fe3635ed11f5e92544a74be68c881f1f93e"
+    },
+    "data/calibration/episode-021.json.gz": {
+      "bytes": 24647,
+      "sha256": "9322ca885f86d7e05cb05418e0f5580649216ee8766d1ecd5362633839b801a5"
+    },
+    "data/calibration/episode-022.json.gz": {
+      "bytes": 24312,
+      "sha256": "05675d8bdfbfcf988fbc341060e58a2bab6ff2a622d0da5575a7d3d89f445d97"
+    },
+    "data/calibration/episode-023.json.gz": {
+      "bytes": 24740,
+      "sha256": "dab50be84193c84aa9fcf954ba3ace2fbed86917dfd49c285331c5b6368647c2"
+    },
+    "data/calibration/episode-024.json.gz": {
+      "bytes": 24905,
+      "sha256": "281b633313b22050663a1de8bf0ab30f7264447ff0dd2a28bb4fe02ab7f947f1"
+    },
+    "data/calibration/episode-025.json.gz": {
+      "bytes": 24774,
+      "sha256": "6d6dc5247127092542d90418fe91b3f0f0d176d6108d533e932697a010b8edf8"
+    },
+    "data/calibration/episode-026.json.gz": {
+      "bytes": 24229,
+      "sha256": "7d923ef825409cdc51871c8c2242e3966a00c58326e6e7bc3cbc5e4c980b3075"
+    },
+    "data/calibration/episode-027.json.gz": {
+      "bytes": 23706,
+      "sha256": "689dbedcefc85c7300de5acd3e7322f6d987d43deb946fb3e61dbab60652ee23"
+    },
+    "data/calibration/episode-028.json.gz": {
+      "bytes": 23717,
+      "sha256": "e4766b56f460db5f4e9f6240856bfa9b35d12e19523139ea410482390c0a6743"
+    },
+    "data/calibration/episode-029.json.gz": {
+      "bytes": 24593,
+      "sha256": "5dfadd037e8ba066805ac816bc576815a366e544a1bced94ca8e5c8795e60b30"
+    },
+    "data/calibration/episode-030.json.gz": {
+      "bytes": 23460,
+      "sha256": "221b0123b9a4b954e0bfd3d92f3967ff6a75d29848753365fe89db1df125bf26"
+    },
+    "data/calibration/episode-031.json.gz": {
+      "bytes": 24640,
+      "sha256": "fd138a4c9b12ab0a3972d021e4da94726f6a8b3dec749c4ac51ac1ed4561b3f9"
+    },
+    "data/calibration/episode-032.json.gz": {
+      "bytes": 23140,
+      "sha256": "a6ce8d1ed206be1fa30d878bbc64eefeff9d18b38075b4c1822b10e780552288"
+    },
+    "data/calibration/episode-033.json.gz": {
+      "bytes": 24792,
+      "sha256": "72b9341a1a5d15add01bab29877751c218c90f9a76592067aca30522fab0893c"
+    },
+    "data/calibration/episode-034.json.gz": {
+      "bytes": 24862,
+      "sha256": "5ed156bfdd8ab13ac2ec6c27e3d4788c2260ebad728518771435a160628f1933"
+    },
+    "data/calibration/episode-035.json.gz": {
+      "bytes": 23622,
+      "sha256": "2c5fe61e0714b7c5bb2dad19a238698d3c7389f43962b22c5a20f27a01c21955"
+    },
+    "data/calibration/episode-036.json.gz": {
+      "bytes": 23884,
+      "sha256": "5370106b6bf4ca4d750a7ceae1bfa91a47fea939e3297bd03f40dcdcedf66450"
+    },
+    "data/calibration/episode-037.json.gz": {
+      "bytes": 23622,
+      "sha256": "e45d623e46a55f7db82a5ae29fab01da2fd7c4b43f25d5a45e98059d09bae9f3"
+    },
+    "data/calibration/episode-038.json.gz": {
+      "bytes": 24695,
+      "sha256": "976171283eed1aa333d3ba781e3ffb11bd0a7f34b3e7e2583a9f35c8b591a8cf"
+    },
+    "data/calibration/episode-039.json.gz": {
+      "bytes": 24487,
+      "sha256": "67a8fdf9e360577bf7e482cb0946c0a8920a2380328f2a4d8e6c37bea92635b9"
+    },
+    "data/calibration/episode-040.json.gz": {
+      "bytes": 24160,
+      "sha256": "d7d82d7b8cbb8a61fa2d9f9f0687f20875a4e0e3ef3bb22584161d5e669d2f4d"
+    },
+    "data/calibration/episode-041.json.gz": {
+      "bytes": 23428,
+      "sha256": "2468b5cb41b3c50121bd01c32ef5238945d2994c8791a4e8cf2e1e9f954a5495"
+    },
+    "data/calibration/episode-042.json.gz": {
+      "bytes": 24476,
+      "sha256": "f8972fdc1290634535e7015cf5d9a3efa728d92ee9f54b78cc087dab726bc8cc"
+    },
+    "data/calibration/episode-043.json.gz": {
+      "bytes": 24261,
+      "sha256": "58fb038dcd46f4b7711f2d2645fa66e12a48497cb05374e419734abbf89fbd7b"
+    },
+    "data/calibration/episode-044.json.gz": {
+      "bytes": 23940,
+      "sha256": "5788ad49b3c297428fe879cd911653eda48700f9511474328082eace99786f31"
+    },
+    "data/calibration/episode-045.json.gz": {
+      "bytes": 23965,
+      "sha256": "b7133fd4ad642ba1a796169d58822f544f0d4e6ff2a6728bbcf4ad9220a9a1f1"
+    },
+    "data/calibration/episode-046.json.gz": {
+      "bytes": 24492,
+      "sha256": "9468221f3ac31d09f5499a1a81896a1fc6261db7f93b8fee4f468c09eb313f2a"
+    },
+    "data/calibration/episode-047.json.gz": {
+      "bytes": 24842,
+      "sha256": "104c61d76d0ee43b8cc9a39f526dc1f3b48da398eb37c136626a63fc79f5e347"
+    },
+    "data/calibration/episode-048.json.gz": {
+      "bytes": 25132,
+      "sha256": "44d9f199cb37fd2a28661b2278f82a098153e4255a67057d5e76457716258a9d"
+    },
+    "data/calibration/episode-049.json.gz": {
+      "bytes": 24665,
+      "sha256": "ca40c17592266875668f2abb1a4ce0b7366d928a3e749c3e663a5db63bda3873"
+    },
+    "data/calibration/episode-050.json.gz": {
+      "bytes": 23496,
+      "sha256": "716b66d064382bbc709a17029cc8373731d869008150d94c739b947501fcdc10"
+    },
+    "data/calibration/episode-051.json.gz": {
+      "bytes": 24460,
+      "sha256": "fd21468d83a757679737b1557420be75ae4883a3c3e07a893d371e375e8888b8"
+    },
+    "data/calibration/episode-052.json.gz": {
+      "bytes": 24644,
+      "sha256": "b3aa3db01a2328069ec93291a4ebd59240e0f66f62f294d24a3d95efe4a705d2"
+    },
+    "data/calibration/episode-053.json.gz": {
+      "bytes": 23987,
+      "sha256": "f145725e9aba51dd0a9f21500137d1ed0977c000e08b463b87d5d369d166aaee"
+    },
+    "data/calibration/episode-054.json.gz": {
+      "bytes": 24803,
+      "sha256": "01af501eabf68a6238b65e247cf49056c99612a451202d5b93e3b763350a6de9"
+    },
+    "data/calibration/episode-055.json.gz": {
+      "bytes": 24271,
+      "sha256": "028cbef18132fc064c469e62ab0926a536eac79cb701e21bd0d4b4db56da2351"
+    },
+    "data/calibration/episode-056.json.gz": {
+      "bytes": 24124,
+      "sha256": "4376646e438825dbe18771fc42569de40a36868f6a2a7b0570af64b6bb720964"
+    },
+    "data/calibration/episode-057.json.gz": {
+      "bytes": 24160,
+      "sha256": "338e6c91a4af1984c32e3e2b701fea670092328767c08fea9cd8ec7db2860a55"
+    },
+    "data/calibration/episode-058.json.gz": {
+      "bytes": 24490,
+      "sha256": "bbf2c3c322135fa30eed817a3f489794578645168ac808d7ebd3028328aa2ecf"
+    },
+    "data/calibration/episode-059.json.gz": {
+      "bytes": 23647,
+      "sha256": "e95365b412e19fd7c2ce0d32a54fb7aad16985cf57f855ed8d3ed3f043d88c4a"
+    },
+    "data/calibration/episode-060.json.gz": {
+      "bytes": 23734,
+      "sha256": "e9c4af9889f658ad7cba848e6894e709b7b8d2c99308594172c66d4d36575395"
+    },
+    "data/calibration/episode-061.json.gz": {
+      "bytes": 24036,
+      "sha256": "192116cb05ba0cf956f80d0063171deac6cbc42fbb40934f7be24504b52385eb"
+    },
+    "data/calibration/episode-062.json.gz": {
+      "bytes": 24087,
+      "sha256": "7d9502e528fe33792833d95dc2d885a078417b25708b15617276989c420c11d9"
+    },
+    "data/calibration/episode-063.json.gz": {
+      "bytes": 23717,
+      "sha256": "cb23c6e713ab35cd50792686b9d19ac568b1434383c384f06beb9a1d610a50d8"
+    },
+    "data/calibration/episode-064.json.gz": {
+      "bytes": 23933,
+      "sha256": "db62af247bda9c39a7e856f21621db64ec24aec0aba8388fede2cc0deeae0961"
+    },
+    "data/calibration/episode-065.json.gz": {
+      "bytes": 23114,
+      "sha256": "3dbf775fbdd76c21e6c69c5923011ad2fb88cafc84b085b7efd910cacbb5e168"
+    },
+    "data/calibration/episode-066.json.gz": {
+      "bytes": 24388,
+      "sha256": "2583f4e8cb142549a3db696388dac1db283ba0f664990cdaf98c082cff25f05e"
+    },
+    "data/calibration/episode-067.json.gz": {
+      "bytes": 25070,
+      "sha256": "13ab9736e58479fbd480798ade942a1639be0761c47e972ef12916a5d30c4410"
+    },
+    "data/calibration/episode-068.json.gz": {
+      "bytes": 23400,
+      "sha256": "ddcd6345682346db34e159bcaca5090370c8af05cac9cc11d9112fb57ccb0e67"
+    },
+    "data/calibration/episode-069.json.gz": {
+      "bytes": 23730,
+      "sha256": "5d1099eade6b3a287c3206489566c18f8760ceb80dcf4cc23094135dd16bda7a"
+    },
+    "data/calibration/episode-070.json.gz": {
+      "bytes": 23080,
+      "sha256": "03a63594e1b6248ac584a21504e55eb80bef830674d67a631b9dd4ccb0cf64bc"
+    },
+    "data/calibration/episode-071.json.gz": {
+      "bytes": 24246,
+      "sha256": "5eff8f4e4d1bd69beb344c2e6fd603c4f1722016fb9c4d3f32a8f8ee13979866"
+    },
+    "data/calibration/run_manifest.json": {
+      "bytes": 18634,
+      "sha256": "9cd4496c277ee55a8bfc8c80ba68b80836afc0c36a07f53fbe808f637234051e"
+    },
+    "data/evaluation/episode-000.json.gz": {
+      "bytes": 24747,
+      "sha256": "b5d03d5e1ae14c42e7b312bd22d7fa4917f90c412abe946d8beb60dccf1e2372"
+    },
+    "data/evaluation/episode-001.json.gz": {
+      "bytes": 24418,
+      "sha256": "c46d846927f77e903e7b4abea6acdefe01aa32f7bd3182d4f6c755b7f956191a"
+    },
+    "data/evaluation/episode-002.json.gz": {
+      "bytes": 23506,
+      "sha256": "d3a476a6f33bd1451f44954465f7a3695e78e22489a6c9ad104b9479a50bdce1"
+    },
+    "data/evaluation/episode-003.json.gz": {
+      "bytes": 23722,
+      "sha256": "ea20894c62a8eb1eeade576a3a13d2578b4f2a150e707d8a1fdf2e5aaf8ff7cf"
+    },
+    "data/evaluation/episode-004.json.gz": {
+      "bytes": 23652,
+      "sha256": "b9fbfd0c9b697c5aaff313c187ae0a75d17c07cd4e54f76d7a8a0d8694276dff"
+    },
+    "data/evaluation/episode-005.json.gz": {
+      "bytes": 24457,
+      "sha256": "3e181e20fdfe721b6f39947a19cc30b04b1f0d35ba04ed98f8903b8b871475f3"
+    },
+    "data/evaluation/episode-006.json.gz": {
+      "bytes": 24433,
+      "sha256": "a364c28765f59ce5690409b42d6082da8ef23123b0e61a0f5a59c1fa83423dc6"
+    },
+    "data/evaluation/episode-007.json.gz": {
+      "bytes": 23147,
+      "sha256": "4968d34222698451e190e227a184b8a1d421c5fd14cd0a3981116f36f0bb72a3"
+    },
+    "data/evaluation/episode-008.json.gz": {
+      "bytes": 23845,
+      "sha256": "042ff72f25321cdcfea4f3c5b6f616d55295209ffacc9ba40aefab5a8d91b123"
+    },
+    "data/evaluation/episode-009.json.gz": {
+      "bytes": 24994,
+      "sha256": "4cfd4a3b861e2672e68ae4562d741646cf978359f317308d9cd87f0d23fcacf4"
+    },
+    "data/evaluation/episode-010.json.gz": {
+      "bytes": 23960,
+      "sha256": "cf3bf9c72003befc18bdfeb0791ddf331b3da887ebd88aff2e765996666943ec"
+    },
+    "data/evaluation/episode-011.json.gz": {
+      "bytes": 23734,
+      "sha256": "534c1df99ef5f55d607632fa39db54d27c69186300e4cb93984e9a645ed94855"
+    },
+    "data/evaluation/episode-012.json.gz": {
+      "bytes": 24167,
+      "sha256": "a84274151d5eb3559b219713ab55860ab1c67791b8ce6ff22b6f1f29d8b95132"
+    },
+    "data/evaluation/episode-013.json.gz": {
+      "bytes": 23499,
+      "sha256": "e8529a559df1f160e8c7fe33b8587e8a513458b07a793678dbf268150a3ff46f"
+    },
+    "data/evaluation/episode-014.json.gz": {
+      "bytes": 23586,
+      "sha256": "0962057e4241d749e83cdc71934ee94a7c1df17d523d58b9ddf1dbec5c5c149b"
+    },
+    "data/evaluation/episode-015.json.gz": {
+      "bytes": 24354,
+      "sha256": "7e0782e1f7e3f219d833621fb0c8eede13106930fc7d704a2d2532219bfebd01"
+    },
+    "data/evaluation/episode-016.json.gz": {
+      "bytes": 23471,
+      "sha256": "3149e2c5cd879ac17fa740fbe6bc272295db97b5f2509294134a8284e6ae55b8"
+    },
+    "data/evaluation/episode-017.json.gz": {
+      "bytes": 24303,
+      "sha256": "aae5e6ec52416e681570b9bda405e6eec41e24a049e15df35867e1a7c3a1032a"
+    },
+    "data/evaluation/episode-018.json.gz": {
+      "bytes": 23844,
+      "sha256": "de3a791278654b0d78bcfc65b2c0dddb0a5277e9ecbd7318a0cc92e18f187456"
+    },
+    "data/evaluation/episode-019.json.gz": {
+      "bytes": 24437,
+      "sha256": "a8ea335e6c2b64e1d44d9200c2fee02e8d2ad26cc2098eeb15a7b9e324460979"
+    },
+    "data/evaluation/episode-020.json.gz": {
+      "bytes": 23683,
+      "sha256": "5fcf672e0dc17054a428f6074e3221acb667916575355d8092a95e12f3faae26"
+    },
+    "data/evaluation/episode-021.json.gz": {
+      "bytes": 23613,
+      "sha256": "7dd55059cbca3a8a0779a20068fa635752da79ed19ceb250d14b5d1e0c9b3247"
+    },
+    "data/evaluation/episode-022.json.gz": {
+      "bytes": 24887,
+      "sha256": "722a3c1ecaafb1167b4f705c7127ba1a53ed362e2ab52d21b38d483523cffa92"
+    },
+    "data/evaluation/episode-023.json.gz": {
+      "bytes": 23715,
+      "sha256": "43a9a01a987664d90573223a76bef6fe1e15bacf4b0fc5b2c635573d106ca0a5"
+    },
+    "data/evaluation/episode-024.json.gz": {
+      "bytes": 24122,
+      "sha256": "78b156c8aab05ebcd2baa13c0150c8e94b1cbe67fd7c78d0f48a6a0481f1c7b1"
+    },
+    "data/evaluation/episode-025.json.gz": {
+      "bytes": 25309,
+      "sha256": "819d32995c61d90137aaa72ea39a7fcc39548360ce3bc9323307e5b69e6ed08c"
+    },
+    "data/evaluation/episode-026.json.gz": {
+      "bytes": 24332,
+      "sha256": "d797cf659850975a0fc93c631f3394bd3621fa1cda3b2be625637652d8433ee9"
+    },
+    "data/evaluation/episode-027.json.gz": {
+      "bytes": 24967,
+      "sha256": "6b7e06fd075c2ce785232ff51406dbc6e48b79c5d5c99c2bdd4edcf1b4c80766"
+    },
+    "data/evaluation/episode-028.json.gz": {
+      "bytes": 23864,
+      "sha256": "5079b05a832db6d5b90a5a1b18bdcdacd7e6e6d77a730c5a096721bacba6171b"
+    },
+    "data/evaluation/episode-029.json.gz": {
+      "bytes": 23751,
+      "sha256": "d2390c52d8bfcf0edd2baa71bbb49fbee557bd9e1390a1e86e6db548f4ad9158"
+    },
+    "data/evaluation/episode-030.json.gz": {
+      "bytes": 23691,
+      "sha256": "748a0db00c71adf0a0acecb4adb7465a0e0a21f3be630af9590caf367421ab9f"
+    },
+    "data/evaluation/episode-031.json.gz": {
+      "bytes": 24420,
+      "sha256": "e3fe3656b6621194e7fed35175a46c6192a05c581ff85f5eb6253f77c52cc28d"
+    },
+    "data/evaluation/episode-032.json.gz": {
+      "bytes": 23741,
+      "sha256": "049c0f10019a2f1f174119d427e3e38721ce8e4fda80edc17dc4c149fb08821f"
+    },
+    "data/evaluation/episode-033.json.gz": {
+      "bytes": 24086,
+      "sha256": "20b597a0400e0a25d9790727538d5dc7b4f6703d5ed2563ef34ffff11d141115"
+    },
+    "data/evaluation/episode-034.json.gz": {
+      "bytes": 23965,
+      "sha256": "3a9bc8b03308d7e439d4825b2e766c1441f6bae13b7fd6be5e4d4e757f7a0abf"
+    },
+    "data/evaluation/episode-035.json.gz": {
+      "bytes": 24702,
+      "sha256": "b393323d2e1d9ad5a976c854cb9b6f888b3ce5a5c9fca94da042cd371e985db8"
+    },
+    "data/evaluation/episode-036.json.gz": {
+      "bytes": 24865,
+      "sha256": "559d5d4cc394d18da02cbdbe2e9392fed8ebec3523c92ea820ff13c14cd49b20"
+    },
+    "data/evaluation/episode-037.json.gz": {
+      "bytes": 23983,
+      "sha256": "6fe5b972c8380f7bbbe47c12d063e8f02f13f49b7a70a31a4bfee257661e4183"
+    },
+    "data/evaluation/episode-038.json.gz": {
+      "bytes": 23850,
+      "sha256": "cbc4ef29c4880875450aaf6dd2a3bc494d8307e51591108b3e618fd6069c80e9"
+    },
+    "data/evaluation/episode-039.json.gz": {
+      "bytes": 23890,
+      "sha256": "219c9fdb90fa19a0732e3a942c110835806de80cf25c88c787ed0402a06d9ecb"
+    },
+    "data/evaluation/episode-040.json.gz": {
+      "bytes": 23116,
+      "sha256": "7f0886b2752cd630acec9143474185786120a56c02ef5a9d81cc1210574fc19f"
+    },
+    "data/evaluation/episode-041.json.gz": {
+      "bytes": 24394,
+      "sha256": "79ac0deb6a2ae610dbc542befef6c82d8bf36fd8ddab7284d4bb3854c37a325e"
+    },
+    "data/evaluation/episode-042.json.gz": {
+      "bytes": 23943,
+      "sha256": "5eb0d7b1937b1a549628d505a4b3f3caaf9e51802f9acad1d0940e063d4a34da"
+    },
+    "data/evaluation/episode-043.json.gz": {
+      "bytes": 24447,
+      "sha256": "43012f1bc5394be36ea9daa164c8147386e369be8d3ce83bcf67d6b5391fff0e"
+    },
+    "data/evaluation/episode-044.json.gz": {
+      "bytes": 23159,
+      "sha256": "709385e2a5751cb43e47cdeb3930896bbe921af27feb9231042d93593e8bc3e1"
+    },
+    "data/evaluation/episode-045.json.gz": {
+      "bytes": 23733,
+      "sha256": "594c8cfa72dd6f8d952afd939385d67def3e92f21f67d2dd13b46e2260a9778f"
+    },
+    "data/evaluation/episode-046.json.gz": {
+      "bytes": 24497,
+      "sha256": "9a605f4ccf2274621a5cd188ee482ab78eb46e9c7d681fae96f0945ef5724734"
+    },
+    "data/evaluation/episode-047.json.gz": {
+      "bytes": 23782,
+      "sha256": "63f8516853f3d434293be6c20f7a812af2c7ab5cb5e334f39aa74a37b654570d"
+    },
+    "data/evaluation/episode-048.json.gz": {
+      "bytes": 23723,
+      "sha256": "e42805adb25ff89ac0af5edaf014c3721f8e4768a58f8dcb00fd21d430de3258"
+    },
+    "data/evaluation/episode-049.json.gz": {
+      "bytes": 25061,
+      "sha256": "25b1f4ddfa1bf7c2332eecfbb6417a8bb1b6e3d80ec1422128c4483bd06a768e"
+    },
+    "data/evaluation/episode-050.json.gz": {
+      "bytes": 23878,
+      "sha256": "5d79bec40692fa38237ad1ae35f96765b5533fbbb2014fa2d833a9fcf96d8ecc"
+    },
+    "data/evaluation/episode-051.json.gz": {
+      "bytes": 24985,
+      "sha256": "d26fa1375ef42b62936703aeb37201ebaf8edde4a883c3911a0c4c2dba19dad0"
+    },
+    "data/evaluation/episode-052.json.gz": {
+      "bytes": 23739,
+      "sha256": "cbf11a43ae334c2b78c6596c3b562305eb63b229d21b9d5c92625204c539aa15"
+    },
+    "data/evaluation/episode-053.json.gz": {
+      "bytes": 23896,
+      "sha256": "e848c3ac1cce98b0738b8bd372353a307717a47321b9a6a82946234190a966ff"
+    },
+    "data/evaluation/episode-054.json.gz": {
+      "bytes": 23485,
+      "sha256": "cc0607314246955dc2105a5e83287ce182e6c7216a57dc84f8dbe35be0f55453"
+    },
+    "data/evaluation/episode-055.json.gz": {
+      "bytes": 24781,
+      "sha256": "2fdeaf3fa0c8bbe92ec1fbc5be825ed66d900de970fac85f0622f75b7cad9714"
+    },
+    "data/evaluation/episode-056.json.gz": {
+      "bytes": 24263,
+      "sha256": "d3ca4186077f13f9c1179315f0c76c57ba296e2923eb27e9d7b25ce8c6b49c24"
+    },
+    "data/evaluation/episode-057.json.gz": {
+      "bytes": 23761,
+      "sha256": "3900c7e94635bd9ddaf005ea0facc192291d18c5b4388c456ef41de571adc2b6"
+    },
+    "data/evaluation/episode-058.json.gz": {
+      "bytes": 24852,
+      "sha256": "2bcd05b734eb1a4289ea5ad11ddc0daafbfae40f35f013d89e9fd49a7bfe2bd8"
+    },
+    "data/evaluation/episode-059.json.gz": {
+      "bytes": 23844,
+      "sha256": "a1ad0d57ff4f72638b0ac12fd57fa290b698fee8222b6e828703b7844852d047"
+    },
+    "data/evaluation/episode-060.json.gz": {
+      "bytes": 23381,
+      "sha256": "e63ea88327297ca76678296026ae0cc9abdd3a53e1a9b24a90a54d2a38a27d20"
+    },
+    "data/evaluation/episode-061.json.gz": {
+      "bytes": 24288,
+      "sha256": "67f597bd259852b2caa889c71afe5f73636d98024ffae4ee4ce4ccfb72930f54"
+    },
+    "data/evaluation/episode-062.json.gz": {
+      "bytes": 24324,
+      "sha256": "eb71131ffbf1369d7a5aa9fa9e897d5cfa47e0864eb6682fbbf7e882c593b444"
+    },
+    "data/evaluation/episode-063.json.gz": {
+      "bytes": 23922,
+      "sha256": "8e6f37334cbdad8c9c15676acc30a770ba138ed31a2e4ef4bdb826b7be667722"
+    },
+    "data/evaluation/episode-064.json.gz": {
+      "bytes": 23779,
+      "sha256": "ed9dba98d0eb18c060cd046ed3d26b95a608f52f7db019e5ffeac24dcdbcb04f"
+    },
+    "data/evaluation/episode-065.json.gz": {
+      "bytes": 23058,
+      "sha256": "45ee197485bc569ddbc49cf76689eacb139f84d1de94bf8ffdc9ef7a095f82df"
+    },
+    "data/evaluation/episode-066.json.gz": {
+      "bytes": 24048,
+      "sha256": "1ea5befd3c18171a5500c7ea4c1182a050212823d34e6a43423b5dcc718ba153"
+    },
+    "data/evaluation/episode-067.json.gz": {
+      "bytes": 24242,
+      "sha256": "54634b9142a4048c685e6ab46d64f69ea7055569db064fd10b4f6ea4691b75b2"
+    },
+    "data/evaluation/episode-068.json.gz": {
+      "bytes": 24708,
+      "sha256": "b6f333e14d3fa8d72dae749b68b98862dad8c907c13764bdbd860cc136a3c0bc"
+    },
+    "data/evaluation/episode-069.json.gz": {
+      "bytes": 23869,
+      "sha256": "a339952a79e5c364a5f148f2fa43471abe2e17330a1e1de22b268a1a6f046f04"
+    },
+    "data/evaluation/episode-070.json.gz": {
+      "bytes": 24984,
+      "sha256": "294fc06b4049588646e95030701f5ed24e2e0ed80cf48885119d0f09a8219aa2"
+    },
+    "data/evaluation/episode-071.json.gz": {
+      "bytes": 24088,
+      "sha256": "0b5ed14d80bafb16b7e9c2679688bdcac706d3dabeb9bbf3206dd846bd553692"
+    },
+    "data/evaluation/episode-072.json.gz": {
+      "bytes": 25261,
+      "sha256": "c1c30340bebda20e85ffde89ca86f5d34f4d44e673b71bccc087126001796b07"
+    },
+    "data/evaluation/episode-073.json.gz": {
+      "bytes": 24121,
+      "sha256": "ece2a1a4b9d3e8c0961015a5a260ee9578839b5a63ec4e5eb77bd06287345a28"
+    },
+    "data/evaluation/episode-074.json.gz": {
+      "bytes": 23954,
+      "sha256": "803e1456d48d20c1e868b6a733885f7b6e21376d5beaa8ea2d75324af00c5e65"
+    },
+    "data/evaluation/episode-075.json.gz": {
+      "bytes": 23832,
+      "sha256": "90aae104d45e9687df4effeee5c6ad32dc4df54740ee0185f89638f2f897a947"
+    },
+    "data/evaluation/episode-076.json.gz": {
+      "bytes": 23117,
+      "sha256": "daa187fee8367e59ec7eb4cdf958b9b7c3784faa4507d8e722b80bcd2f231474"
+    },
+    "data/evaluation/episode-077.json.gz": {
+      "bytes": 23942,
+      "sha256": "c8541c77aeb053e6f8bf616141f6d2b829c1e1f4ce1acea651ff91f42fc1fb6f"
+    },
+    "data/evaluation/episode-078.json.gz": {
+      "bytes": 23463,
+      "sha256": "b28aa0cafddfd449983712e9d6a1fd5eb4741c3f87a3d89c4b3b8535a2509d96"
+    },
+    "data/evaluation/episode-079.json.gz": {
+      "bytes": 24341,
+      "sha256": "e6c4fc49f4a29d708282f9d230670ab06fa5eac66d73988f5d29510effb97b67"
+    },
+    "data/evaluation/episode-080.json.gz": {
+      "bytes": 24704,
+      "sha256": "7d3fc7a3298e960ee8de820ad53583458b7c4afd2ca0c89c70fa51967d106b91"
+    },
+    "data/evaluation/episode-081.json.gz": {
+      "bytes": 23910,
+      "sha256": "9e4bb581ea041261a33b3995d9d1c6437f55786596dd389f64a800c3484c4946"
+    },
+    "data/evaluation/episode-082.json.gz": {
+      "bytes": 24074,
+      "sha256": "5f7efec4a22c7552b499d390a77970f72cfbc52c3aced40a5d40f63e155196cc"
+    },
+    "data/evaluation/episode-083.json.gz": {
+      "bytes": 25079,
+      "sha256": "7287e0ce0ec02e2a157a13f99ab2f293145f47e562bdafeed55cc4b50751c1d3"
+    },
+    "data/evaluation/episode-084.json.gz": {
+      "bytes": 24101,
+      "sha256": "512144f22fbaf1ed2fbb03c1d6fa1493f33a1bd54d163666e8f1570c2c5e45a1"
+    },
+    "data/evaluation/episode-085.json.gz": {
+      "bytes": 23979,
+      "sha256": "156e7bc2ffa9a9e9dd8dd6f9b1f3e758083b3513b688a2084da35742937e26ca"
+    },
+    "data/evaluation/episode-086.json.gz": {
+      "bytes": 24728,
+      "sha256": "06a2e575a02312795992e1a1cee844cc349a41b3fdd6f8a0a05c7bf3bfeac845"
+    },
+    "data/evaluation/episode-087.json.gz": {
+      "bytes": 24244,
+      "sha256": "ae413e593cfe7ed856fe6836243fc36e55fa430dde52f8c39c5949ecdc5d9add"
+    },
+    "data/evaluation/episode-088.json.gz": {
+      "bytes": 23996,
+      "sha256": "d275b56840271581d2387f346613447e2e33692125c3edd3c1a841aa5f9cb521"
+    },
+    "data/evaluation/episode-089.json.gz": {
+      "bytes": 24827,
+      "sha256": "7c7979279adf5d3b79d664de7cb5d02209524959b2b0c045b69e6c7e3b4df9cb"
+    },
+    "data/evaluation/episode-090.json.gz": {
+      "bytes": 24769,
+      "sha256": "29827e58e8800fe70b785a163e3384961065749016df02815153b76b965f8173"
+    },
+    "data/evaluation/episode-091.json.gz": {
+      "bytes": 24174,
+      "sha256": "3b7b40692ebfdb05547983674b1deec688ed47b5ed04cc924c84c27231b29a0a"
+    },
+    "data/evaluation/episode-092.json.gz": {
+      "bytes": 24013,
+      "sha256": "0f439c847c36a22c7c29d3afe67dc947a4e1c98476f48a27a39f98176895fb60"
+    },
+    "data/evaluation/episode-093.json.gz": {
+      "bytes": 23615,
+      "sha256": "22840636ca55b69a440e701011ea40e97a5635c18e582bed01502b4a4fc40c24"
+    },
+    "data/evaluation/episode-094.json.gz": {
+      "bytes": 24900,
+      "sha256": "880e198892e9afc54b6444c75564f9fbc65d7aeb4aac2bebea10a679f2a24f58"
+    },
+    "data/evaluation/episode-095.json.gz": {
+      "bytes": 23773,
+      "sha256": "d743e98a2e9d9f15b2267f06595e5065d87048a106c3e977ed52e03208d9d0f7"
+    },
+    "data/evaluation/episode-096.json.gz": {
+      "bytes": 23469,
+      "sha256": "3c2b775105022310130549a8c7a70188e9a9a171b5c118aadec8a8f879a74376"
+    },
+    "data/evaluation/episode-097.json.gz": {
+      "bytes": 24327,
+      "sha256": "8c4518b835cf6eecf3d042150a03b267ead3fd1bf8984913ce5f03e1ccde3f50"
+    },
+    "data/evaluation/episode-098.json.gz": {
+      "bytes": 24315,
+      "sha256": "57e28c3398b362d19038e37e4c60eac0f12936de46bd664cf959d90a890cc2d3"
+    },
+    "data/evaluation/episode-099.json.gz": {
+      "bytes": 24201,
+      "sha256": "6e3accd1d7be59976c7de68406f2cca4af42f44011dc9c4542cc59f609def4e4"
+    },
+    "data/evaluation/episode-100.json.gz": {
+      "bytes": 23439,
+      "sha256": "31bfe000b4e4f100038c401af60263820f0827973465d6758a2a8f67c764a6a0"
+    },
+    "data/evaluation/episode-101.json.gz": {
+      "bytes": 23548,
+      "sha256": "a482df6e844aaeae6ef7496f73f784062e9f47e019ff21f90df90d427f19a748"
+    },
+    "data/evaluation/episode-102.json.gz": {
+      "bytes": 23421,
+      "sha256": "0458643630bfd41b88c85ea7a1dd24ecbce5e07a55dfdffe8eac5c299df9ecfe"
+    },
+    "data/evaluation/episode-103.json.gz": {
+      "bytes": 24186,
+      "sha256": "5fadd60d8c2d8ded72bdd214eda48628f969b3d19f4995dbcd6be16eb16d2c5c"
+    },
+    "data/evaluation/episode-104.json.gz": {
+      "bytes": 23596,
+      "sha256": "1a0cb333251333c25959f76a767d717782a9418d7a8c164dbc54839d60079e0b"
+    },
+    "data/evaluation/episode-105.json.gz": {
+      "bytes": 23089,
+      "sha256": "3aa36b406c3d54bbe355a9677df3037f77edb9f3608a1e4f6ceaed7c287afa23"
+    },
+    "data/evaluation/episode-106.json.gz": {
+      "bytes": 23848,
+      "sha256": "53370ba81cdf6cf0778d401c6d61aadd17de121c1c29b09778d0715794af5d92"
+    },
+    "data/evaluation/episode-107.json.gz": {
+      "bytes": 23906,
+      "sha256": "2d9df3e676d54260f3146814f9a51c1db545d162a41abe21cbd2d411a351165b"
+    },
+    "data/evaluation/episode-108.json.gz": {
+      "bytes": 23729,
+      "sha256": "4becf37c718718411ee7eae9ba15b7bfa0d4ca947a4dcca2c23ce7e4c5e52b91"
+    },
+    "data/evaluation/episode-109.json.gz": {
+      "bytes": 24490,
+      "sha256": "f1ec81df5247ba8688eca1668735895940f6a7660b2e92769b010ca31c47aa51"
+    },
+    "data/evaluation/episode-110.json.gz": {
+      "bytes": 23791,
+      "sha256": "ed68b7203425f86c40bf1eac85f04a0cb9a4a1c7df6465bd5813959d78a43399"
+    },
+    "data/evaluation/episode-111.json.gz": {
+      "bytes": 23571,
+      "sha256": "dd67e58b756f27076f465cd622bc31f4e89e65930c57d5e97f012b29874065e2"
+    },
+    "data/evaluation/episode-112.json.gz": {
+      "bytes": 24729,
+      "sha256": "e44afd5c62f9727b272f7aebed48d1f014f3e5a7c6529802c952a0d4fe629f69"
+    },
+    "data/evaluation/episode-113.json.gz": {
+      "bytes": 23458,
+      "sha256": "c45b84758b4a0c4677a180fcc6bf5887d478accaa56f897a38ecaa8048ca37dd"
+    },
+    "data/evaluation/episode-114.json.gz": {
+      "bytes": 24151,
+      "sha256": "d6a4efca8b48ecafc30296fe09752eada560ef07098004e14e5c7815c09a35d5"
+    },
+    "data/evaluation/episode-115.json.gz": {
+      "bytes": 24061,
+      "sha256": "9c35d22a5971571cff2745fc3bf33d1b5b4bde2605f5ef77762653e62ce811e9"
+    },
+    "data/evaluation/episode-116.json.gz": {
+      "bytes": 25208,
+      "sha256": "bc60525e2f38f57add7776de33cadcebc98420b6da4d7d0104973cc6755f1832"
+    },
+    "data/evaluation/episode-117.json.gz": {
+      "bytes": 23584,
+      "sha256": "c997701dde668cff89046d69c6a72daee3b6dc94ff6ba0c2c46bbc8642ea15a9"
+    },
+    "data/evaluation/episode-118.json.gz": {
+      "bytes": 23437,
+      "sha256": "0a0f1256bcd66af47de0a2eb2cd237c31adebdbd28e28561fc003d5dc6815e24"
+    },
+    "data/evaluation/episode-119.json.gz": {
+      "bytes": 24750,
+      "sha256": "25dc2f7beaba0b3c9a555e96aac5209b4b7cea6ff8b8b85de3aafd8bbf1aa008"
+    },
+    "data/evaluation/episode-120.json.gz": {
+      "bytes": 23858,
+      "sha256": "6b5875be06cc0777eeeb78e1e8901576675008954a6ed6ea81ca948cd6cdd1b2"
+    },
+    "data/evaluation/episode-121.json.gz": {
+      "bytes": 24435,
+      "sha256": "14b707c06871f69d2294cbd90e628cbeec5c275b9262309c761a16612ce36015"
+    },
+    "data/evaluation/episode-122.json.gz": {
+      "bytes": 23767,
+      "sha256": "3fc0048b7ff3cb9e93874a729b33be1fabc8c8e1d0daccdc232525927f76aabe"
+    },
+    "data/evaluation/episode-123.json.gz": {
+      "bytes": 24937,
+      "sha256": "a9398946cc2f0f30b1cb41f012197a3f30558365a9a8cc1e3b18eab8b861ea6e"
+    },
+    "data/evaluation/episode-124.json.gz": {
+      "bytes": 23554,
+      "sha256": "e8d477ac2f50e316fcde35788322500a5046989c0f76e24cab93ba41e9900f3d"
+    },
+    "data/evaluation/episode-125.json.gz": {
+      "bytes": 23517,
+      "sha256": "cb67533c2536f0678cde4b14b9f4619f640405e1d8ac00c0a16670d986d390d4"
+    },
+    "data/evaluation/episode-126.json.gz": {
+      "bytes": 24076,
+      "sha256": "8d4d2f5dd71efaa1c3419fe47335434a82c76b7e6b7ea0917457439c2626737c"
+    },
+    "data/evaluation/episode-127.json.gz": {
+      "bytes": 25276,
+      "sha256": "765a85ab7b247948bd1c68bac406749d9a737bd9ab2e4876f790dcf42309f61a"
+    },
+    "data/evaluation/episode-128.json.gz": {
+      "bytes": 24251,
+      "sha256": "ad8462763350761c9106e69ed16c93cd0410aa7fb9e540a6674a5a4c2e57df51"
+    },
+    "data/evaluation/episode-129.json.gz": {
+      "bytes": 24091,
+      "sha256": "b07ed684774afefd6171db53e1e649d8e313c2ca352f56cfb87d7172cf5d873c"
+    },
+    "data/evaluation/episode-130.json.gz": {
+      "bytes": 24631,
+      "sha256": "94eaf46aec34943b2dcdc39d60fe6799efb065a2c396ab4fb37ee823f0e0f4e6"
+    },
+    "data/evaluation/episode-131.json.gz": {
+      "bytes": 23915,
+      "sha256": "3ba6e116b8e1621e6bcfa9c6a3cfc361ec8e1422bb6fa7a8a8aa756559d181ea"
+    },
+    "data/evaluation/episode-132.json.gz": {
+      "bytes": 23763,
+      "sha256": "c223324c9fde34e70e92c9e6d9b078d76759561eb0c830d17dcf8488db6207c0"
+    },
+    "data/evaluation/episode-133.json.gz": {
+      "bytes": 24449,
+      "sha256": "b56b93abbd37700df75c8c777a00fb110c0eb5adc1ab9fb0884bb9c4d7fa68d8"
+    },
+    "data/evaluation/episode-134.json.gz": {
+      "bytes": 23848,
+      "sha256": "0a730ebaf301c28a0437cf82218d76b854f777d183f29ecb863876dda3c11068"
+    },
+    "data/evaluation/episode-135.json.gz": {
+      "bytes": 23724,
+      "sha256": "536d4af8b18960588620503ec9fddcddc655faf5acade8b9a915b4b534525a8b"
+    },
+    "data/evaluation/episode-136.json.gz": {
+      "bytes": 24616,
+      "sha256": "ea2836ca4d2dc20d2ca14c21153519a4b99cdad8eebe6124d4db9747fe5be3f0"
+    },
+    "data/evaluation/episode-137.json.gz": {
+      "bytes": 23877,
+      "sha256": "b29b870f98e9b94f73c8bd36b715b9e93b6457a58b89f7bc74d2616fae3187e4"
+    },
+    "data/evaluation/episode-138.json.gz": {
+      "bytes": 23760,
+      "sha256": "7bdb6d3a531b9ca0f9207cfdc5289f042a11b960c96dfe771785ff2d2e184e2d"
+    },
+    "data/evaluation/episode-139.json.gz": {
+      "bytes": 24907,
+      "sha256": "2a94f89b3576563d9e68584a5134fd2b449b46e2dcf7d7074569fd096fc05fa4"
+    },
+    "data/evaluation/episode-140.json.gz": {
+      "bytes": 23677,
+      "sha256": "edba08d361e79bf11d5ca27283e71a3b7f591e90fe8280da07e175237fbf88b3"
+    },
+    "data/evaluation/episode-141.json.gz": {
+      "bytes": 24556,
+      "sha256": "5834364c453316b78b0b2db9045b1568fa4e9cbda55822e70482f69f8b41ebda"
+    },
+    "data/evaluation/episode-142.json.gz": {
+      "bytes": 23661,
+      "sha256": "4711e3d78429c1c6966e7e5de843c5f194983ac38ba7999b93ded837f536c245"
+    },
+    "data/evaluation/episode-143.json.gz": {
+      "bytes": 23853,
+      "sha256": "4d61b6e9516f971903ac35f9a175a15515329929fc1b8017b4ee8e3d3904d9ac"
+    },
+    "data/evaluation/run_manifest.json": {
+      "bytes": 39522,
+      "sha256": "8a64ed9bfe3d76b54d82baa974bbd28390ffbbcab6fbaf2d649a34435a58ef63"
+    },
+    "data/forecasts.json": {
+      "bytes": 8483,
+      "sha256": "a98493eff07642d77107bab34f4b5da489e4fc342537d3aa2d2a5da9f447a9e0"
+    },
+    "data/pilot/episode-000.json.gz": {
+      "bytes": 23409,
+      "sha256": "b508ddb6a1a9bdf62af271e5ecb2b9a144b0fae027b40480267612dea9711425"
+    },
+    "data/pilot/episode-001.json.gz": {
+      "bytes": 23690,
+      "sha256": "c420a52983ceede60cde3ab8717e196c3454e2438a6a3bc8ab499777286993a3"
+    },
+    "data/pilot/episode-002.json.gz": {
+      "bytes": 24131,
+      "sha256": "a4b18fadfd725129c8949fa1ea21fd457fb19db08ebbb6b6e213bd81e4930fe9"
+    },
+    "data/pilot/episode-003.json.gz": {
+      "bytes": 23539,
+      "sha256": "2ce300108f8179e5613a4236a0f217f73e1005859b5f7e53e58e67b62919fb22"
+    },
+    "data/pilot/episode-004.json.gz": {
+      "bytes": 24342,
+      "sha256": "06782c9a41c7a7900b3449ecaa859ec218a6724b9ef993eec732537b3d418149"
+    },
+    "data/pilot/episode-005.json.gz": {
+      "bytes": 23660,
+      "sha256": "0801df431e5051daa0f7c15a5c49f4793e4ebb531c5fe3e2d1198e10508cc522"
+    },
+    "data/pilot/episode-006.json.gz": {
+      "bytes": 23296,
+      "sha256": "06fc9389f726fb585a7a6981fc015fb002469238ae5212f255cb717387b10560"
+    },
+    "data/pilot/episode-007.json.gz": {
+      "bytes": 23236,
+      "sha256": "365e8f2f9bb2c4f5fd446af2986a1b65695347b2a823c023a18e078dbfc0dd86"
+    },
+    "data/pilot/run_manifest.json": {
+      "bytes": 2699,
+      "sha256": "0abd4c1347b359d2168ffae1a7154b567ced226712a15540f37645eaf9e2717d"
+    }
+  }
+}

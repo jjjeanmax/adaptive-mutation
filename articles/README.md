@@ -7,10 +7,18 @@
 | Статья | Что исследуется | Рукопись и материалы |
 | --- | --- | --- |
 | 2, v0.41 | Оценка текущей фазы по доступным наблюдениям, различимость назначения одинаковых действий и актуальность оценки к моменту использования | [Word](article2.v0.41.docx) · [PDF](article2.v0.41.pdf) |
-| 4, v0.7 | Многокритериальный выбор защитной мутации при ограничениях обслуживания; вычислительный анализ и локальное исполнение | [Word](https://chatgpt.com/library?file_id=libfile_fde3_f-9782264a3b488191ad227e7563bbf2b6_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [PDF](https://chatgpt.com/library?file_id=libfile_fde3_f-a3648847a33c8191a359d4d5893eb038_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [Исходный текст](../experiments/article4-service-constraints-lab-v04/paper/article4_v0.7.md) · [Протокол, данные и пересчёт](../experiments/article4-service-constraints-lab-v04/README.md) |
+| 4, v0.8 | Многокритериальный выбор защитной мутации при ограничениях обслуживания; две исполняемые серии, накопленные ошибки и перенос прогнозов | [Word](https://chatgpt.com/library?file_id=libfile_fde3_f-c726220dfdc481919f86d113694a057f_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [PDF](https://chatgpt.com/library?file_id=libfile_fde3_f-ecf6b994f2c88191afafed25958a3081_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [Исходный текст](../experiments/article4-service-constraints-lab-v04/paper/article4_v0.8.md) · [Данные и пересчёт r02](../experiments/article4-service-constraints-lab-v04/r02/README.md) |
 | 5, v0.4 | Как проверить, что наблюдаемая задача ещё выполняется, когда контроллер использует полученный ответ | [Word](article5.v0.4.docx) · [PDF](article5.v0.4.pdf) · [Архив и пересчёт](article5.v0.2_materials/) |
 
 История статьи 2 включает [v0.36](article2.v0.36.pdf), [v0.39](article2.v0.39.pdf) с [материалами этой редакции](article2.v0.39_supplement.v1.5.pdf) и [v0.40](article2.v0.40.pdf). В v0.41 введение раскрывает научную проблему, цель, задачи, новизну и измеренные результаты. После постановки изложены метод и критерии проверки, затем в этой же рукописи приведены стенд, измерения и расчёты. Предыдущие версии [статьи 4](article4.v0.3.pdf) и [статьи 5](article5.v0.3.pdf) доступны для сопоставления.
+
+## Статья 4, v0.8
+
+Сохранена структура v0.7; добавлены 72 калибровочных и 144 проверочных эпизода с реальными префиксными отказами и нагрузками 160/240 операций в секунду. При исходно не превышенном бюджете полный алгоритм получил 0/36 новых нарушений против 24/36 у контроля. Ещё по 12 окон у каждого варианта уже нарушали предел до выбора и сохранены в общей сводке. Полное правило 36 раз из 48 сохранило конфигурацию, уменьшив активное воздействие. Новые прогнозы превышены в 11/144 окнах; предписанная диагностика старой/новой таблицы дала 27/72 и 6/72. Нельзя выводить производственный SLA, вероятностную гарантию или предотвращение реального вторжения.
+
+Рукопись — 30 страниц, 17 нумерованных таблиц, алгоритм, 9 формул и 5 рисунков. [Результаты и отрицательные исходы](../experiments/article4-service-constraints-lab-v04/r02/RESULTS_RU.md) · [Протокол, архив и пересчёт](../experiments/article4-service-constraints-lab-v04/r02/README.md) · [Сведения о выпуске](../experiments/article4-service-constraints-lab-v04/paper/release_v0.8.json).
+
+Предыдущая v0.7: [Word](https://chatgpt.com/library?file_id=libfile_fde3_f-9782264a3b488191ad227e7563bbf2b6_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [PDF](https://chatgpt.com/library?file_id=libfile_fde3_f-a3648847a33c8191a359d4d5893eb038_d71d4edae55c8191b34b222066ac5f89&account_id=personal).
 
 ## Статья 4, v0.7
 
@@ -96,3 +104,4 @@ The legitimate-client runs were performed as a separate scenario, not concurrent
 - [Воспроизводимые исходники и журнал lab03](../experiments/article3-mutation-selection-lab-v03/README.md); [команды локального запуска](../experiments/article3-mutation-selection-lab-v03/LOCAL_RUN_R03.md).
 
 Этот раздел относится к статье 3; историческое описание версий `article_v0.x` выше относится к ранней статье 1. Результаты lab03 пока не доказывают превосходства PI над Prule или переноса точности оценивателя lab02.
+
