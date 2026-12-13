@@ -1,0 +1,54 @@
+{
+  "version": "lab04-loopback-v1",
+  "created_utc": "2026-12-13T13:02:03.921388+00:00",
+  "status": "exploratory-measured-series",
+  "operations": 200,
+  "prefix_operations": 40,
+  "loads": {
+    "moderate": 80,
+    "higher": 160
+  },
+  "workers": 8,
+  "cache_ttl_s": 0.25,
+  "operation_timeout_s": 0.2,
+  "request_iterations": 10000,
+  "binding_iterations": 200000,
+  "readiness_successes": 3,
+  "readiness_interval_s": 0.01,
+  "readiness_timeout_s": 1.0,
+  "probe_refresh_delay_s": 0.15,
+  "limits": {
+    "strict": [
+      4,
+      25,
+      80,
+      0.1
+    ],
+    "loose": [
+      20,
+      100,
+      100,
+      0.75
+    ]
+  },
+  "availability_targets": {
+    "strict": "0.98",
+    "loose": "0.90"
+  },
+  "scales": [
+    1,
+    20,
+    10,
+    0.1
+  ],
+  "calibration_repeats_per_dependency": 2,
+  "evaluation_repeats": 3,
+  "order_seed": 20261213,
+  "forecast_rule": {
+    "new_errors": "maximum + 1",
+    "latency_ms": "1.25 * maximum + 2 ms",
+    "cpu_pct": "min(100, maximum + 5 percentage points), bounded sampled metric",
+    "readiness_s": "1.25 * maximum + 0.01 s; a0 = 0"
+  },
+  "interpretation": "fixed harmless fixture; prescribed permitted client refresh; no exploit or real attack outcome"
+}

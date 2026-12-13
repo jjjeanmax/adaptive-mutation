@@ -1,0 +1,258 @@
+{
+  "analysis_status": "Supplementary, deterministic and stipulated. No service experiments or statistical samples.",
+  "original_selection_ablation": {
+    "n": 1600,
+    "changed_decisions": {
+      "without_C": 0,
+      "without_Pareto": 16,
+      "reverse_tie": 16
+    }
+  },
+  "relaxed_limits": {
+    "ordered_pairs_per_fixed_input": 65,
+    "comparisons": 7800,
+    "feasible_set_inclusion_failures": 0,
+    "selected_G_decreases": 0,
+    "caveat": "G(a0)=0 only for this check; no claim about actual attack success or actual service quality."
+  },
+  "label_mirror": {
+    "full": {
+      "pairs": 1920,
+      "transported_order_mismatches": 0,
+      "fixed_E_first_mismatches": 16
+    },
+    "without_numeric": {
+      "pairs": 1920,
+      "transported_order_mismatches": 0,
+      "fixed_E_first_mismatches": 16
+    }
+  },
+  "constructed_selection_cases": {
+    "n": 3,
+    "passed": 3,
+    "cases": [
+      {
+        "name": "known_violating_baseline_with_feasible_mutation",
+        "input": {
+          "family": "E_more",
+          "profile": "constructed",
+          "status": "all_current",
+          "limits": [
+            0,
+            110,
+            65,
+            4
+          ],
+          "forecasts": {
+            "a0": [
+              2,
+              140,
+              80,
+              0
+            ],
+            "aE": [
+              0,
+              100,
+              60,
+              2
+            ],
+            "aS": [
+              1,
+              105,
+              65,
+              4
+            ]
+          },
+          "scales": [
+            1,
+            20,
+            10,
+            4
+          ]
+        },
+        "expected": "aE",
+        "result": {
+          "action": "aE",
+          "reason": "selected",
+          "baseline": "violation",
+          "feasible": [
+            "aE"
+          ],
+          "positive": [
+            "aE"
+          ],
+          "front": [
+            "aE"
+          ],
+          "G": {
+            "aE": "3/4",
+            "aS": "1/2"
+          },
+          "C": {
+            "aE": "1/2",
+            "aS": "1"
+          },
+          "active_violation": false
+        },
+        "reference": "aE"
+      },
+      {
+        "name": "equal_coverage_nondominated_vectors_default_scales",
+        "input": {
+          "family": "equal",
+          "profile": "constructed",
+          "status": "all_current",
+          "limits": [
+            1,
+            130,
+            75,
+            8
+          ],
+          "forecasts": {
+            "a0": [
+              0,
+              95,
+              50,
+              0
+            ],
+            "aE": [
+              0,
+              110,
+              70,
+              4
+            ],
+            "aS": [
+              1,
+              105,
+              60,
+              6
+            ]
+          },
+          "scales": [
+            1,
+            20,
+            10,
+            4
+          ]
+        },
+        "expected": "aS",
+        "result": {
+          "action": "aS",
+          "reason": "selected",
+          "baseline": "within_forecast_limits",
+          "feasible": [
+            "aE",
+            "aS"
+          ],
+          "positive": [
+            "aE",
+            "aS"
+          ],
+          "front": [
+            "aE",
+            "aS"
+          ],
+          "G": {
+            "aE": "1/2",
+            "aS": "1/2"
+          },
+          "C": {
+            "aE": "2",
+            "aS": "3/2"
+          },
+          "active_violation": false
+        },
+        "reference": "aS"
+      },
+      {
+        "name": "equal_coverage_nondominated_vectors_CPU_scale_20",
+        "input": {
+          "family": "equal",
+          "profile": "constructed",
+          "status": "all_current",
+          "limits": [
+            1,
+            130,
+            75,
+            8
+          ],
+          "forecasts": {
+            "a0": [
+              0,
+              95,
+              50,
+              0
+            ],
+            "aE": [
+              0,
+              110,
+              70,
+              4
+            ],
+            "aS": [
+              1,
+              105,
+              60,
+              6
+            ]
+          },
+          "scales": [
+            1,
+            20,
+            20,
+            4
+          ]
+        },
+        "expected": "aE",
+        "result": {
+          "action": "aE",
+          "reason": "selected",
+          "baseline": "within_forecast_limits",
+          "feasible": [
+            "aE",
+            "aS"
+          ],
+          "positive": [
+            "aE",
+            "aS"
+          ],
+          "front": [
+            "aE",
+            "aS"
+          ],
+          "G": {
+            "aE": "1/2",
+            "aS": "1/2"
+          },
+          "C": {
+            "aE": "1",
+            "aS": "3/2"
+          },
+          "active_violation": false
+        },
+        "reference": "aE"
+      }
+    ]
+  },
+  "representation_check": {
+    "coverage": {
+      "original": {
+        "E": "1/2",
+        "S": "1/2"
+      },
+      "duplicated_full_weight": {
+        "E": "2/3",
+        "S": "1/3"
+      },
+      "split_weight": {
+        "E": "1/2",
+        "S": "1/2"
+      }
+    },
+    "decisions": {
+      "original": "aS",
+      "duplicated_full_weight": "aE"
+    },
+    "conclusion": "Weights measure stipulated continuation mass. Splitting a weight preserves coverage; duplicating full weight changes the model."
+  }
+}
