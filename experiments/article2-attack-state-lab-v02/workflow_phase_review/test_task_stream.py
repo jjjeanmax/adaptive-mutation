@@ -1,11 +1,13 @@
 """Passive current-clock task runner checks, including real subprocess I/O on Linux and Windows."""
 import hashlib
+from dataclasses import replace
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -17,6 +19,7 @@ class TaskStreamTests(unittest.TestCase):
         bootfile = Path('/proc/sys/kernel/random/boot_id')
         self.boot = bootfile.read_text().strip() if bootfile.is_file() else 'test-boot'
         self.binding = ['host', 'sid', 'epoch', 'resource', 'CLOCK_MONOTONIC/' + self.boot]
+        self.clock = stream.local_clock(self.binding[4], self.boot)
         self.kinds = ['incident_exclusive_task', 'access_attempt_recorded', 'cross_zone_session_verified',
                       'mechanism_inventory_complete']
         self.config = {'profile': stream.CONFIG, 'binding': self.binding, 'task_id': 'job',
@@ -46,6 +49,10 @@ class TaskStreamTests(unittest.TestCase):
         lines = [json.loads(line) for line in cp.stdout.splitlines()]
         ready, *rows = lines
         self.assertEqual(ready['type'], 'ready')
+        expected = stream.local_clock(self.binding[4], self.boot)
+        self.assertEqual((ready['clock_function'], ready['clock_implementation'], ready['clock_resolution_ns']),
+                         (expected.function, expected.implementation, expected.resolution_ns))
+        self.assertEqual(ready['period_below_clock_resolution'], self.config['period_ns'] < expected.resolution_ns)
         self.assertEqual(len(rows), self.config['tick_count'])
         for i, row in enumerate(rows, 1):
             self.assertEqual(row['tick_ns'], ready['origin_ns'] + i * self.config['period_ns'])
@@ -76,6 +83,58 @@ class TaskStreamTests(unittest.TestCase):
         self.assertEqual(row['phases'], ['q2', 'q4'])
         self.assertEqual(set(row['evidence_ids']), {'ctx', 'access', 'cross', 'all'})
 
+    def test_registration_origin_cutoff_and_issue_use_a_single_injected_clock(self):
+        samples = iter([100, 110, 110, 111, 120, 122])
+        clock = replace(self.clock, now_ns=lambda: next(samples), resolution_ns=16)
+        reg = stream.Registration(clock)
+        event = self.event('case', self.kinds[0], 105)
+        self.config.update(period_ns=10, tick_count=2)
+        rows = []
+
+        def emit(row):
+            rows.append(row)
+            if row['type'] == 'ready':
+                reg.register(json.dumps(event).encode())
+
+        with patch.object(stream.time, 'monotonic_ns', side_effect=AssertionError('unexpected clock')), \
+                patch.object(stream.time, 'perf_counter_ns', side_effect=AssertionError('unexpected clock')):
+            stream.produce(self.config, self.save(), reg, emit)
+        ready, first, second = rows
+        self.assertTrue(ready['period_below_clock_resolution'])
+        self.assertEqual(ready['origin_ns'], 100)
+        self.assertEqual((first['tick_ns'], first['issued_ns'], first['phases']), (110, 111, list(stream.PHASES)))
+        self.assertEqual((second['tick_ns'], second['issued_ns'], second['phases']),
+                         (120, 122, list(stream.PHASES)[1:]))
+
+    def test_qpc_requires_windows_and_an_actual_qpc_implementation(self):
+        domain = 'QPC/' + self.boot
+        with patch.object(stream.sys, 'platform', 'linux'):
+            with self.assertRaises(ValueError):
+                stream.local_clock(domain, self.boot)
+        info = SimpleNamespace(monotonic=True, adjustable=False, implementation='other', resolution=1e-6)
+        with patch.object(stream.sys, 'platform', 'win32'), patch.object(stream.time, 'get_clock_info', return_value=info):
+            with self.assertRaises(ValueError):
+                stream.local_clock(domain, self.boot)
+        with self.assertRaises(ValueError):
+            stream.local_clock('QPC/' + self.boot + 'other', self.boot)
+        self.config['binding'] = [*self.binding[:4], domain]
+        with self.assertRaisesRegex(ValueError, 'registration clock'):
+            stream.produce(self.config, self.save(), stream.Registration(self.clock), lambda row: None)
+
+    @unittest.skipUnless(sys.platform == 'win32', 'requires Windows QueryPerformanceCounter')
+    def test_windows_qpc_smoke_shares_the_actual_counter_between_producer_and_child(self):
+        domain = 'QPC/' + self.boot
+        self.binding[4] = domain
+        self.config['period_ns'] = 10_000_000
+        clock = stream.local_clock(domain, self.boot)
+        self.assertEqual(clock.function, 'time.perf_counter_ns')
+        start = time.perf_counter_ns()
+        observed = self.event('case', self.kinds[0], start)
+        rows = self.run_cli([observed])
+        end = time.perf_counter_ns()
+        self.assertEqual(rows[-1]['evidence_ids'], ['case'])
+        self.assertTrue(all(start <= row['tick_ns'] <= row['issued_ns'] <= end for row in rows))
+
     def test_unregistered_source_or_caller_supplied_receipt_time_invalidates_input(self):
         now = time.monotonic_ns()
         benign = 'benign_exclusive_task'
@@ -84,7 +143,7 @@ class TaskStreamTests(unittest.TestCase):
         for mutation in ({'source_id': 'unregistered'}, {'received_ns': now}):
             with self.subTest(mutation=mutation):
                 records = [self.event('permitted', benign, now), {**self.event('bad', benign, now), **mutation}]
-                reg = stream.Registration()
+                reg = stream.Registration(self.clock)
                 for event in records:
                     reg.register(json.dumps(event).encode())
                 lines = []
@@ -93,9 +152,9 @@ class TaskStreamTests(unittest.TestCase):
                                     and row['reason'] == 'invalid_registration' for row in lines[1:]))
 
     def test_registration_cutoff_is_strict_and_queue_overflow_is_permanent(self):
-        reg = stream.Registration()
         with patch.object(stream, 'MAX_INPUT_MESSAGES', 1), patch.object(
                 stream.time, 'monotonic_ns', side_effect=[10, 11]):
+            reg = stream.Registration(stream.local_clock(self.binding[4], self.boot))
             self.assertTrue(reg.register(b'first'))
             self.assertFalse(reg.register(b'overflow'))
             self.assertEqual(reg.before(10), ([], None))
@@ -109,7 +168,7 @@ class TaskStreamTests(unittest.TestCase):
         self.config['period_ns'] = 1_000_000
         for error in ('registration_read_error', 'invalid_registration'):
             with self.subTest(error=error):
-                reg = stream.Registration()
+                reg = stream.Registration(self.clock)
                 reg.register(json.dumps(self.event('end', complete, time.monotonic_ns())).encode())
                 if error == 'registration_read_error':
                     reg.register(failure=error)
@@ -146,11 +205,11 @@ class TaskStreamTests(unittest.TestCase):
     def test_overlong_line_or_session_limit_explicitly_opens_decisions(self):
         from io import BytesIO
 
-        reg = stream.Registration()
+        reg = stream.Registration(self.clock)
         stream.read_input(BytesIO(b'x' * (stream.MAX_LINE_BYTES + 1)), reg)
         self.assertEqual(reg.before(time.monotonic_ns() + 1)[1], 'registration_record_too_large')
         self.config['period_ns'] = 1_000_000
-        reg = stream.Registration()
+        reg = stream.Registration(self.clock)
         now = time.monotonic_ns()
         for idx in range(2):
             reg.register(json.dumps(self.event(str(idx), self.kinds[0], now)).encode())

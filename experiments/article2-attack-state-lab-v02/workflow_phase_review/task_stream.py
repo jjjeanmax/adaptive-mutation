@@ -1,6 +1,8 @@
 """Passively estimate phases of one enrolled task from a trusted local registration pipe."""
 import argparse
 from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
@@ -18,24 +20,51 @@ CONFIG = 'Lab02-task-stream-config/1'
 MAX_OBSERVATIONS = 4096
 
 
+@dataclass(frozen=True)
+class LocalClock:
+    domain: str
+    function: str
+    implementation: str
+    resolution_ns: float
+    now_ns: Callable[[], int]
+
+
+def local_clock(domain, boot):
+    require(isinstance(boot, str) and boot.strip(), 'missing current boot identifier')
+    if domain == 'CLOCK_MONOTONIC/' + boot:
+        function = 'monotonic'
+        now = time.monotonic_ns
+    elif domain == 'QPC/' + boot and sys.platform == 'win32':
+        function = 'perf_counter'
+        now = time.perf_counter_ns
+    else:
+        raise ValueError('unsupported clock domain or foreign boot identifier')
+    info = time.get_clock_info(function)
+    require(info.monotonic and not info.adjustable and info.resolution > 0, 'invalid local clock properties')
+    if function == 'perf_counter':
+        require(info.implementation in ('QueryPerformanceCounter', 'QueryPerformanceCounter()'),
+                'requested QPC clock is unavailable in this runtime')
+    return LocalClock(domain, 'time.' + function + '_ns', info.implementation, info.resolution * 1e9, now)
+
+
 def load_config(path, digest, boot):
     doc = parse(pinned(path, digest))
     require(isinstance(doc, dict) and set(doc) ==
             {'profile', 'binding', 'task_id', 'period_ns', 'tick_count', 'sources'}
             and doc['profile'] == CONFIG, 'invalid task stream configuration')
     key = binding(doc, task_bound=True)
-    require(isinstance(boot, str) and boot.strip() and key[4] == 'CLOCK_MONOTONIC/' + boot,
-            'expected a binding in the current local monotonic clock domain')
+    clock = local_clock(key[4], boot)
     for field in ('period_ns', 'tick_count'):
         require(natural(doc[field]) and doc[field] > 0, 'expected a positive ' + field)
     validate_sources(doc['sources'], version_two=True)
-    return doc
+    return doc, clock
 
 
 class Registration:
     """Atomic local registration time. An overrun invalidates subsequent decisions."""
 
-    def __init__(self):
+    def __init__(self, clock):
+        self.clock = clock
         self.lock = threading.Lock()
         self.pending = deque()
         self.failure = None
@@ -44,7 +73,7 @@ class Registration:
         with self.lock:
             if self.failure:
                 return False
-            now = time.monotonic_ns()
+            now = self.clock.now_ns()
             if len(self.pending) >= MAX_INPUT_MESSAGES or failure:
                 self.failure = (now, failure or 'registration_queue_overflow')
                 return False
@@ -78,20 +107,25 @@ def read_input(pipe, registration):
 
 def produce(config, digest, registration, emit):
     key = binding(config, task_bound=True)
+    clock = registration.clock
+    require(clock.domain == key[4], 'registration clock differs from configured task clock')
     observer = TaskPhaseObserver(key, config['sources'])
-    origin = time.monotonic_ns()
+    origin = clock.now_ns()
     emit({'type': 'ready', 'observer_profile': VERSION, **binding_fields(key),
           'origin_ns': origin, 'period_ns': config['period_ns'], 'tick_count': config['tick_count'],
           'config_sha256': digest, 'max_input_messages': MAX_INPUT_MESSAGES,
-          'max_line_bytes': MAX_LINE_BYTES, 'max_observations': MAX_OBSERVATIONS})
+          'max_line_bytes': MAX_LINE_BYTES, 'max_observations': MAX_OBSERVATIONS,
+          'clock_function': clock.function, 'clock_implementation': clock.implementation,
+          'clock_resolution_ns': clock.resolution_ns,
+          'period_below_clock_resolution': config['period_ns'] < clock.resolution_ns})
     received = 0
     failure = None
     for i in range(1, config['tick_count'] + 1):
         tick = origin + config['period_ns'] * i
-        remaining = tick - time.monotonic_ns()
+        remaining = tick - clock.now_ns()
         while remaining > 0:
             time.sleep(min(remaining, 1_000_000_000) / 1e9)
-            remaining = tick - time.monotonic_ns()
+            remaining = tick - clock.now_ns()
         batch, read_error = registration.before(tick)
         for arrived, line in batch:
             if failure:
@@ -117,7 +151,7 @@ def produce(config, digest, registration, emit):
             if row['task_applicability'] != 'closed':
                 row.update(phases=list(PHASES), context_only_phases=list(PHASES),
                            reason=failure, evidence_ids=[])
-        emit({**row, 'type': 'decision', 'observer_profile': VERSION, 'issued_ns': time.monotonic_ns()})
+        emit({**row, 'type': 'decision', 'observer_profile': VERSION, 'issued_ns': clock.now_ns()})
 
 
 def main():
@@ -134,10 +168,10 @@ def main():
             parser.error('supplied boot identifier differs from the local boot')
         boot = local
     try:
-        config = load_config(args.config, args.config_sha256, boot)
+        config, clock = load_config(args.config, args.config_sha256, boot)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    registration = Registration()
+    registration = Registration(clock)
     pipe = os.fdopen(os.dup(sys.stdin.fileno()), 'rb', buffering=0)
     threading.Thread(target=read_input, args=(pipe, registration), daemon=True).start()
     produce(config, args.config_sha256, registration,
