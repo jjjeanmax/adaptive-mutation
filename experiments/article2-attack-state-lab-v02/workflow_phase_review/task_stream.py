@@ -93,7 +93,6 @@ def produce(config, digest, registration, emit):
             time.sleep(min(remaining, 1_000_000_000) / 1e9)
             remaining = tick - time.monotonic_ns()
         batch, read_error = registration.before(tick)
-        failure = failure or read_error
         for arrived, line in batch:
             if failure:
                 break
@@ -109,12 +108,15 @@ def produce(config, digest, registration, emit):
                 received += 1
             except (ValueError, RecursionError):
                 failure = 'invalid_registration'
+        # A reader fault follows the successfully registered prefix. Preserve a
+        # terminal receipt from that prefix even when subsequent input is lost.
+        failure = failure or read_error
+        row = observer.decide(tick)
         if failure:
-            row = {**binding_fields(key), 'tick_ns': tick, 'phases': list(PHASES),
-                   'context_only_phases': list(PHASES), 'work_evidence_used': False,
-                   'reason': failure, 'evidence_ids': [], 'telemetry': 'unknown', 'task_applicability': 'unverified'}
-        else:
-            row = observer.decide(tick)
+            row['input_error'] = failure
+            if row['task_applicability'] != 'closed':
+                row.update(phases=list(PHASES), context_only_phases=list(PHASES),
+                           reason=failure, evidence_ids=[])
         emit({**row, 'type': 'decision', 'observer_profile': VERSION, 'issued_ns': time.monotonic_ns()})
 
 

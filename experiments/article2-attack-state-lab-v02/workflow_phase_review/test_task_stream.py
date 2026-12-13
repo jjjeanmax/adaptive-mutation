@@ -103,6 +103,24 @@ class TaskStreamTests(unittest.TestCase):
             self.assertEqual(reg.before(12), ([], 'registration_queue_overflow'))
             self.assertFalse(reg.register(b'late'))
 
+    def test_bad_input_after_terminal_receipt_preserves_bound_closure(self):
+        complete = 'task_completion_recorded'
+        self.config['sources']['feed']['kinds'].append(complete)
+        self.config['period_ns'] = 1_000_000
+        for error in ('registration_read_error', 'invalid_registration'):
+            with self.subTest(error=error):
+                reg = stream.Registration()
+                reg.register(json.dumps(self.event('end', complete, time.monotonic_ns())).encode())
+                if error == 'registration_read_error':
+                    reg.register(failure=error)
+                else:
+                    reg.register(b'{}')
+                lines = []
+                stream.produce(self.config, self.save(), reg, lines.append)
+                for r in lines[1:]:
+                    self.assertEqual((r['task_applicability'], r['reason'], r['evidence_ids'], r['input_error']),
+                                     ('closed', complete, ['end'], error))
+
     def test_receipt_retry_does_not_extend_freshness_or_overwrite_a_different_assertion(self):
         key = (*self.binding, 'job')
         registry = {'feed': {'kinds': self.kinds, 'max_age_ns': 6}}
