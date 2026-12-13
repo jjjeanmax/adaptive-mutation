@@ -15,6 +15,8 @@ LEGACY_INPUT = 'Lab02-task-observer-input/1'
 INVENTORY_INPUT = 'Lab02-task-observer-input/2'
 WORK_INPUT = 'Lab02-task-observer-input/3'
 QUEUE = 'task_queue_snapshot'
+NATIVE = 'task_active_operation_snapshot'
+WORK_SOURCES = {QUEUE, NATIVE}
 RESOURCE_CODES = {'directory': 'A', 'file': 'B'}
 BOUND_MECHANISMS = frozenset(kind for kind, code in PHASE_REQUIREMENTS.values() if code is not None)
 INVENTORY = 'mechanism_inventory_complete'
@@ -23,21 +25,34 @@ COMPLETION = 'task_completion_recorded'
 MECHANISMS = frozenset(kind for kind, _ in PHASE_REQUIREMENTS.values())
 
 
+def native_type(value):
+    return (isinstance(value, str) and bool(value.strip()) and value.strip().casefold() not in PHASES
+            and value not in KINDS)
+
+
 def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
-        allowed = allowed | {QUEUE}
+        allowed = allowed | WORK_SOURCES
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     for policy in sources.values():
-        require(isinstance(policy, dict) and set(policy) == {'kinds', 'max_age_ns'}
-                and names(policy['kinds']) and set(policy['kinds']) <= allowed
+        require(isinstance(policy, dict) and names(policy.get('kinds')) and set(policy['kinds']) <= allowed,
+                'invalid source kinds')
+        expected = {'kinds', 'max_age_ns'}
+        if NATIVE in policy['kinds']:
+            expected.add('operation_code_map')
+            mapping = policy.get('operation_code_map')
+            require(isinstance(mapping, dict) and bool(mapping) and
+                    all(native_type(k) and v in CODES for k, v in mapping.items()),
+                    'native operation types must map to registered work codes')
+        require(set(policy) == expected
                 and natural(policy['max_age_ns']) and policy['max_age_ns'] > 0,
                 'invalid source kinds or maximum age')
     if measured_work:
-        issuers = [p for p in sources.values() if QUEUE in p['kinds']]
-        require(len(issuers) <= 1 and all(p['kinds'] == [QUEUE] for p in issuers),
-                'task work must come from a separately registered queue issuer')
+        issuers = [p for p in sources.values() if WORK_SOURCES.intersection(p['kinds'])]
+        require(len(issuers) <= 1 and all(len(p['kinds']) == 1 for p in issuers),
+                'task work must come from one separately registered issuer')
 
 
 @dataclass(frozen=True)
@@ -64,6 +79,26 @@ class QueueCensus:
 
 
 @dataclass(frozen=True)
+class NativeCensus:
+    complete: bool
+    items: tuple
+
+    @classmethod
+    def parse(cls, body, mapping):
+        complete, items = body.get('complete'), body.get('items')
+        require(type(complete) is bool and isinstance(items, list), 'expected completeness and active operations')
+        rows = {}
+        for item in items:
+            require(isinstance(item, dict) and set(item) == {'operation_id', 'operation_type'},
+                    'expected one native operation identifier and source type')
+            token, op_type = item['operation_id'], item['operation_type']
+            require(isinstance(token, str) and token.strip() and token not in rows and native_type(op_type),
+                    'invalid native operation')
+            rows[token] = (op_type, mapping.get(op_type))
+        return cls(complete, tuple((token, *rows[token]) for token in sorted(rows)))
+
+
+@dataclass(frozen=True)
 class TaskObservation:
     binding: tuple
     kind: str
@@ -74,7 +109,7 @@ class TaskObservation:
     source_id: str
     member_ids: frozenset | None
     work_token: str | None = None
-    census: QueueCensus | None = None
+    census: QueueCensus | NativeCensus | None = None
 
 
 def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
@@ -82,6 +117,9 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     require(isinstance(body, dict) and isinstance(body.get('kind'), str), 'invalid observation kind')
     fields = {'kind', 'source_id', 'binding', 'task_id', 'asof_ns'}
     kind = body['kind']
+    require(isinstance(source, str) and source in sources and body.get('source_id') == source and
+            binding(body, task_bound=True) == key and kind in sources[source]['kinds'],
+            'unregistered issuer, kind or foreign binding')
     members = None
     token = census = None
     if version_two and kind == INVENTORY:
@@ -96,10 +134,10 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     elif measured_work and kind == QUEUE:
         fields.update(('complete', 'items'))
         census = QueueCensus.parse(body)
+    elif measured_work and kind == NATIVE:
+        fields.update(('complete', 'items'))
+        census = NativeCensus.parse(body, sources[source]['operation_code_map'])
     require(set(body) == fields, 'expected atomic operational assertion without reference labels or future end')
-    require(isinstance(source, str) and source in sources and body['source_id'] == source and
-            binding(body, task_bound=True) == key and kind in sources[source]['kinds'],
-            'unregistered issuer, kind or foreign binding')
     asof = body['asof_ns']
     require(natural(received_ns) and natural(asof) and asof <= received_ns, 'invalid as-of or receipt time')
     return TaskObservation(key[:5], kind, asof, asof + sources[source]['max_age_ns'],
@@ -150,8 +188,8 @@ class TaskInventories:
         return observations + current, None, []
 
 
-class TaskQueue:
-    """Track complete measurements from the single registered queue owner of this task."""
+class TaskWorkSnapshots:
+    """Track complete snapshots from the separately registered work observer for this task."""
 
     def __init__(self):
         self.asof = -1
@@ -178,9 +216,15 @@ class TaskQueue:
         self.ids = {observation.evidence_id}
         if not census.complete:
             return
-        tokens = {token for token, _, _, _ in census.items}
+        tokens = {entry[0] for entry in census.items}
         self.retired.update(self.previous - tokens)
         self.previous = tokens
+        if isinstance(census, NativeCensus):
+            for token, op_type, _ in census.items:
+                if token in self.retired or self.identities.get(token, op_type) != op_type:
+                    self.conflict = True
+                self.identities[token] = op_type
+            return
         for token, code, initial, remaining in census.items:
             prior_code, prior_initial, prior_remaining = self.identities.get(token, (code, initial, remaining))
             if (token in self.retired or code != prior_code or remaining > prior_remaining or
@@ -200,6 +244,14 @@ class TaskQueue:
             status = 'incomplete_census'
         else:
             work = dict.fromkeys(CODES, ABSENT)
+            if isinstance(self.census, NativeCensus):
+                if any(code is None for _, _, code in self.census.items):
+                    work = dict.fromkeys(CODES, UNKNOWN)
+                for token, _, code in self.census.items:
+                    if code is not None:
+                        active[code].add(token)
+                        work[code] = ACTIVE
+                return work, active, self.asof, 'complete_census'
             for token, code, initial, remaining in self.census.items:
                 if initial == TARGET_DEPTH:
                     work[code] = ACTIVE
@@ -218,10 +270,11 @@ class TaskPhaseObserver:
                 all(isinstance(s, str) and s.strip() for s in key), 'expected six task binding fields')
         validate_sources(sources, version_two=version_two, measured_work=measured_work)
         self.key = tuple(key)
-        self.sources = {name: {'kinds': frozenset(p['kinds']), 'max_age_ns': p['max_age_ns']}
+        self.sources = {name: {'kinds': frozenset(p['kinds']), 'max_age_ns': p['max_age_ns'],
+                               'operation_code_map': dict(p.get('operation_code_map', {}))}
                         for name, p in sources.items()}
         self.version_two = version_two
-        self.queue = TaskQueue() if measured_work else None
+        self.queue = TaskWorkSnapshots() if measured_work else None
         self.inventories = TaskInventories() if version_two else None
         self.pending = deque()
         self.assertions = {}
@@ -249,7 +302,7 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
-            if item.kind == QUEUE:
+            if item.kind in WORK_SOURCES:
                 self.queue.receive(item)
                 continue
             if item.kind == COMPLETION and (self.completion is None or

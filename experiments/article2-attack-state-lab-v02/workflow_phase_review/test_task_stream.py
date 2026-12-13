@@ -122,6 +122,26 @@ class TaskStreamTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.load_config(self.file, self.save(), self.boot)
 
+    def test_live_native_operation_without_queue_depth_supports_bound_inventory(self):
+        self.config['profile'] = stream.WORK_CONFIG
+        native = 'task_active_operation_snapshot'
+        mechanism = 'post_compromise_inventory_scope'
+        self.config['sources']['feed']['kinds'] = [self.kinds[0], mechanism, self.kinds[-1]]
+        self.config['sources']['service'] = {
+            'kinds': [native], 'operation_code_map': {'listDirectory': 'A'}, 'max_age_ns': 120_000_000_000}
+        now = self.clock.now_ns()
+        observed = self.event('snapshot', native, now, complete=True, items=[
+            {'operation_id': 'op-37', 'operation_type': 'listDirectory'}])
+        observed['source_id'] = observed['body']['source_id'] = 'service'
+        context = [self.event('ctx', self.kinds[0], now),
+                   self.event('scope', mechanism, now, operation_id='op-37'),
+                   self.event('all', self.kinds[-1], now, member_ids=['scope'])]
+        row = self.run_cli([*context, observed])[-1]
+        self.assertEqual(row['work_evidence_ids'], ['snapshot'])
+        self.assertEqual(row['phases'], ['q3'])
+        self.assertEqual(row['telemetry'], 'observed')
+        self.assertGreaterEqual(row['issued_ns'], row['tick_ns'])
+
     def test_registration_origin_cutoff_and_issue_use_a_single_injected_clock(self):
         samples = iter([100, 110, 110, 111, 120, 122])
         clock = replace(self.clock, now_ns=lambda: next(samples), resolution_ns=16)

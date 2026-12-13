@@ -5,7 +5,7 @@ import unittest
 from . import test_task_revision as fixtures
 from .evaluate import pred_index, roster_index
 from .relation import ABSENT, ACTIVE, CODES, PHASE_REQUIREMENTS, PHASES, UNKNOWN
-from .task_replay import INVENTORY, KINDS, QUEUE, WORK_INPUT, validate_sources
+from .task_replay import INVENTORY, KINDS, NATIVE, QUEUE, WORK_INPUT, validate_sources
 
 
 OPEN = list(PHASES[1:])
@@ -211,6 +211,86 @@ class ReachabilityTests(unittest.TestCase):
         self.assertEqual(counts['context_only']['q3'], 0)
         self.assertEqual(counts['context_only']['q5'], 0)
         self.assertTrue(all(counts['with_work'][p] > 0 for p in PHASES))
+
+
+class NativeWorkTests(unittest.TestCase):
+    put = fixtures.TaskRevisionTests.put
+    record = fixtures.TaskRevisionTests.record
+    inventory = fixtures.TaskRevisionTests.inventory
+    rows = fixtures.TaskRevisionTests.rows
+
+    def setUp(self):
+        fixtures.TaskRevisionTests.setUp(self)
+        self.sources['sensor']['kinds'].extend([K3, K5])
+        self.sources['service'] = {'kinds': [NATIVE], 'max_age_ns': 12,
+                                   'operation_code_map': {'listDirectory': 'A', 'readFile': 'B'}}
+        self.record('target', K3, 2, 3, operation_id='requested')
+        self.inventory('inventory', ['target'])
+
+    def snapshot(self, ref='snapshot', asof=7, received=8, *, token='requested',
+                 op_type='listDirectory', complete=True, items=None, **kw):
+        observed = [{'operation_id': token, 'operation_type': op_type}] if items is None else items
+        self.record(ref, NATIVE, asof, received, source='service', complete=complete, items=observed, **kw)
+
+    def test_scoped_native_source_enables_q3_q5_without_any_depth(self):
+        for kind, op_type, phase in ((K3, 'listDirectory', 'q3'), (K5, 'readFile', 'q5')):
+            with self.subTest(kind=kind):
+                self.record('target', kind, 2, 3, operation_id='requested')
+                self.snapshot(op_type=op_type)
+                decisions = self.rows(WORK_INPUT)
+                index, _ = pred_index(decisions, roster_index(self.roster, task_bound=True), 'retrospective',
+                                      task_bound=True)
+                self.assertEqual(index[(*self.binding, 'a'), 10][0], (phase,))
+                self.assertEqual(decisions[0]['context_only_phases'], OPEN)
+                self.assertEqual(decisions[1]['phases'], OPEN)
+                self.assertIsNone(decisions[1]['snapshot_ns'])
+
+    def test_consistent_snapshot_of_another_task_or_token_cannot_confirm_work(self):
+        self.roster.append(dict(self.roster[0], task_id='sibling'))
+        self.snapshot(task='sibling')
+        self.snapshot('neighbor', token='concurrent-op')
+        rows = [r for r in self.rows(WORK_INPUT) if r['tick_ns'] == 10]
+        self.assertEqual([r['phases'] for r in rows], [OPEN, list(PHASES)])
+
+    def test_unknown_type_incomplete_or_empty_census_cannot_indicate_requested_work(self):
+        self.snapshot(op_type='other-operation')
+        row = self.rows(WORK_INPUT)[0]
+        self.assertEqual(row['phases'], OPEN)
+        self.assertEqual(row['work_at_snapshot'], dict.fromkeys(CODES, UNKNOWN))
+        self.snapshot()
+        self.snapshot('new', asof=8, received=9, complete=False)
+        self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], OPEN)
+        self.snapshot('new', asof=8, received=9, items=[])
+        row = self.rows(WORK_INPUT)[0]
+        self.assertEqual(row['phases'], OPEN)
+        self.assertEqual(row['work_at_snapshot'], dict.fromkeys(CODES, ABSENT))
+
+    def test_conflicting_native_census_and_operation_reuse(self):
+        self.snapshot()
+        self.snapshot('conflict', asof=7, received=9, op_type='readFile')
+        self.assertEqual(self.rows(WORK_INPUT)[0]['queue_status'], 'conflicting_census')
+        self.snapshot('conflict', asof=9, received=9, op_type='readFile')
+        self.assertEqual(self.rows(WORK_INPUT)[0]['queue_status'], 'conflicting_census')
+
+    def test_no_phase_labels_and_no_shared_work_and_purpose_issuer(self):
+        for mapping in ({}, {'q5': 'B'}, {'readFile': 'q5'}, {'readFile': 3}):
+            with self.subTest(mapping=mapping):
+                registry = dict(self.sources)
+                registry['service'] = {**registry['service'], 'operation_code_map': mapping}
+                with self.assertRaises(ValueError):
+                    validate_sources(registry, measured_work=True)
+        for kinds in ([NATIVE, K3], [NATIVE, QUEUE]):
+            registry = dict(self.sources)
+            registry['service'] = {**registry['service'], 'kinds': kinds}
+            with self.assertRaises(ValueError):
+                validate_sources(registry, measured_work=True)
+        self.snapshot(op_type='q3')
+        with self.assertRaises(ValueError):
+            self.rows(WORK_INPUT)
+        self.snapshot(received=10)
+        rows = self.rows(WORK_INPUT)
+        self.assertNotIn('snapshot', rows[0]['evidence_ids'])
+        self.assertEqual(rows[0]['phases'], OPEN)
 
 
 if __name__ == '__main__':
