@@ -1,0 +1,50 @@
+name: Lab02 paired purpose transfer
+on:
+  push:
+    branches: [main]
+    paths:
+      - experiments/article2-attack-state-lab-v02/workflow_phase_purpose_pilot/ubuntu_transfer/registration.json
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: experiments/article2-attack-state-lab-v02
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record attempt and verify first publication of the transfer protocol
+        run: |
+          mkdir transfer-evidence
+          python -B -m workflow_phase_purpose_pilot.ubuntu_transfer.report --record transfer-evidence
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          registration=experiments/article2-attack-state-lab-v02/workflow_phase_purpose_pilot/ubuntu_transfer/registration.json
+          git rev-parse --verify HEAD^ >/dev/null
+          if git cat-file -e "HEAD^:$registration" 2>/dev/null; then
+            echo "Transfer version already existed before this push."
+            exit 1
+          fi
+          python -B -m unittest workflow_phase_purpose_pilot.test_pilot
+      - name: Collect one new run and keep the first outcome
+        run: |
+          set -o pipefail
+          python -B -m workflow_phase_purpose_pilot.study --output transfer-evidence/measured --published-commit "$GITHUB_SHA" 2>&1 | tee transfer-evidence/collector.log
+      - name: Reproduce predictions, references and timing
+        run: |
+          python -B -m workflow_phase_purpose_pilot.score --folder transfer-evidence/measured > transfer-evidence/measured/result.json
+          python -B -m workflow_phase_purpose_pilot.score --folder transfer-evidence/measured --verify
+          python -B -m workflow_phase_purpose_pilot.ubuntu_transfer.report --summary transfer-evidence/measured | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab02-paired-purpose-ubuntu-v1
+          path: experiments/article2-attack-state-lab-v02/transfer-evidence/
+          if-no-files-found: error
