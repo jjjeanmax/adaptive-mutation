@@ -119,6 +119,8 @@ jobs:
         run: |
           .venv/bin/python -B -m unittest workflow_phase_purpose_pilot.test_pilot workflow_phase_matched_use.test_score
           .venv/bin/python -B -m workflow_phase_purpose_pilot.score --verify
+          .venv/bin/python -B -m workflow_phase_purpose_pilot.score --verify --folder workflow_phase_purpose_pilot/ubuntu_transfer/first_run/measured
+          .venv/bin/python -B -m workflow_phase_purpose_pilot.ubuntu_transfer.report --summary workflow_phase_purpose_pilot/ubuntu_transfer/first_run/measured
           .venv/bin/python -B -m workflow_phase_matched_use.score workflow_phase_matched_use/measured --verify
           .venv/bin/python -B -m workflow_phase_purpose_pilot.distinctness
           .venv/bin/python -B -m workflow_phase_use_probe.review_audit
