@@ -242,6 +242,11 @@ def evaluate(roster, predictions, truth, *, timing_mode='live', task_bound=False
     enroll = roster_index(roster, task_bound=task_bound)
     points, origins = pred_index(predictions,enroll,timing_mode, task_bound=task_bound)
     windows = truth_index(truth,enroll,origins, task_bound=task_bound)
+    return evaluate_indexed(enroll, points, windows, timing_mode, task_bound=task_bound)
+
+
+def evaluate_indexed(enroll, points, windows, timing_mode, *, task_bound):
+    """Score validated, task-bound inputs using the issue time of the selected output."""
     counts = {k:Counter() for k in ('all',*CONTEXTS)}
     matrix = {c:Counter() for c in PHASES}
     episodes = []
@@ -399,7 +404,7 @@ def score_archive(folder, manifest_sha, *, paired=False):
     options = dict(timing_mode=timing_mode, task_bound=manifest['profile']==TASK_PROFILE)
     if paired:
         from .compare_context import compare
-        return compare(roster, predictions, truth, **options)
+        return compare(roster, predictions, truth, layout=manifest.get('layout'), **options)
     return evaluate(roster, predictions, truth, **options)
 
 

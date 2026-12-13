@@ -1,0 +1,218 @@
+"""Archive and causality checks for task-bound queue work, including all 512 evidence subsets."""
+from itertools import product
+import unittest
+
+from . import test_task_revision as fixtures
+from .evaluate import pred_index, roster_index
+from .relation import ABSENT, ACTIVE, CODES, PHASE_REQUIREMENTS, PHASES, UNKNOWN
+from .task_replay import INVENTORY, KINDS, QUEUE, WORK_INPUT, validate_sources
+
+
+OPEN = list(PHASES[1:])
+K3, K5 = PHASE_REQUIREMENTS['q3'][0], PHASE_REQUIREMENTS['q5'][0]
+
+
+def item(token='op', resource='directory', admitted=3, remaining=1):
+    return {'operation_id': token, 'resource_kind': resource, 'admitted_units': admitted, 'remaining_units': remaining}
+
+
+class ArchiveWorkTests(unittest.TestCase):
+    # Reuse the primary, content-pinned receipt builder used by the legacy tests.
+    put = fixtures.TaskRevisionTests.put
+    record = fixtures.TaskRevisionTests.record
+    inventory = fixtures.TaskRevisionTests.inventory
+    rows = fixtures.TaskRevisionTests.rows
+
+    def setUp(self):
+        fixtures.TaskRevisionTests.setUp(self)
+        self.sources['sensor']['kinds'].extend([K3, K5, PHASE_REQUIREMENTS['q1'][0]])
+        self.sources['queue'] = {'kinds': [QUEUE], 'max_age_ns': 20}
+
+    def queue(self, ref='snapshot', asof=7, received=8, *, items=None, complete=True, **kw):
+        self.record(ref, QUEUE, asof, received, source='queue', complete=complete,
+                    items=[item()] if items is None else items, **kw)
+
+    def case(self, kind=K3, token='op'):
+        self.record('target', kind, 2, 3, operation_id=token)
+        self.inventory('inventory', ['target'])
+
+    def test_six_individual_phases_reachable_through_sealed_archive_without_reading_truth(self):
+        for phase in PHASES:
+            with self.subTest(phase=phase):
+                self.index.clear()
+                case = fixtures.BENIGN if phase == 'q0' else fixtures.INCIDENT
+                self.record('context', case, 1, 2, source='context')
+                if phase != 'q0':
+                    kind, code = PHASE_REQUIREMENTS[phase]
+                    extra = {'operation_id': 'op'} if code else {}
+                    self.record('target', kind, 2, 3, **extra)
+                    self.inventory('inventory', ['target'])
+                    if code:
+                        self.queue(items=[item(resource='directory' if code == 'A' else 'file')])
+                decisions = self.rows(WORK_INPUT)
+                index, _ = pred_index(decisions, roster_index(self.roster, task_bound=True), 'retrospective',
+                                      task_bound=True)
+                row = decisions[0]
+                self.assertEqual(row['phases'], [phase])
+                self.assertEqual(index[(*self.binding, 'a'), 10][0], (phase,))
+                self.assertEqual(row['work_evidence_used'], phase in ('q3', 'q5'))
+                self.assertEqual(row['context_only_phases'], OPEN if row['work_evidence_used'] else [phase])
+                self.assertNotIn('snapshot', row['context_only_evidence_ids'])
+                self.assertIsNone(row['issued_ns'])
+                self.assertFalse((self.root / 'truth.json').exists())
+
+    def test_exact_task_and_token_and_time_are_required(self):
+        self.case()
+        self.queue(asof=1, received=2)
+        self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], OPEN)
+        self.queue(items=[item(token='other')])
+        self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], OPEN)
+        self.queue(items=[item(resource='file')])
+        self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], OPEN)
+        self.roster.append(dict(self.roster[0], task_id='sibling'))
+        self.queue(task='sibling')
+        rows = [r for r in self.rows(WORK_INPUT) if r['tick_ns'] == 10]
+        self.assertEqual([r['phases'] for r in rows], [OPEN, list(PHASES)])
+        self.assertEqual(rows[1]['work_at_snapshot']['A'], ACTIVE)
+        self.assertNotIn('snapshot', rows[0]['evidence_ids'])
+
+    def test_missing_admission_and_wrong_original_size_do_not_certify_a_three_unit_job(self):
+        self.case()
+        for depth, status in ((None, UNKNOWN), (4, ABSENT), (1, ABSENT)):
+            with self.subTest(depth=depth):
+                self.queue(items=[item(admitted=depth)])
+                row = self.rows(WORK_INPUT)[0]
+                self.assertEqual(row['work_at_snapshot']['A'], status)
+                self.assertEqual(row['phases'], OPEN)
+        self.queue(items=[item(admitted=None, remaining=4)])
+        self.assertEqual(self.rows(WORK_INPUT)[0]['work_at_snapshot']['A'], ABSENT)
+
+    def test_equal_cutoff_expiry_and_incomplete_new_snapshot(self):
+        self.case()
+        self.queue(asof=6, received=10)
+        before, after, expired, *_ = self.rows(WORK_INPUT)
+        self.assertNotIn('snapshot', before['evidence_ids'])
+        self.assertEqual([r['phases'] for r in (before, after, expired)], [OPEN, ['q3'], OPEN])
+        self.queue('next', asof=16, received=17, items=[], complete=False)
+        self.queue('late-old', asof=5, received=25)
+        before, after, third, *_ = self.rows(WORK_INPUT)
+        self.assertEqual([r['phases'] for r in (before, after, third)], [OPEN, OPEN, OPEN])
+        self.assertEqual(after['queue_status'], 'incomplete_census')
+        self.assertIsNone(third['snapshot_ns'])
+
+    def test_no_previous_activity_after_empty_census_and_no_reuse_of_retired_operation_id(self):
+        self.case()
+        self.queue()
+        self.queue('empty', asof=12, received=13, items=[])
+        self.queue('new', asof=22, received=23)
+        first, second, third, *_ = self.rows(WORK_INPUT)
+        self.assertEqual(first['phases'], ['q3'])
+        self.assertEqual(second['work_at_snapshot'], dict.fromkeys(CODES, ABSENT))
+        self.assertEqual(third['queue_status'], 'conflicting_census')
+        self.assertEqual(third['phases'], OPEN)
+
+    def test_simultaneous_directory_and_file_mechanisms_and_work_form_a_pair(self):
+        self.case()
+        self.record('collection', K5, 2, 3, operation_id='second')
+        self.inventory('inventory', ['target', 'collection'])
+        self.queue(items=[item(), item('second', 'file')])
+        self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], ['q3', 'q5'])
+        self.queue(items=[item(), item('unrelated', 'file')])
+        self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], OPEN)
+        self.inventory('inventory', ['target', 'collection', 'not-received'])
+        self.queue(items=[item(), item('second', 'file')])
+        self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], OPEN)
+
+    def test_scoped_transition_requires_new_mechanism_context_and_work(self):
+        self.sources['sensor']['max_age_ns'] = 10
+        self.case()
+        self.queue()
+        self.record('collection', K5, 12, 13, operation_id='second')
+        self.inventory('next', ['collection'], asof=14, arrived=15)
+        self.queue('changed-queue', asof=17, received=18, items=[item('second', 'file')])
+        first, second, third, *_ = self.rows(WORK_INPUT)
+        self.assertEqual([r['phases'] for r in (first, second, third)], [['q3'], ['q5'], OPEN])
+        self.assertNotIn('snapshot', second['evidence_ids'])
+        self.assertNotIn('target', second['evidence_ids'])
+
+    def test_conflicting_snapshots_and_malformed_items(self):
+        self.case()
+        self.queue()
+        self.queue('alternate', asof=7, received=9, items=[])
+        self.assertEqual(self.rows(WORK_INPUT)[0]['queue_status'], 'conflicting_census')
+        del self.index['alternate']
+        for bad in ([item(), item()], [item(admitted=True)], [item(remaining=0)],
+                    [dict(item(), phase='q3')], [item(resource='q5')]):
+            with self.subTest(bad=bad):
+                self.queue(items=bad)
+                with self.assertRaises(ValueError):
+                    self.rows(WORK_INPUT)
+        self.queue()
+        self.record('target', K3, 2, 3)
+        with self.assertRaises(ValueError):
+            self.rows(WORK_INPUT)
+
+    def test_unregistered_alias_or_merged_source_prevents_admission(self):
+        for issuer in ('queue2', 'sensor'):
+            with self.subTest(issuer=issuer):
+                registry = dict(self.sources)
+                registry[issuer] = {'kinds': ([K3, QUEUE] if issuer == 'sensor' else [QUEUE]), 'max_age_ns': 20}
+                with self.assertRaises(ValueError):
+                    validate_sources(registry, measured_work=True)
+
+
+def reachability():
+    """Replay 512 task bindings from one sealed archive; both arms share each causal cutoff."""
+    kinds = sorted(KINDS)
+    if len(kinds) != 9:
+        raise ValueError('original nine-kind universe changed')
+    counts = {arm: dict.fromkeys([*PHASES, 'ambiguous'], 0) for arm in ('context_only', 'with_work')}
+    mechanisms = {kind for kind, _ in PHASE_REQUIREMENTS.values()}
+    fixture = fixtures.TaskRevisionTests()
+    try:
+        fixture.setUp()
+        fixture.roster.clear()
+        fixture.index.clear()
+        fixture.sources = {'queue': {'kinds': [QUEUE], 'max_age_ns': 100},
+                           'operator': {'kinds': kinds, 'max_age_ns': 100}}
+        for number, mask in enumerate(product((False, True), repeat=len(kinds))):
+            task = str(number)
+            fixture.roster.append(dict(binding=fixture.binding, task_id=task, origin_ns=0, period_ns=10, tick_count=1))
+            enabled = [k for k, keep in zip(kinds, mask) if keep]
+            for k in enabled:
+                extra = {}
+                if k in (K3, K5):
+                    extra['operation_id'] = 'dir' if k == K3 else 'file'
+                if k == INVENTORY:
+                    # An inventory without a received mechanism cannot certify any phase.
+                    extra['member_ids'] = sorted(task+'-'+m for m in mechanisms.intersection(enabled)) or ['unreceived']
+                fixture.record(task+'-'+k, k, 2 if k == INVENTORY else 1, 3, source='operator', task=task, **extra)
+            fixture.record(task+'-read', QUEUE, 4, 5, source='queue', task=task, complete=True,
+                           items=[item('dir'), item('file', 'file')])
+        decisions = fixture.rows(WORK_INPUT)
+        index, _ = pred_index(decisions, roster_index(fixture.roster, task_bound=True), 'retrospective',
+                              task_bound=True)
+        if len(index) != 2 ** len(kinds):
+            raise ValueError('archive replay grid incomplete')
+        for row in decisions:
+            for arm, field in (('context_only', 'context_only_phases'), ('with_work', 'phases')):
+                result = row[field]
+                counts[arm][result[0] if len(result) == 1 else 'ambiguous'] += 1
+        return counts
+    finally:
+        fixture.doCleanups()
+
+
+class ReachabilityTests(unittest.TestCase):
+    def test_all_nine_assertions_across_both_inputs(self):
+        counts = reachability()
+        self.assertEqual(sum(counts['with_work'].values()), 512)
+        self.assertEqual(sum(counts['context_only'].values()), 512)
+        self.assertEqual(counts['context_only']['q3'], 0)
+        self.assertEqual(counts['context_only']['q5'], 0)
+        self.assertTrue(all(counts['with_work'][p] > 0 for p in PHASES))
+
+
+if __name__ == '__main__':
+    import json
+    print(json.dumps(reachability(), indent=2))

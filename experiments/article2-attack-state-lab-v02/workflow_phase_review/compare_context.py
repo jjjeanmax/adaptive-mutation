@@ -2,23 +2,34 @@
 from bisect import bisect_right
 from collections import Counter
 
-from .evaluate import binding, binding_fields, evaluate, pred_index, require, roster_index, truth_index
+from .delivery_endpoint import arm_times
+from .evaluate import (PHASES, binding, binding_fields, evaluate, evaluate_indexed, names, pred_index,
+                       require, roster_index, truth_index)
 
 
-def compare(roster, records, truth, *, timing_mode='live', task_bound=False):
+def compare(roster, records, truth, *, timing_mode='live', task_bound=False, layout=None):
     """Records carry both causal sets. Independent truth is opened only for scoring."""
     enrollment = roster_index(roster, task_bound=task_bound)
-    _, online_refs = pred_index(records, enrollment, timing_mode, task_bound=task_bound)
+    require(timing_mode in ('live', 'retrospective'), 'invalid timing mode')
+    if layout is None:
+        # All rows in the study use the same delivery layout. Historic combined
+        # messages have no branch stamps; one split stamp identifies a split archive.
+        layout = 'separate' if any('branch_issued_ns' in row for row in records) else 'paired_envelope'
+    require(layout in ('paired_envelope', 'separate'), 'invalid issue layout')
+    points, online_refs = pred_index(records, enrollment, timing_mode, task_bound=task_bound)
     intervals = truth_index(truth, enrollment, online_refs, task_bound=task_bound)
-    context_rows = []
+    context_points = {}
+    by_tick = {}
     for row in records:
         plain = row['context_only_phases']
-        require(isinstance(plain, list) and set(row['phases']).issubset(plain),
+        require(names(plain) and set(plain) <= set(PHASES) and set(row['phases']).issubset(plain),
                 'work evidence must only narrow the context set')
-        context_rows.append({**row, 'phases': plain})
-    context = evaluate(roster, context_rows, truth, timing_mode=timing_mode, task_bound=task_bound)
-    combined = evaluate(roster, records, truth, timing_mode=timing_mode, task_bound=task_bound)
-    by_tick = {(binding(row, task_bound=task_bound), row['tick_ns']): row for row in records}
+        key = (binding(row, task_bound=task_bound), row['tick_ns'])
+        times = arm_times(row, layout)
+        context_points[key] = (tuple(plain), times['context'], points[key][2])
+        by_tick[key] = row
+    context = evaluate_indexed(enrollment, context_points, intervals, timing_mode, task_bound=task_bound)
+    combined = evaluate_indexed(enrollment, points, intervals, timing_mode, task_bound=task_bound)
     oracle_rows = []
     paired = Counter()
     for key, (origin, period, count, _) in enrollment.items():

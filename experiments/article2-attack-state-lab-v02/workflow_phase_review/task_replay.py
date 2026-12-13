@@ -7,25 +7,60 @@ from pathlib import Path
 
 from .evaluate import (anchored, binding, binding_fields, load_task_observation, names, natural, parse,
                        pinned, require, roster_index)
-from .relation import CODES, KINDS, PHASE_REQUIREMENTS, PHASES, UNKNOWN, interpret
+from workflow_queue_lineage.method import TARGET_DEPTH
+from .relation import ABSENT, ACTIVE, CODES, KINDS, PHASE_REQUIREMENTS, PHASES, UNKNOWN, interpret
 
 
 LEGACY_INPUT = 'Lab02-task-observer-input/1'
 INVENTORY_INPUT = 'Lab02-task-observer-input/2'
+WORK_INPUT = 'Lab02-task-observer-input/3'
+QUEUE = 'task_queue_snapshot'
+RESOURCE_CODES = {'directory': 'A', 'file': 'B'}
+BOUND_MECHANISMS = frozenset(kind for kind, code in PHASE_REQUIREMENTS.values() if code is not None)
 INVENTORY = 'mechanism_inventory_complete'
 PROVENANCE = 'task_provenance_recorded'
 COMPLETION = 'task_completion_recorded'
 MECHANISMS = frozenset(kind for kind, _ in PHASE_REQUIREMENTS.values())
 
 
-def validate_sources(sources, *, version_two=True):
+def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
+    if measured_work:
+        require(version_two, 'measured work requires a named inventory')
+        allowed = allowed | {QUEUE}
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     for policy in sources.values():
         require(isinstance(policy, dict) and set(policy) == {'kinds', 'max_age_ns'}
                 and names(policy['kinds']) and set(policy['kinds']) <= allowed
                 and natural(policy['max_age_ns']) and policy['max_age_ns'] > 0,
                 'invalid source kinds or maximum age')
+    if measured_work:
+        issuers = [p for p in sources.values() if QUEUE in p['kinds']]
+        require(len(issuers) <= 1 and all(p['kinds'] == [QUEUE] for p in issuers),
+                'task work must come from a separately registered queue issuer')
+
+
+@dataclass(frozen=True)
+class QueueCensus:
+    complete: bool
+    items: tuple
+
+    @classmethod
+    def parse(cls, body):
+        complete, items = body.get('complete'), body.get('items')
+        require(type(complete) is bool and isinstance(items, list), 'expected completeness and queue items')
+        rows = {}
+        for item in items:
+            require(isinstance(item, dict) and set(item) ==
+                    {'operation_id', 'resource_kind', 'admitted_units', 'remaining_units'}, 'invalid queue item')
+            token, resource = item['operation_id'], item['resource_kind']
+            initial, remaining = item['admitted_units'], item['remaining_units']
+            require(isinstance(token, str) and token.strip() and token not in rows and
+                    isinstance(resource, str) and resource in RESOURCE_CODES and natural(remaining)
+                    and remaining > 0 and (initial is None or natural(initial) and initial >= remaining),
+                    'invalid operation identity, resource or queue depth')
+            rows[token] = (RESOURCE_CODES[resource], initial, remaining)
+        return cls(complete, tuple((token, *rows[token]) for token in sorted(rows)))
 
 
 @dataclass(frozen=True)
@@ -38,20 +73,29 @@ class TaskObservation:
     evidence_id: str
     source_id: str
     member_ids: frozenset | None
-    work_token = None  # No queue feed is registered by either input profile.
+    work_token: str | None = None
+    census: QueueCensus | None = None
 
 
-def read_observation(key, sources, version_two, ref, source, body, received_ns):
+def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
     require(isinstance(ref, str) and ref.strip(), 'nonempty evidence ID required')
     require(isinstance(body, dict) and isinstance(body.get('kind'), str), 'invalid observation kind')
     fields = {'kind', 'source_id', 'binding', 'task_id', 'asof_ns'}
     kind = body['kind']
     members = None
+    token = census = None
     if version_two and kind == INVENTORY:
         fields.add('member_ids')
         ids = body.get('member_ids')
         require(names(ids) and ids, 'inventory requires nonempty unique mechanism evidence IDs')
         members = frozenset(ids)
+    if measured_work and kind in BOUND_MECHANISMS:
+        fields.add('operation_id')
+        token = body.get('operation_id')
+        require(isinstance(token, str) and token.strip(), 'nonempty bound operation_id required')
+    elif measured_work and kind == QUEUE:
+        fields.update(('complete', 'items'))
+        census = QueueCensus.parse(body)
     require(set(body) == fields, 'expected atomic operational assertion without reference labels or future end')
     require(isinstance(source, str) and source in sources and body['source_id'] == source and
             binding(body, task_bound=True) == key and kind in sources[source]['kinds'],
@@ -59,7 +103,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns):
     asof = body['asof_ns']
     require(natural(received_ns) and natural(asof) and asof <= received_ns, 'invalid as-of or receipt time')
     return TaskObservation(key[:5], kind, asof, asof + sources[source]['max_age_ns'],
-                           received_ns, ref, source, members)
+                           received_ns, ref, source, members, token, census)
 
 
 class TaskInventories:
@@ -106,17 +150,78 @@ class TaskInventories:
         return observations + current, None, []
 
 
+class TaskQueue:
+    """Track complete measurements from the single registered queue owner of this task."""
+
+    def __init__(self):
+        self.asof = -1
+        self.census = None
+        self.end = 0
+        self.ids = set()
+        self.conflict = False
+        self.previous = set()
+        self.retired = set()
+        self.identities = {}
+
+    def receive(self, observation):
+        if observation.start_ns < self.asof:
+            return
+        census = observation.census
+        if observation.start_ns == self.asof:
+            self.ids.add(observation.evidence_id)
+            if census != self.census:
+                self.conflict = True
+            return
+        self.asof = observation.start_ns
+        self.census = census
+        self.end = observation.end_ns
+        self.ids = {observation.evidence_id}
+        if not census.complete:
+            return
+        tokens = {token for token, _, _, _ in census.items}
+        self.retired.update(self.previous - tokens)
+        self.previous = tokens
+        for token, code, initial, remaining in census.items:
+            prior_code, prior_initial, prior_remaining = self.identities.get(token, (code, initial, remaining))
+            if (token in self.retired or code != prior_code or remaining > prior_remaining or
+                    (prior_initial is not None and initial is not None and initial != prior_initial)):
+                self.conflict = True
+            self.identities[token] = (code, initial if initial is not None else prior_initial, remaining)
+
+    def snapshot(self, tick):
+        active = {code: set() for code in CODES}
+        if self.census is None:
+            status = 'not_received'
+        elif self.conflict:
+            status = 'conflicting_census'
+        elif tick >= self.end:
+            status = 'expired_census'
+        elif not self.census.complete:
+            status = 'incomplete_census'
+        else:
+            work = dict.fromkeys(CODES, ABSENT)
+            for token, code, initial, remaining in self.census.items:
+                if initial == TARGET_DEPTH:
+                    work[code] = ACTIVE
+                    active[code].add(token)
+                elif initial is None and remaining <= TARGET_DEPTH and work[code] != ACTIVE:
+                    work[code] = UNKNOWN
+            return work, active, self.asof, 'complete_census'
+        return dict.fromkeys(CODES, UNKNOWN), active, None, status
+
+
 class TaskPhaseObserver:
     """Causal estimator shared by archive replay and locally timed observation intake."""
 
-    def __init__(self, key, sources, *, version_two=True):
+    def __init__(self, key, sources, *, version_two=True, measured_work=False):
         require(isinstance(key, (tuple, list)) and len(key) == 6 and
                 all(isinstance(s, str) and s.strip() for s in key), 'expected six task binding fields')
-        validate_sources(sources, version_two=version_two)
+        validate_sources(sources, version_two=version_two, measured_work=measured_work)
         self.key = tuple(key)
         self.sources = {name: {'kinds': frozenset(p['kinds']), 'max_age_ns': p['max_age_ns']}
                         for name, p in sources.items()}
         self.version_two = version_two
+        self.queue = TaskQueue() if measured_work else None
         self.inventories = TaskInventories() if version_two else None
         self.pending = deque()
         self.assertions = {}
@@ -125,12 +230,13 @@ class TaskPhaseObserver:
         self.last_received = self.last_tick = -1
 
     def receive(self, evidence_id, source_id, body, received_ns):
-        item = read_observation(self.key, self.sources, self.version_two, evidence_id, source_id, body, received_ns)
+        item = read_observation(self.key, self.sources, self.version_two, evidence_id, source_id, body, received_ns,
+                                measured_work=self.queue is not None)
         self._enqueue(item)
 
     def _enqueue(self, item):
         require(item.available_ns >= max(self.last_received, self.last_tick), 'retroactive receipt')
-        signature = (item.source_id, item.kind, item.start_ns, item.member_ids)
+        signature = (item.source_id, item.kind, item.start_ns, item.member_ids, item.work_token, item.census)
         self.last_received = item.available_ns
         if item.evidence_id in self.assertions:
             require(self.assertions[item.evidence_id] == signature, 'conflicting reuse of an evidence ID')
@@ -143,6 +249,9 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
+            if item.kind == QUEUE:
+                self.queue.receive(item)
+                continue
             if item.kind == COMPLETION and (self.completion is None or
                     (item.available_ns, item.evidence_id) < (self.completion.available_ns, self.completion.evidence_id)):
                 self.completion = item
@@ -150,33 +259,60 @@ class TaskPhaseObserver:
                 self.inventories.receive(item)
             self.active.append(item)
         self.active = [w for w in self.active if w.end_ns > tick_ns]
+        work = dict.fromkeys(CODES, UNKNOWN)
+        snapshot_ns, queue_status, work_used = None, 'not_received', False
+        work_ids = []
         if self.completion is not None:
             row = {'phases': list(PHASES), 'reason': COMPLETION, 'evidence_ids': [self.completion.evidence_id]}
+            context_phases = row['phases']
+            context_ids = row['evidence_ids']
+            queue_status = 'task_closed'
         else:
             witnesses, reason, census_ids = (self.inventories.resolve(self.active) if self.inventories is not None
                                               else (self.active, None, []))
-            row = interpret(self.key[:5], tick_ns, dict.fromkeys(CODES, 0), dict.fromkeys(CODES, UNKNOWN), witnesses)
+            point = dict.fromkeys(CODES, 0)
+            row = interpret(self.key[:5], tick_ns, point, work, witnesses)
+            context_phases = row['phases']
+            context_ids = row['evidence_ids']
+            if reason and row['reason'] == 'incident_task_mechanism_open':
+                context_ids = sorted(set(context_ids).union(census_ids))
+            if self.queue is not None:
+                work, active_tokens, snapshot_ns, queue_status = self.queue.snapshot(tick_ns)
+                if snapshot_ns is not None:
+                    row = interpret(self.key[:5], tick_ns, point, work, witnesses,
+                                    snapshot_ns=snapshot_ns, work_tokens=active_tokens)
+                    work_used = row['phases'] != context_phases
+                work_ids = sorted(self.queue.ids)
+                row['evidence_ids'] = sorted(set(row['evidence_ids']).union(work_ids))
             if reason and row['reason'] == 'incident_task_mechanism_open':
                 row['reason'] = reason
                 row['evidence_ids'] = sorted(set(row['evidence_ids']).union(census_ids))
         lifetime = {'task_applicability': 'closed' if self.completion is not None else 'unverified'}
+        version = 2 if self.version_two else 1
+        work_details = {}
+        telemetry = 'unknown'
+        if self.queue is not None:
+            version = 3
+            telemetry = 'observed' if snapshot_ns is not None else 'unknown'
+            work_details = {'work_at_snapshot': work, 'snapshot_ns': snapshot_ns, 'queue_status': queue_status,
+                            'work_evidence_ids': work_ids, 'context_only_evidence_ids': context_ids}
         return {**binding_fields(self.key), 'tick_ns': tick_ns, 'issued_ns': None,
-                **(lifetime if self.version_two else {}),
-                'phases': row['phases'], 'context_only_phases': row['phases'], 'work_evidence_used': False,
+                **(lifetime if self.version_two else {}), **work_details,
+                'phases': row['phases'], 'context_only_phases': context_phases, 'work_evidence_used': work_used,
                 'reason': row['reason'], 'evidence_ids': row['evidence_ids'],
-                'observer_profile': ('Lab02-context-task-replay/2' if self.version_two else
-                                     'Lab02-context-task-replay/1'), 'telemetry': 'unknown'}
+                'observer_profile': f'Lab02-context-task-replay/{version}', 'telemetry': telemetry}
 
 
 def replay(folder, manifest_sha):
     root = Path(folder).resolve(strict=True)
     manifest = parse(pinned(anchored(root, 'observations.json'), manifest_sha))
     require(isinstance(manifest, dict) and set(manifest) == {'profile', 'roster_sha256', 'online_evidence', 'sources'}
-            and manifest['profile'] in (LEGACY_INPUT, INVENTORY_INPUT)
+            and manifest['profile'] in (LEGACY_INPUT, INVENTORY_INPUT, WORK_INPUT)
             and isinstance(manifest['online_evidence'], dict), 'invalid observation-only manifest')
-    version_two = manifest['profile'] == INVENTORY_INPUT
+    version_two = manifest['profile'] != LEGACY_INPUT
+    measured_work = manifest['profile'] == WORK_INPUT
     sources = manifest['sources']
-    validate_sources(sources, version_two=version_two)
+    validate_sources(sources, version_two=version_two, measured_work=measured_work)
     roster = parse(pinned(anchored(root, 'roster.json'), manifest['roster_sha256']))
     enrollment = roster_index(roster, task_bound=True)
     events = defaultdict(list)
@@ -185,9 +321,9 @@ def replay(folder, manifest_sha):
         key = binding(receipt, task_bound=True)
         require(key in enrollment, 'observation outside enrolled tasks')
         events[key].append(read_observation(key, sources, version_two, ref, receipt['source_id'],
-                                            parse(raw), receipt['available_ns']))
+                                            parse(raw), receipt['available_ns'], measured_work=measured_work))
     for key, (origin, period, count, _) in enrollment.items():
-        observer = TaskPhaseObserver(key, sources, version_two=version_two)
+        observer = TaskPhaseObserver(key, sources, version_two=version_two, measured_work=measured_work)
         for item in sorted(events[key], key=lambda w: w.available_ns):
             observer._enqueue(item)
         for i in range(1, count + 1):

@@ -1,0 +1,28 @@
+{
+  "profile": "bounded-local-endpoint-transfer/1",
+  "pairs_per_cell": 3,
+  "resources": [
+    "directory",
+    "file"
+  ],
+  "conditions": [
+    "matching_ticket",
+    "wrong_ticket",
+    "late_route",
+    "foreign_operation",
+    "queue_unavailable",
+    "shared_endpoint"
+  ],
+  "shuffle_seed": 41205,
+  "max_age_ns": 2000000000,
+  "holdout_unit": "one session with two concurrent tasks, one task per actual endpoint except for shared_endpoint",
+  "blind_reference": "The observer is given only registered operations and online evidence. Receiver-side logs and timing intervals are opened for scoring after predictions are fixed. The investigators know the experimental design.",
+  "primary": "All allocated tasks in matching_ticket and wrong_ticket with correct singleton before both task end and 40ms from first work on the task. Unconfirmed references stay allocated; report missing labels and endpoints separately.",
+  "secondary": "Report counts by resource and condition for paired arms, exclusions, ambiguous and missing prediction, task & session units, delayed/misbound inputs, timed issuance and receipt. No normalization on known successes.",
+  "no_phase_ground_truth": "The role of each destination is defined for this closed benign transfer service only. q0, q3 and q5 denote experimental analogues. No real incident labels or episodes are created.",
+  "technical_deadline_ms": 40,
+  "requirements": {
+    "method": "For both matching_ticket and wrong_ticket every clean pair is expected to yield both correct singletons in time. No false singleton is expected on either lost route, swapped operation or shared endpoint. Report failures rather than repeat a run.",
+    "controls": "Use the same reference for the combined arm and the context-only arm. A separate declared-ticket baseline may use observed queue work but not the actual route; it must reveal errors on the wrong-ticket condition."
+  }
+}

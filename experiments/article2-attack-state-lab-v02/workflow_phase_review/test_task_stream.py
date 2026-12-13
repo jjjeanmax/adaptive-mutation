@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from . import task_stream as stream
+from .evaluate import pred_index, roster_index
 
 
 class TaskStreamTests(unittest.TestCase):
@@ -49,6 +50,8 @@ class TaskStreamTests(unittest.TestCase):
         lines = [json.loads(line) for line in cp.stdout.splitlines()]
         ready, *rows = lines
         self.assertEqual(ready['type'], 'ready')
+        version = stream.WORK_VERSION if self.config['profile'] == stream.WORK_CONFIG else stream.VERSION
+        self.assertEqual(ready['observer_profile'], version)
         expected = stream.local_clock(self.binding[4], self.boot)
         self.assertEqual((ready['clock_function'], ready['clock_implementation'], ready['clock_resolution_ns']),
                          (expected.function, expected.implementation, expected.resolution_ns))
@@ -57,7 +60,7 @@ class TaskStreamTests(unittest.TestCase):
         for i, row in enumerate(rows, 1):
             self.assertEqual(row['tick_ns'], ready['origin_ns'] + i * self.config['period_ns'])
             self.assertGreaterEqual(row['issued_ns'], row['tick_ns'])
-            self.assertEqual(row['observer_profile'], stream.VERSION)
+            self.assertEqual(row['observer_profile'], version)
         return rows
 
     def test_silence_and_immediate_eof_keep_the_complete_grid(self):
@@ -82,6 +85,42 @@ class TaskStreamTests(unittest.TestCase):
         row = self.run_cli(records)[-1]
         self.assertEqual(row['phases'], ['q2', 'q4'])
         self.assertEqual(set(row['evidence_ids']), {'ctx', 'access', 'cross', 'all'})
+
+    def test_registered_work_stream_joins_target_token_and_issues_scorable_output(self):
+        self.config['profile'] = stream.WORK_CONFIG
+        queue = 'task_queue_snapshot'
+        self.config['sources']['service'] = {'kinds': [queue], 'max_age_ns': 120_000_000_000}
+        now = self.clock.now_ns()
+        for scope, resource, expected in [('post_compromise_inventory_scope','directory','q3'),
+                                          ('collection_object_in_goal_registry','file','q5')]:
+            with self.subTest(mechanism=scope):
+                self.config['sources']['feed']['kinds'] = [self.kinds[0], scope, self.kinds[-1]]
+                context = [self.event('ctx', self.kinds[0], now),
+                           self.event('mechanism', scope, now, operation_id='token'),
+                           self.event('all', self.kinds[-1], now, member_ids=['mechanism'])]
+                census = self.event('queue', queue, now, complete=True, items=[
+                    {'operation_id':'token','resource_kind':resource,'admitted_units':3,'remaining_units':1}])
+                census['source_id'] = census['body']['source_id'] = 'service'
+                rows = self.run_cli([*context, census])
+                last = rows[-1]
+                self.assertEqual((last['phases'], last['context_only_phases']), ([expected],list(stream.PHASES[1:])))
+                self.assertTrue(last['work_evidence_used'])
+                self.assertEqual(last['work_evidence_ids'], ['queue'])
+                self.assertEqual(last['snapshot_ns'], now)
+                enrollment = roster_index([{**self.config,'origin_ns':rows[0]['tick_ns']-self.config['period_ns']}],
+                                          task_bound=True)
+                points, _ = pred_index(rows, enrollment, 'live', task_bound=True)
+                self.assertEqual(len(points), self.config['tick_count'])
+                census['body']['items'][0]['operation_id'] = 'adjacent-operation'
+                mismatch = self.run_cli([*context, census])[-1]
+                self.assertEqual(mismatch['phases'], list(stream.PHASES[1:]))
+                self.assertFalse(mismatch['work_evidence_used'])
+                rejected = self.run_cli([*context, census, {}])[-1]
+                self.assertEqual((rejected['phases'], rejected['telemetry'], rejected['work_evidence_ids']),
+                                 (list(stream.PHASES), 'unknown', []))
+        self.config['profile'] = stream.CONFIG
+        with self.assertRaises(ValueError):
+            stream.load_config(self.file, self.save(), self.boot)
 
     def test_registration_origin_cutoff_and_issue_use_a_single_injected_clock(self):
         samples = iter([100, 110, 110, 111, 120, 122])

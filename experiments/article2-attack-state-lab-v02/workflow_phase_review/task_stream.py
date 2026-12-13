@@ -12,11 +12,14 @@ import time
 
 from workflow_queue_v2.stream import MAX_INPUT_MESSAGES, MAX_LINE_BYTES
 from .evaluate import PHASES, binding, binding_fields, natural, parse, pinned, require
+from .relation import CODES, UNKNOWN
 from .task_replay import TaskPhaseObserver, validate_sources
 
 
 VERSION = 'Lab02-context-task-stream/1'
 CONFIG = 'Lab02-task-stream-config/1'
+WORK_CONFIG = 'Lab02-task-stream-config/2'
+WORK_VERSION = 'Lab02-context-task-stream/2'
 MAX_OBSERVATIONS = 4096
 
 
@@ -51,12 +54,12 @@ def load_config(path, digest, boot):
     doc = parse(pinned(path, digest))
     require(isinstance(doc, dict) and set(doc) ==
             {'profile', 'binding', 'task_id', 'period_ns', 'tick_count', 'sources'}
-            and doc['profile'] == CONFIG, 'invalid task stream configuration')
+            and doc['profile'] in (CONFIG, WORK_CONFIG), 'invalid task stream configuration')
     key = binding(doc, task_bound=True)
     clock = local_clock(key[4], boot)
     for field in ('period_ns', 'tick_count'):
         require(natural(doc[field]) and doc[field] > 0, 'expected a positive ' + field)
-    validate_sources(doc['sources'], version_two=True)
+    validate_sources(doc['sources'], version_two=True, measured_work=doc['profile'] == WORK_CONFIG)
     return doc, clock
 
 
@@ -109,9 +112,12 @@ def produce(config, digest, registration, emit):
     key = binding(config, task_bound=True)
     clock = registration.clock
     require(clock.domain == key[4], 'registration clock differs from configured task clock')
-    observer = TaskPhaseObserver(key, config['sources'])
+    require(config.get('profile') in (CONFIG, WORK_CONFIG), 'invalid task stream profile')
+    measured = config['profile'] == WORK_CONFIG
+    version = WORK_VERSION if measured else VERSION
+    observer = TaskPhaseObserver(key, config['sources'], measured_work=measured)
     origin = clock.now_ns()
-    emit({'type': 'ready', 'observer_profile': VERSION, **binding_fields(key),
+    emit({'type': 'ready', 'observer_profile': version, **binding_fields(key),
           'origin_ns': origin, 'period_ns': config['period_ns'], 'tick_count': config['tick_count'],
           'config_sha256': digest, 'max_input_messages': MAX_INPUT_MESSAGES,
           'max_line_bytes': MAX_LINE_BYTES, 'max_observations': MAX_OBSERVATIONS,
@@ -151,7 +157,11 @@ def produce(config, digest, registration, emit):
             if row['task_applicability'] != 'closed':
                 row.update(phases=list(PHASES), context_only_phases=list(PHASES),
                            reason=failure, evidence_ids=[])
-        emit({**row, 'type': 'decision', 'observer_profile': VERSION, 'issued_ns': clock.now_ns()})
+                if measured:
+                    row.update(work_evidence_used=False, work_at_snapshot=dict.fromkeys(CODES, UNKNOWN),
+                               snapshot_ns=None, queue_status='registration_invalid', work_evidence_ids=[],
+                               telemetry='unknown')
+        emit({**row, 'type': 'decision', 'observer_profile': version, 'issued_ns': clock.now_ns()})
 
 
 def main():

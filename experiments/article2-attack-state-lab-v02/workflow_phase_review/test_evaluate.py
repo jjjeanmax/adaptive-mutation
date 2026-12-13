@@ -165,6 +165,12 @@ class PhaseEvaluationTests(unittest.TestCase):
 
             self.assertEqual(score()['phase_episodes']['known_onset'],1)
             self.assertEqual(score(paired=True)['paired_correct_singleton']['only_context_and_work'],1)
+            separate = {'profile':'Lab02-phase-review/2', 'layout':'separate',
+                        'files_sha256':{'truth.json':put('truth.json',truth),'roster.json':roster_pin,
+                                        'predictions.jsonl':pred_pin}}
+            result = score_archive(root,put('manifest.json',separate),paired=True)
+            self.assertEqual(result['context_only']['by_context']['all']['unknown_issue_ticks'], 1)
+            self.assertEqual(result['context_and_work']['by_context']['all']['issued_ticks'], 1)
             truth['intervals'][0]['phase'] = 'q2'
             refs['phase_q1']['value'] = 'q2'
             with self.assertRaisesRegex(ValueError,'differs from primary assertion'):
