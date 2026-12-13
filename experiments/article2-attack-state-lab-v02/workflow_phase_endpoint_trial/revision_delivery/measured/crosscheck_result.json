@@ -1,0 +1,160 @@
+{
+  "predictions_sha256": "b691289267793ef5b4a56591310e4f791dc2c9c0947982b04aab4a9a55652aed",
+  "reference_sha256": "0108760f0018032d883b25ef45096c880e36ce8f3058887c774452b6f951564f",
+  "verified_sessions": 18,
+  "verified_tasks": 36,
+  "conditions": {
+    "late_route": {
+      "tasks": 12,
+      "scheduled_ticks": 960,
+      "received_ticks": 960,
+      "missing_ticks": 0,
+      "baseline_ambiguous": 12,
+      "baseline_timely_correct": 0,
+      "timely_correct": 12,
+      "timely_wrong": 0,
+      "any_wrong_during_work": 0,
+      "no_singleton_during_work": 0,
+      "closed_after_end": 12,
+      "first_timely_after_enrichment": 12
+    },
+    "shared_endpoint": {
+      "tasks": 12,
+      "scheduled_ticks": 960,
+      "received_ticks": 960,
+      "missing_ticks": 0,
+      "baseline_ambiguous": 12,
+      "baseline_timely_correct": 0,
+      "timely_correct": 0,
+      "timely_wrong": 0,
+      "any_wrong_during_work": 0,
+      "no_singleton_during_work": 12,
+      "closed_after_end": 12,
+      "first_timely_after_enrichment": 0
+    },
+    "damaged_work": {
+      "tasks": 12,
+      "scheduled_ticks": 960,
+      "received_ticks": 960,
+      "missing_ticks": 0,
+      "baseline_ambiguous": 12,
+      "baseline_timely_correct": 0,
+      "timely_correct": 6,
+      "timely_wrong": 0,
+      "any_wrong_during_work": 0,
+      "no_singleton_during_work": 6,
+      "closed_after_end": 12,
+      "first_timely_after_enrichment": 6
+    }
+  },
+  "by_phase": {
+    "late_route": {
+      "q0": {
+        "tasks": 6,
+        "timely_correct": 6,
+        "timely_wrong": 0
+      },
+      "q3": {
+        "tasks": 3,
+        "timely_correct": 3,
+        "timely_wrong": 0
+      },
+      "q5": {
+        "tasks": 3,
+        "timely_correct": 3,
+        "timely_wrong": 0
+      }
+    },
+    "shared_endpoint": {
+      "q0": {
+        "tasks": 6,
+        "timely_correct": 0,
+        "timely_wrong": 0
+      },
+      "q3": {
+        "tasks": 3,
+        "timely_correct": 0,
+        "timely_wrong": 0
+      },
+      "q5": {
+        "tasks": 3,
+        "timely_correct": 0,
+        "timely_wrong": 0
+      }
+    },
+    "damaged_work": {
+      "q0": {
+        "tasks": 6,
+        "timely_correct": 6,
+        "timely_wrong": 0
+      },
+      "q3": {
+        "tasks": 3,
+        "timely_correct": 0,
+        "timely_wrong": 0
+      },
+      "q5": {
+        "tasks": 3,
+        "timely_correct": 0,
+        "timely_wrong": 0
+      }
+    }
+  },
+  "tasks_with_singleton_received_after_end": {
+    "late_route": 1,
+    "shared_endpoint": 0,
+    "damaged_work": 2
+  },
+  "singletons_received_after_end": [
+    {
+      "sequence": 3,
+      "condition": "damaged_work",
+      "operation_id": "643cdc2f66984edda94f01eb9b84aea5",
+      "tick_from_end_ns": 537100,
+      "issue_from_end_ns": 1075500,
+      "receipt_from_end_ns": 1113700,
+      "phase": "q0",
+      "terminal_receipt_from_end_ns": 6226200
+    },
+    {
+      "sequence": 9,
+      "condition": "damaged_work",
+      "operation_id": "564c7f2db3fc4715b262931459e79f19",
+      "tick_from_end_ns": 665800,
+      "issue_from_end_ns": 811700,
+      "receipt_from_end_ns": 871700,
+      "phase": "q0",
+      "terminal_receipt_from_end_ns": 6071900
+    },
+    {
+      "sequence": 13,
+      "condition": "late_route",
+      "operation_id": "385048c076d642fdae6a3346997abc97",
+      "tick_from_end_ns": -73100,
+      "issue_from_end_ns": 471400,
+      "receipt_from_end_ns": 531400,
+      "phase": "q3",
+      "terminal_receipt_from_end_ns": 5553000
+    }
+  ],
+  "end_to_first_terminal_receipt_ns": {
+    "late_route": {
+      "n": 12,
+      "min": 1668700,
+      "median": 2758650.0,
+      "max": 5553000
+    },
+    "shared_endpoint": {
+      "n": 12,
+      "min": 1966000,
+      "median": 4183350.0,
+      "max": 5965900
+    },
+    "damaged_work": {
+      "n": 12,
+      "min": 1121500,
+      "median": 4478350.0,
+      "max": 6226200
+    }
+  }
+}

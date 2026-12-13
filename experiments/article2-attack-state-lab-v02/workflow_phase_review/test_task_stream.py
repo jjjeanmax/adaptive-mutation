@@ -142,6 +142,81 @@ class TaskStreamTests(unittest.TestCase):
         self.assertEqual(row['telemetry'], 'observed')
         self.assertGreaterEqual(row['issued_ns'], row['tick_ns'])
 
+    def work_feed(self):
+        self.config['profile'] = stream.WORK_CONFIG
+        self.config['sources']['service'] = {'kinds': ['task_queue_snapshot'], 'max_age_ns': 120_000_000_000}
+        self.config['sources']['feed']['kinds'].extend(['benign_exclusive_task', 'task_completion_recorded',
+                                                      'collection_object_in_goal_registry'])
+
+    def work_event(self, ref, now, **extra):
+        packet = self.event(ref, 'task_queue_snapshot', now, complete=True, **extra)
+        packet['source_id'] = packet['body']['source_id'] = 'service'
+        return packet
+
+    def test_scoped_work_failure_respects_tick_and_keeps_independent_closure(self):
+        self.work_feed()
+        good = self.work_event('work', 80, items=[
+            {'operation_id':'x','resource_kind':'file','admitted_units':3,'remaining_units':1}])
+        broken = self.work_event('broken', 85)
+        context = [self.event('ctx', self.kinds[0], 80),
+                   self.event('purpose', 'collection_object_in_goal_registry', 80, operation_id='x'),
+                   self.event('inventory', 'mechanism_inventory_complete', 80, member_ids=['purpose'])]
+        replayed = {**good, 'evidence_id': 'later'}
+        done = self.event('end', 'task_completion_recorded', 130)
+        batches = iter([[*context, good], [broken], [replayed], [done]])
+        samples = iter([100, 110, 110, 120, 120, 130, 130, 140, 140])
+        clock = replace(self.clock, now_ns=lambda: next(samples))
+        registration = SimpleNamespace(clock=clock, before=lambda tick: (
+            [(tick-1, json.dumps(item).encode()) for item in next(batches)], None))
+        rows = []
+        self.config.update(tick_count=4, period_ns=10)
+        stream.produce(self.config, self.save(), registration, rows.append)
+        _, healthy, failed, later, closed = rows
+        self.assertEqual((healthy['phases'], healthy['work_evidence_used']), (['q5'], True))
+        self.assertNotIn('input_error', healthy)
+        for row in (failed, later):
+            self.assertEqual(row['phases'], list(stream.PHASES[1:]))
+            self.assertEqual(row['phases'], row['context_only_phases'])
+            self.assertEqual(row['evidence_ids'], row['context_only_evidence_ids'])
+            self.assertEqual(row['evidence_ids'], ['ctx', 'inventory', 'purpose'])
+            self.assertEqual(row['reason'], 'mechanism_or_work_evidence_incomplete')
+            self.assertEqual((row['queue_status'], row['work_evidence_used'], row['work_evidence_ids']),
+                             ('work_source_invalid', False, []))
+            self.assertEqual((row['snapshot_ns'], row['telemetry']), (None, 'unknown'))
+            self.assertEqual(row['work_at_snapshot'], dict.fromkeys(stream.CODES, stream.UNKNOWN))
+            self.assertEqual((row['input_error'], row['failed_work_source_id']), ('invalid_work_observation', 'service'))
+        self.assertEqual((closed['task_applicability'], closed['reason'], closed['queue_status'], closed['evidence_ids']),
+                         ('closed', 'task_completion_recorded', 'task_closed', ['end']))
+
+    def test_real_pipe_independent_context_survives_an_attributable_work_failure(self):
+        self.work_feed()
+        now = self.clock.now_ns()
+        ordinary = self.event('auth', 'benign_exclusive_task', now)
+        broken = self.work_event('lost', now)
+        for row in self.run_cli([broken, ordinary]):
+            self.assertEqual((row['phases'], row['evidence_ids'], row['failed_work_source_id']),
+                             (['q0'], ['auth'], 'service'))
+
+    def test_unattributable_faults_and_conflicting_receipts_leave_all_phases_open(self):
+        self.work_feed()
+        now = self.clock.now_ns()
+        broken = self.work_event('lost', now)
+        ordinary = self.event('auth', 'benign_exclusive_task', now)
+        done = self.event('end', 'task_completion_recorded', now)
+        batches = ([ordinary, {}],
+                   [ordinary, {**broken, 'body': {**broken['body'], 'task_id': 'another-task'}}],
+                   [ordinary, {**broken, 'body': {**broken['body'], 'source_id': 'feed'}}],
+                   [ordinary, {**broken, 'evidence_id': 'auth'}],
+                   [broken, {**done, 'evidence_id': 'lost'}],
+                   [done, {**broken, 'evidence_id': 'end'}])
+        for records in batches:
+            with self.subTest(records=records):
+                last = self.run_cli(records)[-1]
+                self.assertEqual((last['phases'], last['input_error'], last['task_applicability']),
+                                 (list(stream.PHASES), 'invalid_registration', 'unverified'))
+                self.assertEqual((last['evidence_ids'], last['context_only_evidence_ids']), ([], []))
+                self.assertEqual(last['queue_status'], 'registration_invalid')
+
     def test_registration_origin_cutoff_and_issue_use_a_single_injected_clock(self):
         samples = iter([100, 110, 110, 111, 120, 122])
         clock = replace(self.clock, now_ns=lambda: next(samples), resolution_ns=16)
