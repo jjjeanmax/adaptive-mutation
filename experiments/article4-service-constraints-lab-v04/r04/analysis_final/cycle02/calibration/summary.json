@@ -1,0 +1,810 @@
+{
+  "audit_passed": true,
+  "raw_audit_passed": true,
+  "raw_reconstruction_matches": true,
+  "plan_sha256": "a70f772313b5da1404653dfaf83a8ee69351db13d05aa7e0c33dfcac379f7c24",
+  "protocol_sha256": "b51a70a6cdf195ff246a0cbf33e932d61591f2506336a9d090bbb4f1e9b35324",
+  "source_sha256": {
+    "runner.py": "6d8f9356cedad004bcde730d9759320242fe5de324bc6ce0bd0dcb25cdbddab6",
+    "measurement.py": "7994e538a2056fdc26a5b0b19651c52e8cd22dec5d6e4ccdadf6c8001380e266",
+    "controller.py": "8b8e23fffc6bbccc0836f392ed24c74bab6156763fb5bbdf7ee66f1311136620",
+    "service.py": "b6a7e2ef2fed6a6a9ec77d4f8f0e9550e4352a17d488150ee536e99e6a69009d",
+    "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+    "analyze.py": "480b44a37ffd6ca1de15ed626beb968085d4761e7dc332cb84a80a5d7d8eacbc"
+  },
+  "source_commit": "66128d4727cc75440ec86311730cf2af90adf006",
+  "registration_sha256": "369a4192de4d7aac1e14093e5a21d336935af927ab81739dbf9d2bd0568ea41c",
+  "original_analysis_sha256": "480b44a37ffd6ca1de15ed626beb968085d4761e7dc332cb84a80a5d7d8eacbc",
+  "raw_analysis_sha256": "5a948ccb8feda28862411643c735bb08f3a184ec4984f29533afd0824417bd3f",
+  "first_supplement_sha256": "18ed12186575809cb137f86d1505bc79196f0a225a66aae32da3457ed55fcce8",
+  "final_analysis_sha256": "16ee6a770e9d2a6ee8431810a1dbaf4a41b0aac0e338ac5fe91a7532727c8019",
+  "final_analysis_correction_sha256": "54a0d3479e48ff9470d0fb0ecb6526888021379a5f05883aac64b01eb3d014a7",
+  "post_outcome_accounting_correction": true,
+  "correction_scope": "Terminal calibration is a valid negative outcome; numeric PIDs need not be unique across separate process invocations. No forecast, QoS or qualification criterion changes.",
+  "earlier_failures_preserved": [
+    {
+      "path": "analysis/cycle01/calibration/audit_failure.json",
+      "sha256": "35c9198bb56602fe14341c8c989c4b6c9518831826a5148a74ed2d2490387453",
+      "content": {
+        "audit_passed": false,
+        "stage": "calibration",
+        "cycle": 1,
+        "error": "ValueError: out-of-context calibration cannot be selectively filtered"
+      }
+    },
+    {
+      "path": "analysis/cycle01/calibration/summary.json",
+      "sha256": "35c9198bb56602fe14341c8c989c4b6c9518831826a5148a74ed2d2490387453",
+      "content": {
+        "audit_passed": false,
+        "stage": "calibration",
+        "cycle": 1,
+        "error": "ValueError: out-of-context calibration cannot be selectively filtered"
+      }
+    },
+    {
+      "path": "analysis_lifecycle/cycle02/calibration/audit_failure.json",
+      "sha256": "c77805303662c4972ec7e6492e29bd9261e43739da37b1a85f951c1f217ea865",
+      "content": {
+        "raw_audit_passed": false,
+        "audit_passed": false,
+        "cycle": 2,
+        "stage": "calibration",
+        "error": "ValueError: registered fresh service stages reused a process identity"
+      }
+    }
+  ],
+  "no_forecast_was_built": true,
+  "no_qualification_was_executed": true,
+  "no_evaluation_was_executed": true,
+  "stage": "calibration",
+  "cycle": 2,
+  "windows": 36,
+  "stage_manifest_sha256": "91c48e9297c6a69001562ef4d944ce2b966551eb29ed3ec631cc605228b8a3de",
+  "episode_sha256": {
+    "episode-000.json.gz": "4770fa03818801e5fe98b11d106332e5254398e4ce33636b461226517e08f14c",
+    "episode-001.json.gz": "5ad3c39b2d84628764f3801af0ecdd94e83ecbf57b35e4a333e7fc2ac88e453d",
+    "episode-002.json.gz": "3d418f068f378b34c6064dc5db43f18f2b7dfea7131296d7d4c9de7ca454ccae",
+    "episode-003.json.gz": "520b93d72d0966185a741f8f18b43c83543c45c1cc569f01d278e6dd5282130e",
+    "episode-004.json.gz": "911f7fe0446fed45cad3c2ec22c6679d0d6b96f8ec1284322858c1b70f5277da",
+    "episode-005.json.gz": "896ffef3a4e27775d56f88308cab9c951ef98528d15a3da3dc8e270de493fd81",
+    "episode-006.json.gz": "ab13bf93fd6933900d915e32baafc8f7ff5a07dd44ea1fa7e8bf8f85952f24dd",
+    "episode-007.json.gz": "d2c7c9fea71cf41aad2f159961ecff7a700fb0fd82958f7db6cfe888884b520a",
+    "episode-008.json.gz": "7b50091da7ef408a5d9043c82d595c498778fd091758374f1cd8d44655d90d7a",
+    "episode-009.json.gz": "8d545ca83ffec7349b1f8a05a963e871055cbc53e05b5727e2e472a1c4298729",
+    "episode-010.json.gz": "80a3ae3df14fcec730af758c4e6b89b23f1ef5fa761f9a3bc6368cbcdb6b27fe",
+    "episode-011.json.gz": "960f3e0245aeab63eb63a3fdc17af1c5d099ee282a31bfd16f76fa420e5dc0ad",
+    "episode-012.json.gz": "1012940f8847233151d983b19b87ea373d12582b48a1b96ecc006b004f2b6f12",
+    "episode-013.json.gz": "0d60127e3bc395f6e4b0fe24d857a5ca8ca57d40768c79dfc5b4570679f8c493",
+    "episode-014.json.gz": "4758350a1845a4be58d8dfc21597e8b8354e5dc22de31e9921e18b8a774f2abb",
+    "episode-015.json.gz": "541139acf730ec64649b80127622bf34c8e274041492a64a6651d6533e449c76",
+    "episode-016.json.gz": "f0e83e11703013873d13e5e88db1a016b4112243c68b7a6d915e7cee6322a03e",
+    "episode-017.json.gz": "482b90712129c7e572d0895f5182563ede362d3c98a1f60bae32896f6f3a8feb",
+    "episode-018.json.gz": "6a8c74afe810d3cadc2cc19aa430ecd298d00f2b245f1d601958e182328eba74",
+    "episode-019.json.gz": "a278d178e93af8363f35b90dd1df32ca182578e97aa4e0f241c20652820e66bd",
+    "episode-020.json.gz": "fba14d081293c1d0574013103e067903acdb3550155c8901207c29a9ad68c338",
+    "episode-021.json.gz": "64506f54da1ba54d9a73b58a194a4ac43a45c77ef87cca654f17994fc29a3367",
+    "episode-022.json.gz": "a4e6833cd866f35b0cb3882322d3648bb28a5a499d230fd4f0c22b28593f6fb0",
+    "episode-023.json.gz": "6ef08c35074a7f5a49b803096c07a000926cf07c781dbf64ceb43e658e573855",
+    "episode-024.json.gz": "57ef23def3413486d22050363caabaa07f7995800444d9ea481613e2817cc689",
+    "episode-025.json.gz": "0acff07e38dc6f8ff47726f21cb66698bc05fdac28b7ec3209e4e244296d421c",
+    "episode-026.json.gz": "ef7c6f382edf9c807302f4551f6f964af17373106a125f9709f2582b78aaf539",
+    "episode-027.json.gz": "1afb864d2fb5822e61058930bf092d83d6ba3aaa2470ef24d8b94584c8c986a4",
+    "episode-028.json.gz": "cae0249b233f7d326c5a443ab77c252f7e54603ac38eac56f1f15eccf144e147",
+    "episode-029.json.gz": "f324b10c37439b3a33fe89e0b6b5987806647f22f494aa337aac6c6143810822",
+    "episode-030.json.gz": "b4d217cb1c563420dd30a1f55a8ac4128af85c451737bd4e57fddeae5965e4a9",
+    "episode-031.json.gz": "a0eb5858188ccbc7b8c021e5371d1855a04d7696e43b2f9c14faf8bd805e3f21",
+    "episode-032.json.gz": "a4c3609c95f5ff8b8f159e78bd3ee6079e8cc7fde30c077731f46a33f7d4300c",
+    "episode-033.json.gz": "f2817364bc98ec0d3745dc3902755fc3600f655243a8b08b8ee3263f8e5dba21",
+    "episode-034.json.gz": "84f64a6140c6de695d5ed4b468faa3b9c7d58846bebb730a76bf2ac8ef535b35",
+    "episode-035.json.gz": "a8c45fff7d142eb47b3e8dccff9da4a8b8c2c7b94184d75fe4f118c47120668b"
+  },
+  "started_utc": "2026-12-13T19:46:10.384194+00:00",
+  "finished_utc": "2026-12-13T19:47:07.718948+00:00",
+  "service_run_evidence": {
+    "reported_service_pid": 9,
+    "first_initial_endpoint": [
+      "127.0.0.2",
+      38447
+    ],
+    "first_directory_endpoint": [
+      "127.0.0.1",
+      44539
+    ],
+    "first_episode_marker": {
+      "episode_id": "r04-c02-calibration-000",
+      "reset_marker_ns": 2145439283824,
+      "server_episode_begin_ns": 2145439735385,
+      "scheduled_start_ns": 2145466807262,
+      "observation_end_ns": 2146920139377
+    },
+    "last_episode_marker": {
+      "episode_id": "r04-c02-calibration-035",
+      "reset_marker_ns": 2200941562519,
+      "server_episode_begin_ns": 2200941979499,
+      "scheduled_start_ns": 2200963343028,
+      "observation_end_ns": 2202415140133
+    },
+    "per_episode_markers": [
+      {
+        "episode_id": "r04-c02-calibration-000",
+        "reset_marker_ns": 2145439283824,
+        "server_episode_begin_ns": 2145439735385,
+        "scheduled_start_ns": 2145466807262,
+        "observation_end_ns": 2146920139377
+      },
+      {
+        "episode_id": "r04-c02-calibration-001",
+        "reset_marker_ns": 2146984692503,
+        "server_episode_begin_ns": 2146985203169,
+        "scheduled_start_ns": 2147006097649,
+        "observation_end_ns": 2148461206177
+      },
+      {
+        "episode_id": "r04-c02-calibration-002",
+        "reset_marker_ns": 2148523332549,
+        "server_episode_begin_ns": 2148523854497,
+        "scheduled_start_ns": 2148544877093,
+        "observation_end_ns": 2149997237570
+      },
+      {
+        "episode_id": "r04-c02-calibration-003",
+        "reset_marker_ns": 2150050506339,
+        "server_episode_begin_ns": 2150050985271,
+        "scheduled_start_ns": 2150072527390,
+        "observation_end_ns": 2151544441059
+      },
+      {
+        "episode_id": "r04-c02-calibration-004",
+        "reset_marker_ns": 2151606985752,
+        "server_episode_begin_ns": 2151607658265,
+        "scheduled_start_ns": 2151628891119,
+        "observation_end_ns": 2153084433601
+      },
+      {
+        "episode_id": "r04-c02-calibration-005",
+        "reset_marker_ns": 2153159623198,
+        "server_episode_begin_ns": 2153160176108,
+        "scheduled_start_ns": 2153181241879,
+        "observation_end_ns": 2154680537654
+      },
+      {
+        "episode_id": "r04-c02-calibration-006",
+        "reset_marker_ns": 2154779669636,
+        "server_episode_begin_ns": 2154813358433,
+        "scheduled_start_ns": 2154839721656,
+        "observation_end_ns": 2156293917646
+      },
+      {
+        "episode_id": "r04-c02-calibration-007",
+        "reset_marker_ns": 2156362312045,
+        "server_episode_begin_ns": 2156362833361,
+        "scheduled_start_ns": 2156383746361,
+        "observation_end_ns": 2157873255305
+      },
+      {
+        "episode_id": "r04-c02-calibration-008",
+        "reset_marker_ns": 2157929970699,
+        "server_episode_begin_ns": 2157932088643,
+        "scheduled_start_ns": 2157956209235,
+        "observation_end_ns": 2159406210085
+      },
+      {
+        "episode_id": "r04-c02-calibration-009",
+        "reset_marker_ns": 2159459464833,
+        "server_episode_begin_ns": 2159461399701,
+        "scheduled_start_ns": 2159483878318,
+        "observation_end_ns": 2160946995610
+      },
+      {
+        "episode_id": "r04-c02-calibration-010",
+        "reset_marker_ns": 2161001966040,
+        "server_episode_begin_ns": 2161002637955,
+        "scheduled_start_ns": 2161023634446,
+        "observation_end_ns": 2162480834641
+      },
+      {
+        "episode_id": "r04-c02-calibration-011",
+        "reset_marker_ns": 2162531313473,
+        "server_episode_begin_ns": 2162533324776,
+        "scheduled_start_ns": 2162554710713,
+        "observation_end_ns": 2164008123404
+      },
+      {
+        "episode_id": "r04-c02-calibration-012",
+        "reset_marker_ns": 2164083491010,
+        "server_episode_begin_ns": 2164084551943,
+        "scheduled_start_ns": 2164106754465,
+        "observation_end_ns": 2165566870436
+      },
+      {
+        "episode_id": "r04-c02-calibration-013",
+        "reset_marker_ns": 2165625382849,
+        "server_episode_begin_ns": 2165626411952,
+        "scheduled_start_ns": 2165649566004,
+        "observation_end_ns": 2167224299747
+      },
+      {
+        "episode_id": "r04-c02-calibration-014",
+        "reset_marker_ns": 2167290609782,
+        "server_episode_begin_ns": 2167291210075,
+        "scheduled_start_ns": 2167312414400,
+        "observation_end_ns": 2168789500507
+      },
+      {
+        "episode_id": "r04-c02-calibration-015",
+        "reset_marker_ns": 2168857182075,
+        "server_episode_begin_ns": 2168857735411,
+        "scheduled_start_ns": 2168879112950,
+        "observation_end_ns": 2170333643788
+      },
+      {
+        "episode_id": "r04-c02-calibration-016",
+        "reset_marker_ns": 2170390856190,
+        "server_episode_begin_ns": 2170391654627,
+        "scheduled_start_ns": 2170413536725,
+        "observation_end_ns": 2171866578168
+      },
+      {
+        "episode_id": "r04-c02-calibration-017",
+        "reset_marker_ns": 2171926649423,
+        "server_episode_begin_ns": 2171927279254,
+        "scheduled_start_ns": 2171948271720,
+        "observation_end_ns": 2173401293934
+      },
+      {
+        "episode_id": "r04-c02-calibration-018",
+        "reset_marker_ns": 2173455080458,
+        "server_episode_begin_ns": 2173455637061,
+        "scheduled_start_ns": 2173477678910,
+        "observation_end_ns": 2174933467143
+      },
+      {
+        "episode_id": "r04-c02-calibration-019",
+        "reset_marker_ns": 2174982673568,
+        "server_episode_begin_ns": 2174983179246,
+        "scheduled_start_ns": 2175004540536,
+        "observation_end_ns": 2176463523777
+      },
+      {
+        "episode_id": "r04-c02-calibration-020",
+        "reset_marker_ns": 2176597731082,
+        "server_episode_begin_ns": 2176598434152,
+        "scheduled_start_ns": 2176619690479,
+        "observation_end_ns": 2178081468488
+      },
+      {
+        "episode_id": "r04-c02-calibration-021",
+        "reset_marker_ns": 2178219578748,
+        "server_episode_begin_ns": 2178220414065,
+        "scheduled_start_ns": 2178283699521,
+        "observation_end_ns": 2179914270200
+      },
+      {
+        "episode_id": "r04-c02-calibration-022",
+        "reset_marker_ns": 2180006398136,
+        "server_episode_begin_ns": 2180007289053,
+        "scheduled_start_ns": 2180028964286,
+        "observation_end_ns": 2181747133269
+      },
+      {
+        "episode_id": "r04-c02-calibration-023",
+        "reset_marker_ns": 2181818041959,
+        "server_episode_begin_ns": 2181819598192,
+        "scheduled_start_ns": 2181841698580,
+        "observation_end_ns": 2183397612348
+      },
+      {
+        "episode_id": "r04-c02-calibration-024",
+        "reset_marker_ns": 2183468573438,
+        "server_episode_begin_ns": 2183469261292,
+        "scheduled_start_ns": 2183490335185,
+        "observation_end_ns": 2184970922024
+      },
+      {
+        "episode_id": "r04-c02-calibration-025",
+        "reset_marker_ns": 2185074942691,
+        "server_episode_begin_ns": 2185075506910,
+        "scheduled_start_ns": 2185096499416,
+        "observation_end_ns": 2186663278414
+      },
+      {
+        "episode_id": "r04-c02-calibration-026",
+        "reset_marker_ns": 2186749665011,
+        "server_episode_begin_ns": 2186751400000,
+        "scheduled_start_ns": 2186781749985,
+        "observation_end_ns": 2188243880058
+      },
+      {
+        "episode_id": "r04-c02-calibration-027",
+        "reset_marker_ns": 2188398087310,
+        "server_episode_begin_ns": 2188398717064,
+        "scheduled_start_ns": 2188419648702,
+        "observation_end_ns": 2189902606115
+      },
+      {
+        "episode_id": "r04-c02-calibration-028",
+        "reset_marker_ns": 2189969405630,
+        "server_episode_begin_ns": 2189970699282,
+        "scheduled_start_ns": 2189991766092,
+        "observation_end_ns": 2191462735144
+      },
+      {
+        "episode_id": "r04-c02-calibration-029",
+        "reset_marker_ns": 2191529237410,
+        "server_episode_begin_ns": 2191529969934,
+        "scheduled_start_ns": 2191551934225,
+        "observation_end_ns": 2193073411200
+      },
+      {
+        "episode_id": "r04-c02-calibration-030",
+        "reset_marker_ns": 2193124760290,
+        "server_episode_begin_ns": 2193125349697,
+        "scheduled_start_ns": 2193146583175,
+        "observation_end_ns": 2194595576592
+      },
+      {
+        "episode_id": "r04-c02-calibration-031",
+        "reset_marker_ns": 2194648586205,
+        "server_episode_begin_ns": 2194651323972,
+        "scheduled_start_ns": 2194672981137,
+        "observation_end_ns": 2196140193287
+      },
+      {
+        "episode_id": "r04-c02-calibration-032",
+        "reset_marker_ns": 2196197540382,
+        "server_episode_begin_ns": 2196198118565,
+        "scheduled_start_ns": 2196219042660,
+        "observation_end_ns": 2197672229350
+      },
+      {
+        "episode_id": "r04-c02-calibration-033",
+        "reset_marker_ns": 2197747186569,
+        "server_episode_begin_ns": 2197748891482,
+        "scheduled_start_ns": 2197769910368,
+        "observation_end_ns": 2199252616788
+      },
+      {
+        "episode_id": "r04-c02-calibration-034",
+        "reset_marker_ns": 2199309521876,
+        "server_episode_begin_ns": 2199309964178,
+        "scheduled_start_ns": 2199330878456,
+        "observation_end_ns": 2200891612432
+      },
+      {
+        "episode_id": "r04-c02-calibration-035",
+        "reset_marker_ns": 2200941562519,
+        "server_episode_begin_ns": 2200941979499,
+        "scheduled_start_ns": 2200963343028,
+        "observation_end_ns": 2202415140133
+      }
+    ],
+    "begin_ns_meaning": "clear_observations after reset; not process birth",
+    "os_process_birth_timestamp_recorded": false,
+    "cross_invocation_pid_uniqueness_required": false,
+    "separate_launch_basis": "Registered runner constructs ServiceProcess() and calls start() for each measured CLI stage; service.start uses a new multiprocessing Process. Stage logs are chronologically disjoint. OS process identity is not proven by a PID number alone."
+  },
+  "overall": {
+    "windows": 36,
+    "valid_data_windows": 36,
+    "actions": {
+      "a0": 12,
+      "aE": 12,
+      "aS": 12
+    },
+    "reasons": {
+      "fixed_action": 36
+    },
+    "baseline_status": {
+      "not_reported": 36
+    },
+    "planned_operations": 7200,
+    "operation_accounting_complete_windows": 36,
+    "successful_operations": 6409,
+    "total_errors": 791,
+    "prefix_errors": 7,
+    "post_errors": 784,
+    "spent_errors": {
+      "n": 36,
+      "undefined": 0,
+      "min": 0,
+      "median": 0.0,
+      "max": 7
+    },
+    "spent_errors_distribution": {
+      "0": 35,
+      "7": 1
+    },
+    "prefix_controls": {
+      "target_achieved": 35,
+      "target_deviation": 1,
+      "target_unavailable": 0,
+      "prescribed_client_503": 0,
+      "prescribed_server_503": 0,
+      "prescribed_failed_responses": 0,
+      "additional_prefix_errors": 7,
+      "prefix_failure_causes": {
+        "transport_or_deadline": 3,
+        "http_200_late": 4
+      },
+      "post_failure_causes": {
+        "http_503": 216,
+        "transport_or_deadline": 489,
+        "http_200_late": 60,
+        "scheduler_deadline": 16,
+        "http_503_late": 3
+      },
+      "cache_present_at_decision": 35
+    },
+    "error_budget": {
+      "denominator_windows": 36,
+      "assessable_windows": 36,
+      "preexisting_violation_windows": 0,
+      "initially_within_budget_windows": 36,
+      "whole_window_violation_windows": 8,
+      "new_violation_windows": 8,
+      "new_violation_denominator": 36,
+      "excess_before": 0,
+      "excess_after": 512,
+      "excess_increment": 512,
+      "post_errors_when_preexisting": 0
+    },
+    "quality": {
+      "all_windows": {
+        "denominator_windows": 36,
+        "assessable_windows": 36,
+        "unavailable_windows": 0,
+        "any": 26,
+        "any_observed_exceedance": 26,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 8,
+          "latency_p95_ms": 26,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 1
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 8,
+          "latency_p95_ms": 26,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 1
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "active_assignments": {
+        "denominator_windows": 24,
+        "assessable_windows": 24,
+        "unavailable_windows": 0,
+        "any": 19,
+        "any_observed_exceedance": 19,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 7,
+          "latency_p95_ms": 19,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 1
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 7,
+          "latency_p95_ms": 19,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 1
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "preserved_windows": {
+        "denominator_windows": 12,
+        "assessable_windows": 12,
+        "unavailable_windows": 0,
+        "any": 7,
+        "any_observed_exceedance": 7,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 7,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 7,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "without_preexisting_error_breach": {
+        "denominator_windows": 36,
+        "assessable_windows": 36,
+        "unavailable_windows": 0,
+        "any": 26,
+        "any_observed_exceedance": 26,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 8,
+          "latency_p95_ms": 26,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 1
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 8,
+          "latency_p95_ms": 26,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 1
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      }
+    },
+    "forecast_coverage": {
+      "all_windows": {
+        "denominator_windows": 36,
+        "assessable_windows": 0,
+        "unavailable_windows": 36,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "active_assignments": {
+        "denominator_windows": 24,
+        "assessable_windows": 0,
+        "unavailable_windows": 24,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "preserved_windows": {
+        "denominator_windows": 12,
+        "assessable_windows": 0,
+        "unavailable_windows": 12,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      }
+    },
+    "metrics": {
+      "new_errors": {
+        "n": 36,
+        "undefined": 0,
+        "min": 0,
+        "median": 1.0,
+        "max": 157
+      },
+      "latency_p95_ms": {
+        "n": 36,
+        "undefined": 0,
+        "min": 7.27559,
+        "median": 43.4988035,
+        "max": 195.168896
+      },
+      "sampled_cpu_pct": {
+        "n": 36,
+        "undefined": 0,
+        "min": 59.2663926212837,
+        "median": 93.48439601329018,
+        "max": 99.66319582269159
+      },
+      "readiness_s": {
+        "n": 36,
+        "undefined": 0,
+        "min": 0.0,
+        "median": 0.0645299375,
+        "max": 0.870848879
+      }
+    },
+    "invalidation": {
+      "expected_dependent": 16,
+      "dependent_old_success": 0,
+      "dependent_old_server_issued": 0,
+      "expected_unaffected": 20,
+      "unaffected_old_success": 20,
+      "unaffected_old_server_issued": 20,
+      "semantics_matched": 36,
+      "semantics_mismatch": 0,
+      "semantics_indeterminate": 0,
+      "updated_success": 36,
+      "updated_server_issued": 36,
+      "probe_missing": 0
+    },
+    "raw_cpu_peak": {
+      "n": 36,
+      "undefined": 0,
+      "min": 59.2663926212837,
+      "median": 93.48439601329018,
+      "max": 99.66319582269159
+    },
+    "probe_resume_from_first_ms": {
+      "n": 36,
+      "undefined": 0,
+      "min": 154.760023,
+      "median": 171.07864999999998,
+      "max": 396.038352
+    },
+    "selector_duration_ms": {
+      "n": 36,
+      "undefined": 0,
+      "min": 0.021942,
+      "median": 0.0240265,
+      "max": 0.120077
+    },
+    "new_forecast_comparison_in_declared_context": {
+      "denominator_windows": 35,
+      "assessable_windows": 0,
+      "unavailable_windows": 35,
+      "any": 0,
+      "any_observed_exceedance": 0,
+      "any_undefined_metric": 0,
+      "per_metric": {
+        "new_errors": 0,
+        "latency_p95_ms": 0,
+        "sampled_cpu_pct": 0,
+        "readiness_s": 0
+      },
+      "observed_exceedance_per_metric": {
+        "new_errors": 0,
+        "latency_p95_ms": 0,
+        "sampled_cpu_pct": 0,
+        "readiness_s": 0
+      },
+      "undefined_per_metric": {
+        "new_errors": 0,
+        "latency_p95_ms": 0,
+        "sampled_cpu_pct": 0,
+        "readiness_s": 0
+      }
+    },
+    "context_matches": 35,
+    "context_mismatches": 1,
+    "historical_revocations": 0,
+    "revoked_actions": {},
+    "mask_update_reasons": {
+      "fixed_action_no_mask_update": 36
+    },
+    "selected_model_coverage": {
+      "n": 36,
+      "undefined": 0,
+      "min": 0,
+      "median": 0.5,
+      "max": 0.5
+    },
+    "challenge_assigned_windows": 0,
+    "challenge_applied_windows": 0,
+    "actual_wait_seconds": {
+      "n": 0,
+      "undefined": 0,
+      "min": null,
+      "median": null,
+      "max": null
+    },
+    "successful_operations_fully_during_wait": 0,
+    "selected_active_after_own_exceedance": 0,
+    "follows_own_revocation": 0,
+    "action_changed_after_own_revocation": 0
+  },
+  "forecast_build_eligible": false,
+  "terminal_calibration": true,
+  "lifecycle_status": "terminal_calibration_ineligible",
+  "forecast_build_refusal": "out-of-context calibration cannot be selectively filtered",
+  "later_stages_absent_after_terminal": {
+    "forecasts.json": false,
+    "qualification.json": false,
+    "qualification": false,
+    "evaluation": false
+  },
+  "calibration_complete_windows": 36,
+  "calibration_out_of_context": [
+    {
+      "id": "r04-c02-calibration-022",
+      "action": "aE",
+      "spent_errors": 7,
+      "context_mismatch_reasons": [
+        "prefix_errors"
+      ],
+      "X": [
+        0,
+        133.417368,
+        99.1766473511457,
+        0.156010019
+      ],
+      "prefix_error_indices": [
+        30,
+        32,
+        33,
+        34,
+        35,
+        36,
+        38
+      ]
+    }
+  ],
+  "calibration_undefined_metrics": [],
+  "calibration_positive_prefix_error_windows": 1,
+  "lifecycle_registration": {
+    "commit": "873282f9545c95be201655ce4d3fcbf1a5e76761",
+    "registered_utc": "2026-12-13T19:46:09+00:00",
+    "supplement_sha256": "18ed12186575809cb137f86d1505bc79196f0a225a66aae32da3457ed55fcce8",
+    "correction_sha256": "7b10bafba2c5fd12353947ba8c6109811944eae51a13a2cdd95ec7f607618f50",
+    "first_calibration_manifest_sha256": "f5bf124a34069b1733d8d367eff51b28e2af1d50f01179082c2e77e312e45212",
+    "receipt_sha256": "8871f566f51061bda432224a45397b090243834e97fda7e0a7b23f5c423ddcff"
+  },
+  "previous_cycle_lifecycle": {
+    "status": "terminal_calibration_ineligible",
+    "raw_audit_passed": true,
+    "last_finished_utc": "2026-12-13T19:39:17.800797+00:00",
+    "next_calibration_started_utc": "2026-12-13T19:46:10.384194+00:00",
+    "full_raw_reconstruction_performed": true
+  }
+}
