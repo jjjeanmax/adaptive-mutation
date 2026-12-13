@@ -6,7 +6,7 @@
 
 | Статья | Что исследуется | Рукопись и материалы |
 | --- | --- | --- |
-| 2, v0.38 | Как различить работу заявки, её назначение и актуальность оценки к моменту действия | [Word](article2.v0.38.docx) · [PDF](article2.v0.38.pdf) · [Парные чтения с разными адресатами](../experiments/article2-attack-state-lab-v02/workflow_phase_purpose_pilot/README.md) · [Проверка фактического применения](../experiments/article2-attack-state-lab-v02/workflow_phase_matched_use/README.md) |
+| 2, v0.39 | Когда одинаковое действие позволяет судить о фазе и какие свидетельства различают назначения двух задач | [Статья в Word](article2.v0.39.docx) · [Статья в PDF](article2.v0.39.pdf) · [Экспериментальное приложение в Word](article2.v0.39_supplement.v1.5.docx) · [Приложение в PDF](article2.v0.39_supplement.v1.5.pdf) |
 | 4, v0.4 | Как выбрать изменение службы документов с учётом риска и допустимых потерь качества обслуживания | [Word](article4.v0.4.docx) · [PDF](article4.v0.4.pdf) · [Протокол и численные результаты](article4.v0.2_materials/) |
 | 5, v0.4 | Как проверить, что наблюдаемая задача ещё выполняется, когда контроллер использует полученный ответ | [Word](article5.v0.4.docx) · [PDF](article5.v0.4.pdf) · [Архив и пересчёт](article5.v0.2_materials/) |
 
