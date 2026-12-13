@@ -13,7 +13,7 @@ import time
 from workflow_queue_v2.stream import MAX_INPUT_MESSAGES, MAX_LINE_BYTES
 from .evaluate import PHASES, binding, binding_fields, natural, parse, pinned, require
 from .relation import CODES, UNKNOWN
-from .task_replay import TaskPhaseObserver, validate_sources
+from .task_replay import WORK_SOURCES, TaskPhaseObserver, validate_sources
 
 
 VERSION = 'Lab02-context-task-stream/1'
@@ -108,6 +108,25 @@ def read_input(pipe, registration):
             registration.register(failure='registration_read_error')
 
 
+def envelope(line, sources):
+    event = parse(line)
+    require(isinstance(event, dict) and set(event) == {'evidence_id', 'source_id', 'body'}
+            and isinstance(event['source_id'], str) and event['source_id'] in sources
+            and isinstance(event['evidence_id'], str) and event['evidence_id'].strip()
+            and isinstance(event['body'], dict), 'invalid registration envelope')
+    return event
+
+
+def source_kind(event, key, sources):
+    """Attribute a damaged payload only when its intact routing fields agree."""
+    body, source = event['body'], event['source_id']
+    kind = body.get('kind')
+    if (body.get('source_id') == source and isinstance(kind, str)
+            and kind in sources[source]['kinds'] and binding(body, task_bound=True) == key):
+        return kind
+    return None
+
+
 def produce(config, digest, registration, emit):
     key = binding(config, task_bound=True)
     clock = registration.clock
@@ -126,6 +145,11 @@ def produce(config, digest, registration, emit):
           'period_below_clock_resolution': config['period_ns'] < clock.resolution_ns})
     received = 0
     failure = None
+    # A missing work observation breaks token continuity for this registration.
+    # Other issuers may still establish context or positively confirm completion.
+    work_failure = None
+    rejected_work_ids = set()
+    conflicting_id = None
     for i in range(1, config['tick_count'] + 1):
         tick = origin + config['period_ns'] * i
         remaining = tick - clock.now_ns()
@@ -139,28 +163,46 @@ def produce(config, digest, registration, emit):
             if received == MAX_OBSERVATIONS:
                 failure = 'registration_observation_limit'
                 break
+            received += 1
+            kind = None
+            ref = None
             try:
-                event = parse(line)
-                require(isinstance(event, dict) and set(event) == {'evidence_id', 'source_id', 'body'}
-                        and isinstance(event['source_id'], str) and event['source_id'] in config['sources']
-                        and isinstance(event['body'], dict), 'invalid registration envelope')
+                event = envelope(line, config['sources'])
+                if measured:
+                    ref = event['evidence_id']
+                    prior = observer.assertions.get(ref)
+                    require(prior is None or prior[0] == event['source_id'], 'conflicting evidence issuer')
+                    require(ref not in rejected_work_ids or event['source_id'] == work_failure,
+                            'reused ID from unavailable work source')
+                    kind = source_kind(event, key, config['sources'])
+                    if work_failure and kind in WORK_SOURCES:
+                        # Do not let an independent issuer reuse a discarded evidence ID.
+                        rejected_work_ids.add(ref)
+                        continue
                 observer.receive(event['evidence_id'], event['source_id'], event['body'], arrived)
-                received += 1
             except (ValueError, RecursionError):
-                failure = 'invalid_registration'
+                if kind in WORK_SOURCES:
+                    work_failure = event['source_id']
+                    rejected_work_ids.add(ref)
+                else:
+                    failure = 'invalid_registration'
+                    if ref in observer.assertions:
+                        conflicting_id = ref
         # A reader fault follows the successfully registered prefix. Preserve a
         # terminal receipt from that prefix even when subsequent input is lost.
         failure = failure or read_error
-        row = observer.decide(tick)
+        row = observer.decide(tick, work_source_invalid=work_failure is not None)
         if failure:
             row['input_error'] = failure
-            if row['task_applicability'] != 'closed':
+            if row['task_applicability'] != 'closed' or conflicting_id in row['evidence_ids']:
                 row.update(phases=list(PHASES), context_only_phases=list(PHASES),
-                           reason=failure, evidence_ids=[])
+                           task_applicability='unverified', reason=failure, evidence_ids=[])
                 if measured:
                     row.update(work_evidence_used=False, work_at_snapshot=dict.fromkeys(CODES, UNKNOWN),
                                snapshot_ns=None, queue_status='registration_invalid', work_evidence_ids=[],
-                               telemetry='unknown')
+                               context_only_evidence_ids=[], telemetry='unknown')
+        elif work_failure:
+            row.update(input_error='invalid_work_observation', failed_work_source_id=work_failure)
         emit({**row, 'type': 'decision', 'observer_profile': version, 'issued_ns': clock.now_ns()})
 
 

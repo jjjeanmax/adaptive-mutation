@@ -188,6 +188,15 @@ class TaskInventories:
         return observations + current, None, []
 
 
+@dataclass(frozen=True)
+class OperationHistory:
+    identity: str
+    initial: int | None
+    remaining: int | None
+    evidence_id: str
+    initial_evidence_id: str | None
+
+
 class TaskWorkSnapshots:
     """Track complete snapshots from the separately registered work observer for this task."""
 
@@ -196,47 +205,75 @@ class TaskWorkSnapshots:
         self.census = None
         self.end = 0
         self.ids = set()
-        self.conflict = False
-        self.previous = set()
-        self.retired = set()
-        self.identities = {}
+        self.history = {}
+        self.conflict_ids = set()
+        self.previous = {}
+        self.retired = {}
 
     def receive(self, observation):
-        if observation.start_ns < self.asof:
-            return
+        stamp = observation.start_ns
         census = observation.census
-        if observation.start_ns == self.asof:
-            self.ids.add(observation.evidence_id)
-            if census != self.census:
-                self.conflict = True
+        ref = observation.evidence_id
+        if stamp == self.asof:
+            self.ids.add(ref)
+        prior = self.history.get(stamp)
+        if prior is not None:
+            if prior[0] != census and not self.conflict_ids:
+                self.conflict_ids.update((prior[1], ref))
             return
-        self.asof = observation.start_ns
-        self.census = census
-        self.end = observation.end_ns
-        self.ids = {observation.evidence_id}
+        self.history[stamp] = (census, ref)
+        if stamp > self.asof:
+            self.asof = stamp
+            self.census = census
+            self.end = observation.end_ns
+            self.ids = {ref}
+            if not self.conflict_ids:
+                self._advance(census, ref)
+        elif census.complete and not self.conflict_ids:
+            # Late evidence may establish a gap or changed token identity. Recheck
+            # lineage in source time without replacing the freshest measurement.
+            self.previous.clear()
+            self.retired.clear()
+            for source_time in sorted(self.history):
+                self._advance(*self.history[source_time])
+                if self.conflict_ids:
+                    break
+
+    def _advance(self, census, ref):
         if not census.complete:
             return
         tokens = {entry[0] for entry in census.items}
-        self.retired.update(self.previous - tokens)
-        self.previous = tokens
-        if isinstance(census, NativeCensus):
-            for token, op_type, _ in census.items:
-                if token in self.retired or self.identities.get(token, op_type) != op_type:
-                    self.conflict = True
-                self.identities[token] = op_type
-            return
-        for token, code, initial, remaining in census.items:
-            prior_code, prior_initial, prior_remaining = self.identities.get(token, (code, initial, remaining))
-            if (token in self.retired or code != prior_code or remaining > prior_remaining or
-                    (prior_initial is not None and initial is not None and initial != prior_initial)):
-                self.conflict = True
-            self.identities[token] = (code, initial if initial is not None else prior_initial, remaining)
+        for token in self.previous.keys() - tokens:
+            self.retired[token] = (self.previous[token].evidence_id, ref)
+        current = {}
+        for entry in census.items:
+            if isinstance(census, NativeCensus):
+                token, identity, _ = entry
+                initial = remaining = None
+            else:
+                token, identity, initial, remaining = entry
+            if token in self.retired:
+                self.conflict_ids.update((*self.retired[token], ref))
+                return
+            initial_ref = ref if initial is not None else None
+            prior = self.previous.get(token)
+            if prior is not None:
+                if identity != prior.identity or (remaining is not None and remaining > prior.remaining):
+                    self.conflict_ids.update((prior.evidence_id, ref))
+                    return
+                if prior.initial is not None:
+                    if initial is not None and initial != prior.initial:
+                        self.conflict_ids.update((prior.initial_evidence_id, ref))
+                        return
+                    initial, initial_ref = prior.initial, prior.initial_evidence_id
+            current[token] = OperationHistory(identity, initial, remaining, ref, initial_ref)
+        self.previous = current
 
     def snapshot(self, tick):
         active = {code: set() for code in CODES}
         if self.census is None:
             status = 'not_received'
-        elif self.conflict:
+        elif self.conflict_ids:
             status = 'conflicting_census'
         elif tick >= self.end:
             status = 'expired_census'
@@ -297,13 +334,14 @@ class TaskPhaseObserver:
         self.assertions[item.evidence_id] = signature
         self.pending.append(item)
 
-    def decide(self, tick_ns):
+    def decide(self, tick_ns, *, work_source_invalid=False):
         require(natural(tick_ns) and tick_ns > self.last_tick, 'expected increasing observation ticks')
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
             if item.kind in WORK_SOURCES:
-                self.queue.receive(item)
+                if not work_source_invalid:
+                    self.queue.receive(item)
                 continue
             if item.kind == COMPLETION and (self.completion is None or
                     (item.available_ns, item.evidence_id) < (self.completion.available_ns, self.completion.evidence_id)):
@@ -329,13 +367,15 @@ class TaskPhaseObserver:
             context_ids = row['evidence_ids']
             if reason and row['reason'] == 'incident_task_mechanism_open':
                 context_ids = sorted(set(context_ids).union(census_ids))
-            if self.queue is not None:
+            if self.queue is not None and work_source_invalid:
+                queue_status = 'work_source_invalid'
+            elif self.queue is not None:
                 work, active_tokens, snapshot_ns, queue_status = self.queue.snapshot(tick_ns)
                 if snapshot_ns is not None:
                     row = interpret(self.key[:5], tick_ns, point, work, witnesses,
                                     snapshot_ns=snapshot_ns, work_tokens=active_tokens)
                     work_used = row['phases'] != context_phases
-                work_ids = sorted(self.queue.ids)
+                work_ids = sorted(self.queue.ids | self.queue.conflict_ids)
                 row['evidence_ids'] = sorted(set(row['evidence_ids']).union(work_ids))
             if reason and row['reason'] == 'incident_task_mechanism_open':
                 row['reason'] = reason

@@ -1,11 +1,11 @@
 """Archive and causality checks for task-bound queue work, including all 512 evidence subsets."""
-from itertools import product
+from itertools import permutations, product
 import unittest
 
 from . import test_task_revision as fixtures
 from .evaluate import pred_index, roster_index
 from .relation import ABSENT, ACTIVE, CODES, PHASE_REQUIREMENTS, PHASES, UNKNOWN
-from .task_replay import INVENTORY, KINDS, NATIVE, QUEUE, WORK_INPUT, validate_sources
+from .task_replay import INVENTORY, KINDS, NATIVE, QUEUE, WORK_INPUT, TaskPhaseObserver, validate_sources
 
 
 OPEN = list(PHASES[1:])
@@ -110,6 +110,46 @@ class ArchiveWorkTests(unittest.TestCase):
         self.assertEqual(second['work_at_snapshot'], dict.fromkeys(CODES, ABSENT))
         self.assertEqual(third['queue_status'], 'conflicting_census')
         self.assertEqual(third['phases'], OPEN)
+
+    def test_expired_late_empty_snapshot_reveals_reuse_only_after_its_receipt(self):
+        self.case()
+        self.sources['issuer']['max_age_ns'] = 100
+        self.queue('first', asof=7, received=8)
+        self.queue('again', asof=25, received=26)
+        for arrived in (13, 30, 35):
+            with self.subTest(arrived=arrived):
+                self.queue('gap', asof=12, received=arrived, items=[])
+                rows = self.rows(WORK_INPUT)
+                self.assertEqual(rows[0]['phases'], ['q3'])
+                if arrived >= 30:
+                    self.assertEqual(rows[2]['phases'], ['q3'])
+                    self.assertNotIn('gap', rows[2]['evidence_ids'])
+                self.assertEqual(rows[3]['phases'], OPEN)
+                self.assertEqual(rows[3]['queue_status'], 'conflicting_census')
+                self.assertEqual(rows[3]['work_evidence_ids'], ['again', 'first', 'gap'])
+
+    def test_late_consistent_history_does_not_replace_current_snapshot_or_refresh_its_age(self):
+        self.case()
+        self.queue('newest', asof=17, received=18, items=[item(remaining=1)])
+        self.queue('old', asof=7, received=24, items=[item(remaining=2)])
+        self.queue('partial', asof=12, received=25, items=[], complete=False)
+        latest = self.rows(WORK_INPUT)
+        self.assertEqual((latest[2]['phases'], latest[2]['snapshot_ns']), (['q3'], 17))
+        self.assertEqual(latest[2]['work_evidence_ids'], ['newest'])
+        self.assertEqual(latest[3]['queue_status'], 'expired_census')
+
+    def test_late_snapshot_contradicts_queue_depth_or_an_earlier_same_time_measurement(self):
+        self.case()
+        self.queue('first', asof=7, received=8, items=[item(remaining=2)])
+        self.queue('newest', asof=17, received=18, items=[item(remaining=2)])
+        for asof, related in ((7, 'first'), (12, 'newest')):
+            with self.subTest(asof=asof):
+                self.queue('delayed', asof=asof, received=24, items=[item(remaining=1)])
+                rows = self.rows(WORK_INPUT)
+                self.assertEqual(rows[1]['phases'], ['q3'])
+                self.assertEqual(rows[2]['queue_status'], 'conflicting_census')
+                self.assertIn('delayed', rows[2]['evidence_ids'])
+                self.assertIn(related, rows[2]['work_evidence_ids'])
 
     def test_simultaneous_directory_and_file_mechanisms_and_work_form_a_pair(self):
         self.case()
@@ -272,6 +312,20 @@ class NativeWorkTests(unittest.TestCase):
         self.snapshot('conflict', asof=9, received=9, op_type='readFile')
         self.assertEqual(self.rows(WORK_INPUT)[0]['queue_status'], 'conflicting_census')
 
+    def test_native_late_gap_and_late_type_change_invalidate_file_phase(self):
+        self.record('target', K5, 2, 3, operation_id='requested')
+        self.sources['service']['max_age_ns'] = 20
+        self.snapshot('first', asof=7, received=8, op_type='readFile')
+        self.snapshot('newest', asof=17, received=18, op_type='readFile')
+        for items in ([], [{'operation_id':'requested','operation_type':'listDirectory'}]):
+            with self.subTest(items=items):
+                self.snapshot('delayed', asof=12, received=24, items=items)
+                rows = self.rows(WORK_INPUT)
+                self.assertEqual(rows[1]['phases'], ['q5'])
+                self.assertEqual(rows[2]['phases'], OPEN)
+                self.assertEqual(rows[2]['queue_status'], 'conflicting_census')
+                self.assertIn('delayed', rows[2]['work_evidence_ids'])
+
     def test_no_phase_labels_and_no_shared_work_and_purpose_issuer(self):
         for mapping in ({}, {'q5': 'B'}, {'readFile': 'q5'}, {'readFile': 3}):
             with self.subTest(mapping=mapping):
@@ -291,6 +345,59 @@ class NativeWorkTests(unittest.TestCase):
         rows = self.rows(WORK_INPUT)
         self.assertNotIn('snapshot', rows[0]['evidence_ids'])
         self.assertEqual(rows[0]['phases'], OPEN)
+
+
+class ArrivalOrderTests(unittest.TestCase):
+    def test_four_complete_snapshots_in_all_delivery_orders(self):
+        key = ('host', 'session', 'epoch', 'resource', 'clock', 'task')
+        for channel, phase, expected_conflicts in ((QUEUE, 'q3', 1200), (NATIVE, 'q5', 1440)):
+            mechanism = PHASE_REQUIREMENTS[phase][0]
+            sources = {'context': {'kinds': [fixtures.INCIDENT, INVENTORY, mechanism], 'max_age_ns': 100},
+                       'work': {'kinds': [channel], 'max_age_ns': 100}}
+            if channel == NATIVE:
+                sources['work']['operation_code_map'] = {'file': 'B', 'dir': 'A'}
+            context_observations = [('context', fixtures.INCIDENT, {}),
+                                    ('target', mechanism, {'operation_id': 'op'}),
+                                    ('list', INVENTORY, {'member_ids': ['target']})]
+            histories = trials = conflicts = 0
+            for states in product(range(3), repeat=4):
+                # Chronological truth from the generated sequence alone: 0 means
+                # absent; 1/2 denote remaining queue units or distinct native types.
+                visible = [i for i, state in enumerate(states) if state]
+                continuous = not visible or visible == list(range(visible[0], visible[-1] + 1))
+                values = [states[i] for i in visible]
+                if channel == QUEUE:
+                    consistent = values == sorted(values, reverse=True)
+                    supports_phase = states[-1] > 0
+                else:
+                    consistent = len(set(values)) <= 1
+                    supports_phase = states[-1] == 1
+                valid = continuous and consistent
+                expected_phases = [phase] if valid and supports_phase else OPEN
+                observations = []
+                for index, state in enumerate(states):
+                    items = []
+                    if state and channel == QUEUE:
+                        items = [item(remaining=state)]
+                    if state and channel == NATIVE:
+                        items = [{'operation_id': 'op', 'operation_type': 'file' if state == 1 else 'dir'}]
+                    observations.append(dict(binding=list(key[:5]), task_id=key[5], kind=channel,
+                                             source_id='work', asof_ns=index + 3, complete=True, items=items))
+                histories += 1
+                for order in permutations(range(4)):
+                    observer = TaskPhaseObserver(key, sources, measured_work=True)
+                    for ref, kind, fields in context_observations:
+                        observer.receive(ref, 'context', dict(binding=list(key[:5]), task_id=key[5], kind=kind,
+                                                             source_id='context', asof_ns=1, **fields), 1)
+                    for receipt_time, index in enumerate(order, start=10):
+                        observer.receive(str(index), 'work', observations[index], receipt_time)
+                    row = observer.decide(20)
+                    actual_conflict = row['queue_status'] == 'conflicting_census'
+                    self.assertEqual((actual_conflict, row['phases']), (not valid, expected_phases),
+                                     (channel, states, order))
+                    trials += 1
+                    conflicts += actual_conflict
+            self.assertEqual((histories, trials, conflicts), (81, 1944, expected_conflicts))
 
 
 if __name__ == '__main__':
