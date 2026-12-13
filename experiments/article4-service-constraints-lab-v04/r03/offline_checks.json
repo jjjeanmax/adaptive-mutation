@@ -1,0 +1,173 @@
+{
+  "status": "offline_passed",
+  "checked_utc": "2026-12-13T14:29:45.520300+00:00",
+  "classification": "deterministic software validation, not a measured experiment",
+  "no_service_started": true,
+  "no_http_requests": true,
+  "measured_observations_generated": 0,
+  "python": "3.12.16",
+  "checker_sha256": "1bdaad9542e3c4cbd9cd9978007ca6e772fdce2b7c6dbf2a70cae40f34360b76",
+  "plan_sha256": "3bb296993e6144d98cefd59d2dbb2239cdfbf9100dae575da22a3a225c951331",
+  "source_sha256": {
+    "runner.py": "ea969f101f0291e5a88050f71030f36c6773e077c799769362951ee001a5bb27",
+    "measurement.py": "818aa3074e50794237018a1433c4ed5a4e5647c3ced030cff6f78b228af55ca3",
+    "controller.py": "0496e26047af45bef38c5583dbca638a136e032a75a01fdf5fc360c28f655d48",
+    "service.py": "f2203e9906dc6b49bf6ecafdef4c47412e09b0271db6614cfa4056f35bf9158e",
+    "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112"
+  },
+  "retired_forecast_sha256": "a98493eff07642d77107bab34f4b5da489e4fc342537d3aa2d2a5da9f447a9e0",
+  "r02_measurement_origin_sha256": "3c4951fe31985aa945aed3942692ba7feba0d6f77e4b2cb7872a9be7b4f1f82d",
+  "synthetic_upper": {
+    "a0": [
+      1,
+      10,
+      20,
+      0
+    ],
+    "aE": [
+      2,
+      12,
+      25,
+      0.03
+    ],
+    "aS": [
+      3,
+      13,
+      35,
+      0.05
+    ]
+  },
+  "synthetic_bounds": [
+    4,
+    25,
+    80,
+    0.1
+  ],
+  "checks": [
+    {
+      "name": "source_syntax",
+      "status": "passed",
+      "detail": "All five execution/controller sources parse as Python AST."
+    },
+    {
+      "name": "deterministic_schedule_sizes_and_seeds",
+      "status": "passed",
+      "detail": {
+        "pilot": 3,
+        "calibration": 36,
+        "qualification": 18,
+        "evaluation": 36
+      }
+    },
+    {
+      "name": "pilot_fixed_actions_and_dependency",
+      "status": "passed",
+      "detail": "a0/aE/aS, each once, dependency ES."
+    },
+    {
+      "name": "complete_per_action_groups",
+      "status": "passed",
+      "detail": "12 calibration and 6 qualification observations per action."
+    },
+    {
+      "name": "paired_block_conditions_and_trajectory_order",
+      "status": "passed",
+      "detail": "12 blocks, shared assigned factors, one step per policy."
+    },
+    {
+      "name": "observed_context_contract",
+      "status": "passed",
+      "detail": "Synthetic declared service/prefix metadata exactly reproduce plan context."
+    },
+    {
+      "name": "qualified_selection",
+      "status": "passed",
+      "detail": "Synthetic admissible E_more input selects aE."
+    },
+    {
+      "name": "unqualified_baseline_blocks_active_selection",
+      "status": "passed",
+      "detail": "a0 return with baseline_missing/unknown."
+    },
+    {
+      "name": "unqualified_active_action_is_excluded",
+      "status": "passed",
+      "detail": "Closed aE bit allows qualified admissible aS."
+    },
+    {
+      "name": "both_controllers_keep_numeric_limits",
+      "status": "passed",
+      "detail": "Both reject active error forecasts above the residual budget."
+    },
+    {
+      "name": "unexpected_prefix_errors_temporarily_exclude_all",
+      "status": "passed",
+      "detail": "All effective bits false; prefix_errors is recorded."
+    },
+    {
+      "name": "selected_only_revocation_affects_next_selection",
+      "status": "passed",
+      "detail": "Only aE closes, and the next synthetic choice selects aS."
+    },
+    {
+      "name": "successful_observation_cannot_readmit",
+      "status": "passed",
+      "detail": "A false historical bit remains false after a passing observation."
+    },
+    {
+      "name": "undefined_in_context_metric_revokes_selected_action",
+      "status": "passed",
+      "detail": "Missing CPU component closes only aE."
+    },
+    {
+      "name": "frozen_policy_does_not_revoke",
+      "status": "passed",
+      "detail": "In-context exceedance leaves its historical mask unchanged."
+    },
+    {
+      "name": "out_of_context_observation_does_not_revoke",
+      "status": "passed",
+      "detail": "Temporary exclusion is separate from historical revocation."
+    },
+    {
+      "name": "observed_baseline_failure_blocks_following_active_choice",
+      "status": "passed",
+      "detail": "Revoking a0 closes future active selection."
+    },
+    {
+      "name": "known_baseline_forecast_violation_is_not_an_early_gate",
+      "status": "passed",
+      "detail": "Qualified baseline exceedance still allows admissible aE."
+    },
+    {
+      "name": "keep_is_constant_preservation",
+      "status": "passed",
+      "detail": "No optimization or selector-derived baseline status is fabricated."
+    },
+    {
+      "name": "r02_service_and_selector_exact_copies",
+      "status": "passed",
+      "detail": {
+        "service.py": "f2203e9906dc6b49bf6ecafdef4c47412e09b0271db6614cfa4056f35bf9158e",
+        "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112"
+      }
+    },
+    {
+      "name": "r02_measurement_subroutine_ast_identity",
+      "status": "passed",
+      "detail": [
+        "wait_until",
+        "request",
+        "directory",
+        "valid_document",
+        "Cache",
+        "operation",
+        "launch",
+        "check_readiness",
+        "continuation_probe",
+        "percentile95"
+      ]
+    }
+  ],
+  "passed_count": 21
+}

@@ -1,0 +1,151 @@
+{
+  "version": "lab04-loopback-r03-forecast-requalification",
+  "created_utc": "2026-12-13T14:24:09.099641+00:00",
+  "status": "prospectively-fixed-exploratory-series",
+  "operations": 200,
+  "prefix_operations": 40,
+  "loads": {
+    "reference": 160
+  },
+  "prefix_failure_targets": [
+    0
+  ],
+  "prefix_failure_order": [
+    0,
+    2,
+    4,
+    6,
+    8
+  ],
+  "dependencies": [
+    "E",
+    "S",
+    "ES"
+  ],
+  "workers": 8,
+  "cache_ttl_s": 0.25,
+  "operation_timeout_s": 0.2,
+  "request_iterations": 10000,
+  "binding_iterations": 200000,
+  "cpu_sampling_interval_s": 0.05,
+  "post_decision_delay_s": 0.005,
+  "readiness_successes": 3,
+  "readiness_interval_s": 0.01,
+  "readiness_timeout_s": 1.0,
+  "probe_refresh_delay_s": 0.15,
+  "limits": {
+    "strict": [
+      4,
+      25,
+      80,
+      0.1
+    ],
+    "loose": [
+      20,
+      100,
+      100,
+      0.75
+    ]
+  },
+  "availability_targets": {
+    "strict": ".98",
+    "loose": ".90"
+  },
+  "evaluation_limits": "strict",
+  "scales": [
+    1,
+    20,
+    10,
+    0.1
+  ],
+  "order_seed": 2026121309,
+  "seed_offsets": {
+    "pilot": 0,
+    "calibration": 1,
+    "qualification": 2,
+    "evaluation": 3
+  },
+  "stage_sizes": {
+    "pilot": 3,
+    "calibration": 36,
+    "qualification": 18,
+    "evaluation": 36
+  },
+  "calibration_repeats": 4,
+  "qualification_repeats": 2,
+  "evaluation_repeats": 2,
+  "evaluation_families": [
+    "E_more",
+    "S_more"
+  ],
+  "evaluation_policies": [
+    "monitor",
+    "frozen",
+    "keep"
+  ],
+  "pilot_design": "three fixed actions, ES dependency, technical checks only",
+  "calibration_design": "3 fixed actions x 3 dependencies x 4 repeats; 12 per action",
+  "qualification_design": "3 fixed actions x 3 dependencies x 2 repeats; 6 per action",
+  "evaluation_design": "2 families x 3 dependencies x 2 repeats x 3 policies; 12 sequential blocks",
+  "forecast_rule": {
+    "new_errors": "maximum + 1",
+    "latency_ms": "1.25 * maximum + 2 ms",
+    "cpu_pct": "min(100, maximum + 5 percentage points), bounded sampled metric",
+    "readiness_s": "1.25 * maximum + 0.01 s; a0 = 0"
+  },
+  "forecast_context": {
+    "fixture": "lab04-fixture-v1",
+    "rate_ops_s": 160,
+    "operations": 200,
+    "prefix_operations": 40,
+    "prefix_failure_target": 0,
+    "prescribed_prefix_failure_count": 0,
+    "prefix_errors": 0,
+    "prefix_sealed": true,
+    "initial_generation": 0,
+    "initial_ready": true,
+    "workers": 8,
+    "cache_ttl_s": 0.25,
+    "operation_timeout_s": 0.2,
+    "request_iterations": 10000,
+    "binding_iterations": 200000,
+    "service_cpu_affinity_count": 1,
+    "cpu_sampling_interval_s": 0.05,
+    "readiness_successes": 3,
+    "readiness_interval_s": 0.01,
+    "readiness_timeout_s": 1.0,
+    "probe_refresh_delay_s": 0.15,
+    "post_decision_delay_s": 0.005,
+    "endpoint_scope": "fixed_loopback_fixture"
+  },
+  "qualification_rule": {
+    "observations_per_action": 6,
+    "required": "all six complete in-context observations have every Xj defined and Xj <= Uj",
+    "prefix_errors": 0,
+    "mask_meaning": "historical qualification, not a guarantee of current or future coverage",
+    "failed_action": "false; no margin adjustment, selective rerun, or replacement observations"
+  },
+  "monitor_rule": {
+    "effective": "historical_mask AND exact_context_match, for every action including a0",
+    "revoke": "only selected action after own in-context window with any undefined Xj or Xj > Uj",
+    "scope": "update applies to next own window; no use of another policy's outcomes",
+    "context_mismatch": "all effective bits false; retain historical mask; diagnostic X-U is not comparable",
+    "readmission": "none during evaluation; successful later windows never reopen a false bit",
+    "frozen_control": "same qualified start, same forecast, all numeric limits, no historical revocation",
+    "service_reset": "every window; only historical information masks carry between windows"
+  },
+  "retired_forecast_sha256": "a98493eff07642d77107bab34f4b5da489e4fc342537d3aa2d2a5da9f447a9e0",
+  "retired_forecast_context": {
+    "source": "r02/data/forecasts.json",
+    "source_load": "reference",
+    "rate_ops_s": 160,
+    "status": "known exceeded for each of a0, aE, aS in r02 evaluation at the reference load",
+    "role": "retired diagnostic only; never initializes eligibility or controls selection"
+  },
+  "source_origin": {
+    "service.py": "f2203e9906dc6b49bf6ecafdef4c47412e09b0271db6614cfa4056f35bf9158e",
+    "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+    "measurement_origin_runner.py": "3c4951fe31985aa945aed3942692ba7feba0d6f77e4b2cb7872a9be7b4f1f82d"
+  },
+  "interpretation": "permitted fixed loopback fixture; no real attack outcome or probability guarantee"
+}
