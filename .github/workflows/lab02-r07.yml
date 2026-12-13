@@ -27,6 +27,9 @@ jobs:
         run: python -B -m unittest discover -s tests -p test_native_development_client_v4d.py -v
       - name: Verify the external event comparisons and label leakage checks offline
         run: |
+          python -B -m unittest workflow_phase_review.test_task_archive workflow_phase_review.test_task_revision workflow_phase_review.test_task_stream workflow_phase_link_public.registry_releases.ultralytics_case.test_check
+          python -B -m workflow_phase_review.inventory_order_probe
+          python -B -m workflow_phase_review.completion_replay
           python -B -m unittest \
             workflow_phase_link_public.registry_releases.test_audit \
             workflow_phase_link_public.registry_releases.test_intent \
