@@ -1,0 +1,465 @@
+{
+  "stage": "pilot",
+  "audit_passed": true,
+  "windows": 3,
+  "analysis_sha256": "000ffeb525432b03a856f41fe0c9a7e59a292bef5ca7b9a7fb9e0eaf638b0464",
+  "raw_analysis_sha256": "5a948ccb8feda28862411643c735bb08f3a184ec4984f29533afd0824417bd3f",
+  "plan_sha256": "3bb296993e6144d98cefd59d2dbb2239cdfbf9100dae575da22a3a225c951331",
+  "protocol_sha256": "590f2ce19953c2183ba82e009005cd8d82ef5b2e4db7c6ee24310db2f63cc9df",
+  "source_sha256": {
+    "runner.py": "ea969f101f0291e5a88050f71030f36c6773e077c799769362951ee001a5bb27",
+    "measurement.py": "818aa3074e50794237018a1433c4ed5a4e5647c3ced030cff6f78b228af55ca3",
+    "controller.py": "0496e26047af45bef38c5583dbca638a136e032a75a01fdf5fc360c28f655d48",
+    "service.py": "f2203e9906dc6b49bf6ecafdef4c47412e09b0271db6614cfa4056f35bf9158e",
+    "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112"
+  },
+  "stage_manifest_sha256": "c3ce7891d4b5703d29c6359c71d1a501e54e19c687a8596549a9ebf81cec12b8",
+  "episode_sha256": {
+    "episode-000.json.gz": "6678d630547d3a7a62206711d6b25b61f706e5ed467add1035ef7aac4ff590b1",
+    "episode-001.json.gz": "caf0a6ace7cb6400ad36a7151b5d7083d6b6d849c10083d5b600a748031f15e6",
+    "episode-002.json.gz": "c83fa31887b11feead4b61291f5d5ef82d5ba1ff5e3b832484701092f23a7d61"
+  },
+  "forecast_sha256": null,
+  "qualification_sha256": null,
+  "raw_reconstruction_matches": true,
+  "data_stages_disjoint": true,
+  "overall": {
+    "windows": 3,
+    "valid_data_windows": 3,
+    "actions": {
+      "a0": 1,
+      "aE": 1,
+      "aS": 1
+    },
+    "reasons": {
+      "fixed_action": 3
+    },
+    "baseline_status": {
+      "not_reported": 3
+    },
+    "planned_operations": 600,
+    "operation_accounting_complete_windows": 3,
+    "successful_operations": 594,
+    "total_errors": 6,
+    "prefix_errors": 0,
+    "post_errors": 6,
+    "spent_errors": {
+      "n": 3,
+      "undefined": 0,
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "spent_errors_distribution": {
+      "0": 3
+    },
+    "prefix_controls": {
+      "target_achieved": 3,
+      "target_deviation": 0,
+      "target_unavailable": 0,
+      "prescribed_client_503": 0,
+      "prescribed_server_503": 0,
+      "prescribed_failed_responses": 0,
+      "additional_prefix_errors": 0,
+      "prefix_failure_causes": {},
+      "post_failure_causes": {
+        "http_503": 5,
+        "transport_or_deadline": 1
+      },
+      "cache_present_at_decision": 3
+    },
+    "error_budget": {
+      "denominator_windows": 3,
+      "assessable_windows": 3,
+      "preexisting_violation_windows": 0,
+      "initially_within_budget_windows": 3,
+      "whole_window_violation_windows": 1,
+      "new_violation_windows": 1,
+      "new_violation_denominator": 3,
+      "excess_before": 0,
+      "excess_after": 1,
+      "excess_increment": 1,
+      "post_errors_when_preexisting": 0
+    },
+    "quality": {
+      "all_windows": {
+        "denominator_windows": 3,
+        "assessable_windows": 3,
+        "unavailable_windows": 0,
+        "any": 1,
+        "any_observed_exceedance": 1,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "active_assignments": {
+        "denominator_windows": 2,
+        "assessable_windows": 2,
+        "unavailable_windows": 0,
+        "any": 1,
+        "any_observed_exceedance": 1,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "preserved_windows": {
+        "denominator_windows": 1,
+        "assessable_windows": 1,
+        "unavailable_windows": 0,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "without_preexisting_error_breach": {
+        "denominator_windows": 3,
+        "assessable_windows": 3,
+        "unavailable_windows": 0,
+        "any": 1,
+        "any_observed_exceedance": 1,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 1,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      }
+    },
+    "forecast_coverage": {
+      "all_windows": {
+        "denominator_windows": 3,
+        "assessable_windows": 0,
+        "unavailable_windows": 3,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "active_assignments": {
+        "denominator_windows": 2,
+        "assessable_windows": 0,
+        "unavailable_windows": 2,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "preserved_windows": {
+        "denominator_windows": 1,
+        "assessable_windows": 0,
+        "unavailable_windows": 1,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      }
+    },
+    "metrics": {
+      "new_errors": {
+        "n": 3,
+        "undefined": 0,
+        "min": 0,
+        "median": 1,
+        "max": 5
+      },
+      "latency_p95_ms": {
+        "n": 3,
+        "undefined": 0,
+        "min": 2.235898,
+        "median": 2.319215,
+        "max": 2.436963
+      },
+      "sampled_cpu_pct": {
+        "n": 3,
+        "undefined": 0,
+        "min": 12.853529611284289,
+        "median": 14.434273049353047,
+        "max": 56.6805451934103
+      },
+      "readiness_s": {
+        "n": 3,
+        "undefined": 0,
+        "min": 0.0,
+        "median": 0.039833638,
+        "max": 0.064899636
+      }
+    },
+    "invalidation": {
+      "expected_dependent": 2,
+      "dependent_old_success": 0,
+      "dependent_old_server_issued": 0,
+      "expected_unaffected": 1,
+      "unaffected_old_success": 1,
+      "unaffected_old_server_issued": 1,
+      "semantics_matched": 3,
+      "semantics_mismatch": 0,
+      "semantics_indeterminate": 0,
+      "updated_success": 3,
+      "updated_server_issued": 3,
+      "probe_missing": 0
+    },
+    "raw_cpu_peak": {
+      "n": 3,
+      "undefined": 0,
+      "min": 12.853529611284289,
+      "median": 14.434273049353047,
+      "max": 56.6805451934103
+    },
+    "probe_resume_from_first_ms": {
+      "n": 3,
+      "undefined": 0,
+      "min": 152.603664,
+      "median": 153.804813,
+      "max": 154.233928
+    },
+    "selector_duration_ms": {
+      "n": 3,
+      "undefined": 0,
+      "min": 0.020481,
+      "median": 0.022093,
+      "max": 0.041893
+    },
+    "retired_forecast_comparison": {
+      "all_windows": {
+        "denominator_windows": 3,
+        "assessable_windows": 3,
+        "unavailable_windows": 0,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "active_assignments": {
+        "denominator_windows": 2,
+        "assessable_windows": 2,
+        "unavailable_windows": 0,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      },
+      "preserved_windows": {
+        "denominator_windows": 1,
+        "assessable_windows": 1,
+        "unavailable_windows": 0,
+        "any": 0,
+        "any_observed_exceedance": 0,
+        "any_undefined_metric": 0,
+        "per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "observed_exceedance_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        },
+        "undefined_per_metric": {
+          "new_errors": 0,
+          "latency_p95_ms": 0,
+          "sampled_cpu_pct": 0,
+          "readiness_s": 0
+        }
+      }
+    },
+    "new_forecast_comparison_in_declared_context": {
+      "denominator_windows": 3,
+      "assessable_windows": 0,
+      "unavailable_windows": 3,
+      "any": 0,
+      "any_observed_exceedance": 0,
+      "any_undefined_metric": 0,
+      "per_metric": {
+        "new_errors": 0,
+        "latency_p95_ms": 0,
+        "sampled_cpu_pct": 0,
+        "readiness_s": 0
+      },
+      "observed_exceedance_per_metric": {
+        "new_errors": 0,
+        "latency_p95_ms": 0,
+        "sampled_cpu_pct": 0,
+        "readiness_s": 0
+      },
+      "undefined_per_metric": {
+        "new_errors": 0,
+        "latency_p95_ms": 0,
+        "sampled_cpu_pct": 0,
+        "readiness_s": 0
+      }
+    },
+    "context_matches": 3,
+    "context_mismatches": 0,
+    "historical_revocations": 0,
+    "revoked_actions": {},
+    "mask_update_reasons": {
+      "fixed_action_no_mask_update": 3
+    },
+    "selected_model_coverage": {
+      "n": 3,
+      "undefined": 0,
+      "min": 0,
+      "median": 0.5,
+      "max": 0.5
+    }
+  },
+  "limitations": [
+    "One own sequence of 12 decisions per evaluation policy; not 12 iid trials.",
+    "Physical service state resets every window; only information masks carry.",
+    "Historical qualification is not a probability guarantee.",
+    "A closed historical bit cannot reopen during evaluation.",
+    "Context-mismatched numerical comparisons are not forecast coverage tests.",
+    "The retired r02 table is diagnostic only and never controls selection."
+  ],
+  "raw_checker_adapter": "Read-only copied policy interface disables only the old r02 selection check; r03 selection/context/history are reconstructed independently."
+}
