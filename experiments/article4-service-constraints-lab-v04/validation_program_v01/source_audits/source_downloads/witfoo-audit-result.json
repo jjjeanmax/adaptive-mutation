@@ -1,0 +1,90 @@
+{
+  "revision": "96311c2e29611d8ddbf1c0d59f531f6a362b8233",
+  "columns": [
+    "timestamp",
+    "event_time",
+    "timestamp_source",
+    "origin",
+    "org_id",
+    "artifact_id",
+    "message_type",
+    "stream_name",
+    "pipeline",
+    "src_ip",
+    "dst_ip",
+    "src_port",
+    "dst_port",
+    "protocol",
+    "src_host",
+    "dst_host",
+    "username",
+    "action",
+    "severity",
+    "vendor_code",
+    "message_sanitized",
+    "label_binary",
+    "label_confidence",
+    "attack_techniques",
+    "attack_tactics",
+    "defense_techniques",
+    "mo_name",
+    "suspicion_score",
+    "lifecycle_stage",
+    "disposition",
+    "disposition_category",
+    "is_false_positive",
+    "status_name",
+    "incident_ids",
+    "matched_rules",
+    "set_roles",
+    "product_name",
+    "vendor_name"
+  ],
+  "tables": {
+    "signals": {
+      "rows": 2011674,
+      "label_distribution": {
+        "benign": 1897153,
+        "suspicious": 106793,
+        "malicious": 7728
+      },
+      "disposition_distribution": {
+        "Unprocessed": 2005877,
+        "Disrupted": 5779,
+        "Open": 15,
+        "Cold Case": 3
+      },
+      "time_range": {
+        "min": "2024-07-26T11:10:23Z",
+        "max": "2024-08-01T06:00:03Z"
+      },
+      "timestamp_sources": {
+        "artifact.timeuuid": 2011674
+      },
+      "distinct_incidents": 1584
+    },
+    "incident_signals": {
+      "rows": 238511,
+      "label_distribution": {
+        "malicious": 238511
+      },
+      "disposition_distribution": {
+        "Disrupted": 176510,
+        "Unprocessed": 61652,
+        "Open": 330,
+        "Cold Case": 14,
+        "Dismissed": 5
+      },
+      "time_range": {
+        "min": "2022-05-30T14:43:45Z",
+        "max": "2024-07-28T16:39:47Z"
+      },
+      "timestamp_sources": {
+        "lead.observed_at": 237650,
+        "lead.observed_at.year_repaired": 835,
+        "artifact.timeuuid": 26
+      },
+      "distinct_incidents": 49797
+    }
+  }
+}

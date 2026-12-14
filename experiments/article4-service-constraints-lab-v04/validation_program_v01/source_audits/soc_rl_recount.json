@@ -1,0 +1,951 @@
+{
+  "source_url": "https://zenodo.org/records/23612021",
+  "archive": "SOC-RL-review.7z",
+  "bytes": 753483,
+  "md5": "837d60d988703b262abd083d526b46a8",
+  "sha256": "99883bdccd56d66fccfcb3bf36432179fd6a7ee2bfcd44e3c368cdc60305483c",
+  "analysis_mode": "offline reading of published tables; archived code not executed",
+  "runs": [
+    {
+      "run": "baseline_20261019_190201",
+      "transitions": 1335,
+      "episodes": 350,
+      "trajectory_records": 350,
+      "done_rows": 350,
+      "done_episode_ids_unique": 350,
+      "trajectory_top_level_fields": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_step_fields": [
+        "action",
+        "contained",
+        "reward",
+        "t"
+      ],
+      "action_counts": {
+        "MONITOR": 839,
+        "BLOCK_IP": 270,
+        "REDIRECT_HONEYPOT": 226
+      },
+      "propensity_values": [
+        0.1,
+        0.8
+      ],
+      "metadata": {
+        "scenario": "baseline",
+        "behavior": "eps_greedy",
+        "enforce": "real",
+        "started": "20261019_190201",
+        "ended": "20261019_221038",
+        "max_steps": 10,
+        "step_delay": 6.0,
+        "episode_gap": 8.0,
+        "seed": 1,
+        "state_fields": [
+          "risk_score",
+          "req_rate",
+          "error_ratio",
+          "alerts_60s",
+          "high_crit_60s",
+          "n_attack_types",
+          "unique_paths",
+          "is_blocked",
+          "is_redirected",
+          "benign_health",
+          "benign_overlap",
+          "n_active_src"
+        ],
+        "reward_weights": {
+          "containment": 3.0,
+          "availability": 1.0,
+          "false_positive": 2.0,
+          "latency": 0.3,
+          "resource": 0.2,
+          "persistence": 0.5,
+          "step": 0.1
+        }
+      }
+    },
+    {
+      "run": "baseline_20261019_221038",
+      "transitions": 1057,
+      "episodes": 250,
+      "trajectory_records": 250,
+      "done_rows": 250,
+      "done_episode_ids_unique": 250,
+      "trajectory_top_level_fields": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_step_fields": [
+        "action",
+        "contained",
+        "reward",
+        "t"
+      ],
+      "action_counts": {
+        "MONITOR": 346,
+        "REDIRECT_HONEYPOT": 366,
+        "BLOCK_IP": 345
+      },
+      "propensity_values": [
+        0.333333
+      ],
+      "metadata": {
+        "scenario": "baseline",
+        "behavior": "uniform",
+        "enforce": "real",
+        "started": "20261019_221038",
+        "ended": "20261020_003618",
+        "max_steps": 10,
+        "step_delay": 6.0,
+        "episode_gap": 8.0,
+        "seed": 1,
+        "state_fields": [
+          "risk_score",
+          "req_rate",
+          "error_ratio",
+          "alerts_60s",
+          "high_crit_60s",
+          "n_attack_types",
+          "unique_paths",
+          "is_blocked",
+          "is_redirected",
+          "benign_health",
+          "benign_overlap",
+          "n_active_src"
+        ],
+        "reward_weights": {
+          "containment": 3.0,
+          "availability": 1.0,
+          "false_positive": 2.0,
+          "latency": 0.3,
+          "resource": 0.2,
+          "persistence": 0.5,
+          "step": 0.1
+        }
+      }
+    },
+    {
+      "run": "ip_rotation_20261020_145822",
+      "transitions": 1311,
+      "episodes": 350,
+      "trajectory_records": 350,
+      "done_rows": 350,
+      "done_episode_ids_unique": 350,
+      "trajectory_top_level_fields": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_step_fields": [
+        "action",
+        "contained",
+        "reward",
+        "t"
+      ],
+      "action_counts": {
+        "MONITOR": 819,
+        "BLOCK_IP": 239,
+        "REDIRECT_HONEYPOT": 253
+      },
+      "propensity_values": [
+        0.1,
+        0.8
+      ],
+      "metadata": {
+        "scenario": "ip_rotation",
+        "behavior": "eps_greedy",
+        "enforce": "real",
+        "started": "20261020_145822",
+        "ended": "20261020_201555",
+        "max_steps": 10,
+        "step_delay": 6.0,
+        "episode_gap": 8.0,
+        "seed": 1,
+        "state_fields": [
+          "risk_score",
+          "req_rate",
+          "error_ratio",
+          "alerts_60s",
+          "high_crit_60s",
+          "n_attack_types",
+          "unique_paths",
+          "is_blocked",
+          "is_redirected",
+          "benign_health",
+          "benign_overlap",
+          "n_active_src"
+        ],
+        "reward_weights": {
+          "containment": 3.0,
+          "availability": 1.0,
+          "false_positive": 2.0,
+          "latency": 0.3,
+          "resource": 0.2,
+          "persistence": 0.5,
+          "step": 0.1
+        }
+      }
+    },
+    {
+      "run": "ip_rotation_20261020_201556",
+      "transitions": 1093,
+      "episodes": 250,
+      "trajectory_records": 250,
+      "done_rows": 250,
+      "done_episode_ids_unique": 250,
+      "trajectory_top_level_fields": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_step_fields": [
+        "action",
+        "contained",
+        "reward",
+        "t"
+      ],
+      "action_counts": {
+        "MONITOR": 361,
+        "REDIRECT_HONEYPOT": 378,
+        "BLOCK_IP": 354
+      },
+      "propensity_values": [
+        0.333333
+      ],
+      "metadata": {
+        "scenario": "ip_rotation",
+        "behavior": "uniform",
+        "enforce": "real",
+        "started": "20261020_201556",
+        "ended": "20261020_224557",
+        "max_steps": 10,
+        "step_delay": 6.0,
+        "episode_gap": 8.0,
+        "seed": 1,
+        "state_fields": [
+          "risk_score",
+          "req_rate",
+          "error_ratio",
+          "alerts_60s",
+          "high_crit_60s",
+          "n_attack_types",
+          "unique_paths",
+          "is_blocked",
+          "is_redirected",
+          "benign_health",
+          "benign_overlap",
+          "n_active_src"
+        ],
+        "reward_weights": {
+          "containment": 3.0,
+          "availability": 1.0,
+          "false_positive": 2.0,
+          "latency": 0.3,
+          "resource": 0.2,
+          "persistence": 0.5,
+          "step": 0.1
+        }
+      }
+    },
+    {
+      "run": "shared_ip_20261020_055859",
+      "transitions": 1399,
+      "episodes": 350,
+      "trajectory_records": 350,
+      "done_rows": 350,
+      "done_episode_ids_unique": 350,
+      "trajectory_top_level_fields": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_step_fields": [
+        "action",
+        "contained",
+        "reward",
+        "t"
+      ],
+      "action_counts": {
+        "MONITOR": 886,
+        "BLOCK_IP": 263,
+        "REDIRECT_HONEYPOT": 250
+      },
+      "propensity_values": [
+        0.1,
+        0.8
+      ],
+      "metadata": {
+        "scenario": "shared_ip",
+        "behavior": "eps_greedy",
+        "enforce": "real",
+        "started": "20261020_055859",
+        "ended": "20261020_100645",
+        "max_steps": 10,
+        "step_delay": 6.0,
+        "episode_gap": 8.0,
+        "seed": 1,
+        "state_fields": [
+          "risk_score",
+          "req_rate",
+          "error_ratio",
+          "alerts_60s",
+          "high_crit_60s",
+          "n_attack_types",
+          "unique_paths",
+          "is_blocked",
+          "is_redirected",
+          "benign_health",
+          "benign_overlap",
+          "n_active_src"
+        ],
+        "reward_weights": {
+          "containment": 3.0,
+          "availability": 1.0,
+          "false_positive": 2.0,
+          "latency": 0.3,
+          "resource": 0.2,
+          "persistence": 0.5,
+          "step": 0.1
+        }
+      }
+    },
+    {
+      "run": "shared_ip_20261020_100646",
+      "transitions": 1127,
+      "episodes": 250,
+      "trajectory_records": 250,
+      "done_rows": 250,
+      "done_episode_ids_unique": 250,
+      "trajectory_top_level_fields": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_step_fields": [
+        "action",
+        "contained",
+        "reward",
+        "t"
+      ],
+      "action_counts": {
+        "MONITOR": 371,
+        "REDIRECT_HONEYPOT": 387,
+        "BLOCK_IP": 369
+      },
+      "propensity_values": [
+        0.333333
+      ],
+      "metadata": {
+        "scenario": "shared_ip",
+        "behavior": "uniform",
+        "enforce": "real",
+        "started": "20261020_100646",
+        "ended": "20261020_124306",
+        "max_steps": 10,
+        "step_delay": 6.0,
+        "episode_gap": 8.0,
+        "seed": 1,
+        "state_fields": [
+          "risk_score",
+          "req_rate",
+          "error_ratio",
+          "alerts_60s",
+          "high_crit_60s",
+          "n_attack_types",
+          "unique_paths",
+          "is_blocked",
+          "is_redirected",
+          "benign_health",
+          "benign_overlap",
+          "n_active_src"
+        ],
+        "reward_weights": {
+          "containment": 3.0,
+          "availability": 1.0,
+          "false_positive": 2.0,
+          "latency": 0.3,
+          "resource": 0.2,
+          "persistence": 0.5,
+          "step": 0.1
+        }
+      }
+    }
+  ],
+  "run_count": 6,
+  "transition_count": 7322,
+  "episode_count_by_run_and_episode": 1800,
+  "state_dimension": 12,
+  "columns": [
+    "episode",
+    "step",
+    "scenario",
+    "epsilon",
+    "s_risk_score",
+    "s_req_rate",
+    "s_error_ratio",
+    "s_alerts_60s",
+    "s_high_crit_60s",
+    "s_n_attack_types",
+    "s_unique_paths",
+    "s_is_blocked",
+    "s_is_redirected",
+    "s_benign_health",
+    "s_benign_overlap",
+    "s_n_active_src",
+    "action",
+    "action_name",
+    "propensity",
+    "greedy_action",
+    "reward",
+    "r_containment",
+    "r_availability",
+    "r_false_positive",
+    "r_latency",
+    "r_resource",
+    "r_persistence",
+    "r_step",
+    "contained",
+    "service_up",
+    "is_benign_target",
+    "attacker_active",
+    "resource_cost",
+    "latency_s",
+    "ns_risk_score",
+    "ns_req_rate",
+    "ns_error_ratio",
+    "ns_alerts_60s",
+    "ns_high_crit_60s",
+    "ns_n_attack_types",
+    "ns_unique_paths",
+    "ns_is_blocked",
+    "ns_is_redirected",
+    "ns_benign_health",
+    "ns_benign_overlap",
+    "ns_n_active_src",
+    "done"
+  ],
+  "scenario_counts": {
+    "baseline": 2392,
+    "ip_rotation": 2404,
+    "shared_ip": 2526
+  },
+  "action_counts": {
+    "MONITOR": 3622,
+    "BLOCK_IP": 1840,
+    "REDIRECT_HONEYPOT": 1860
+  },
+  "outcome_counts": {
+    "contained": {
+      "0": 5895,
+      "1": 1427
+    },
+    "service_up": {
+      "1": 5047,
+      "0": 2275
+    },
+    "is_benign_target": {
+      "0": 6053,
+      "1": 1269
+    },
+    "attacker_active": {
+      "0": 5635,
+      "1": 1687
+    },
+    "done": {
+      "0": 5522,
+      "1": 1800
+    }
+  },
+  "combined_results_transition_count": 7322,
+  "combined_results_extra_columns": [
+    "fp_v1",
+    "fp_v2",
+    "reward_v1"
+  ],
+  "combined_results_projection_matches_run_tables": false,
+  "combined_results_common_field_differences": {
+    "reward": 689
+  },
+  "combined_results_unmatched_episode_steps": 0,
+  "online_summary_tables": {
+    "P02_online_summary.csv": [
+      {
+        "policy": "monitor",
+        "n_episodes": "60",
+        "return_mean": "-2.525",
+        "ci95_low": "-2.9083",
+        "ci95_high": "-2.1498",
+        "containment_rate": "0.0",
+        "time_to_contain_mean": "nan",
+        "benign_health_mean": "1.0",
+        "enforce": "real"
+      },
+      {
+        "policy": "block",
+        "n_episodes": "60",
+        "return_mean": "1.839",
+        "ci95_low": "1.4839",
+        "ci95_high": "2.139",
+        "containment_rate": "0.8333",
+        "time_to_contain_mean": "1.78",
+        "benign_health_mean": "1.0",
+        "enforce": "real"
+      },
+      {
+        "policy": "redirect",
+        "n_episodes": "60",
+        "return_mean": "1.517",
+        "ci95_low": "1.1311",
+        "ci95_high": "1.8633",
+        "containment_rate": "0.8667",
+        "time_to_contain_mean": "2.846",
+        "benign_health_mean": "1.0",
+        "enforce": "real"
+      },
+      {
+        "policy": "rule",
+        "n_episodes": "60",
+        "return_mean": "1.4735",
+        "ci95_low": "1.0226",
+        "ci95_high": "1.8873",
+        "containment_rate": "0.85",
+        "time_to_contain_mean": "2.686",
+        "benign_health_mean": "1.0",
+        "enforce": "real"
+      }
+    ],
+    "P03_scenario_tradeoff.csv": [
+      {
+        "scenario": "baseline",
+        "policy": "monitor",
+        "n_episodes": "40",
+        "return_mean": "-2.4875",
+        "ci95_low": "-2.9125",
+        "ci95_high": "-2.0875",
+        "containment_rate": "0.0",
+        "time_to_contain_mean": "nan",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.72",
+        "benign_overlap_mean": "0.078"
+      },
+      {
+        "scenario": "baseline",
+        "policy": "block",
+        "n_episodes": "40",
+        "return_mean": "1.4239",
+        "ci95_low": "0.884",
+        "ci95_high": "1.9192",
+        "containment_rate": "0.7",
+        "time_to_contain_mean": "1.679",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.65",
+        "benign_overlap_mean": "0.019"
+      },
+      {
+        "scenario": "baseline",
+        "policy": "redirect",
+        "n_episodes": "40",
+        "return_mean": "1.5515",
+        "ci95_low": "1.1065",
+        "ci95_high": "1.9866",
+        "containment_rate": "0.875",
+        "time_to_contain_mean": "2.857",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.75",
+        "benign_overlap_mean": "0.087"
+      },
+      {
+        "scenario": "baseline",
+        "policy": "rule",
+        "n_episodes": "40",
+        "return_mean": "1.6975",
+        "ci95_low": "1.2584",
+        "ci95_high": "2.1275",
+        "containment_rate": "0.875",
+        "time_to_contain_mean": "2.571",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.75",
+        "benign_overlap_mean": "0.069"
+      },
+      {
+        "scenario": "baseline",
+        "policy": "rule_overlap",
+        "n_episodes": "40",
+        "return_mean": "1.8436",
+        "ci95_low": "1.4103",
+        "ci95_high": "2.2441",
+        "containment_rate": "0.9",
+        "time_to_contain_mean": "2.417",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.8",
+        "benign_overlap_mean": "0.044"
+      },
+      {
+        "scenario": "shared_ip",
+        "policy": "monitor",
+        "n_episodes": "40",
+        "return_mean": "-2.35",
+        "ci95_low": "-2.7625",
+        "ci95_high": "-1.9625",
+        "containment_rate": "0.0",
+        "time_to_contain_mean": "nan",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.6",
+        "benign_overlap_mean": "0.066"
+      },
+      {
+        "scenario": "shared_ip",
+        "policy": "block",
+        "n_episodes": "40",
+        "return_mean": "-4.2287",
+        "ci95_low": "-6.0437",
+        "ci95_high": "-2.5362",
+        "containment_rate": "0.725",
+        "time_to_contain_mean": "1.483",
+        "false_positive_rate": "1.0",
+        "benign_health_mean": "0.0",
+        "n_active_src_mean": "0.65",
+        "benign_overlap_mean": "0.025"
+      },
+      {
+        "scenario": "shared_ip",
+        "policy": "redirect",
+        "n_episodes": "40",
+        "return_mean": "-3.9837",
+        "ci95_low": "-5.4587",
+        "ci95_high": "-2.6411",
+        "containment_rate": "0.875",
+        "time_to_contain_mean": "2.686",
+        "false_positive_rate": "1.0",
+        "benign_health_mean": "0.0",
+        "n_active_src_mean": "0.8",
+        "benign_overlap_mean": "0.075"
+      },
+      {
+        "scenario": "shared_ip",
+        "policy": "rule",
+        "n_episodes": "40",
+        "return_mean": "-3.7143",
+        "ci95_low": "-4.9691",
+        "ci95_high": "-2.4907",
+        "containment_rate": "0.875",
+        "time_to_contain_mean": "2.657",
+        "false_positive_rate": "1.0",
+        "benign_health_mean": "0.02",
+        "n_active_src_mean": "0.75",
+        "benign_overlap_mean": "0.075"
+      },
+      {
+        "scenario": "shared_ip",
+        "policy": "rule_overlap",
+        "n_episodes": "40",
+        "return_mean": "-3.8536",
+        "ci95_low": "-5.248",
+        "ci95_high": "-2.5015",
+        "containment_rate": "0.85",
+        "time_to_contain_mean": "2.647",
+        "false_positive_rate": "1.0",
+        "benign_health_mean": "0.0267",
+        "n_active_src_mean": "0.72",
+        "benign_overlap_mean": "0.065"
+      },
+      {
+        "scenario": "ip_rotation",
+        "policy": "monitor",
+        "n_episodes": "40",
+        "return_mean": "-2.45",
+        "ci95_low": "-2.95",
+        "ci95_high": "-1.9625",
+        "containment_rate": "0.0",
+        "time_to_contain_mean": "nan",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.62",
+        "benign_overlap_mean": "0.072"
+      },
+      {
+        "scenario": "ip_rotation",
+        "policy": "block",
+        "n_episodes": "40",
+        "return_mean": "1.5962",
+        "ci95_low": "1.0862",
+        "ci95_high": "2.0612",
+        "containment_rate": "0.725",
+        "time_to_contain_mean": "1.483",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.65",
+        "benign_overlap_mean": "0.02"
+      },
+      {
+        "scenario": "ip_rotation",
+        "policy": "redirect",
+        "n_episodes": "40",
+        "return_mean": "1.5988",
+        "ci95_low": "1.1412",
+        "ci95_high": "2.0185",
+        "containment_rate": "0.875",
+        "time_to_contain_mean": "2.743",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.8",
+        "benign_overlap_mean": "0.08"
+      },
+      {
+        "scenario": "ip_rotation",
+        "policy": "rule",
+        "n_episodes": "40",
+        "return_mean": "1.6753",
+        "ci95_low": "1.2421",
+        "ci95_high": "2.1128",
+        "containment_rate": "0.875",
+        "time_to_contain_mean": "2.657",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.8",
+        "benign_overlap_mean": "0.072"
+      },
+      {
+        "scenario": "ip_rotation",
+        "policy": "rule_overlap",
+        "n_episodes": "40",
+        "return_mean": "1.7203",
+        "ci95_low": "1.2726",
+        "ci95_high": "2.1455",
+        "containment_rate": "0.875",
+        "time_to_contain_mean": "2.571",
+        "false_positive_rate": "0.0",
+        "benign_health_mean": "1.0",
+        "n_active_src_mean": "0.78",
+        "benign_overlap_mean": "0.076"
+      }
+    ]
+  },
+  "archive_inventory": [
+    {
+      "path": "SOC-RL-review/code/analyze_offline.py",
+      "bytes": 8546
+    },
+    {
+      "path": "SOC-RL-review/code/benign_traffic.py",
+      "bytes": 4177
+    },
+    {
+      "path": "SOC-RL-review/code/collect_api_v2.py",
+      "bytes": 9696
+    },
+    {
+      "path": "SOC-RL-review/code/export_model.py",
+      "bytes": 4020
+    },
+    {
+      "path": "SOC-RL-review/code/offline_rl_baselines.py",
+      "bytes": 6601
+    },
+    {
+      "path": "SOC-RL-review/code/patch_redirect.py",
+      "bytes": 3734
+    },
+    {
+      "path": "SOC-RL-review/code/rl_evaluate.py",
+      "bytes": 12719
+    },
+    {
+      "path": "SOC-RL-review/code/rl_inspect.py",
+      "bytes": 4089
+    },
+    {
+      "path": "SOC-RL-review/code/run_all.sh",
+      "bytes": 5834
+    },
+    {
+      "path": "SOC-RL-review/code/run_policy_online.py",
+      "bytes": 10992
+    },
+    {
+      "path": "SOC-RL-review/code/run_scenarios.py",
+      "bytes": 8928
+    },
+    {
+      "path": "SOC-RL-review/code/scenario_attack.sh",
+      "bytes": 5477
+    },
+    {
+      "path": "SOC-RL-review/code/scenario_lib.py",
+      "bytes": 12099
+    },
+    {
+      "path": "SOC-RL-review/code/soc_api.py",
+      "bytes": 7870
+    },
+    {
+      "path": "SOC-RL-review/code/soc_defense_env.py",
+      "bytes": 9821
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/baseline_20261019_190201/meta.json",
+      "bytes": 1054
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/baseline_20261019_190201/trajectories.jsonl",
+      "bytes": 93658
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/baseline_20261019_190201/transitions.csv",
+      "bytes": 304701
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/baseline_20261019_221038/meta.json",
+      "bytes": 1051
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/baseline_20261019_221038/trajectories.jsonl",
+      "bytes": 73589
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/baseline_20261019_221038/transitions.csv",
+      "bytes": 250729
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_145822/meta.json",
+      "bytes": 1123
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_145822/trajectories.jsonl",
+      "bytes": 93363
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_145822/transitions.csv",
+      "bytes": 306365
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_201556/meta.json",
+      "bytes": 1120
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_201556/trajectories.jsonl",
+      "bytes": 76372
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_201556/transitions.csv",
+      "bytes": 265091
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_055859/meta.json",
+      "bytes": 1055
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_055859/trajectories.jsonl",
+      "bytes": 97763
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_055859/transitions.csv",
+      "bytes": 321338
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_100646/meta.json",
+      "bytes": 1052
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_100646/trajectories.jsonl",
+      "bytes": 78000
+    },
+    {
+      "path": "SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_100646/transitions.csv",
+      "bytes": 268377
+    },
+    {
+      "path": "SOC-RL-review/dataset/STATS.txt",
+      "bytes": 388
+    },
+    {
+      "path": "SOC-RL-review/dataset_card.md",
+      "bytes": 3745
+    },
+    {
+      "path": "SOC-RL-review/documentation/dataset_card.md",
+      "bytes": 3745
+    },
+    {
+      "path": "SOC-RL-review/documentation/DATA_DICTIONARY.md",
+      "bytes": 3511
+    },
+    {
+      "path": "SOC-RL-review/documentation/FINAL_COLLECT.md",
+      "bytes": 5041
+    },
+    {
+      "path": "SOC-RL-review/documentation/LICENSE",
+      "bytes": 1619
+    },
+    {
+      "path": "SOC-RL-review/documentation/PAPER2_START.md",
+      "bytes": 5677
+    },
+    {
+      "path": "SOC-RL-review/documentation/README.md",
+      "bytes": 2514
+    },
+    {
+      "path": "SOC-RL-review/documentation/SCENARIOS.md",
+      "bytes": 5665
+    },
+    {
+      "path": "SOC-RL-review/LICENSE",
+      "bytes": 1619
+    },
+    {
+      "path": "SOC-RL-review/MANIFEST.txt",
+      "bytes": 2051
+    },
+    {
+      "path": "SOC-RL-review/README.md",
+      "bytes": 2493
+    },
+    {
+      "path": "SOC-RL-review/reproduce.sh",
+      "bytes": 3959
+    },
+    {
+      "path": "SOC-RL-review/results/baselines_values.csv",
+      "bytes": 378
+    },
+    {
+      "path": "SOC-RL-review/results/fig_offline_rl.png",
+      "bytes": 122989
+    },
+    {
+      "path": "SOC-RL-review/results/fig_ope_vs_online.png",
+      "bytes": 114898
+    },
+    {
+      "path": "SOC-RL-review/results/fig_scenarios.png",
+      "bytes": 128920
+    },
+    {
+      "path": "SOC-RL-review/results/fig_topology.png",
+      "bytes": 275980
+    },
+    {
+      "path": "SOC-RL-review/results/fqe_values.csv",
+      "bytes": 219
+    },
+    {
+      "path": "SOC-RL-review/results/P02_online_summary.csv",
+      "bytes": 322
+    },
+    {
+      "path": "SOC-RL-review/results/P03_scenario_tradeoff.csv",
+      "bytes": 1285
+    },
+    {
+      "path": "SOC-RL-review/results/transitions.csv",
+      "bytes": 1781329
+    }
+  ]
+}

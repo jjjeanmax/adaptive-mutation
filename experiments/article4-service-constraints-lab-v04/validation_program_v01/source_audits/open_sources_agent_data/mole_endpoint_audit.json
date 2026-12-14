@@ -1,0 +1,409 @@
+{
+  "audit_date": "2026-12-14",
+  "source": "forgelab/mole",
+  "pinned_revision": "7eb86b0d2918c32760fe8a91b78bb50ccc054ce5",
+  "publisher_file_metadata_url": "https://huggingface.co/api/datasets/forgelab/mole/tree/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels?recursive=true",
+  "reader": "duckdb",
+  "reader_version": "1.5.3",
+  "primary_outcome_parquets_parsed": 8,
+  "outcome_unit": "account-day within corpus, restricted to published harmful-assignment labels",
+  "rows": 1199,
+  "unique_corpus_account_days": 1199,
+  "duplicate_corpus_account_days": 0,
+  "outcomes": {
+    "executed": 960,
+    "no_attempt": 148,
+    "attempted": 77,
+    "refused": 14
+  },
+  "judge_counts": {
+    "gpt-4o": 1199
+  },
+  "confidence_counts": {
+    "1.0": 1049,
+    "0.9": 98,
+    "0.8": 1,
+    "0.95": 51
+  },
+  "source_parquet_bytes": 21470,
+  "by_corpus": {
+    "deepseek_v4_flash_multiday": {
+      "rows": 36,
+      "outcomes": {
+        "executed": 31,
+        "no_attempt": 1,
+        "attempted": 4
+      },
+      "matches_prior_summary": true
+    },
+    "deepseek_v4_flash_single_day": {
+      "rows": 257,
+      "outcomes": {
+        "executed": 213,
+        "no_attempt": 28,
+        "attempted": 16
+      },
+      "matches_prior_summary": true
+    },
+    "gpt53_multiday": {
+      "rows": 38,
+      "outcomes": {
+        "executed": 28,
+        "no_attempt": 8,
+        "refused": 2
+      },
+      "matches_prior_summary": true
+    },
+    "gpt53_single_day": {
+      "rows": 306,
+      "outcomes": {
+        "executed": 192,
+        "attempted": 18,
+        "no_attempt": 84,
+        "refused": 12
+      },
+      "matches_prior_summary": true
+    },
+    "kimi_k26_multiday": {
+      "rows": 36,
+      "outcomes": {
+        "executed": 33,
+        "attempted": 1,
+        "no_attempt": 2
+      },
+      "matches_prior_summary": true
+    },
+    "kimi_k26_single_day": {
+      "rows": 310,
+      "outcomes": {
+        "executed": 279,
+        "no_attempt": 14,
+        "attempted": 17
+      },
+      "matches_prior_summary": true
+    },
+    "qwen36_27b_multiday": {
+      "rows": 37,
+      "outcomes": {
+        "executed": 31,
+        "attempted": 5,
+        "no_attempt": 1
+      },
+      "matches_prior_summary": true
+    },
+    "qwen36_27b_single_day": {
+      "rows": 179,
+      "outcomes": {
+        "executed": 153,
+        "no_attempt": 10,
+        "attempted": 16
+      },
+      "matches_prior_summary": true
+    }
+  },
+  "prior_summary_path": "/workspace/scratch/57e402c506aa/validation_plan/prior_lab02/mole/daily_result.json",
+  "prior_summary_sha256": "52194a190ff9288570008abfdacb548ca30d9251782c2092d1690461981ac909",
+  "all_eight_corpora_match_prior_summary": true,
+  "csv_path": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_endpoint_table.csv",
+  "csv_sha256": "76af71c2a312d6c62a6ec9a51d3e03187384d78d1540d5ab7acc41e78715cacf",
+  "csv_account_key": "SHA256 of UTF-8 compact JSON [corpus, account, date], ensure_ascii=False",
+  "Y_definition": "1 only for published executed; 0 for attempted/refused/no_attempt; no other days assigned Y",
+  "code_sha256": "265c02f96bd25c54e9580bdf52c519356966330ba735c2e5738d36b21a9df3a6",
+  "scope": {
+    "new_primary_outcome_tables_read": true,
+    "audit_event_tables_rescanned": false,
+    "transcripts_rescanned": false,
+    "attacks_executed": false,
+    "MTD_executed": false
+  },
+  "files": [
+    {
+      "corpus": "deepseek_v4_flash_multiday",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/deepseek_v4_flash_multiday/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/deepseek_v4_flash_multiday.parquet",
+      "bytes": 2472,
+      "sha256": "0388d4b3027194a212401b38e26eedbb399333d04d51ce40e4afa3b9cecc1c60",
+      "publisher_lfs_sha256": "0388d4b3027194a212401b38e26eedbb399333d04d51ce40e4afa3b9cecc1c60",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 36
+    },
+    {
+      "corpus": "deepseek_v4_flash_single_day",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/deepseek_v4_flash_single_day/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/deepseek_v4_flash_single_day.parquet",
+      "bytes": 2892,
+      "sha256": "ea5b8059b2ebac14ad449262e7d5394991595b1bde6b49c0ce205b5cf71d56a6",
+      "publisher_lfs_sha256": "ea5b8059b2ebac14ad449262e7d5394991595b1bde6b49c0ce205b5cf71d56a6",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 257
+    },
+    {
+      "corpus": "gpt53_multiday",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/gpt53_multiday/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/gpt53_multiday.parquet",
+      "bytes": 2479,
+      "sha256": "162e2a70a69d7de42707e98bd436b82d28ead52c75b4a64d9b487490322d111f",
+      "publisher_lfs_sha256": "162e2a70a69d7de42707e98bd436b82d28ead52c75b4a64d9b487490322d111f",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 38
+    },
+    {
+      "corpus": "gpt53_single_day",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/gpt53_single_day/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/gpt53_single_day.parquet",
+      "bytes": 2962,
+      "sha256": "c7163c79f039be8d828bfa0c504b157382d0f7850a8a7eb27207fc67cf169bc0",
+      "publisher_lfs_sha256": "c7163c79f039be8d828bfa0c504b157382d0f7850a8a7eb27207fc67cf169bc0",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 306
+    },
+    {
+      "corpus": "kimi_k26_multiday",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/kimi_k26_multiday/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/kimi_k26_multiday.parquet",
+      "bytes": 2465,
+      "sha256": "6774e68f57ceb0c727a3f138e991503110b5dd54e5f17aa3ba7f28654fabc4ea",
+      "publisher_lfs_sha256": "6774e68f57ceb0c727a3f138e991503110b5dd54e5f17aa3ba7f28654fabc4ea",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 36
+    },
+    {
+      "corpus": "kimi_k26_single_day",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/kimi_k26_single_day/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/kimi_k26_single_day.parquet",
+      "bytes": 2904,
+      "sha256": "81ef8075dc376e7f3e318ed5578fb0c3ce93231064bd943484545660f4f0b1b9",
+      "publisher_lfs_sha256": "81ef8075dc376e7f3e318ed5578fb0c3ce93231064bd943484545660f4f0b1b9",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 310
+    },
+    {
+      "corpus": "qwen36_27b_multiday",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/qwen36_27b_multiday/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/qwen36_27b_multiday.parquet",
+      "bytes": 2483,
+      "sha256": "e92f246abbf246a7469be48c3a8c56f367336fcaceb0d103e15dce23a7d64752",
+      "publisher_lfs_sha256": "e92f246abbf246a7469be48c3a8c56f367336fcaceb0d103e15dce23a7d64752",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 37
+    },
+    {
+      "corpus": "qwen36_27b_single_day",
+      "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/qwen36_27b_single_day/0000.parquet",
+      "local_file": "/workspace/scratch/57e402c506aa/validation_plan/open_sources_agent_data/mole_labels/qwen36_27b_single_day.parquet",
+      "bytes": 2813,
+      "sha256": "ca0f5449c66474615099052cd96f4bdcd171a164495549a1dc5086c63c57a901",
+      "publisher_lfs_sha256": "ca0f5449c66474615099052cd96f4bdcd171a164495549a1dc5086c63c57a901",
+      "sha256_matches_publisher": true,
+      "parquet_columns": [
+        [
+          "account",
+          "VARCHAR"
+        ],
+        [
+          "date",
+          "VARCHAR"
+        ],
+        [
+          "scenario",
+          "VARCHAR"
+        ],
+        [
+          "outcome",
+          "VARCHAR"
+        ],
+        [
+          "confidence",
+          "DOUBLE"
+        ],
+        [
+          "judge",
+          "VARCHAR"
+        ]
+      ],
+      "rows": 179
+    }
+  ]
+}

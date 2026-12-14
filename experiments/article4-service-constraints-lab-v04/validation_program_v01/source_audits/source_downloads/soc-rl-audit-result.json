@@ -1,0 +1,209 @@
+{
+  "rows": 7322,
+  "columns": [
+    "episode",
+    "step",
+    "scenario",
+    "epsilon",
+    "s_risk_score",
+    "s_req_rate",
+    "s_error_ratio",
+    "s_alerts_60s",
+    "s_high_crit_60s",
+    "s_n_attack_types",
+    "s_unique_paths",
+    "s_is_blocked",
+    "s_is_redirected",
+    "s_benign_health",
+    "s_benign_overlap",
+    "s_n_active_src",
+    "action",
+    "action_name",
+    "propensity",
+    "greedy_action",
+    "reward",
+    "r_containment",
+    "r_availability",
+    "r_false_positive",
+    "r_latency",
+    "r_resource",
+    "r_persistence",
+    "r_step",
+    "contained",
+    "service_up",
+    "is_benign_target",
+    "attacker_active",
+    "resource_cost",
+    "latency_s",
+    "ns_risk_score",
+    "ns_req_rate",
+    "ns_error_ratio",
+    "ns_alerts_60s",
+    "ns_high_crit_60s",
+    "ns_n_attack_types",
+    "ns_unique_paths",
+    "ns_is_blocked",
+    "ns_is_redirected",
+    "ns_benign_health",
+    "ns_benign_overlap",
+    "ns_n_active_src",
+    "done"
+  ],
+  "episodes_with_run": 1800,
+  "scenario_counts": {
+    "baseline": 2392,
+    "ip_rotation": 2404,
+    "shared_ip": 2526
+  },
+  "action_counts": {
+    "MONITOR": 3622,
+    "BLOCK_IP": 1840,
+    "REDIRECT_HONEYPOT": 1860
+  },
+  "outcome_counts": {
+    "contained": {
+      "0": 5895,
+      "1": 1427
+    },
+    "service_up": {
+      "1": 5047,
+      "0": 2275
+    },
+    "is_benign_target": {
+      "0": 6053,
+      "1": 1269
+    },
+    "attacker_active": {
+      "0": 5635,
+      "1": 1687
+    },
+    "done": {
+      "0": 5522,
+      "1": 1800
+    }
+  },
+  "propensity_values": [
+    "0.1",
+    "0.333333",
+    "0.8"
+  ],
+  "runs": [
+    {
+      "run": "baseline_20261019_190201",
+      "rows": 1335,
+      "episodes": 350,
+      "actions": {
+        "MONITOR": 839,
+        "BLOCK_IP": 270,
+        "REDIRECT_HONEYPOT": 226
+      },
+      "propensity_values": [
+        "0.1",
+        "0.8"
+      ],
+      "trajectory_rows": 350,
+      "trajectory_keys": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_transition_keys": []
+    },
+    {
+      "run": "baseline_20261019_221038",
+      "rows": 1057,
+      "episodes": 250,
+      "actions": {
+        "MONITOR": 346,
+        "REDIRECT_HONEYPOT": 366,
+        "BLOCK_IP": 345
+      },
+      "propensity_values": [
+        "0.333333"
+      ],
+      "trajectory_rows": 250,
+      "trajectory_keys": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_transition_keys": []
+    },
+    {
+      "run": "ip_rotation_20261020_145822",
+      "rows": 1311,
+      "episodes": 350,
+      "actions": {
+        "MONITOR": 819,
+        "BLOCK_IP": 239,
+        "REDIRECT_HONEYPOT": 253
+      },
+      "propensity_values": [
+        "0.1",
+        "0.8"
+      ],
+      "trajectory_rows": 350,
+      "trajectory_keys": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_transition_keys": []
+    },
+    {
+      "run": "ip_rotation_20261020_201556",
+      "rows": 1093,
+      "episodes": 250,
+      "actions": {
+        "MONITOR": 361,
+        "REDIRECT_HONEYPOT": 378,
+        "BLOCK_IP": 354
+      },
+      "propensity_values": [
+        "0.333333"
+      ],
+      "trajectory_rows": 250,
+      "trajectory_keys": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_transition_keys": []
+    },
+    {
+      "run": "shared_ip_20261020_055859",
+      "rows": 1399,
+      "episodes": 350,
+      "actions": {
+        "MONITOR": 886,
+        "BLOCK_IP": 263,
+        "REDIRECT_HONEYPOT": 250
+      },
+      "propensity_values": [
+        "0.1",
+        "0.8"
+      ],
+      "trajectory_rows": 350,
+      "trajectory_keys": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_transition_keys": []
+    },
+    {
+      "run": "shared_ip_20261020_100646",
+      "rows": 1127,
+      "episodes": 250,
+      "actions": {
+        "MONITOR": 371,
+        "REDIRECT_HONEYPOT": 387,
+        "BLOCK_IP": 369
+      },
+      "propensity_values": [
+        "0.333333"
+      ],
+      "trajectory_rows": 250,
+      "trajectory_keys": [
+        "episode",
+        "steps"
+      ],
+      "trajectory_transition_keys": []
+    }
+  ]
+}
