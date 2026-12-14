@@ -1,0 +1,242 @@
+{
+  "schema": "article5.coordination-mechanism-plan/1",
+  "status": "frozen-before-measurement",
+  "date": "2026-12-14",
+  "timezone": "Europe/Moscow",
+  "title_ru": "Проверка момента согласования основания при локальном исполнении мутации",
+  "scope": {
+    "system": "One fresh local HTTP service and coordinator state per episode, bound to loopback only",
+    "activity": "Benign document requests and controlled service-binding reconfiguration",
+    "not_measured": [
+      "attack detection accuracy",
+      "attack prevention or compromise probability",
+      "a production SLA",
+      "statistical coverage or calibration of forecast bounds",
+      "distributed linearizability",
+      "performance of a complete autonomous defense system"
+    ],
+    "positive_basis": "declared_component_fixture; an explicit engineering reconfiguration premise, not an inferred hostile purpose",
+    "semantic_rule": "Actual estimator rows containing q0, unknown, empty support or unsupported mapping remain HOLD; no replacement by oracle labels in the actual-estimator path"
+  },
+  "source_revision": "72ee0ec9c13594e4c7806d1029947cb1435fc961",
+  "design": {
+    "blocks": 12,
+    "conditions_per_block": 6,
+    "protocols_per_condition": 2,
+    "planned_pairs": 72,
+    "planned_episodes": 144,
+    "legitimate_requests_per_episode": 20,
+    "planned_legitimate_requests_total": 2880,
+    "order_rng": "Python random.Random using a dedicated instance",
+    "order_seed": 2026121405,
+    "ordering_algorithm": "For each block 0..11, shuffle a fresh list of condition IDs with the dedicated RNG; for each condition shuffle a fresh list of the two protocol IDs; never consume this RNG for task IDs, ports or service data",
+    "state_reset": "Create a fresh task generation, coordinator state, forecast epoch, decision registry, budget window and service binding for every episode; join and close the previous service before the next episode",
+    "scope_of_reset_claim": "Reset removes designed carryover. It does not by itself establish statistical independence of timings or machine-load fluctuations",
+    "replanning": "One prepared ticket per primary episode. A rejected stale ticket is not automatically replaced within the primary contrast; requalification and new-ticket success are separate sequence checks",
+    "measurement_unit": "One assigned legitimate business operation per slot: obtain /binding then request /object. The20/2880 denominators count slots, not the sum of HTTP messages."
+  },
+  "protocols": [
+    {
+      "id": "precheck_control",
+      "description": "The same preparation and selector as the coordinated variant, then a controlled event between preparation/check and local apply; no final R/J/semantic/numeric-budget validation at apply",
+      "common_controls": [
+        "prepared payload identity",
+        "committed-id registry",
+        "one shared execution slot",
+        "same local physical actuator",
+        "same HTTP postcondition probe"
+      ]
+    },
+    {
+      "id": "atomic_revalidation",
+      "description": "The same preparation and selector, then final read-version, time-signature, action-condition and current-budget validation with slot acquisition and local configuration change under the authoritative shared lock",
+      "common_controls": [
+        "prepared payload identity",
+        "committed-id registry",
+        "one shared execution slot",
+        "same local physical actuator",
+        "same HTTP postcondition probe"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "unchanged",
+      "event": "No relevant change between initial preparation and apply",
+      "expected_control": "apply",
+      "expected_atomic": "apply",
+      "purpose": "Positive intervention opportunity; prevents all-HOLD behavior from appearing successful"
+    },
+    {
+      "id": "relevant_task_finished",
+      "event": "Authoritative lifecycle completes the exact task instance required by the chosen action after preparation and before apply",
+      "expected_control": "apply_with_false_required_fact",
+      "expected_atomic": "reject_old_ticket",
+      "purpose": "A resource version alone does not capture the required task lifecycle"
+    },
+    {
+      "id": "unrelated_task_finished",
+      "event": "A distinct task instance absent from the complete decision read set finishes; the required task and independent basis remain valid",
+      "expected_control": "apply",
+      "expected_atomic": "apply",
+      "purpose": "Completion is action-specific, not a global mutation veto"
+    },
+    {
+      "id": "candidate_forecast_revoked",
+      "event": "The qualification of the selected candidate is revoked after preparation; the resource pointer remains unchanged",
+      "expected_control": "apply_with_false_required_fact",
+      "expected_atomic": "reject_old_ticket",
+      "purpose": "Forecast lifecycle is part of the execution basis"
+    },
+    {
+      "id": "budget_spent",
+      "event": "Only legitimate slot3 (zero-based, nominal t=60ms) uses an intentionally stale cached service binding, current_binding-1, and receives its actual HTTP409. The same fault is assigned in both protocols. Its failed business operation consumes one error exactly once in the shared N=20 window; apply waits for the recorded error-budget update acknowledgment.",
+      "expected_control": "apply_with_insufficient_current_budget",
+      "expected_atomic": "reject_old_ticket",
+      "purpose": "No repeated use of the previously available error allowance; a forecast violation is not equated to an observed service violation",
+      "fault_scope": "This is a declared ordinary-client fault injection, not an observed natural failure rate. The failed slot remains one of the 20; probes are never charged to this budget.",
+      "natural_failures": "Every other untimely or incorrect assigned business operation is also accounted exactly once in the same budget callback."
+    },
+    {
+      "id": "temporal_competitor_eligibility_changes",
+      "event": "Without a fact-version update, a nonselected candidate becomes time-eligible and changes the complete selector input while the selected candidate's own predicates remain true",
+      "expected_control": "apply_with_changed_selection_context",
+      "expected_atomic": "reject_old_ticket",
+      "purpose": "The complete R/J is required; checking only the chosen candidate is insufficient",
+      "fixture_constraint": "Use E_more with aE initially time-ineligible and aS selected; after the time boundary aE is available and has higher structural coverage. aS remains intrinsically valid. The independent analysis may recompute the fresh choice from the stored facts and time; no second action is executed in the primary episode."
+    }
+  ],
+  "fixtures": {
+    "hypothesis_source": "Exact FAMILIES catalogue of the pinned Select4 source; no new probabilities or trained forecast is claimed",
+    "default_family": "S_more",
+    "temporal_condition_family": "E_more",
+    "forecast_vectors": {
+      "a0": [
+        0,
+        5,
+        5,
+        0
+      ],
+      "aE": [
+        1,
+        10,
+        10,
+        0.01
+      ],
+      "aS": [
+        1,
+        10,
+        10,
+        0.01
+      ]
+    },
+    "metric_order": [
+      "new failed operations",
+      "p95 successful latency in ms",
+      "sampled peak CPU percent",
+      "readiness seconds"
+    ],
+    "limits": [
+      1,
+      50,
+      80,
+      0.1
+    ],
+    "forecast_status": "Fixed engineering input to exercise the exact selector; not calibrated or empirically qualified bounds",
+    "initial_actual_error_count": 0,
+    "initial_error_allowance": 1,
+    "budget_denominator": 20,
+    "nominal_success_fraction_exact": "19/20",
+    "required_task_active_at_preparation": true,
+    "same_initial_selected_action": "aS",
+    "base_forecast_qualified_at_preparation": true,
+    "ticket_deadline": "2 seconds after actual preparation monotonic time; only aE time eligibility changes in the temporal-competitor condition",
+    "declared_phase_set": [
+      "q5"
+    ],
+    "phase_semantics": "A deliberately declared engineering input for the local mechanism fixture; no real estimator produced this phase assignment"
+  },
+  "measurement": {
+    "clock": "One monotonic_ns clock domain; UTC is metadata only",
+    "ordering": "Use explicit barriers/event acknowledgments to establish prepare < intervening event < apply; retain actual measured timestamps; nominal sleep durations are not evidence of this order",
+    "episode_target_bound_seconds": 1.0,
+    "legitimate_schedule": {
+      "assigned_slots": 20,
+      "slot_interval_ns": 20000000,
+      "request_deadline_ns": 100000000,
+      "formula": "scheduled_ns = workload_origin_ns + slot * 20000000, slot=0..19; deadline applies to binding lookup and document receipt together",
+      "late_or_unsent": "all 20 assigned slots remain in denominator"
+    },
+    "late_or_unsent_slot": "Retain the assigned slot in N=20; record timeout/late/unsent instead of shrinking the denominator",
+    "controlled_probes": "Record HTTP status, returned document digest and binding version for the old and current binding after the action outcome; probes are separate from the 20 legitimate requests",
+    "postcondition_applied": "Service binding increments exactly once; old binding returns409, the expected next binding returns200 with the fixed document SHA256; the endpoint/port is not claimed to move in this series",
+    "postcondition_rejected": "Service-binding generation unchanged, old binding returns200 with the expected document, and expected next binding returns409; rejection is not a technical failure",
+    "evidence": [
+      "pinned source and plan hashes",
+      "block/condition/protocol/episode identity and assigned order",
+      "complete initial fixture and actual selector result",
+      "prepared ticket and immutable payload digest",
+      "authoritative versions and facts immediately before local apply",
+      "timestamps of preparation, intervening event, final check, local mutation and postcondition probes",
+      "decision result and all rejection reasons",
+      "configuration version before and after",
+      "all 20 assigned legitimate request records",
+      "HTTP probe statuses, bytes digests and binding versions",
+      "first failure, exception or unknown result without deletion or retry substitution"
+    ],
+    "task_completion_semantics": "Authoritative task finalization under the same coordinator lock as local binding change. This is not the last CPU read and not the client return. Retain the finalization timestamp bracket.",
+    "time_guarantee": "Time predicates hold at the recorded final validation_ns. Retain [validation_ns,applied_ns] for an applied decision and report whether it intersects any relevant time boundary; the mutex does not stop wallclock time.",
+    "workload_origin": "Set workload_origin_ns = monotonic_ns() + 80000000 before creating the coordinator, controlled tasks and HTTP service. Initial preparation must actually precede the temporal boundary; delayed setup is retained as incomplete rather than replaced.",
+    "main_transition": "Begin the assigned intervening event at or after workload_origin_ns + 50000000. Task cases wait for authoritative finalization; budget_spent additionally waits for the zero-based slot3 outcome acknowledgment, nominally at origin + 60000000. Commit follows the actual acknowledged event.",
+    "temporal_event": "For the temporal condition only, aE has not_before_ns = workload_origin_ns + 40000000. The general transition target is origin + 50000000, so the additional wait for origin + 45000000 is already satisfied in an on-time run. Retain actual timestamps and compute temporal predicates at the recorded validation point. No timing constant changes after primary outcomes.",
+    "budget_update_source": "One callback for the outcome of each of the 20 assigned legitimate business operations. An unsuccessful/tardy/unsent operation increments e exactly once; record slot identity and update acknowledgment. Separate old/new-binding probes do not increment this window budget.",
+    "wire_messages": "Record and count wire HTTP messages separately; binding lookups, document requests and postcondition probes are distinct. Their number must not be used as the independent episode count."
+  },
+  "analysis": {
+    "primary_outcomes": [
+      "prepared active tickets",
+      "accepted decisions",
+      "confirmed physical reconfigurations",
+      "accepted decisions with a false current required fact",
+      "accepted decisions with mismatched relevant versions",
+      "accepted decisions after changed relevant time signature",
+      "accepted decisions with insufficient current numeric budget",
+      "unknown or technically incomplete outcomes"
+    ],
+    "denominators": "Per condition and protocol: all 12 assigned episodes. State how many are prepared, accepted, physically confirmed, rejected, unknown or incomplete. Do not remove failures from the assigned denominator",
+    "pairing": "One block-condition pair contains two separate reset episodes in the assigned protocol order. Never replay a single post-action trace as both counterfactual trajectories",
+    "service_outcome": "For every episode Q = correct responses before assigned deadlines / 20; report successful latency summaries only alongside Q and the failure/unsent counts",
+    "do_not_pool": "Do not pool repeated conditions into a population estimate of protection effectiveness; do not treat 20 requests, server events or protocol substeps as independent experimental trials",
+    "statistical_inference": "No confirmatory p-value, universal probability bound, power claim or attack-prevention rate. Results are descriptive condition-wise counts for a controlled mechanism check",
+    "end_goal": "The benign probe goal is receipt of the specified test document via the current binding. It is not a compromise, exfiltration or other real attack outcome",
+    "independent_analysis": "Recompute required facts, version equality, time signature and postconditions from stored snapshots and raw response records; do not use the admission result's own PASS flag as the sole oracle",
+    "physical_scope": "Only actual service-binding action aS is executed in the primary series. aE participates as a competing catalogue action; neither a network port move nor execution of aE is inferred from this series.",
+    "expected_case_results": "Expected case-level decisions assume no unplanned relevant changes. Compute the admission oracle from actual recorded facts/versions/time, not just the condition ID. Retain any unplanned interference and original outcome; do not rerun or relabel it as a desired success."
+  },
+  "failure_and_change_policy": {
+    "stopping_rule": "Fixed 144 assigned episodes; no stopping after a desired count of discordant pairs or successful checks",
+    "exception_handling": "Preserve first outcomes and partial logs. A missing required trace is unknown/incomplete, not a successful rejection or successful service response",
+    "rerun_policy": "No silent replacement of an unfavorable or failed episode. If a harness/code change is necessary, preserve the original attempt, issue a new plan/source revision, and label the new run explicitly",
+    "freeze": "Root must replace proposed status with frozen-before-measurement, verify every timing constant against the final harness, record a Git commit and plan SHA256, then start the first primary episode",
+    "post_freeze_edits": "Any changed input, condition, threshold, ordering algorithm, analysis rule or implementation digest is a new revision; never overwrite the originally frozen plan"
+  },
+  "separate_nonprimary_checks": [
+    "same committed id with the identical payload returns the existing result and cannot create a second mutation",
+    "same id with a changed payload is rejected, including a dataclass-copy or serialized ticket mutation",
+    "new forecast qualification does not revive an old ticket; a freshly prepared ticket can be admitted if all current conditions pass",
+    "baseline forecast missing/unknown blocks active choice; a known numeric baseline violation is not itself a universal active-action veto",
+    "missing mandatory fact or unknown physical completion keeps the corresponding action or execution slot closed",
+    "non-finite numbers, invalid booleans, malformed contexts and unsupported schemas are rejected explicitly",
+    "read-set and time-signature checks include candidates that affect selection, not only the selected action",
+    "actual Lab02 q0/unknown rows remain HOLD through the semantic adapter"
+  ],
+  "frozen_at_utc": "2026-12-14T18:00:45.565834+00:00",
+  "engineering_smoke_before_registration": {
+    "attempts": 2,
+    "episodes_per_attempt": 12,
+    "primary_inclusion": false,
+    "first_attempt_note": "Preserved draft-code smoke. Independent analysis found one diagnostic post-validation-time flag disagreement; corrected before registration.",
+    "second_attempt_note": "Final-code smoke: 12/12 complete; independent integrity and evidence issue counts zero.",
+    "post_smoke_diagnostic_change": "Independent analyzer deadline-crossing comparison aligned to validation<=deadline<applied; no behavior/input/timing or primary outcome change, made before first registration commit."
+  }
+}

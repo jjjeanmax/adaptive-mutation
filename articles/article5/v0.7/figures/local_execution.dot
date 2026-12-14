@@ -1,0 +1,18 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", nodesep=0.28, ranksep=0.28, pad=0.14];
+ node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#526477", fillcolor="#f4f7fa", margin="0.14,0.10"];
+ edge [fontname="DejaVu Sans", fontsize=10, color="#526477", arrowsize=.75];
+ input [label="Объявленные условия опыта\nФаза, гипотезы, прогнозы и бюджет"];
+ prepare [label="Подготовка решения\nSelect4 → действие aS, полный R и J"];
+ event [label="Изменение после подготовки\nЗаявка · прогноз · бюджет · время"];
+ check [shape=diamond, style=filled, fillcolor="#e8eef5", label="Проверка\nоснований"];
+ apply [fillcolor="#e7f1e9", label="Допуск\nСервисная привязка 1 → 2"];
+ hold [fillcolor="#fcf0dc", label="Отказ старому решению\nПривязка остаётся 1"];
+ probes [label="Независимые HTTP-пробы\nСтарая, текущая и следующая привязки"];
+ audit [label="Пересчёт по первичным записям\nВерсии, время, ответы и 20 штатных операций"];
+ input -> prepare -> event -> check;
+ check -> apply [label="сохранены"];
+ check -> hold [label="изменились"];
+ {rank=same; apply; hold;}
+ apply -> probes; hold -> probes; probes -> audit;
+}
