@@ -1,0 +1,58 @@
+{
+  "mode": "independent rational recomputation; no archived or primary analysis code executed",
+  "reviewed_analysis_sha256": "fa6a55133252d94b417965b997e0245e09fa946bafe97e19bf962158d27efca6",
+  "reviewed_support_csv_sha256": "168c917f10a03c4f07579e8cca5d19c304965040bd807935c973790bebd5f3da",
+  "source_files": [
+    {
+      "path": "soc_rl_source/read_only/SOC-RL-review/dataset/rl_dataset/baseline_20261019_190201/transitions.csv",
+      "sha256": "e7b673394c8724efdeb6c985ad1a205c387b6786003aed0b7091819d92da7d44"
+    },
+    {
+      "path": "soc_rl_source/read_only/SOC-RL-review/dataset/rl_dataset/baseline_20261019_221038/transitions.csv",
+      "sha256": "746d08d82fde1de6d1d354298ed076a388cee5957fd404b20991fd8e3dcac485"
+    },
+    {
+      "path": "soc_rl_source/read_only/SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_145822/transitions.csv",
+      "sha256": "be8fb5c41f1e763e0ad7c0e7a926a2b52fdc487bede35fe20e09d186845db7d7"
+    },
+    {
+      "path": "soc_rl_source/read_only/SOC-RL-review/dataset/rl_dataset/ip_rotation_20261020_201556/transitions.csv",
+      "sha256": "414ecf45dbcd671b5f3f4650146eafd9c27fcf58014aec89fefb2bd010238f23"
+    },
+    {
+      "path": "soc_rl_source/read_only/SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_055859/transitions.csv",
+      "sha256": "a6da8617d2ba832f992bdbca4b3555a8639a5e43148395105d6e8ef7041b7533"
+    },
+    {
+      "path": "soc_rl_source/read_only/SOC-RL-review/dataset/rl_dataset/shared_ip_20261020_100646/transitions.csv",
+      "sha256": "74685158e960b33d31e78efcd88d34c516e23bc8805ab941e946251b7b033429"
+    }
+  ],
+  "support_rows": 210,
+  "policies": [
+    "block",
+    "monitor",
+    "published_block_guarded",
+    "published_redirect_guarded",
+    "redirect",
+    "rule",
+    "rule_overlap"
+  ],
+  "horizons": [
+    1,
+    2,
+    3,
+    5,
+    10
+  ],
+  "checked_numeric_cells": 2310,
+  "mismatches": [],
+  "max_absolute_difference": 1.7053025658242404e-13,
+  "relative_and_absolute_tolerance": 1e-12,
+  "limits": [
+    "Numerical agreement does not validate causal or iid assumptions.",
+    "Absorbing padding preserves the source stopping rule; all-observed service is not fixed-time service availability.",
+    "Constant block/redirect are diagnostics and differ from published guarded implementations.",
+    "rule_overlap is defined in archived code/run_scenarios.py with a 0.3 overlap threshold."
+  ]
+}

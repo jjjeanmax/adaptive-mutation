@@ -1,5 +1,13 @@
 # Article versions
 
+## Статья 4: завершённый внешний анализ v0.2 — 14 декабря 2026 года
+
+Подготовлен [исследовательский отчёт с собственными результатами](../experiments/article4-service-constraints-lab-v04/external_analysis_v02/README.md): пересчёт 750 первых защитных назначений SOC-RL, сопоставление четырёх опубликованных правил, проверка последовательных весов, уточнение единицы исхода MOLE и чувствительности к составу и отбору. Это продолжение программы v0.1, а не новый вариант полной 66-страничной статьи v0.15.
+
+[Word](https://chatgpt.com/library?file_id=libfile_fde3_f-23e7e837a65c8191b1d947744adc4056_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [PDF](https://chatgpt.com/library?file_id=libfile_fde3_f-00f892a3d2808191a80bc4f6ae730e82_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [Фрагмент для рукописи](../experiments/article4-service-constraints-lab-v04/external_analysis_v02/MANUSCRIPT_INSERT.md) · [Код и воспроизведение](../experiments/article4-service-constraints-lab-v04/external_analysis_v02/REPRODUCTION.md) · [Манифест](../experiments/article4-service-constraints-lab-v04/external_analysis_v02/RELEASE_MANIFEST.json).
+
+Важное уточнение прежнего аудита: 960 executed в MOLE — число опубликованных меток назначенных целей. Из 1 199 строк 616 относятся к вкладам участников совместных сценариев, 583 — к отдельным целям. Все строки нельзя считать независимыми полными кампаниями. В SOC-RL внутренние contained и service_up не заменяют независимый конечный исход. Четыре обязательные прикладные проверки остаются открытыми; независимая арифметическая сверка не означает испытания нашей защиты на реальной атаке. [Текущий статус](../experiments/article4-service-constraints-lab-v04/external_analysis_v02/VALIDATION_STATUS.json).
+
 ## Статья 4: обязательная прикладная валидация — 14 декабря 2026 года
 
 По уточнению автора v0.15 является завершённым отчётом о локальном механизме; готовность к прикладным выводам диссертации и независимым организационным испытаниям не установлена. Четыре открытых направления стали обязательными проверками. [Программа v0.1 и результаты аудита открытых данных](../experiments/article4-service-constraints-lab-v04/validation_program_v01/README.md) · [Машиночитаемые требования](../experiments/article4-service-constraints-lab-v04/validation_program_v01/VALIDATION_REQUIREMENTS.json).

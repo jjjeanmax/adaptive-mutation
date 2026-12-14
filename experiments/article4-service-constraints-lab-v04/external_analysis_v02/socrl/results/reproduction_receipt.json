@@ -1,0 +1,125 @@
+{
+  "schema": "socrl-passive-reproduction-v1",
+  "mode": "one fresh passive reconstruction from existing pinned archive",
+  "archive_sha256": "99883bdccd56d66fccfcb3bf36432179fd6a7ee2bfcd44e3c368cdc60305483c",
+  "archive_bytes": 753483,
+  "archived_code_executed": false,
+  "download_option_executed": false,
+  "scratch_root": "/workspace/scratch/57e402c506aa/socrl_reproduction_v02",
+  "extractor_sha256": "e039160049ec7aeb6688c852d3e3ffe957c50d312031b3381d47e845b1869c24",
+  "selected_members": 37,
+  "commands_completed": [
+    {
+      "program": "extract_source.py",
+      "returncode": 0
+    },
+    {
+      "program": "analyze_socrl_passive.py",
+      "returncode": 0
+    },
+    {
+      "program": "audit_consistency.py",
+      "returncode": 0
+    },
+    {
+      "program": "compare_published_rules.py",
+      "returncode": 0
+    },
+    {
+      "program": "review_stats_support.py",
+      "returncode": 0
+    }
+  ],
+  "frozen_code_hashes": {
+    "analyze_socrl_passive.py": "fa6a55133252d94b417965b997e0245e09fa946bafe97e19bf962158d27efca6",
+    "review_stats_support.py": "185ff0ceb1af9c354882808056e0e1751ead1d83f4dac01991ad5b55eb227f71",
+    "audit_consistency.py": "f7d96b7778ede77f986ecc12bb349b745be8c71ad6b060c567d674bac54fdf41",
+    "compare_published_rules.py": "d679194d2510f66e5781149befa7e0756fc2fc48036f53a6c50805f162bdccf1"
+  },
+  "frozen_code_unchanged": true,
+  "csv_files_compared": 10,
+  "csv_comparisons": [
+    {
+      "file": "all_transitions_by_action.csv",
+      "bytes": 3563,
+      "sha256": "e9bcdd955fd413be6e079aa1c14c73c1c16b40ba1f8b1e8838649933704f28ff",
+      "byte_identical": true
+    },
+    {
+      "file": "all_transitions_by_action_prior_state.csv",
+      "bytes": 6651,
+      "sha256": "c66b00f221639a7fdba0a87f31a9680477ed8f97c048e35d5995258f13708804",
+      "byte_identical": true
+    },
+    {
+      "file": "episode_proxy_outcomes.csv",
+      "bytes": 190938,
+      "sha256": "3fef09fcdd85656cfbda46457d720321a271b4b6d9323fc2dd5e812200316014",
+      "byte_identical": true
+    },
+    {
+      "file": "first_step_active_precondition.csv",
+      "bytes": 3254,
+      "sha256": "30ded58ec6daed9f4958bb57503c02d43a85dfb9b3998c1e0c3b605a003092c5",
+      "byte_identical": true
+    },
+    {
+      "file": "first_step_by_action.csv",
+      "bytes": 3279,
+      "sha256": "6f10371195bab006c9380bf5782d1086a5a1a56c7caeb199d95084c5e860af5e",
+      "byte_identical": true
+    },
+    {
+      "file": "first_step_records.csv",
+      "bytes": 287493,
+      "sha256": "9ac248a68c5c3cb7efcf02fa6564bd38a5ec34f8cad94a0930c4f24ee015107b",
+      "byte_identical": true
+    },
+    {
+      "file": "one_decision_ht_diagnostics.csv",
+      "bytes": 5248,
+      "sha256": "6c65c42b8b1564f945b68ee7b79a26f818f695b32aad3d16bedca63afc754a07",
+      "byte_identical": true
+    },
+    {
+      "file": "propensity_rounding_diagnostics.csv",
+      "bytes": 6322,
+      "sha256": "065d9b0233e270b7fdca7a2775a65c7627bbcc04ff0b7cb5e489ee13c6ba6ba5",
+      "byte_identical": true
+    },
+    {
+      "file": "published_rule_disagreement.csv",
+      "bytes": 460,
+      "sha256": "cf089280396bc373836d23b2e0b57de17c2885962161d07b495e326ef69f1cc6",
+      "byte_identical": true
+    },
+    {
+      "file": "sequential_support.csv",
+      "bytes": 35135,
+      "sha256": "168c917f10a03c4f07579e8cca5d19c304965040bd807935c973790bebd5f3da",
+      "byte_identical": true
+    }
+  ],
+  "json_checks": {
+    "analysis_summary.json": true,
+    "consistency_audit.json": true,
+    "published_rule_disagreement.json": true,
+    "independent_support_review_semantic_match": true
+  },
+  "rational_review": {
+    "support_rows": 210,
+    "policies": [
+      "block",
+      "monitor",
+      "published_block_guarded",
+      "published_redirect_guarded",
+      "redirect",
+      "rule",
+      "rule_overlap"
+    ],
+    "checked_numeric_cells": 2310,
+    "mismatches": [],
+    "max_absolute_difference": 1.7053025658242404e-13
+  },
+  "note": "Independent review JSON includes location-dependent source paths; its semantic comparison normalizes only the path prefix. All deterministic CSV bytes match exactly. Optional download was not exercised; the existing archive was hash-verified before parsing."
+}

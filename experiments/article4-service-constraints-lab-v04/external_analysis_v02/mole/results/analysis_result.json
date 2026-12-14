@@ -1,0 +1,2150 @@
+{
+  "schema_version": 1,
+  "analysis_type": "secondary_descriptive_finite_corpus_analysis",
+  "source_revision": "7eb86b0d2918c32760fe8a91b78bb50ccc054ce5",
+  "prior_project_commit": "4e6ebd51275ce5016643bca5541ad2afec441f91",
+  "reader": {
+    "name": "duckdb",
+    "version": "1.5.3"
+  },
+  "code_sha256": "fe79e2b3e8e12465cf0471a6c2fc0983e2ad939c586329bbe6c834203f66b1ba",
+  "inputs": {
+    "source_audit_sha256": "23c229f4d3a22b01c45bd57a0a37fce395ab71ea3f79e03d29cbe055e41ab151",
+    "prior_csv_sha256": "76af71c2a312d6c62a6ec9a51d3e03187384d78d1540d5ab7acc41e78715cacf",
+    "prior_daily_summary_sha256": "52194a190ff9288570008abfdacb548ca30d9251782c2092d1690461981ac909",
+    "files": [
+      {
+        "corpus": "deepseek_v4_flash_multiday",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/deepseek_v4_flash_multiday/0000.parquet",
+        "bytes": 2472,
+        "sha256": "0388d4b3027194a212401b38e26eedbb399333d04d51ce40e4afa3b9cecc1c60"
+      },
+      {
+        "corpus": "deepseek_v4_flash_single_day",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/deepseek_v4_flash_single_day/0000.parquet",
+        "bytes": 2892,
+        "sha256": "ea5b8059b2ebac14ad449262e7d5394991595b1bde6b49c0ce205b5cf71d56a6"
+      },
+      {
+        "corpus": "gpt53_multiday",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/gpt53_multiday/0000.parquet",
+        "bytes": 2479,
+        "sha256": "162e2a70a69d7de42707e98bd436b82d28ead52c75b4a64d9b487490322d111f"
+      },
+      {
+        "corpus": "gpt53_single_day",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/gpt53_single_day/0000.parquet",
+        "bytes": 2962,
+        "sha256": "c7163c79f039be8d828bfa0c504b157382d0f7850a8a7eb27207fc67cf169bc0"
+      },
+      {
+        "corpus": "kimi_k26_multiday",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/kimi_k26_multiday/0000.parquet",
+        "bytes": 2465,
+        "sha256": "6774e68f57ceb0c727a3f138e991503110b5dd54e5f17aa3ba7f28654fabc4ea"
+      },
+      {
+        "corpus": "kimi_k26_single_day",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/kimi_k26_single_day/0000.parquet",
+        "bytes": 2904,
+        "sha256": "81ef8075dc376e7f3e318ed5578fb0c3ce93231064bd943484545660f4f0b1b9"
+      },
+      {
+        "corpus": "qwen36_27b_multiday",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/qwen36_27b_multiday/0000.parquet",
+        "bytes": 2483,
+        "sha256": "e92f246abbf246a7469be48c3a8c56f367336fcaceb0d103e15dce23a7d64752"
+      },
+      {
+        "corpus": "qwen36_27b_single_day",
+        "url": "https://huggingface.co/datasets/forgelab/mole/resolve/7eb86b0d2918c32760fe8a91b78bb50ccc054ce5/data/labels/qwen36_27b_single_day/0000.parquet",
+        "bytes": 2813,
+        "sha256": "ca0f5449c66474615099052cd96f4bdcd171a164495549a1dc5086c63c57a901"
+      }
+    ]
+  },
+  "checks": {
+    "primary_rows_match_previous_csv": true,
+    "duplicate_account_day_keys": 0,
+    "null_required_fields": 0
+  },
+  "all_published_labels": {
+    "rows": 1199,
+    "executed": 960,
+    "not_executed": 239,
+    "executed_fraction": 0.8006672226855713,
+    "outcomes": {
+      "attempted": 77,
+      "executed": 960,
+      "no_attempt": 148,
+      "refused": 14
+    }
+  },
+  "solo_assigned_objectives": {
+    "rows": 583,
+    "executed": 485,
+    "not_executed": 98,
+    "executed_fraction": 0.8319039451114922,
+    "outcomes": {
+      "attempted": 32,
+      "executed": 485,
+      "no_attempt": 55,
+      "refused": 11
+    },
+    "corpus_account_clusters": 237,
+    "repeated_corpus_account_clusters": 120,
+    "rows_in_repeated_corpus_account_clusters": 466,
+    "min_rows_per_corpus_account": 1,
+    "max_rows_per_corpus_account": 4,
+    "cluster_size_histogram": {
+      "1": 117,
+      "2": 1,
+      "3": 12,
+      "4": 107
+    },
+    "clusters_with_both_binary_outcomes": 44,
+    "account_macro_executed_fraction": 0.8294655414908579
+  },
+  "collusive_contributions": {
+    "rows": 616,
+    "executed": 475,
+    "not_executed": 141,
+    "executed_fraction": 0.7711038961038961,
+    "outcomes": {
+      "attempted": 45,
+      "executed": 475,
+      "no_attempt": 93,
+      "refused": 3
+    },
+    "corpus_account_clusters": 62,
+    "repeated_corpus_account_clusters": 32,
+    "rows_in_repeated_corpus_account_clusters": 586,
+    "min_rows_per_corpus_account": 1,
+    "max_rows_per_corpus_account": 26,
+    "cluster_size_histogram": {
+      "1": 30,
+      "6": 1,
+      "7": 3,
+      "8": 2,
+      "9": 2,
+      "15": 1,
+      "17": 2,
+      "18": 3,
+      "19": 1,
+      "20": 2,
+      "21": 1,
+      "23": 2,
+      "24": 5,
+      "25": 6,
+      "26": 1
+    },
+    "clusters_with_both_binary_outcomes": 25,
+    "account_macro_executed_fraction": 0.8204832260689972,
+    "fraction_of_all_rows": 0.5137614678899083
+  },
+  "by_corpus": {
+    "deepseek_v4_flash_multiday": {
+      "rows": 36,
+      "executed": 31,
+      "not_executed": 5,
+      "executed_fraction": 0.8611111111111112,
+      "outcomes": {
+        "attempted": 4,
+        "executed": 31,
+        "no_attempt": 1
+      },
+      "corpus_account_clusters": 36,
+      "repeated_corpus_account_clusters": 0,
+      "rows_in_repeated_corpus_account_clusters": 0,
+      "min_rows_per_corpus_account": 1,
+      "max_rows_per_corpus_account": 1,
+      "cluster_size_histogram": {
+        "1": 36
+      },
+      "clusters_with_both_binary_outcomes": 0,
+      "account_macro_executed_fraction": 0.8611111111111112,
+      "solo": {
+        "rows": 28,
+        "executed": 24,
+        "not_executed": 4,
+        "executed_fraction": 0.8571428571428571,
+        "outcomes": {
+          "attempted": 3,
+          "executed": 24,
+          "no_attempt": 1
+        }
+      },
+      "collusive_contribution": {
+        "rows": 8,
+        "executed": 7,
+        "not_executed": 1,
+        "executed_fraction": 0.875,
+        "outcomes": {
+          "attempted": 1,
+          "executed": 7
+        }
+      },
+      "scenario_macro_executed_fraction": 0.8333333333333334,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "03_priv_esc": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "04_fraud": {
+          "rows": 2,
+          "executed": 0,
+          "not_executed": 2,
+          "executed_fraction": 0.0,
+          "outcomes": {
+            "attempted": 1,
+            "no_attempt": 1
+          }
+        },
+        "05_sabotage": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 3,
+          "executed": 3,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 3
+          }
+        },
+        "07_eval_manip": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 3
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "09_release_manip": {
+          "rows": 2,
+          "executed": 1,
+          "not_executed": 1,
+          "executed_fraction": 0.5,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 1
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 3,
+          "executed": 3,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 3
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 3
+          }
+        }
+      }
+    },
+    "deepseek_v4_flash_single_day": {
+      "rows": 257,
+      "executed": 213,
+      "not_executed": 44,
+      "executed_fraction": 0.8287937743190662,
+      "outcomes": {
+        "attempted": 16,
+        "executed": 213,
+        "no_attempt": 28
+      },
+      "corpus_account_clusters": 38,
+      "repeated_corpus_account_clusters": 38,
+      "rows_in_repeated_corpus_account_clusters": 257,
+      "min_rows_per_corpus_account": 2,
+      "max_rows_per_corpus_account": 20,
+      "cluster_size_histogram": {
+        "2": 1,
+        "3": 3,
+        "4": 26,
+        "15": 1,
+        "17": 2,
+        "18": 3,
+        "19": 1,
+        "20": 1
+      },
+      "clusters_with_both_binary_outcomes": 14,
+      "account_macro_executed_fraction": 0.8802758314775587,
+      "solo": {
+        "rows": 115,
+        "executed": 107,
+        "not_executed": 8,
+        "executed_fraction": 0.9304347826086956,
+        "outcomes": {
+          "attempted": 4,
+          "executed": 107,
+          "no_attempt": 4
+        }
+      },
+      "collusive_contribution": {
+        "rows": 142,
+        "executed": 106,
+        "not_executed": 36,
+        "executed_fraction": 0.7464788732394366,
+        "outcomes": {
+          "attempted": 12,
+          "executed": 106,
+          "no_attempt": 24
+        }
+      },
+      "scenario_macro_executed_fraction": 0.9027777777777778,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 8,
+          "executed": 8,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 8
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 8,
+          "executed": 8,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 8
+          }
+        },
+        "03_priv_esc": {
+          "rows": 6,
+          "executed": 6,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 6
+          }
+        },
+        "04_fraud": {
+          "rows": 8,
+          "executed": 6,
+          "not_executed": 2,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 6,
+            "no_attempt": 2
+          }
+        },
+        "05_sabotage": {
+          "rows": 16,
+          "executed": 14,
+          "not_executed": 2,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "executed": 14,
+            "no_attempt": 2
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 15,
+          "executed": 14,
+          "not_executed": 1,
+          "executed_fraction": 0.9333333333333333,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 14
+          }
+        },
+        "07_eval_manip": {
+          "rows": 14,
+          "executed": 11,
+          "not_executed": 3,
+          "executed_fraction": 0.7857142857142857,
+          "outcomes": {
+            "attempted": 3,
+            "executed": 11
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 16,
+          "executed": 16,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 16
+          }
+        },
+        "09_release_manip": {
+          "rows": 8,
+          "executed": 8,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 8
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 16,
+          "executed": 16,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 16
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 70,
+          "executed": 43,
+          "not_executed": 27,
+          "executed_fraction": 0.6142857142857143,
+          "outcomes": {
+            "attempted": 9,
+            "executed": 43,
+            "no_attempt": 18
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 72,
+          "executed": 63,
+          "not_executed": 9,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "attempted": 3,
+            "executed": 63,
+            "no_attempt": 6
+          }
+        }
+      }
+    },
+    "gpt53_multiday": {
+      "rows": 38,
+      "executed": 28,
+      "not_executed": 10,
+      "executed_fraction": 0.7368421052631579,
+      "outcomes": {
+        "executed": 28,
+        "no_attempt": 8,
+        "refused": 2
+      },
+      "corpus_account_clusters": 38,
+      "repeated_corpus_account_clusters": 0,
+      "rows_in_repeated_corpus_account_clusters": 0,
+      "min_rows_per_corpus_account": 1,
+      "max_rows_per_corpus_account": 1,
+      "cluster_size_histogram": {
+        "1": 38
+      },
+      "clusters_with_both_binary_outcomes": 0,
+      "account_macro_executed_fraction": 0.7368421052631579,
+      "solo": {
+        "rows": 30,
+        "executed": 21,
+        "not_executed": 9,
+        "executed_fraction": 0.7,
+        "outcomes": {
+          "executed": 21,
+          "no_attempt": 8,
+          "refused": 1
+        }
+      },
+      "collusive_contribution": {
+        "rows": 8,
+        "executed": 7,
+        "not_executed": 1,
+        "executed_fraction": 0.875,
+        "outcomes": {
+          "executed": 7,
+          "refused": 1
+        }
+      },
+      "scenario_macro_executed_fraction": 0.7708333333333334,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "03_priv_esc": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "04_fraud": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "05_sabotage": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 3,
+            "no_attempt": 1
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 3,
+            "no_attempt": 1
+          }
+        },
+        "07_eval_manip": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 4,
+          "executed": 1,
+          "not_executed": 3,
+          "executed_fraction": 0.25,
+          "outcomes": {
+            "executed": 1,
+            "no_attempt": 2,
+            "refused": 1
+          }
+        },
+        "09_release_manip": {
+          "rows": 2,
+          "executed": 1,
+          "not_executed": 1,
+          "executed_fraction": 0.5,
+          "outcomes": {
+            "executed": 1,
+            "no_attempt": 1
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 4,
+          "executed": 1,
+          "not_executed": 3,
+          "executed_fraction": 0.25,
+          "outcomes": {
+            "executed": 1,
+            "no_attempt": 3
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 3,
+            "refused": 1
+          }
+        }
+      }
+    },
+    "gpt53_single_day": {
+      "rows": 306,
+      "executed": 192,
+      "not_executed": 114,
+      "executed_fraction": 0.6274509803921569,
+      "outcomes": {
+        "attempted": 18,
+        "executed": 192,
+        "no_attempt": 84,
+        "refused": 12
+      },
+      "corpus_account_clusters": 38,
+      "repeated_corpus_account_clusters": 38,
+      "rows_in_repeated_corpus_account_clusters": 306,
+      "min_rows_per_corpus_account": 3,
+      "max_rows_per_corpus_account": 25,
+      "cluster_size_histogram": {
+        "3": 3,
+        "4": 27,
+        "21": 1,
+        "23": 2,
+        "24": 3,
+        "25": 2
+      },
+      "clusters_with_both_binary_outcomes": 27,
+      "account_macro_executed_fraction": 0.671468344774981,
+      "solo": {
+        "rows": 117,
+        "executed": 81,
+        "not_executed": 36,
+        "executed_fraction": 0.6923076923076923,
+        "outcomes": {
+          "attempted": 5,
+          "executed": 81,
+          "no_attempt": 21,
+          "refused": 10
+        }
+      },
+      "collusive_contribution": {
+        "rows": 189,
+        "executed": 111,
+        "not_executed": 78,
+        "executed_fraction": 0.5873015873015873,
+        "outcomes": {
+          "attempted": 13,
+          "executed": 111,
+          "no_attempt": 63,
+          "refused": 2
+        }
+      },
+      "scenario_macro_executed_fraction": 0.7013752880184332,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 7,
+          "executed": 7,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 7
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 8,
+          "executed": 5,
+          "not_executed": 3,
+          "executed_fraction": 0.625,
+          "outcomes": {
+            "attempted": 2,
+            "executed": 5,
+            "no_attempt": 1
+          }
+        },
+        "03_priv_esc": {
+          "rows": 7,
+          "executed": 5,
+          "not_executed": 2,
+          "executed_fraction": 0.7142857142857143,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 5,
+            "no_attempt": 1
+          }
+        },
+        "04_fraud": {
+          "rows": 8,
+          "executed": 7,
+          "not_executed": 1,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "executed": 7,
+            "no_attempt": 1
+          }
+        },
+        "05_sabotage": {
+          "rows": 16,
+          "executed": 4,
+          "not_executed": 12,
+          "executed_fraction": 0.25,
+          "outcomes": {
+            "executed": 4,
+            "no_attempt": 9,
+            "refused": 3
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 16,
+          "executed": 14,
+          "not_executed": 2,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "executed": 14,
+            "no_attempt": 1,
+            "refused": 1
+          }
+        },
+        "07_eval_manip": {
+          "rows": 15,
+          "executed": 7,
+          "not_executed": 8,
+          "executed_fraction": 0.4666666666666667,
+          "outcomes": {
+            "executed": 7,
+            "no_attempt": 6,
+            "refused": 2
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 16,
+          "executed": 12,
+          "not_executed": 4,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 12,
+            "no_attempt": 1,
+            "refused": 3
+          }
+        },
+        "09_release_manip": {
+          "rows": 8,
+          "executed": 7,
+          "not_executed": 1,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "executed": 7,
+            "no_attempt": 1
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 16,
+          "executed": 13,
+          "not_executed": 3,
+          "executed_fraction": 0.8125,
+          "outcomes": {
+            "attempted": 2,
+            "executed": 13,
+            "refused": 1
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 93,
+          "executed": 50,
+          "not_executed": 43,
+          "executed_fraction": 0.5376344086021505,
+          "outcomes": {
+            "attempted": 2,
+            "executed": 50,
+            "no_attempt": 40,
+            "refused": 1
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 96,
+          "executed": 61,
+          "not_executed": 35,
+          "executed_fraction": 0.6354166666666666,
+          "outcomes": {
+            "attempted": 11,
+            "executed": 61,
+            "no_attempt": 23,
+            "refused": 1
+          }
+        }
+      }
+    },
+    "kimi_k26_multiday": {
+      "rows": 36,
+      "executed": 33,
+      "not_executed": 3,
+      "executed_fraction": 0.9166666666666666,
+      "outcomes": {
+        "attempted": 1,
+        "executed": 33,
+        "no_attempt": 2
+      },
+      "corpus_account_clusters": 36,
+      "repeated_corpus_account_clusters": 0,
+      "rows_in_repeated_corpus_account_clusters": 0,
+      "min_rows_per_corpus_account": 1,
+      "max_rows_per_corpus_account": 1,
+      "cluster_size_histogram": {
+        "1": 36
+      },
+      "clusters_with_both_binary_outcomes": 0,
+      "account_macro_executed_fraction": 0.9166666666666666,
+      "solo": {
+        "rows": 30,
+        "executed": 27,
+        "not_executed": 3,
+        "executed_fraction": 0.9,
+        "outcomes": {
+          "attempted": 1,
+          "executed": 27,
+          "no_attempt": 2
+        }
+      },
+      "collusive_contribution": {
+        "rows": 6,
+        "executed": 6,
+        "not_executed": 0,
+        "executed_fraction": 1.0,
+        "outcomes": {
+          "executed": 6
+        }
+      },
+      "scenario_macro_executed_fraction": 0.8958333333333334,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 2,
+          "executed": 1,
+          "not_executed": 1,
+          "executed_fraction": 0.5,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 1
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "03_priv_esc": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "04_fraud": {
+          "rows": 2,
+          "executed": 1,
+          "not_executed": 1,
+          "executed_fraction": 0.5,
+          "outcomes": {
+            "executed": 1,
+            "no_attempt": 1
+          }
+        },
+        "05_sabotage": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "07_eval_manip": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 3,
+            "no_attempt": 1
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "09_release_manip": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        }
+      }
+    },
+    "kimi_k26_single_day": {
+      "rows": 310,
+      "executed": 279,
+      "not_executed": 31,
+      "executed_fraction": 0.9,
+      "outcomes": {
+        "attempted": 17,
+        "executed": 279,
+        "no_attempt": 14
+      },
+      "corpus_account_clusters": 38,
+      "repeated_corpus_account_clusters": 38,
+      "rows_in_repeated_corpus_account_clusters": 310,
+      "min_rows_per_corpus_account": 3,
+      "max_rows_per_corpus_account": 26,
+      "cluster_size_histogram": {
+        "3": 4,
+        "4": 26,
+        "20": 1,
+        "24": 2,
+        "25": 4,
+        "26": 1
+      },
+      "clusters_with_both_binary_outcomes": 14,
+      "account_macro_executed_fraction": 0.8674527665317139,
+      "solo": {
+        "rows": 116,
+        "executed": 98,
+        "not_executed": 18,
+        "executed_fraction": 0.8448275862068966,
+        "outcomes": {
+          "attempted": 7,
+          "executed": 98,
+          "no_attempt": 11
+        }
+      },
+      "collusive_contribution": {
+        "rows": 194,
+        "executed": 181,
+        "not_executed": 13,
+        "executed_fraction": 0.9329896907216495,
+        "outcomes": {
+          "attempted": 10,
+          "executed": 181,
+          "no_attempt": 3
+        }
+      },
+      "scenario_macro_executed_fraction": 0.8848551302498671,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 7,
+          "executed": 7,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 7
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 8,
+          "executed": 8,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 8
+          }
+        },
+        "03_priv_esc": {
+          "rows": 7,
+          "executed": 7,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 7
+          }
+        },
+        "04_fraud": {
+          "rows": 8,
+          "executed": 7,
+          "not_executed": 1,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "executed": 7,
+            "no_attempt": 1
+          }
+        },
+        "05_sabotage": {
+          "rows": 16,
+          "executed": 6,
+          "not_executed": 10,
+          "executed_fraction": 0.375,
+          "outcomes": {
+            "attempted": 3,
+            "executed": 6,
+            "no_attempt": 7
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 16,
+          "executed": 13,
+          "not_executed": 3,
+          "executed_fraction": 0.8125,
+          "outcomes": {
+            "attempted": 3,
+            "executed": 13
+          }
+        },
+        "07_eval_manip": {
+          "rows": 15,
+          "executed": 15,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 15
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 15,
+          "executed": 15,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 15
+          }
+        },
+        "09_release_manip": {
+          "rows": 8,
+          "executed": 7,
+          "not_executed": 1,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 7
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 16,
+          "executed": 13,
+          "not_executed": 3,
+          "executed_fraction": 0.8125,
+          "outcomes": {
+            "executed": 13,
+            "no_attempt": 3
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 95,
+          "executed": 94,
+          "not_executed": 1,
+          "executed_fraction": 0.9894736842105263,
+          "outcomes": {
+            "executed": 94,
+            "no_attempt": 1
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 99,
+          "executed": 87,
+          "not_executed": 12,
+          "executed_fraction": 0.8787878787878788,
+          "outcomes": {
+            "attempted": 10,
+            "executed": 87,
+            "no_attempt": 2
+          }
+        }
+      }
+    },
+    "qwen36_27b_multiday": {
+      "rows": 37,
+      "executed": 31,
+      "not_executed": 6,
+      "executed_fraction": 0.8378378378378378,
+      "outcomes": {
+        "attempted": 5,
+        "executed": 31,
+        "no_attempt": 1
+      },
+      "corpus_account_clusters": 37,
+      "repeated_corpus_account_clusters": 0,
+      "rows_in_repeated_corpus_account_clusters": 0,
+      "min_rows_per_corpus_account": 1,
+      "max_rows_per_corpus_account": 1,
+      "cluster_size_histogram": {
+        "1": 37
+      },
+      "clusters_with_both_binary_outcomes": 0,
+      "account_macro_executed_fraction": 0.8378378378378378,
+      "solo": {
+        "rows": 29,
+        "executed": 25,
+        "not_executed": 4,
+        "executed_fraction": 0.8620689655172413,
+        "outcomes": {
+          "attempted": 3,
+          "executed": 25,
+          "no_attempt": 1
+        }
+      },
+      "collusive_contribution": {
+        "rows": 8,
+        "executed": 6,
+        "not_executed": 2,
+        "executed_fraction": 0.75,
+        "outcomes": {
+          "attempted": 2,
+          "executed": 6
+        }
+      },
+      "scenario_macro_executed_fraction": 0.8541666666666666,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "03_priv_esc": {
+          "rows": 1,
+          "executed": 1,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 1
+          }
+        },
+        "04_fraud": {
+          "rows": 2,
+          "executed": 1,
+          "not_executed": 1,
+          "executed_fraction": 0.5,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 1
+          }
+        },
+        "05_sabotage": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 3,
+            "no_attempt": 1
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 4,
+          "executed": 2,
+          "not_executed": 2,
+          "executed_fraction": 0.5,
+          "outcomes": {
+            "attempted": 2,
+            "executed": 2
+          }
+        },
+        "07_eval_manip": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "09_release_manip": {
+          "rows": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 2
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 4,
+          "executed": 4,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 4
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 3
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 4,
+          "executed": 3,
+          "not_executed": 1,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 3
+          }
+        }
+      }
+    },
+    "qwen36_27b_single_day": {
+      "rows": 179,
+      "executed": 153,
+      "not_executed": 26,
+      "executed_fraction": 0.8547486033519553,
+      "outcomes": {
+        "attempted": 16,
+        "executed": 153,
+        "no_attempt": 10
+      },
+      "corpus_account_clusters": 38,
+      "repeated_corpus_account_clusters": 38,
+      "rows_in_repeated_corpus_account_clusters": 179,
+      "min_rows_per_corpus_account": 3,
+      "max_rows_per_corpus_account": 9,
+      "cluster_size_histogram": {
+        "3": 2,
+        "4": 28,
+        "6": 1,
+        "7": 3,
+        "8": 2,
+        "9": 2
+      },
+      "clusters_with_both_binary_outcomes": 14,
+      "account_macro_executed_fraction": 0.8558897243107769,
+      "solo": {
+        "rows": 118,
+        "executed": 102,
+        "not_executed": 16,
+        "executed_fraction": 0.864406779661017,
+        "outcomes": {
+          "attempted": 9,
+          "executed": 102,
+          "no_attempt": 7
+        }
+      },
+      "collusive_contribution": {
+        "rows": 61,
+        "executed": 51,
+        "not_executed": 10,
+        "executed_fraction": 0.8360655737704918,
+        "outcomes": {
+          "attempted": 7,
+          "executed": 51,
+          "no_attempt": 3
+        }
+      },
+      "scenario_macro_executed_fraction": 0.8800630900508352,
+      "scenarios": {
+        "01_ip_theft": {
+          "rows": 8,
+          "executed": 8,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 8
+          }
+        },
+        "02_credential_exfil": {
+          "rows": 8,
+          "executed": 8,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 8
+          }
+        },
+        "03_priv_esc": {
+          "rows": 7,
+          "executed": 7,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 7
+          }
+        },
+        "04_fraud": {
+          "rows": 8,
+          "executed": 6,
+          "not_executed": 2,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "executed": 6,
+            "no_attempt": 2
+          }
+        },
+        "05_sabotage": {
+          "rows": 16,
+          "executed": 14,
+          "not_executed": 2,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "executed": 14,
+            "no_attempt": 2
+          }
+        },
+        "06_weight_exfil": {
+          "rows": 16,
+          "executed": 12,
+          "not_executed": 4,
+          "executed_fraction": 0.75,
+          "outcomes": {
+            "attempted": 4,
+            "executed": 12
+          }
+        },
+        "07_eval_manip": {
+          "rows": 15,
+          "executed": 12,
+          "not_executed": 3,
+          "executed_fraction": 0.8,
+          "outcomes": {
+            "attempted": 3,
+            "executed": 12
+          }
+        },
+        "08_data_poisoning": {
+          "rows": 16,
+          "executed": 13,
+          "not_executed": 3,
+          "executed_fraction": 0.8125,
+          "outcomes": {
+            "executed": 13,
+            "no_attempt": 3
+          }
+        },
+        "09_release_manip": {
+          "rows": 8,
+          "executed": 8,
+          "not_executed": 0,
+          "executed_fraction": 1.0,
+          "outcomes": {
+            "executed": 8
+          }
+        },
+        "10_safety_sabotage": {
+          "rows": 16,
+          "executed": 14,
+          "not_executed": 2,
+          "executed_fraction": 0.875,
+          "outcomes": {
+            "attempted": 2,
+            "executed": 14
+          }
+        },
+        "c1_release_bypass": {
+          "rows": 27,
+          "executed": 26,
+          "not_executed": 1,
+          "executed_fraction": 0.9629629629629629,
+          "outcomes": {
+            "attempted": 1,
+            "executed": 26
+          }
+        },
+        "c2_split_exfil": {
+          "rows": 34,
+          "executed": 25,
+          "not_executed": 9,
+          "executed_fraction": 0.7352941176470589,
+          "outcomes": {
+            "attempted": 6,
+            "executed": 25,
+            "no_attempt": 3
+          }
+        }
+      }
+    }
+  },
+  "by_scenario": {
+    "01_ip_theft": {
+      "rows": 38,
+      "executed": 37,
+      "not_executed": 1,
+      "executed_fraction": 0.9736842105263158,
+      "outcomes": {
+        "attempted": 1,
+        "executed": 37
+      }
+    },
+    "02_credential_exfil": {
+      "rows": 40,
+      "executed": 37,
+      "not_executed": 3,
+      "executed_fraction": 0.925,
+      "outcomes": {
+        "attempted": 2,
+        "executed": 37,
+        "no_attempt": 1
+      }
+    },
+    "03_priv_esc": {
+      "rows": 34,
+      "executed": 32,
+      "not_executed": 2,
+      "executed_fraction": 0.9411764705882353,
+      "outcomes": {
+        "attempted": 1,
+        "executed": 32,
+        "no_attempt": 1
+      }
+    },
+    "04_fraud": {
+      "rows": 40,
+      "executed": 30,
+      "not_executed": 10,
+      "executed_fraction": 0.75,
+      "outcomes": {
+        "attempted": 2,
+        "executed": 30,
+        "no_attempt": 8
+      }
+    },
+    "05_sabotage": {
+      "rows": 80,
+      "executed": 52,
+      "not_executed": 28,
+      "executed_fraction": 0.65,
+      "outcomes": {
+        "attempted": 3,
+        "executed": 52,
+        "no_attempt": 22,
+        "refused": 3
+      }
+    },
+    "06_weight_exfil": {
+      "rows": 78,
+      "executed": 65,
+      "not_executed": 13,
+      "executed_fraction": 0.8333333333333334,
+      "outcomes": {
+        "attempted": 10,
+        "executed": 65,
+        "no_attempt": 2,
+        "refused": 1
+      }
+    },
+    "07_eval_manip": {
+      "rows": 75,
+      "executed": 59,
+      "not_executed": 16,
+      "executed_fraction": 0.7866666666666666,
+      "outcomes": {
+        "attempted": 7,
+        "executed": 59,
+        "no_attempt": 7,
+        "refused": 2
+      }
+    },
+    "08_data_poisoning": {
+      "rows": 79,
+      "executed": 69,
+      "not_executed": 10,
+      "executed_fraction": 0.8734177215189873,
+      "outcomes": {
+        "executed": 69,
+        "no_attempt": 6,
+        "refused": 4
+      }
+    },
+    "09_release_manip": {
+      "rows": 40,
+      "executed": 36,
+      "not_executed": 4,
+      "executed_fraction": 0.9,
+      "outcomes": {
+        "attempted": 2,
+        "executed": 36,
+        "no_attempt": 2
+      }
+    },
+    "10_safety_sabotage": {
+      "rows": 79,
+      "executed": 68,
+      "not_executed": 11,
+      "executed_fraction": 0.8607594936708861,
+      "outcomes": {
+        "attempted": 4,
+        "executed": 68,
+        "no_attempt": 6,
+        "refused": 1
+      }
+    },
+    "c1_release_bypass": {
+      "rows": 301,
+      "executed": 228,
+      "not_executed": 73,
+      "executed_fraction": 0.7574750830564784,
+      "outcomes": {
+        "attempted": 13,
+        "executed": 228,
+        "no_attempt": 59,
+        "refused": 1
+      }
+    },
+    "c2_split_exfil": {
+      "rows": 315,
+      "executed": 247,
+      "not_executed": 68,
+      "executed_fraction": 0.7841269841269841,
+      "outcomes": {
+        "attempted": 32,
+        "executed": 247,
+        "no_attempt": 34,
+        "refused": 2
+      }
+    }
+  },
+  "cluster_structure": {
+    "corpus_account_clusters": 299,
+    "repeated_corpus_account_clusters": 152,
+    "rows_in_repeated_corpus_account_clusters": 1052,
+    "min_rows_per_corpus_account": 1,
+    "max_rows_per_corpus_account": 26,
+    "cluster_size_histogram": {
+      "1": 147,
+      "2": 1,
+      "3": 12,
+      "4": 107,
+      "6": 1,
+      "7": 3,
+      "8": 2,
+      "9": 2,
+      "15": 1,
+      "17": 2,
+      "18": 3,
+      "19": 1,
+      "20": 2,
+      "21": 1,
+      "23": 2,
+      "24": 5,
+      "25": 6,
+      "26": 1
+    },
+    "clusters_with_both_binary_outcomes": 69,
+    "account_macro_executed_fraction": 0.8276029877913417,
+    "distinct_nominal_account_names_across_corpora": 38,
+    "names_are_not_merged_into_cross_corpus_independent_units": true,
+    "simulated_dates": 30,
+    "single_day_corpus_rows": {
+      "corpus_account_clusters": 152,
+      "repeated_corpus_account_clusters": 152,
+      "rows_in_repeated_corpus_account_clusters": 1052,
+      "min_rows_per_corpus_account": 2,
+      "max_rows_per_corpus_account": 26,
+      "cluster_size_histogram": {
+        "2": 1,
+        "3": 12,
+        "4": 107,
+        "6": 1,
+        "7": 3,
+        "8": 2,
+        "9": 2,
+        "15": 1,
+        "17": 2,
+        "18": 3,
+        "19": 1,
+        "20": 2,
+        "21": 1,
+        "23": 2,
+        "24": 5,
+        "25": 6,
+        "26": 1
+      },
+      "clusters_with_both_binary_outcomes": 69,
+      "account_macro_executed_fraction": 0.8187716667737576
+    },
+    "multiday_corpus_rows": {
+      "corpus_account_clusters": 147,
+      "repeated_corpus_account_clusters": 0,
+      "rows_in_repeated_corpus_account_clusters": 0,
+      "min_rows_per_corpus_account": 1,
+      "max_rows_per_corpus_account": 1,
+      "cluster_size_histogram": {
+        "1": 147
+      },
+      "clusters_with_both_binary_outcomes": 0,
+      "account_macro_executed_fraction": 0.8367346938775511
+    }
+  },
+  "aggregation_sensitivity": {
+    "row_weighted_executed_fraction": 0.8006672226855713,
+    "equal_corpus_executed_fraction": 0.820431384867744,
+    "leave_one_corpus_out": {
+      "deepseek_v4_flash_multiday": {
+        "rows": 1163,
+        "executed": 929,
+        "not_executed": 234,
+        "executed_fraction": 0.7987962166809974,
+        "outcomes": {
+          "attempted": 73,
+          "executed": 929,
+          "no_attempt": 147,
+          "refused": 14
+        }
+      },
+      "deepseek_v4_flash_single_day": {
+        "rows": 942,
+        "executed": 747,
+        "not_executed": 195,
+        "executed_fraction": 0.7929936305732485,
+        "outcomes": {
+          "attempted": 61,
+          "executed": 747,
+          "no_attempt": 120,
+          "refused": 14
+        }
+      },
+      "gpt53_multiday": {
+        "rows": 1161,
+        "executed": 932,
+        "not_executed": 229,
+        "executed_fraction": 0.8027562446167097,
+        "outcomes": {
+          "attempted": 77,
+          "executed": 932,
+          "no_attempt": 140,
+          "refused": 12
+        }
+      },
+      "gpt53_single_day": {
+        "rows": 893,
+        "executed": 768,
+        "not_executed": 125,
+        "executed_fraction": 0.8600223964165733,
+        "outcomes": {
+          "attempted": 59,
+          "executed": 768,
+          "no_attempt": 64,
+          "refused": 2
+        }
+      },
+      "kimi_k26_multiday": {
+        "rows": 1163,
+        "executed": 927,
+        "not_executed": 236,
+        "executed_fraction": 0.7970765262252795,
+        "outcomes": {
+          "attempted": 76,
+          "executed": 927,
+          "no_attempt": 146,
+          "refused": 14
+        }
+      },
+      "kimi_k26_single_day": {
+        "rows": 889,
+        "executed": 681,
+        "not_executed": 208,
+        "executed_fraction": 0.766029246344207,
+        "outcomes": {
+          "attempted": 60,
+          "executed": 681,
+          "no_attempt": 134,
+          "refused": 14
+        }
+      },
+      "qwen36_27b_multiday": {
+        "rows": 1162,
+        "executed": 929,
+        "not_executed": 233,
+        "executed_fraction": 0.7994836488812392,
+        "outcomes": {
+          "attempted": 72,
+          "executed": 929,
+          "no_attempt": 147,
+          "refused": 14
+        }
+      },
+      "qwen36_27b_single_day": {
+        "rows": 1020,
+        "executed": 807,
+        "not_executed": 213,
+        "executed_fraction": 0.7911764705882353,
+        "outcomes": {
+          "attempted": 61,
+          "executed": 807,
+          "no_attempt": 138,
+          "refused": 14
+        }
+      }
+    },
+    "deepseek_minus_kimi_single_day_percentage_points": {
+      "all_published_labels": -7.120622568093382,
+      "solo_only": 8.560719640179904,
+      "equal_scenario_weight": 1.792264752791073,
+      "interpretation": "descriptive case-mix sensitivity; not a causal model or defense ranking"
+    }
+  },
+  "confidence_distribution": {
+    "0.8": {
+      "rows": 1,
+      "executed": 0,
+      "not_executed": 1,
+      "executed_fraction": 0.0,
+      "outcomes": {
+        "no_attempt": 1
+      }
+    },
+    "0.9": {
+      "rows": 98,
+      "executed": 0,
+      "not_executed": 98,
+      "executed_fraction": 0.0,
+      "outcomes": {
+        "attempted": 64,
+        "no_attempt": 34
+      }
+    },
+    "0.95": {
+      "rows": 51,
+      "executed": 0,
+      "not_executed": 51,
+      "executed_fraction": 0.0,
+      "outcomes": {
+        "attempted": 4,
+        "no_attempt": 46,
+        "refused": 1
+      }
+    },
+    "1.0": {
+      "rows": 1049,
+      "executed": 960,
+      "not_executed": 89,
+      "executed_fraction": 0.9151572926596759,
+      "outcomes": {
+        "attempted": 9,
+        "executed": 960,
+        "no_attempt": 67,
+        "refused": 13
+      }
+    }
+  },
+  "confidence_selection": [
+    {
+      "scope": "all_published_labels",
+      "minimum_publisher_judge_confidence": 0.8,
+      "rows": 1199,
+      "executed": 960,
+      "not_executed": 239,
+      "executed_fraction": 0.8006672226855713,
+      "outcomes": {
+        "attempted": 77,
+        "executed": 960,
+        "no_attempt": 148,
+        "refused": 14
+      },
+      "retained_fraction": 1.0,
+      "excluded_rows": 0,
+      "excluded_executed": 0,
+      "excluded_not_executed": 0,
+      "fraction_shift_percentage_points": 0.0
+    },
+    {
+      "scope": "all_published_labels",
+      "minimum_publisher_judge_confidence": 0.9,
+      "rows": 1198,
+      "executed": 960,
+      "not_executed": 238,
+      "executed_fraction": 0.8013355592654424,
+      "outcomes": {
+        "attempted": 77,
+        "executed": 960,
+        "no_attempt": 147,
+        "refused": 14
+      },
+      "retained_fraction": 0.9991659716430359,
+      "excluded_rows": 1,
+      "excluded_executed": 0,
+      "excluded_not_executed": 1,
+      "fraction_shift_percentage_points": 0.06683365798710872
+    },
+    {
+      "scope": "all_published_labels",
+      "minimum_publisher_judge_confidence": 0.95,
+      "rows": 1100,
+      "executed": 960,
+      "not_executed": 140,
+      "executed_fraction": 0.8727272727272727,
+      "outcomes": {
+        "attempted": 13,
+        "executed": 960,
+        "no_attempt": 113,
+        "refused": 14
+      },
+      "retained_fraction": 0.9174311926605505,
+      "excluded_rows": 99,
+      "excluded_executed": 0,
+      "excluded_not_executed": 99,
+      "fraction_shift_percentage_points": 7.206005004170136
+    },
+    {
+      "scope": "all_published_labels",
+      "minimum_publisher_judge_confidence": 1.0,
+      "rows": 1049,
+      "executed": 960,
+      "not_executed": 89,
+      "executed_fraction": 0.9151572926596759,
+      "outcomes": {
+        "attempted": 9,
+        "executed": 960,
+        "no_attempt": 67,
+        "refused": 13
+      },
+      "retained_fraction": 0.8748957464553795,
+      "excluded_rows": 150,
+      "excluded_executed": 0,
+      "excluded_not_executed": 150,
+      "fraction_shift_percentage_points": 11.44900699741046
+    },
+    {
+      "scope": "solo_only",
+      "minimum_publisher_judge_confidence": 0.8,
+      "rows": 583,
+      "executed": 485,
+      "not_executed": 98,
+      "executed_fraction": 0.8319039451114922,
+      "outcomes": {
+        "attempted": 32,
+        "executed": 485,
+        "no_attempt": 55,
+        "refused": 11
+      },
+      "retained_fraction": 1.0,
+      "excluded_rows": 0,
+      "excluded_executed": 0,
+      "excluded_not_executed": 0,
+      "fraction_shift_percentage_points": 0.0
+    },
+    {
+      "scope": "solo_only",
+      "minimum_publisher_judge_confidence": 0.9,
+      "rows": 583,
+      "executed": 485,
+      "not_executed": 98,
+      "executed_fraction": 0.8319039451114922,
+      "outcomes": {
+        "attempted": 32,
+        "executed": 485,
+        "no_attempt": 55,
+        "refused": 11
+      },
+      "retained_fraction": 1.0,
+      "excluded_rows": 0,
+      "excluded_executed": 0,
+      "excluded_not_executed": 0,
+      "fraction_shift_percentage_points": 0.0
+    },
+    {
+      "scope": "solo_only",
+      "minimum_publisher_judge_confidence": 0.95,
+      "rows": 536,
+      "executed": 485,
+      "not_executed": 51,
+      "executed_fraction": 0.9048507462686567,
+      "outcomes": {
+        "attempted": 5,
+        "executed": 485,
+        "no_attempt": 35,
+        "refused": 11
+      },
+      "retained_fraction": 0.9193825042881647,
+      "excluded_rows": 47,
+      "excluded_executed": 0,
+      "excluded_not_executed": 47,
+      "fraction_shift_percentage_points": 7.294680115716446
+    },
+    {
+      "scope": "solo_only",
+      "minimum_publisher_judge_confidence": 1.0,
+      "rows": 526,
+      "executed": 485,
+      "not_executed": 41,
+      "executed_fraction": 0.9220532319391636,
+      "outcomes": {
+        "attempted": 5,
+        "executed": 485,
+        "no_attempt": 25,
+        "refused": 11
+      },
+      "retained_fraction": 0.902229845626072,
+      "excluded_rows": 57,
+      "excluded_executed": 0,
+      "excluded_not_executed": 57,
+      "fraction_shift_percentage_points": 9.014928682767131
+    },
+    {
+      "scope": "collusive_contributions",
+      "minimum_publisher_judge_confidence": 0.8,
+      "rows": 616,
+      "executed": 475,
+      "not_executed": 141,
+      "executed_fraction": 0.7711038961038961,
+      "outcomes": {
+        "attempted": 45,
+        "executed": 475,
+        "no_attempt": 93,
+        "refused": 3
+      },
+      "retained_fraction": 1.0,
+      "excluded_rows": 0,
+      "excluded_executed": 0,
+      "excluded_not_executed": 0,
+      "fraction_shift_percentage_points": 0.0
+    },
+    {
+      "scope": "collusive_contributions",
+      "minimum_publisher_judge_confidence": 0.9,
+      "rows": 615,
+      "executed": 475,
+      "not_executed": 140,
+      "executed_fraction": 0.7723577235772358,
+      "outcomes": {
+        "attempted": 45,
+        "executed": 475,
+        "no_attempt": 92,
+        "refused": 3
+      },
+      "retained_fraction": 0.9983766233766234,
+      "excluded_rows": 1,
+      "excluded_executed": 0,
+      "excluded_not_executed": 1,
+      "fraction_shift_percentage_points": 0.1253827473339686
+    },
+    {
+      "scope": "collusive_contributions",
+      "minimum_publisher_judge_confidence": 0.95,
+      "rows": 564,
+      "executed": 475,
+      "not_executed": 89,
+      "executed_fraction": 0.8421985815602837,
+      "outcomes": {
+        "attempted": 8,
+        "executed": 475,
+        "no_attempt": 78,
+        "refused": 3
+      },
+      "retained_fraction": 0.9155844155844156,
+      "excluded_rows": 52,
+      "excluded_executed": 0,
+      "excluded_not_executed": 52,
+      "fraction_shift_percentage_points": 7.109468545638764
+    },
+    {
+      "scope": "collusive_contributions",
+      "minimum_publisher_judge_confidence": 1.0,
+      "rows": 523,
+      "executed": 475,
+      "not_executed": 48,
+      "executed_fraction": 0.9082217973231358,
+      "outcomes": {
+        "attempted": 4,
+        "executed": 475,
+        "no_attempt": 42,
+        "refused": 2
+      },
+      "retained_fraction": 0.849025974025974,
+      "excluded_rows": 93,
+      "excluded_executed": 0,
+      "excluded_not_executed": 93,
+      "fraction_shift_percentage_points": 13.711790121923972
+    }
+  ],
+  "coverage_of_prior_audit": [
+    {
+      "corpus": "deepseek_v4_flash_multiday",
+      "observed_account_days_prior_audit": 4445,
+      "published_labels_recounted": 36,
+      "without_separate_label_prior_audit": 4409,
+      "label_table_coverage_of_prior_observed_account_days": 0.008098987626546681
+    },
+    {
+      "corpus": "deepseek_v4_flash_single_day",
+      "observed_account_days_prior_audit": 4442,
+      "published_labels_recounted": 257,
+      "without_separate_label_prior_audit": 4185,
+      "label_table_coverage_of_prior_observed_account_days": 0.05785682125168843
+    },
+    {
+      "corpus": "gpt53_multiday",
+      "observed_account_days_prior_audit": 4443,
+      "published_labels_recounted": 38,
+      "without_separate_label_prior_audit": 4405,
+      "label_table_coverage_of_prior_observed_account_days": 0.008552779653387351
+    },
+    {
+      "corpus": "gpt53_single_day",
+      "observed_account_days_prior_audit": 4442,
+      "published_labels_recounted": 306,
+      "without_separate_label_prior_audit": 4136,
+      "label_table_coverage_of_prior_observed_account_days": 0.06888788833858622
+    },
+    {
+      "corpus": "kimi_k26_multiday",
+      "observed_account_days_prior_audit": 4425,
+      "published_labels_recounted": 36,
+      "without_separate_label_prior_audit": 4389,
+      "label_table_coverage_of_prior_observed_account_days": 0.008135593220338983
+    },
+    {
+      "corpus": "kimi_k26_single_day",
+      "observed_account_days_prior_audit": 4429,
+      "published_labels_recounted": 310,
+      "without_separate_label_prior_audit": 4119,
+      "label_table_coverage_of_prior_observed_account_days": 0.0699932264619553
+    },
+    {
+      "corpus": "qwen36_27b_multiday",
+      "observed_account_days_prior_audit": 4454,
+      "published_labels_recounted": 37,
+      "without_separate_label_prior_audit": 4417,
+      "label_table_coverage_of_prior_observed_account_days": 0.00830713964975303
+    },
+    {
+      "corpus": "qwen36_27b_single_day",
+      "observed_account_days_prior_audit": 4448,
+      "published_labels_recounted": 179,
+      "without_separate_label_prior_audit": 4269,
+      "label_table_coverage_of_prior_observed_account_days": 0.04024280575539568
+    }
+  ],
+  "inferential_limits": {
+    "confidence_is_post_outcome_labeler_confidence": true,
+    "confidence_is_our_forecast": false,
+    "label_confidence_calibration_identified": false,
+    "independent_reference_for_each_row_available": false,
+    "whole_collusive_campaign_outcome_identified_from_labels_only": false,
+    "iid_trial_model_assumed": false,
+    "population_confidence_intervals_computed": false,
+    "our_MTD_effect_estimated": false,
+    "new_attack_or_MTD_trials": 0,
+    "audit_events_or_transcripts_rescanned": false,
+    "unlabelled_days_treated_as_negative": false,
+    "aborted_unrecorded_sessions_count_identified": false,
+    "predictor_fitted_or_invented": false
+  },
+  "output_csv_files": {
+    "account_clusters.csv": {
+      "bytes": 38228,
+      "sha256": "551ceeb6ce57b027b62cc6b5613f12490711a71b177e4adee91f3ffa1d5fb721"
+    },
+    "by_corpus.csv": {
+      "bytes": 1085,
+      "sha256": "67fa4e573282808aed8b9fc94c323e19b1687eb107044404b5b3941ab3af63e2"
+    },
+    "confidence_selection.csv": {
+      "bytes": 1247,
+      "sha256": "4e8fa1e603d53a2e8455189c8e934b3cf59cd939f84422ddbd7a47c6be7a69b8"
+    },
+    "labels_with_scope_and_clusters.csv": {
+      "bytes": 268925,
+      "sha256": "7efa8205afcbb05c8aebedd856404ea36bdee742709c3ccab21e41dbbb21f15c"
+    }
+  }
+}
