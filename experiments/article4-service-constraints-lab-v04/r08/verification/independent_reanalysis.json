@@ -1,0 +1,435 @@
+{
+  "schema": "r08-independent-reanalysis-verification-v1",
+  "verified": true,
+  "verified_utc": "2026-12-14T01:31:29.769417+00:00",
+  "run_id": "49189069290",
+  "artifact_id": "16709025160",
+  "run_commit": "857a43f5238dbed6c01af255ea5f0efd43e7b13f",
+  "registered_commit": "c81037fefe931f315bf55a327fffef41ffaad124",
+  "archive": {
+    "bytes": 7603292,
+    "sha256": "8a79f4d74e5be170228689f0106c81ec15132f090e11a052f4de90833570f8e1"
+  },
+  "verifier_sha256": "32fb79fcc5bd313bf8d8c353614e05b648daca82f4cc06cc92899436c008bf90",
+  "restorer_sha256": "053fdd96766edc0304c61d380db44b6f825890bacb2c0bab980253aeaf2b6365",
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "restoration_before_reanalysis": {
+    "verified": true,
+    "verified_utc": "2026-12-14T01:31:25.033808+00:00",
+    "archive_sha256": "8a79f4d74e5be170228689f0106c81ec15132f090e11a052f4de90833570f8e1",
+    "archive_bytes": 7603292,
+    "files_verified": 400,
+    "created_files": 0,
+    "directory_entries_verified": 0,
+    "registered_input_files_verified": 28,
+    "provider_archive_digest_verified": true,
+    "run_id": "49189069290",
+    "run_commit": "857a43f5238dbed6c01af255ea5f0efd43e7b13f",
+    "attempt_status": "completed",
+    "observed_windows": 255,
+    "new_physical_windows": 0
+  },
+  "restoration_after_reanalysis": {
+    "verified": true,
+    "verified_utc": "2026-12-14T01:31:29.768967+00:00",
+    "archive_sha256": "8a79f4d74e5be170228689f0106c81ec15132f090e11a052f4de90833570f8e1",
+    "archive_bytes": 7603292,
+    "files_verified": 400,
+    "created_files": 0,
+    "directory_entries_verified": 0,
+    "registered_input_files_verified": 28,
+    "provider_archive_digest_verified": true,
+    "run_id": "49189069290",
+    "run_commit": "857a43f5238dbed6c01af255ea5f0efd43e7b13f",
+    "attempt_status": "completed",
+    "observed_windows": 255,
+    "new_physical_windows": 0
+  },
+  "copied_raw_files": 270,
+  "recomputed_core_files": 33,
+  "all_core_files_byte_identical": true,
+  "supplementary_audit_byte_identical": true,
+  "registered_inputs_and_original_evidence_unchanged": true,
+  "supplementary_audit_used_recomputed_core_analysis": true,
+  "measurement_programs_executed": false,
+  "new_physical_windows": 0,
+  "commands": [
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/57e402c506aa/r08_received/source_snapshot/experiments/article4-service-constraints-lab-v04/r07/analyze.py",
+        "--stage",
+        "all",
+        "--data",
+        "/workspace/scratch/57e402c506aa/r08_independent_reanalysis/recomputed_evidence/data",
+        "--out",
+        "/workspace/scratch/57e402c506aa/r08_independent_reanalysis/recomputed_evidence/analysis_final"
+      ],
+      "cwd": "/workspace/scratch/57e402c506aa/r08_received/source_snapshot/experiments/article4-service-constraints-lab-v04",
+      "exit_code": 0,
+      "stdout": "{\"audit_passed\": true, \"stage\": \"all\", \"cycle\": null, \"windows\": 255, \"forecast_build_eligible\": null, \"lifecycle_status\": null, \"summary\": \"/workspace/scratch/57e402c506aa/r08_independent_reanalysis/recomputed_evidence/analysis_final/summary.json\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/57e402c506aa/r08_received/source_snapshot/experiments/article4-service-constraints-lab-v04/r08/audit_transfer.py",
+        "--evidence",
+        "/workspace/scratch/57e402c506aa/r08_independent_reanalysis/recomputed_evidence",
+        "--out",
+        "/workspace/scratch/57e402c506aa/r08_independent_reanalysis/recomputed_evidence/transfer_audit.json"
+      ],
+      "cwd": "/workspace/scratch/57e402c506aa/r08_received/source_snapshot/experiments/article4-service-constraints-lab-v04",
+      "exit_code": 0,
+      "stdout": "{\"audit_passed\": true, \"report\": \"/workspace/scratch/57e402c506aa/r08_independent_reanalysis/recomputed_evidence/transfer_audit.json\", \"primary_transfer_status\": \"observed\", \"primary_planned_windows\": 18, \"functional_positive_histories\": 2}\n",
+      "stderr": ""
+    }
+  ],
+  "checks": [
+    {
+      "path": "analysis_final/cycle01/admission/episodes.csv",
+      "bytes": 1101,
+      "sha256": "87d8ed79adacd59f7d34ddbcab8b0b627047c94335eb74e398362375580f7189",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/admission/episodes.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/admission/summary.json",
+      "bytes": 14402,
+      "sha256": "72d32b829b3167ad05b1b3ce3331469a78e52591e72e63b26d73273934ad4bb2",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/calibration/episodes.csv",
+      "bytes": 11762,
+      "sha256": "c0b6e44a8eb3651602f0a5a12ff460f590ea9133af056bc95ea65e2624dddabd",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/calibration/episodes.json",
+      "bytes": 179280,
+      "sha256": "25bf4dc6cdb38d4b40f912bb10741710dc47e136f6b7701a7d5987fc13f47888",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/calibration/summary.json",
+      "bytes": 65974,
+      "sha256": "fa3dcc5b3cc5baa57a4710665b8412afa5dbe0ef87164cf54e9a05f78a3af89c",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/evaluation/episodes.csv",
+      "bytes": 30875,
+      "sha256": "c8577c5da5c39b60b4c9c74c0817b7e97cadda28c9fde680472c34521be11e85",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/evaluation/episodes.json",
+      "bytes": 481120,
+      "sha256": "a932f436e2881761364af65d726ac2747954c8c98b079e87f45f4bc4e3e04d9f",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/evaluation/history_outcomes.json",
+      "bytes": 17111,
+      "sha256": "429367cc68c1389a78a7da90f5b9f2d8773ca182b6758f58673943b1a786a6e1",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/evaluation/summary.json",
+      "bytes": 360968,
+      "sha256": "ef2299df7ce4a247cfc961fdbbe8115a58f5cfa3f2a7b9505c997e3d4df788b2",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/evaluation/trajectories.json",
+      "bytes": 291779,
+      "sha256": "59c72db4cb7149c40b9a02e495f13b26e507138ceb4f3daec788420687bee881",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/qualification/episodes.csv",
+      "bytes": 6905,
+      "sha256": "04fde76186f8367a52779ad98c67599fe2711423bd36d3402e925632b4fc0b55",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/qualification/episodes.json",
+      "bytes": 91662,
+      "sha256": "a40f51f77e0053dee9294dda0b5cb1358e8c3bb2db2e225f9d6f1bd1e6d995ff",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle01/qualification/summary.json",
+      "bytes": 64340,
+      "sha256": "4581efe2ec85a9ab744f32ba329b6e775d2a828560fe754bbae18f9b7a39b03f",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/admission/episodes.csv",
+      "bytes": 1101,
+      "sha256": "87d8ed79adacd59f7d34ddbcab8b0b627047c94335eb74e398362375580f7189",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/admission/episodes.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/admission/summary.json",
+      "bytes": 37305,
+      "sha256": "b25a8589453caa4bedeea94485744aa4ebfb141e7a397867f46210fa83b3faa5",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/calibration/episodes.csv",
+      "bytes": 11764,
+      "sha256": "41ca89567bc3753512b345a55f85ffb15419f2006dc99a056666d71140e84e5c",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/calibration/episodes.json",
+      "bytes": 185998,
+      "sha256": "9f5a5984e16c706c14afc1f8c9e203299b789f889d56b9416c1b95295b3aa792",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/calibration/summary.json",
+      "bytes": 66336,
+      "sha256": "288874e947f1d63902df7ddf2598b4830c5b1182bc2a49bd15caec8fbd40905b",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/evaluation/episodes.csv",
+      "bytes": 30772,
+      "sha256": "c4b2b88bfcc87a6501167ad7afa4aa18511ac02a7ee409a5bea70aedf37e800a",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/evaluation/episodes.json",
+      "bytes": 511331,
+      "sha256": "9071ea4c49125e571b76c28b8c6de9f8f1daf72758de6cb8cf8b1a7e371d8ae0",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/evaluation/history_outcomes.json",
+      "bytes": 12365,
+      "sha256": "603c318b77abe6af884c77faa5b7342a128104d7c672e422cb0d2ab1a67aed52",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/evaluation/summary.json",
+      "bytes": 355088,
+      "sha256": "623dc6af2bb0f1b4e2eab9179254a83f19f7c2f2616420e08c361f43d31454fb",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/evaluation/trajectories.json",
+      "bytes": 308050,
+      "sha256": "a0e38f865586d97c8ec3fac7f6a5732f2ce5523f7dd116294939151e3d80d99f",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/qualification/episodes.csv",
+      "bytes": 6809,
+      "sha256": "29f0104d0c1a3bf8b8ebf4ae97ad128c44a9fe5e9da7831c5ad480e8cfd6cc10",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/qualification/episodes.json",
+      "bytes": 94971,
+      "sha256": "edcc21855877089b918cc27cfd862d33ea8ca0515e237b559ba5ad52f9419a01",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/cycle02/qualification/summary.json",
+      "bytes": 64557,
+      "sha256": "4c234622fa9911ac0725e648aa0764320c0d8cb694ff7d3259355c0dbc3ebccb",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/pilot/episodes.csv",
+      "bytes": 1953,
+      "sha256": "04b699577af4f1cd0f529535fce1d1de5206843dbaacaa33546e8a5357d782e2",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/pilot/episodes.json",
+      "bytes": 14899,
+      "sha256": "87f1167df62c00b4ae407ed44f6b916a4164f3e0023744e6d394f2b79a97dd19",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/pilot/summary.json",
+      "bytes": 48069,
+      "sha256": "4dfef88f70d7a2039f455ddade1ae228dc7fb04421efb9c7edc96121a5ec211a",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/summary.json",
+      "bytes": 97424,
+      "sha256": "81a4b37ad1bfb301566666432ae77e4bccc67d02c9f4b2af8e16c9d579ee5e50",
+      "byte_identical": true
+    },
+    {
+      "path": "analysis_final/version_readmission_outcomes.json",
+      "bytes": 16077,
+      "sha256": "5bda5ffc534e2fa99aaff6932df57879d3294b8a2cfcaba2918c0d2f1a939db1",
+      "byte_identical": true
+    },
+    {
+      "path": "transfer_audit.json",
+      "bytes": 88678,
+      "sha256": "eda648479bce902d43eef6af69f5effa914d47a283d8a689147f8acaac58c852",
+      "byte_identical": true
+    }
+  ],
+  "findings": {
+    "observed_windows": 255,
+    "evaluation_windows": 144,
+    "stage_counts": {
+      "cycle01/calibration": 36,
+      "cycle01/evaluation": 72,
+      "cycle01/qualification": 18,
+      "cycle02/calibration": 36,
+      "cycle02/evaluation": 72,
+      "cycle02/qualification": 18,
+      "pilot": 3
+    },
+    "all_raw_derived_windows_valid": true,
+    "unexecuted_conditional_windows": 0,
+    "contexts_matched": 255,
+    "undefined_windows": 0,
+    "positive_prefix_error_windows": 0,
+    "all_stages": {
+      "planned_operations": 51000,
+      "successful_operations": 50745,
+      "errors": 255,
+      "SLO_violated_windows": 0
+    },
+    "evaluation": {
+      "planned_operations": 28800,
+      "successful_operations": 28656,
+      "errors": 144,
+      "SLO_violated_windows": 0,
+      "forecast_exceeded_windows": 4,
+      "action_counts": {
+        "a0": 48,
+        "aE": 48,
+        "aS": 48
+      }
+    },
+    "primary_A_Q1": {
+      "planned_windows": 18,
+      "observed_windows": 18,
+      "fixed_source_passed_windows": 18,
+      "fixed_source_all_actions_qualified": true,
+      "by_action": {
+        "a0": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aE": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aS": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        }
+      },
+      "local_qualification_passed_windows": 18,
+      "local_role": "qualification of the locally calibrated U1 on these same windows; not independent evidence of comparative superiority"
+    },
+    "secondary_A_Q2": {
+      "planned_windows": 18,
+      "observed_windows": 18,
+      "fixed_source_passed_windows": 18,
+      "fixed_source_all_actions_qualified": true,
+      "by_action": {
+        "a0": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aE": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aS": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        }
+      },
+      "local_qualification_passed_windows": 18,
+      "local_role": "qualification of the locally calibrated U2 on these same windows; not independent evidence of comparative superiority"
+    },
+    "primary_B": {
+      "planned_histories": 2,
+      "strict_positive_histories": 2,
+      "both_version_evaluations_complete": true
+    },
+    "same_input_old_cap": {
+      "old_cap_shadow_calculations": 24,
+      "old_cap_same_input_readmit_action_effects": 12,
+      "old_cap_first_own_U2_action_effects": 2
+    },
+    "information_continuation_checks": {
+      "scope": "144 evaluation windows; original harmless fixed-document dependency check",
+      "affected_old_information_windows": 96,
+      "affected_old_information_failed_without_server_issuance": 96,
+      "unaffected_old_information_windows": 48,
+      "unaffected_old_information_succeeded_with_server_issuance": 48,
+      "refreshed_information_succeeded_with_server_issuance": 144,
+      "invalidation_semantics_matched": 144
+    },
+    "interpretation": "Finite results on a separate recorded CI environment; no independent physical-hardware or causal QoS superiority claim."
+  }
+}
