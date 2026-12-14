@@ -7,10 +7,18 @@
 | Статья | Что исследуется | Рукопись и материалы |
 | --- | --- | --- |
 | 2, v0.41 | Оценка текущей фазы по доступным наблюдениям, различимость назначения одинаковых действий и актуальность оценки к моменту использования | [Word](article2.v0.41.docx) · [PDF](article2.v0.41.pdf) |
-| 4, v0.14 | Многокритериальный выбор при заданных гипотезах; новая серия на отдельном CI-исполнителе: 255 окон, покрытие прежней таблицей 18/18 и повторный допуск 2/2 историй | [Word](https://chatgpt.com/library?file_id=libfile_fde3_f-7dac005e67a48191aa76f88e734e5c2c_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [PDF](https://chatgpt.com/library?file_id=libfile_fde3_f-69f3c2d87a688191b38287dd06c2a12d_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [Исходный текст](../experiments/article4-service-constraints-lab-v04/paper/article4_v0.14.md) · [Восьмая серия и пересчёт](../experiments/article4-service-constraints-lab-v04/r08/REPRODUCTION.md) |
+| 4, v0.15 | Многокритериальный выбор при заданных гипотезах; уточнения роли базового прогноза и границ сравнений по рецензии; результаты r01–r08 сохранены | [Word](https://chatgpt.com/library?file_id=libfile_fde3_f-4e2329cbab688191add8edb5148da5f3_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [PDF](https://chatgpt.com/library?file_id=libfile_fde3_f-c7a5a66687e8819187256eb7199e7988_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [Исходный текст](../experiments/article4-service-constraints-lab-v04/paper/article4_v0.15.md) · [Ответ по замечаниям](../experiments/article4-service-constraints-lab-v04/paper/review_v015/response_consensus_article4.md) |
 | 5, v0.4 | Как проверить, что наблюдаемая задача ещё выполняется, когда контроллер использует полученный ответ | [Word](article5.v0.4.docx) · [PDF](article5.v0.4.pdf) · [Архив и пересчёт](article5.v0.2_materials/) |
 
 История статьи 2 включает [v0.36](article2.v0.36.pdf), [v0.39](article2.v0.39.pdf) с [материалами этой редакции](article2.v0.39_supplement.v1.5.pdf) и [v0.40](article2.v0.40.pdf). В v0.41 введение раскрывает научную проблему, цель, задачи, новизну и измеренные результаты. После постановки изложены метод и критерии проверки, затем в этой же рукописи приведены стенд, измерения и расчёты. Предыдущие версии [статьи 4](article4.v0.3.pdf) и [статьи 5](article5.v0.3.pdf) доступны для сопоставления.
+
+## Статья 4, редакционная v0.15 — 14 декабря 2026 года
+
+Сверена присланная рецензия Consensus. В §7 уточнены роль общего запрета при недопуске базового прогноза и различие выполненных внутренних сравнений и отсутствующего общего сравнения опубликованных MTD-методов. Алгоритм, формулы, таблицы, рисунки и экспериментальные данные сохранены. Новых измерений нет.
+
+Рукопись — **66 страниц**. Изменены два абзаца; 62 страницы PDF совпадают по изображению с v0.14, страницы 62–65 проверены после правки. Отдельный ответ по семи замечаниям занимает четыре страницы и различает принятые ограничения и открытые вопросы новых данных.
+
+[Ответ в Word](https://chatgpt.com/library?file_id=libfile_fde3_f-de0189e1ac448191923dff037973f10a_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [Ответ в PDF](https://chatgpt.com/library?file_id=libfile_fde3_f-b7ddd14bf8c88191bfcd8114a973bf91_d71d4edae55c8191b34b222066ac5f89&account_id=personal) · [Изменения](../experiments/article4-service-constraints-lab-v04/paper/CHANGES_v0.15.md) · [Сведения о версии и файлах](../experiments/article4-service-constraints-lab-v04/paper/release_v0.15.json).
 
 ## Статья 4, v0.14 — 14 декабря 2026 года
 
