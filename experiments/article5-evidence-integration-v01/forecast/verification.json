@@ -1,0 +1,36 @@
+{
+  "schema": "article5-forecast-contract-tests-v1",
+  "tests_run": 28,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": true,
+  "test_kind": "synthetic contract fixtures; not physical attack experiments",
+  "standalone_replay_exact_match": true,
+  "retained_source_reanalysis": {
+    "unique_archived_observations": 180,
+    "new_physical_observations": 0,
+    "covered": 176,
+    "exceeded": 4,
+    "source_integrity_unchanged": true
+  },
+  "executed_commands": [
+    {
+      "cwd": "article5_stage2/forecast",
+      "command": "python -m unittest -v test_forecast_validation.py"
+    },
+    {
+      "cwd": "workspace root",
+      "command": "python article5_stage2/forecast/analyze_r08.py"
+    },
+    {
+      "cwd": "article5_stage2/forecast",
+      "command": "python forecast_validation.py output/local_bundle.json output/local_trust.json output/local_validation_reproduced.json"
+    }
+  ],
+  "code_sha256": {
+    "forecast_validation.py": "750b7b0417dc16337215ae422c29c9d1fbae1fa83c59100c1f0ab0460886cac5",
+    "analyze_r08.py": "abbd6ebf93b37c3f2d0c655cc98a2a3ed2acd85a00b0afe4c740dbbc38a11082",
+    "test_forecast_validation.py": "185eb6196841f71ff72a5ace65a0ca20b9d1037edef9f17d31a820e72af9a166"
+  }
+}

@@ -1,0 +1,18 @@
+digraph audit {
+      graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.24", ranksep="0.38"];
+      node [shape=box, style="rounded,filled", fillcolor="#f4f6f7", color="#607484", fontname="DejaVu Sans", fontsize=12, margin="0.16,0.12"];
+      edge [color="#536372", arrowsize=0.7];
+      assignments [label="Закреплённые назначения политик"];
+      terminal [label="Конечные события\nи полнота наблюдения"];
+      chain [label="Оценка, решение\nи квитанция исполнения"];
+      forecast [label="Версия прогноза\nи измерения"];
+      y [label="Y = 1, 0 или неизвестно",fillcolor="#e3ece5"];
+      c [label="Цепочка подтверждена\nили неполна",fillcolor="#e8edf2"];
+      f [label="Покрытие, превышение\nили непроверенный случай",fillcolor="#e8edf2"];
+      result [label="Сравнение с полным числом назначений\nИзвестный Y сохраняется при сбое цепочки",fillcolor="#dfe9e1"];
+      assignments -> terminal; assignments -> chain; assignments -> forecast;
+      terminal -> y; chain -> c; forecast -> f;
+      y -> result; c -> result; f -> result;
+      {rank=same;terminal;chain;forecast}
+      {rank=same;y;c;f}
+    }
