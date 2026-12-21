@@ -85,11 +85,14 @@ def replay(record, peer, sealed):
     checks = record['checks']
     require([c['initial_tick_ns'] for c in checks] == [t for t in slots if t in observed],
             'missing or repeated request')
+    last_order = -1
     for check in checks:
         _, initial, accepted = observed[check['initial_tick_ns']]
         require(check['checked_ns'] >= initial['received_ns'] + refresh.WAIT
-                and check['order'] > accepted['order'] and check['automatic_defender_action_authorized'] is False,
+                and check['order'] > max(last_order, accepted['order'])
+                and check['automatic_defender_action_authorized'] is False,
                 'invalid use time or actuation')
+        last_order = check['order']
         events.append((check['order'], check['checked_ns'], 'use', check))
     clock = SimpleNamespace(domain=grid['binding'][4], now_ns=lambda: stamp)
     owner = TaskRefresh(cfg, clock)
@@ -216,10 +219,12 @@ def lane(record, audit, labels):
                 c['use_changed_' + status] += 1
         if results:
             paired_use['->'.join(results)] += 1
+    per_operation = {}
     for arm, c in counts.items():
         for key in ('timely', 'wrong', 'false'):
             c['operations_' + ('false_link' if key == 'false' else key)] = len(first[arm, key])
         delays[arm + '_first_timely_ns'] = list(first[arm, 'timely'].values())
+        per_operation[arm] = [first[arm, 'timely'].get(i) for i in range(len(ledger))]
         for key in ('wrong', 'false_link', 'excluded', 'use_wrong'):
             c['tasks_' + key] = int(c[key] > 0)
         require(c['known'] == c['right'] + c['wrong'] + c['unknown']
@@ -228,7 +233,7 @@ def lane(record, audit, labels):
                 and c['use_active'] == c['use_right'] + c['use_wrong'] + c['use_unknown']
                 and c['uses'] == c['use_active'] + c['use_missing'] + c['use_ended']
                 + c['use_before_start'] + c['use_unknown_destination'], 'denominator error')
-    return counts, delays, paired, paired_use, statuses, pending
+    return counts, delays, paired, paired_use, statuses, per_operation, pending
 
 
 def summarize(raw, freeze, logs):
@@ -274,11 +279,11 @@ def summarize(raw, freeze, logs):
     for r, audit in zip(records, audits, strict=True):
         key = binding(audit[0], task_bound=True)
         labels = physical_labels(index, key, r['ledger'])
-        local, delays, pairs, use_pairs, states, pending = lane(r, audit, labels)
+        local, delays, pairs, use_pairs, states, per_operation, pending = lane(r, audit, labels)
         condition, role = r['condition'], r['assignment']
         complete &= not (pending or None in labels or local['strict']['missing'] or local['strict']['use_missing'])
         tasks.append(dict(pair=r['pair'], assignment=role, condition=condition, offset_ms=r['offset_ms'],
-                          labels=labels, pending_inputs=pending, counts=local))
+                          labels=labels, pending_inputs=pending, counts=local, first_timely_ns=per_operation))
         for name in ('all', condition, condition + '_' + role, condition + '_' + str(r['offset_ms'])):
             for arm in ARMS:
                 counts[name][arm].update(local[arm])
