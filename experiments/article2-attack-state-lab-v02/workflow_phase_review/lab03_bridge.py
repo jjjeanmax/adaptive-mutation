@@ -3,8 +3,10 @@ import sys
 from pathlib import Path
 
 from .evaluate import binding, names, require, roster_index
-from .relation import ACTIVE, ONTOLOGY, PHASE_REQUIREMENTS, PHASES, VERSION, binding_key, natural
+from .relation import ONTOLOGY, PHASES, VERSION, binding_key, natural
+from .task_receiver import decision_digest
 from .task_stream import WORK_VERSION
+from .task_support import support_blocks
 
 
 # Lab03 is a sibling experiment whose modules import one another by top-level names.
@@ -34,7 +36,7 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None):
     require(natural(tick) and natural(issue) and tick <= issue, 'invalid decision clocks')
     refs = row.get('evidence_ids')
     require(names(refs), 'invalid evidence references')
-    blocks = []
+    blocks = support_blocks(row)
     out = dict(version='lab02.task-phase-lab03-diagnostic/1', ontology=ONTOLOGY,
                observer_profile=WORK_VERSION, template_version=table.TEMPLATE_VERSION,
                binding=list(key[:5]), task_id=key[5], tick_ns=tick, issued_ns=issue,
@@ -44,38 +46,25 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None):
                distribution=None, candidate_states=None, lab03_admissible=False, lab03_set_usable=False,
                blocking=blocks, diagnostic_states=None, automatic_defender_action_authorized=False,
                actions_executed=[])
-    if row.get('task_applicability') != 'unverified' or 'input_error' in row:
-        blocks.append('closed_or_invalid_input')
-    if len(phases) != 1:
-        blocks.append('ambiguous_phase')
-    else:
-        phase = phases[0]
-        reason = 'independently_authorized_exclusive_task' if phase == 'q0' else 'closed_task_mechanisms'
-        if not refs or row.get('reason') != reason:
-            blocks.append('unsupported_singleton')
-        code = PHASE_REQUIREMENTS.get(phase, (None, None))[1]
-        if code:
-            snapshot, ids = row.get('snapshot_ns'), row.get('work_evidence_ids')
-            work = row.get('work_at_snapshot')
-            if not (row.get('work_evidence_used') is True and len(context) > 1
-                    and row.get('queue_status') == 'complete_census' and natural(snapshot) and snapshot < tick
-                    and isinstance(work, dict) and work.get(code) == ACTIVE and names(ids) and ids
-                    and set(ids) <= set(refs)):
-                blocks.append('unsupported_work')
     if enrollment is None or receipt is None or now_ns is None:
         blocks.append('missing_consumer_observation')
         return out
     require(key == binding(enrollment, task_bound=True) == binding(receipt, task_bound=True)
             and receipt.get('receiver_clock_domain') == key[4], 'foreign task or receiver clock')
-    origin, period, count, _ = roster_index([enrollment], task_bound=True)[key]
+    origin, period, count, end = roster_index([enrollment], task_bound=True)[key]
     require(origin < tick <= origin + period * count and (tick-origin) % period == 0,
             'decision outside registered grid')
     arrived = receipt.get('received_ns')
     require(natural(receipt.get('tick_ns')) and receipt['tick_ns'] == tick
             and receipt.get('observed_phase_sets') == dict(context=context, combined=phases)
             and natural(arrived) and natural(now_ns) and issue <= arrived <= now_ns, 'unmatched receipt')
+    if 'decision_sha256' in receipt:
+        require(receipt['decision_sha256'] == decision_digest(row), 'receipt decision digest differs')
     out['received_ns'] = arrived
-    if not natural(expiry) or now_ns >= min(expiry, tick + period):
+    # Older rosters without an explicit end use a one-nanosecond annotation
+    # convention. It is not a measured deadline at the controller.
+    if (not natural(expiry) or now_ns >= min(expiry, tick + period)
+            or ('end_ns' in enrollment and now_ns >= end)):
         blocks.append('expired_or_unverified_lifetime')
     if not blocks:
         out['diagnostic_states'] = sorted(table.normalize_states(phases))

@@ -5,6 +5,8 @@ import unittest
 from pathlib import Path
 
 from .delivery_endpoint import measure, score
+from .task_receiver import decision_digest
+from .task_stream import WORK_VERSION
 
 
 class DeliveryEndpointTests(unittest.TestCase):
@@ -104,6 +106,30 @@ class DeliveryEndpointTests(unittest.TestCase):
         self.assertEqual(report['combined']['wrong_singleton'], 1)
         self.assertEqual(report['combined']['missing_receipt'], 1)
         self.assertEqual(report['combined']['missing_prediction'], 1)
+
+    def test_stream_support_is_required_for_current_credit_in_both_arms(self):
+        ref = dict(binding=self.key, task_id='task', source_id='queue', available_ns=1,
+                   sha256='1'*64, observation_sha256='2'*64)
+        self.truth['online_evidence'] = {'ctx': ref}
+        row = dict(self.row(10, ['q0']), type='decision', observer_profile=WORK_VERSION,
+                   reason='independently_authorized_exclusive_task', work_evidence_used=False,
+                   evidence_ids=['ctx'], context_only_evidence_ids=['ctx'])
+        for change in ({}, dict(reason='other'), dict(evidence_ids=[]), dict(context_only_evidence_ids=[]),
+                       dict(observer_profile='unsupported'), dict(work_evidence_used=True)):
+            with self.subTest(change=change):
+                result = self.task_score([(1, 15, 'q0')], [dict(row, **change)], [11])
+                for arm in ('context', 'combined'):
+                    self.assertEqual(result['all'][arm]['timely_correct_count_bounds'], [1, 1])
+                    counts = result['task_changes']['all'][arm]
+                    self.assertEqual(counts['current_correct'], int(not change))
+                    self.assertEqual(counts['timely_but_not_current'], int(bool(change)))
+
+    def test_optional_receipt_digest_covers_more_than_phase_sets(self):
+        row = self.row(10, ['q3'])
+        receipt = dict(self.receipt(row, 12), decision_sha256=decision_digest(row))
+        self.assertEqual(self.run_score([row], [receipt])['all']['combined']['receipts_known'], 1)
+        with self.assertRaisesRegex(ValueError, 'digest'):
+            self.run_score([dict(row, issued_ns=12)], [receipt])
 
     def test_evidence_expiry_is_exclusive_even_before_the_service_deadline(self):
         row = dict(self.row(10, ['q3']), valid_until_ns=13)

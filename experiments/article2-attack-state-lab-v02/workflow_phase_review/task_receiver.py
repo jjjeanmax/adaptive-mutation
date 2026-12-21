@@ -13,7 +13,13 @@ from .evaluate import PHASES, binding, binding_fields, names, natural, parse, re
 from .task_stream import WORK_CONFIG, WORK_VERSION, load_config
 
 
-def receive(pipe, clock, config, config_pin, receiver, folder):
+def decision_digest(row):
+    """Bind the entire decoded decision, including scope, evidence, issue and expiry."""
+    data = json.dumps(row, sort_keys=True, separators=(',', ':'), allow_nan=False, ensure_ascii=True)
+    return sha256(data.encode('ascii')).hexdigest()
+
+
+def receive(pipe, clock, config, config_pin, receiver, folder, *, on_delivery=None):
     require(config['profile'] == WORK_CONFIG and 'origin_ns' in config, 'expected a pre-enrolled /2 stream')
     require(isinstance(receiver, str) and receiver.strip() and receiver not in config['sources'],
             'expected a separate receiver')
@@ -47,7 +53,11 @@ def receive(pipe, clock, config, config_pin, receiver, folder):
         require(all(names(p) and p for p in arms.values()) and
                 set(arms['combined']) <= set(arms['context']) <= set(PHASES), 'invalid delivered phase sets')
         receipts.append(dict(**binding_fields(key), tick_ns=tick, received_ns=arrived,
-                             receiver_clock_domain=clock.domain, observed_phase_sets=arms))
+                             receiver_clock_domain=clock.domain, observed_phase_sets=arms,
+                             decision_sha256=decision_digest(row)))
+        if on_delivery is not None:
+            # Never share mutable records with the consumer or accept its own receipt time.
+            on_delivery(parse(line), parse(json.dumps(receipts[-1])))
         raw_rows.append(line if line.endswith(b'\n') else line + b'\n')
         previous_tick, previous_issue, last_read = tick, issued, arrived
     document = dict(profile='Lab02-phase-receiver/2', source_id=receiver, receipts=receipts)

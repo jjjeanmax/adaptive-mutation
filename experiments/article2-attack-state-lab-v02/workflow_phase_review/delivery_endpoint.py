@@ -8,6 +8,7 @@ from pathlib import Path
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, names, natural, parse,
                        pinned, pred_index, ratio, require, roster_index, truth_index)
 from .task_changes import ChangeSummary, Episode, continuous_labels
+from .task_receiver import decision_digest
 
 
 ARMS = ('context', 'combined')
@@ -68,6 +69,8 @@ def receiver_index(document, policy, rows, truth, timing_mode, *, task_bound=Fal
                 (set(payload) == expected if expected is not None
                  else len(payload) == 1 and set(payload) <= set(ARMS)), 'wrong receipt envelope')
         row = rows[key, tick]
+        if 'decision_sha256' in receipt:
+            require(receipt['decision_sha256'] == decision_digest(row), 'receipt decision digest differs')
         issued = arm_times(row, policy['layout'])
         for arm, observed in payload.items():
             require(observed == row[PHASE_FIELD[arm]], 'received phases differ from saved prediction')

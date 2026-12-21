@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from .evaluate import natural
+from .task_support import support_blocks
 
 
 def continuous_labels(intervals):
@@ -30,6 +31,10 @@ class Episode:
 
     def observe(self, row, tick, period, outcomes, arrivals, fields):
         self.ticks += 1
+        # Preserve the descriptive metric for historical unprofiled rows.
+        # Stream records must satisfy the same support checks as the bridge.
+        unsupported = (row is not None and ('observer_profile' in row or 'type' in row)
+                       and bool(support_blocks(row)))
         for arm, name in fields.items():
             arrived = arrivals[arm]
             if row is None:
@@ -47,7 +52,7 @@ class Episode:
                 continue
             # Delivery may still be timely by the registered service budget when
             # the next tick has already superseded the decision at the consumer.
-            if (arrived >= tick + period or not natural(row.get('valid_until_ns'))
+            if (unsupported or arrived >= tick + period or not natural(row.get('valid_until_ns'))
                     or 'input_error' in row or row.get('task_applicability') != 'unverified'):
                 self.counters[arm, 'timely_but_not_current'] += 1
                 continue

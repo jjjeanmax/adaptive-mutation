@@ -4,6 +4,7 @@ import unittest
 
 from .lab03_bridge import LAB03, consumer, diagnose_lab03, diagnose_task
 from .relation import ABSENT, CODES, PHASES, Witness, interpret
+from .task_receiver import decision_digest
 
 
 class PhaseConsumerTests(unittest.TestCase):
@@ -107,6 +108,29 @@ class TaskBridgeTests(unittest.TestCase):
         self.assertIsNone(self.inspect(3, now_ns=expiry)['diagnostic_states'])
         self.rows[3]['valid_until_ns'] = 51
         self.assertIsNone(self.inspect(3, now_ns=50)['diagnostic_states'])
+
+    def test_explicit_partial_registration_end_is_exclusive(self):
+        registration = dict(self.enrollment, end_ns=61)
+        self.assertEqual(self.inspect(5, enrollment=registration, now_ns=60)['diagnostic_states'], ['q5'])
+        self.assertIn('expired_or_unverified_lifetime',
+                      self.inspect(5, enrollment=registration, now_ns=61)['blocking'])
+        # A legacy registration has no explicit cap on the last tick.
+        self.assertEqual(self.inspect(5, now_ns=61)['diagnostic_states'], ['q5'])
+
+    def test_same_phase_receipt_cannot_extend_a_bound_decision(self):
+        original = self.rows[3]
+        receipt = dict(self.receipts[3], decision_sha256=decision_digest(original))
+        self.assertEqual(self.inspect(3, receipt=receipt)['diagnostic_states'], ['q3'])
+        for change in (dict(valid_until_ns=99), dict(reason='other'), dict(evidence_ids=['other'])):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'digest'):
+                self.rows[3] = dict(original, **change)
+                self.inspect(3, receipt=receipt)
+
+    def test_context_and_work_require_distinct_support(self):
+        self.rows[3]['work_evidence_ids'] = self.rows[3]['context_only_evidence_ids']
+        self.assertIn('unsupported_work', self.inspect(3)['blocking'])
+        self.rows[0]['context_only_evidence_ids'] = []
+        self.assertIn('unsupported_singleton', self.inspect(0)['blocking'])
 
 
 if __name__ == '__main__':

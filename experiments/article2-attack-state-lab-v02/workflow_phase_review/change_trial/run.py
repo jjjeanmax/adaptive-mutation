@@ -169,7 +169,7 @@ def collect(path, *, conditions=CONDITIONS, run_lane=lane):
                 log.flush()
 
 
-def validate_lane(record, *, sources=SOURCES, make_events=events):
+def validate_lane(record, *, sources=SOURCES, make_events=events, start_offset_ns=PERIOD // 2):
     files, pins = record['files'], record['pins']
 
     def get(name, pin=None):
@@ -196,7 +196,7 @@ def validate_lane(record, *, sources=SOURCES, make_events=events):
     expected = []
     for i, item in enumerate(ledger):
         start = item['start_ns']
-        earliest = cfg['origin_ns'] + PERIOD // 2
+        earliest = cfg['origin_ns'] + start_offset_ns
         require((start == ledger[i - 1]['end_ns'] if i else start >= earliest) and
                 item['end_ns'] >= start + TTL and item['resource'] == RESOURCES[i] and
                 len(item['units']) == 3, 'wrong execution chronology')
