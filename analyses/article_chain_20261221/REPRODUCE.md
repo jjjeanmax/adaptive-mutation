@@ -16,7 +16,7 @@ git cat-file -t b27419bbfd5db4dde9beccbf1768f16b781b1635
 $python = (Resolve-Path -LiteralPath .\.venv\Scripts\python.exe).Path
 Push-Location -LiteralPath .\analyses\article_chain_20261221
 try {
-    foreach ($part in 'address','forecast','bridge','goals','service','lifetime','recipient_prefix','current') {
+    foreach ($part in 'address','forecast','bridge','goals','service','lifetime','recipient_prefix','current','assignment_policy') {
         & $python -B "verify_$part.py" --verify
         if ($LASTEXITCODE -ne 0) { throw $part }
     }
@@ -37,6 +37,8 @@ try {
 ```
 
 ## Условия и ограничения
+
+* В версии 1.3 [отдельно разобрана чувствительность выбора](ASSIGNMENT_POLICY.md). Для каждой подстановки варианта оценки берутся все 203 исходных снимка. Сопоставления по времени, сеансу или результату эпизода между двумя архивами нет. Для проверки первичных измерений из каталога опыта второй статьи выполните `python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify`.
 
 * Первый опыт передачи в `bridge/` имеет искусственные входы, связанные с одной эпохой Windows QPC. Восемь отдельных процессов оценивателя и восемь потоков приёма в родительском процессе. Время чтения записано до разбора сообщения. Диагностический разбор на сохранённое время приёма выполняется после сбора. При первой записи архива Windows нормализовала переносы строк в JSONL. Проверка восстанавливает CRLF только при точном совпадении с контрольной суммой исходных байтов. Все восемь исходных сумм подтверждены. Команда `python -B verify_bridge.py --collect NEW_DIRECTORY` запускает отдельную серию с новыми часами в новом каталоге.
 * `verify_forecast.py` сравнивает вычисления с исходным архивом через его собственный численный допуск для вещественных величин. Количества проверяются точно. Нумерация десяти интервалов ECE начинается с нуля, каждая левая граница включена, вероятность 1 попадает в последний интервал. Временные срезы совпадают с исходной функцией score.phase. Разбиение по доступности выполнено ретроспективно. Для этой проверки параметры не подбирались.
