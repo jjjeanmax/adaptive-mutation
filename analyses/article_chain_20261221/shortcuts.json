@@ -1,0 +1,174 @@
+{
+  "sensitivity": {
+    "archive": "bbf4c29dc6b61b1e0f60e1a5d48504cf5b88d8a5bde04a56d50273a95cc5e411",
+    "comparisons": {
+      "q0_vs_q3": {
+        "actions": {
+          "a0->a0": 29,
+          "a0->aE": 58,
+          "a0->aS": 116
+        },
+        "changed": 174,
+        "different_optimal_sets": 174,
+        "unchanged": 29
+      },
+      "q0_vs_q5": {
+        "actions": {
+          "a0->a0": 29,
+          "a0->aS": 174
+        },
+        "changed": 174,
+        "different_optimal_sets": 174,
+        "unchanged": 29
+      },
+      "q3_vs_q5": {
+        "actions": {
+          "a0->a0": 29,
+          "aE->aS": 58,
+          "aS->aS": 116
+        },
+        "changed": 58,
+        "different_optimal_sets": 87,
+        "unchanged": 145
+      }
+    },
+    "fallback": "a0",
+    "scope": "Separate archive. Fixed observations, varied phase only. No measured policy effect.",
+    "seed": 0,
+    "snapshots": 203,
+    "template": "lab03-six-state-templates-v3-draft"
+  },
+  "serial": {
+    "copy_neighbor_correct": 360,
+    "copy_own_correct": 0,
+    "file_predicts_q5": {
+      "false_negative": 0,
+      "false_positive": 0,
+      "true_negative": 300,
+      "true_positive": 60
+    },
+    "first_timely_correct": 360,
+    "inputs": {
+      "calls": "ffa08d678cdb1ea4ca1858e2718bdca63355da95421311b0977f14eddf3945b4",
+      "journal": "d77df9860ac1cb140b40fc323ad463709d6a8e879240718850647388e742b3c5",
+      "ticks": "1d33f9979ee889cea2cd594a139308bdb036b34143233c9c3be42d28d98f35b7"
+    },
+    "plan": "9e55dca2b1b6e1478d49c55b29cfae953c1f08a6",
+    "resource_counts": {
+      "q0": {
+        "directory": 60
+      },
+      "q1": {
+        "directory": 60
+      },
+      "q2": {
+        "directory": 60
+      },
+      "q3": {
+        "directory": 60
+      },
+      "q4": {
+        "directory": 60
+      },
+      "q5": {
+        "file": 60
+      }
+    },
+    "scope": "Scripted targets. Copy controls test the design, not observer use of neighboring labels.",
+    "second_operations": 360,
+    "serial_second_tick": {
+      "budget_ns": 250000000,
+      "by_condition": {
+        "common": {
+          "ambiguous": 0,
+          "late": 0,
+          "timely": 0,
+          "wrong": 60
+        },
+        "delayed": {
+          "ambiguous": 0,
+          "late": 0,
+          "timely": 60,
+          "wrong": 0
+        },
+        "edit": {
+          "ambiguous": 60,
+          "late": 0,
+          "timely": 0,
+          "wrong": 0
+        },
+        "healthy": {
+          "ambiguous": 0,
+          "late": 0,
+          "timely": 60,
+          "wrong": 0
+        },
+        "lost": {
+          "ambiguous": 60,
+          "late": 0,
+          "timely": 0,
+          "wrong": 0
+        },
+        "neighbor": {
+          "ambiguous": 60,
+          "late": 0,
+          "timely": 0,
+          "wrong": 0
+        }
+      },
+      "by_phase": {
+        "q0": {
+          "ambiguous": 30,
+          "late": 0,
+          "timely": 20,
+          "wrong": 10
+        },
+        "q1": {
+          "ambiguous": 30,
+          "late": 0,
+          "timely": 20,
+          "wrong": 10
+        },
+        "q2": {
+          "ambiguous": 30,
+          "late": 0,
+          "timely": 20,
+          "wrong": 10
+        },
+        "q3": {
+          "ambiguous": 30,
+          "late": 0,
+          "timely": 20,
+          "wrong": 10
+        },
+        "q4": {
+          "ambiguous": 30,
+          "late": 0,
+          "timely": 20,
+          "wrong": 10
+        },
+        "q5": {
+          "ambiguous": 30,
+          "late": 0,
+          "timely": 20,
+          "wrong": 10
+        }
+      },
+      "totals": {
+        "ambiguous": 180,
+        "late": 0,
+        "timely": 120,
+        "wrong": 60
+      },
+      "wrong_singletons": {
+        "q0->q3": 10,
+        "q1->q0": 10,
+        "q2->q0": 10,
+        "q3->q0": 10,
+        "q4->q0": 10,
+        "q5->q0": 10
+      }
+    },
+    "sessions": 180
+  }
+}
