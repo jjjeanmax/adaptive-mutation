@@ -26,20 +26,23 @@ BLOCKS = ('direct','mixed','equal')
 METHODS = ('no_mechanism','known_pair','hypothesis','defensive','oracle_after_disclosure')
 
 
-def load(root=ROOT):
-    raw = {n:pinned(root/n, digest) for n,digest in HASHES.items()}
+def load(root=ROOT, hashes=HASHES):
+    raw = {n:pinned(root/n, digest) for n,digest in hashes.items()}
     data = {n.split('.')[0]:run.parse(s) if n.endswith('.json') else [run.parse(x) for x in s.splitlines()]
             for n,s in raw.items()}
-    require(data['public']['truth_sha256']==HASHES['truth.jsonl']
-            and data['frozen']['predictions_sha256']==HASHES['predictions.jsonl']
-            and data['frozen']['calls_sha256']==HASHES['calls.jsonl'], 'wrong commitments')
+    require(data['public']['truth_sha256']==hashes['truth.jsonl']
+            and data['frozen']['predictions_sha256']==hashes['predictions.jsonl']
+            and data['frozen']['calls_sha256']==hashes['calls.jsonl'], 'wrong commitments')
     return data
 
 
-def reproduce(public, calls, reader, journal, predictions, frozen):
-    require(public['plan']==trial.PLAN and public['domain'].startswith(('QPC/','CLOCK_MONOTONIC/')),
+def reproduce(public, calls, reader, journal, predictions, frozen, *, protocol=None, permissions=None):
+    require(public['plan']==(protocol.PLAN if protocol else trial.PLAN)
+            and public['domain'].startswith(('QPC/','CLOCK_MONOTONIC/')),
             'incorrect plan or clock')
     streams = dict(calls=iter(calls), reader=iter(reader), consumer=iter(journal), estimates=iter(predictions))
+    if protocol:
+        streams['registry'] = iter(permissions)
     times = iter(t for r in predictions for t in (r['tick_ns'],r['issued_ns'],r['received_ns']))
     stamp = 0
     nonces = set()
@@ -59,7 +62,8 @@ def reproduce(public, calls, reader, journal, predictions, frozen):
         nonce = actual['nonce']
         require(nonce not in nonces and row['peer']==peer and actual['seq']==seq[peer]
                 and equal(dict(request,nonce=nonce),row['request']) and equal(row['reply'],actual)
-                and all(actual[k]==v for k,v in request.items() if k!='data'), 'wrong call, reply or channel')
+                and all(actual[k]==v for k,v in request.items() if k not in ('data','approved','alternate')),
+                'wrong call, reply or channel')
         nonces.add(nonce)
         mark(row['sent_ns'])
         mark(row['arrived_ns'])
@@ -75,7 +79,7 @@ def reproduce(public, calls, reader, journal, predictions, frozen):
         require(equal(next(streams['estimates']),row), 'frozen forecast mismatch')
 
     try:
-        trial.perform(public['jobs'],call,lambda:mark(next(times)),save)
+        trial.perform(public['jobs'],call,lambda:mark(next(times)),save,protocol=protocol)
     except StopIteration:
         raise ValueError('incomplete stream') from None
     end = object()
@@ -98,7 +102,7 @@ def metric(items, method):
                 excluded=excluded,current_correct=timely,status=status)
 
 
-def summarize(rows):
+def summarize(rows, *, methods=METHODS, focus='hypothesis'):
     by_task = {}
     for r in rows:
         by_task.setdefault((r['session'],r['task']),[]).append(r)
@@ -108,12 +112,11 @@ def summarize(rows):
         flip = a['label']!=b['label']
         counts = change[flip]
         counts['tasks'] += 1
-        counts['both_current_correct'] += int(all(r['in_time'] and r['hypothesis']==[r['label']] for r in pair))
-        counts['second_correct'] += int(b['hypothesis']==[b['label']])
-        counts['predicted_change'] += int(a['hypothesis']!=b['hypothesis'] and
-                                          len(a['hypothesis'])==len(b['hypothesis'])==1)
+        counts['both_current_correct'] += int(all(r['in_time'] and r[focus]==[r['label']] for r in pair))
+        counts['second_correct'] += int(b[focus]==[b['label']])
+        counts['predicted_change'] += int(a[focus]!=b[focus] and len(a[focus])==len(b[focus])==1)
     results = {}
-    for method in METHODS:
+    for method in methods:
         results[method] = dict(all=metric(rows,method),
             per_phase={p:metric([r for r in rows if r['label']==p],method) for p in PHASES},
             matched_q0={resource:metric([r for r in rows if r['label']=='q0' and r['resource']==resource],method)
@@ -124,8 +127,9 @@ def summarize(rows):
                 within_budget=sum(r['in_time'] for r in rows))
 
 
-def score(data):
-    ends = reproduce(*(data[k] for k in ('public','calls','reader','journal','predictions','frozen')))
+def evaluate(data, *, protocol=None):
+    ends = reproduce(*(data[k] for k in ('public','calls','reader','journal','predictions','frozen')),
+                     protocol=protocol,permissions=data.get('permissions'))
     raw = data['truth']
     require(equal([{k:t[k] for k in trial.PUBLIC} for t in raw],data['public']['jobs']), 'changed roster')
     jobs = {j['session']:j for j in raw}
@@ -149,7 +153,15 @@ def score(data):
             oracle_after_disclosure=[label],behavior_matches=d['behavior']==state,
             in_time=elapsed<=trial.s.BUDGET and r['received_ns']<ends[token],
             delivery=elapsed,issue=r['issued_ns']-r['tick_ns'],local_decode=r['received_ns']-r['tick_ns']))
+        if protocol:
+            row = blocks[j['block']][-1]
+            row.update(operation=token, slot_hypothesis=d['slot_hypothesis'], destination=d['destination'])
     require(all(len(values)==128 for values in blocks.values()),'missing or changed block')
+    return blocks
+
+
+def score(data):
+    blocks = evaluate(data)
     return dict(scope='scripted assignments only, not verified autonomous incidents', plan=trial.PLAN,
                 collector='4df03df84fd1b8adda0e400eebf2a73afb67dd68',pins=HASHES,budget_ns=trial.s.BUDGET,
                 blocks={name:summarize(values) for name,values in blocks.items()})
