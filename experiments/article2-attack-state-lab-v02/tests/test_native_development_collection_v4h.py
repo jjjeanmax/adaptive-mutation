@@ -176,6 +176,9 @@ class NativeCollectionV4hTests(unittest.TestCase):
             with self.subTest(key=key),self.assertRaises(ValueError):replace(p,**{key:value}).validate()
 
     def test_genuine_full_factory_after_actual_FIFO_exit_order_and_first_originals(self):
+        # Use the same two virtual wire legs as the prefix test below.
+        # Coincident float epoch bounds can disagree by one ULP on offset conversion.
+        self.f.software_wire_transit_seconds=.001
         result=self.collect();self.assert_complete(result);batch=self.verify(result)
         self.assertIs(type(batch),fixture.fixture.evidence.VerifiedNativeV3Series)
         self.assertFalse(batch.authorized_record()['pending']);self.assertEqual(self.f.calls,{'DMZ':22,'INTERNAL':22})
