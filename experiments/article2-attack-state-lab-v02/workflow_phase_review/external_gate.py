@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict, deque
 import json
 from pathlib import Path
+from unicodedata import normalize
 
 from . import delivery_endpoint
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
@@ -101,6 +102,58 @@ def consistent_assertions(assertions):
             return False
         by_value[value] = max(row['end_ns'], by_value.get(value, 0))
     return True
+
+
+def overlapping_review_roles(truth, receiver):
+    """Detect reused identities across review roles, regardless of which field names them."""
+    def alias(value):
+        return normalize('NFKC', value).strip().casefold()
+
+    operational = {alias(name) for name in (*truth['online_source_ids'], receiver)}
+    roles = {'context_review': set(), 'phase_review': set()}
+    for record in truth['evidence'].values():
+        roles[record['kind']].update(alias(record[k]) for k in ('source_id', 'authority'))
+    context, phase = roles['context_review'], roles['phase_review']
+    return bool(context & phase or operational & (context | phase))
+
+
+def joint_reference_gap(roster, truth):
+    """Audit the shared validity of both reviews, including spans without ticks.
+
+    The archive already validates every selected interval against its two
+    references. Check the converse for external qualification. Within one
+    review kind, overlapping assertions must agree (consistent_assertions).
+    """
+    events = defaultdict(lambda: defaultdict(list))
+    for row in truth['evidence'].values():
+        key = binding(row, task_bound=True)
+        origin, _, _, horizon = roster[key]
+        start, end = max(row['start_ns'], origin), min(row['end_ns'], horizon)
+        if start < end:
+            events[key][start].append((row['kind'], row['value'], end))
+    for row in truth['intervals']:
+        if row['context'] != 'unknown' and row['phase'] is not None:
+            key = binding(row, task_bound=True)
+            events[key][row['start_ns']].append(('selected', None, row['end_ns']))
+            # A gap starts when two reviews first overlap or a selected
+            # fragment ends. Review expiry alone can only end an overlap.
+            events[key].setdefault(row['end_ns'], [])
+
+    missing = False
+    for boundaries in events.values():
+        active = {}
+        for t in sorted(boundaries):
+            for kind, value, end in boundaries[t]:
+                if kind not in active or end > active[kind][0]:
+                    active[kind] = end, value
+            context_end, context = active.get('context_review', (0, None))
+            phase_end, phase = active.get('phase_review', (0, None))
+            if t < min(context_end, phase_end):
+                if (context == 'benign') != (phase == 'q0'):
+                    return 'conflicting_reference_assertions'
+                if t >= active.get('selected', (0, None))[0]:
+                    missing = True
+    return 'incomplete_joint_reference_coverage' if missing else None
 
 
 def registered_sources(raw, online_ids=None):
@@ -205,12 +258,16 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     membership = {binding(row, task_bound=True): row['group_id'] for row in policy['groups']}
     represented_incidents, controls = set(), set()
     missing = []
+    if plan['profile'] == CURRENT_PROFILE and overlapping_review_roles(truth, policy['receiver_source_id']):
+        missing.append('overlapping_review_roles')
     sessions = {}
     for (entity, sid, epoch, _, clock, _), group in membership.items():
         if sessions.setdefault((entity, sid, epoch, clock), group) != group:
             missing.append('session_split_across_groups')
     if not consistent_assertions(truth['evidence'].values()):
         missing.append('conflicting_reference_assertions')
+    elif gap := joint_reference_gap(roster, truth):
+        missing.append(gap)
     if not sealed:
         missing.append('observations_and_receiver_not_sealed_before_unblinding')
     try:

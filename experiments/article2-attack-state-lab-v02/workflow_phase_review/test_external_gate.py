@@ -8,7 +8,8 @@ import unittest
 from . import test_task_archive as archive_fixtures
 from .blind_capture import combine
 from .evaluate import TASK_PROFILE
-from .external_gate import CURRENT_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide, prepare, score
+from .external_gate import (CURRENT_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide,
+                            joint_reference_gap, prepare, score)
 from .task_receiver import decision_digest
 from .relation import PHASE_REQUIREMENTS
 from .task_replay import INVENTORY, QUEUE, WORK_INPUT, TaskPhaseObserver
@@ -224,13 +225,15 @@ class ExternalCohortTests(unittest.TestCase):
                 combine(self.root, plan, self.put('captures.json',bad))
             self.assertFalse((self.root/'observations.json').exists())
 
-    def score_cohort(self, registration=None, *, legacy=False, sealed_index=None, omit=None, profile=PROFILE, **changes):
+    def score_cohort(self, registration=None, *, legacy=False, sealed_index=None, omit=None, profile=PROFILE,
+                     reviewers=None, **changes):
         if registration is None:
             registration = {'profile': 'Lab02-task-source-registration/1', 'sources': self.sources}
         evidence = {}
         for kind, assertions in self.assertions.items():
             document = {'profile': 'Lab02-independent-attestation/2', 'source_id': kind,
                         'authority': kind + '-reviewer', 'assertions': assertions}
+            document.update((reviewers or {}).get(kind, {}))
             pin = self.put(kind, document)
             for ref in assertions:
                 if ref != omit:
@@ -416,6 +419,132 @@ class ExternalCohortTests(unittest.TestCase):
         self.sample()
         self.assertions['phase_review']['phase_review-q1']['end_ns'] = 31
         self.assert_ineligible(self.score_cohort(), 'conflicting_reference_assertions')
+
+    def test_strict_external_review_roles_are_disjoint_after_alias_normalization(self):
+        self.sample()
+        self.attach_digests()
+        for field, alias in (('authority', 'sensor'), ('source_id', ' ＳＥＮＳＯＲ '),
+                             ('authority', ' Receiver '), ('source_id', 'Ｒeceiver'),
+                             ('source_id', ' PHASE_REVIEW '), ('authority', 'phase_review'),
+                             ('source_id', 'phase_review-reviewer'), ('authority', 'phase_review-reviewer')):
+            with self.subTest(field=field, alias=alias):
+                reviewers = {'context_review': {field: alias}}
+                result = self.score_cohort(profile=CURRENT_PROFILE, reviewers=reviewers)
+                self.assert_ineligible(result, 'overlapping_review_roles')
+
+    def test_strict_review_roles_allow_holder_and_preserve_legacy_contract(self):
+        self.sample()
+        self.attach_digests()
+        result = self.score_cohort(profile=CURRENT_PROFILE, reviewers={'phase_review': {'authority': 'holder'}})
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        result = self.score_cohort(profile=PROFILE, reviewers={'phase_review': {'authority': 'sensor'}})
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+
+    def test_overlapping_authorities_do_not_bypass_receiver_integrity(self):
+        self.sample()
+        self.attach_digests()
+        self.receipts[0]['decision_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'receipt decision digest'):
+            self.score_cohort(profile=CURRENT_PROFILE, reviewers={'context_review': {'authority': 'sensor'}})
+
+    def test_exact_source_collisions_remain_invalid_archives(self):
+        self.sample()
+        self.attach_digests()
+        for name, message in (('sensor', 'overlaps online source'), ('receiver', 'receiver source also'),
+                              ('phase_review', 'not independently sourced')):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, message):
+                self.score_cohort(profile=CURRENT_PROFILE, reviewers={'context_review': {'source_id': name}})
+
+    def test_omitting_a_jointly_attested_transition_cannot_hide_a_missed_phase(self):
+        self.sample()
+        self.roster[0]['tick_count'] = 4
+        interval = dict(self.intervals[2], phase='q5', start_ns=31, end_ns=41,
+                        context_evidence_id='extra-context', phase_evidence_id='extra-phase')
+        for kind, ref, value in (('context_review', 'extra-context', 'incident'),
+                                 ('phase_review', 'extra-phase', 'q5')):
+            self.assertions[kind][ref] = dict(self.assertions[kind][kind+'-q3'], value=value,
+                                              start_ns=31, end_ns=41)
+        # All prior observations expired. The actual observer emits the full set.
+        key = (*interval['binding'], interval['task_id'])
+        observer = TaskPhaseObserver(key, self.sources, measured_work=True)
+        for ref, entry in self.online.items():
+            body = json.loads((self.root / entry['observation_file']).read_bytes())
+            if body['task_id'] == interval['task_id']:
+                observer.receive(ref, entry['source_id'], body, body['asof_ns'] + 1)
+        for tick in (10, 20, 30):
+            observer.decide(tick)
+        row = dict(observer.decide(40), type='decision', observer_profile=WORK_VERSION, issued_ns=40)
+        self.rows.append(row)
+        both = dict(combined=row['phases'], context=row['context_only_phases'])
+        self.receipts.append(dict(self.receipts[2], tick_ns=40, received_ns=40, observed_phase_sets=both))
+        self.attach_digests()
+        self.assert_ineligible(self.score_cohort(profile=CURRENT_PROFILE), 'incomplete_joint_reference_coverage')
+        self.intervals.append(interval)
+        scored = self.score_cohort(profile=CURRENT_PROFILE)
+        self.assertEqual(scored['status'], 'criteria_not_met')
+        self.assertEqual(scored['per_phase']['q5']['combined']['current_correct_count_bounds'], [1, 1])
+        self.assertEqual(scored['per_phase']['q5']['known_phase_ticks'], 2)
+        self.assertEqual(scored['task_changes']['all']['changes'], 4)
+        self.assertEqual(scored['task_changes']['all']['combined']['both_current'], 3)
+
+    def test_fragments_and_overlapping_confirmations_cover_the_same_interval(self):
+        self.sample()
+        interval = self.intervals.pop(0)
+        self.intervals.extend([dict(interval, start_ns=6), dict(interval, end_ns=6)])
+        for kind in self.assertions:
+            claims = self.assertions[kind]
+            claims['nested-'+kind] = dict(claims[kind+'-q1'], start_ns=3, end_ns=8)
+        self.assertEqual(self.score_cohort()['status'], 'observed_cohort_meets_criteria')
+        self.intervals[-1]['end_ns'] = 5
+        self.assert_ineligible(self.score_cohort(), 'incomplete_joint_reference_coverage')
+
+    def test_unknown_annotations_do_not_cover_joint_evidence_even_between_ticks(self):
+        self.sample()
+        first = self.intervals[0]
+        self.intervals[0] = dict(first, start_ns=4)
+        for replacement in (dict(phase=None, phase_evidence_id=None),
+                            dict(context='unknown', context_evidence_id=None)):
+            self.intervals.append(dict(first, end_ns=4, **replacement))
+            self.assert_ineligible(self.score_cohort(), 'incomplete_joint_reference_coverage')
+            self.intervals.pop()
+
+    def test_joint_coverage_includes_final_tail_but_not_unpaired_or_external_evidence(self):
+        self.sample()
+        self.roster[0]['end_ns'] = 37
+        contexts = self.assertions['context_review']
+        phases = self.assertions['phase_review']
+        contexts['context_review-q3']['end_ns'] = 50
+        phases['tail'] = dict(phases['phase_review-q3'], start_ns=37, end_ns=45, value='q4')
+        self.assertEqual(self.score_cohort()['status'], 'observed_cohort_meets_criteria')
+        phases['tail']['start_ns'] = 31
+        self.assert_ineligible(self.score_cohort(), 'incomplete_joint_reference_coverage')
+        self.intervals.append(dict(self.intervals[2], start_ns=31, end_ns=37,
+                                   phase='q4', phase_evidence_id='tail'))
+        result = self.score_cohort()
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(result['task_changes']['all']['states_without_tick'], 1)
+
+    def test_mismatched_review_values_in_hidden_intersection_prevent_qualification(self):
+        self.sample()
+        self.roster[0]['end_ns'] = 37
+        self.assertions['context_review']['context_review-q3']['end_ns'] = 37
+        phases = self.assertions['phase_review']
+        phases['tail'] = dict(phases['phase_review-q3'], start_ns=31, end_ns=37, value='q0')
+        self.assert_ineligible(self.score_cohort(), 'conflicting_reference_assertions')
+
+    def test_primary_reviews_cannot_be_joined_across_parallel_tasks(self):
+        binding = ['entity', 'sid', 'epoch', 'resource', 'clock']
+        roster = {(*binding, task): (10, 5, 2, 22) for task in ('a', 'b')}
+        context = dict(binding=binding, task_id='a', start_ns=1, end_ns=22,
+                       kind='context_review', value='incident')
+        phase = dict(binding=binding, task_id='b', start_ns=2, end_ns=21,
+                     kind='phase_review', value='q2')
+        truth = dict(intervals=[], evidence=dict(context=context, phase=phase))
+        self.assertIsNone(joint_reference_gap(roster, truth))
+        phase.update(task_id='a', end_ns=10)
+        self.assertIsNone(joint_reference_gap(roster, truth))
+        phase.update(end_ns=11)
+        self.assertEqual(joint_reference_gap(roster, truth), 'incomplete_joint_reference_coverage')
 
     def test_primary_review_cannot_hide_a_contradictory_assertion_by_omitting_its_index(self):
         self.sample()
