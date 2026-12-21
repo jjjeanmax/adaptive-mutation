@@ -37,8 +37,7 @@ class ProbeTests(TestCase):
         empty = dict(row,reply=dict(row['reply'],parts=3))
         self.assertEqual(evaluate(empty)[1]['body']['items'], [])
 
-    def test_service_lifecycle_and_admission(self):
-        sample = [(stage,mode,0) for stage in p.STAGES for mode in p.MODES]
+    def paired(self,sample,audit=probe_journal,retry=None):
         results = {n:[] for n in ('calls','grants','ticks','use')}
         with tempfile.TemporaryDirectory() as work:
             def launch(script):
@@ -52,7 +51,7 @@ class ProbeTests(TestCase):
             reader,ledger = 'eve_serial_peer.py','eve_revocation_peer.py'
             with launch(reader) as first, launch(ledger) as second:
                 def call(key,op,**extra):
-                    authority = op in ('issue','lookup','review')
+                    authority = op in ('issue','lookup','review','confirm')
                     peer = second if authority else first
                     req = dict(op=op,session=key[1],task=key[5],nonce=p.uuid4().hex,**extra)
                     sent = perf_counter_ns()
@@ -62,12 +61,18 @@ class ProbeTests(TestCase):
                     row = dict(request=req,reply=reply,sent_ns=sent,arrived_ns=perf_counter_ns())
                     results['grants' if authority else 'calls'].append(row)
                     return row
-                p.perform('clock',call,perf_counter_ns,lambda k,r:results[k].append(r),schedule_override=sample)
+                p.perform('clock',call,perf_counter_ns,lambda k,r:results[k].append(r),
+                          schedule_override=sample,retry=retry)
             self.assertEqual((first.returncode,second.returncode),(0,0))
             stages = [(stage,j) for stage,_,_ in sample for j in (0,1)]
-            totals = probe_journal.verify(results['calls'],original(reader),results['grants'],original(ledger),
+            totals = audit.verify(results['calls'],original(reader),results['grants'],original(ledger),
                                            stages=stages)
             self.assertEqual(totals['operations'],48)
+        return results
+
+    def test_service_lifecycle_and_admission(self):
+        sample = [(stage,mode,0) for stage in p.STAGES for mode in p.MODES]
+        results = self.paired(sample)
         accepted = 0
         for n,tick in enumerate(results['ticks']):
             if tick['step'] == 0:
@@ -98,4 +103,28 @@ class ProbeTests(TestCase):
                 other = deepcopy(r)
                 other['operation_binding']['operation_id'] = 'another'
                 self.assertNotEqual(guard(other,u['checked_ns']),['q0'])
+        self.assertGreaterEqual(accepted,2)
+
+    def test_paired_recovery(self):
+        from . import eve_recheck as retry, recheck_journal
+        sample = [(stage,mode,0) for stage in p.STAGES for mode in retry.MODES]
+        self.assertEqual(Counter(retry.schedule()),Counter({(s,m,j):5 for s,m,_ in sample for j in (0,1)}))
+        results = self.paired(sample,recheck_journal,retry)
+        accepted = 0
+        for u in results['use']:
+            stage,mode,_ = sample[u['index']]
+            result = u['renewal']
+            active = stage == 'running' or u['lane'] != u['version']-1
+            self.assertNotEqual(u['result']['phases'],['q0'])
+            self.assertNotEqual(result['decisions']['strict']['phases'],['q0'])
+            answer = result['decisions']['probe']
+            allowed = 'withdrawal_notice' not in answer
+            expected = active and allowed and mode == 'both'
+            self.assertEqual(answer['phases']==['q0'],expected)
+            if expected:
+                accepted += 1
+            self.assertEqual(result['sources']['work'],'missing' if mode=='no_work'
+                             else 'running' if active else 'ended')
+            self.assertEqual(result['sources']['right'],{'no_right':'missing','foreign_right':'mismatch'}.get(
+                mode,'accepted' if allowed else 'withdrawn'))
         self.assertGreaterEqual(accepted,2)

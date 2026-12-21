@@ -51,7 +51,7 @@ def update(obs, client, records, j, mode, cutoff):
     return status
 
 
-def perform(domain, call, now, save, *, schedule_override=None):
+def perform(domain, call, now, save, *, schedule_override=None, retry=None):
     for i,(stage,mode,lane) in enumerate(schedule() if schedule_override is None else schedule_override):
         session = uuid4().hex
         keys = [('fixture',session,'one','pages',domain,uuid4().hex) for _ in range(2)]
@@ -67,6 +67,7 @@ def perform(domain, call, now, save, *, schedule_override=None):
             lookups = [call(k,'lookup',**args[j]) for j,k in enumerate(keys)]
             installed = [v.install(pairs[j],k,tickets[j],begins[j],running[j],lookups[j],now)
                          for j,k in enumerate(keys)]
+            plan = retry.PLAN if retry else PLAN
             def finish(j):
                 for _ in range(2):
                     call(keys[j],'read')
@@ -76,7 +77,7 @@ def perform(domain, call, now, save, *, schedule_override=None):
                 issued = now()
                 results = run.parse(wire)
                 received = now()
-                row = dict(plan=PLAN,index=i,version=version,lane=j,step=step,installed_ns=installed[j],
+                row = dict(plan=plan,index=i,version=version,lane=j,step=step,installed_ns=installed[j],
                            probe_status=status,available_ns=available,tick_ns=tick,issued_ns=issued,
                            received_ns=received,decisions=results)
                 save('ticks',row)
@@ -92,7 +93,7 @@ def perform(domain, call, now, save, *, schedule_override=None):
             predictions = []
             for j,k in enumerate(keys):
                 received = now()
-                status = update(pairs[j]['probe'],clients[j],probes,j,mode,received)
+                status = update(pairs[j]['probe'],clients[j],probes,j,'missing' if retry else mode,received)
                 event = v.review_event(k,reviews[j])
                 for obs in pairs[j].values():
                     s.feed(obs,event,received)
@@ -100,6 +101,8 @@ def perform(domain, call, now, save, *, schedule_override=None):
             if stage == 'between':
                 finish(early)
             checks = [call(k,'inspect') for k in keys]
+            if retry:
+                grants = [call(k,'confirm',**args[j]) for j,k in enumerate(keys)]
             for j,check in enumerate(checks):
                 late = None
                 if mode == 'late':
@@ -112,11 +115,16 @@ def perform(domain, call, now, save, *, schedule_override=None):
                     require(status == 'outside_window','late answer admitted')
                 stamp = now()
                 result = clients[j].at_use(predictions[j]['decisions']['probe'],predictions[j]['received_ns'],
-                                             check['request']['nonce'],check,now_ns=stamp,
+                                             check['request']['nonce'],None if retry and mode=='no_work' else check,
+                                             now_ns=stamp,
                                              deadline_ns=begins[j]['sent_ns']+s.BUDGET)
                 final = run.parse(run.encode(result))
-                save('use',dict(index=i,lane=j,version=version,late_ns=late,checked_ns=stamp,
-                                received_ns=now(),result=final))
+                row = dict(index=i,lane=j,version=version,late_ns=late,checked_ns=stamp,
+                           received_ns=now(),result=final)
+                if retry:
+                    row['renewal'] = retry.measure(pairs[j],clients[j],mode,j,checks,grants,
+                                                   reviews[j],predictions[j],now)
+                save('use',row)
             for j in (0,1):
                 if stage == 'running' or j != early:
                     finish(j)
@@ -126,7 +134,7 @@ def perform(domain, call, now, save, *, schedule_override=None):
             print(i+1, 'sessions', flush=True)
 
 
-def execute(folder, dmz, internal):
+def execute(folder, dmz, internal, *, retry=None):
     first, second = [c.get_transport().get_remote_server_key().asbytes() for c in (dmz,internal)]
     require(first != second, 'two distinct registered peers required')
     folder.mkdir(exist_ok=False)
@@ -146,7 +154,7 @@ def execute(folder, dmz, internal):
 
         def call(key,op,**extra):
             req = dict(op=op,session=key[1],task=key[5],nonce=uuid4().hex,**extra)
-            authority = op in ('issue','lookup','review')
+            authority = op in ('issue','lookup','review','confirm')
             sent = now()
             reply = (ledger if authority else reader).call(req)
             record = dict(request=req,sent_ns=sent,reply=reply,arrived_ns=now())
@@ -154,6 +162,6 @@ def execute(folder, dmz, internal):
             save('grants' if authority else 'calls',record)
             return record
 
-        perform(domain,call,now,save)
+        perform(domain,call,now,save,schedule_override=retry.schedule() if retry else None,retry=retry)
         reader.archive(folder/'journal.jsonl')
         ledger.archive(folder/'mandates.jsonl')
