@@ -142,7 +142,7 @@ class ExternalCohortTests(unittest.TestCase):
             if context == 'incident':
                 kind, code = PHASE_REQUIREMENTS[phase]
                 member = 'mechanism-' + phase
-                operation = {'operation_id': 'op-' + task} if code else {}
+                operation = {'operation_id': f'op-{task}-{index}'} if code else {}
                 self.observe(observer, key, member, kind, tick - 7, **operation)
                 self.observe(observer, key, 'inventory-' + phase, INVENTORY, tick - 6, member_ids=[member])
                 if code:

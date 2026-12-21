@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 
-from .lab03_bridge import LAB03, consumer, diagnose_lab03
+from .lab03_bridge import LAB03, consumer, diagnose_lab03, diagnose_task
 from .relation import ABSENT, CODES, PHASES, Witness, interpret
 
 
@@ -44,6 +44,69 @@ class PhaseConsumerTests(unittest.TestCase):
         self.assertEqual(record['gate']['hard_refusals'], ['distribution_invalid'])
         self.assertFalse(record['gate']['admissible'])
         self.assertFalse(record['set_usable'])
+
+
+class TaskBridgeTests(unittest.TestCase):
+    def setUp(self):
+        from .test_external_gate import ExternalCohortTests
+        fixture = ExternalCohortTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        fixture.enroll('task', 'session', PHASES)
+        self.enrollment = fixture.roster[0]
+        self.rows, self.receipts = fixture.rows, fixture.receipts
+
+    def inspect(self, i, **changes):
+        options = dict(enrollment=self.enrollment, receipt=self.receipts[i], now_ns=self.rows[i]['tick_ns'])
+        return diagnose_task(self.rows[i], **{**options, **changes})
+
+    def test_native_task_rows_and_six_state_activity_keep_v4_meaning(self):
+        table = consumer.hypotheses_v3
+        for i, phase in enumerate(PHASES):
+            without = diagnose_lab03(self.rows[i])
+            self.assertIsNone(without['received_ns'])
+            self.assertIsNone(without['diagnostic_states'])
+            out = self.inspect(i)
+            self.assertEqual((out['phases'], out['diagnostic_states'], out['task_id']), ([phase], [phase], 'task'))
+            self.assertIsNone(out['distribution'])
+            self.assertFalse(out['automatic_defender_action_authorized'])
+            self.assertFalse(out['lab03_set_usable'])
+            self.assertEqual(out['actions_executed'], [])
+            scope = out['binding'][3]
+            hs = [dict(kind=kind, used=False, resource_id=scope) for kind in ('acquire', 'use')]
+            active = table.activity(out['diagnostic_states'], {'targets': [scope]})
+            self.assertEqual([active(h, hs) for h in hs],
+                             [phase in ('q1', 'q2', 'q3', 'q4'), phase in ('q4', 'q5')])
+
+    def test_unrelated_task_clock_grid_or_phase_cannot_borrow_a_receipt(self):
+        for change in (dict(task_id='parallel'), dict(receiver_clock_domain='foreign'), dict(tick_ns=31),
+                       dict(observed_phase_sets={}), dict(received_ns=29)):
+            with self.assertRaises(ValueError):
+                self.inspect(2, receipt=dict(self.receipts[2], **change))
+        with self.assertRaises(ValueError):
+            self.inspect(2, enrollment=dict(self.enrollment, origin_ns=1))
+        with self.assertRaises(ValueError):
+            diagnose_lab03(dict(self.rows[2], ontology='r04'))
+
+    def test_closed_faulty_or_unmatched_work_never_becomes_a_usable_phase(self):
+        original = self.rows[5]
+        for change in (dict(input_error='bad'), dict(task_applicability='closed'), dict(work_evidence_ids=[]),
+                       dict(work_at_snapshot=self.rows[3]['work_at_snapshot']), dict(snapshot_ns=60)):
+            self.rows[5] = dict(original, **change)
+            self.assertIsNone(self.inspect(5)['diagnostic_states'])
+        unknown = list(PHASES)
+        self.rows[5] = dict(original, phases=unknown, context_only_phases=unknown, valid_until_ns=None)
+        self.receipts[5]['observed_phase_sets'] = dict(context=unknown, combined=unknown)
+        out = self.inspect(5)
+        self.assertEqual(out['phases'], unknown)
+        self.assertIsNone(out['diagnostic_states'])
+
+    def test_expiry_and_next_tick_are_exclusive(self):
+        expiry = self.rows[3]['valid_until_ns']
+        self.assertEqual(self.inspect(3, now_ns=expiry-1)['diagnostic_states'], ['q3'])
+        self.assertIsNone(self.inspect(3, now_ns=expiry)['diagnostic_states'])
+        self.rows[3]['valid_until_ns'] = 51
+        self.assertIsNone(self.inspect(3, now_ns=50)['diagnostic_states'])
 
 
 if __name__ == '__main__':
