@@ -23,6 +23,8 @@ def recognize(source, products):
         raise ValueError('bad fragment')
     allowed = {'04': 0, bytes(b for i,b in enumerate(source) if i % 16 < 4).hex(): 4,
                source.hex(): 16}
+    if any(type(value) is not str or value not in allowed for value in products):
+        raise ValueError('unrecognized product')
     seen = {allowed[value] for value in products}
     if len(seen) != len(products):
         raise ValueError('duplicate product')
