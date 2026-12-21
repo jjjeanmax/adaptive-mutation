@@ -3,7 +3,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 import unittest
 
-from . import refresh, run
+from . import destination, refresh, run
 from ..evaluate import binding_fields
 from ..task_receiver import decision_digest
 from ..task_refresh import TaskRefresh
@@ -22,7 +22,7 @@ class RefreshTests(unittest.TestCase):
         identity = binding_fields(self.key)
         events = refresh.messages(identity, 'exercise', 'file_loss' if lost else 'healthy', i, start, token)
         self.now = start
-        self.owner.advance([e['evidence_id'] for e in events])
+        self.owner.advance([e['evidence_id'] for e in events], operation_id=token)
         observer = TaskPhaseObserver(self.key, refresh.SOURCES, measured_work=True)
         for e in events:
             observer.receive(e['evidence_id'], e['source_id'], e['body'], start)
@@ -99,3 +99,52 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(len(pairs), 18)
         for i in (0, 6, 12):
             self.assertEqual(set(pairs[i:i+6]), {(cond, t) for cond in refresh.CONDITIONS for t in (10, 40)})
+
+    def proof(self, **changes):
+        return {**binding_fields(self.key), 'operation_id': 'op', 'kind': 'first', 'received_ns': 3,
+                'sha256': 'c'*64, **changes}
+
+    def admit(self, route='service', **changes):
+        return self.owner.acknowledge(self.proof(**changes), route=route, expected_sha256='c'*64)
+
+    def test_receipt_is_bound_to_leg_bytes_time_task_and_operation(self):
+        self.owner.accept(*self.enroll(0, 1, 10))
+        for change in (dict(operation_id='neighbor'), dict(task_id='wrong'), dict(sha256='d'*64),
+                       dict(kind='final'), dict(received_ns=14), dict(received_ns=0)):
+            with self.assertRaises(ValueError):
+                self.admit(**change)
+            self.assertIsNone(self.owner.inspect()['confirmed_phase'])
+        self.admit()
+        self.assertEqual(self.owner.inspect()['confirmed_phase'], 'q0')
+        with self.assertRaises(ValueError):
+            self.admit('exercise')
+        self.assertIsNone(self.owner.inspect()['confirmed_phase'])
+
+    def test_approval_expires_with_operation_and_no_imputation_on_disagreement(self):
+        self.owner.accept(*self.enroll(2, 1, 10))
+        self.admit('exercise')
+        self.assertEqual(self.owner.inspect()['confirmed_phase'], 'q5')
+        self.owner.accept(*self.enroll(1, 14, 20, token='op2'))
+        self.assertIsNone(self.owner.inspect()['confirmation_order'])
+        self.admit('service', operation_id='op2', received_ns=19)
+        out = self.owner.inspect()
+        self.assertEqual((out['required_phase'], out['confirmed_phase']), ('q3', None))
+        self.assertEqual(out['confirmation_status'], 'route_conflict')
+        self.owner.finish()
+        self.assertIsNone(self.owner.inspect()['confirmation_order'])
+
+    def test_only_disjoint_audited_unused_work_may_be_omitted(self):
+        row, ack = self.enroll(0, 1, 10)
+        row['work_evidence_ids'] = ['previous-work']
+        row['evidence_ids'] = row['context_only_evidence_ids'] + row['work_evidence_ids']
+        self.owner.accept(row, dict(ack, decision_sha256=decision_digest(row)))
+        self.admit()
+        out = self.owner.inspect()
+        self.assertEqual((out['owner_phase'], out['required_phase'], out['confirmed_phase']), (None, 'q0', 'q0'))
+        self.assertEqual(len(list(destination.schedule())), 30)
+
+    def test_missing_work_cannot_be_substituted_by_recipient(self):
+        self.owner.accept(*self.enroll(2, 1, 10, lost=True))
+        self.admit('exercise')
+        out = self.owner.inspect()
+        self.assertEqual((out['required_phase'], out['confirmed_phase']), (None, None))

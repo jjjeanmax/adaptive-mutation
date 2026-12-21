@@ -21,9 +21,9 @@ def single(row, ack, cfg, now):
     return states[0] if states else None
 
 
-def adjudicate(record):
+def adjudicate(record, *, make_events=experiment.messages):
     cfg, _, rows, doc, pending = run.validate_lane(
-        record, sources=experiment.SOURCES, make_events=experiment.messages,
+        record, sources=experiment.SOURCES, make_events=make_events,
         start_offset_ns=record['offset_ms'] * run.MS)
     require(doc['source_id'] == 'receiver' and doc['profile'] == 'Lab02-phase-receiver/2',
             'changed receiver')
@@ -34,6 +34,9 @@ def adjudicate(record):
         return next((i for i, op in enumerate(ledger) if op['start_ns'] <= t < op['end_ns']), None)
 
     order = [(op['start_order'], op['start_ns']) for op in ledger]
+    if make_events is not experiment.messages:
+        order.extend((op['admission']['order'], op['admission']['available_ns'])
+                     for op in ledger if op.get('admission') is not None)
     order.append((ledger[-1]['end_order'], ledger[-1]['end_ns']))
     observed = {}
     last_tick = last_arrival = last_issue = last_order = -1
@@ -78,7 +81,7 @@ def adjudicate(record):
         owned = None
         if current is not None:
             op = ledger[current]
-            refs = {event['evidence_id'] for event in experiment.messages(
+            refs = {event['evidence_id'] for event in make_events(
                 binding_fields(binding(cfg, task_bound=True)), record['assignment'], record['condition'],
                 current, op['start_ns'], op['operation_id'])}
             if op['start_ns'] < newest and refs.issuperset(row['evidence_ids']):

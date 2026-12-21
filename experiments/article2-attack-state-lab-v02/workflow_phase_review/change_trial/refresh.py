@@ -74,7 +74,7 @@ def follow(owner, clock, requests):
         results.append(dict(initial_tick_ns=issued_for, **owner.inspect()))
 
 
-def lane(path, pages, clock, boot, cfg, assignment, condition, offset):
+def lane(path, pages, clock, boot, cfg, assignment, condition, offset, *, executor=execute):
     owner = TaskRefresh(cfg, clock)
     requests, accepted = Queue(), []
 
@@ -100,7 +100,7 @@ def lane(path, pages, clock, boot, cfg, assignment, condition, offset):
                                on_delivery=delivered)
         try:
             with observer.stdin as pipe:
-                ledger = execute(clock, cfg, pipe, pages, assignment, condition, offset, owner)
+                ledger = executor(clock, cfg, pipe, pages, assignment, condition, offset, owner)
             require(observer.wait(timeout=10) == 0, 'observer failed')
             pins = {**run.parse(observer.stderr.read()), **receiver.result(timeout=10)}
         finally:
