@@ -14,14 +14,16 @@ PEER = Path(__file__).with_name('eve_peer.py')
 class Guest:
     """One disposable user-owned fixture directory per peer, never reuse or erase a journal."""
 
-    def __init__(self, stack, client, role):
+    def __init__(self, stack, client, role, *, reassembly=False):
         require(role in ROLES, 'bad peer role')
         self.folder = '.lab02-receipt-' + uuid4().hex
         self.sftp = stack.enter_context(client.open_sftp())
         self.sftp.get_channel().settimeout(12)
         self.sftp.mkdir(self.folder, mode=0o700)
         path = self.folder + '/eve_peer.py'
-        script = PEER.read_bytes().replace(b'\r\n', b'\n')
+        self.outcomes = reassembly and role != 'source'
+        program = PEER.with_name('eve_recipient.py') if self.outcomes else PEER
+        script = program.read_bytes().replace(b'\r\n', b'\n')
         with self.sftp.file(path, 'wx') as stream:
             stream.write(script)
         with self.sftp.file(path, 'rb') as stream:
@@ -43,14 +45,20 @@ class Guest:
                 and self.out.channel.recv_exit_status() == 0, 'peer did not complete')
         with self.sftp.file(self.folder + '/journal.jsonl', 'rb') as remote, path.open('xb') as local:
             local.write(remote.read())
+        if self.outcomes:
+            for kind in ('results', 'closed', 'lookups'):
+                target = path.with_name(path.stem + '_' + kind + '.jsonl')
+                with self.sftp.file(self.folder + '/' + kind + '.jsonl', 'rb') as remote, target.open('xb') as local:
+                    local.write(remote.read())
 
 
-def deploy(stack: ExitStack, clients):
+def deploy(stack: ExitStack, clients, *, reassembly=False):
     """Transport origin comes from three distinct, pre-authenticated client sessions."""
     require(set(clients) == set(ROLES) and len({id(c) for c in clients.values()}) == 3, 'expected three peers')
     keys = [c.get_transport().get_remote_server_key().asbytes() for c in clients.values()]
     require(len(set(keys)) == 3, 'peers share a host key')
-    return [{role: Guest(stack, client, role) for role, client in clients.items()} for _ in range(2)]
+    return [{role: Guest(stack, client, role, reassembly=reassembly)
+             for role, client in clients.items()} for _ in range(2)]
 
 
 def archive(folder, peers):

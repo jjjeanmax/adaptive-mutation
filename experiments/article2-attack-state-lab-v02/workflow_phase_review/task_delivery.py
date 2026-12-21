@@ -60,3 +60,39 @@ def confirm(row, *, key, token, resource, sent, proof, lifetime_ns):
     if proof['channel'] != ROUTES[phase]:
         return result('route_conflict')
     return result('confirmed', phase, expiry)
+
+
+def recover(sent, queries, tick):
+    """Reconcile two fresh answers from independently pinned receiver channels.
+
+    The operation owner's original send time and nonce stay fixed. Only confirm()
+    may subsequently validate the receipt against that transmission and the task.
+    """
+    if not natural(tick) or not isinstance(queries, list) or len(queries) != 2:
+        return None
+    expected = {'service', 'exercise'}
+    challenges = {sent['nonce']}
+    found = []
+    available = 0
+    for query in queries:
+        if not isinstance(query, dict):
+            return None
+        role = query.get('channel')
+        challenge = query.get('challenge')
+        reply = query.get('reply')
+        start, end = query.get('asked_ns'), query.get('available_ns')
+        if not (isinstance(role, str) and role in expected and type(challenge) is str and challenge
+                and challenge not in challenges and isinstance(reply, dict) and 'record' in reply
+                and reply.get('challenge') == challenge and reply.get('lookup') == sent['nonce']
+                and reply.get('role') == role and natural(start) and natural(end)
+                and sent['sent_ns'] <= start <= end < tick):
+            return None
+        challenges.add(challenge)
+        expected.remove(role)
+        available = max(available, end)
+        if reply['record'] is not None:
+            found.append((role, reply['record']))
+    if len(found) != 1:
+        return None
+    channel, record = found[0]
+    return dict(channel=channel, record=record, available_ns=available)
