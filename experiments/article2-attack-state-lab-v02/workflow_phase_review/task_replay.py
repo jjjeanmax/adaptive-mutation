@@ -42,6 +42,11 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
         expected = {'kinds', 'max_age_ns'}
         if NATIVE in policy['kinds']:
             expected.add('operation_code_map')
+            if 'corroborates_queue' in policy:
+                expected.add('corroborates_queue')
+                queue = policy['corroborates_queue']
+                require(isinstance(queue, str) and isinstance(sources.get(queue), dict)
+                        and sources[queue].get('kinds') == [QUEUE], 'no registered queue to corroborate')
             mapping = policy.get('operation_code_map')
             require(isinstance(mapping, dict) and bool(mapping) and
                     all(native_type(k) and v in CODES for k, v in mapping.items()),
@@ -51,8 +56,9 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
                 'invalid source kinds or maximum age')
     if measured_work:
         issuers = [p for p in sources.values() if WORK_SOURCES.intersection(p['kinds'])]
-        require(len(issuers) <= 1 and all(len(p['kinds']) == 1 for p in issuers),
-                'task work must come from one separately registered issuer')
+        paired = len(issuers) == 2 and any('corroborates_queue' in p for p in issuers)
+        require((len(issuers) <= 1 or paired) and all(len(p['kinds']) == 1 for p in issuers),
+                'task work requires an isolated issuer or an explicitly paired registry')
 
 
 @dataclass(frozen=True)
@@ -309,6 +315,89 @@ class TaskWorkSnapshots:
         return dict.fromkeys(CODES, UNKNOWN), active, None, status
 
 
+class PairedWorkSnapshots:
+    """Two registered views of the same active operations on one clock."""
+
+    def __init__(self):
+        self.views = {QUEUE: TaskWorkSnapshots(), NATIVE: TaskWorkSnapshots()}
+        self.end = 0
+        self.conflict_ids = set()
+        self.identities = {}
+        self.observed = {}
+        self.complete = {}
+        self.disqualified = {}
+        self.native_targets = {}
+        self.mode = None
+
+    @property
+    def ids(self):
+        return set().union(*(v.ids | v.conflict_ids for v in self.views.values()))
+
+    def receive(self, observation):
+        view = self.views[observation.kind]
+        view.receive(observation)
+        t, ref = observation.start_ns, observation.evidence_id
+        present = {row[0] for row in observation.census.items}
+        if observation.census.complete:
+            self.complete[t] = present, ref
+            for token, (first, last) in self.observed.items():
+                if token not in present and first[0] <= t <= last[0]:
+                    self.conflict_ids.update((first[1], ref, last[1]))
+        # A token cannot change resource type, even when the contradictory
+        # record arrives late or is no longer the latest snapshot on its path.
+        for item in observation.census.items:
+            token = item[0]
+            stamp = (t, observation.evidence_id)
+            first, last = self.observed.get(token, (stamp, stamp))
+            if t <= first[0] or t >= last[0]:
+                for when, (tokens, absent_id) in self.complete.items():
+                    if min(first[0], t) <= when <= max(last[0], t) and token not in tokens:
+                        self.conflict_ids.update((first[1], last[1], absent_id, stamp[1]))
+            self.observed[token] = min(first, stamp), max(last, stamp)
+            if observation.kind == QUEUE and ((item[2] is not None and item[2] != TARGET_DEPTH)
+                                              or item[3] > TARGET_DEPTH):
+                self.disqualified[token] = observation.evidence_id
+            code = item[1] if observation.kind == QUEUE else item[2]
+            if code is None:
+                continue
+            old, original = self.identities.setdefault(token, (code, observation.evidence_id))
+            if code != old:
+                self.conflict_ids.update((original, observation.evidence_id))
+            if observation.kind == NATIVE:
+                self.native_targets[token] = observation.evidence_id
+            if token in self.native_targets and token in self.disqualified:
+                self.conflict_ids.update((self.native_targets[token], self.disqualified[token]))
+
+    def snapshot(self, tick):
+        def blocked(reason):
+            self.mode = 'unresolved'
+            return dict.fromkeys(CODES, UNKNOWN), {c: set() for c in CODES}, None, reason
+
+        snapshots = {k: v.snapshot(tick) for k, v in self.views.items()}
+        if self.conflict_ids or any(v.conflict_ids for v in self.views.values()):
+            return blocked('conflicting_census')
+        fresh = [k for k, s in snapshots.items() if s[2] is not None]
+        if not fresh:
+            latest = max(self.views, key=lambda k: self.views[k].asof)
+            return blocked(snapshots[latest][3])
+        selected = min(fresh, key=lambda k: self.views[k].asof)
+        work, tokens, asof, status = snapshots[selected]
+        if len(fresh) == 2:
+            # Use the earlier instant to check that BOTH observations postdate
+            # the mechanism. Disagreement or uncertain type cannot add support.
+            a, b = snapshots[QUEUE], snapshots[NATIVE]
+            if a[:2] != b[:2]:
+                return blocked('work_views_disagree')
+            self.mode = 'joint'
+        else:
+            other = self.views[NATIVE if selected == QUEUE else QUEUE]
+            if other.asof >= asof:
+                return blocked('newer_view_unverified')
+            self.mode = 'queue_only' if selected == QUEUE else 'registry_only'
+        self.end = min(self.views[k].end for k in fresh)
+        return work, tokens, asof, status
+
+
 class TaskPhaseObserver:
     """Causal estimator shared by archive replay and locally timed observation intake."""
 
@@ -322,6 +411,8 @@ class TaskPhaseObserver:
                         for name, p in sources.items()}
         self.version_two = version_two
         self.queue = TaskWorkSnapshots() if measured_work else None
+        if measured_work and any('corroborates_queue' in s for s in sources.values()):
+            self.queue = PairedWorkSnapshots()
         self.inventories = TaskInventories() if version_two else None
         self.pending = deque()
         self.assertions = {}
@@ -416,6 +507,9 @@ class TaskPhaseObserver:
             work_details = {'work_at_snapshot': work, 'snapshot_ns': snapshot_ns, 'queue_status': queue_status,
                             'valid_until_ns': self._valid_until(row['phases'], witnesses),
                             'work_evidence_ids': work_ids, 'context_only_evidence_ids': context_ids}
+            if isinstance(self.queue, PairedWorkSnapshots):
+                work_details['work_observation_mode'] = (self.queue.mode if not work_source_invalid
+                                                         and self.completion is None else 'unresolved')
         return {**binding_fields(self.key), 'tick_ns': tick_ns, 'issued_ns': None,
                 **(lifetime if self.version_two else {}), **work_details,
                 'phases': row['phases'], 'context_only_phases': context_phases, 'work_evidence_used': work_used,

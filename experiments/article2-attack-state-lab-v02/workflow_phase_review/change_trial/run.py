@@ -106,7 +106,7 @@ def execute(clock, cfg, pipe, resource_dir, assignment, condition):
     return ledger
 
 
-def lane(path, resource_dir, clock, boot, cfg, assignment, condition):
+def start_stream(stack, path, boot, cfg):
     path.mkdir()
     config_path = path / 'config.json'
     raw = encode(cfg)
@@ -115,22 +115,33 @@ def lane(path, resource_dir, clock, boot, cfg, assignment, condition):
     prefix = [sys.executable, '-B', '-m']
     stream = prefix + ['workflow_phase_review.task_stream', *common, '--capture-inputs', str(path / 'input')]
     client = prefix + ['workflow_phase_review.task_receiver', *common, str(path / 'output'), '--receiver', 'receiver']
+    observer = stack.enter_context(subprocess.Popen(
+        stream, cwd=LAB, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE))
+    receiver = stack.enter_context(subprocess.Popen(client, cwd=LAB, stdin=observer.stdout, stdout=subprocess.PIPE))
+    observer.stdout.close()
+    stack.callback(observer.stdin.close)
+    return observer, receiver
+
+
+def finish_stream(path, observer, receiver):
+    if observer.wait(timeout=10):
+        raise ValueError('observer failed: ' + observer.stderr.read().decode(errors='replace'))
+    require(receiver.wait(timeout=10) == 0, 'receiver failed')
+    pins = {**parse(observer.stderr.read()), **parse(receiver.stdout.read())}
+    files = {f.relative_to(path).as_posix(): f.read_bytes().decode() for f in path.rglob('*') if f.is_file()}
+    return dict(pins=pins, files=files)
+
+
+def lane(path, resource_dir, clock, boot, cfg, assignment, condition):
     with ExitStack() as stack:
-        observer = stack.enter_context(subprocess.Popen(
-            stream, cwd=LAB, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE))
-        receiver = stack.enter_context(subprocess.Popen(client, cwd=LAB, stdin=observer.stdout, stdout=subprocess.PIPE))
-        observer.stdout.close()
+        observer, receiver = start_stream(stack, path, boot, cfg)
         with observer.stdin as pipe:
             ledger = execute(clock, cfg, pipe, resource_dir, assignment, condition)
-        if observer.wait(timeout=10):
-            raise ValueError('observer failed: ' + observer.stderr.read().decode(errors='replace'))
-        require(receiver.wait(timeout=10) == 0, 'receiver failed')
-        pins = {**parse(observer.stderr.read()), **parse(receiver.stdout.read())}
-    files = {f.relative_to(path).as_posix(): f.read_bytes().decode() for f in path.rglob('*') if f.is_file()}
-    return dict(assignment=assignment, condition=condition, ledger=ledger, pins=pins, files=files)
+        return dict(assignment=assignment, condition=condition, ledger=ledger,
+                    **finish_stream(path, observer, receiver))
 
 
-def collect(path):
+def collect(path, *, conditions=CONDITIONS, run_lane=lane):
     path.mkdir(exist_ok=False)
     bootfile = Path('/proc/sys/kernel/random/boot_id')
     boot = bootfile.read_text().strip() if bootfile.is_file() else uuid4().hex
@@ -141,14 +152,14 @@ def collect(path):
         pages.mkdir()
         for i in range(3):
             (pages / f'part{i}').write_bytes(PAYLOAD)
-        for pair, condition in enumerate(CONDITIONS * 3):
+        for pair, condition in enumerate(conditions * 3):
             identity = ['local', uuid4().hex, 'one', 'pages', clock.domain]
             origin = clock.now_ns() + 1_000 * MS
             jobs = []
             for assignment in ASSIGNMENTS:
                 cfg = dict(binding=identity, task_id=uuid4().hex, profile=WORK_CONFIG,
                            origin_ns=origin, period_ns=PERIOD, tick_count=TICKS, sources=SOURCES)
-                jobs.append(pool.submit(lane, root / cfg['task_id'], pages, clock, boot, cfg, assignment, condition))
+                jobs.append(pool.submit(run_lane, root / cfg['task_id'], pages, clock, boot, cfg, assignment, condition))
             for job in jobs:
                 try:
                     record = job.result()
@@ -158,7 +169,7 @@ def collect(path):
                 log.flush()
 
 
-def validate_lane(record):
+def validate_lane(record, *, sources=SOURCES, make_events=events):
     files, pins = record['files'], record['pins']
 
     def get(name, pin=None):
@@ -172,13 +183,13 @@ def validate_lane(record):
     key = binding(cfg, task_bound=True)
     identity = binding_fields(key)
     require(cfg == dict(identity, profile=WORK_CONFIG, origin_ns=cfg['origin_ns'], period_ns=PERIOD,
-                        tick_count=TICKS, sources=SOURCES), 'changed registration')
+                        tick_count=TICKS, sources=sources), 'changed registration')
     index = parse(get('input/observations.json', pins['observations_sha256']))
     enrollment, = parse(get('input/roster.json', index['roster_sha256']))
     end = cfg['origin_ns'] + (TICKS + 1) * PERIOD
     require(enrollment == dict(identity, origin_ns=cfg['origin_ns'], period_ns=PERIOD, tick_count=TICKS,
                                end_ns=end)
-            and index['sources'] == SOURCES, 'wrong observer inputs')
+            and index['sources'] == sources, 'wrong observer inputs')
     roster = roster_index([enrollment], task_bound=True)
     ledger = record['ledger']
     require(len(ledger) == 3, 'missing work history')
@@ -195,7 +206,7 @@ def validate_lane(record):
             require(max(prior, start + u*100*MS) <= proof['finished_ns'] <= item['end_ns']
                     and proof['sha256'] == digest(data), 'unexpected unit')
             prior = proof['finished_ns']
-        expected.extend(events(identity, assignment, condition, i, start, item['operation_id']))
+        expected.extend(make_events(identity, assignment, condition, i, start, item['operation_id']))
     inputs, messages = {}, []
     for ref, entry in index['online_evidence'].items():
         receipt = parse(get('input/' + entry['file'], entry['sha256']))
@@ -215,8 +226,8 @@ def validate_lane(record):
     receipt = parse(get('output/receiver.json', pins['receiver_sha256']))
     require(len(rows) == len(receipt['receipts']) == pins['received'] == TICKS - pins['missing']
             and pins['planned'] == TICKS, 'changed enrollment')
-    observer = TaskPhaseObserver(key, SOURCES, measured_work=True)
-    remade = {r['tick_ns']: r for r in decisions(observer, SOURCES, archived_batches(roster[key], messages),
+    observer = TaskPhaseObserver(key, sources, measured_work=True)
+    remade = {r['tick_ns']: r for r in decisions(observer, sources, archived_batches(roster[key], messages),
                                                  measured=True)}
     for row in rows:
         wanted = remade.pop(row['tick_ns'])
@@ -245,9 +256,9 @@ def scenario_reference(record, enrollment):
     return evidence, intervals
 
 
-def score_group(lanes):
+def score_group(lanes, *, sources=SOURCES):
     enrollment, decisions_log, truth, received = [], [], dict(
-        intervals=[], evidence={}, online_source_ids=list(SOURCES), online_evidence={}), []
+        intervals=[], evidence={}, online_source_ids=list(sources), online_evidence={}), []
     policy = dict(profile='Lab02-phase-delivery-policy/2', deadline_ns=40*MS, max_exclusion_risk=[0, 1],
                   layout='paired_envelope', receiver_source_id='receiver', groups=[])
     latencies, units, undelivered = [], [], 0
