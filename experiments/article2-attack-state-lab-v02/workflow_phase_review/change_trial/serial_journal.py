@@ -20,7 +20,7 @@ def _same(record, expected, seq):
              f'wrong response at call {seq}')
 
 
-def verify(calls, journal, *, with_inspection=False):
+def verify(calls, journal, *, with_inspection=False, with_recheck=False):
     """Audit the original serial order, without comparing clocks across machines."""
     _require(type(calls) is list and type(journal) is list and calls and len(calls) == len(journal),
              'empty or unmatched call and reply journals')
@@ -28,6 +28,11 @@ def verify(calls, journal, *, with_inspection=False):
     seen = set()
     steps_for_task = (('begin', 'current', 'inspect', 'read', 'read', 'read') * 2 + ('close',)
                       if with_inspection else _STEPS)
+    if with_recheck:
+        # A second inspection can fall before the first or after the last read.
+        # The trial replay verifies which position was required by the schedule.
+        steps_for_task = ('begin','current','inspect',None,None,None,None)*2+('close',)
+    extra_inspections = set()
     operations = reads = host = guest = 0
 
     def fresh(value):
@@ -58,7 +63,17 @@ def verify(calls, journal, *, with_inspection=False):
         fresh(req['nonce'])
 
         step = steps[task]
-        _require(step < len(steps_for_task) and action == steps_for_task[step], f'unexpected task action at {seq}')
+        _require(step < len(steps_for_task), 'extra action')
+        expected_action = steps_for_task[step]
+        if expected_action is None:
+            position = step%7
+            inspection = (task,step//7)
+            if (position == 3 and action=='inspect') or (position == 6 and inspection not in extra_inspections):
+                extra_inspections.add(inspection)
+                expected_action = 'inspect'
+            else:
+                expected_action = 'read'
+        _require(action == expected_action, f'unexpected task action at {seq}')
         fields = _FIELDS | {'resource'} if action == 'begin' else _FIELDS
         _require(req.keys() == fields, f'wrong request fields at {seq}')
         expected = dict(req, seq=seq, local_ns=local)

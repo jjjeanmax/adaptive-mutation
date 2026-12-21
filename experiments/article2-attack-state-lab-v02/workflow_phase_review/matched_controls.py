@@ -1,11 +1,11 @@
-"""Observed queue comparability for the /3 held-out cohort, separate from accuracy."""
+"""Observed queue comparability for held-out cohorts, separate from accuracy."""
 from bisect import bisect_right
 from collections import Counter, defaultdict
 
 from .evaluate import binding, require
 from .relation import ACTIVE, PHASE_REQUIREMENTS
 from .task_changes import continuous_labels
-from .task_replay import QUEUE, PairedWorkSnapshots, QueueCensus, read_observation
+from .task_replay import COMPLETION, QUEUE, PairedWorkSnapshots, QueueCensus, read_observation
 
 
 WORK_PHASES = {p: code for p, (_, code) in PHASE_REQUIREMENTS.items() if code}
@@ -19,9 +19,11 @@ class QueueControls:
     freshness bound. It cannot certify uninterrupted execution until receipt.
     """
 
-    def __init__(self):
+    def __init__(self, *, session_wide=False):
+        self.session_wide = session_wide
         self.samples = defaultdict(list)
         self.owners = defaultdict(set)
+        self.completed = {}
 
     def track(self, key, sources, event, arrived):
         """Check identifiers across the entire sealed journal, also between ticks."""
@@ -31,6 +33,8 @@ class QueueControls:
         except ValueError:
             # The normal stream records malformed inputs without interpreting them.
             return
+        if fact.kind == COMPLETION:
+            self.completed[key] = min(self.completed.get(key, fact.start_ns), fact.start_ns)
         tokens = [item[0] for item in fact.census.items] if fact.census else []
         if fact.work_token:
             tokens.append(fact.work_token)
@@ -39,9 +43,12 @@ class QueueControls:
         for token in tokens:
             self.owners[self.operation(key, token)].add(key)
 
-    @staticmethod
-    def operation(key, token):
+    def operation(self, key, token):
         entity, sid, epoch, _, clock, _ = key
+        # /4 treats every clock in a session as one operation namespace.
+        # The owner remains the full task key, including its own clock.
+        if self.session_wide:
+            return entity, sid, epoch, token
         return entity, sid, epoch, clock, token
 
     def observe(self, observer, row):

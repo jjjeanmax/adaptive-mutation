@@ -13,13 +13,16 @@ from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, source_alias, validate_sources
 from .task_stream import WORK_VERSION, decisions
 from .transition_endpoint import transition_report
+from . import primary_records
 
 
 PROFILE = 'Lab02-prospective-external-phase-test/1'
 CURRENT_PROFILE = 'Lab02-prospective-external-phase-test/2'
 MATCHED_PROFILE = 'Lab02-prospective-external-phase-test/3'
 TRANSITION_PROFILE = 'Lab02-prospective-external-phase-test/4'
-MATCHED_PROFILES = (MATCHED_PROFILE, TRANSITION_PROFILE)
+LINEAGE_PROFILE = 'Lab02-prospective-external-phase-test/5'
+TRANSITION_PROFILES = (TRANSITION_PROFILE, LINEAGE_PROFILE)
+MATCHED_PROFILES = (MATCHED_PROFILE, *TRANSITION_PROFILES)
 STRICT_PROFILES = (CURRENT_PROFILE, *MATCHED_PROFILES)
 OWNER_PROFILE = 'Lab02-external-holdout-attestation/1'
 SEALED_PROFILE = 'Lab02-external-holdout-attestation/2'
@@ -35,7 +38,7 @@ def prepare(plan):
     fields = {'profile', 'method_commit', 'roster_sha256', 'policy_sha256', 'registration_sha256',
               'min_timely_singleton_fraction', 'max_truth_exclusion_fraction'}
     targets = ['min_timely_singleton_fraction', 'max_truth_exclusion_fraction']
-    if isinstance(plan, dict) and plan.get('profile') == TRANSITION_PROFILE:
+    if isinstance(plan, dict) and plan.get('profile') in TRANSITION_PROFILES:
         fields.update({'min_confirmed_transition_fraction', 'max_transition_delay_ns'})
         targets.append('min_confirmed_transition_fraction')
         delay = plan.get('max_transition_delay_ns')
@@ -52,7 +55,7 @@ def prepare(plan):
         require(isinstance(value, list) and len(value) == 2 and all(natural(x) for x in value) and
                 0 <= value[0] <= value[1] and value[1] > 0, 'expected a rational criterion')
     require(plan['min_timely_singleton_fraction'][0] > 0, 'a zero timely success target tests nothing')
-    if plan['profile'] == TRANSITION_PROFILE:
+    if plan['profile'] in TRANSITION_PROFILES:
         require(plan['min_confirmed_transition_fraction'][0] > 0, 'positive transition target required')
     return plan
 
@@ -62,9 +65,14 @@ def matches_fraction(count, n, fraction, *, minimum):
     return left >= right if minimum else left <= right
 
 
-def decide(endpoint, plan, missing, *, control_matching=None, incident_transitions=None):
+def decide(endpoint, plan, missing, *, control_matching=None, incident_transitions=None, lineage=None):
     """Use exact count bounds, preserving unresolved deliveries and the size of the unlabelled region."""
     reasons = list(missing)
+    if plan['profile'] == LINEAGE_PROFILE:
+        if lineage is None:
+            reasons.append('missing_primary_record_audit')
+        else:
+            reasons.extend(lineage['conflicts'])
     if plan['profile'] in MATCHED_PROFILES:
         if control_matching is None:
             reasons.append('missing_control_matching_audit')
@@ -77,7 +85,7 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
                     reasons.append(phase + ':unmatched_ordinary_operations')
     primary = 'current_correct' if plan['profile'] in STRICT_PROFILES else 'timely_correct'
     failed, unresolved = [], []
-    if plan['profile'] == TRANSITION_PROFILE:
+    if plan['profile'] in TRANSITION_PROFILES:
         if incident_transitions is None:
             reasons.append('missing_transition_audit')
         else:
@@ -254,12 +262,16 @@ def reproducible(folder, roster, sources, observations, records, *, controls=Non
     return not issued
 
 
-def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions_sha=None, receiver_sha=None):
+def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions_sha=None, receiver_sha=None,
+          primary_records_sha=None):
     """Pins supplied independently by the holder are trust inputs, never discovered in the archive."""
     folder = Path(folder).resolve(strict=True)
     plan = prepare(parse(pinned(anchored(folder, 'external_plan.json'), plan_sha)))
     if not all((manifest_sha, attestation_sha, predictions_sha)):
         return {'status': 'not_evaluable', 'missing': ['externally_sealed_archive_and_owner_attestation_required'],
+                'known_phase_ticks': None, 'unknown_phase_ticks': None}
+    if plan['profile'] == LINEAGE_PROFILE and not primary_records_sha:
+        return {'status': 'not_evaluable', 'missing': ['externally_sealed_primary_records_required'],
                 'known_phase_ticks': None, 'unknown_phase_ticks': None}
     owner = parse(pinned(anchored(folder, 'cohort_attestation.json'), attestation_sha))
     fields = {'profile', 'source_id', 'plan_sha256', 'manifest_sha256', 'predictions_sha256',
@@ -269,6 +281,12 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     require(isinstance(owner, dict) and owner.get('profile') in (OWNER_PROFILE, SEALED_PROFILE),
             'unknown cohort profile')
     sealed = owner['profile'] == SEALED_PROFILE
+    with_lineage = plan['profile'] == LINEAGE_PROFILE
+    if with_lineage:
+        require(sealed, 'primary records require sealed inputs and receipts')
+        require(digest(primary_records_sha) and owner.get('primary_records_sha256') == primary_records_sha,
+                'primary register differs from independent seal')
+        fields.update({'primary_records_sha256','primary_records_fixed_utc_ns'})
     if sealed:
         fields.update({'receiver_sha256', 'receiver_fixed_utc_ns', 'observations_sha256', 'observations_fixed_utc_ns'})
     require(set(owner) == fields,
@@ -309,7 +327,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     missing = []
     if plan['profile'] in STRICT_PROFILES and overlapping_review_roles(truth, policy['receiver_source_id']):
         missing.append('overlapping_review_roles')
-    strict_incidents = plan['profile'] == TRANSITION_PROFILE
+    strict_incidents = plan['profile'] in TRANSITION_PROFILES
     if strict_incidents and invisible_role_codepoint(truth, policy['receiver_source_id'], owner['source_id']):
         missing.append('control_or_format_character_in_role')
     sessions = {}
@@ -326,8 +344,15 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     if not sealed:
         missing.append('observations_and_receiver_not_sealed_before_unblinding')
     matched = plan['profile'] in MATCHED_PROFILES
-    controls_audit = QueueControls() if matched and sealed else None
+    controls_audit = QueueControls(session_wide=strict_incidents) if matched and sealed else None
     extra = {'control_matching': None} if matched else {}
+    if strict_incidents:
+        missing.extend(primary_records.identity_errors(truth,policy['receiver_source_id'],owner['source_id']))
+        if not primary_records.review_format(folder,truth):
+            missing.append('unverified_review_document_fields')
+    if with_lineage:
+        report = primary_records.verify(folder,truth,owner,policy['receiver_source_id'])
+        extra['primary_records'] = report
     try:
         sources = registered_sources(registration, truth['online_source_ids'])
     except ValueError:
@@ -391,27 +416,41 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append('no_independently_labelled_ordinary_controls')
     if not transitions:
         missing.append('no_grid_supported_within_task_phase_transition')
-    if plan['profile'] == TRANSITION_PROFILE:
+    if plan['profile'] in TRANSITION_PROFILES:
         receiver = parse(pinned(anchored(folder, 'receiver.json'), receiver_sha)) if receiver_sha else None
+        if with_lineage and extra.get('control_matching') is not None:
+            # Retrospective integrity check only. Never feed an owner's
+            # terminal receipt back into a decision with an earlier cutoff.
+            affected = [key for key, end in controls_audit.completed.items()
+                        if any(p is not None and stop > end for _,stop,_,p,_ in annotated.get(key,()))]
+            extra['terminal_audit'] = {'tasks_with_closure': len(controls_audit.completed),
+                                       'labelled_beyond_closure': len(affected)}
+            if affected:
+                missing.append('labelled_phase_extends_beyond_recorded_task_completion')
         extra['incident_transitions'] = transition_report(
             annotated, roster, membership, groups, records, truth, policy, receiver,
             endpoint['timing_mode'], plan['max_transition_delay_ns'])
         extra['incident_transitions']['min_confirmed_transition_fraction'] = plan['min_confirmed_transition_fraction']
         require(extra['incident_transitions']['all']['both_have_ticks'] == transitions,
                 'incident transition grid count mismatch')
-    return {**decide(endpoint, plan, sorted(set(missing)), **extra), **extra,
+    verdict = decide(endpoint, plan, sorted(set(missing)),
+                     lineage=extra.get('primary_records'),
+                     control_matching=extra.get('control_matching'),
+                     incident_transitions=extra.get('incident_transitions'))
+    return {**verdict, **extra,
             'represented_incidents': len(represented_incidents),
             'represented_control_groups': len(controls), 'grid_supported_incident_transitions': transitions,
             'task_changes': endpoint['task_changes'],
             'plan_sha256': plan_sha, 'manifest_sha256': manifest_sha,
-            'endpoint_scope': 'empirical on independently labelled ticks of this enrolled cohort'}
+            'endpoint_scope': 'empirical on adjudicated ticks, subject to owner verification of independence'}
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
-    for name in ('plan', 'manifest', 'attestation', 'predictions', 'receiver'):
+    for name in ('plan', 'manifest', 'attestation', 'predictions', 'receiver', 'primary-records'):
         parser.add_argument('--' + name + '-sha256', required=name == 'plan')
     args = parser.parse_args()
     print(json.dumps(score(args.folder, args.plan_sha256, args.manifest_sha256, args.attestation_sha256,
-                           args.predictions_sha256, args.receiver_sha256), indent=2, allow_nan=False))
+                           args.predictions_sha256, args.receiver_sha256, args.primary_records_sha256),
+                     indent=2, allow_nan=False))

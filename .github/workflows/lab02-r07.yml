@@ -7,6 +7,8 @@ on:
       - "analyses/article_chain_20261221/*early_end*"
       - "analyses/article_chain_20261221/*probe_results*"
       - "analyses/article_chain_20261221/*recheck_results*"
+      - "analyses/article_chain_20261221/*ownership*"
+      - "analyses/article_chain_20261221/*rebind*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - "analyses/article_chain_20261221/*early_end*"
       - "analyses/article_chain_20261221/*probe_results*"
       - "analyses/article_chain_20261221/*recheck_results*"
+      - "analyses/article_chain_20261221/*ownership*"
+      - "analyses/article_chain_20261221/*rebind*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -80,6 +84,11 @@ jobs:
           python -B ../../analyses/article_chain_20261221/verify_recheck_results.py --verify
           python -B -m workflow_phase_review.change_trial.work_renewal_replay --verify
           python -B -m workflow_phase_link_public.mizan.timeline --verify
+          python -B -m unittest workflow_phase_review.test_primary_records workflow_phase_review.test_clock_binding workflow_phase_review.test_task_ownership workflow_phase_review.change_trial.test_eve_ownership
+          python -B -m workflow_phase_review.change_trial.eve_ownership_score --verify
+          python -B -m workflow_phase_review.change_trial.eve_rebind_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_ownership.py --verify
+          python -B ../../analyses/article_chain_20261221/verify_rebind.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score

@@ -9,7 +9,8 @@ from . import test_task_archive as archive_fixtures
 from .blind_capture import combine
 from .evaluate import TASK_PROFILE
 from .external_gate import (CURRENT_PROFILE, MATCHED_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE,
-                            STRICT_PROFILES, TRANSITION_PROFILE, decide, joint_reference_gap, prepare, score)
+                            STRICT_PROFILES, TRANSITION_PROFILE, TRANSITION_PROFILES, decide, joint_reference_gap,
+                            prepare, score)
 from .task_receiver import decision_digest
 from .relation import PHASE_REQUIREMENTS
 from .task_replay import INVENTORY, QUEUE, WORK_INPUT, TaskPhaseObserver, validate_sources
@@ -231,7 +232,7 @@ class ExternalCohortTests(unittest.TestCase):
                     policy_sha256=self.put('delivery_policy.json',policy),
                     registration_sha256=self.put('source_registration.json',registry),
                     min_timely_singleton_fraction=[4,5], max_truth_exclusion_fraction=[1,20])
-        if profile == TRANSITION_PROFILE:
+        if profile in TRANSITION_PROFILES:
             plan.update(min_confirmed_transition_fraction=[1, 1], max_transition_delay_ns=9)
         return self.put('external_plan.json', plan), captures
 
@@ -290,7 +291,7 @@ class ExternalCohortTests(unittest.TestCase):
                     policy_sha256=self.put('delivery_policy.json', policy),
                     registration_sha256=self.put('source_registration.json', registration),
                     min_timely_singleton_fraction=[4, 5], max_truth_exclusion_fraction=[1, 20])
-        if profile == TRANSITION_PROFILE:
+        if profile in TRANSITION_PROFILES:
             plan.update(min_confirmed_transition_fraction=list(transition_fraction), max_transition_delay_ns=delay)
         plan_pin = self.put('external_plan.json', plan)
         owner = dict(profile=OWNER_PROFILE, source_id='holder', plan_sha256=plan_pin,

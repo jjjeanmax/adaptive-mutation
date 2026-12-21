@@ -27,12 +27,13 @@ def equal(left,right):
     return json.dumps(left,sort_keys=True,allow_nan=False)==json.dumps(right,sort_keys=True,allow_nan=False)
 
 
-def reproduce(calls, clock, ticks, plan):
-    require(set(clock)=={'domain','times','ids','plan'} and clock['plan']==trial.PLAN
+def reproduce(calls, clock, ticks, plan, *, recovery=None, repeats=()):
+    require(set(clock)=={'domain','times','ids','plan'} and clock['plan']==(recovery or trial).PLAN
             and clock['domain'].startswith(('QPC/','CLOCK_MONOTONIC/')), 'wrong clock or plan')
     times = clock['times']
     require(times and all(map(natural,times)) and times==sorted(times),'nonmonotone clock')
     sample,nonce,actions,expected = map(iter,(times,clock['ids'],calls,ticks))
+    repeated = iter(repeats)
 
     def now():
         return next(sample)
@@ -48,14 +49,17 @@ def reproduce(calls, clock, ticks, plan):
         return actual
 
     def save(name,row):
-        require(name=='ticks' and equal(next(expected),row),'unreproducible binding decision')
+        require(name in ('ticks','repeat') and equal(next(expected if name=='ticks' else repeated),row),
+                'unreproducible binding decision')
 
     try:
-        trial.collect(clock['domain'],now,call,uid,save,lambda tick:None,plan)
+        trial.collect(clock['domain'],now,call,uid,save,lambda tick:None,plan,
+                      recovery=recovery.repeat if recovery else None)
     except StopIteration:
         raise ValueError('incomplete replay') from None
     end = object()
-    require(all(next(stream,end) is end for stream in (sample,nonce,actions,expected)),'extra trial records')
+    require(all(next(stream,end) is end for stream in (sample,nonce,actions,expected,repeated)),
+            'extra trial records')
 
 
 def score(calls, clock, journal, ticks):
