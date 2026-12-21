@@ -29,6 +29,57 @@ class ReviewTests(TestCase):
         # Negative control. A hidden withdrawal remains undetectable on the old prefix.
         self.assertEqual(self.obs.decide(21)['phases'], ['q0'])
 
+    def strict(self):
+        cfg = deepcopy(v.SOURCES)
+        cfg['mandate']['renew_each_tick'] = True
+        obs = TaskPhaseObserver(support.ScopeTests.key, cfg, measured_work=True)
+        for t, e in self.initial:
+            v.s.feed(obs, e, t)
+        self.assertEqual(obs.decide(14)['phases'], ['q0'])
+        return obs
+
+    def test_strict_limits_both_silence_and_one_sided_renewal(self):
+        self.review['body']['revoked'] = False
+        for snapshot in (True, False):
+            for approval in (True, False):
+                obs = self.strict()
+                if snapshot:
+                    v.s.feed(obs, self.progress, 16)
+                if approval:
+                    v.s.feed(obs, self.review, 18)
+                row = obs.decide(20)
+                self.assertEqual(row['phases'], ['q0'] if snapshot and approval else list(PHASES))
+                if not snapshot:
+                    self.assertEqual(row['reason'], 'stale_scope_tick')
+                self.assertEqual(obs.decide(21)['phases'], list(PHASES))
+
+    def test_delayed_approval_and_reopening_after_revocation(self):
+        for withdrawn in (False, True):
+            obs = self.strict()
+            v.s.feed(obs, self.progress, 16)
+            self.assertEqual(obs.decide(20)['reason'], 'stale_scope_check')
+            self.review['body']['revoked'] = withdrawn
+            v.s.feed(obs, self.review, 21)
+            self.assertEqual(obs.decide(22)['reason'], 'revoked_mandate' if withdrawn else 'stale_scope_tick')
+            newer = deepcopy(self.progress)
+            newer['body']['asof_ns'] = 23
+            newer['evidence_id'] = 'updated-census'
+            v.s.feed(obs, newer, 24)
+            new = deepcopy(self.review)
+            new['evidence_id'] = 'next-review'
+            new['body'].update(revoked=False, asof_ns=25)
+            v.s.feed(obs, new, 26)
+            row = obs.decide(27)
+            self.assertEqual(row['phases'], list(PHASES) if withdrawn else ['q0'])
+
+    def test_renewal_must_be_registered_on_a_review_channel(self):
+        for original, field, setting in ((v.m.SOURCES, 'mandate', True), (v.SOURCES, 'service', True),
+                                         (v.SOURCES, 'mandate', 1), (v.SOURCES, 'mandate', False)):
+            cfg = deepcopy(original)
+            cfg[field]['renew_each_tick'] = setting
+            with self.assertRaises(ValueError):
+                TaskPhaseObserver(support.ScopeTests.key, cfg, measured_work=True)
+
     def test_adverse_review_alone_retires_q0(self):
         v.s.feed(self.obs, self.review, 18)
         row = self.obs.decide(21)

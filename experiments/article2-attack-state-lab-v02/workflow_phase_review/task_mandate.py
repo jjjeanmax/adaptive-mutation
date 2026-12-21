@@ -53,7 +53,7 @@ def compare_scope(grant, check, claim, tick):
     return 'registered'
 
 
-def review_status(check, review, snapshot, tick):
+def review_status(check, review, snapshot, tick, *, since=None):
     """A positive review cannot cover a newer work observation."""
     if review is not None:
         if (review.scope != check.scope or review.work_token != check.work_token
@@ -65,14 +65,18 @@ def review_status(check, review, snapshot, tick):
             return 'expired_review'
     if snapshot is None or (review or check).start_ns < snapshot:
         return 'stale_scope_check'
+    if since is not None and snapshot < since:
+        return 'stale_scope_tick'
     return 'registered'
 
 
 class Mandates:
     """Immutable versioned mandates under an explicit unique-ticket contract per task."""
 
-    def __init__(self, *, revocable=False):
+    def __init__(self, *, revocable=False, renew_each_tick=False):
+        require(not renew_each_tick or revocable, 'renewal requires a review channel')
         self.revocable = revocable
+        self.renew_each_tick = renew_each_tick
         self.by_version = {}
         self.tickets = {}
         self.conflicts = set()
@@ -82,12 +86,19 @@ class Mandates:
         version = self.by_version.setdefault(scope.version, {})
         old = version.setdefault(fact.kind, fact)
         if old.evidence_id != fact.evidence_id:
-            self.conflicts.update([fact.evidence_id, old.evidence_id])
+            # Only a sequential positive review can be superseded. No reopening
+            # after withdrawal, cross-task relabelling or overlapping replies.
+            if (self.renew_each_tick and fact.kind == REVIEW and not old.revoked
+                    and old.scope == scope and old.work_token == fact.work_token
+                    and old.available_ns < fact.start_ns):
+                version[REVIEW] = fact
+            else:
+                self.conflicts.update([fact.evidence_id, old.evidence_id])
         prior = self.tickets.setdefault(scope.ticket, fact)
         if prior.scope.version != scope.version:
             self.conflicts.update([fact.evidence_id, prior.evidence_id])
 
-    def enforce(self, row, queue):
+    def enforce(self, row, queue, *, previous_tick):
         if row['task_applicability'] == 'closed' or row['phases'] != ['q0']:
             return
         claim = row['operation_binding']
@@ -102,7 +113,8 @@ class Mandates:
             status = 'conflicting_mandate'
         if status == 'registered' and self.revocable:
             review = current.get(REVIEW)
-            status = review_status(check, review, row['snapshot_ns'], row['tick_ns'])
+            status = review_status(check, review, row['snapshot_ns'], row['tick_ns'],
+                                   since=previous_tick if self.renew_each_tick else None)
             if status == 'registered' and review is not None:
                 row['valid_until_ns'] = min(row['valid_until_ns'], review.end_ns)
         if status == 'registered':
@@ -123,7 +135,7 @@ class Mandates:
             row.update(phases=list(PHASES), reason=status, work_evidence_used=False, valid_until_ns=None)
 
 
-def verify_scope(key, sources, row, proofs):
+def verify_scope(key, sources, row, proofs, *, previous_tick=None):
     """Check independent receiver-side copies and original arrival times."""
     from .task_replay import QUEUE, read_observation
     from workflow_queue_lineage.method import TARGET_DEPTH
@@ -145,7 +157,12 @@ def verify_scope(key, sources, row, proofs):
         authority = mandate_issuer(sources)
         if REVIEW in sources[authority]['kinds']:
             review = facts.get(REVIEW)
-            if (review_status(check, review, queue.start_ns, tick) != 'registered'
+            since = None
+            if sources[authority].get('renew_each_tick'):
+                if type(previous_tick) is not int or not -1 <= previous_tick < tick:
+                    return False
+                since = previous_tick
+            if (review_status(check, review, queue.start_ns, tick, since=since) != 'registered'
                     or review is not None and (review.source_id != authority or expiry > review.end_ns)):
                 return False
         if not (compare_scope(grant, check, claim, tick) == 'registered'

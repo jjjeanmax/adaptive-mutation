@@ -43,7 +43,10 @@ class TaskRefresh:
         self._scope = {}
         self._scope_index = {}
         self._scope_conflict = False
-        self._scope_grants = Mandates() if self._mandate else None
+        policy = self._roster['sources'][self._mandate] if self._mandate else {}
+        self._scope_grants = (Mandates(revocable=REVIEW in policy['kinds'],
+                                       renew_each_tick=policy.get('renew_each_tick', False))
+                              if self._mandate else None)
         self._scope_queue = TaskWorkSnapshots() if self._mandate else None
         require(not (legacy_references_only and self._issuer), 'cannot downgrade registered stream')
         self._legacy = legacy_references_only

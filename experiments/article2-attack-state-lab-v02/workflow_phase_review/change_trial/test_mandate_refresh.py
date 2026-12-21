@@ -16,11 +16,15 @@ class MandateRefreshTests(unittest.TestCase):
     key = ('actor', 'session', 'epoch', 'resource', 'clock', 'task')
 
     def enroll(self, *, phase='q0', omit=None, at_start=False, at_tick=False, skip_ref=None,
-               ticket='ticket', resource='directory', queue_token='op', serial_only=False, reviews=False):
+               ticket='ticket', resource='directory', queue_token='op', serial_only=False, reviews=False,
+               renew=False):
         self.identity = s.run.binding_fields(self.key)
         sources = dict(s.SERIAL, mandate=dict(kinds=[GRANT, CHECK], max_age_ns=21))
         if reviews:
             sources['mandate'] = dict(kinds=[GRANT, CHECK, REVIEW], max_age_ns=55)
+        if renew:
+            sources['mandate']['renew_each_tick'] = True
+            sources['mandate']['max_age_ns'] = 80
         self.cfg = dict(self.identity, origin_ns=0, period_ns=20, tick_count=3, sources=sources)
         clock = SimpleNamespace(domain='clock', now_ns=lambda: self.now)
         self.owner = TaskRefresh(self.cfg, clock)
@@ -218,6 +222,35 @@ class MandateRefreshTests(unittest.TestCase):
         self.assertEqual(self.owner.observe_scope(**review)['available_ns'], 25)
         self.assertEqual(self.owner.inspect()['owner_phase'], 'q0')
         self.update_queue(3, 43)
+
+    def test_strict_receiver_rejects_reuse_even_if_first_tick_missing(self):
+        self.enroll(reviews=True, renew=True)
+        # A stale observer can deliver an otherwise well-formed earlier prefix.
+        self.row.update(tick_ns=40, issued_ns=41)
+        self.now = 42
+        outcome = diagnose_task(self.row, enrollment=self.cfg, receipt=self.receipt(), now_ns=self.now,
+                                execution=dict(self.execution, available_ns=12), scope_proofs=self.proofs)
+        self.assertIn('unverified_mandate', outcome['blocking'])
+        self.owner.accept(self.row, self.receipt())
+        self.blocked()
+
+    def test_strict_receiver_can_renew_twice(self):
+        self.enroll(reviews=True, renew=True)
+        self.owner.accept(self.row, self.receipt())
+        self.assertEqual(self.owner.inspect()['owner_phase'], 'q0')
+        for i, ref in ((2, 'review'), (3, 'other-review')):
+            tick = i*20
+            self.update_queue(i, tick-18)
+            self.now = tick-15
+            item = dict(self.review(stamp=tick-16), evidence_id=ref)
+            self.owner.observe_scope(**item)
+            s.feed(self.observer, item, self.now)
+            self.row = dict(self.observer.decide(tick), type='decision', issued_ns=tick+1,
+                            observer_profile=WORK_VERSION)
+            self.now = tick+2
+            self.assertEqual(self.row['phases'], ['q0'])
+            self.owner.accept(self.row, self.receipt())
+            self.assertEqual(self.owner.inspect()['owner_phase'], 'q0')
 
     def test_revocation_retires_q0_before_tick_without_new_snapshot(self):
         self.initial()

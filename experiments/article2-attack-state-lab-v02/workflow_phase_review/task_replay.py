@@ -57,6 +57,9 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
         require(isinstance(policy, dict) and names(policy.get('kinds')) and set(policy['kinds']) <= allowed,
                 'invalid source kinds')
         expected = {'kinds', 'max_age_ns'}
+        if REVIEW in policy['kinds'] and 'renew_each_tick' in policy:
+            require(policy['renew_each_tick'] is True, 'invalid mandate renewal policy')
+            expected.add('renew_each_tick')
         if NATIVE in policy['kinds']:
             expected.add('operation_code_map')
             if 'corroborates_queue' in policy:
@@ -499,7 +502,9 @@ class TaskPhaseObserver:
         self.register = OperationRegister(self.key) if measured_work and issuer(sources) else None
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
         authority = mandate_issuer(sources) if measured_work else None
-        self.mandates = Mandates(revocable=REVIEW in sources[authority]['kinds']) if authority else None
+        self.mandates = (Mandates(revocable=REVIEW in sources[authority]['kinds'],
+                                  renew_each_tick=sources[authority].get('renew_each_tick', False))
+                         if authority else None)
         self.pending = deque()
         self.assertions = {}
         self.active = []
@@ -539,6 +544,7 @@ class TaskPhaseObserver:
 
     def decide(self, tick_ns, *, work_source_invalid=False):
         require(natural(tick_ns) and tick_ns > self.last_tick, 'expected increasing observation ticks')
+        previous_tick = self.last_tick
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
@@ -630,7 +636,7 @@ class TaskPhaseObserver:
                         status = 'overlapping_execution'
                 self.serial.enforce(result, status, receipt)
                 if self.mandates is not None:
-                    self.mandates.enforce(result, self.queue)
+                    self.mandates.enforce(result, self.queue, previous_tick=previous_tick)
         return result
 
 

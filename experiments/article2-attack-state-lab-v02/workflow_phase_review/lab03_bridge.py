@@ -79,8 +79,13 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=
         blocks.append('missing_mandate_registration')
     elif mandate and phases == ['q0'] and not blocks:
         baseline_ids = row.get('unbound', {}).get('evidence_ids', [])
+        # An omitted decision must not extend the preceding grant.
+        prior = None
+        if enrollment['sources'][mandate].get('renew_each_tick'):
+            start, interval, _, _ = roster_index([enrollment], task_bound=True)[key]
+            prior = -1 if tick == start + interval else tick - interval
         if (not serial or not scope_proofs or not set(row.get('mandate_evidence_ids', [])).isdisjoint(baseline_ids)
-                or not verify_scope(key, enrollment['sources'], row, scope_proofs)):
+                or not verify_scope(key, enrollment['sources'], row, scope_proofs, previous_tick=prior)):
             blocks.append('unverified_mandate')
     out = dict(version='lab02.task-phase-lab03-diagnostic/1', ontology=ONTOLOGY,
                observer_profile=WORK_VERSION, template_version=table.TEMPLATE_VERSION,
