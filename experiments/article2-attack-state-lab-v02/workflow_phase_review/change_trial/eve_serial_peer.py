@@ -32,9 +32,15 @@ def requests():
     while line := sys.stdin.buffer.readline(MAX_LINE + 1):
         require(len(line) <= MAX_LINE and line.endswith(b'\n'))
         req = json.loads(line.decode('utf-8'), object_pairs_hook=unique_fields)
-        require(isinstance(req, dict) and req.get('op') in ('begin', 'current', 'read', 'close', 'probe', 'inspect'))
+        require(isinstance(req, dict) and req.get('op') in ('begin','current','read','close','probe','inspect','use'))
         if req['op'] == 'begin':
             require(req.keys() == FIELDS | {'resource'} and req['resource'] in ('directory', 'file'))
+        elif req['op']=='use':
+            require(req.keys()==FIELDS | {'expected_token','expected_version','expected_resource','eligible','digest'})
+            require(type(req['expected_version']) is int and req['expected_version'] in (1,2))
+            require(req['expected_resource'] in ('directory','file') and type(req['eligible']) is bool)
+            require(isinstance(req['expected_token'],str) and UUID4.fullmatch(req['expected_token']))
+            require(isinstance(req['digest'],str) and re.fullmatch('[a-f0-9]{64}',req['digest']))
         else:
             require(req.keys() == FIELDS)
         require(all(isinstance(req[k], str) and UUID4.fullmatch(req[k]) for k in ('session', 'task', 'nonce')))
@@ -53,6 +59,13 @@ def read_next(resource, index, page):
     data = page.read(64)
     require(data == CONTENT[offset:offset + 64])
     return data
+
+
+def admit(req,state):
+    """Local diagnostic event only, serialized with the actual read completions."""
+    return (req['eligible'] is True and state['parts']<3
+            and req['expected_token']==state['operation'] and req['expected_version']==state['version']
+            and req['expected_resource']==state['resource'])
 
 
 def serve():
@@ -84,7 +97,9 @@ def serve():
                                  version=1 if state is None else 2, parts=0)
                     tasks[key] = state
                 else:
-                    require(state is not None and (state['parts'] < 3 or op in ('probe', 'inspect')))
+                    require(state is not None and (state['parts'] < 3 or op in ('probe','inspect','use')))
+                    if op == 'use':
+                        req['admitted'] = admit(req,state)
                     if op == 'read':
                         data = read_next(state['resource'], state['parts'], page)
                         state['parts'] += 1

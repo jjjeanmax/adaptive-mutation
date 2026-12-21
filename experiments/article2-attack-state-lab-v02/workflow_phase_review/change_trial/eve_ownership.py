@@ -33,7 +33,7 @@ def adapt(record, token):
 
 def collect(domain, now, call, uid, save, wait, plan, *, recovery=None):
     clock = SimpleNamespace(domain=domain,now_ns=now)
-    for i,(mode,first,side) in enumerate(plan):
+    for i,(mode,first,side,*role) in enumerate(plan):
         session = uid()
         keys = [('fixture',session,'one','pages',domain,uid()) for _ in range(2)]
         registry = OperationOwners()
@@ -53,7 +53,7 @@ def collect(domain, now, call, uid, save, wait, plan, *, recovery=None):
                 tokens[1-lane] = tokens[lane]
             elif mode=='swap':
                 tokens.reverse()
-            ordinary = (lane + (i // 16)) % 2
+            ordinary = (role[0]+v-1)%2 if role else (lane + (i // 16)) % 2
             phases = ['q0' if j==ordinary else ('q3' if resource=='directory' else 'q5') for j in range(2)]
             # Reserve nonces before issuing the current requests. The same
             # identity can fail in all local views when the adapter is wrong.
@@ -117,7 +117,8 @@ def collect(domain, now, call, uid, save, wait, plan, *, recovery=None):
                 save('ticks',dict(index=i,lane=j,version=v,tick_ns=tick,token=tokens[j],
                                   row=admissions[j][0],receipt=admissions[j][1],results=payload,returned_ns=now()))
             if recovery:
-                recovery(mode,lane,keys,owners,resource,uid,call,now,save,i,v)
+                recovery(mode,lane,keys,owners,resource,uid,call,now,save,i,v,**(
+                    dict(tokens=tokens, cutoff=tick+PERIOD) if role else {}))
                 continue
             for _ in range(3):
                 for key in keys:
