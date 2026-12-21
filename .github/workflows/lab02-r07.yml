@@ -15,6 +15,7 @@ on:
       - "analyses/article_chain_20261221/*blind*"
       - "analyses/article_chain_20261221/*shortcuts*"
       - "analyses/article_chain_20261221/*slots*"
+      - "analyses/article_chain_20261221/*feasibility*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
@@ -31,6 +32,7 @@ on:
       - "analyses/article_chain_20261221/*blind*"
       - "analyses/article_chain_20261221/*shortcuts*"
       - "analyses/article_chain_20261221/*slots*"
+      - "analyses/article_chain_20261221/*feasibility*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -115,6 +117,7 @@ jobs:
           python -B -m unittest workflow_phase_review.change_trial.test_eve_slot_peer workflow_phase_review.change_trial.test_eve_slot
           python -B -m workflow_phase_review.change_trial.eve_slot_score --verify
           python -B ../../analyses/article_chain_20261221/verify_slots.py --verify
+          python -B ../../analyses/article_chain_20261221/verify_feasibility.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
