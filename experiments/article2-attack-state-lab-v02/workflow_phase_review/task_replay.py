@@ -57,9 +57,11 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
         require(isinstance(policy, dict) and names(policy.get('kinds')) and set(policy['kinds']) <= allowed,
                 'invalid source kinds')
         expected = {'kinds', 'max_age_ns'}
-        if REVIEW in policy['kinds'] and 'renew_each_tick' in policy:
-            require(policy['renew_each_tick'] is True, 'invalid mandate renewal policy')
-            expected.add('renew_each_tick')
+        if REVIEW in policy['kinds']:
+            for flag in ('renew_each_tick', 'report_withdrawal'):
+                if flag in policy:
+                    require(policy[flag] is True, 'invalid mandate policy')
+                    expected.add(flag)
         if NATIVE in policy['kinds']:
             expected.add('operation_code_map')
             if 'corroborates_queue' in policy:
@@ -503,6 +505,7 @@ class TaskPhaseObserver:
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
         authority = mandate_issuer(sources) if measured_work else None
         self.mandates = (Mandates(revocable=REVIEW in sources[authority]['kinds'],
+                                  report_withdrawal=sources[authority].get('report_withdrawal', False),
                                   renew_each_tick=sources[authority].get('renew_each_tick', False))
                          if authority else None)
         self.pending = deque()

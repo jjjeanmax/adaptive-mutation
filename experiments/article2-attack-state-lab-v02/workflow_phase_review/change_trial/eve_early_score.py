@@ -22,7 +22,7 @@ def load():
     return audit.load(ROOT, HASHES)
 
 
-def score(calls, journal, grants, mandates, ticks):
+def score(calls, journal, grants, mandates, ticks, *, notices=False):
     schedule = list(e.schedule())
     lanes = [j for i,_ in schedule for j in (i,1-i)]
     totals = revocation_journal.verify(calls,journal,grants,mandates,early_lanes=lanes)
@@ -35,6 +35,11 @@ def score(calls, journal, grants, mandates, ticks):
         keys = [('fixture', row['session'], 'one', 'pages', domain, row['task'])
                 for row in journal[22*i:22*i+2]]
         pairs = [e.v.renewal_pair(key) for key in keys]
+        if notices:
+            for key, pair in zip(keys,pairs):
+                for arm, registry in [('reviewed',e.v.SOURCES), ('strict',e.v.STRICT)]:
+                    sources = dict(registry, mandate=dict(registry['mandate'], report_withdrawal=True))
+                    pair[arm] = e.v.TaskPhaseObserver(key, sources, measured_work=True)
         for j in (0,1):
             start, issue, t = 22*i+10*j, 12*i+6*j, 8*i+4*j
             previous = grants[issue+3]['arrived_ns']
@@ -76,7 +81,13 @@ def score(calls, journal, grants, mandates, ticks):
                         require(arrival is None, 'premature review')
                         group = 'initial'
                     expected = {arm:obs.decide(tick) for arm,obs in pairs[lane].items()}
-                    require(run.encode(expected) == run.encode(row['decisions']), 'decision mismatch')
+                    if notices:
+                        for arm, answer in expected.items():
+                            baseline = row['decisions'][arm]
+                            for field in ('phases','reason','valid_until_ns','operation_binding','context_only_phases'):
+                                require(run.encode(answer[field]) == run.encode(baseline[field]), 'changed decision')
+                    else:
+                        require(run.encode(expected) == run.encode(row['decisions']), 'decision mismatch')
                     elapsed = received - calls[start+lane]['sent_ns']
                     intervals[step].append(elapsed)
                     counts = groups[group]
@@ -91,7 +102,17 @@ def score(calls, journal, grants, mandates, ticks):
                                                       and elapsed <= e.s.BUDGET)
                         counts[arm+'_flag'] += int(answer.get('mandate_status') == 'revoked_mandate')
                         counts[arm+'_mismatch'] += int(answer.get('reason') == 'operation_mismatch')
+                        if notices:
+                            notice = answer.get('withdrawal_notice')
+                            counts[arm+'_notice'] += int(notice is not None)
+                            if notice:
+                                require(step == 1 and notice['available_ns'] == arrival
+                                        and notice['operation_id'] == token and notice['operation_version'] == j+1
+                                        and notice['evidence_ids'] == sorted(mandates[issue+k+lane]['nonce']
+                                                                             for k in (0,2,4)), 'wrong notice')
                     previous = received
+    if notices:
+        return dict(retrospective=True, original_time_measured_for_notice=False, groups=dict(groups))
     return dict(plan=e.PLAN,observer_commit='b9676125b949cb8d6fdffbfcfd6c6ccf9e7c9181',pins=HASHES,
                 totals=dict(totals,ticks=len(ticks),decisions=2*len(ticks)), budget_ns=e.s.BUDGET,
                 delay={str(step):audit.summary(values) for step,values in intervals.items()},live=dict(groups),
@@ -100,7 +121,12 @@ def score(calls, journal, grants, mandates, ticks):
 
 if __name__ == '__main__':
     report = score(*load())
-    if sys.argv[1:] == ['--verify']:
+    if sys.argv[1:] == ['--verify-notices']:
+        require(report == run.parse((ROOT / 'summary.json').read_bytes()), 'early results changed')
+        notices = score(*load(), notices=True)
+        require(notices == run.parse(ROOT.with_name('early_notices.json').read_bytes()), 'notices changed')
+        print('retrospective notice checks matched')
+    elif sys.argv[1:] == ['--verify']:
         require(report == run.parse((ROOT / 'summary.json').read_bytes()), 'early results changed')
         print('early completion trial reproduced')
     else:

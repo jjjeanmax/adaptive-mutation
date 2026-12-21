@@ -99,6 +99,35 @@ class ReviewTests(TestCase):
         self.assertFalse(row['work_evidence_used'])
         self.assertIsNone(row['valid_until_ns'])
 
+    def test_notice_excludes_other_operation_or_tick_and_reopening(self):
+        cfg = deepcopy(v.STRICT)
+        cfg['mandate']['report_withdrawal'] = True
+        for mode in ('valid','other','positive','foreign_ticket'):
+            obs = TaskPhaseObserver(support.ScopeTests.key,cfg,measured_work=True)
+            for t, e in self.initial:
+                v.s.feed(obs,e,t)
+            self.assertNotIn('withdrawal_notice',obs.decide(14))
+            event = deepcopy(self.review)
+            if mode == 'other':
+                event['body']['operation_id'] = 'another'
+            elif mode == 'foreign_ticket':
+                event['body']['ticket'] = 'foreign'
+            elif mode == 'positive':
+                event['body']['revoked'] = False
+            v.s.feed(obs,event,18)
+            self.assertNotIn('withdrawal_notice',obs.decide(18))
+            answer = obs.decide(19)
+            self.assertEqual('withdrawal_notice' in answer, mode == 'valid')
+            self.assertEqual(answer['phases'],list(PHASES))
+            if mode == 'valid':
+                self.assertEqual(answer['withdrawal_notice']['available_ns'], 18)
+                self.assertTrue(set(answer['withdrawal_notice']['evidence_ids']) <= set(answer['evidence_ids']))
+                again = deepcopy(event)
+                again['evidence_id'] = 'new'
+                again['body'].update(asof_ns=20,revoked=False)
+                v.s.feed(obs,again,21)
+                self.assertNotEqual(obs.decide(23)['phases'],['q0'])
+
     def test_review_arrival_is_exclusive(self):
         v.s.feed(self.obs, self.progress, 16)
         v.s.feed(self.obs, self.review, 19)

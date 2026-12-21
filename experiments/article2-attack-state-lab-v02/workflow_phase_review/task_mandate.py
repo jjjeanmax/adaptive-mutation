@@ -73,10 +73,11 @@ def review_status(check, review, snapshot, tick, *, since=None):
 class Mandates:
     """Immutable versioned mandates under an explicit unique-ticket contract per task."""
 
-    def __init__(self, *, revocable=False, renew_each_tick=False):
-        require(not renew_each_tick or revocable, 'renewal requires a review channel')
+    def __init__(self, *, revocable=False, renew_each_tick=False, report_withdrawal=False):
+        require(revocable or not (renew_each_tick or report_withdrawal), 'missing review channel')
         self.revocable = revocable
         self.renew_each_tick = renew_each_tick
+        self.report_withdrawal = report_withdrawal
         self.by_version = {}
         self.tickets = {}
         self.conflicts = set()
@@ -98,7 +99,28 @@ class Mandates:
         if prior.scope.version != scope.version:
             self.conflicts.update([fact.evidence_id, prior.evidence_id])
 
+    def _record_withdrawal(self, row):
+        """Report a fact about the registered ticket even when the work token has left the queue."""
+        claim = row['operation_binding']
+        if (self.conflicts or claim['status'] not in ('verified', 'operation_mismatch')
+                or not row.get('execution_evidence_id')):
+            return
+        facts = self.by_version.get(claim['operation_version'], {})
+        grant, check, review = (facts.get(k) for k in (GRANT, CHECK, REVIEW))
+        tick = row['tick_ns']
+        if (review is None or tick >= review.end_ns
+                or compare_scope(grant, check, claim, tick) != 'registered'
+                or review_status(check, review, None, tick) != 'revoked_mandate'):
+            return
+        refs = sorted([grant.evidence_id, check.evidence_id, review.evidence_id])
+        row['withdrawal_notice'] = dict(operation_id=check.work_token, operation_version=check.scope.version,
+                                        evidence_ids=refs, available_ns=review.available_ns)
+        for field in ('context_only_evidence_ids', 'evidence_ids'):
+            row[field] = sorted(set(row[field]).union(refs))
+
     def enforce(self, row, queue, *, previous_tick):
+        if self.report_withdrawal and row['task_applicability'] != 'closed':
+            self._record_withdrawal(row)
         if row['task_applicability'] == 'closed' or row['phases'] != ['q0']:
             return
         claim = row['operation_binding']

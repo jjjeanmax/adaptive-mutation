@@ -4,6 +4,14 @@ from . import eve_early_score as a
 
 
 class EarlyTests(TestCase):
+    def test_notice_replay_keeps_phase_and_original_reason(self):
+        trial = a.score(*a.load(), notices=True)
+        self.assertTrue(trial['retrospective'])
+        self.assertFalse(trial['original_time_measured_for_notice'])
+        for label, row in trial['groups'].items():
+            for arm in ('reviewed','strict'):
+                self.assertEqual(row[arm+'_notice'], row['n'] if 'revoked' in label else 0)
+
     def test_outcomes(self):
         report = a.score(*a.load())
         self.assertEqual(report, a.run.parse((a.ROOT/'summary.json').read_bytes()))
