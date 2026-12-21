@@ -13,6 +13,8 @@ from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, source_alias, validate_sources
 from .task_stream import WORK_VERSION, decisions
 from .transition_endpoint import transition_report
+from .receipt_work import receipt_work_report
+from .matched_risk import audit_matched_controls, MIN_CURRENT, MAX_EXCLUSION
 from . import primary_records
 
 
@@ -21,7 +23,9 @@ CURRENT_PROFILE = 'Lab02-prospective-external-phase-test/2'
 MATCHED_PROFILE = 'Lab02-prospective-external-phase-test/3'
 TRANSITION_PROFILE = 'Lab02-prospective-external-phase-test/4'
 LINEAGE_PROFILE = 'Lab02-prospective-external-phase-test/5'
-TRANSITION_PROFILES = (TRANSITION_PROFILE, LINEAGE_PROFILE)
+SUBGROUP_PROFILE = 'Lab02-prospective-external-phase-test/6'
+LINEAGE_PROFILES = (LINEAGE_PROFILE, SUBGROUP_PROFILE)
+TRANSITION_PROFILES = (TRANSITION_PROFILE, *LINEAGE_PROFILES)
 MATCHED_PROFILES = (MATCHED_PROFILE, *TRANSITION_PROFILES)
 STRICT_PROFILES = (CURRENT_PROFILE, *MATCHED_PROFILES)
 OWNER_PROFILE = 'Lab02-external-holdout-attestation/1'
@@ -55,6 +59,10 @@ def prepare(plan):
         require(isinstance(value, list) and len(value) == 2 and all(natural(x) for x in value) and
                 0 <= value[0] <= value[1] and value[1] > 0, 'expected a rational criterion')
     require(plan['min_timely_singleton_fraction'][0] > 0, 'a zero timely success target tests nothing')
+    if plan['profile'] == SUBGROUP_PROFILE:
+        require(tuple(plan['min_timely_singleton_fraction']) == MIN_CURRENT
+                and tuple(plan['max_truth_exclusion_fraction']) == MAX_EXCLUSION,
+                'profile /6 fixes the accuracy and exclusion thresholds')
     if plan['profile'] in TRANSITION_PROFILES:
         require(plan['min_confirmed_transition_fraction'][0] > 0, 'positive transition target required')
     return plan
@@ -65,10 +73,11 @@ def matches_fraction(count, n, fraction, *, minimum):
     return left >= right if minimum else left <= right
 
 
-def decide(endpoint, plan, missing, *, control_matching=None, incident_transitions=None, lineage=None):
+def decide(endpoint, plan, missing, *, control_matching=None, incident_transitions=None, lineage=None,
+           matched_risk=None):
     """Use exact count bounds, preserving unresolved deliveries and the size of the unlabelled region."""
     reasons = list(missing)
-    if plan['profile'] == LINEAGE_PROFILE:
+    if plan['profile'] in LINEAGE_PROFILES:
         if lineage is None:
             reasons.append('missing_primary_record_audit')
         else:
@@ -85,6 +94,17 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
                     reasons.append(phase + ':unmatched_ordinary_operations')
     primary = 'current_correct' if plan['profile'] in STRICT_PROFILES else 'timely_correct'
     failed, unresolved = [], []
+    if plan['profile'] == SUBGROUP_PROFILE:
+        if matched_risk is None:
+            reasons.append('missing_matched_control_risk')
+        else:
+            controls = matched_risk['matched_q0']
+            for kind, group in (('all', controls['all']), *controls['by_incident_phase'].items()):
+                name = 'matched_q0:' + kind
+                if group['status'] == 'criteria_not_met':
+                    failed.append(name)
+                elif group['status'] != 'meets_targets':
+                    unresolved.append(name)
     if plan['profile'] in TRANSITION_PROFILES:
         if incident_transitions is None:
             reasons.append('missing_transition_audit')
@@ -270,7 +290,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     if not all((manifest_sha, attestation_sha, predictions_sha)):
         return {'status': 'not_evaluable', 'missing': ['externally_sealed_archive_and_owner_attestation_required'],
                 'known_phase_ticks': None, 'unknown_phase_ticks': None}
-    if plan['profile'] == LINEAGE_PROFILE and not primary_records_sha:
+    if plan['profile'] in LINEAGE_PROFILES and not primary_records_sha:
         return {'status': 'not_evaluable', 'missing': ['externally_sealed_primary_records_required'],
                 'known_phase_ticks': None, 'unknown_phase_ticks': None}
     owner = parse(pinned(anchored(folder, 'cohort_attestation.json'), attestation_sha))
@@ -281,7 +301,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     require(isinstance(owner, dict) and owner.get('profile') in (OWNER_PROFILE, SEALED_PROFILE),
             'unknown cohort profile')
     sealed = owner['profile'] == SEALED_PROFILE
-    with_lineage = plan['profile'] == LINEAGE_PROFILE
+    with_lineage = plan['profile'] in LINEAGE_PROFILES
     if with_lineage:
         require(sealed, 'primary records require sealed inputs and receipts')
         require(digest(primary_records_sha) and owner.get('primary_records_sha256') == primary_records_sha,
@@ -419,6 +439,13 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     if plan['profile'] in TRANSITION_PROFILES:
         receiver = parse(pinned(anchored(folder, 'receiver.json'), receiver_sha)) if receiver_sha else None
         if with_lineage and extra.get('control_matching') is not None:
+            extra['receipt_work'] = receipt_work_report(
+                folder, roster, sources, events, records, receiver, policy, truth, endpoint['timing_mode'])
+            extra['matched_risk'] = audit_matched_controls(
+                controls_audit, annotated, roster, membership, groups, records, truth, policy,
+                receiver, endpoint['timing_mode'], extra['control_matching'])
+            if plan['profile'] == SUBGROUP_PROFILE:
+                extra['matched_risk'].update(affects_gate_verdict=True, scope='prospective_matched_q0')
             # Retrospective integrity check only. Never feed an owner's
             # terminal receipt back into a decision with an earlier cutoff.
             affected = [key for key, end in controls_audit.completed.items()
@@ -434,6 +461,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         require(extra['incident_transitions']['all']['both_have_ticks'] == transitions,
                 'incident transition grid count mismatch')
     verdict = decide(endpoint, plan, sorted(set(missing)),
+                     matched_risk=extra.get('matched_risk'),
                      lineage=extra.get('primary_records'),
                      control_matching=extra.get('control_matching'),
                      incident_transitions=extra.get('incident_transitions'))

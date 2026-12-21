@@ -11,6 +11,9 @@ on:
       - "analyses/article_chain_20261221/*rebind*"
       - "analyses/article_chain_20261221/*use_boundary*"
       - "analyses/article_chain_20261221/*boundary_policy*"
+      - "analyses/article_chain_20261221/*linked*"
+      - "analyses/article_chain_20261221/*blind*"
+      - "analyses/article_chain_20261221/*shortcuts*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
@@ -23,6 +26,9 @@ on:
       - "analyses/article_chain_20261221/*rebind*"
       - "analyses/article_chain_20261221/*use_boundary*"
       - "analyses/article_chain_20261221/*boundary_policy*"
+      - "analyses/article_chain_20261221/*linked*"
+      - "analyses/article_chain_20261221/*blind*"
+      - "analyses/article_chain_20261221/*shortcuts*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -97,6 +103,13 @@ jobs:
           python -B ../../analyses/article_chain_20261221/verify_use_boundary.py --verify
           python -B -m unittest workflow_phase_review.change_trial.test_readback_scope
           python -B ../../analyses/article_chain_20261221/verify_boundary_policy.py --verify
+          python -B ../../analyses/article_chain_20261221/verify_shortcuts.py --verify
+          python -B -m unittest workflow_phase_review.test_receipt_work workflow_phase_review.test_matched_risk
+          python -B -m unittest workflow_phase_review.change_trial.test_eve_linked workflow_phase_review.change_trial.test_eve_blind_peer workflow_phase_review.change_trial.test_eve_blind
+          python -B -m workflow_phase_review.change_trial.eve_linked_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_linked.py --verify
+          python -B -m workflow_phase_review.change_trial.eve_blind_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_blind.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score

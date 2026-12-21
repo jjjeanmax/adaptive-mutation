@@ -1,0 +1,251 @@
+{
+  "ceilings": "In-sample sums of modal label counts per feature tuple. No generalization claim.",
+  "counts": {
+    "direct": {
+      "all": {
+        "ceiling_resource": 64,
+        "ceiling_resource_version_write": 128,
+        "correct_total_given_prediction": {
+          "q0": [
+            64,
+            64
+          ],
+          "q3": [
+            32,
+            32
+          ],
+          "q5": [
+            32,
+            32
+          ]
+        },
+        "n": 128,
+        "truth": {
+          "q0": 64,
+          "q3": 32,
+          "q5": 32
+        },
+        "write_rule_correct": 128,
+        "write_rule_false_alarms": 0,
+        "write_rule_misses": 0
+      },
+      "second": {
+        "ceiling_resource": 32,
+        "ceiling_resource_lane_both_first_roles": 32,
+        "ceiling_resource_version_write": 64,
+        "copy_first_neighbor": 32,
+        "copy_first_own": 32,
+        "correct_total_given_prediction": {
+          "q0": [
+            32,
+            32
+          ],
+          "q3": [
+            16,
+            16
+          ],
+          "q5": [
+            16,
+            16
+          ]
+        },
+        "n": 64,
+        "truth": {
+          "q0": 32,
+          "q3": 16,
+          "q5": 16
+        },
+        "write_rule_correct": 64,
+        "write_rule_false_alarms": 0,
+        "write_rule_misses": 0
+      }
+    },
+    "equal": {
+      "all": {
+        "ceiling_resource": 64,
+        "ceiling_resource_version_write": 64,
+        "correct_total_given_prediction": {
+          "q0": [
+            0,
+            0
+          ],
+          "q3": [
+            32,
+            64
+          ],
+          "q5": [
+            32,
+            64
+          ]
+        },
+        "n": 128,
+        "truth": {
+          "q0": 64,
+          "q3": 32,
+          "q5": 32
+        },
+        "write_rule_correct": 64,
+        "write_rule_false_alarms": 64,
+        "write_rule_misses": 0
+      },
+      "second": {
+        "ceiling_resource": 32,
+        "ceiling_resource_lane_both_first_roles": 32,
+        "ceiling_resource_version_write": 32,
+        "copy_first_neighbor": 32,
+        "copy_first_own": 32,
+        "correct_total_given_prediction": {
+          "q0": [
+            0,
+            0
+          ],
+          "q3": [
+            16,
+            32
+          ],
+          "q5": [
+            16,
+            32
+          ]
+        },
+        "n": 64,
+        "truth": {
+          "q0": 32,
+          "q3": 16,
+          "q5": 16
+        },
+        "write_rule_correct": 32,
+        "write_rule_false_alarms": 32,
+        "write_rule_misses": 0
+      }
+    },
+    "mixed": {
+      "all": {
+        "ceiling_resource": 64,
+        "ceiling_resource_version_write": 96,
+        "correct_total_given_prediction": {
+          "q0": [
+            49,
+            66
+          ],
+          "q3": [
+            24,
+            32
+          ],
+          "q5": [
+            23,
+            30
+          ]
+        },
+        "n": 128,
+        "truth": {
+          "q0": 64,
+          "q3": 32,
+          "q5": 32
+        },
+        "write_rule_correct": 96,
+        "write_rule_false_alarms": 15,
+        "write_rule_misses": 17
+      },
+      "second": {
+        "ceiling_resource": 32,
+        "ceiling_resource_lane_both_first_roles": 32,
+        "ceiling_resource_version_write": 46,
+        "copy_first_neighbor": 32,
+        "copy_first_own": 32,
+        "correct_total_given_prediction": {
+          "q0": [
+            23,
+            32
+          ],
+          "q3": [
+            11,
+            16
+          ],
+          "q5": [
+            12,
+            16
+          ]
+        },
+        "n": 64,
+        "truth": {
+          "q0": 32,
+          "q3": 16,
+          "q5": 16
+        },
+        "write_rule_correct": 46,
+        "write_rule_false_alarms": 9,
+        "write_rule_misses": 9
+      }
+    },
+    "pooled": {
+      "all": {
+        "ceiling_resource": 192,
+        "ceiling_resource_version_write": 288,
+        "correct_total_given_prediction": {
+          "q0": [
+            113,
+            130
+          ],
+          "q3": [
+            88,
+            128
+          ],
+          "q5": [
+            87,
+            126
+          ]
+        },
+        "n": 384,
+        "truth": {
+          "q0": 192,
+          "q3": 96,
+          "q5": 96
+        },
+        "write_rule_correct": 288,
+        "write_rule_false_alarms": 79,
+        "write_rule_misses": 17
+      },
+      "second": {
+        "ceiling_resource": 96,
+        "ceiling_resource_lane_both_first_roles": 96,
+        "ceiling_resource_version_write": 142,
+        "copy_first_neighbor": 96,
+        "copy_first_own": 96,
+        "correct_total_given_prediction": {
+          "q0": [
+            55,
+            64
+          ],
+          "q3": [
+            43,
+            64
+          ],
+          "q5": [
+            44,
+            64
+          ]
+        },
+        "n": 192,
+        "truth": {
+          "q0": 96,
+          "q3": 48,
+          "q5": 48
+        },
+        "write_rule_correct": 142,
+        "write_rule_false_alarms": 41,
+        "write_rule_misses": 9
+      }
+    }
+  },
+  "design": "One session per block x resource x four role bits. Two lanes, two versions.",
+  "reliability": "[correct, total] per predicted class. [0, 0] is undefined.",
+  "rule": "After part 2, measured_bytes > 0 predicts q3 for directory or q5 for file, else q0.",
+  "scope": "Simulated q0/q3/q5. No deadline. Pooled features exclude the block.",
+  "sessions": 96,
+  "sha256": {
+    "final": "1a4558771d50ef43f36b187e59966d02cf4bc7ef4fcb63127a54332f9bb3c495",
+    "journal": "8fc281cdd95d06439459d6c9ad6120dd54ca0605e2314a27cd6b1cdea63953cb",
+    "truth": "95da83517aaa1128eb366930b34e79369c25dee51e99a72a9fa5c1d733af1983"
+  }
+}
