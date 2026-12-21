@@ -9,7 +9,8 @@ from .evaluate import (anchored, binding, binding_fields, load_task_observation,
                        pinned, require, roster_index)
 from workflow_queue_lineage.method import TARGET_DEPTH
 from .relation import ABSENT, ACTIVE, CODES, KINDS, PHASE_REQUIREMENTS, PHASES, UNKNOWN, interpret
-from .task_assignment import OPERATION, OperationRegister, Registration, digest, issuer
+from .task_assignment import (EXECUTION, OPERATION, OperationRegister, Registration,
+                              SerialExecution, digest, execution_issuer, issuer)
 
 
 LEGACY_INPUT = 'Lab02-task-observer-input/1'
@@ -36,7 +37,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
-        allowed = allowed | WORK_SOURCES | {OPERATION}
+        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION}
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     for policy in sources.values():
         require(isinstance(policy, dict) and names(policy.get('kinds')) and set(policy['kinds']) <= allowed,
@@ -58,6 +59,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
                 'invalid source kinds or maximum age')
     if measured_work:
         issuer(sources)
+        execution_issuer(sources)
         issuers = [p for p in sources.values() if WORK_SOURCES.intersection(p['kinds'])]
         paired = len(issuers) == 2 and any('corroborates_queue' in p for p in issuers)
         require((len(issuers) <= 1 or paired) and all(len(p['kinds']) == 1 for p in issuers),
@@ -121,6 +123,7 @@ class TaskObservation:
     census: QueueCensus | NativeCensus | None = None
     registration: Registration | None = None
     fingerprint: str | None = None
+    execution_version: int | None = None
 
 
 def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
@@ -133,6 +136,11 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
             'unregistered issuer, kind or foreign binding')
     members = None
     token = census = registration = None
+    version = None
+    if measured_work and kind == EXECUTION:
+        fields.update(('operation_id', 'operation_version'))
+        token, version = body.get('operation_id'), body.get('operation_version')
+        require(names([token]) and natural(version) and version > 0, 'bad current execution')
     if version_two and kind == INVENTORY:
         fields.add('member_ids')
         ids = body.get('member_ids')
@@ -156,7 +164,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     require(natural(received_ns) and natural(asof) and asof <= received_ns, 'invalid as-of or receipt time')
     fingerprint = digest([ref, body]) if measured_work and kind in KINDS and issuer(sources) else None
     return TaskObservation(key[:5], kind, asof, asof + sources[source]['max_age_ns'],
-                           received_ns, ref, source, members, token, census, registration, fingerprint)
+                           received_ns, ref, source, members, token, census, registration, fingerprint, version)
 
 
 class TaskInventories:
@@ -461,6 +469,7 @@ class TaskPhaseObserver:
             self.queue = PairedWorkSnapshots()
         self.inventories = TaskInventories() if version_two else None
         self.register = OperationRegister(self.key) if measured_work and issuer(sources) else None
+        self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
         self.pending = deque()
         self.assertions = {}
         self.active = []
@@ -475,7 +484,7 @@ class TaskPhaseObserver:
     def _enqueue(self, item):
         require(item.available_ns >= max(self.last_received, self.last_tick), 'retroactive receipt')
         signature = (item.source_id, item.kind, item.start_ns, item.member_ids, item.work_token, item.census,
-                     item.registration, item.fingerprint)
+                     item.registration, item.fingerprint, item.execution_version)
         self.last_received = item.available_ns
         if item.evidence_id in self.assertions:
             require(self.assertions[item.evidence_id] == signature, 'conflicting reuse of an evidence ID')
@@ -503,6 +512,10 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
+            if self.serial is not None:
+                self.serial.receive(item)
+                if item.kind == EXECUTION:
+                    continue
             if item.kind == OPERATION:
                 self.register.receive(item)
                 continue
@@ -517,6 +530,11 @@ class TaskPhaseObserver:
                 self.inventories.receive(item)
             self.active.append(item)
         self.active = [w for w in self.active if w.end_ns > tick_ns]
+        active = self.active
+        if self.serial is not None:
+            status, receipt = self.serial.current(self.register, tick_ns)
+            if status == 'current':
+                active = [w for w in active if w.start_ns >= self.register.latest.start_ns]
         work = dict.fromkeys(CODES, UNKNOWN)
         snapshot_ns, queue_status, work_used = None, 'not_received', False
         active_tokens = {}
@@ -528,8 +546,8 @@ class TaskPhaseObserver:
             context_ids = row['evidence_ids']
             queue_status = 'task_closed'
         else:
-            witnesses, reason, census_ids = (self.inventories.resolve(self.active) if self.inventories is not None
-                                              else (self.active, None, []))
+            witnesses, reason, census_ids = (self.inventories.resolve(active) if self.inventories is not None
+                                              else (active, None, []))
             point = dict.fromkeys(CODES, 0)
             row = interpret(self.key[:5], tick_ns, point, work, witnesses)
             context_phases = row['phases']
@@ -568,7 +586,16 @@ class TaskPhaseObserver:
                 'reason': row['reason'], 'evidence_ids': row['evidence_ids'],
                 'observer_profile': f'Lab02-context-task-replay/{version}', 'telemetry': telemetry}
         if self.register is not None:
-            self.register.check(result, self.active, active_tokens)
+            self.register.check(result, active, active_tokens)
+            if self.serial is not None:
+                if status == 'current':
+                    views = (self.queue.views.values() if isinstance(self.queue, PairedWorkSnapshots)
+                             else [self.queue])
+                    if any(stamp >= self.register.latest.start_ns and
+                           any(item[0] != receipt.work_token for item in census.items)
+                           for view in views for stamp, (census, _) in view.history.items()):
+                        status = 'overlapping_execution'
+                self.serial.enforce(result, status, receipt)
         return result
 
 

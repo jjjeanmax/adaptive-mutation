@@ -13,6 +13,7 @@ from .relation import KINDS, PHASES
 
 
 OPERATION = 'task_operation_registration'
+EXECUTION = 'task_current_execution'
 
 
 def digest(value):
@@ -67,6 +68,92 @@ def issuer(sources):
     require(not ids or len(ids) == 1 and len(sources[ids[0]]['kinds']) == 1,
             'operation registration requires a single isolated issuer')
     return ids[0] if ids else None
+
+
+def execution_issuer(sources):
+    ids = [name for name, p in sources.items() if EXECUTION in p['kinds']]
+    require(not ids or len(ids) == 1 and len(sources[ids[0]]['kinds']) == 1 and issuer(sources),
+            'serial execution requires isolated owner and service issuers')
+    return ids[0] if ids else None
+
+
+class SerialExecution:
+    """Optional one-at-a-time contract. The service reports its own running token.
+
+    Keep the complete received prefix, including expired and late assertions.
+    No old assertion may support a new version. A missing, contradictory or
+    unaccounted assertion in the chain blocks the serial interpretation.
+    """
+
+    def __init__(self):
+        self.facts = {}
+        self.receipts = {}
+        self.earliest = {}
+        self.conflicts = set()
+
+    def receive(self, event):
+        if event.kind in KINDS:
+            self.facts.setdefault(event.start_ns, []).append(event)
+        elif event.kind == EXECUTION:
+            version = event.execution_version
+            previous = self.receipts.get(version)
+            if version not in self.earliest or self.earliest[version].start_ns > event.start_ns:
+                self.earliest[version] = event
+            if previous and event.work_token != previous.work_token:
+                self.conflicts.update([previous.evidence_id, event.evidence_id])
+            if previous is None or event.start_ns > previous.start_ns:
+                self.receipts[version] = event
+
+    def current(self, register, tick):
+        latest = register.latest
+        if not latest or register.conflicts or tick >= latest.end_ns:
+            return None, None  # OperationRegister supplies the exact reason.
+        n = latest.registration.version
+        if len(register.versions) != n:
+            return 'incomplete_serial_history', None
+        if self.conflicts or any(v > n for v in self.receipts):
+            return 'conflicting_execution', None
+        if len(self.facts) != n:
+            return 'unaccounted_context', None
+        for version in register.versions:
+            item = register.by_version[version]
+            reg = item.registration
+            facts = self.facts.get(item.start_ns, ())
+            if (not facts or any(w.work_token not in (None, reg.token) for w in facts)
+                    or context_digest(register.key, reg.token, version,
+                                      [w.fingerprint for w in facts]) != reg.context):
+                return 'context_mismatch', None
+            receipt = self.receipts.get(version)
+            if receipt and (receipt.work_token != reg.token or self.earliest[version].start_ns < item.start_ns
+                            or version < n and receipt.start_ns >= register.by_version[version+1].start_ns):
+                return 'conflicting_execution', None
+        if not receipt:
+            return 'missing_execution', None
+        if tick >= receipt.end_ns:
+            return 'expired_execution', None
+        return 'current', receipt
+
+    def enforce(self, row, status, receipt):
+        if row['task_applicability'] == 'closed':
+            return
+        claim = row['operation_binding']
+        if status is None:
+            return
+        if status == 'current':
+            ref = receipt.evidence_id
+            for key in ('context_only_evidence_ids', 'evidence_ids'):
+                row[key] = sorted(set(row[key]) | {ref})
+            row['execution_evidence_id'] = ref
+            if row['valid_until_ns'] is not None:
+                row['valid_until_ns'] = min(row['valid_until_ns'], receipt.end_ns)
+        else:
+            claim['status'] = status
+            row.update(phases=list(PHASES), context_only_phases=list(PHASES), reason=status,
+                       valid_until_ns=None, work_evidence_used=False)
+            row['evidence_ids'] = sorted(set(row['evidence_ids']) | self.conflicts |
+                                         {r.evidence_id for r in self.receipts.values()} |
+                                         {r.evidence_id for r in self.earliest.values()} |
+                                         {w.evidence_id for group in self.facts.values() for w in group})
 
 
 def verified(row):

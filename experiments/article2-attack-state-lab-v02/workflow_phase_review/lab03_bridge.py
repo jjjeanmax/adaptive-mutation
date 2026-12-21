@@ -7,7 +7,7 @@ from .relation import ONTOLOGY, PHASES, VERSION, binding_key, natural
 from .task_receiver import decision_digest
 from .task_stream import WORK_VERSION
 from .task_support import support_blocks
-from .task_assignment import issuer
+from .task_assignment import execution_issuer, issuer
 
 
 # Lab03 is a sibling experiment whose modules import one another by top-level names.
@@ -40,6 +40,11 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None):
     blocks = support_blocks(row)
     if enrollment and issuer(enrollment.get('sources', {})) and 'operation_binding' not in row:
         blocks.append('absent_operation_binding')
+    if enrollment and execution_issuer(enrollment.get('sources', {})):
+        ref = row.get('execution_evidence_id')
+        if (not ref or ref not in row.get('context_only_evidence_ids', []) or ref not in refs
+                or ref == row.get('operation_binding', {}).get('evidence_id')):
+            blocks.append('absent_execution_evidence')
     out = dict(version='lab02.task-phase-lab03-diagnostic/1', ontology=ONTOLOGY,
                observer_profile=WORK_VERSION, template_version=table.TEMPLATE_VERSION,
                binding=list(key[:5]), task_id=key[5], tick_ns=tick, issued_ns=issue,
