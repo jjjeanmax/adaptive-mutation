@@ -14,6 +14,7 @@ from unittest.mock import patch
 from . import task_stream as stream
 from .evaluate import pred_index, roster_index
 from .task_replay import replay
+from .task_receiver import receive
 from .relation import PHASE_REQUIREMENTS
 
 
@@ -305,6 +306,109 @@ class TaskStreamTests(unittest.TestCase):
         self.assertEqual((first['tick_ns'], first['issued_ns'], first['phases']), (110, 111, list(stream.PHASES)))
         self.assertEqual((second['tick_ns'], second['issued_ns'], second['phases']),
                          (120, 122, list(stream.PHASES)[1:]))
+
+    def test_late_start_never_reschedules_an_enrolled_tick_or_backdates_its_issue(self):
+        self.work_feed()
+        self.config.update(origin_ns=100, period_ns=10, tick_count=3)
+        digest = self.save()
+        config, _ = stream.load_config(self.file, digest, self.boot)
+        samples = iter((125, 126, 126, 127, 128, 129, 130, 131))
+        clock = replace(self.clock, now_ns=lambda: next(samples))
+        reg = stream.Registration(clock)
+        rows = []
+
+        def emit(row):
+            rows.append(row)
+            if row['type'] == 'ready':
+                reg.register(json.dumps(self.event('ctx', 'benign_exclusive_task', 102)).encode())
+
+        journal = stream.InputCapture()
+        origin = stream.produce(config, digest, reg, emit, capture=journal)
+        self.assertEqual((rows[0]['origin_ns'], rows[0]['started_ns']), (100, 125))
+        self.assertEqual([(r['tick_ns'], r['issued_ns']) for r in rows[1:]], [(110,127),(120,129),(130,131)])
+        self.assertEqual([r['phases'] for r in rows[1:]], [list(stream.PHASES),list(stream.PHASES),['q0']])
+        folder = self.file.parent
+        sealed = journal.write(folder, config, origin)
+        self.assertEqual([r['phases'] for r in replay(folder, sealed)], [r['phases'] for r in rows[1:]])
+
+    def test_two_processes_preserve_real_arrivals_and_match_the_sealed_source_index(self):
+        self.work_feed()
+        self.config['origin_ns'] = self.clock.now_ns() + 500_000_000
+        root = self.file.parent
+        inputs, receiver = root/'inputs', root/'receiver'
+        now = self.clock.now_ns()
+        event = self.event('auth', 'benign_exclusive_task', now)
+        sender = [*self.command(), '--capture-inputs', str(inputs)]
+        pin = hashlib.sha256(self.file.read_bytes()).hexdigest()
+        target = [sys.executable, '-B', '-m', 'workflow_phase_review.task_receiver', str(self.file), str(receiver),
+                  '--config-sha256', pin, '--receiver', 'consumer', '--boot', self.boot]
+        cwd = Path(__file__).resolve().parents[1]
+        with subprocess.Popen(sender, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE) as proc:
+            try:
+                proc.stdin.write(json.dumps(event).encode()+b'\n')
+                proc.stdin.close()
+                cp = subprocess.run(target, cwd=cwd, stdin=proc.stdout, capture_output=True, timeout=15, check=True)
+                self.assertEqual(proc.wait(timeout=10), 0)
+                observations = json.loads(proc.stderr.read())['observations_sha256']
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+        end = self.clock.now_ns()
+        summary = json.loads(cp.stdout)
+        self.assertEqual((summary['planned'], summary['received'], summary['missing']), (4,4,0))
+        originals = (receiver/'predictions.jsonl').read_bytes()
+        journal = (receiver/'receiver.json').read_bytes()
+        self.assertEqual(summary['predictions_sha256'], hashlib.sha256(originals).hexdigest())
+        self.assertEqual(summary['receiver_sha256'], hashlib.sha256(journal).hexdigest())
+        for line, receipt, row in zip(originals.splitlines(), json.loads(journal)['receipts'],
+                                      replay(inputs, observations), strict=True):
+            decision = json.loads(line)
+            self.assertTrue(row['tick_ns'] <= decision['issued_ns'] <= receipt['received_ns'] <= end)
+            self.assertEqual(row['phases'], receipt['observed_phase_sets']['combined'])
+            self.assertEqual(row['phases'], decision['phases'])
+        self.assertEqual(row['phases'], ['q0'])
+
+    def test_receiver_keeps_gaps_and_rejects_reversed_order_foreign_config_or_bad_clock(self):
+        from io import BytesIO
+        self.work_feed()
+        self.config.update(origin_ns=100, period_ns=10, tick_count=3)
+        pin = self.save()
+        ready = dict(self.config, type='ready', observer_profile=stream.WORK_VERSION, config_sha256=pin,
+                     clock_function=self.clock.function, clock_implementation=self.clock.implementation, started_ns=1)
+        first = dict(task_id='job', binding=self.binding, tick_ns=110, issued_ns=111, phases=['q0'],
+                     context_only_phases=['q0'], type='decision', observer_profile=stream.WORK_VERSION)
+        last = dict(first, tick_ns=130, issued_ns=131)
+
+        def capture(header, rows, reader='consumer'):
+            clock = replace(self.clock, now_ns=iter([135, 136]).__next__)
+            pipe = BytesIO(b''.join(json.dumps(row).encode()+b'\n' for row in [header,*rows]))
+            with tempfile.TemporaryDirectory() as folder:
+                return receive(pipe, clock, self.config, pin, reader, Path(folder))
+
+        self.assertEqual(capture(ready, [first,last])['missing'], 1)
+        self.assertEqual(capture(ready, [])['missing'], 3)
+        for rows in ([last,first], [first,first], [dict(last, issued_ns=136)], [dict(last, tick_ns=122)],
+                     [dict(first, task_id='next')], [dict(first, phases=['q5'])]):
+            with self.assertRaises(ValueError):
+                capture(ready, rows)
+        with self.assertRaises(ValueError):
+            capture(dict(ready, config_sha256='0'*64), [first])
+        with self.assertRaises(ValueError):
+            capture(ready, [first], reader='feed')
+
+    def test_grid_origin_is_pinned_before_start_and_must_be_a_natural_clock_value(self):
+        self.work_feed()
+        self.config['origin_ns'] = 100
+        pin = self.save()
+        self.config['origin_ns'] = 101
+        self.save()
+        with self.assertRaises(ValueError):
+            stream.load_config(self.file, pin, self.boot)
+        for bad in (-1, True, 1.0, None):
+            self.config['origin_ns'] = bad
+            with self.subTest(origin=bad), self.assertRaises(ValueError):
+                stream.load_config(self.file, self.save(), self.boot)
 
     def test_qpc_requires_windows_and_an_actual_qpc_implementation(self):
         domain = 'QPC/' + self.boot

@@ -53,9 +53,11 @@ def local_clock(domain, boot):
 
 def load_config(path, digest, boot):
     doc = parse(pinned(path, digest))
-    require(isinstance(doc, dict) and set(doc) ==
-            {'profile', 'binding', 'task_id', 'period_ns', 'tick_count', 'sources'}
+    required = {'profile', 'binding', 'task_id', 'period_ns', 'tick_count', 'sources'}
+    require(isinstance(doc, dict) and set(doc) in (required, required | {'origin_ns'})
             and doc['profile'] in (CONFIG, WORK_CONFIG), 'invalid task stream configuration')
+    if 'origin_ns' in doc:
+        require(doc['profile'] == WORK_CONFIG and natural(doc['origin_ns']), 'expected a registered /2 origin')
     key = binding(doc, task_bound=True)
     clock = local_clock(key[4], boot)
     for field in ('period_ns', 'tick_count'):
@@ -136,8 +138,13 @@ def produce(config, digest, registration, emit, *, capture=None):
     measured = config['profile'] == WORK_CONFIG
     version = WORK_VERSION if measured else VERSION
     observer = TaskPhaseObserver(key, config['sources'], measured_work=measured)
-    origin = clock.now_ns()
+    started = clock.now_ns()
+    # Late startup must not move any enrolled tick. The actual issue time
+    # remains on the original clock even when several deadlines have passed.
+    origin = config.get('origin_ns', started)
+    require(natural(origin), 'invalid enrolled origin')
     emit({'type': 'ready', 'observer_profile': version, **binding_fields(key),
+          'started_ns': started,
           'origin_ns': origin, 'period_ns': config['period_ns'], 'tick_count': config['tick_count'],
           'config_sha256': digest, 'max_input_messages': MAX_INPUT_MESSAGES,
           'max_line_bytes': MAX_LINE_BYTES, 'max_observations': MAX_OBSERVATIONS,

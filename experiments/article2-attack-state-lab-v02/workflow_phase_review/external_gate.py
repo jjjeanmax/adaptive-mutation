@@ -98,13 +98,14 @@ def consistent_assertions(assertions):
     return True
 
 
-def registered_sources(raw, online_ids):
+def registered_sources(raw, online_ids=None):
     doc = parse(raw)
     require(isinstance(doc, dict) and set(doc) == {'profile', 'sources'} and doc['profile'] == REGISTRATION,
             'expected a task source registry')
     sources = doc['sources']
     validate_sources(sources, measured_work=True)
-    require(sources and set(sources) == set(online_ids), 'source list differs from registration')
+    require(sources and (online_ids is None or set(sources) == set(online_ids)),
+            'source list differs from registration')
     return sources
 
 
@@ -219,7 +220,6 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
                             online_evidence=index)
             require(json.dumps(inputs, sort_keys=True) == json.dumps(expected, sort_keys=True),
                     'sealed observations differ from registered scoring inputs')
-        if sealed:
             # Stable iteration order for receipts sharing one clock sample comes from
             # the pre-unblinding index, never from the ordering in the label file.
             events = {ref: truth['online_evidence'][ref] for ref in inputs['online_evidence']}

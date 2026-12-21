@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from . import test_task_archive as archive_fixtures
+from .blind_capture import combine
 from .evaluate import TASK_PROFILE
 from .external_gate import OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide, prepare, score
 from .relation import PHASE_REQUIREMENTS
@@ -165,6 +166,60 @@ class ExternalCohortTests(unittest.TestCase):
         self.enroll('first', 'left', ['q1', 'q2', 'q3'])
         self.enroll('second', 'left' if shared_session else 'right', ['q4', 'q5'])
         self.enroll('control', 'ordinary', ['q0'])
+
+    def build_captures(self):
+        self.sample(shared_session=True)
+        registry = dict(profile='Lab02-task-source-registration/1', sources=self.sources)
+        captures, groups = [], []
+        for task in self.roster:
+            name = task['task_id']
+            (self.root/name).mkdir()
+            groups.append(dict(binding=task['binding'], task_id=name, group_id=task['binding'][1]))
+            rows = [r for r in self.rows if r['task_id'] == name]
+            refs = {ref for row in rows for ref in row['evidence_ids']}
+            entries = {ref: self.online[ref] for ref in refs}
+            for entry in entries.values():
+                for field in ('file','observation_file'):
+                    file = self.root/entry[field]
+                    (self.root/name/file.name).write_bytes(file.read_bytes())
+            inp = dict(profile=WORK_INPUT, roster_sha256=self.put(name+'/roster.json', [task]),
+                       sources=self.sources, online_evidence=entries)
+            received = dict(profile='Lab02-phase-receiver/2', source_id='receiver',
+                            receipts=[r for r in self.receipts if r['task_id'] == name])
+            data = b''.join(json.dumps(row).encode()+b'\n' for row in rows)
+            captures.append(dict(inputs=name, receiver=name,
+                                 observations_sha256=self.put(name+'/observations.json', inp),
+                                 predictions_sha256=self.put(name+'/predictions.jsonl', data),
+                                 receiver_sha256=self.put(name+'/receiver.json', received)))
+        pin = self.put('roster.json', self.roster)
+        policy = dict(profile='Lab02-phase-delivery-policy/2', roster_sha256=pin, groups=groups,
+                      deadline_ns=1, max_exclusion_risk=[1,20], receiver_source_id='receiver', layout='paired_envelope')
+        plan = dict(profile=PROFILE, method_commit='1'*40, roster_sha256=pin,
+                    policy_sha256=self.put('delivery_policy.json',policy),
+                    registration_sha256=self.put('source_registration.json',registry),
+                    min_timely_singleton_fraction=[4,5], max_truth_exclusion_fraction=[1,20])
+        return self.put('external_plan.json', plan), captures
+
+    def test_blind_capture_keeps_parallel_tasks_separate_and_requires_no_truth(self):
+        from .task_replay import replay
+        plan, entries = self.build_captures()
+        pin = self.put('captures.json', list(reversed(entries)))
+        summary = combine(self.root, plan, pin)
+        self.assertEqual((summary['tasks'], summary['scheduled_ticks'], summary['received_pairs']), (3,6,6))
+        recovered = list(replay(self.root, summary['observations_sha256']))
+        self.assertEqual([(r['task_id'],r['phases']) for r in recovered],
+                         [(r['task_id'],r['phases']) for r in self.rows])
+        self.assertFalse((self.root/'truth.json').exists())
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            combine(self.root, plan, pin)
+
+    def test_missing_duplicate_and_substituted_captures_do_not_publish_a_joint_manifest(self):
+        plan, entries = self.build_captures()
+        for bad in (entries[:-1], [entries[0],entries[0],entries[2]],
+                    [dict(entries[0], receiver='control'),*entries[1:]]):
+            with self.assertRaises(ValueError):
+                combine(self.root, plan, self.put('captures.json',bad))
+            self.assertFalse((self.root/'observations.json').exists())
 
     def score_cohort(self, registration=None, *, legacy=False, sealed_index=None, omit=None, **changes):
         if registration is None:
