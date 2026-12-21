@@ -20,12 +20,14 @@ def _same(record, expected, seq):
              f'wrong response at call {seq}')
 
 
-def verify(calls, journal):
+def verify(calls, journal, *, with_inspection=False):
     """Audit the original serial order, without comparing clocks across machines."""
     _require(type(calls) is list and type(journal) is list and calls and len(calls) == len(journal),
              'empty or unmatched call and reply journals')
     sessions, steps, active = {}, {}, {}
     seen = set()
+    steps_for_task = (('begin', 'current', 'inspect', 'read', 'read', 'read') * 2 + ('close',)
+                      if with_inspection else _STEPS)
     operations = reads = host = guest = 0
 
     def fresh(value):
@@ -56,7 +58,7 @@ def verify(calls, journal):
         fresh(req['nonce'])
 
         step = steps[task]
-        _require(step < len(_STEPS) and action == _STEPS[step], f'unexpected task action at {seq}')
+        _require(step < len(steps_for_task) and action == steps_for_task[step], f'unexpected task action at {seq}')
         fields = _FIELDS | {'resource'} if action == 'begin' else _FIELDS
         _require(req.keys() == fields, f'wrong request fields at {seq}')
         expected = dict(req, seq=seq, local_ns=local)
@@ -64,7 +66,7 @@ def verify(calls, journal):
             _require(req['resource'] in ('directory', 'file'), 'invalid resource')
             token = record.get('operation')
             fresh(token)
-            active[task] = dict(operation=token, resource=req['resource'], version=step // 5 + 1, parts=0)
+            active[task] = dict(operation=token, resource=req['resource'], version=1 if step == 0 else 2, parts=0)
             operations += 1
         if action == 'read':
             state = active[task]

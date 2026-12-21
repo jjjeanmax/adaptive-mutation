@@ -5,6 +5,7 @@ from threading import Lock
 from .evaluate import binding, names, natural, require, roster_index
 from .lab03_bridge import diagnose_task, read_execution
 from .task_receiver import decision_digest
+from .task_probe import Readback
 from .task_assignment import Registration, execution_issuer, issuer
 from .task_mandate import CHECK, GRANT, REVIEW, Mandates, mandate_issuer
 from .task_replay import COMPLETION, QUEUE, TaskWorkSnapshots, read_observation
@@ -282,6 +283,17 @@ class TaskRefresh:
 
     def inspect(self):
         """Linearization point under the owner's lock. Always report a result and any uncertainty."""
+        return self._inspect()
+
+    def inspect_with_readback(self, resource, nonce, record):
+        """Require a direct post-delivery service reply on the caller's trusted channel.
+
+        The caller supplies its outstanding nonce and enrolled resource. Recheck
+        ownership and deadlines at use, even after a successful service reply.
+        """
+        return self._inspect((resource, nonce, deepcopy(record)))
+
+    def _inspect(self, readback=None):
         with self._lock:
             if self._operation_owners is None:
                 now, blocked = self._read_time(), None
@@ -302,6 +314,23 @@ class TaskRefresh:
                 return dict(result, status='no_delivery')
             if self._retired_tick is not None:
                 return dict(result, status='retired', terminal_tick_ns=self._retired_tick)
+            if readback is not None:
+                resource, nonce, record = readback
+                if self._operation_owners is None or self._token is None or self._legacy:
+                    return dict(result, status='missing_operation_registry')
+                if not self._service or not self._issuer or self._execution_conflict:
+                    return dict(result, status='unverified_execution')
+                if not isinstance(resource, str) or resource not in ('directory','file'):
+                    return dict(result, status='invalid_resource')
+                if self._closed:
+                    return dict(result, status='finished')
+                check = Readback(self.key, self._token, self._version, resource)
+                state = check.validate('inspect', nonce, record, after_ns=data['available_ns'], before_ns=now)
+                if state != 'running':
+                    return dict(result, status='readback_' + state)
+                if nonce in self._used or now >= record['sent_ns'] + self._roster['sources'][self._service]['max_age_ns']:
+                    return dict(result, status='readback_stale_or_reused')
+                self._used.add(nonce)
             if self._service and self._execution_conflict:
                 return dict(result, status='unverified_execution')
             if not self._legacy and not self._mandate:
