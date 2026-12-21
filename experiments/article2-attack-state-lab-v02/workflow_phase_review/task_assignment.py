@@ -200,7 +200,7 @@ class OperationRegister:
         if self.latest is None or record.version > self.latest.registration.version:
             self.latest = event
 
-    def _status(self, row, facts, tokens):
+    def _status(self, row, facts, tokens, allow_empty_queue=False):
         if self.latest is None:
             return 'missing_registration'
         if self.conflicts:
@@ -215,19 +215,20 @@ class OperationRegister:
                                   [w.fingerprint for w in facts]) != record.context):
             return 'context_mismatch'
         if row['snapshot_ns'] is not None:
-            if row['snapshot_ns'] < self.latest.start_ns or not any(record.token in ids for ids in tokens.values()):
+            if row['snapshot_ns'] < self.latest.start_ns or (
+                    not allow_empty_queue and not any(record.token in ids for ids in tokens.values())):
                 return 'operation_mismatch'
         elif row['queue_status'] in ('conflicting_census', 'work_views_disagree', 'work_source_invalid'):
             return 'work_conflict'
         return 'verified'
 
-    def check(self, row, active, tokens):
+    def check(self, row, active, tokens, *, allow_empty_queue=False):
         row['unbound'] = {k: row[k] for k in ('phases', 'evidence_ids', 'valid_until_ns', 'reason')}
         if row['task_applicability'] == 'closed':
             row['operation_binding'] = dict(status='closed')
             return
         facts = [w for w in active if w.kind in KINDS]
-        status = self._status(row, facts, tokens)
+        status = self._status(row, facts, tokens, allow_empty_queue)
         claim = dict(status=status)
         extra = set(self.conflicts)
         if self.latest is not None:

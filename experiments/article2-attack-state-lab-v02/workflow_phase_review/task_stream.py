@@ -219,7 +219,8 @@ def decisions(observer, sources, batches, *, measured):
         if failure:
             row['input_error'] = failure
             for field in ('mandate_status', 'mandate_evidence_ids', 'mandate_code', 'withdrawal_notice',
-                          'service_status', 'execution_evidence_id', 'service_cut_ns', 'service_evidence'):
+                          'service_status', 'execution_evidence_id', 'service_cut_ns', 'service_evidence',
+                          'service_queue_id'):
                 row.pop(field, None)
             if 'operation_binding' in row:
                 row.update(operation_binding=dict(status=failure), unbound=None)

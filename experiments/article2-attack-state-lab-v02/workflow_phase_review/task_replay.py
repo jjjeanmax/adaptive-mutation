@@ -13,7 +13,7 @@ from .relation import ABSENT, ACTIVE, CODES, KINDS, PHASE_REQUIREMENTS, PHASES, 
 from .task_assignment import (EXECUTION, OPERATION, OperationRegister, Registration,
                               SerialExecution, digest, execution_issuer, issuer)
 from .task_mandate import CHECK, REVIEW, REVOCABLE as MANDATE_TYPES, Mandates, Scope, mandate_issuer
-from .task_service import SERVICE, Frame, ServiceFrames, validate_registry
+from .task_service import RESOURCE, SERVICE, Frame, ServiceFrames, validate_registry
 
 
 LEGACY_INPUT = 'Lab02-task-observer-input/1'
@@ -50,7 +50,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
-        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION} | MANDATE_TYPES | SERVICE
+        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION, RESOURCE} | MANDATE_TYPES | SERVICE
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     if measured_work:
         require(distinct_sources(sources), 'overlapping task source aliases')
@@ -78,7 +78,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
                 and natural(policy['max_age_ns']) and policy['max_age_ns'] > 0,
                 'invalid source kinds or maximum age')
     if measured_work:
-        validate_registry(sources)
+        validate_registry(sources, QUEUE)
         issuer(sources)
         execution_issuer(sources)
         mandate_issuer(sources)
@@ -164,7 +164,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     version = None
     scope = None
     frame = None
-    if measured_work and kind in SERVICE:
+    if measured_work and kind in SERVICE | {RESOURCE}:
         fields.update(('operation_id', 'operation_version', 'complete', 'items'))
         frame = Frame.parse(body)
         token, version = body['operation_id'], body['operation_version']
@@ -511,7 +511,8 @@ class TaskPhaseObserver:
         self.inventories = TaskInventories() if version_two else None
         self.register = OperationRegister(self.key) if measured_work and issuer(sources) else None
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
-        self.services = ServiceFrames() if any(SERVICE & p['kinds'] for p in self.sources.values()) else None
+        kinds = set().union(*(p['kinds'] for p in self.sources.values()))
+        self.services = ServiceFrames(RESOURCE in kinds) if kinds & SERVICE else None
         authority = mandate_issuer(sources) if measured_work else None
         self.mandates = (Mandates(revocable=REVIEW in sources[authority]['kinds'],
                                   report_withdrawal=sources[authority].get('report_withdrawal', False),
@@ -560,7 +561,7 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
-            if item.kind in SERVICE:
+            if item.frame is not None:
                 self.services.receive(item)
                 continue
             if item.kind in MANDATE_TYPES:
@@ -647,7 +648,9 @@ class TaskPhaseObserver:
                 'reason': row['reason'], 'evidence_ids': row['evidence_ids'],
                 'observer_profile': f'Lab02-context-task-replay/{version}', 'telemetry': telemetry}
         if self.register is not None:
-            self.register.check(result, active, active_tokens)
+            empty_cut = (self.services is not None and RESOURCE in self.services.inputs
+                         and queue_status == 'complete_census' and not self.queue.census.items)
+            self.register.check(result, active, active_tokens, allow_empty_queue=empty_cut)
             if self.serial is not None:
                 if status == 'current':
                     views = (self.queue.views.values() if isinstance(self.queue, PairedWorkSnapshots)
@@ -658,7 +661,7 @@ class TaskPhaseObserver:
                         status = 'overlapping_execution'
                 self.serial.enforce(result, status, receipt)
                 if self.services is not None:
-                    self.services.refine(result, self.register, receipt, active)
+                    self.services.refine(result, self.register, receipt, active, self.queue)
                 if self.mandates is not None:
                     self.mandates.enforce(result, self.queue, previous_tick=previous_tick)
         return result

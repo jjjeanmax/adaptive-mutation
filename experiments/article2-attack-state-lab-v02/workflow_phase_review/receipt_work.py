@@ -42,8 +42,17 @@ def _origin(row, phase, facts):
     kind, expected = PHASE_REQUIREMENTS[phase]
     if initial != TARGET_DEPTH or code != expected:
         return None
-    if not any(w.kind == kind and w.work_token == token and w.start_ns <= row['snapshot_ns']
-               and tick < w.end_ns for w in context):
+    if row.get('reason') == 'paired_service_records':
+        # Already replayed and checked by the external gate. Service proof
+        # resides in the work arm, not an assigned mechanism in the context.
+        if (row.get('service_queue_id') != queue.evidence_id or any(
+                w.kind != kind or w.work_token != token or w.start_ns != queue.start_ns
+                or w.execution_version != row['operation_binding']['operation_version']
+                or w.end_ns < row['valid_until_ns'] or w.frame is None or not w.frame.complete
+                for kind,ref in row['service_evidence'].items() for w in (facts[ref],))):
+            return None
+    elif not any(w.kind == kind and w.work_token == token and w.start_ns <= row['snapshot_ns']
+                 and tick < w.end_ns for w in context):
         return None
     claim = row.get('operation_binding')
     if claim is not None and claim['operation_id'] != token:

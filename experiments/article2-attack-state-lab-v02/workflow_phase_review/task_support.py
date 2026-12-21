@@ -1,9 +1,9 @@
 """Shared support checks for task decisions at the receiver and in offline scoring."""
 from .evaluate import names, natural
-from .relation import ACTIVE, ONTOLOGY, PHASE_REQUIREMENTS, PHASES
+from .relation import ABSENT, ACTIVE, CODES, ONTOLOGY, PHASE_REQUIREMENTS, PHASES
 from .task_stream import WORK_VERSION
 from .task_assignment import verified
-from .task_service import SERVICE
+from .task_service import FILE_CODES, RESOURCE, SERVICE
 
 
 def support_blocks(row):
@@ -38,14 +38,23 @@ def support_blocks(row):
         cut = row.get('service_cut_ns')
         work_ids = row.get('work_evidence_ids')
         execution = row.get('execution_evidence_id')
-        if not (phase in ('q1', 'q2', 'q4') and context == list(PHASES[1:])
+        joint = 'service_queue_id' in row
+        if joint:
+            queue = row['service_queue_id']
+            work = row.get('work_at_snapshot')
+            expected = {k: ACTIVE if k==FILE_CODES.get(phase) else ABSENT for k in CODES}
+            if not (names([queue]) and row.get('queue_status')=='complete_census' and work==expected
+                    and natural(row.get('snapshot_ns')) and row['snapshot_ns']==cut):
+                return [*blocks, 'unsupported_service_queue']
+        inputs = SERVICE | {RESOURCE} if joint else SERVICE
+        if not (phase in (PHASES[1:] if joint else ('q1', 'q2', 'q4')) and context == list(PHASES[1:])
                 and verified(row) and execution in context_ids and len(context_ids) >= 3
                 and execution != row['operation_binding']['evidence_id']
                 and natural(cut) and row['operation_binding']['asof_ns'] <= cut < row['tick_ns']
                 and natural(row.get('valid_until_ns')) and row['tick_ns'] < row['valid_until_ns']
                 and row.get('service_status') == 'matched' and row.get('work_evidence_used') is True
-                and type(support) is dict and support.keys() == SERVICE and names(list(support.values()))
-                and names(work_ids) and sorted(support.values()) == sorted(work_ids)
+                and type(support) is dict and support.keys() == inputs and names(list(support.values()))
+                and names(work_ids) and sorted([*support.values(), *([queue] if joint else [])]) == sorted(work_ids)
                 and set(work_ids).isdisjoint(context_ids) and set(work_ids) | set(context_ids) == set(refs)
                 and not any(k.startswith('mandate_') for k in row if isinstance(k,str))):
             blocks.append('unsupported_service_records')
