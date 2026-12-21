@@ -43,8 +43,8 @@ def check_lookups(folder, rows):
             require(count == len(log), 'unconsumed receipt query')
 
 
-def validate(rows, frozen, *, study=None):
-    profile = study or e
+def validate(rows, frozen, *, study=None, forecast=None):
+    profile = study or forecast or e
     require(len(rows) == len(frozen) == len(list(profile.schedule())) * 2, 'missing measurements')
     last = -1
     tasks, sessions = set(), set()
@@ -88,6 +88,11 @@ def validate(rows, frozen, *, study=None):
             for q in row['queries']:
                 chain.extend([q['asked_ns'], q['available_ns']])
             tick, use = row['tick_ns'], row['use_ns']
+            if forecast is not None:
+                pred = forecast.predict(policy, row['result'][e.selected(policy)]['phase'], e.late(row))
+                require(pred == row['predictions'] and natural(row['forecast_ns'])
+                        and row['received_ns'] <= row['forecast_ns'] < min(r['use_ns'] for r in group),
+                        'prediction late or model changed')
             chain.extend([tick, row['issued_ns'], row['received_ns'], use])
             if not row['hold']:
                 chain.extend(ts[2][k] for k in ('started_ns', 'read_ns', 'sent_ns', 'arrived_ns'))

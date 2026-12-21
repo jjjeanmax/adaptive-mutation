@@ -93,14 +93,16 @@ def hold_fixture(row, at):
             or not row['received_ns'] <= at < decision['valid_until_ns'])
 
 
-def collect(folder, peers, *, study=None):
+def collect(folder, peers, *, study=None, forecast=None):
     folder.mkdir(exist_ok=False)
     ident = uuid4().hex
     domain = ('QPC/' if sys.platform == 'win32' else 'CLOCK_MONOTONIC/') + ident
     now = run.local_clock(domain, ident).now_ns
     with ThreadPoolExecutor(2) as pool, (folder / 'raw.jsonl').open('xb') as log, (
             folder / 'frozen.jsonl').open('xb') as frozen:
-        cases = schedule() if study is None else study.schedule()
+        if forecast is not None and study is not None:
+            raise ValueError('incompatible profiles')
+        cases = (study or forecast).schedule() if study or forecast else schedule()
         for pair, (block, condition, resource, exercise, policy) in enumerate(cases):
             comparison = policy if study is not None else None
             if study is not None:
@@ -121,6 +123,9 @@ def collect(folder, peers, *, study=None):
             if study is not None:
                 for row in rows:
                     row.update(plan=study.PLAN, comparison=comparison)
+            if forecast is not None:
+                for row in rows:
+                    row.update(plan=forecast.PLAN)
             for part, delay in enumerate((0, 200), 1):
                 run.wait_until(now, start + delay * MS)
                 channels = [dict(peer) for peer in peers]
@@ -132,6 +137,9 @@ def collect(folder, peers, *, study=None):
             jobs = [pool.submit(measure, rows, lane, peers[lane], now) for lane in (0, 1)]
             for row, job in zip(rows, jobs, strict=True):
                 row.update(job.result(timeout=30))
+                if forecast is not None:
+                    row.update(predictions=forecast.predict(policy, row['result'][selected(policy)]['phase'],
+                                                            late(row)), forecast_ns=now())
                 frozen.write(run.encode(row))
             frozen.flush()
             run.wait_until(now, start + 550 * MS)
