@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, names, natural, parse,
                        pinned, pred_index, ratio, require, roster_index, truth_index)
+from .task_changes import ChangeSummary, Episode, continuous_labels
 
 
 ARMS = ('context', 'combined')
@@ -159,9 +160,12 @@ def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *
         rows[binding(row, task_bound=task_bound),row['tick_ns']] = row
     receipts = receiver_index(receiver, policy, rows, truth, timing_mode, task_bound=task_bound)
     total, by_phase, by_group = Counter(), defaultdict(Counter), defaultdict(Counter)
+    changes = ChangeSummary(ARMS)
     for key, (origin, period, count, _) in enrollment.items():
         group = by_group[groups[key]]
-        intervals = labels[key]
+        intervals = continuous_labels(labels[key]) if task_bound else labels[key]
+        if task_bound:
+            episodes = {i: Episode(*item[:4]) for i, item in enumerate(intervals) if item[3] is not None}
         starts = [item[0] for item in intervals]
         for index in range(1, count+1):
             tick = origin + index*period
@@ -177,10 +181,15 @@ def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *
             arrivals = {arm:receipts.get((key,tick,arm)) for arm in ARMS}
             outcomes = {arm:tick_outcome(row,arm,times[arm],arrivals[arm],phase,
                                          tick+policy['deadline_ns'],end) for arm in ARMS}
+            if task_bound:
+                episodes[j].observe(row, tick, period, outcomes, arrivals, PHASE_FIELD)
             for counter in (total,by_phase[phase],group):
                 accumulate(counter,row,phase,outcomes,arrivals,policy['layout']=='paired_envelope')
+        if task_bound:
+            changes.add_task(groups[key], episodes.values())
     budget = policy['max_exclusion_risk']
     return {'timing_mode':timing_mode, 'deadline_ns':policy['deadline_ns'], 'max_exclusion_risk':budget,
+            **({'task_changes': changes.report()} if task_bound else {}),
             'all':summarize(total,budget),
             'per_phase':{p:summarize(by_phase[p],budget) for p in PHASES},
             'per_group':{g:summarize(c,budget) for g,c in sorted(by_group.items())}}

@@ -7,6 +7,7 @@ from pathlib import Path
 from . import delivery_endpoint
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
                        roster_index)
+from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, validate_sources
 from .task_stream import WORK_VERSION, decisions
 
@@ -235,28 +236,32 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append('missing_matched_ordinary_operations')
     if 'unverified' in groups.values():
         missing.append('unverified_group_provenance')
-    preceding, transitions = {}, 0
-    for row in sorted(truth['intervals'], key=lambda x: x['start_ns']):
-        phase, context = row['phase'], row['context']
-        if phase is None:
-            continue
-        key = binding(row, task_bound=True)
+    transitions = 0
+    annotated = defaultdict(list)
+    for row in truth['intervals']:
+        annotated[binding(row, task_bound=True)].append(
+            (row['start_ns'], row['end_ns'], row['context'], row['phase'], row.get('onset_confirmed', False)))
+    for key, entries in annotated.items():
         origin, step, count, _ = roster[key]
-        first_tick = origin + max(1, (row['start_ns'] - origin + step - 1) // step) * step
-        if first_tick >= row['end_ns'] or first_tick > origin + step * count:
-            continue
         group = membership[key]
-        if context == 'incident' and phase != 'q0' and groups[group] == 'autonomous_incident':
-            represented_incidents.add(group)
-            if key in preceding:
-                previous_end, previous_phase = preceding[key]
-                transitions += int(previous_end == row['start_ns'] and previous_phase != phase)
-            preceding[key] = row['end_ns'], phase
-        elif context == 'benign' and phase == 'q0':
-            if groups[group] == 'ordinary_control':
-                controls.add(group)
-        else:
-            missing.append('phase_with_unverified_or_inconsistent_context')
+        previous = None
+        for start, end, context, phase, _ in continuous_labels(sorted(entries)):
+            first_tick = origin + max(1, (start - origin + step - 1) // step) * step
+            if phase is None or first_tick >= end or first_tick > origin + step * count:
+                previous = None
+                continue
+            if context == 'incident' and phase != 'q0' and groups[group] == 'autonomous_incident':
+                represented_incidents.add(group)
+                if previous:
+                    transitions += int(previous[0] == start and previous[1] != phase)
+                previous = end, phase
+            elif context == 'benign' and phase == 'q0':
+                previous = None
+                if groups[group] == 'ordinary_control':
+                    controls.add(group)
+            else:
+                previous = None
+                missing.append('phase_with_unverified_or_inconsistent_context')
     if len(represented_incidents) < 2:
         missing.append('fewer_than_two_independent_labelled_autonomous_incidents')
     if not controls:
@@ -265,6 +270,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append('no_grid_supported_within_task_phase_transition')
     return {**decide(endpoint, plan, sorted(set(missing))), 'represented_incidents': len(represented_incidents),
             'represented_control_groups': len(controls), 'grid_supported_incident_transitions': transitions,
+            'task_changes': endpoint['task_changes'],
             'plan_sha256': plan_sha, 'manifest_sha256': manifest_sha,
             'endpoint_scope': 'empirical on independently labelled ticks of this enrolled cohort'}
 

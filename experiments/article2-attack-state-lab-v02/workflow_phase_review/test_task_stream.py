@@ -161,6 +161,8 @@ class TaskStreamTests(unittest.TestCase):
         ready, *actual = [json.loads(row) for row in result.stdout.splitlines()]
         pin = json.loads(result.stderr)['observations_sha256']
         rows = list(replay(folder, pin))
+        enrolled, = json.loads((folder / 'roster.json').read_bytes())
+        self.assertEqual(enrolled['end_ns'], actual[-1]['tick_ns'] + ready['period_ns'])
         self.assertEqual(len(rows), len(actual))
         self.assertFalse((folder.parent / 'never-a-file').exists())
         receipt = json.loads((folder / 'receipt-0.json').read_bytes())

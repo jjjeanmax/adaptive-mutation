@@ -195,6 +195,8 @@ class OperationHistory:
     remaining: int | None
     evidence_id: str
     initial_evidence_id: str | None
+    largest_remaining: int | None
+    largest_evidence_id: str
 
 
 class TaskWorkSnapshots:
@@ -229,7 +231,7 @@ class TaskWorkSnapshots:
             self.ids = {ref}
             if not self.conflict_ids:
                 self._advance(census, ref)
-        elif census.complete and not self.conflict_ids:
+        elif not self.conflict_ids and (census.complete or census.items):
             # Late evidence may establish a gap or changed token identity. Recheck
             # lineage in source time without replacing the freshest measurement.
             self.previous.clear()
@@ -240,12 +242,13 @@ class TaskWorkSnapshots:
                     break
 
     def _advance(self, census, ref):
-        if not census.complete:
-            return
-        tokens = {entry[0] for entry in census.items}
-        for token in self.previous.keys() - tokens:
-            self.retired[token] = (self.previous[token].evidence_id, ref)
-        current = {}
+        # A partial report can contradict a positive observation, but an omitted
+        # token is evidence of retirement only in a complete census.
+        current = {} if census.complete else self.previous.copy()
+        if census.complete:
+            tokens = {entry[0] for entry in census.items}
+            for token in self.previous.keys() - tokens:
+                self.retired[token] = (self.previous[token].evidence_id, ref)
         for entry in census.items:
             if isinstance(census, NativeCensus):
                 token, identity, _ = entry
@@ -257,16 +260,23 @@ class TaskWorkSnapshots:
                 return
             initial_ref = ref if initial is not None else None
             prior = self.previous.get(token)
+            largest, largest_ref = remaining, ref
             if prior is not None:
                 if identity != prior.identity or (remaining is not None and remaining > prior.remaining):
                     self.conflict_ids.update((prior.evidence_id, ref))
                     return
+                # The residual cannot increase, so the first positive sighting
+                # bounds any later disclosure of the original admission size.
+                largest, largest_ref = prior.largest_remaining, prior.largest_evidence_id
                 if prior.initial is not None:
                     if initial is not None and initial != prior.initial:
                         self.conflict_ids.update((prior.initial_evidence_id, ref))
                         return
                     initial, initial_ref = prior.initial, prior.initial_evidence_id
-            current[token] = OperationHistory(identity, initial, remaining, ref, initial_ref)
+                elif initial is not None and initial < largest:
+                    self.conflict_ids.update((largest_ref, ref))
+                    return
+            current[token] = OperationHistory(identity, initial, remaining, ref, initial_ref, largest, largest_ref)
         self.previous = current
 
     def snapshot(self, tick):

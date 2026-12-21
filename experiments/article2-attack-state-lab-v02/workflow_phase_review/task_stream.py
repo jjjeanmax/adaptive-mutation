@@ -251,7 +251,8 @@ class InputCapture:
         require(config['profile'] == WORK_CONFIG, 'capture requires a measured-work stream')
         key = binding(config, task_bound=True)
         roster = [{**binding_fields(key), 'origin_ns': origin, 'period_ns': config['period_ns'],
-                   'tick_count': config['tick_count']}]
+                   'tick_count': config['tick_count'],
+                   'end_ns': origin + (config['tick_count'] + 1) * config['period_ns']}]
 
         def put(name, value):
             raw = (json.dumps(value, separators=(',', ':'), allow_nan=False) + '\n').encode()

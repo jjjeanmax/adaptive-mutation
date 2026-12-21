@@ -175,6 +175,33 @@ class ArchiveWorkTests(unittest.TestCase):
                 self.assertIsNone(second['valid_until_ns'])
             self.sources[source]['max_age_ns'] = previous
 
+    def test_admission_cannot_be_smaller_than_earliest_residual_even_after_progress(self):
+        self.case()
+        self.sources['issuer']['max_age_ns'] = 100
+        self.queue('progress', 15, 16, items=[item(admitted=None, remaining=2)])
+        self.queue('admission', 25, 26, items=[item(remaining=2)])
+        for complete, arrival in product((False, True), (6, 30)):
+            with self.subTest(complete=complete, arrival=arrival):
+                self.queue('first', 5, arrival, items=[item(admitted=None, remaining=4)], complete=complete)
+                rows = self.rows(WORK_INPUT)
+                if arrival == 30:
+                    self.assertEqual(rows[2]['phases'], ['q3'])
+                self.assertEqual(rows[3]['phases'], OPEN)
+                self.assertEqual(rows[3]['queue_status'], 'conflicting_census')
+                self.assertEqual(rows[3]['work_evidence_ids'], ['admission', 'first'])
+
+    def test_partial_positive_cannot_change_identity_or_prove_retirement_by_omission(self):
+        self.case()
+        self.queue('first', 5, 6)
+        self.queue('newest', 25, 26)
+        for received in (16, 29):
+            for token, status in (('op', 'conflicting_census'), ('other', 'complete_census')):
+                with self.subTest(token=token, received=received):
+                    self.queue('partial', 15, received, items=[item(token, 'file')], complete=False)
+                    row = self.rows(WORK_INPUT)[2]
+                    self.assertEqual(row['queue_status'], status)
+                    self.assertEqual(row['phases'], OPEN if token == 'op' else ['q3'])
+
     def test_scoped_transition_requires_new_mechanism_context_and_work(self):
         self.sources['sensor']['max_age_ns'] = 10
         self.case()
@@ -283,6 +310,16 @@ class NativeWorkTests(unittest.TestCase):
                  op_type='listDirectory', complete=True, items=None, **kw):
         observed = [{'operation_id': token, 'operation_type': op_type}] if items is None else items
         self.record(ref, NATIVE, asof, received, source='service', complete=complete, items=observed, **kw)
+
+    def test_partial_native_type_conflict_survives_complete_refresh_and_late_delivery(self):
+        self.snapshot('first', 5, 6)
+        self.snapshot('newest', 25, 26)
+        for arrival in (16, 29):
+            self.snapshot('partial', 15, arrival, op_type='readFile', complete=False)
+            row = self.rows(WORK_INPUT)[2]
+            self.assertEqual(row['queue_status'], 'conflicting_census')
+            self.assertEqual(row['phases'], OPEN)
+            self.assertIn('partial', row['work_evidence_ids'])
 
     def test_scoped_native_source_enables_q3_q5_without_any_depth(self):
         for kind, op_type, phase in ((K3, 'listDirectory', 'q3'), (K5, 'readFile', 'q5')):

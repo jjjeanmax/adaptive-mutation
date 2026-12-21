@@ -36,6 +36,75 @@ class DeliveryEndpointTests(unittest.TestCase):
         receiver = {**self.receiver,'receipts':list(receipts)}
         return measure(self.roster,rows,self.truth,self.policy,receiver)
 
+    def task_score(self, intervals, rows, arrivals):
+        def scoped(row):
+            return dict(row, task_id='task')
+        policy = dict(self.policy, profile='Lab02-phase-delivery-policy/2', deadline_ns=15,
+                      groups=list(map(scoped, self.policy['groups'])))
+        truth = dict(self.truth, evidence={}, intervals=[])
+        for i, (start, end, phase) in enumerate(intervals):
+            ref = str(i) if phase else None
+            interval = dict(binding=self.key, task_id='task', start_ns=start, end_ns=end)
+            truth['intervals'].append(dict(interval, context='unknown', phase=phase, phase_evidence_id=ref))
+            if phase:
+                truth['evidence'][ref] = dict(interval, kind='phase_review', source_id='external',
+                                              authority='reviewer', value=phase, sha256='b'*64)
+        received = [scoped(self.receipt(r, t)) for r, t in zip(rows, arrivals) if t is not None]
+        receiver = dict(self.receiver, profile='Lab02-phase-receiver/2', receipts=received)
+        predictions = [dict({'task_applicability': 'unverified', 'valid_until_ns': 100}, **scoped(r))
+                       for r in rows]
+        return measure(list(map(scoped, self.roster)), predictions, truth, policy, receiver, task_bound=True)
+
+    def test_annotation_splits_keep_real_deadline_and_application_expires_on_next_tick(self):
+        rows = [self.row(t, ['q0']) for t in (10, 20)]
+        for arrival in (11, 19, 20, 21):
+            with self.subTest(arrival=arrival):
+                whole = self.task_score([(0, 30, 'q0')], rows, [arrival, 21])
+                split = self.task_score([(0, 11, 'q0'), (11, 30, 'q0')], rows, [arrival, 21])
+                self.assertEqual(whole, split)
+                self.assertEqual(whole['all']['combined']['timely_correct_count_bounds'], [2, 2])
+                counts = whole['task_changes']['all']
+                self.assertEqual(counts['changes'], 0)
+                self.assertEqual(counts['combined']['current_correct'], 1 + (arrival < 20))
+                self.assertEqual(counts['combined']['timely_but_not_current'], int(arrival >= 20))
+
+    def test_transition_requires_two_correct_receipts_and_records_delay_from_boundary(self):
+        rows = [self.row(10, ['q3']), self.row(20, ['q3']), self.row(30, ['q5'], ['q3','q5']),
+                self.row(40, ['q5']), self.row(50, ['q3'])]
+        intervals = [(0, 25, 'q3'), (25, 45, 'q5'), (45, 59, 'q3')]
+        result = self.task_score(intervals, rows, [12, 25, 34, 41, None])
+        report = result['task_changes']
+        self.assertEqual(report['all'], report['per_group']['campaign'])
+        self.assertEqual(report['all']['changes'], 2)
+        self.assertEqual(report['all']['both_have_ticks'], 2)
+        self.assertEqual(report['all']['combined']['both_current'], 1)
+        self.assertEqual(report['all']['combined']['first_observed_new_delays_ns'], [9])
+        self.assertEqual(report['all']['context']['first_observed_new_delays_ns'], [16])
+        self.assertEqual(report['per_change']['q5->q3']['combined']['no_new_current'], 1)
+        self.assertEqual(report['per_phase']['q3']['combined']['missing_receipt'], 1)
+        self.assertEqual(report['per_phase']['q3']['combined']['received_after_state_end'], 1)
+        self.assertEqual(report['per_phase']['q5']['context']['ambiguous'], 1)
+
+    def test_unknown_gaps_and_phases_without_ticks_do_not_create_shortcuts(self):
+        rows = [self.row(10, ['q3']), self.row(20, ['q5'])]
+        for gap, count in (([], 0), ([(13, 16, None)], 0), ([(13, 16, 'q4')], 2)):
+            result = self.task_score([(0, 13, 'q3'), *gap, (16, 29, 'q5')], rows, [12, 21])
+            report = result['task_changes']
+            self.assertEqual(report['all']['changes'], count)
+            self.assertEqual(report['all']['states_without_tick'], int(count > 0))
+            self.assertNotIn('q3->q5', report['per_change'])
+            self.assertEqual(report['all']['combined']['both_current'], 0)
+
+    def test_expired_invalid_and_missing_are_never_counted_as_current(self):
+        rows = [dict(self.row(10, ['q3']), valid_until_ns=12),
+                dict(self.row(20, ['q3']), input_error='invalid_work_observation'),
+                self.row(30, ['q3']), self.row(40, ['q5'])]
+        report = self.task_score([(1, 60, 'q3')], rows, [12, 21, None, 42])['task_changes']['all']
+        self.assertEqual(report['combined']['current_correct'], 0)
+        self.assertEqual(report['combined']['wrong_singleton'], 1)
+        self.assertEqual(report['combined']['missing_receipt'], 1)
+        self.assertEqual(report['combined']['missing_prediction'], 1)
+
     def test_evidence_expiry_is_exclusive_even_before_the_service_deadline(self):
         row = dict(self.row(10, ['q3']), valid_until_ns=13)
         for arrival, success in ((12, 1), (13, 0), (14, 0)):

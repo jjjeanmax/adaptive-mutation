@@ -274,6 +274,11 @@ class ExternalCohortTests(unittest.TestCase):
         self.assertEqual(result['status'], 'observed_cohort_meets_criteria', result['missing'])
         self.assertEqual(result['known_phase_ticks'], 6)
         self.assertEqual(result['grid_supported_incident_transitions'], 3)
+        changes = result['task_changes']['all']
+        self.assertEqual(changes['changes'], 3)
+        self.assertEqual(changes['combined']['both_current'], 3)
+        self.assertEqual(changes['context']['both_current'], 1)
+        self.assertEqual(changes['combined']['first_observed_new_delays_ns'], [9, 9, 9])
 
     def test_different_tasks_and_resources_cannot_split_a_session_into_two_incidents(self):
         self.sample(shared_session=True)
