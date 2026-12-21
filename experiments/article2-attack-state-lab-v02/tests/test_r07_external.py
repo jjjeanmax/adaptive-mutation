@@ -4,6 +4,7 @@ import io
 import json
 import tempfile
 import zipfile
+from urllib.error import HTTPError
 from pathlib import Path
 from unittest.mock import patch
 import numpy as np
@@ -69,6 +70,29 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"SHA-256 mismatch"):
                     evaluate(archive,Path(d)/"report.json")
                 parse.assert_not_called()
+
+    def test_retry_temporary_gateway_error_preserves_archive_verification(self):
+        error=HTTPError('https://example.invalid/',504,'timeout',{},None)
+        with tempfile.TemporaryDirectory() as d, patch('external_ctu_idseval.time.sleep') as wait:
+            archive=Path(d)/'archive.zip'
+            with patch('external_ctu_idseval.urllib.request.urlopen',
+                       side_effect=[error,io.BytesIO(b'corrupt')]) as request:
+                with self.assertRaisesRegex(ValueError,'SHA-256 mismatch'):
+                    ensure_archive(archive,download=True)
+            self.assertEqual(request.call_count,2)
+            wait.assert_called_once_with(2)
+            self.assertEqual(list(Path(d).iterdir()),[])
+
+    def test_never_retry_missing_or_forbidden_and_bound_gateway_retries(self):
+        for code, attempts in ((403,1),(404,1),(503,3)):
+            errors=[HTTPError('https://example.invalid/',code,'failure',{},None) for _ in range(attempts)]
+            with tempfile.TemporaryDirectory() as d, patch('external_ctu_idseval.time.sleep') as wait:
+                with patch('external_ctu_idseval.urllib.request.urlopen',side_effect=errors) as request:
+                    with self.assertRaises(HTTPError):
+                        ensure_archive(Path(d)/'archive.zip',download=True)
+                self.assertEqual(request.call_count,attempts)
+                self.assertEqual(wait.call_count,attempts-1)
+                self.assertEqual(list(Path(d).iterdir()),[])
 
     def test_bad_download_is_not_published_as_cached_archive(self):
         with tempfile.TemporaryDirectory() as d:

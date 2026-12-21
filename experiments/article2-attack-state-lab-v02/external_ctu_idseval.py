@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse, csv, json, math, shutil, statistics, tempfile, urllib.request, zipfile, hashlib
 from collections import Counter, defaultdict
 from pathlib import Path
+import time
+from urllib.error import HTTPError
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -98,6 +100,15 @@ def ensure_archive(archive,download=False):
  if archive.exists():return verify_archive(archive)
  if not download:raise FileNotFoundError(archive)
  archive.parent.mkdir(parents=True,exist_ok=True)
+ for attempt in range(3):
+  try:
+   return _fetch_verified(archive)
+  except HTTPError as exc:
+   exc.close()
+   if exc.code not in (502,503,504) or attempt==2:raise
+   time.sleep(2**(attempt+1))
+
+def _fetch_verified(archive):
  temporary=None
  try:
   req=urllib.request.Request(URL,headers={"User-Agent":"lab02-research/1.0"})
