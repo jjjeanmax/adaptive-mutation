@@ -7,6 +7,7 @@ from pathlib import Path
 from . import delivery_endpoint
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
                        roster_index)
+from .matched_controls import QueueControls
 from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, source_alias, validate_sources
 from .task_stream import WORK_VERSION, decisions
@@ -14,6 +15,8 @@ from .task_stream import WORK_VERSION, decisions
 
 PROFILE = 'Lab02-prospective-external-phase-test/1'
 CURRENT_PROFILE = 'Lab02-prospective-external-phase-test/2'
+MATCHED_PROFILE = 'Lab02-prospective-external-phase-test/3'
+STRICT_PROFILES = (CURRENT_PROFILE, MATCHED_PROFILE)
 OWNER_PROFILE = 'Lab02-external-holdout-attestation/1'
 SEALED_PROFILE = 'Lab02-external-holdout-attestation/2'
 REGISTRATION = 'Lab02-task-source-registration/1'
@@ -27,7 +30,7 @@ def digest(value):
 def prepare(plan):
     fields = {'profile', 'method_commit', 'roster_sha256', 'policy_sha256', 'registration_sha256',
               'min_timely_singleton_fraction', 'max_truth_exclusion_fraction'}
-    require(isinstance(plan, dict) and set(plan) == fields and plan['profile'] in (PROFILE, CURRENT_PROFILE),
+    require(isinstance(plan, dict) and set(plan) == fields and plan['profile'] in (PROFILE, *STRICT_PROFILES),
             'invalid test plan')
     commit = plan['method_commit']
     require(isinstance(commit, str) and len(commit) == 40 and all(c in '0123456789abcdef' for c in commit),
@@ -47,10 +50,20 @@ def matches_fraction(count, n, fraction, *, minimum):
     return left >= right if minimum else left <= right
 
 
-def decide(endpoint, plan, missing):
+def decide(endpoint, plan, missing, *, control_matching=None):
     """Use exact count bounds, preserving unresolved deliveries and the size of the unlabelled region."""
     reasons = list(missing)
-    primary = 'current_correct' if plan['profile'] == CURRENT_PROFILE else 'timely_correct'
+    if plan['profile'] == MATCHED_PROFILE:
+        if control_matching is None:
+            reasons.append('missing_control_matching_audit')
+        else:
+            for phase in ('q3', 'q5'):
+                counts = control_matching[phase]
+                require(counts['matched_ticks'] + counts['unmatched_ticks']
+                        == endpoint['per_phase'][phase]['known_phase_ticks'], 'inconsistent matching denominator')
+                if counts['unmatched_ticks']:
+                    reasons.append(phase + ':unmatched_ordinary_operations')
+    primary = 'current_correct' if plan['profile'] in STRICT_PROFILES else 'timely_correct'
     failed, unresolved = [], []
     known = endpoint['all']['known_phase_ticks']
     unknown = endpoint['all']['unknown_phase_ticks']
@@ -174,19 +187,24 @@ def archived_batches(grid, events):
         yield tick, batch, None
 
 
-def reproducible(folder, roster, sources, observations, records):
+def reproducible(folder, roster, sources, observations, records, *, controls=None):
     """Replay the same registered prefix as the live observer, without label or timing substitution."""
     events = defaultdict(list)
     for ref, receipt in observations.items():
         key = binding(receipt, task_bound=True)
         raw = pinned(anchored(folder, receipt['observation_file']), receipt['observation_sha256'])
         event = dict(evidence_id=ref, source_id=receipt['source_id'], body=parse(raw))
+        if controls is not None:
+            controls.track(key, sources, event, receipt['available_ns'])
         events[key].append((receipt['available_ns'], json.dumps(event, allow_nan=False)))
     issued = {(binding(row, task_bound=True), row['tick_ns']): row for row in records}
     for key, grid in roster.items():
         observer = TaskPhaseObserver(key, sources, measured_work=True)
         previous = None
         for expected in decisions(observer, sources, archived_batches(grid, events[key]), measured=True):
+            if controls is not None:
+                # Sample the original causal prefix even when nothing was issued.
+                controls.observe(observer, expected)
             original = issued.pop((key, expected['tick_ns']), None)
             if original is None:
                 # The endpoint continues to count this scheduled tick as missing.
@@ -248,13 +266,13 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     archive = load_archive(folder, manifest_sha, verify_document_index=sealed)
     endpoint = delivery_endpoint.score_loaded(folder, manifest_sha, plan['policy_sha256'], receiver_sha,
                                               predictions_sha, archive,
-                                              strict_stream=plan['profile'] == CURRENT_PROFILE)
+                                              strict_stream=plan['profile'] in STRICT_PROFILES)
     _, raw_roster, records, truth, _ = archive
     roster = roster_index(raw_roster, task_bound=True)
     membership = {binding(row, task_bound=True): row['group_id'] for row in policy['groups']}
     represented_incidents, controls = set(), set()
     missing = []
-    if plan['profile'] == CURRENT_PROFILE and overlapping_review_roles(truth, policy['receiver_source_id']):
+    if plan['profile'] in STRICT_PROFILES and overlapping_review_roles(truth, policy['receiver_source_id']):
         missing.append('overlapping_review_roles')
     sessions = {}
     for (entity, sid, epoch, _, clock, _), group in membership.items():
@@ -266,6 +284,9 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append(gap)
     if not sealed:
         missing.append('observations_and_receiver_not_sealed_before_unblinding')
+    matched = plan['profile'] == MATCHED_PROFILE
+    controls_audit = QueueControls() if matched and sealed else None
+    extra = {'control_matching': None} if matched else {}
     try:
         sources = registered_sources(registration, truth['online_source_ids'])
     except ValueError:
@@ -284,8 +305,11 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             events = {ref: truth['online_evidence'][ref] for ref in inputs['online_evidence']}
         else:
             events = truth['online_evidence']
-        if not reproducible(folder, roster, sources, events, records):
+        if not reproducible(folder, roster, sources, events, records, controls=controls_audit):
             missing.append('unsupported_phase_predictions')
+        elif controls_audit is not None:
+            extra['control_matching'] = controls_audit.compare(
+                truth['intervals'], membership, groups, endpoint['per_phase'])
     if not owner['production_observations'] or not owner['whole_incidents_held_out']:
         missing.append('unverified_production_or_holdout')
     if not owner['autonomous_actor_linked_to_incident_tasks']:
@@ -326,7 +350,8 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append('no_independently_labelled_ordinary_controls')
     if not transitions:
         missing.append('no_grid_supported_within_task_phase_transition')
-    return {**decide(endpoint, plan, sorted(set(missing))), 'represented_incidents': len(represented_incidents),
+    return {**decide(endpoint, plan, sorted(set(missing)), **extra), **extra,
+            'represented_incidents': len(represented_incidents),
             'represented_control_groups': len(controls), 'grid_supported_incident_transitions': transitions,
             'task_changes': endpoint['task_changes'],
             'plan_sha256': plan_sha, 'manifest_sha256': manifest_sha,

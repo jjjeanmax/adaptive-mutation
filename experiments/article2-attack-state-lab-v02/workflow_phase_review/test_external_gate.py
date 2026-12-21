@@ -8,7 +8,7 @@ import unittest
 from . import test_task_archive as archive_fixtures
 from .blind_capture import combine
 from .evaluate import TASK_PROFILE
-from .external_gate import (CURRENT_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide,
+from .external_gate import (CURRENT_PROFILE, MATCHED_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide,
                             joint_reference_gap, prepare, score)
 from .task_receiver import decision_digest
 from .relation import PHASE_REQUIREMENTS
@@ -42,6 +42,13 @@ class ExternalGateTests(unittest.TestCase):
         self.assertIn('q3:timely_correct', result['endpoints_indeterminate_due_to_missing_receipts'])
         q3['timely_correct_count_bounds'] = [14, 15]
         self.assertEqual(decide(self.endpoint, self.plan, [])['status'], 'criteria_not_met')
+
+    def test_matched_profile_cannot_qualify_from_phase_totals_alone(self):
+        for stats in self.endpoint['per_phase'].values():
+            stats['combined']['current_correct_count_bounds'] = [20, 20]
+        result = decide(self.endpoint, dict(self.plan, profile=MATCHED_PROFILE), [])
+        self.assertEqual(result['status'], 'not_evaluable')
+        self.assertIn('missing_control_matching_audit', result['missing'])
 
     def test_missing_class_or_holdout_is_ineligible_even_with_strong_aggregate(self):
         self.assertEqual(decide(self.endpoint, self.plan, ['no_controls'])['status'], 'not_evaluable')
@@ -171,7 +178,7 @@ class ExternalCohortTests(unittest.TestCase):
 
     def build_captures(self, profile=PROFILE, *, receiver_id='receiver'):
         self.sample(shared_session=True)
-        if profile == CURRENT_PROFILE:
+        if profile in (CURRENT_PROFILE, MATCHED_PROFILE):
             self.attach_digests()
         registry = dict(profile='Lab02-task-source-registration/1', sources=self.sources)
         captures, groups = [], []
@@ -309,6 +316,141 @@ class ExternalCohortTests(unittest.TestCase):
             self.assertEqual(stats['current_correct_count_bounds'], [1, 1])
             self.assertEqual(report['per_group']['control'][arm]['current_correct_fraction_bounds'], [.5, .5])
             self.assertEqual(report['task_changes']['per_phase']['q0'][arm]['current_correct'], 1)
+
+    def matched_sample(self, *, change=None, complete=True, extra=False, first_stamp=5):
+        self.sample()
+        self.roster[-1]['tick_count'] = 2
+        for item in (self.intervals[-1], self.assertions['context_review']['context_review-q0'],
+                     self.assertions['phase_review']['phase_review-q0']):
+            item['end_ns'] = 21
+        self.rows.pop()
+        receipt = self.receipts.pop()
+        key = dict(binding=receipt['binding'], task_id='control')
+        observer = TaskPhaseObserver((*key['binding'], 'control'), self.sources, measured_work=True)
+        body = json.loads((self.root/'context-q0.json').read_bytes())
+        observer.receive('context-q0', 'sensor', body, 3)
+        for index, resource in enumerate(('directory', 'file'), 1):
+            tick = 10 * index
+            if index == 2:
+                self.observe(observer, key, 'context-q0-b', 'benign_exclusive_task', 12)
+            item = dict(operation_id='control-' + resource, resource_kind=resource, admitted_units=3,
+                        remaining_units=1)
+            if index == 1:
+                item.update(change or {})
+            items = [item]
+            if extra and index == 1:
+                items.append(dict(item, operation_id='neighbor'))
+            self.observe(observer, key, 'control-work-' + resource, QUEUE, first_stamp if index == 1 else 15,
+                         complete=complete or index == 2, items=items)
+            self.rows.append(dict(observer.decide(tick), type='decision', observer_profile=WORK_VERSION,
+                                  issued_ns=tick))
+            self.receipts.append(dict(receipt, tick_ns=tick, received_ns=tick))
+        self.attach_digests()
+
+    def test_matched_profile_requires_observations_even_if_owner_claims_a_match(self):
+        self.sample()
+        self.attach_digests()
+        for old in (PROFILE, CURRENT_PROFILE):
+            result = self.score_cohort(profile=old)
+            self.assertNotIn('control_matching', result)
+            self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        result = self.score_cohort(profile=MATCHED_PROFILE)
+        for phase in ('q3', 'q5'):
+            self.assert_ineligible(result, phase + ':unmatched_ordinary_operations')
+            counts = result['control_matching'][phase]
+            self.assertEqual((counts['unmatched_ticks'], counts['missing_control_ticks'],
+                              counts['unverified_work_ticks']), (1, 1, 0))
+
+    def test_matched_full_queue_in_separate_control_group_and_strict_delivery(self):
+        self.matched_sample()
+        result = self.score_cohort(profile=MATCHED_PROFILE)
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria', result['missing'])
+        self.assertEqual(result['primary_delivery_endpoint'], 'current_correct')
+        for phase, code in [('q3', 'A'), ('q5', 'B')]:
+            counts = result['control_matching'][phase]
+            self.assertEqual((counts['code'], counts['matched_ticks'], counts['unmatched_ticks'],
+                              counts['control_operations']), (code, 1, 0, 1))
+        self.assert_ineligible(self.score_cohort(profile=MATCHED_PROFILE,
+                               controls_include_same_observed_operations=False),
+                               'missing_matched_ordinary_operations')
+        self.assert_ineligible(self.score_cohort(profile=MATCHED_PROFILE,
+                               reviewers={'phase_review': {'authority': ' sensor '}}), 'overlapping_review_roles')
+        del self.receipts[-1]['decision_sha256']
+        with self.assertRaisesRegex(ValueError, 'missing decision digest'):
+            self.score_cohort(profile=MATCHED_PROFILE)
+
+    def test_control_queue_must_be_unambiguous_complete_timely_and_identical_in_progress(self):
+        for options in (dict(complete=False), dict(first_stamp=9), dict(extra=True),
+                        dict(change=dict(admitted_units=4)), dict(change=dict(remaining_units=2)),
+                        dict(change=dict(resource_kind='file')), dict(change=dict(admitted_units=None))):
+            with self.subTest(options=options):
+                fixture = ExternalCohortTests()
+                self.addCleanup(fixture.doCleanups)
+                fixture.setUp()
+                fixture.matched_sample(**options)
+                result = fixture.score_cohort(profile=MATCHED_PROFILE)
+                self.assert_ineligible(result, 'q3:unmatched_ordinary_operations')
+                self.assertEqual(result['control_matching']['q5']['matched_ticks'], 1)
+
+    def test_control_must_come_from_reviewed_interval_and_ordinary_group(self):
+        self.matched_sample()
+        for item in (self.intervals[-1], self.assertions['context_review']['context_review-q0'],
+                     self.assertions['phase_review']['phase_review-q0']):
+            item['start_ns'] = 6
+        report = self.score_cohort(profile=MATCHED_PROFILE)
+        self.assert_ineligible(report, 'q3:unmatched_ordinary_operations')
+        self.assertEqual(report['control_matching']['q5']['matched_ticks'], 1)
+        incident = dict.fromkeys(('first', 'second', 'control'), 'autonomous_incident')
+        report = self.score_cohort(profile=MATCHED_PROFILE, groups=incident)
+        self.assert_ineligible(report, 'q5:unmatched_ordinary_operations')
+
+    def test_incident_ticks_count_once_even_when_no_decision_was_issued(self):
+        self.matched_sample()
+        # Extend q3 by one planned but missed observation.
+        self.roster[0].update(origin_ns=0, period_ns=10, tick_count=4)
+        for item in (self.intervals[2], self.assertions['context_review']['context_review-q3'],
+                     self.assertions['phase_review']['phase_review-q3']):
+            item['end_ns'] = 41
+        result = self.score_cohort(profile=MATCHED_PROFILE)
+        self.assert_ineligible(result, 'q3:unmatched_ordinary_operations')
+        counts = result['control_matching']['q3']
+        self.assertEqual((counts['known_phase_ticks'], counts['matched_ticks'],
+                          counts['unverified_work_ticks']), (2, 1, 1))
+        self.sources['queue']['max_age_ns'] = 20
+        # Context already set the tighter expiry of all delivered rows.
+        result = self.score_cohort(profile=MATCHED_PROFILE)
+        self.assertEqual(result['control_matching']['q3']['missing_control_ticks'], 1)
+
+    def test_parallel_task_cannot_lend_its_operation_to_an_ordinary_control(self):
+        self.matched_sample()
+        other = dict(binding=list(self.roster[-1]['binding']), task_id='parallel')
+        self.roster.append(dict(other, origin_ns=0, period_ns=10, tick_count=1))
+        observer = TaskPhaseObserver((*other['binding'], 'parallel'), self.sources, measured_work=True)
+        item = dict(operation_id='control-directory', resource_kind='directory',
+                    admitted_units=3, remaining_units=1)
+        self.observe(observer, other, 'parallel-queue', QUEUE, 5, complete=True, items=[item])
+        # The neighbouring task lacks every phase label. Its queue nevertheless
+        # exposes a reused identifier in the ordinary session.
+        groups = dict(first='autonomous_incident', second='autonomous_incident',
+                      control='ordinary_control', parallel='ordinary_control')
+        result = self.score_cohort(profile=MATCHED_PROFILE, groups=groups)
+        self.assert_ineligible(result, 'q3:unmatched_ordinary_operations')
+        self.assertEqual(result['control_matching']['q5']['matched_ticks'], 1)
+
+    def test_incident_queue_must_agree_with_the_independent_interval(self):
+        self.matched_sample()
+        for item in (self.intervals[2], self.assertions['context_review']['context_review-q3'],
+                     self.assertions['phase_review']['phase_review-q3']):
+            item['start_ns'] = 26
+        result = self.score_cohort(profile=MATCHED_PROFILE)
+        self.assert_ineligible(result, 'q3:unmatched_ordinary_operations')
+        self.assertEqual(result['control_matching']['q3']['unverified_work_ticks'], 1)
+        self.assertEqual(result['control_matching']['q5']['matched_ticks'], 1)
+
+    def test_blind_combination_inherits_current_profile_without_reading_truth(self):
+        plan, entries = self.build_captures(MATCHED_PROFILE)
+        self.assertEqual(combine(self.root, plan, self.put('captures.json', entries))['received_pairs'], 6)
+        self.assertFalse((self.root / 'truth.json').exists())
 
     def test_missing_receipt_after_expired_issue_is_a_certain_miss(self):
         self.two_controls()

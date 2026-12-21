@@ -7,7 +7,7 @@ from pathlib import Path
 from .delivery_endpoint import policy_settings, receiver_index
 from .evaluate import (anchored, binding, load_task_observation, parse, pinned, pred_index, require,
                        roster_index)
-from .external_gate import CURRENT_PROFILE, prepare, registered_sources, reproducible
+from .external_gate import STRICT_PROFILES, prepare, registered_sources, reproducible
 from .task_replay import WORK_INPUT
 
 
@@ -46,7 +46,7 @@ def combine(folder, plan_sha, captures_sha):
         key, = single
         require(key not in seen and key in roster and single[key][:3] == roster[key][:3],
                 'duplicate, foreign or rescheduled task')
-        if plan['profile'] == CURRENT_PROFILE:
+        if plan['profile'] in STRICT_PROFILES:
             require(single[key][3] == roster[key][3], 'task enrollment end changed')
         seen.add(key)
         for ref, local in task['online_evidence'].items():
@@ -72,7 +72,7 @@ def combine(folder, plan_sha, captures_sha):
     online = dict(profile=WORK_INPUT, roster_sha256=plan['roster_sha256'], sources=sources, online_evidence=index)
     rows = {(binding(row, task_bound=True), row['tick_ns']): row for row in records}
     received = receiver_index(receiver, policy, rows, dict(online_source_ids=list(sources), evidence={}),
-                              'live', task_bound=True, strict_stream=plan['profile'] == CURRENT_PROFILE)
+                              'live', task_bound=True, strict_stream=plan['profile'] in STRICT_PROFILES)
     require(reproducible(root, roster, sources, observed, records), 'predictions differ from registered input')
     result = dict(tasks=len(seen), scheduled_ticks=sum(grid[2] for grid in roster.values()),
                   decisions=len(records), received_pairs=len(received)//2)
