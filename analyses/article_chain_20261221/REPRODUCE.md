@@ -16,7 +16,7 @@ git cat-file -t b27419bbfd5db4dde9beccbf1768f16b781b1635
 $python = (Resolve-Path -LiteralPath .\.venv\Scripts\python.exe).Path
 Push-Location -LiteralPath .\analyses\article_chain_20261221
 try {
-    foreach ($part in 'address','forecast','bridge','goals','service','lifetime') {
+    foreach ($part in 'address','forecast','bridge','goals','service','lifetime','recipient_prefix') {
         & $python -B "verify_$part.py" --verify
         if ($LASTEXITCODE -ne 0) { throw $part }
     }
