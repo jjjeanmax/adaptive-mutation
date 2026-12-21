@@ -9,6 +9,7 @@ from .evaluate import (anchored, binding, binding_fields, load_task_observation,
                        pinned, require, roster_index)
 from workflow_queue_lineage.method import TARGET_DEPTH
 from .relation import ABSENT, ACTIVE, CODES, KINDS, PHASE_REQUIREMENTS, PHASES, UNKNOWN, interpret
+from .task_assignment import OPERATION, OperationRegister, Registration, digest, issuer
 
 
 LEGACY_INPUT = 'Lab02-task-observer-input/1'
@@ -35,7 +36,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
-        allowed = allowed | WORK_SOURCES
+        allowed = allowed | WORK_SOURCES | {OPERATION}
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     for policy in sources.values():
         require(isinstance(policy, dict) and names(policy.get('kinds')) and set(policy['kinds']) <= allowed,
@@ -56,6 +57,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
                 and natural(policy['max_age_ns']) and policy['max_age_ns'] > 0,
                 'invalid source kinds or maximum age')
     if measured_work:
+        issuer(sources)
         issuers = [p for p in sources.values() if WORK_SOURCES.intersection(p['kinds'])]
         paired = len(issuers) == 2 and any('corroborates_queue' in p for p in issuers)
         require((len(issuers) <= 1 or paired) and all(len(p['kinds']) == 1 for p in issuers),
@@ -117,6 +119,8 @@ class TaskObservation:
     member_ids: frozenset | None
     work_token: str | None = None
     census: QueueCensus | NativeCensus | None = None
+    registration: Registration | None = None
+    fingerprint: str | None = None
 
 
 def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
@@ -128,7 +132,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
             binding(body, task_bound=True) == key and kind in sources[source]['kinds'],
             'unregistered issuer, kind or foreign binding')
     members = None
-    token = census = None
+    token = census = registration = None
     if version_two and kind == INVENTORY:
         fields.add('member_ids')
         ids = body.get('member_ids')
@@ -144,11 +148,15 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     elif measured_work and kind == NATIVE:
         fields.update(('complete', 'items'))
         census = NativeCensus.parse(body, sources[source]['operation_code_map'])
+    elif measured_work and kind == OPERATION:
+        fields.update(('operation_id', 'operation_version', 'context_sha256'))
+        registration = Registration.parse(body)
     require(set(body) == fields, 'expected atomic operational assertion without reference labels or future end')
     asof = body['asof_ns']
     require(natural(received_ns) and natural(asof) and asof <= received_ns, 'invalid as-of or receipt time')
+    fingerprint = digest([ref, body]) if measured_work and kind in KINDS and issuer(sources) else None
     return TaskObservation(key[:5], kind, asof, asof + sources[source]['max_age_ns'],
-                           received_ns, ref, source, members, token, census)
+                           received_ns, ref, source, members, token, census, registration, fingerprint)
 
 
 class TaskInventories:
@@ -446,6 +454,7 @@ class TaskPhaseObserver:
         if measured_work and any('corroborates_queue' in s for s in sources.values()):
             self.queue = PairedWorkSnapshots()
         self.inventories = TaskInventories() if version_two else None
+        self.register = OperationRegister(self.key) if measured_work and issuer(sources) else None
         self.pending = deque()
         self.assertions = {}
         self.active = []
@@ -459,7 +468,8 @@ class TaskPhaseObserver:
 
     def _enqueue(self, item):
         require(item.available_ns >= max(self.last_received, self.last_tick), 'retroactive receipt')
-        signature = (item.source_id, item.kind, item.start_ns, item.member_ids, item.work_token, item.census)
+        signature = (item.source_id, item.kind, item.start_ns, item.member_ids, item.work_token, item.census,
+                     item.registration, item.fingerprint)
         self.last_received = item.available_ns
         if item.evidence_id in self.assertions:
             require(self.assertions[item.evidence_id] == signature, 'conflicting reuse of an evidence ID')
@@ -487,6 +497,9 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
+            if item.kind == OPERATION:
+                self.register.receive(item)
+                continue
             if item.kind in WORK_SOURCES:
                 if not work_source_invalid:
                     self.queue.receive(item)
@@ -500,6 +513,7 @@ class TaskPhaseObserver:
         self.active = [w for w in self.active if w.end_ns > tick_ns]
         work = dict.fromkeys(CODES, UNKNOWN)
         snapshot_ns, queue_status, work_used = None, 'not_received', False
+        active_tokens = {}
         work_ids = []
         witnesses = []
         if self.completion is not None:
@@ -542,11 +556,14 @@ class TaskPhaseObserver:
             if isinstance(self.queue, PairedWorkSnapshots):
                 work_details['work_observation_mode'] = (self.queue.mode if not work_source_invalid
                                                          and self.completion is None else 'unresolved')
-        return {**binding_fields(self.key), 'tick_ns': tick_ns, 'issued_ns': None,
+        result = {**binding_fields(self.key), 'tick_ns': tick_ns, 'issued_ns': None,
                 **(lifetime if self.version_two else {}), **work_details,
                 'phases': row['phases'], 'context_only_phases': context_phases, 'work_evidence_used': work_used,
                 'reason': row['reason'], 'evidence_ids': row['evidence_ids'],
                 'observer_profile': f'Lab02-context-task-replay/{version}', 'telemetry': telemetry}
+        if self.register is not None:
+            self.register.check(result, self.active, active_tokens)
+        return result
 
 
 def replay(folder, manifest_sha):

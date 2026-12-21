@@ -32,7 +32,10 @@ jobs:
           python -B -m workflow_phase_review.change_trial.dual --verify workflow_phase_review/change_trial/dual_measured
           python -B -m workflow_phase_review.change_trial.receipt_check
           python -B -m unittest workflow_phase_link_public.datadog_timeline.test_timeline
+          python -B -m unittest workflow_phase_link_public.parallel_binding.test_binding
+          python -B -m workflow_phase_link_public.parallel_binding.audit
           python -B -m unittest workflow_phase_review.change_trial.test_refresh
+          python -B -m unittest workflow_phase_review.change_trial.test_assignment
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
           python -B -m workflow_phase_review.change_trial.destination_score workflow_phase_review/change_trial/destination_measured --verify

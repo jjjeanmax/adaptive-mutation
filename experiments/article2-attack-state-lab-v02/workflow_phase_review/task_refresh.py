@@ -5,6 +5,8 @@ from threading import Lock
 from .evaluate import binding, names, natural, require, roster_index
 from .lab03_bridge import diagnose_task
 from .task_receiver import decision_digest
+from .task_assignment import Registration, issuer
+from .relation import PHASES
 
 
 def required_references(row):
@@ -27,8 +29,12 @@ class TaskRefresh:
     A digest identifies a decision within the trusted receiver log, not its author.
     """
 
-    def __init__(self, enrollment, clock):
+    def __init__(self, enrollment, clock, *, legacy_references_only=False):
         self._roster = deepcopy(enrollment)
+        self._issuer = issuer(self._roster.get('sources', {}))
+        require(not (legacy_references_only and self._issuer), 'cannot downgrade registered stream')
+        self._legacy = legacy_references_only
+        self._assignment = None
         self.key = binding(self._roster, task_bound=True)
         require(clock.domain == self.key[4], 'wrong local clock')
         self._origin, self._period, self._count, _ = roster_index(
@@ -65,12 +71,27 @@ class TaskRefresh:
                 require(names([operation_id]) and operation_id not in self._operations, 'bad operation token')
                 self._operations.add(operation_id)
             self._token, self._confirmation = operation_id, None
+            self._assignment = None
             start = self._read_time()
             self._refs = frozenset(ids)
             self._used.update(ids)
             self._start = start
             self._version += 1
             return start, self._order
+
+    def bind_assignment(self, body, evidence_id):
+        """Seal the owner's original order before external assertions enter the observer."""
+        body = deepcopy(body)
+        record = Registration.parse(body)
+        with self._lock:
+            require(not self._closed and self._assignment is None and self._issuer == body['source_id']
+                    and binding(body, task_bound=True) == self.key and body['asof_ns'] == self._start
+                    and record.token == self._token and record.version == self._version
+                    and names([evidence_id]) and evidence_id in self._refs, 'foreign or repeated registration')
+            available = self._read_time()
+            self._assignment = dict(status='verified', **record.claim(self._start, evidence_id))
+            self._bound_at = available
+            return dict(available_ns=available, order=self._order)
 
     def acknowledge(self, receipt, *, route, expected_sha256):
         """Only for the two local destinations. Route is bound to the receiver pipe, never a label."""
@@ -121,7 +142,8 @@ class TaskRefresh:
                                 phase=states[0] if states else None,
                                 deadline_ns=min(cutoff, report['valid_until_ns']) if states else None,
                                 evidence_ids=report['evidence_ids'], required=required_references(row),
-                                blockers=report['blocking'])
+                                blockers=report['blocking'], claim=row.get('operation_binding'),
+                                baseline=row.get('unbound'), cutoff=cutoff)
             # Return a separate admission record for auditing, not a handle to internal state.
             return dict(tick_ns=tick, available_ns=available, order=self._order,
                         decision_sha256=receipt['decision_sha256'])
@@ -139,6 +161,17 @@ class TaskRefresh:
                           automatic_defender_action_authorized=False)
             if data is None:
                 return dict(result, status='no_delivery')
+            if not self._legacy:
+                # This control is never read by any of the guarded output paths.
+                result['unbound_owner_phase'] = None
+                old = data['baseline']
+                if (isinstance(old, dict) and not self._closed and self._start is not None
+                        and self._start < data['tick_ns'] and natural(old.get('valid_until_ns'))
+                        and now < min(data['cutoff'], old['valid_until_ns'])
+                        and names(old.get('evidence_ids')) and old['evidence_ids']
+                        and self._refs.issuperset(old['evidence_ids'])
+                        and names(old.get('phases')) and len(old['phases']) == 1 and old['phases'][0] in PHASES):
+                    result['unbound_owner_phase'] = old['phases'][0]
             if data['phase'] is None:
                 return dict(result, status='unsupported', blocking=list(data['blockers']))
             if now >= data['deadline_ns']:
@@ -146,6 +179,10 @@ class TaskRefresh:
             result['stream_phase'] = data['phase']
             if self._closed:
                 return dict(result, status='finished')
+            if not self._legacy and (self._assignment is None or self._assignment != data['claim']
+                    or self._token != self._assignment['operation_id'] or self._bound_at >= data['tick_ns']
+                    or now >= self._start + self._roster['sources'][self._issuer]['max_age_ns']):
+                return dict(result, status='unverified_assignment')
             if (self._start is not None and self._start < data['tick_ns']
                     and self._refs.issuperset(data['required'])):
                 result['required_phase'] = data['phase']

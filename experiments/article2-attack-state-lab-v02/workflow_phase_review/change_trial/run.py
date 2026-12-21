@@ -217,7 +217,8 @@ def validate_lane(record, *, sources=SOURCES, make_events=events, start_offset_n
                 and binding(receipt, task_bound=True) == key and receipt['evidence_id'] == ref
                 and entry['source_id'] == receipt['source_id'] and arrived < cfg['origin_ns'] + TICKS*PERIOD
                 and (not messages or messages[-1][0] <= arrived), 'unexpected registration')
-        if condition == 'delayed' and body['kind'] == QUEUE and body['asof_ns'] > ledger[0]['start_ns']:
+        delay_target = body['source_id'] == 'owner' if 'owner' in sources else body['kind'] == QUEUE
+        if condition == 'delayed' and delay_target and body['asof_ns'] > ledger[0]['start_ns']:
             require(arrived >= body['asof_ns'] + 120*MS, 'delay not applied')
         inputs[ref] = {**receipt, **entry}
         messages.append((arrived, encode(event)))

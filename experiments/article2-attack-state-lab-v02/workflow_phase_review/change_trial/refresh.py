@@ -74,8 +74,9 @@ def follow(owner, clock, requests):
         results.append(dict(initial_tick_ns=issued_for, **owner.inspect()))
 
 
-def lane(path, pages, clock, boot, cfg, assignment, condition, offset, *, executor=execute):
-    owner = TaskRefresh(cfg, clock)
+def lane(path, pages, clock, boot, cfg, assignment, condition, offset, *, executor=execute,
+         legacy_references_only=True):
+    owner = TaskRefresh(cfg, clock, legacy_references_only=legacy_references_only)
     requests, accepted = Queue(), []
 
     def delivered(row, receipt):

@@ -2,6 +2,7 @@
 from .evaluate import names, natural
 from .relation import ACTIVE, ONTOLOGY, PHASE_REQUIREMENTS, PHASES
 from .task_stream import WORK_VERSION
+from .task_assignment import verified
 
 
 def support_blocks(row):
@@ -26,6 +27,8 @@ def support_blocks(row):
             or not names(refs) or not names(context_ids) or not context_ids
             or not set(context_ids) <= set(refs) or row.get('reason') != reason):
         return [*blocks, 'unsupported_singleton']
+    if ('operation_binding' in row or 'unbound' in row) and not verified(row):
+        blocks.append('invalid_operation_binding')
     code = PHASE_REQUIREMENTS.get(phase, (None, None))[1]
     if code:
         snapshot, ids = row.get('snapshot_ns'), row.get('work_evidence_ids')

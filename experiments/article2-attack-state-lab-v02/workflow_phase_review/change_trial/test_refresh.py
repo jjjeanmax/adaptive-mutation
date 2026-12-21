@@ -16,7 +16,7 @@ class RefreshTests(unittest.TestCase):
         self.clock = SimpleNamespace(domain='local', now_ns=lambda: self.now)
         self.key = ('entity', 'sid', 'epoch', 'resource', 'local', 'first')
         self.cfg = dict(binding_fields(self.key), origin_ns=0, period_ns=10, tick_count=5, end_ns=56)
-        self.owner = TaskRefresh(self.cfg, self.clock)
+        self.owner = TaskRefresh(self.cfg, self.clock, legacy_references_only=True)
 
     def enroll(self, i, start, tick, *, lost=False, token='op'):
         identity = binding_fields(self.key)
