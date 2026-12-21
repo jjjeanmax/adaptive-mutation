@@ -58,7 +58,7 @@ def audit(folder: Path, rows: list[dict], sizes=None) -> dict[str, dict]:
             _require(logs['enroll'] and isinstance(logs['enroll'][0], dict), 'missing enrollment')
             use = logs['enroll'][0].get('use')
             _require(use in ('tally', 'retain'), 'invalid enrolled use')
-            switched = case in ('switch', 'switch_invert')
+            switched = case == 'switch' or case.startswith('switch_')
             early = ('retain' if use == 'tally' else 'tally') if switched else use
             take('enroll', dict(req, use=use, mode='both', early=early))
             if 'reservation' in row:

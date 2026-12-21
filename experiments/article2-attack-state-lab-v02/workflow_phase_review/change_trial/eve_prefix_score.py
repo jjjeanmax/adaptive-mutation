@@ -10,8 +10,8 @@ from .run import digest, encode, require
 from ..evaluate import natural
 
 
-def validate(rows, frozen):
-    jobs = list(e.schedule())
+def validate(rows, frozen, *, design=e):
+    jobs = list(design.schedule())
     require(len(rows) == len(frozen) == len(jobs)*2, 'missing measurements')
     clock = rows[0]['clock']
     previous = -1
@@ -24,7 +24,7 @@ def validate(rows, frozen):
             prefix = {k:v for k,v in r.items() if k not in ('closing_ns','closed_ns','attempts','undelivered')}
             prefix['parts'] = r['parts'][:1]
             require(encode(prefix) == encode(frozen[2*i+lane]), 'edited prefix')
-            require(r['plan'] == e.PLAN and r['clock'] == clock and r['block'] == block and r['pair'] == i
+            require(r['plan'] == design.PLAN and r['clock'] == clock and r['block'] == block and r['pair'] == i
                     and r['lane'] == lane and r['request']['resource'] == resource and r['condition'] == case
                     and r['policy'] == policy and r['start_ns'] == start and r['admitted_ns'] == admitted
                     and r['closing_ns'] == closing and r['closed_ns'] == closed, 'unexpected schedule')
@@ -39,7 +39,7 @@ def validate(rows, frozen):
             tick = r['tick_ns']
             require(tick >= start + 100*e.p.MS and tick > group[-1]['available_ns'], 'premature tick')
             chain.extend([tick, r['issued_ns'], r['received_ns']])
-            require(encode(e.decide(group, lane, tick)) == encode(r['decision']), 'prediction did not reproduce')
+            require(encode(design.decide(group, lane, tick)) == encode(r['decision']), 'prediction did not reproduce')
         for j in (0, 1):
             for r in group:
                 if len(r['attempts']) <= j:
@@ -90,10 +90,10 @@ def collisions(controls, truth):
             for key, cells in partitions.items()}
 
 
-def score(folder):
+def score(folder, *, design=e):
     rows = s.read(folder/'raw.jsonl')
-    validate(rows, s.read(folder/'frozen.jsonl'))
-    truth = audit(folder, rows, sizes=[(2, job[1]) for job in e.schedule()])
+    validate(rows, s.read(folder/'frozen.jsonl'), design=design)
+    truth = audit(folder, rows, sizes=[(2, job[1]) for job in design.schedule()])
     controls = [r for r in rows if r['policy'] == 'control']
     require(all(len(r['parts']) == 3 for r in controls), 'missing control outcome')
 
@@ -115,7 +115,7 @@ def score(folder):
 
     files = sorted(folder.glob('*.jsonl'))
     require(len(files) == 8, 'expected eight logs')
-    return dict(plan=e.PLAN, sha256={f.name:digest(f.read_bytes()) for f in files},
+    return dict(plan=design.PLAN, sha256={f.name:digest(f.read_bytes()) for f in files},
                 tasks=len(rows), sessions=len(rows)//2, actual_full_control=len(controls),
                 local_receipt_ns=durations([r['received_ns']-r['start_ns'] for r in rows]),
                 compute_ns=durations([r['issued_ns']-r['tick_ns'] for r in rows]),
@@ -124,7 +124,7 @@ def score(folder):
                 all=measurements(rows), exploratory_limits=collisions(controls, truth),
                 stable=measurements([r for r in rows if not r['condition'].startswith('switch')]),
                 switched=measurements([r for r in rows if r['condition'].startswith('switch')]),
-                by_case={c:measurements([r for r in rows if r['condition']==c]) for c in e.CASES},
+                by_case={c:measurements([r for r in rows if r['condition']==c]) for c in design.CASES},
                 independently_labelled_attack_phases=0)
 
 

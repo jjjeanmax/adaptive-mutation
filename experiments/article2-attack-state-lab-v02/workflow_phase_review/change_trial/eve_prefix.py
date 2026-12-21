@@ -19,16 +19,18 @@ def schedule():
     yield from jobs
 
 
-def decide(pair, lane, tick):
+def decide(pair, lane, tick, *, adapter=None):
     row = pair[lane]
     case, record, probe = row['condition'], row['reservation'], row['probe']
-    if case.endswith('invert'):
+    if adapter is not None:
+        record, probe = adapter(pair, lane)
+    elif case.endswith('invert'):
         record = dict(record, stream={'count': 'buffer', 'buffer': 'count'}[record['stream']])
-    if case == 'missing':
+    elif case == 'missing':
         record = None
-    if case == 'foreign':
+    elif case == 'foreign':
         probe = pair[1-lane]['probe']
-    if case == 'lost':
+    elif case == 'lost':
         probe = None
     first = row['parts'][0]
     return process(row['request'], record, probe, first=first['sink'], start=row['start_ns'],
@@ -40,13 +42,14 @@ def authorized(row, now):
     return permits_continuation(row, now, p.BUDGET)
 
 
-def collect(folder, source, receiver, probe):
+def collect(folder, source, receiver, probe, *, design=None):
     ident = uuid4().hex
     domain = ('QPC/' if sys.platform == 'win32' else 'CLOCK_MONOTONIC/') + ident
     now = run.local_clock(domain, ident).now_ns
     folder.mkdir(exist_ok=False)
     with (folder / 'raw.jsonl').open('xb') as log, (folder / 'frozen.jsonl').open('xb') as frozen:
-        for i, (block, count, case, resource, policy) in enumerate(schedule()):
+        jobs = design.schedule() if design else schedule()
+        for i, (block, count, case, resource, policy) in enumerate(jobs):
             session = uuid4().hex
             tasks, ops = [[uuid4().hex for _ in range(2)] for _ in range(2)]
             start = now()
@@ -60,7 +63,7 @@ def collect(folder, source, receiver, probe):
                 require(req['task'] == tasks[lane] and req['operation'] == ops[lane]
                         and req['resource'] == resource and req['session'] == session, 'wrong enrollment')
                 first = p.send_part(dict(request=req, policy='control'), 1, now, source, receiver)
-                rows.append(dict(plan=PLAN, clock=domain, block=block, pair=i, lane=lane, condition=case,
+                rows.append(dict(plan=design.PLAN if design else PLAN, clock=domain, block=block, pair=i, lane=lane, condition=case,
                                  mode='both', policy=policy, request=req, reservation=result['reservations'][lane],
                                  start_ns=start, admitted_ns=admitted, parts=[first]))
             for row in rows:
@@ -71,7 +74,7 @@ def collect(folder, source, receiver, probe):
             run.wait_until(now, start + 100*p.MS)
             for lane, row in enumerate(rows):
                 tick = now()
-                wire = run.encode(decide(rows, lane, tick))
+                wire = run.encode((design.decide if design else decide)(rows, lane, tick))
                 issued = now()
                 decision = run.parse(wire)
                 received = now()
