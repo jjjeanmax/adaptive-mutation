@@ -6,7 +6,7 @@ from .evaluate import binding, names, natural, require, roster_index
 from .lab03_bridge import diagnose_task, read_execution
 from .task_receiver import decision_digest
 from .task_assignment import Registration, execution_issuer, issuer
-from .task_mandate import CHECK, GRANT, Mandates, mandate_issuer
+from .task_mandate import CHECK, GRANT, REVIEW, Mandates, mandate_issuer
 from .task_replay import QUEUE, TaskWorkSnapshots, read_observation
 from .relation import PHASES
 
@@ -134,8 +134,9 @@ class TaskRefresh:
     def observe_scope(self, evidence_id, source_id, body):
         """Record trusted scope evidence on the owner clock, separately from decisions.
 
-        A grant belongs to the next version, before advance. The lookup and
-        queue belong to the running token. The earliest receipt is immutable.
+        A grant belongs to the next version, before advance. The lookup,
+        optional review and queue belong to the running token. The earliest
+        receipt is immutable.
         """
         body = deepcopy(body)
         with self._lock:
@@ -147,7 +148,7 @@ class TaskRefresh:
             self._scope_conflict = True
             event = read_observation(self.key, self._roster['sources'], True, evidence_id, source_id,
                                      body, now, measured_work=True)
-            require(event.kind in (GRANT, CHECK, QUEUE), 'expected grant, lookup or queue')
+            require(event.kind in (GRANT, CHECK, REVIEW, QUEUE), 'expected grant, lookup, review or queue')
             previous = self._scope.get(evidence_id)
             if previous:
                 require(previous['body'] == body, 'conflicting scope receipt')
@@ -161,7 +162,7 @@ class TaskRefresh:
                 version = self._version
                 require(self._token is not None and evidence_id in self._refs and event.start_ns >= self._start,
                         'unregistered or earlier scope receipt')
-                if event.kind == CHECK:
+                if event.kind in (CHECK, REVIEW):
                     require(body['operation_id'] == self._token and body['operation_version'] == version,
                             'foreign operation lookup')
             if event.kind == QUEUE:
@@ -178,11 +179,13 @@ class TaskRefresh:
 
     def _scope_proofs(self, row):
         refs, work = row.get('mandate_evidence_ids'), row.get('work_evidence_ids')
-        if (self._scope_conflict or not names(refs) or len(refs) != 2 or not names(work) or len(work) != 1
+        review = self._scope_index.get((self._version, REVIEW))
+        kinds = (GRANT, CHECK, REVIEW) if review else (GRANT, CHECK)
+        if (self._scope_conflict or not names(refs) or len(refs) != len(kinds) or not names(work) or len(work) != 1
                 or not self._refs.issuperset(refs + work)):
             return None
-        ids = [self._scope_index.get((self._version, kind)) for kind in (GRANT, CHECK, QUEUE)]
-        if set(ids[:2]) != set(refs) or ids[-1:] != work:
+        ids = [self._scope_index.get((self._version, kind)) for kind in (*kinds, QUEUE)]
+        if set(ids[:-1]) != set(refs) or ids[-1:] != work:
             return None
         return [self._scope[ref] for ref in ids]
 
@@ -244,6 +247,7 @@ class TaskRefresh:
                                 evidence_ids=report['evidence_ids'], required=required_references(row),
                                 blockers=report['blocking'], claim=row.get('operation_binding'),
                                 execution_ref=ref, scope_queue=scope[-1]['evidence_id'] if scope else None,
+                                scope_review=self._scope_index.get((self._version, REVIEW)),
                                 baseline=row.get('unbound'), cutoff=cutoff)
             # Return a separate admission record for auditing, not a handle to internal state.
             return dict(tick_ns=tick, available_ns=available, order=self._order,
@@ -283,8 +287,11 @@ class TaskRefresh:
             if self._service and (not registered or self._execution_conflict
                                   or data['execution_ref'] not in self._executions):
                 return dict(result, status='unverified_execution')
+            # A newly received review (including a revocation) retires the
+            # previous evidence bundle immediately, even before the next tick.
             if self._mandate and data['phase'] == 'q0' and (
                     self._scope_conflict or not self._refs.issuperset(data['evidence_ids'])
+                    or data['scope_review'] != self._scope_index.get((self._version, REVIEW))
                     or data['scope_queue'] != self._scope_index.get((self._version, QUEUE))):
                 return dict(result, status='unverified_mandate')
             result['stream_phase'] = data['phase']

@@ -35,7 +35,7 @@ def support_blocks(row):
         claim = row.get('operation_binding')
         code = row.get('mandate_code')
         if (phase != 'q0' or context != list(PHASES) or row.get('mandate_status') != 'within_mandate'
-                or code not in ('A', 'B') or not names(ids) or len(ids) != 2 or not set(ids) <= set(context_ids)
+                or code not in ('A', 'B') or not names(ids) or len(ids) not in (2, 3) or not set(ids) <= set(context_ids)
                 or not isinstance(claim, dict) or claim.get('evidence_id') in ids
                 or row.get('execution_evidence_id') in ids or row.get('execution_evidence_id') not in context_ids):
             return [*blocks, 'unsupported_mandate']

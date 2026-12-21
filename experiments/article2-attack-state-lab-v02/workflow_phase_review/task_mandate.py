@@ -7,13 +7,15 @@ from .task_assignment import execution_issuer
 
 GRANT = 'task_resource_grant'
 CHECK = 'task_grant_lookup'
+REVIEW = 'task_grant_review'
 TYPES = {GRANT, CHECK}
+REVOCABLE = TYPES | {REVIEW}
 CODES = {'directory': 'A', 'file': 'B'}
 
 
 def mandate_issuer(sources):
-    ids = [sid for sid, spec in sources.items() if TYPES.intersection(spec['kinds'])]
-    require(not ids or (len(ids) == 1 and set(sources[ids[0]]['kinds']) == TYPES
+    ids = [sid for sid, spec in sources.items() if REVOCABLE.intersection(spec['kinds'])]
+    require(not ids or (len(ids) == 1 and set(sources[ids[0]]['kinds']) in (TYPES, REVOCABLE)
                         and execution_issuer(sources)
                         and sum(p['kinds'] == ['task_queue_snapshot'] for p in sources.values()) == 1
                         and not any('task_active_operation_snapshot' in p['kinds'] for p in sources.values())),
@@ -33,7 +35,7 @@ class Scope:
         version = body.get('operation_version')
         kind = body.get('resource_kind')
         require(names([token]) and natural(version) and version > 0 and kind in ('directory', 'file')
-                and (body['kind'] != CHECK or names([body.get('operation_id')])),
+                and (body['kind'] == GRANT or names([body.get('operation_id')])),
                 'invalid scope or operation version')
         return cls(token, version, kind)
 
@@ -51,10 +53,26 @@ def compare_scope(grant, check, claim, tick):
     return 'registered'
 
 
+def review_status(check, review, snapshot, tick):
+    """A positive review cannot cover a newer work observation."""
+    if review is not None:
+        if (review.scope != check.scope or review.work_token != check.work_token
+                or not check.available_ns <= review.start_ns <= review.available_ns < tick):
+            return 'review_mismatch'
+        if review.revoked:
+            return 'revoked_mandate'
+        if tick >= review.end_ns:
+            return 'expired_review'
+    if snapshot is None or (review or check).start_ns < snapshot:
+        return 'stale_scope_check'
+    return 'registered'
+
+
 class Mandates:
     """Immutable versioned mandates under an explicit unique-ticket contract per task."""
 
-    def __init__(self):
+    def __init__(self, *, revocable=False):
+        self.revocable = revocable
         self.by_version = {}
         self.tickets = {}
         self.conflicts = set()
@@ -82,6 +100,11 @@ class Mandates:
         status = compare_scope(grant, check, claim, row['tick_ns'])
         if self.conflicts:
             status = 'conflicting_mandate'
+        if status == 'registered' and self.revocable:
+            review = current.get(REVIEW)
+            status = review_status(check, review, row['snapshot_ns'], row['tick_ns'])
+            if status == 'registered' and review is not None:
+                row['valid_until_ns'] = min(row['valid_until_ns'], review.end_ns)
         if status == 'registered':
             code = CODES[grant.scope.resource]
             if (row['queue_status'] != 'complete_census' or len(row['work_evidence_ids']) != 1
@@ -105,7 +128,7 @@ def verify_scope(key, sources, row, proofs):
     from .task_replay import QUEUE, read_observation
     from workflow_queue_lineage.method import TARGET_DEPTH
 
-    if not isinstance(proofs, (tuple, list)) or len(proofs) != 3:
+    if not isinstance(proofs, (tuple, list)) or len(proofs) not in (3, 4):
         return False
     facts = {}
     try:
@@ -115,13 +138,19 @@ def verify_scope(key, sources, row, proofs):
             fact = read_observation(key, sources, True, record['evidence_id'], record['source_id'],
                                     record['body'], record['available_ns'], measured_work=True)
             facts[fact.kind] = fact
-        if set(facts) != TYPES | {QUEUE}:
+        if len(facts) != len(proofs) or set(facts) not in (TYPES | {QUEUE}, REVOCABLE | {QUEUE}):
             return False
         grant, check, queue = (facts[k] for k in (GRANT, CHECK, QUEUE))
         claim, tick, expiry = row['operation_binding'], row['tick_ns'], row['valid_until_ns']
+        authority = mandate_issuer(sources)
+        if REVIEW in sources[authority]['kinds']:
+            review = facts.get(REVIEW)
+            if (review_status(check, review, queue.start_ns, tick) != 'registered'
+                    or review is not None and (review.source_id != authority or expiry > review.end_ns)):
+                return False
         if not (compare_scope(grant, check, claim, tick) == 'registered'
-                and grant.source_id == check.source_id == mandate_issuer(sources)
-                and sorted([grant.evidence_id, check.evidence_id]) == row['mandate_evidence_ids']
+                and grant.source_id == check.source_id == authority
+                and sorted(f.evidence_id for f in facts.values() if f.kind != QUEUE) == row['mandate_evidence_ids']
                 and row['work_evidence_ids'] == [queue.evidence_id]
                 and queue.census.complete and len(queue.census.items) == 1
                 and claim['asof_ns'] <= queue.start_ns == row['snapshot_ns']

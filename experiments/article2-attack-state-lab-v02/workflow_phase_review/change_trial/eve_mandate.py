@@ -44,7 +44,9 @@ def entitlement(key, call):
 
 
 def install(observers, key, grant, begin, current, now):
-    s.feed(observers['scoped'], entitlement(key, grant), grant['arrived_ns'])
+    for obs in observers.values():
+        if obs.mandates is not None:
+            s.feed(obs, entitlement(key, grant), grant['arrived_ns'])
     r = begin['reply']
     # The same routine assertion regardless of the grant or the operation.
     facts = s.assertions(key, r['operation'], r['version'], begin['sent_ns'], 'q0', 'healthy')
@@ -128,20 +130,21 @@ class Ledger:
     call = s.Peer.call
     archive = s.Peer.archive
     outcomes = False
+    script_name = 'eve_mandate_peer.py'
 
     def __init__(self, stack, client):
         self.folder = '.lab02-mandate-' + uuid4().hex
         self.sftp = stack.enter_context(client.open_sftp())
         self.sftp.get_channel().settimeout(12)
         self.sftp.mkdir(self.folder, mode=0o700)
-        name = self.folder + '/eve_mandate_peer.py'
-        data = Path(__file__).with_name('eve_mandate_peer.py').read_bytes().replace(b'\r\n', b'\n')
+        name = self.folder + '/' + self.script_name
+        data = Path(__file__).with_name(self.script_name).read_bytes().replace(b'\r\n', b'\n')
         with self.sftp.file(name, 'wx') as script:
             script.write(data)
         with self.sftp.file(name, 'rb') as script:
             require(script.read() == data, 'wrong ledger program')
         self.pipe, self.out, self.err = client.exec_command(
-            f'cd {self.folder} && umask 077 && python3 -I -B -u eve_mandate_peer.py', timeout=12)
+            f'cd {self.folder} && umask 077 && python3 -I -B -u {self.script_name}', timeout=12)
         stack.callback(self.pipe.close)
 
 
