@@ -1,0 +1,212 @@
+{
+  "budget_ns": 250000000,
+  "by_mode": {
+    "duplicate": {
+      "delivery_ns": {
+        "max_ns": 108342000,
+        "median_ns": 99006850.0,
+        "min_ns": 41468400,
+        "n": 64,
+        "p95_nearest_rank_ns": 107145100
+      },
+      "outcomes": {
+        "direct": {
+          "accepted_correct": 0,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 32,
+          "withheld_incorrect": 32
+        },
+        "local": {
+          "accepted_correct": 32,
+          "accepted_incorrect": 32,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        },
+        "registry": {
+          "accepted_correct": 0,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 32,
+          "withheld_incorrect": 32
+        }
+      },
+      "reasons": {
+        "direct": {
+          "operation_conflict": 64
+        },
+        "local": {
+          "current": 64
+        },
+        "registry": {
+          "operation_conflict": 64
+        }
+      }
+    },
+    "healthy": {
+      "delivery_ns": {
+        "max_ns": 109508200,
+        "median_ns": 99368550.0,
+        "min_ns": 81348700,
+        "n": 64,
+        "p95_nearest_rank_ns": 108345200
+      },
+      "outcomes": {
+        "direct": {
+          "accepted_correct": 64,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        },
+        "local": {
+          "accepted_correct": 64,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        },
+        "registry": {
+          "accepted_correct": 64,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        }
+      },
+      "reasons": {
+        "direct": {
+          "current": 64
+        },
+        "local": {
+          "current": 64
+        },
+        "registry": {
+          "current": 64
+        }
+      }
+    },
+    "missing": {
+      "delivery_ns": {
+        "max_ns": 108047900,
+        "median_ns": 96640750.0,
+        "min_ns": 72397600,
+        "n": 64,
+        "p95_nearest_rank_ns": 106902100
+      },
+      "outcomes": {
+        "direct": {
+          "accepted_correct": 0,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 64,
+          "withheld_incorrect": 0
+        },
+        "local": {
+          "accepted_correct": 64,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        },
+        "registry": {
+          "accepted_correct": 64,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        }
+      },
+      "reasons": {
+        "direct": {
+          "readback_missing": 64
+        },
+        "local": {
+          "current": 64
+        },
+        "registry": {
+          "current": 64
+        }
+      }
+    },
+    "swap": {
+      "delivery_ns": {
+        "max_ns": 139817600,
+        "median_ns": 102913450.0,
+        "min_ns": 87178700,
+        "n": 64,
+        "p95_nearest_rank_ns": 108301600
+      },
+      "outcomes": {
+        "direct": {
+          "accepted_correct": 0,
+          "accepted_incorrect": 0,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 64
+        },
+        "local": {
+          "accepted_correct": 0,
+          "accepted_incorrect": 64,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        },
+        "registry": {
+          "accepted_correct": 0,
+          "accepted_incorrect": 64,
+          "expired": 0,
+          "late": 0,
+          "withheld_correct": 0,
+          "withheld_incorrect": 0
+        }
+      },
+      "reasons": {
+        "direct": {
+          "readback_foreign_or_invalid": 64
+        },
+        "local": {
+          "current": 64
+        },
+        "registry": {
+          "current": 64
+        }
+      }
+    }
+  },
+  "collector": "fcc057cc12f06d1fad75b256ffc052b480cb394f",
+  "delivery_ns": {
+    "max_ns": 139817600,
+    "median_ns": 102394700.0,
+    "min_ns": 41468400,
+    "n": 256,
+    "p95_nearest_rank_ns": 107648900
+  },
+  "pins": {
+    "calls.jsonl": "dfc64951e01debaf7e3baa6b83cfc620e3b71792904288f4543e96cb9f2b54b0",
+    "clock.json": "c8887a189e39cb9eab06b0644acbda729046e9f1ac4b06d8e45c1f9dae7636ed",
+    "journal.jsonl": "9f34cb152223743439c89d393437e181851b355cefbd3cdbbfe77fcb9b8e7dd5",
+    "ticks.jsonl": "4034f39a6df8d9ecc9621b8f88ad52bb450e7ee23d7869d087ab6a1bc462d00f"
+  },
+  "plan": "dfe9faf0110585068bf2239e26f607753f7e9006",
+  "scope": "task to operation binding under simulated adapter faults, no attack labels",
+  "workload": {
+    "calls": 1664,
+    "operations": 256,
+    "reads": 768,
+    "sessions": 64,
+    "tasks": 128
+  }
+}
