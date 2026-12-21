@@ -5,12 +5,16 @@ on:
       - "experiments/article2-attack-state-lab-v02/**"
       - "analyses/article_chain_20261221/*scope_renewal*"
       - "analyses/article_chain_20261221/*early_end*"
+      - "analyses/article_chain_20261221/*probe_results*"
+      - "analyses/article_chain_20261221/*recheck_results*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
       - "experiments/article2-attack-state-lab-v02/**"
       - "analyses/article_chain_20261221/*scope_renewal*"
       - "analyses/article_chain_20261221/*early_end*"
+      - "analyses/article_chain_20261221/*probe_results*"
+      - "analyses/article_chain_20261221/*recheck_results*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -70,6 +74,10 @@ jobs:
           python -B ../../analyses/article_chain_20261221/verify_early_end.py --verify
           python -B -m unittest workflow_phase_review.change_trial.test_eve_probe workflow_phase_review.change_trial.test_task_retirement workflow_phase_review.change_trial.test_probe_journal workflow_phase_review.change_trial.test_probe_score
           python -B -m workflow_phase_review.change_trial.eve_probe_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_probe_results.py --verify
+          python -B -m unittest workflow_phase_review.change_trial.test_recheck_journal workflow_phase_review.change_trial.test_recheck_score workflow_phase_review.test_work_renewal
+          python -B -m workflow_phase_review.change_trial.eve_recheck_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_recheck_results.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
