@@ -4,7 +4,8 @@ cd "$(dirname "$0")"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 ROOT="results/r07_${STAMP}"
 mkdir -p "$ROOT"
-exec > >(tee "$ROOT/pipeline.log") 2>&1
+# Wait for the log writer to close before archiving the result directory.
+(
 if [ ! -d .venv ]; then python3 -m venv .venv; fi
 source .venv/bin/activate
 python -m pip install -r requirements-lock.txt
@@ -16,6 +17,7 @@ python3 r07_train.py --dataset "$ROOT/telemetry.jsonl" --output "$ROOT/evaluatio
  cd "$ROOT"
  sha256sum telemetry.jsonl console_report.json environment.txt evaluation/report.json evaluation/predictions.csv evaluation/manifest.json evaluation/models.joblib evaluation/run.log > SHA256SUMS
 )
+) 2>&1 | tee "$ROOT/pipeline.log"
 tar -czf "results/r07_${STAMP}.tar.gz" -C results "r07_${STAMP}"
 echo "RESULT_DIR=$ROOT"
 echo "ARCHIVE=results/r07_${STAMP}.tar.gz"
