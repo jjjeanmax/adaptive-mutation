@@ -62,7 +62,7 @@ def reproduce(public, calls, reader, journal, predictions, frozen, *, protocol=N
         nonce = actual['nonce']
         require(nonce not in nonces and row['peer']==peer and actual['seq']==seq[peer]
                 and equal(dict(request,nonce=nonce),row['request']) and equal(row['reply'],actual)
-                and all(actual[k]==v for k,v in request.items() if k not in ('data','approved','alternate')),
+                and trial.echoed(request,actual,peer,protocol),
                 'wrong call, reply or channel')
         nonces.add(nonce)
         mark(row['sent_ns'])
@@ -83,7 +83,8 @@ def reproduce(public, calls, reader, journal, predictions, frozen, *, protocol=N
     except StopIteration:
         raise ValueError('incomplete stream') from None
     end = object()
-    require(all(next(it,end) is end for it in (*streams.values(),times)) and len(ends)==384, 'extra records')
+    require(all(next(it,end) is end for it in (*streams.values(),times))
+            and len(ends)==4*getattr(protocol,'SESSIONS',96), 'extra records')
     return ends
 
 

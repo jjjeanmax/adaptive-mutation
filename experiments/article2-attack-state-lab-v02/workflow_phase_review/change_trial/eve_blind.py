@@ -17,13 +17,14 @@ SCOPE = ('session','task','version','operation','resource')
 
 class Consumer(m.Ledger):
     script_name = 'eve_blind_peer.py'
+    sessions = 96
 
     def public(self):
         def read():
             raw = self.out.readline(2048)
             require(raw.endswith('\n'), 'missing public enrollment')
             return run.parse(raw.encode())
-        jobs = [read() for _ in range(96)]
+        jobs = [read() for _ in range(self.sessions)]
         pin = read()
         require(set(pin)=={'truth_sha256'} and len(pin['truth_sha256'])==64, 'missing commitment')
         return jobs, pin['truth_sha256']
@@ -38,16 +39,21 @@ class Consumer(m.Ledger):
                 (folder/name).write_bytes(data)
 
 
-def enroll(jobs):
-    require(len(jobs)==96 and len({j['session'] for j in jobs})==96
-            and len({t for j in jobs for t in j['tasks']})==192, 'duplicate enrollment')
+def enroll(jobs, size=96):
+    require(len(jobs)==size and len({j['session'] for j in jobs})==size
+            and len({t for j in jobs for t in j['tasks']})==2*size, 'duplicate enrollment')
     for job in jobs:
         require(set(job)==set(PUBLIC) and job['resource'] in ('directory','file') and len(job['tasks'])==2,
                 'unexpected input to coordinator')
 
 
+def echoed(request, answer, peer, protocol):
+    skip = getattr(protocol, 'PRIVATE_FIELDS', ('data','approved','alternate')) if peer=='consumer' else ()
+    return all(answer[k]==v for k,v in request.items() if k not in skip)
+
+
 def perform(jobs, call, now, save, *, protocol=None):
-    enroll(jobs)
+    enroll(jobs,getattr(protocol,'SESSIONS',96))
     for job in jobs:
         keys = [dict(session=job['session'], task=t) for t in job['tasks']]
         for version in (1,2):
@@ -98,7 +104,7 @@ def execute(folder, dmz, internal, *, protocol=None, registry=None):
         if protocol:
             channels['registry'] = protocol.Registry(stack,registry)
         jobs, pin = consumer.public()
-        enroll(jobs)
+        enroll(jobs,getattr(protocol,'SESSIONS',96))
         plan = protocol.PLAN if protocol else PLAN
         (folder/'public.json').write_bytes(run.encode(dict(jobs=jobs,truth_sha256=pin,plan=plan,domain=domain)))
         print('committed assignments',pin,flush=True)
@@ -111,8 +117,7 @@ def execute(folder, dmz, internal, *, protocol=None, registry=None):
                 sent = timer()
                 answer = channels[peer].call(request)
                 row = dict(peer=peer,request=request,reply=answer,sent_ns=sent,arrived_ns=timer())
-                require(all(answer[k]==v for k,v in request.items() if k not in ('data','approved','alternate')),
-                        'channel mismatch')
+                require(echoed(request,answer,peer,protocol),'channel mismatch')
                 calls.write(run.encode(row))
                 return row
 
