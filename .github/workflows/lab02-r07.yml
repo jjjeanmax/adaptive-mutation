@@ -46,6 +46,8 @@ jobs:
           python -B -m workflow_phase_review.change_trial.eve_forecast workflow_phase_review/change_trial/eve_forecast_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_eve_purpose workflow_phase_review.change_trial.test_eve_purpose_archive
           python -B -m workflow_phase_review.change_trial.eve_purpose_score workflow_phase_review/change_trial/eve_purpose_measured --verify
+          python -B -m unittest workflow_phase_review.change_trial.test_eve_neighbor
+          python -B -m workflow_phase_review.change_trial.eve_neighbor_score workflow_phase_review/change_trial/eve_neighbor_measured --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score

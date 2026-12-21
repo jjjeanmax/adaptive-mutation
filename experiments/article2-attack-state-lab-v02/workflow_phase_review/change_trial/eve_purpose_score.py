@@ -14,28 +14,35 @@ def read(path):
     return [run.parse(x) for x in path.read_bytes().splitlines()]
 
 
-def validate(rows, frozen):
-    require(len(rows) == len(frozen) == len(list(p.schedule())) * 2, 'missing measurements')
+def validate(rows, frozen, *, design=None):
+    protocol = design or p
+    expected_n = sum(design.GROUPS[g][0] if design else 2 for g, *_ in protocol.schedule())
+    require(len(rows) == len(frozen) == expected_n, 'missing measurements')
     last = -1
     clock = rows[0]['clock']
-    for index, (block, case, resource, policy) in enumerate(p.schedule()):
-        pair = rows[index*2:index*2+2]
+    offset = 0
+    for index, (block, case, resource, policy) in enumerate(protocol.schedule()):
+        size = design.GROUPS[block][0] if design else 2
+        pair = rows[offset:offset+size]
         reservations = [row['reservation'] for row in pair]
         start, admitted, closing, closed = (pair[0][f] for f in ('start_ns', 'admitted_ns','closing_ns','closed_ns'))
         require(start > last, 'pair overlap')
         chain = [start, admitted]
         for lane, row in enumerate(pair):
             prefix = {k:v for k,v in row.items() if k not in ('closing_ns','closed_ns','attempts','parts','undelivered')}
-            require(run.encode(prefix) == run.encode(frozen[2*index+lane]), 'edited decision')
-            require(row['plan'] == p.PLAN and row['condition'] == case and row['block'] == block
-                    and row['mode'] == p.placement(case) and row['clock'] == clock and row['policy'] == policy
+            require(run.encode(prefix) == run.encode(frozen[offset+lane]), 'edited decision')
+            require(row['plan'] == protocol.PLAN and row['condition'] == case and row['block'] == block
+                    and row['mode'] == protocol.placement(case) and row['clock'] == clock and row['policy'] == policy
                     and row['lane'] == lane and row['pair'] == index and row['request']['resource'] == resource
                     and row['start_ns'] == start and row['admitted_ns'] == admitted
                     and row['closing_ns'] == closing and row['closed_ns'] == closed, 'unexpected schedule')
             chain.extend([row['asked_ns'], row['available_ns']])
-            record, answer = p.observed(reservations, lane, case, row['probe'])
-            expected = p.judge(row['request'], record, answer, row['challenge'], start, admitted, row['asked_ns'],
-                               row['available_ns'], row['tick_ns'])
+            if design:
+                expected = design.decide(pair, lane, row['tick_ns'])
+            else:
+                record, answer = p.observed(reservations, lane, case, row['probe'])
+                expected = p.judge(row['request'], record, answer, row['challenge'], start, admitted, row['asked_ns'],
+                                   row['available_ns'], row['tick_ns'])
             require(run.encode(expected) == run.encode(row['decision']), 'estimate replay mismatch')
             require(len(row['attempts']) == min(3,len(row['parts'])+1)
                     and (('undelivered' in row) == (row['attempts'][-1]['status'] == 'expired_after_read')),
@@ -51,7 +58,7 @@ def validate(rows, frozen):
                 at = attempt['at_ns']
                 chain.append(at)
                 if i == 0:
-                    require(at > pair[1]['received_ns'], 'early attempt')
+                    require(at > pair[-1]['received_ns'], 'early attempt')
                 if not p.authorized(row, at):
                     require(attempt['status'] == 'held' and i == len(row['parts']), 'unapproved access')
                     continue
@@ -67,6 +74,7 @@ def validate(rows, frozen):
         chain.extend([closing, closed])
         require(all(natural(t) for t in chain) and chain == sorted(chain), 'invalid causal chronology')
         last = closed
+        offset += size
 
 
 def late(row):
