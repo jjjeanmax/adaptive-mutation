@@ -56,12 +56,12 @@ def authorized(row, now):
                               row['start_ns'] + BUDGET, now))
 
 
-def send_part(row, part, now, source, receiver):
+def send_part(row, part, now, source, receiver, *, check=authorized):
     req = row['request']
     query = {key: req[key] for key in ('session', 'task', 'operation', 'resource')}
     query.update(nonce=uuid4().hex, part=part)
     started = now()
-    if not authorized(row, started):
+    if not check(row, started):
         return dict(started_ns=started, status='held')
     response = source.call(query)
     data = response.pop('data')
@@ -69,7 +69,7 @@ def send_part(row, part, now, source, receiver):
     require(response['role'] == 'source' and response['sha256'] == run.digest(bytes.fromhex(data))
             and all(response[k] == v for k, v in query.items()), 'source identity or content mismatch')
     sent = now()
-    if not authorized(row, sent):
+    if not check(row, sent):
         return dict(started_ns=started, source=response, read_ns=read, sent_ns=sent, status='expired_after_read')
     receipt = receiver.call(dict(op='deliver', **req, nonce=query['nonce'], part=part, data=data))
     end = now()
@@ -150,9 +150,9 @@ def collect(folder, source, receiver, probe, design=None):
 class Peer:
     call = Guest.call
 
-    def __init__(self, stack, client, sftp, work, name):
+    def __init__(self, stack, client, sftp, work, name, *, prefix=False):
         require(name in ('peer', 'probe'), 'invalid profile')
-        filename = 'eve_purpose_' + name + '.py'
+        filename = ('eve_prefix_' if prefix else 'eve_purpose_') + name + '.py'
         data = Path(__file__).with_name(filename).read_bytes().replace(b'\r\n', b'\n')
         location = work + '/' + filename
         with sftp.file(location, 'wx') as script:
@@ -169,7 +169,7 @@ class Peer:
                 and self.out.channel.recv_exit_status() == 0, 'peer exit failure')
 
 
-def execute(folder, dmz, internal, *, design=None):
+def execute(folder, dmz, internal, *, design=None, prefix_trial=None):
     """Both SSH clients must already be authenticated with independently pinned host keys."""
     require(dmz.get_transport().get_remote_server_key() != internal.get_transport().get_remote_server_key(),
             'shared key across guests')
@@ -179,10 +179,13 @@ def execute(folder, dmz, internal, *, design=None):
         files.get_channel().settimeout(12)
         work = '.lab02-use-' + uuid4().hex
         files.mkdir(work, mode=0o700)
-        receiver = Peer(stack, internal, files, work, 'peer')
-        probe = Peer(stack, internal, files, work, 'probe')
+        receiver = Peer(stack, internal, files, work, 'peer', prefix=prefix_trial is not None)
+        probe = Peer(stack, internal, files, work, 'probe', prefix=prefix_trial is not None)
         print(source.folder, work, flush=True)
-        collect(folder, source, receiver, probe, design)
+        if prefix_trial is None:
+            collect(folder, source, receiver, probe, design)
+        else:
+            prefix_trial(folder, source, receiver, probe)
         probe.finish()
         receiver.finish()
         source.archive(folder / 'source.jsonl')
