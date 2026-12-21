@@ -19,6 +19,7 @@ on:
       - "analyses/article_chain_20261221/*product*"
       - "analyses/article_chain_20261221/*recipients*"
       - "analyses/article_chain_20261221/*hidden_risk*"
+      - "analyses/article_chain_20261221/*prefix_caps*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
@@ -39,6 +40,7 @@ on:
       - "analyses/article_chain_20261221/*product*"
       - "analyses/article_chain_20261221/*recipients*"
       - "analyses/article_chain_20261221/*hidden_risk*"
+      - "analyses/article_chain_20261221/*prefix_caps*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -131,6 +133,7 @@ jobs:
           python -B -m workflow_phase_review.change_trial.eve_output_score --verify
           python -B ../../analyses/article_chain_20261221/verify_recipients.py --verify
           python -B ../../analyses/article_chain_20261221/verify_hidden_risk.py --verify
+          python -B ../../analyses/article_chain_20261221/verify_prefix_caps.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
