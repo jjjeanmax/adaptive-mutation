@@ -32,7 +32,7 @@ def requests():
     while line := sys.stdin.buffer.readline(MAX_LINE + 1):
         require(len(line) <= MAX_LINE and line.endswith(b'\n'))
         req = json.loads(line.decode('utf-8'), object_pairs_hook=unique_fields)
-        require(isinstance(req, dict) and req.get('op') in ('begin', 'current', 'read', 'close'))
+        require(isinstance(req, dict) and req.get('op') in ('begin', 'current', 'read', 'close', 'probe', 'inspect'))
         if req['op'] == 'begin':
             require(req.keys() == FIELDS | {'resource'} and req['resource'] in ('directory', 'file'))
         else:
@@ -84,7 +84,7 @@ def serve():
                                  version=1 if state is None else 2, parts=0)
                     tasks[key] = state
                 else:
-                    require(state is not None and state['parts'] < 3)
+                    require(state is not None and (state['parts'] < 3 or op in ('probe', 'inspect')))
                     if op == 'read':
                         data = read_next(state['resource'], state['parts'], page)
                         state['parts'] += 1

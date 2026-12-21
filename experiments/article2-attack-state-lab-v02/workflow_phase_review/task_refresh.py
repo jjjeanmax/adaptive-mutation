@@ -7,7 +7,7 @@ from .lab03_bridge import diagnose_task, read_execution
 from .task_receiver import decision_digest
 from .task_assignment import Registration, execution_issuer, issuer
 from .task_mandate import CHECK, GRANT, REVIEW, Mandates, mandate_issuer
-from .task_replay import QUEUE, TaskWorkSnapshots, read_observation
+from .task_replay import COMPLETION, QUEUE, TaskWorkSnapshots, read_observation
 from .relation import PHASES
 
 
@@ -61,6 +61,7 @@ class TaskRefresh:
         self._last = self._origin
         self._latest = None
         self._closed = False
+        self._retired_tick = None
         self._start = None
         self._refs = frozenset()
         self._used = set()
@@ -82,7 +83,8 @@ class TaskRefresh:
         ids = list(evidence_ids)
         require(names(ids) and ids, 'missing or duplicated operation references')
         with self._lock:
-            require(not self._closed and self._used.isdisjoint(ids), 'reopened or reused operation')
+            require(not self._closed and self._retired_tick is None and self._used.isdisjoint(ids),
+                    'reopened or reused operation')
             if operation_id is not None:
                 require(names([operation_id]) and operation_id not in self._operations, 'bad operation token')
                 self._operations.add(operation_id)
@@ -117,21 +119,24 @@ class TaskRefresh:
         The caller binds source_id to the service channel. An observer row
         cannot supply the fact or backdate its availability on this clock.
         """
-        body = deepcopy(body)
         with self._lock:
             require(self._service and not self._closed and self._token is not None
                     and not self._execution_conflict, 'execution channel unavailable')
+            # A failed trusted read breaks continuity for this operation. An
+            # older positive receipt cannot cover a failed renewal.
+            self._execution_conflict = True
+            body = deepcopy(body)
             proof = dict(evidence_id=evidence_id, source_id=source_id, body=body, available_ns=self._read_time())
             event = read_execution(self.key, self._roster['sources'], proof)
             previous = self._executions.get(evidence_id)
             if (event.work_token != self._token or event.execution_version != self._version
                     or event.start_ns < self._start or previous and previous['body'] != body):
-                self._execution_conflict = True
                 raise ValueError('conflicting execution receipt')
             require(evidence_id in self._refs and proof['available_ns'] < event.end_ns,
                     'unregistered or expired execution receipt')
             # A retransmission must never move the original receipt time.
             stored = self._executions.setdefault(evidence_id, proof)
+            self._execution_conflict = False
             return dict(available_ns=stored['available_ns'], order=self._order)
 
     def observe_scope(self, evidence_id, source_id, body):
@@ -240,6 +245,12 @@ class TaskRefresh:
                     'reordered decision')
             available = self._read_time()
             require(arrived <= available, 'future decision')
+            # A replacement observer can miss the original completion. Hold
+            # the entire task after an admitted terminal delivery, including
+            # when further rows arrive. Only finish() records an owner end.
+            if self._retired_tick is None and (row.get('task_applicability') == 'closed'
+                    or row.get('queue_status') == 'task_closed' or row.get('reason') == COMPLETION):
+                self._retired_tick = tick
             self._last, self._issued, self._arrived = tick, issued, arrived
             cutoff = min(tick + self._period, self._roster.get('end_ns', tick + self._period))
             states = report['diagnostic_states']
@@ -269,6 +280,10 @@ class TaskRefresh:
                           automatic_defender_action_authorized=False)
             if data is None:
                 return dict(result, status='no_delivery')
+            if self._retired_tick is not None:
+                return dict(result, status='retired', terminal_tick_ns=self._retired_tick)
+            if self._service and self._execution_conflict:
+                return dict(result, status='unverified_execution')
             if not self._legacy and not self._mandate:
                 # This control is never read by any of the guarded output paths.
                 result['unbound_owner_phase'] = None
@@ -287,8 +302,7 @@ class TaskRefresh:
             registered = (self._assignment is not None and self._assignment == data['claim']
                           and self._token == self._assignment['operation_id'] and self._bound_at < data['tick_ns']
                           and now < self._start + self._roster['sources'][self._issuer]['max_age_ns'])
-            if self._service and (not registered or self._execution_conflict
-                                  or data['execution_ref'] not in self._executions):
+            if self._service and (not registered or data['execution_ref'] not in self._executions):
                 return dict(result, status='unverified_execution')
             # A newly received review (including a revocation) retires the
             # previous evidence bundle immediately, even before the next tick.
