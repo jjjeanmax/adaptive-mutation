@@ -13,6 +13,7 @@ from .relation import ABSENT, ACTIVE, CODES, KINDS, PHASE_REQUIREMENTS, PHASES, 
 from .task_assignment import (EXECUTION, OPERATION, OperationRegister, Registration,
                               SerialExecution, digest, execution_issuer, issuer)
 from .task_mandate import CHECK, REVIEW, REVOCABLE as MANDATE_TYPES, Mandates, Scope, mandate_issuer
+from .task_service import SERVICE, Frame, ServiceFrames, validate_registry
 
 
 LEGACY_INPUT = 'Lab02-task-observer-input/1'
@@ -49,7 +50,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
-        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION} | MANDATE_TYPES
+        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION} | MANDATE_TYPES | SERVICE
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     if measured_work:
         require(distinct_sources(sources), 'overlapping task source aliases')
@@ -77,6 +78,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
                 and natural(policy['max_age_ns']) and policy['max_age_ns'] > 0,
                 'invalid source kinds or maximum age')
     if measured_work:
+        validate_registry(sources)
         issuer(sources)
         execution_issuer(sources)
         mandate_issuer(sources)
@@ -146,6 +148,7 @@ class TaskObservation:
     execution_version: int | None = None
     scope: Scope | None = None
     revoked: bool | None = None
+    frame: Frame | None = None
 
 
 def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
@@ -160,6 +163,11 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     token = census = registration = None
     version = None
     scope = None
+    frame = None
+    if measured_work and kind in SERVICE:
+        fields.update(('operation_id', 'operation_version', 'complete', 'items'))
+        frame = Frame.parse(body)
+        token, version = body['operation_id'], body['operation_version']
     if measured_work and kind in MANDATE_TYPES:
         fields.update(('operation_version', 'ticket', 'resource_kind'))
         scope = Scope.parse(body)
@@ -197,7 +205,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     fingerprint = digest([ref, body]) if measured_work and kind in KINDS and issuer(sources) else None
     return TaskObservation(key[:5], kind, asof, asof + sources[source]['max_age_ns'],
                            received_ns, ref, source, members, token, census, registration, fingerprint, version, scope,
-                           body.get('revoked'))
+                           body.get('revoked'), frame)
 
 
 class TaskInventories:
@@ -503,6 +511,7 @@ class TaskPhaseObserver:
         self.inventories = TaskInventories() if version_two else None
         self.register = OperationRegister(self.key) if measured_work and issuer(sources) else None
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
+        self.services = ServiceFrames() if any(SERVICE & p['kinds'] for p in self.sources.values()) else None
         authority = mandate_issuer(sources) if measured_work else None
         self.mandates = (Mandates(revocable=REVIEW in sources[authority]['kinds'],
                                   report_withdrawal=sources[authority].get('report_withdrawal', False),
@@ -522,7 +531,7 @@ class TaskPhaseObserver:
     def _enqueue(self, item):
         require(item.available_ns >= max(self.last_received, self.last_tick), 'retroactive receipt')
         signature = (item.source_id, item.kind, item.start_ns, item.member_ids, item.work_token, item.census,
-                     item.registration, item.fingerprint, item.execution_version, item.scope, item.revoked)
+                     item.registration, item.fingerprint, item.execution_version, item.scope, item.revoked, item.frame)
         self.last_received = item.available_ns
         if item.evidence_id in self.assertions:
             require(self.assertions[item.evidence_id] == signature, 'conflicting reuse of an evidence ID')
@@ -551,6 +560,9 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
+            if item.kind in SERVICE:
+                self.services.receive(item)
+                continue
             if item.kind in MANDATE_TYPES:
                 self.mandates.receive(item)
                 continue
@@ -645,6 +657,8 @@ class TaskPhaseObserver:
                            for view in views for stamp, (census, _) in view.history.items()):
                         status = 'overlapping_execution'
                 self.serial.enforce(result, status, receipt)
+                if self.services is not None:
+                    self.services.refine(result, self.register, receipt, active)
                 if self.mandates is not None:
                     self.mandates.enforce(result, self.queue, previous_tick=previous_tick)
         return result

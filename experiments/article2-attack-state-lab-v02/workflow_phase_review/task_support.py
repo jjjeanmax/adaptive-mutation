@@ -3,6 +3,7 @@ from .evaluate import names, natural
 from .relation import ACTIVE, ONTOLOGY, PHASE_REQUIREMENTS, PHASES
 from .task_stream import WORK_VERSION
 from .task_assignment import verified
+from .task_service import SERVICE
 
 
 def support_blocks(row):
@@ -23,12 +24,32 @@ def support_blocks(row):
     phase = phases[0]
     refs, context_ids = row.get('evidence_ids'), row.get('context_only_evidence_ids')
     reason = 'independently_authorized_exclusive_task' if phase == 'q0' else 'closed_task_mechanisms'
+    paired = row.get('reason') == 'paired_service_records'
+    if paired:
+        reason = 'paired_service_records'
     if (not names(context) or not set(phases) <= set(context) <= set(PHASES)
             or not names(refs) or not names(context_ids) or not context_ids
             or not set(context_ids) <= set(refs) or row.get('reason') != reason):
         return [*blocks, 'unsupported_singleton']
     if ('operation_binding' in row or 'unbound' in row) and not verified(row):
         blocks.append('invalid_operation_binding')
+    if paired:
+        support = row.get('service_evidence')
+        cut = row.get('service_cut_ns')
+        work_ids = row.get('work_evidence_ids')
+        execution = row.get('execution_evidence_id')
+        if not (phase in ('q1', 'q2', 'q4') and context == list(PHASES[1:])
+                and verified(row) and execution in context_ids and len(context_ids) >= 3
+                and execution != row['operation_binding']['evidence_id']
+                and natural(cut) and row['operation_binding']['asof_ns'] <= cut < row['tick_ns']
+                and natural(row.get('valid_until_ns')) and row['tick_ns'] < row['valid_until_ns']
+                and row.get('service_status') == 'matched' and row.get('work_evidence_used') is True
+                and type(support) is dict and support.keys() == SERVICE and names(list(support.values()))
+                and names(work_ids) and sorted(support.values()) == sorted(work_ids)
+                and set(work_ids).isdisjoint(context_ids) and set(work_ids) | set(context_ids) == set(refs)
+                and not any(k.startswith('mandate_') for k in row if isinstance(k,str))):
+            blocks.append('unsupported_service_records')
+        return blocks
     code = PHASE_REQUIREMENTS.get(phase, (None, None))[1]
     if any(field in row for field in ('mandate_status', 'mandate_evidence_ids', 'mandate_code')):
         ids = row.get('mandate_evidence_ids')
