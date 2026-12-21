@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - "experiments/article2-attack-state-lab-v02/**"
+      - "analyses/article_chain_20261221/*scope_renewal*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
       - "experiments/article2-attack-state-lab-v02/**"
+      - "analyses/article_chain_20261221/*scope_renewal*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -59,6 +61,7 @@ jobs:
           python -B -m workflow_phase_review.change_trial.eve_revocation_score --verify
           python -B -m unittest workflow_phase_review.change_trial.test_renewal_score
           python -B -m workflow_phase_review.change_trial.eve_renewal_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_scope_renewal.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
