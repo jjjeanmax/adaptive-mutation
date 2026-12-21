@@ -324,7 +324,7 @@ class TaskRefresh:
                 if not names([challenge]) or challenge in self._challenges:
                     return dict(result, status='readback_stale_or_reused')
                 self._challenges.add(challenge)
-                self._last_inspection = (data['decision_sha256'], self._version)
+                self._last_inspection = (data['decision_sha256'], self._version, readback[0])
             if blocked and not (blocked == 'operation_conflict' and retry):
                 if not self._legacy and not self._mandate:
                     result['unbound_owner_phase'] = None
@@ -346,16 +346,16 @@ class TaskRefresh:
                 if self._closed:
                     return dict(result, status='finished')
                 check = Readback(self.key, self._token, self._version, resource)
+                expected = {'q3':'directory','q5':'file'}.get(data['phase'])
+                if expected and resource != expected:
+                    return dict(result, status='resource_conflict')
                 if retry:
                     prior = self._last_inspection
-                    if prior != (data['decision_sha256'], self._version) or previous < data['available_ns']:
+                    if prior != (data['decision_sha256'], self._version, resource) or previous < data['available_ns']:
                         return dict(result, status='no_prior_check')
                     if not names([nonce]) or nonce in self._used or nonce in self._challenges:
                         return dict(result, status='readback_stale_or_reused')
                     self._challenges.add(nonce)
-                    expected = {'q3':'directory','q5':'file'}.get(data['phase'])
-                    if expected and resource != expected:
-                        return dict(result, status='resource_conflict')
                 state = check.validate('inspect', nonce, record,
                                        after_ns=previous if retry else data['available_ns'], before_ns=now)
                 if state == 'ended':

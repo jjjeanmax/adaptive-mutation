@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import sys
 from . import eve_ownership_score as audit, eve_rebind as retry, run
+from .eve_serial import BUDGET
 from ..evaluate import require, pinned
 
 ROOT = Path(__file__).with_name('eve_rebind_measured')
@@ -57,7 +58,7 @@ def score(calls,clock,journal,repeats,ticks):
         second.append(new['returned_ns']-old['returned_ns'])
         for group in ('all',mode):
             counts[group][kind] += 1
-            counts[group]['late'] += int(elapsed>retry.trial.s.BUDGET)
+            counts[group]['late'] += int(elapsed>BUDGET)
             for name,output in (('carry',first_result),('repeat',latest)):
                 accepted = output['owner_phase'] is not None
                 require(accepted==(output['status']=='current'),'mismatched availability')
@@ -66,7 +67,7 @@ def score(calls,clock,journal,repeats,ticks):
     require(not tasks,'unscored operation')
     return dict(plan=retry.PLAN,collector='a2926b98e30f37bd669f7000371bf1c5c94b514c',pins=HASHES,
                 workload=totals,delivery_ns=audit.summary(delay),additional_ns=audit.summary(second),
-                counts=counts,statuses=statuses,budget_ns=retry.trial.s.BUDGET,
+                counts=counts,statuses=statuses,budget_ns=BUDGET,
                 scope='task ownership and liveness at repeat check, no independent phase labels')
 
 

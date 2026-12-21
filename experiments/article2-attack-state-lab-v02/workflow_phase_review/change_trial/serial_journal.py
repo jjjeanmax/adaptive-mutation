@@ -20,7 +20,7 @@ def _same(record, expected, seq):
              f'wrong response at call {seq}')
 
 
-def verify(calls, journal, *, with_inspection=False, with_recheck=False):
+def verify(calls, journal, *, with_inspection=False, with_recheck=False, boundary=False):
     """Audit the original serial order, without comparing clocks across machines."""
     _require(type(calls) is list and type(journal) is list and calls and len(calls) == len(journal),
              'empty or unmatched call and reply journals')
@@ -33,6 +33,9 @@ def verify(calls, journal, *, with_inspection=False, with_recheck=False):
         # The trial replay verifies which position was required by the schedule.
         steps_for_task = ('begin','current','inspect',None,None,None,None)*2+('close',)
     extra_inspections = set()
+    if boundary:
+        steps_for_task = ('begin','current','inspect',None,None,None,None,None)*2+('close',)
+    seen_use = set()
     operations = reads = host = guest = 0
 
     def fresh(value):
@@ -50,7 +53,7 @@ def verify(calls, journal, *, with_inspection=False, with_recheck=False):
 
         req = call['request']
         _require(type(req) is dict and _FIELDS <= req.keys()
-                 and all(type(v) is str for v in req.values()), f'invalid request at {seq}')
+                 and all(type(req[k]) is str for k in _FIELDS), f'invalid request at {seq}')
         sid, task, action = req['session'], req['task'], req['op']
         if sid not in sessions:
             fresh(sid)
@@ -65,7 +68,18 @@ def verify(calls, journal, *, with_inspection=False, with_recheck=False):
         step = steps[task]
         _require(step < len(steps_for_task), 'extra action')
         expected_action = steps_for_task[step]
-        if expected_action is None:
+        if expected_action is None and boundary:
+            op_key = task,step//8
+            if action=='inspect':
+                _require(op_key not in extra_inspections and op_key not in seen_use, 'bad inspection order')
+                extra_inspections.add(op_key)
+            elif action=='use':
+                _require(op_key in extra_inspections and op_key not in seen_use, 'use before snapshot or twice')
+                seen_use.add(op_key)
+            else:
+                _require(action=='read' and active[task]['parts']<3, 'unexpected extra action')
+            expected_action = action
+        elif expected_action is None:
             position = step%7
             inspection = (task,step//7)
             if (position == 3 and action=='inspect') or (position == 6 and inspection not in extra_inspections):
@@ -75,6 +89,11 @@ def verify(calls, journal, *, with_inspection=False, with_recheck=False):
                 expected_action = 'read'
         _require(action == expected_action, f'unexpected task action at {seq}')
         fields = _FIELDS | {'resource'} if action == 'begin' else _FIELDS
+        if action=='use':
+            fields = fields | {'expected_resource','expected_token','expected_version','eligible','digest'}
+            _require(type(req.get('eligible')) is bool and type(req.get('expected_version')) is int
+                     and type(req.get('digest')) is str and re.fullmatch('[a-f0-9]{64}',req['digest']),
+                     'bad boundary request')
         _require(req.keys() == fields, f'wrong request fields at {seq}')
         expected = dict(req, seq=seq, local_ns=local)
         if action == 'begin':
@@ -91,6 +110,11 @@ def verify(calls, journal, *, with_inspection=False, with_recheck=False):
             expected['sha256'] = sha256(data).hexdigest()
             state['parts'] += 1
             reads += 1
+        if action == 'use':
+            state = active[task]
+            _require((req['expected_resource'],req['expected_token'],req['expected_version']) ==
+                     (state['resource'],state['operation'],state['version']), 'wrong trial claim')
+            expected['admitted'] = req['eligible'] and state['parts']<3
         if action == 'close':
             del active[task]
         else:

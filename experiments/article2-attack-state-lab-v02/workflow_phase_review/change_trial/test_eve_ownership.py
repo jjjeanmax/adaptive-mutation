@@ -1,9 +1,39 @@
 """Observed owner bindings and adversarial integrity changes in memory only."""
 import unittest
 from . import eve_ownership_score as first, eve_rebind_score as second
+from . import eve_use_boundary_score as boundary, eve_serial_peer as service
 
 
 class BindingTrialTests(unittest.TestCase):
+    def test_intervening_completion_requires_service_check(self):
+        counts = boundary.score(*boundary.load())['counts']
+        self.assertEqual(counts['all']['initial_ended'],192)
+        self.assertEqual(counts['before']['repeat_ended'],0)
+        self.assertEqual(counts['after']['repeat_ended'],96)
+        self.assertEqual(counts['all']['boundary_running'],192)
+        self.assertEqual(counts['all']['boundary_ended'],0)
+        self.assertEqual(counts['all']['missing_initial'],0)
+
+    def test_service_rejects_mismatched_and_already_completed_task(self):
+        state = dict(parts=2,resource='file',operation='abc',version=2)
+        req = dict(expected_version=2,expected_resource='file',expected_token='abc',eligible=True)
+        self.assertTrue(service.admit(req,state))
+        self.assertFalse(service.admit(req,dict(state,parts=3)))
+        for field,value in [('expected_version',1),('expected_resource','directory'),
+                            ('expected_token','def'),('eligible',False)]:
+            self.assertFalse(service.admit(dict(req,**{field:value}),state))
+
+    def test_forged_receipt_and_tampered_prior_snapshot_are_detected(self):
+        calls,clock,journal,repeats,rows = boundary.load()
+        i = next(i for i,row in enumerate(journal) if row['op']=='use' and row['parts']==3)
+        journal[i]['admitted']=calls[i]['reply']['admitted']=True
+        with self.assertRaisesRegex(ValueError,'wrong response'):
+            boundary.score(calls,clock,journal,repeats,rows)
+        journal[i]['admitted']=calls[i]['reply']['admitted']=False
+        rows[0]['results']['direct']['owner_phase']=None
+        with self.assertRaisesRegex(ValueError,'unreproducible'):
+            boundary.score(calls,clock,journal,repeats,rows)
+
     def test_conflict_and_exchange_are_not_equivalent(self):
         r = first.score(*first.load())['by_mode']
         self.assertEqual(r['duplicate']['outcomes']['registry']['withheld_correct'],32)
