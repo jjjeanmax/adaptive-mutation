@@ -33,7 +33,7 @@ class TaskRefresh:
     A digest identifies a decision within the trusted receiver log, not its author.
     """
 
-    def __init__(self, enrollment, clock, *, legacy_references_only=False):
+    def __init__(self, enrollment, clock, *, legacy_references_only=False, operation_owners=None):
         self._roster = deepcopy(enrollment)
         self._issuer = issuer(self._roster.get('sources', {}))
         self._service = execution_issuer(self._roster.get('sources', {}))
@@ -68,6 +68,7 @@ class TaskRefresh:
         self._version = 0
         self._order = 0
         self._operations = set()
+        self._operation_owners = operation_owners
         self._token = self._confirmation = None
 
     def _read_time(self):
@@ -87,12 +88,14 @@ class TaskRefresh:
                     'reopened or reused operation')
             if operation_id is not None:
                 require(names([operation_id]) and operation_id not in self._operations, 'bad operation token')
+            start = (self._read_time() if self._operation_owners is None
+                     else self._operation_owners.register(self.key, operation_id, self._read_time))
+            if operation_id is not None:
                 self._operations.add(operation_id)
             self._token, self._confirmation = operation_id, None
             self._assignment = None
             self._executions.clear()
             self._execution_conflict = False
-            start = self._read_time()
             self._refs = frozenset(ids)
             self._used.update(ids)
             self._start = start
@@ -280,7 +283,10 @@ class TaskRefresh:
     def inspect(self):
         """Linearization point under the owner's lock. Always report a result and any uncertainty."""
         with self._lock:
-            now = self._read_time()
+            if self._operation_owners is None:
+                now, blocked = self._read_time(), None
+            else:
+                now, blocked = self._operation_owners.check(self.key, self._token, self._read_time)
             data = self._latest
             result = dict(checked_ns=now, order=self._order, latest_tick_ns=self._last if data else None,
                           decision_sha256=data['decision_sha256'] if data else None,
@@ -288,6 +294,10 @@ class TaskRefresh:
                           required_phase=None, confirmed_phase=None,
                           confirmation_order=self._confirmation['order'] if self._confirmation else None,
                           automatic_defender_action_authorized=False)
+            if blocked:
+                if not self._legacy and not self._mandate:
+                    result['unbound_owner_phase'] = None
+                return dict(result, status=blocked)
             if data is None:
                 return dict(result, status='no_delivery')
             if self._retired_tick is not None:
