@@ -32,6 +32,7 @@ jobs:
           python -B -m workflow_phase_review.change_trial.dual --verify workflow_phase_review/change_trial/dual_measured
           python -B -m workflow_phase_review.change_trial.receipt_check
           python -B -m unittest workflow_phase_link_public.datadog_timeline.test_timeline
+          python -B -m unittest workflow_phase_review.change_trial.test_refresh
           python -B -c "from workflow_phase_review.check_lineage import check; r = check()['totals']; print(r); assert r['orders'] == 36384 and r['mismatched_orders'] == 0"
           python -B -m unittest workflow_phase_review.test_task_work workflow_phase_review.test_external_gate workflow_phase_link_public.agent_task_context.test_audit
           python -B -m unittest workflow_phase_link_public.mole.test_mole
