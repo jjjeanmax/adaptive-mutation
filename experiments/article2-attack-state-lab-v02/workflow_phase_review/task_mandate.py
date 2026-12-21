@@ -1,0 +1,134 @@
+"""An optional operational prerequisite for a routine task, never an incident label."""
+from dataclasses import dataclass
+
+from .evaluate import names, natural, require
+from .relation import ACTIVE, PHASES
+from .task_assignment import execution_issuer
+
+GRANT = 'task_resource_grant'
+CHECK = 'task_grant_lookup'
+TYPES = {GRANT, CHECK}
+CODES = {'directory': 'A', 'file': 'B'}
+
+
+def mandate_issuer(sources):
+    ids = [sid for sid, spec in sources.items() if TYPES.intersection(spec['kinds'])]
+    require(not ids or (len(ids) == 1 and set(sources[ids[0]]['kinds']) == TYPES
+                        and execution_issuer(sources)
+                        and sum(p['kinds'] == ['task_queue_snapshot'] for p in sources.values()) == 1
+                        and not any('task_active_operation_snapshot' in p['kinds'] for p in sources.values())),
+            'mandate requires one isolated authority, serial execution and one queue')
+    return ids[0] if ids else None
+
+
+@dataclass(frozen=True)
+class Scope:
+    ticket: str
+    version: int
+    resource: str
+
+    @classmethod
+    def parse(cls, body):
+        token = body.get('ticket')
+        version = body.get('operation_version')
+        kind = body.get('resource_kind')
+        require(names([token]) and natural(version) and version > 0 and kind in ('directory', 'file')
+                and (body['kind'] != CHECK or names([body.get('operation_id')])),
+                'invalid scope or operation version')
+        return cls(token, version, kind)
+
+
+def compare_scope(grant, check, claim, tick):
+    if grant is None or check is None:
+        return 'missing_mandate'
+    if (grant.scope != check.scope or grant.scope.version != claim['operation_version']
+            or check.work_token != claim['operation_id']):
+        return 'mandate_mismatch'
+    if not (grant.available_ns < claim['asof_ns'] <= check.start_ns <= check.available_ns < tick):
+        return 'mandate_order'
+    if tick >= min(grant.end_ns, check.end_ns):
+        return 'expired_mandate'
+    return 'registered'
+
+
+class Mandates:
+    """Immutable versioned mandates under an explicit unique-ticket contract per task."""
+
+    def __init__(self):
+        self.by_version = {}
+        self.tickets = {}
+        self.conflicts = set()
+
+    def receive(self, fact):
+        scope = fact.scope
+        version = self.by_version.setdefault(scope.version, {})
+        old = version.setdefault(fact.kind, fact)
+        if old.evidence_id != fact.evidence_id:
+            self.conflicts.update([fact.evidence_id, old.evidence_id])
+        prior = self.tickets.setdefault(scope.ticket, fact)
+        if prior.scope.version != scope.version:
+            self.conflicts.update([fact.evidence_id, prior.evidence_id])
+
+    def enforce(self, row, queue):
+        if row['task_applicability'] == 'closed' or row['phases'] != ['q0']:
+            return
+        claim = row['operation_binding']
+        current = self.by_version.get(claim['operation_version'], {})
+        grant, check = current.get(GRANT), current.get(CHECK)
+        ids = sorted(self.conflicts.union(w.evidence_id for w in current.values()))
+        row.update(mandate_evidence_ids=ids, context_only_phases=list(PHASES),
+                   evidence_ids=sorted(set(row['evidence_ids']).union(ids)),
+                   context_only_evidence_ids=sorted(set(row['context_only_evidence_ids']).union(ids)))
+        status = compare_scope(grant, check, claim, row['tick_ns'])
+        if self.conflicts:
+            status = 'conflicting_mandate'
+        if status == 'registered':
+            code = CODES[grant.scope.resource]
+            if (row['queue_status'] != 'complete_census' or len(row['work_evidence_ids']) != 1
+                    or len(queue.census.items) != 1 or queue.census.items[0][0] != claim['operation_id']
+                    or queue.census.items[0][2] is None
+                    or row['work_at_snapshot'][queue.census.items[0][1]] != ACTIVE):
+                status = 'unverified_scope_work'
+            elif queue.census.items[0][1] != code:
+                status = 'outside_mandate'
+            else:
+                status = 'within_mandate'
+                row.update(mandate_code=code, work_evidence_used=True,
+                           valid_until_ns=min(row['valid_until_ns'], grant.end_ns, check.end_ns, queue.end))
+        row['mandate_status'] = status
+        if status != 'within_mandate':
+            row.update(phases=list(PHASES), reason=status, work_evidence_used=False, valid_until_ns=None)
+
+
+def verify_scope(key, sources, row, proofs):
+    """Check independent receiver-side copies and original arrival times."""
+    from .task_replay import QUEUE, read_observation
+    from workflow_queue_lineage.method import TARGET_DEPTH
+
+    if not isinstance(proofs, (tuple, list)) or len(proofs) != 3:
+        return False
+    facts = {}
+    try:
+        for record in proofs:
+            if not isinstance(record, dict) or set(record) != {'evidence_id', 'source_id', 'body', 'available_ns'}:
+                return False
+            fact = read_observation(key, sources, True, record['evidence_id'], record['source_id'],
+                                    record['body'], record['available_ns'], measured_work=True)
+            facts[fact.kind] = fact
+        if set(facts) != TYPES | {QUEUE}:
+            return False
+        grant, check, queue = (facts[k] for k in (GRANT, CHECK, QUEUE))
+        claim, tick, expiry = row['operation_binding'], row['tick_ns'], row['valid_until_ns']
+        if not (compare_scope(grant, check, claim, tick) == 'registered'
+                and grant.source_id == check.source_id == mandate_issuer(sources)
+                and sorted([grant.evidence_id, check.evidence_id]) == row['mandate_evidence_ids']
+                and row['work_evidence_ids'] == [queue.evidence_id]
+                and queue.census.complete and len(queue.census.items) == 1
+                and claim['asof_ns'] <= queue.start_ns == row['snapshot_ns']
+                and queue.available_ns < tick < expiry <= min(grant.end_ns, check.end_ns, queue.end_ns)):
+            return False
+        token, code, initial, _ = queue.census.items[0]
+        return (token == claim['operation_id'] and initial == TARGET_DEPTH
+                and code == row['mandate_code'] == CODES[grant.scope.resource])
+    except (ValueError, KeyError, TypeError):
+        return False

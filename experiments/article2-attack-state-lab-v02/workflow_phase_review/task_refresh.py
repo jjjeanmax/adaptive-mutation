@@ -6,12 +6,16 @@ from .evaluate import binding, names, natural, require, roster_index
 from .lab03_bridge import diagnose_task, read_execution
 from .task_receiver import decision_digest
 from .task_assignment import Registration, execution_issuer, issuer
+from .task_mandate import CHECK, GRANT, Mandates, mandate_issuer
+from .task_replay import QUEUE, TaskWorkSnapshots, read_observation
 from .relation import PHASES
 
 
 def required_references(row):
     """Keep provenance. Drop only separately identified work that did not affect the answer."""
     audit = set(row['evidence_ids'])
+    if 'mandate_status' in row and row['phases'] == ['q0']:
+        return frozenset(audit)
     work = row.get('work_evidence_ids')
     context = row.get('context_only_evidence_ids')
     if (row.get('work_evidence_used') is False and row.get('context_only_phases') == row['phases']
@@ -35,6 +39,12 @@ class TaskRefresh:
         self._service = execution_issuer(self._roster.get('sources', {}))
         self._executions = {}
         self._execution_conflict = False
+        self._mandate = mandate_issuer(self._roster.get('sources', {}))
+        self._scope = {}
+        self._scope_index = {}
+        self._scope_conflict = False
+        self._scope_grants = Mandates() if self._mandate else None
+        self._scope_queue = TaskWorkSnapshots() if self._mandate else None
         require(not (legacy_references_only and self._issuer), 'cannot downgrade registered stream')
         self._legacy = legacy_references_only
         self._assignment = None
@@ -121,6 +131,61 @@ class TaskRefresh:
             stored = self._executions.setdefault(evidence_id, proof)
             return dict(available_ns=stored['available_ns'], order=self._order)
 
+    def observe_scope(self, evidence_id, source_id, body):
+        """Record trusted scope evidence on the owner clock, separately from decisions.
+
+        A grant belongs to the next version, before advance. The lookup and
+        queue belong to the running token. The earliest receipt is immutable.
+        """
+        body = deepcopy(body)
+        with self._lock:
+            require(self._mandate and not self._closed and not self._scope_conflict,
+                    'mandate channel unavailable')
+            now = self._read_time()
+            # Keep the previous answer unusable if this trusted intake fails
+            # mid-validation, including an unexpected reference or source.
+            self._scope_conflict = True
+            event = read_observation(self.key, self._roster['sources'], True, evidence_id, source_id,
+                                     body, now, measured_work=True)
+            require(event.kind in (GRANT, CHECK, QUEUE), 'expected grant, lookup or queue')
+            previous = self._scope.get(evidence_id)
+            if previous:
+                require(previous['body'] == body, 'conflicting scope receipt')
+                self._scope_conflict = False
+                return dict(available_ns=previous['available_ns'], order=self._order)
+            if event.kind == GRANT:
+                version = self._version + 1
+                require(body['operation_version'] == version and evidence_id not in self._used,
+                        'grant must precede operation')
+            else:
+                version = self._version
+                require(self._token is not None and evidence_id in self._refs and event.start_ns >= self._start,
+                        'unregistered or earlier scope receipt')
+                if event.kind == CHECK:
+                    require(body['operation_id'] == self._token and body['operation_version'] == version,
+                            'foreign operation lookup')
+            if event.kind == QUEUE:
+                self._scope_queue.receive(event)
+                require(not self._scope_queue.conflict_ids and len(self._scope_queue.ids) == 1
+                        and self._scope_queue.asof == event.start_ns, 'conflicting scope queue')
+            else:
+                self._scope_grants.receive(event)
+                require(not self._scope_grants.conflicts, 'conflicting scope observations')
+            self._scope[evidence_id] = dict(evidence_id=evidence_id, source_id=source_id, body=body, available_ns=now)
+            self._scope_index[version, event.kind] = evidence_id
+            self._scope_conflict = False
+            return dict(available_ns=now, order=self._order)
+
+    def _scope_proofs(self, row):
+        refs, work = row.get('mandate_evidence_ids'), row.get('work_evidence_ids')
+        if (self._scope_conflict or not names(refs) or len(refs) != 2 or not names(work) or len(work) != 1
+                or not self._refs.issuperset(refs + work)):
+            return None
+        ids = [self._scope_index.get((self._version, kind)) for kind in (GRANT, CHECK, QUEUE)]
+        if set(ids[:2]) != set(refs) or ids[-1:] != work:
+            return None
+        return [self._scope[ref] for ref in ids]
+
     def acknowledge(self, receipt, *, route, expected_sha256):
         """Only for the two local destinations. Route is bound to the receiver pipe, never a label."""
         require(route in ('service', 'exercise') and isinstance(receipt, dict)
@@ -149,6 +214,8 @@ class TaskRefresh:
             self._closed = True
             self._confirmation = None
             self._executions.clear()
+            self._scope.clear()
+            self._scope_index.clear()
             self._refs = frozenset()
             return end, self._order
 
@@ -159,8 +226,9 @@ class TaskRefresh:
         with self._lock:
             ref = row.get('execution_evidence_id')
             proof = self._executions.get(ref) if isinstance(ref, str) and not self._execution_conflict else None
+            scope = self._scope_proofs(row) if self._mandate and row.get('phases') == ['q0'] else None
             report = diagnose_task(row, enrollment=self._roster, receipt=receipt,
-                                   now_ns=receipt['received_ns'], execution=proof)
+                                   now_ns=receipt['received_ns'], execution=proof, scope_proofs=scope)
             tick, issued, arrived = report['tick_ns'], report['issued_ns'], report['received_ns']
             require(tick > self._last and issued >= self._issued and self._arrived <= arrived,
                     'reordered decision')
@@ -175,7 +243,8 @@ class TaskRefresh:
                                 deadline_ns=min(cutoff, report['valid_until_ns']) if states else None,
                                 evidence_ids=report['evidence_ids'], required=required_references(row),
                                 blockers=report['blocking'], claim=row.get('operation_binding'),
-                                execution_ref=ref, baseline=row.get('unbound'), cutoff=cutoff)
+                                execution_ref=ref, scope_queue=scope[-1]['evidence_id'] if scope else None,
+                                baseline=row.get('unbound'), cutoff=cutoff)
             # Return a separate admission record for auditing, not a handle to internal state.
             return dict(tick_ns=tick, available_ns=available, order=self._order,
                         decision_sha256=receipt['decision_sha256'])
@@ -193,7 +262,7 @@ class TaskRefresh:
                           automatic_defender_action_authorized=False)
             if data is None:
                 return dict(result, status='no_delivery')
-            if not self._legacy:
+            if not self._legacy and not self._mandate:
                 # This control is never read by any of the guarded output paths.
                 result['unbound_owner_phase'] = None
                 old = data['baseline']
@@ -214,6 +283,10 @@ class TaskRefresh:
             if self._service and (not registered or self._execution_conflict
                                   or data['execution_ref'] not in self._executions):
                 return dict(result, status='unverified_execution')
+            if self._mandate and data['phase'] == 'q0' and (
+                    self._scope_conflict or not self._refs.issuperset(data['evidence_ids'])
+                    or data['scope_queue'] != self._scope_index.get((self._version, QUEUE))):
+                return dict(result, status='unverified_mandate')
             result['stream_phase'] = data['phase']
             if self._closed:
                 return dict(result, status='finished')

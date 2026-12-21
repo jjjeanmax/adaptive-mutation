@@ -218,6 +218,8 @@ def decisions(observer, sources, batches, *, measured):
         row = observer.decide(tick, work_source_invalid=work_failure is not None)
         if failure:
             row['input_error'] = failure
+            for field in ('mandate_status', 'mandate_evidence_ids', 'mandate_code'):
+                row.pop(field, None)
             if 'operation_binding' in row:
                 row.update(operation_binding=dict(status=failure), unbound=None)
             if row['task_applicability'] != 'closed' or conflicting_id in row['evidence_ids']:

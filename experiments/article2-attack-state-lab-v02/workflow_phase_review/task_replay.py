@@ -12,6 +12,7 @@ from workflow_queue_lineage.method import TARGET_DEPTH
 from .relation import ABSENT, ACTIVE, CODES, KINDS, PHASE_REQUIREMENTS, PHASES, UNKNOWN, interpret
 from .task_assignment import (EXECUTION, OPERATION, OperationRegister, Registration,
                               SerialExecution, digest, execution_issuer, issuer)
+from .task_mandate import CHECK, TYPES as MANDATE_TYPES, Mandates, Scope, mandate_issuer
 
 
 LEGACY_INPUT = 'Lab02-task-observer-input/1'
@@ -48,7 +49,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
-        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION}
+        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION} | MANDATE_TYPES
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     if measured_work:
         require(distinct_sources(sources), 'overlapping task source aliases')
@@ -73,6 +74,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     if measured_work:
         issuer(sources)
         execution_issuer(sources)
+        mandate_issuer(sources)
         issuers = [p for p in sources.values() if WORK_SOURCES.intersection(p['kinds'])]
         paired = len(issuers) == 2 and any('corroborates_queue' in p for p in issuers)
         require((len(issuers) <= 1 or paired) and all(len(p['kinds']) == 1 for p in issuers),
@@ -137,6 +139,7 @@ class TaskObservation:
     registration: Registration | None = None
     fingerprint: str | None = None
     execution_version: int | None = None
+    scope: Scope | None = None
 
 
 def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
@@ -150,6 +153,13 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     members = None
     token = census = registration = None
     version = None
+    scope = None
+    if measured_work and kind in MANDATE_TYPES:
+        fields.update(('operation_version', 'ticket', 'resource_kind'))
+        scope = Scope.parse(body)
+        if kind == CHECK:
+            fields.add('operation_id')
+            token = body['operation_id']
     if measured_work and kind == EXECUTION:
         fields.update(('operation_id', 'operation_version'))
         token, version = body.get('operation_id'), body.get('operation_version')
@@ -177,7 +187,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     require(natural(received_ns) and natural(asof) and asof <= received_ns, 'invalid as-of or receipt time')
     fingerprint = digest([ref, body]) if measured_work and kind in KINDS and issuer(sources) else None
     return TaskObservation(key[:5], kind, asof, asof + sources[source]['max_age_ns'],
-                           received_ns, ref, source, members, token, census, registration, fingerprint, version)
+                           received_ns, ref, source, members, token, census, registration, fingerprint, version, scope)
 
 
 class TaskInventories:
@@ -483,6 +493,7 @@ class TaskPhaseObserver:
         self.inventories = TaskInventories() if version_two else None
         self.register = OperationRegister(self.key) if measured_work and issuer(sources) else None
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
+        self.mandates = Mandates() if measured_work and mandate_issuer(sources) else None
         self.pending = deque()
         self.assertions = {}
         self.active = []
@@ -497,7 +508,7 @@ class TaskPhaseObserver:
     def _enqueue(self, item):
         require(item.available_ns >= max(self.last_received, self.last_tick), 'retroactive receipt')
         signature = (item.source_id, item.kind, item.start_ns, item.member_ids, item.work_token, item.census,
-                     item.registration, item.fingerprint, item.execution_version)
+                     item.registration, item.fingerprint, item.execution_version, item.scope)
         self.last_received = item.available_ns
         if item.evidence_id in self.assertions:
             require(self.assertions[item.evidence_id] == signature, 'conflicting reuse of an evidence ID')
@@ -525,6 +536,9 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
+            if item.kind in MANDATE_TYPES:
+                self.mandates.receive(item)
+                continue
             if self.serial is not None:
                 self.serial.receive(item)
                 if item.kind == EXECUTION:
@@ -609,6 +623,8 @@ class TaskPhaseObserver:
                            for view in views for stamp, (census, _) in view.history.items()):
                         status = 'overlapping_execution'
                 self.serial.enforce(result, status, receipt)
+                if self.mandates is not None:
+                    self.mandates.enforce(result, self.queue)
         return result
 
 

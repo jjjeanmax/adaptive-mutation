@@ -8,6 +8,7 @@ from .task_receiver import decision_digest
 from .task_stream import WORK_VERSION
 from .task_support import support_blocks
 from .task_assignment import EXECUTION, execution_issuer, issuer
+from .task_mandate import mandate_issuer, verify_scope
 from .task_replay import read_observation, validate_sources
 
 
@@ -30,13 +31,14 @@ def read_execution(key, sources, proof):
     return event
 
 
-def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=None):
+def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=None, scope_proofs=None):
     """Inspect a trusted paired stream decision, never grant permission to act.
 
     The live /2 profile fixes the ontology. Γ is not a calibrated mass set.
     No controller time, identity, resource inventory or probability is imputed.
     For serial tasks execution must come from the trusted service channel,
     independently of the observer decision and the receiver's digest.
+    A scoped q0 also requires local copies of the grant, lookup and queue.
     """
     table = consumer.hypotheses_v3
     require(row.get('type') == 'decision' and row.get('observer_profile') == WORK_VERSION
@@ -72,6 +74,14 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=
                     or not claim['asof_ns'] <= proof.start_ns <= proof.available_ns < tick
                     or not natural(expiry) or expiry > proof.end_ns):
                 blocks.append('unverified_execution')
+    mandate = enrollment and mandate_issuer(enrollment.get('sources', {}))
+    if not mandate and any(k in row for k in ('mandate_status', 'mandate_evidence_ids', 'mandate_code')):
+        blocks.append('missing_mandate_registration')
+    elif mandate and phases == ['q0'] and not blocks:
+        baseline_ids = row.get('unbound', {}).get('evidence_ids', [])
+        if (not serial or not scope_proofs or not set(row.get('mandate_evidence_ids', [])).isdisjoint(baseline_ids)
+                or not verify_scope(key, enrollment['sources'], row, scope_proofs)):
+            blocks.append('unverified_mandate')
     out = dict(version='lab02.task-phase-lab03-diagnostic/1', ontology=ONTOLOGY,
                observer_profile=WORK_VERSION, template_version=table.TEMPLATE_VERSION,
                binding=list(key[:5]), task_id=key[5], tick_ns=tick, issued_ns=issue,

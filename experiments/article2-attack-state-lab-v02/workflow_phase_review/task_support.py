@@ -30,6 +30,15 @@ def support_blocks(row):
     if ('operation_binding' in row or 'unbound' in row) and not verified(row):
         blocks.append('invalid_operation_binding')
     code = PHASE_REQUIREMENTS.get(phase, (None, None))[1]
+    if any(field in row for field in ('mandate_status', 'mandate_evidence_ids', 'mandate_code')):
+        ids = row.get('mandate_evidence_ids')
+        claim = row.get('operation_binding')
+        code = row.get('mandate_code')
+        if (phase != 'q0' or context != list(PHASES) or row.get('mandate_status') != 'within_mandate'
+                or code not in ('A', 'B') or not names(ids) or len(ids) != 2 or not set(ids) <= set(context_ids)
+                or not isinstance(claim, dict) or claim.get('evidence_id') in ids
+                or row.get('execution_evidence_id') in ids or row.get('execution_evidence_id') not in context_ids):
+            return [*blocks, 'unsupported_mandate']
     if code:
         snapshot, ids = row.get('snapshot_ns'), row.get('work_evidence_ids')
         work = row.get('work_at_snapshot')
