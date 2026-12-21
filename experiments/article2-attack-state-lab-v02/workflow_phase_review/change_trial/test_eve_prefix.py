@@ -52,3 +52,31 @@ class PrefixTests(TestCase):
         from collections import Counter
         self.assertEqual(len(set(e.schedule())), 336)
         self.assertTrue(all(v == 4 for v in Counter(x[:-1] for x in e.schedule()).values()))
+
+    def test_primary_archive(self):
+        from . import eve_prefix_score as check
+        folder = Path(__file__).with_name('eve_prefix_measured')
+        report = check.score(folder)
+        self.assertEqual(check.encode(report), (folder/'summary.json').read_bytes())
+        self.assertEqual(report['exploratory_limits']['own']['max_correct'], 120)
+        self.assertEqual(report['switched']['control_forecasts']['prefix']['wrong'], 48)
+        self.assertEqual(report['stable']['policies']['prefix']['any_stored'], 0)
+        self.assertEqual(report['switched']['policies']['prefix']['any_stored'], 24)
+        self.assertEqual(report['stored_files'], 144)
+        self.assertEqual(report['independently_labelled_attack_phases'], 0)
+
+    def test_archive_rejects_cross_task_and_future_observations(self):
+        from . import eve_prefix_score as check
+        folder = Path(__file__).with_name('eve_prefix_measured')
+        rows = check.s.read(folder/'raw.jsonl')
+        frozen = check.s.read(folder/'frozen.jsonl')
+        sizes = [(2, j[1]) for j in e.schedule()]
+        original = rows[0]['probe']
+        rows[0]['probe'] = rows[1]['probe']
+        with self.assertRaises(ValueError):
+            check.audit(folder, rows, sizes)
+        rows[0]['probe'] = original
+        for r in (rows[0], frozen[0]):
+            r['available_ns'] = r['tick_ns']
+        with self.assertRaises(ValueError):
+            check.validate(rows, frozen)
