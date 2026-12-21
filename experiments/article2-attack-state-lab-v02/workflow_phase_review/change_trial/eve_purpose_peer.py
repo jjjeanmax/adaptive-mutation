@@ -1,4 +1,4 @@
-"""Paired fixture consumer. The private enrollment and outcome logs stay on this guest."""
+"""Fixture consumer. The private enrollment and outcome logs stay on this guest."""
 from contextlib import ExitStack
 import hashlib
 import json
@@ -118,22 +118,31 @@ def serve():
             session = req['session']
             op = req.get('op')
             if op == 'enroll':
-                require(not active and req.keys() == {'op', 'session', 'tasks', 'operations', 'resource', 'mode'})
+                fields = {'op', 'session', 'tasks', 'operations', 'resource', 'mode'}
+                variable = 'retain_count' in req
+                if variable:
+                    fields.add('retain_count')
+                require(not active and req.keys() == fields)
                 require(req['resource'] in ('directory', 'file'))
                 mode = req['mode']
                 require(mode in ('direct', 'both', 'deferred'))
-                for pair in (req['tasks'], req['operations']):
-                    require(isinstance(pair, list) and len(pair) == 2 and all(map(valid, pair)))
-                    require(pair[0] != pair[1])
+                require(isinstance(req['tasks'], list))
+                size = len(req['tasks'])
+                require(size == 2 or (variable and size == 1))
+                for group in (req['tasks'], req['operations']):
+                    require(isinstance(group, list) and len(group) == size and all(map(valid, group)))
+                    require(len(set(group)) == size)
                 require(seen_operations.isdisjoint(req['operations']))
-                tally = secrets.randbelow(2)
+                count = req.get('retain_count', 1)
+                require(type(count) is int and 0 <= count <= size)
+                retained = secrets.SystemRandom().sample(range(size), count) if variable else [1 - secrets.randbelow(2)]
                 for i, operation in enumerate(req['operations']):
                     consumer, ticket = uuid4().hex, uuid4().hex
                     require(consumer != ticket and allocated.isdisjoint((consumer, ticket)))
                     allocated.update((consumer, ticket))
                     identity = dict(session=session, task=req['tasks'][i], operation=operation,
                                     resource=req['resource'], consumer=consumer, ticket=ticket)
-                    use = 'tally' if i == tally else 'retain'
+                    use = 'retain' if i in retained else 'tally'
                     active[operation] = Consumer(identity, use, mode, files)
                     seen_operations.add(operation)
                     emit(enroll, dict(identity, use=use, mode=mode, local_ns=time.monotonic_ns(),

@@ -59,10 +59,39 @@ def estimate(request, reservation, probe, *, challenge, start, admitted, asked, 
                 incident_context='unverified', automatic_defender_action_authorized=False)
 
 
+def adjacent(current, neighbor):
+    """Compare two fresh allocation observations within one known group.
+
+    Both estimates must have been calculated at the same tick from registered
+    inputs. Do not copy the other job's declaration or identity.
+    """
+    own = current['methods']
+    if neighbor is None:
+        return dict(own['declaration'])
+    first, other = current['request'], neighbor['request']
+    if (neighbor['tick_ns'] != current['tick_ns']
+            or any(first[k] != other[k] for k in ('session', 'resource'))
+            or any(first[k] == other[k] for k in ('task', 'operation', 'ticket', 'consumer'))):
+        return _result(None, 'invalid_group')
+    a = own['allocation']
+    b = neighbor['methods']['allocation']
+    if None in (a['use'], b['use']):
+        return dict(own['declaration'])
+    if a['use'] == b['use'] == 'retain':
+        return _result(None, 'shared_allocation')
+    result = own['declaration'] if a['use'] == b['use'] else a
+    if result['use'] is None:
+        return dict(result)
+    return _result(result['use'], 'paired_' + result['reason'],
+                   min(result['valid_until_ns'], a['valid_until_ns'], b['valid_until_ns']))
+
+
 def permits_test_part(decision, request, method, received, deadline, now):
     """Fixture release only. The allocation heuristic alone cannot permit a read."""
-    if method not in ('declaration', 'agreement') or decision['request'] != request:
+    if method not in ('declaration', 'agreement', 'adjacent') or decision['request'] != request:
         return False
-    result = decision['methods'][method]
+    result = decision['methods'].get(method)
+    if result is None:
+        return False
     return (result['use'] == 'tally' and natural(received) and natural(deadline) and natural(now)
             and decision['tick_ns'] <= received < deadline and received <= now < result['valid_until_ns'])

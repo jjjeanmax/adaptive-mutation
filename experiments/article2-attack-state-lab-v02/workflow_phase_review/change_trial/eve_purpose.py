@@ -79,23 +79,27 @@ def send_part(row, part, now, source, receiver):
                 sink=receipt, arrived_ns=end, status='sent')
 
 
-def collect(folder, source, receiver, probe):
+def collect(folder, source, receiver, probe, design=None):
     ident = uuid4().hex
     domain = ('QPC/' if sys.platform == 'win32' else 'CLOCK_MONOTONIC/') + ident
     now = run.local_clock(domain, ident).now_ns
     folder.mkdir(exist_ok=False)
     with (folder / 'raw.jsonl').open('xb') as log, (folder / 'frozen.jsonl').open('xb') as frozen:
-        for index, (block, case, resource, policy) in enumerate(schedule()):
+        jobs = design.schedule() if design else schedule()
+        for index, (block, case, resource, policy) in enumerate(jobs):
             session = uuid4().hex
-            mode = placement(case)
-            tasks = [uuid4().hex for _ in range(2)]
-            operations = [uuid4().hex for _ in range(2)]
+            mode = design.placement(case) if design else placement(case)
+            size, count = design.GROUPS[block] if design else (2, 1)
+            params = dict(retain_count=count) if design else {}
+            tasks = [uuid4().hex for _ in range(size)]
+            operations = [uuid4().hex for _ in range(size)]
             start = now()
             result = receiver.call(dict(op='enroll', session=session, mode=mode, resource=resource,
-                                        tasks=tasks, operations=operations))
+                                        tasks=tasks, operations=operations, **params))
             admitted = now()
+            require(len(result['requests']) == len(result['reservations']) == size, 'incomplete registration')
             rows = []
-            for lane in (0, 1):
+            for lane in range(size):
                 req = result['requests'][lane]
                 require(req['task'] == tasks[lane] and req['operation'] == operations[lane]
                         and req['resource'] == resource and req['session'] == session, 'wrong enrollment')
@@ -103,16 +107,20 @@ def collect(folder, source, receiver, probe):
                 asked = now()
                 answer = probe.call(dict(req, challenge=challenge))
                 available = now()
-                rows.append(dict(plan=PLAN, clock=domain, block=block, pair=index, lane=lane, condition=case,
+                rows.append(dict(plan=design.PLAN if design else PLAN, clock=domain, block=block, pair=index, lane=lane, condition=case,
                                  mode=mode, policy=policy, request=req, challenge=challenge, probe=answer,
                                  reservation=result['reservations'][lane], start_ns=start, admitted_ns=admitted,
                                  asked_ns=asked, available_ns=available))
             run.wait_until(now, start + 100 * MS)
             for lane, row in enumerate(rows):
-                record, answer = observed(result['reservations'], lane, case, row['probe'])
-                tick = now()
-                wire = run.encode(judge(row['request'], record, answer, row['challenge'], start, admitted,
-                                        row['asked_ns'], row['available_ns'], tick))
+                if design:
+                    tick = now()
+                    wire = run.encode(design.decide(rows, lane, tick))
+                else:
+                    record, answer = observed(result['reservations'], lane, case, row['probe'])
+                    tick = now()
+                    wire = run.encode(judge(row['request'], record, answer, row['challenge'], start, admitted,
+                                            row['asked_ns'], row['available_ns'], tick))
                 issued = now()
                 decision = run.parse(wire)
                 received = now()
@@ -161,7 +169,7 @@ class Peer:
                 and self.out.channel.recv_exit_status() == 0, 'peer exit failure')
 
 
-def execute(folder, dmz, internal):
+def execute(folder, dmz, internal, *, design=None):
     """Both SSH clients must already be authenticated with independently pinned host keys."""
     require(dmz.get_transport().get_remote_server_key() != internal.get_transport().get_remote_server_key(),
             'shared key across guests')
@@ -174,7 +182,7 @@ def execute(folder, dmz, internal):
         receiver = Peer(stack, internal, files, work, 'peer')
         probe = Peer(stack, internal, files, work, 'probe')
         print(source.folder, work, flush=True)
-        collect(folder, source, receiver, probe)
+        collect(folder, source, receiver, probe, design)
         probe.finish()
         receiver.finish()
         source.archive(folder / 'source.jsonl')

@@ -1,4 +1,4 @@
-"""Verify paired transfers and retained fixture bytes independently of the policy."""
+"""Verify grouped transfers and retained fixture bytes independently of the policy."""
 from collections import deque
 from hashlib import sha256
 import json
@@ -35,8 +35,16 @@ def _new(value, seen):
     seen.add(value)
 
 
-def audit(folder: Path, rows: list[dict]) -> dict[str, dict]:
-    """Reconstruct outcomes after closure. Compare timestamps only within a guest."""
+def audit(folder: Path, rows: list[dict], *, sizes=None) -> dict[str, dict]:
+    """Verify each planned (task count, retain count) against closed guest journals."""
+    _require(rows, 'expected a nonempty series of tasks')
+    if sizes is None:
+        sizes = [(2, 1)] * (len(rows) // 2)
+    _require(isinstance(sizes, list) and all(
+        isinstance(entry, (tuple, list)) and len(entry) == 2 and type(entry[0]) is int
+        and entry[0] in (1, 2) and type(entry[1]) is int and 0 <= entry[1] <= entry[0]
+        for entry in sizes), 'invalid planned group composition')
+    _require(sum(size for size, _ in sizes) == len(rows), 'wrong task count for planned groups')
     source = _stream(folder / 'source.jsonl', 'source')
     logs = {name: _load(folder / f'{name}.jsonl') for name in ('enroll', 'probe', 'journal', 'final')}
     sequence = dict.fromkeys(logs, 0)
@@ -53,13 +61,14 @@ def audit(folder: Path, rows: list[dict]) -> dict[str, dict]:
         _same(row, dict(expected, local_ns=last, seq=sequence[name]), name)
         return row
 
-    _require(rows and len(rows) % 2 == 0, 'expected a nonempty series of paired tasks')
     identifiers, challenges, nonces = set(), set(), set()
     outcomes, retained = {}, []
-    for offset in range(0, len(rows), 2):
-        pair = rows[offset:offset+2]
+    offset = 0
+    for size, retain_count in sizes:
+        group = rows[offset:offset+size]
+        offset += size
         uses = []
-        for lane, row in enumerate(pair):
+        for lane, row in enumerate(group):
             _require(isinstance(row, dict) and type(row.get('lane', lane)) is int
                      and row.get('lane', lane) == lane, 'invalid lane order')
             req, mode, parts = row.get('request'), row.get('mode'), row.get('parts')
@@ -70,20 +79,21 @@ def audit(folder: Path, rows: list[dict]) -> dict[str, dict]:
             if lane == 0:
                 _new(req['session'], identifiers)
             else:
-                _require(mode == pair[0]['mode'] and all(req[k] == pair[0]['request'][k]
-                         for k in ('session', 'resource')), 'mixed pair')
+                _require(mode == group[0]['mode'] and all(req[k] == group[0]['request'][k]
+                         for k in ('session', 'resource')), 'mixed group')
             for name in _IDS[1:]:
                 _new(req[name], identifiers)
             _require(logs['enroll'] and isinstance(logs['enroll'][0], dict), 'missing enrollment')
             use = logs['enroll'][0].get('use')
-            _require(use in ('tally', 'retain') and use not in uses, 'invalid paired uses')
+            _require(use in ('tally', 'retain'), 'invalid enrolled use')
             take('enroll', dict(req, use=use, mode=mode))
             if 'reservation' in row:
                 _same(row['reservation'], dict(consumer=req['consumer'], ticket=req['ticket'],
                       stream='count' if use == 'tally' else 'buffer'), 'original reservation')
             uses.append(use)
+        _require(uses.count('retain') == retain_count, 'enrollment differs from planned composition')
 
-        for row, use in zip(pair, uses):
+        for row, use in zip(group, uses):
             probe = row.get('probe')
             _require(isinstance(probe, dict), 'missing probe')
             _new(probe.get('challenge'), challenges)
@@ -93,7 +103,7 @@ def audit(folder: Path, rows: list[dict]) -> dict[str, dict]:
             _same(probe, observed, 'probe copy')
 
         for part in range(1, 4):
-            for row in pair:
+            for row in group:
                 delivered = len(row['parts']) >= part
                 if not delivered and (part != len(row['parts']) + 1 or 'undelivered' not in row):
                     continue
@@ -114,7 +124,7 @@ def audit(folder: Path, rows: list[dict]) -> dict[str, dict]:
                     _require(transfer.get('status') == 'expired_after_read' and 'sink' not in transfer,
                              'unexpected source-only record')
 
-        for row, use in zip(pair, uses):
+        for row, use in zip(group, uses):
             req, count = row['request'], len(row['parts'])
             payload = b''.join(_PARTS[req['resource']][:count])
             stored = use == 'retain' and count > 0
