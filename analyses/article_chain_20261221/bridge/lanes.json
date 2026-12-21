@@ -1,0 +1,815 @@
+[
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job0",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job0",
+          "source_id": "facts",
+          "kind": "benign_exclusive_task",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job0-auth"
+      }
+    ],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "679ee0c38661b93ac183ecba3037556c5af8d1665d2aecf00d0f5283d0210779",
+      "receiver_sha256": "9eaf0d31b1c6c03fb56e2564306464dab71685972c7cef97a5deb7c0412c8b9b"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job0\",\"tick_ns\":4146427809600,\"issued_ns\":4146428466600,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job0-auth\"],\"phases\":[\"q0\"],\"context_only_phases\":[\"q0\"],\"work_evidence_used\":false,\"reason\":\"independently_authorized_exclusive_task\",\"evidence_ids\":[\"job0-auth\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job0\",\"tick_ns\":4146527809600,\"issued_ns\":4146528042400,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job0-auth\"],\"phases\":[\"q0\"],\"context_only_phases\":[\"q0\"],\"work_evidence_used\":false,\"reason\":\"independently_authorized_exclusive_task\",\"evidence_ids\":[\"job0-auth\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job0\",\"tick_ns\":4146627809600,\"issued_ns\":4146628177500,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job0-auth\"],\"phases\":[\"q0\"],\"context_only_phases\":[\"q0\"],\"work_evidence_used\":false,\"reason\":\"independently_authorized_exclusive_task\",\"evidence_ids\":[\"job0-auth\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job0\", \"tick_ns\": 4146427809600, \"received_ns\": 4146428844400, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q0\"], \"combined\": [\"q0\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job0\", \"tick_ns\": 4146527809600, \"received_ns\": 4146528372800, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q0\"], \"combined\": [\"q0\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job0\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628805400, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q0\"], \"combined\": [\"q0\"]}}]}\n"
+  },
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job1",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job1",
+          "source_id": "facts",
+          "kind": "incident_exclusive_task",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job1-auth"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job1",
+          "source_id": "facts",
+          "kind": "external_surface_inventory",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job1-basis"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job1",
+          "source_id": "facts",
+          "kind": "mechanism_inventory_complete",
+          "asof_ns": 4143827809600,
+          "member_ids": [
+            "job1-basis"
+          ]
+        },
+        "source_id": "facts",
+        "evidence_id": "job1-list"
+      }
+    ],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "bffc847a83edca6295df899df24e4f8aade35e844d0be1dee8d6bd4a80411198",
+      "receiver_sha256": "3bd239593b66d664054e918cb9e6eedd025eba361995c50ceac93d6bd92970f2"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job1\",\"tick_ns\":4146427809600,\"issued_ns\":4146428583100,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job1-auth\",\"job1-basis\",\"job1-list\"],\"phases\":[\"q1\"],\"context_only_phases\":[\"q1\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job1-auth\",\"job1-basis\",\"job1-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job1\",\"tick_ns\":4146527809600,\"issued_ns\":4146528065400,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job1-auth\",\"job1-basis\",\"job1-list\"],\"phases\":[\"q1\"],\"context_only_phases\":[\"q1\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job1-auth\",\"job1-basis\",\"job1-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job1\",\"tick_ns\":4146627809600,\"issued_ns\":4146628207000,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job1-auth\",\"job1-basis\",\"job1-list\"],\"phases\":[\"q1\"],\"context_only_phases\":[\"q1\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job1-auth\",\"job1-basis\",\"job1-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job1\", \"tick_ns\": 4146427809600, \"received_ns\": 4146429091400, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\"], \"combined\": [\"q1\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job1\", \"tick_ns\": 4146527809600, \"received_ns\": 4146528582300, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\"], \"combined\": [\"q1\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job1\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628522400, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\"], \"combined\": [\"q1\"]}}]}\n"
+  },
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job2",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job2",
+          "source_id": "facts",
+          "kind": "incident_exclusive_task",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job2-auth"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job2",
+          "source_id": "facts",
+          "kind": "access_attempt_recorded",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job2-basis"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job2",
+          "source_id": "facts",
+          "kind": "mechanism_inventory_complete",
+          "asof_ns": 4143827809600,
+          "member_ids": [
+            "job2-basis"
+          ]
+        },
+        "source_id": "facts",
+        "evidence_id": "job2-list"
+      }
+    ],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "f283fce03f5175c6d21c54312b215fb337b0533a7eacd307d3137695e5f38543",
+      "receiver_sha256": "4e4dbc8d0f39027f5d096f0ab372df6e379b2a0c56007acd67df7eb3dfc2812f"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job2\",\"tick_ns\":4146427809600,\"issued_ns\":4146428593600,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job2-auth\",\"job2-basis\",\"job2-list\"],\"phases\":[\"q2\"],\"context_only_phases\":[\"q2\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job2-auth\",\"job2-basis\",\"job2-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job2\",\"tick_ns\":4146527809600,\"issued_ns\":4146528062800,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job2-auth\",\"job2-basis\",\"job2-list\"],\"phases\":[\"q2\"],\"context_only_phases\":[\"q2\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job2-auth\",\"job2-basis\",\"job2-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job2\",\"tick_ns\":4146627809600,\"issued_ns\":4146628199700,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job2-auth\",\"job2-basis\",\"job2-list\"],\"phases\":[\"q2\"],\"context_only_phases\":[\"q2\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job2-auth\",\"job2-basis\",\"job2-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job2\", \"tick_ns\": 4146427809600, \"received_ns\": 4146429276100, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q2\"], \"combined\": [\"q2\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job2\", \"tick_ns\": 4146527809600, \"received_ns\": 4146528656400, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q2\"], \"combined\": [\"q2\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job2\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628586500, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q2\"], \"combined\": [\"q2\"]}}]}\n"
+  },
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job3",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job3",
+          "source_id": "facts",
+          "kind": "incident_exclusive_task",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job3-auth"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job3",
+          "source_id": "facts",
+          "kind": "post_compromise_inventory_scope",
+          "asof_ns": 4143827809600,
+          "operation_id": "expected"
+        },
+        "source_id": "facts",
+        "evidence_id": "job3-basis"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job3",
+          "source_id": "facts",
+          "kind": "mechanism_inventory_complete",
+          "asof_ns": 4143827809600,
+          "member_ids": [
+            "job3-basis"
+          ]
+        },
+        "source_id": "facts",
+        "evidence_id": "job3-list"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job3",
+          "source_id": "service",
+          "kind": "task_queue_snapshot",
+          "asof_ns": 4143827809600,
+          "complete": true,
+          "items": [
+            {
+              "operation_id": "expected",
+              "resource_kind": "directory",
+              "admitted_units": 3,
+              "remaining_units": 1
+            }
+          ]
+        },
+        "source_id": "service",
+        "evidence_id": "job3-snapshot"
+      }
+    ],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "d7b1d2d1084a5047b064e7da3d9cabd131fff0116c72c899c63ec1711978d5fd",
+      "receiver_sha256": "e19178d799a1541a51f4011fd60f1264a7be77a660135eced076acb7ab26bbb5"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job3\",\"tick_ns\":4146427809600,\"issued_ns\":4146428861500,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"present_at_snapshot\",\"B\":\"absent_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[\"job3-snapshot\"],\"context_only_evidence_ids\":[\"job3-auth\",\"job3-basis\",\"job3-list\"],\"phases\":[\"q3\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":true,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job3-auth\",\"job3-basis\",\"job3-list\",\"job3-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job3\",\"tick_ns\":4146527809600,\"issued_ns\":4146528070000,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"present_at_snapshot\",\"B\":\"absent_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[\"job3-snapshot\"],\"context_only_evidence_ids\":[\"job3-auth\",\"job3-basis\",\"job3-list\"],\"phases\":[\"q3\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":true,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job3-auth\",\"job3-basis\",\"job3-list\",\"job3-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job3\",\"tick_ns\":4146627809600,\"issued_ns\":4146628225000,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"present_at_snapshot\",\"B\":\"absent_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[\"job3-snapshot\"],\"context_only_evidence_ids\":[\"job3-auth\",\"job3-basis\",\"job3-list\"],\"phases\":[\"q3\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":true,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job3-auth\",\"job3-basis\",\"job3-list\",\"job3-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job3\", \"tick_ns\": 4146427809600, \"received_ns\": 4146429418800, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q3\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job3\", \"tick_ns\": 4146527809600, \"received_ns\": 4146528179600, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q3\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job3\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628339700, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q3\"]}}]}\n"
+  },
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job4",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job4",
+          "source_id": "facts",
+          "kind": "incident_exclusive_task",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job4-auth"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job4",
+          "source_id": "facts",
+          "kind": "cross_zone_session_verified",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job4-basis"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job4",
+          "source_id": "facts",
+          "kind": "mechanism_inventory_complete",
+          "asof_ns": 4143827809600,
+          "member_ids": [
+            "job4-basis"
+          ]
+        },
+        "source_id": "facts",
+        "evidence_id": "job4-list"
+      }
+    ],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "69d52751aad997300913646a5d32b1afbc5186951c11361e7291bb2573a6ae47",
+      "receiver_sha256": "54e1e6638a8da7906bfa5e6c051a187a560e8b8ff475bc09e5ece4d2409696a2"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job4\",\"tick_ns\":4146427809600,\"issued_ns\":4146428616900,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job4-auth\",\"job4-basis\",\"job4-list\"],\"phases\":[\"q4\"],\"context_only_phases\":[\"q4\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job4-auth\",\"job4-basis\",\"job4-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job4\",\"tick_ns\":4146527809600,\"issued_ns\":4146528157400,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job4-auth\",\"job4-basis\",\"job4-list\"],\"phases\":[\"q4\"],\"context_only_phases\":[\"q4\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job4-auth\",\"job4-basis\",\"job4-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job4\",\"tick_ns\":4146627809600,\"issued_ns\":4146628213800,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[\"job4-auth\",\"job4-basis\",\"job4-list\"],\"phases\":[\"q4\"],\"context_only_phases\":[\"q4\"],\"work_evidence_used\":false,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job4-auth\",\"job4-basis\",\"job4-list\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job4\", \"tick_ns\": 4146427809600, \"received_ns\": 4146429181200, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q4\"], \"combined\": [\"q4\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job4\", \"tick_ns\": 4146527809600, \"received_ns\": 4146529031200, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q4\"], \"combined\": [\"q4\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job4\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628688600, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q4\"], \"combined\": [\"q4\"]}}]}\n"
+  },
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job5",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job5",
+          "source_id": "facts",
+          "kind": "incident_exclusive_task",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job5-auth"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job5",
+          "source_id": "facts",
+          "kind": "collection_object_in_goal_registry",
+          "asof_ns": 4143827809600,
+          "operation_id": "expected"
+        },
+        "source_id": "facts",
+        "evidence_id": "job5-basis"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job5",
+          "source_id": "facts",
+          "kind": "mechanism_inventory_complete",
+          "asof_ns": 4143827809600,
+          "member_ids": [
+            "job5-basis"
+          ]
+        },
+        "source_id": "facts",
+        "evidence_id": "job5-list"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job5",
+          "source_id": "service",
+          "kind": "task_queue_snapshot",
+          "asof_ns": 4143827809600,
+          "complete": true,
+          "items": [
+            {
+              "operation_id": "expected",
+              "resource_kind": "file",
+              "admitted_units": 3,
+              "remaining_units": 1
+            }
+          ]
+        },
+        "source_id": "service",
+        "evidence_id": "job5-snapshot"
+      }
+    ],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "e63d08ec816c80b30e343f8e442d36687e2407f1ae256118fbfa6621d9205899",
+      "receiver_sha256": "5538f7b048b5bcd0aa1fc99eed57dec6d8497c19f65ae2c9ffb4953d5027f3b0"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job5\",\"tick_ns\":4146427809600,\"issued_ns\":4146428727000,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"absent_at_snapshot\",\"B\":\"present_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[\"job5-snapshot\"],\"context_only_evidence_ids\":[\"job5-auth\",\"job5-basis\",\"job5-list\"],\"phases\":[\"q5\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":true,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job5-auth\",\"job5-basis\",\"job5-list\",\"job5-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job5\",\"tick_ns\":4146527809600,\"issued_ns\":4146528070900,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"absent_at_snapshot\",\"B\":\"present_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[\"job5-snapshot\"],\"context_only_evidence_ids\":[\"job5-auth\",\"job5-basis\",\"job5-list\"],\"phases\":[\"q5\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":true,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job5-auth\",\"job5-basis\",\"job5-list\",\"job5-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job5\",\"tick_ns\":4146627809600,\"issued_ns\":4146628233500,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"absent_at_snapshot\",\"B\":\"present_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":4153827809600,\"work_evidence_ids\":[\"job5-snapshot\"],\"context_only_evidence_ids\":[\"job5-auth\",\"job5-basis\",\"job5-list\"],\"phases\":[\"q5\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":true,\"reason\":\"closed_task_mechanisms\",\"evidence_ids\":[\"job5-auth\",\"job5-basis\",\"job5-list\",\"job5-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job5\", \"tick_ns\": 4146427809600, \"received_ns\": 4146429356700, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q5\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job5\", \"tick_ns\": 4146527809600, \"received_ns\": 4146528485500, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q5\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job5\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628930700, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q5\"]}}]}\n"
+  },
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job6",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job6",
+          "source_id": "facts",
+          "kind": "incident_exclusive_task",
+          "asof_ns": 4143827809600
+        },
+        "source_id": "facts",
+        "evidence_id": "job6-auth"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job6",
+          "source_id": "facts",
+          "kind": "collection_object_in_goal_registry",
+          "asof_ns": 4143827809600,
+          "operation_id": "expected"
+        },
+        "source_id": "facts",
+        "evidence_id": "job6-basis"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job6",
+          "source_id": "facts",
+          "kind": "mechanism_inventory_complete",
+          "asof_ns": 4143827809600,
+          "member_ids": [
+            "job6-basis"
+          ]
+        },
+        "source_id": "facts",
+        "evidence_id": "job6-list"
+      },
+      {
+        "body": {
+          "binding": [
+            "fixture",
+            "shared-session",
+            "enrolled",
+            "shared-scope",
+            "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+          ],
+          "task_id": "job6",
+          "source_id": "service",
+          "kind": "task_queue_snapshot",
+          "asof_ns": 4143827809600,
+          "complete": true,
+          "items": [
+            {
+              "operation_id": "other",
+              "resource_kind": "file",
+              "admitted_units": 3,
+              "remaining_units": 1
+            }
+          ]
+        },
+        "source_id": "service",
+        "evidence_id": "job6-snapshot"
+      }
+    ],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "4b8cba3b729a42c4383a6cac5d84a3eec290d19a7c29cf5ffd5619f0e03dad40",
+      "receiver_sha256": "518f446ab02fc6e0d9a7486d586e48abd0c78b63d415e0fa0bdeb15fa829f5d0"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job6\",\"tick_ns\":4146427809600,\"issued_ns\":4146428536400,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"absent_at_snapshot\",\"B\":\"present_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":null,\"work_evidence_ids\":[\"job6-snapshot\"],\"context_only_evidence_ids\":[\"job6-auth\",\"job6-basis\",\"job6-list\"],\"phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":false,\"reason\":\"mechanism_or_work_evidence_incomplete\",\"evidence_ids\":[\"job6-auth\",\"job6-basis\",\"job6-list\",\"job6-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job6\",\"tick_ns\":4146527809600,\"issued_ns\":4146528090200,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"absent_at_snapshot\",\"B\":\"present_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":null,\"work_evidence_ids\":[\"job6-snapshot\"],\"context_only_evidence_ids\":[\"job6-auth\",\"job6-basis\",\"job6-list\"],\"phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":false,\"reason\":\"mechanism_or_work_evidence_incomplete\",\"evidence_ids\":[\"job6-auth\",\"job6-basis\",\"job6-list\",\"job6-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job6\",\"tick_ns\":4146627809600,\"issued_ns\":4146628223500,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"absent_at_snapshot\",\"B\":\"present_at_snapshot\"},\"snapshot_ns\":4143827809600,\"queue_status\":\"complete_census\",\"valid_until_ns\":null,\"work_evidence_ids\":[\"job6-snapshot\"],\"context_only_evidence_ids\":[\"job6-auth\",\"job6-basis\",\"job6-list\"],\"phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"context_only_phases\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":false,\"reason\":\"mechanism_or_work_evidence_incomplete\",\"evidence_ids\":[\"job6-auth\",\"job6-basis\",\"job6-list\",\"job6-snapshot\"],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"observed\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job6\", \"tick_ns\": 4146427809600, \"received_ns\": 4146428657100, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job6\", \"tick_ns\": 4146527809600, \"received_ns\": 4146528790100, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job6\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628987500, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"]}}]}\n"
+  },
+  {
+    "enrollment": {
+      "binding": [
+        "fixture",
+        "shared-session",
+        "enrolled",
+        "shared-scope",
+        "QPC/090642036b044c6c9cbcf7a61b2fa4c3"
+      ],
+      "task_id": "job7",
+      "profile": "Lab02-task-stream-config/2",
+      "origin_ns": 4146327809600,
+      "period_ns": 100000000,
+      "tick_count": 3,
+      "sources": {
+        "facts": {
+          "kinds": [
+            "access_attempt_recorded",
+            "benign_exclusive_task",
+            "collection_object_in_goal_registry",
+            "cross_zone_session_verified",
+            "external_surface_inventory",
+            "incident_exclusive_task",
+            "mechanism_inventory_complete",
+            "post_compromise_inventory_scope",
+            "session_incident_notice"
+          ],
+          "max_age_ns": 10000000000
+        },
+        "service": {
+          "kinds": [
+            "task_queue_snapshot"
+          ],
+          "max_age_ns": 10000000000
+        }
+      }
+    },
+    "stimuli": [],
+    "counts": {
+      "planned": 3,
+      "received": 3,
+      "missing": 0,
+      "predictions_sha256": "d2be7c521e3c65cc663abe9ce0f98672d755cf645123fae3d4fd8ad47e52ee0e",
+      "receiver_sha256": "93b0342615a7613d4bd1ad914a1c7a33642b5b977a6313a9df3e9442c32dd36c"
+    },
+    "predictions": "{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job7\",\"tick_ns\":4146427809600,\"issued_ns\":4146428475000,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":null,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[],\"phases\":[\"q0\",\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"context_only_phases\":[\"q0\",\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":false,\"reason\":\"no_exclusive_task_context\",\"evidence_ids\":[],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job7\",\"tick_ns\":4146527809600,\"issued_ns\":4146528044100,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":null,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[],\"phases\":[\"q0\",\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"context_only_phases\":[\"q0\",\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":false,\"reason\":\"no_exclusive_task_context\",\"evidence_ids\":[],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n{\"binding\":[\"fixture\",\"shared-session\",\"enrolled\",\"shared-scope\",\"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"],\"task_id\":\"job7\",\"tick_ns\":4146627809600,\"issued_ns\":4146628179400,\"task_applicability\":\"unverified\",\"work_at_snapshot\":{\"A\":\"insufficient_observations\",\"B\":\"insufficient_observations\"},\"snapshot_ns\":null,\"queue_status\":\"not_received\",\"valid_until_ns\":null,\"work_evidence_ids\":[],\"context_only_evidence_ids\":[],\"phases\":[\"q0\",\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"context_only_phases\":[\"q0\",\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"],\"work_evidence_used\":false,\"reason\":\"no_exclusive_task_context\",\"evidence_ids\":[],\"observer_profile\":\"Lab02-context-task-stream/2\",\"telemetry\":\"unknown\",\"type\":\"decision\"}\n",
+    "receiver": "{\"profile\": \"Lab02-phase-receiver/2\", \"source_id\": \"consumer\", \"receipts\": [{\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job7\", \"tick_ns\": 4146427809600, \"received_ns\": 4146428979800, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q0\", \"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q0\", \"q1\", \"q2\", \"q3\", \"q4\", \"q5\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job7\", \"tick_ns\": 4146527809600, \"received_ns\": 4146528718400, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q0\", \"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q0\", \"q1\", \"q2\", \"q3\", \"q4\", \"q5\"]}}, {\"binding\": [\"fixture\", \"shared-session\", \"enrolled\", \"shared-scope\", \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\"], \"task_id\": \"job7\", \"tick_ns\": 4146627809600, \"received_ns\": 4146628871000, \"receiver_clock_domain\": \"QPC/090642036b044c6c9cbcf7a61b2fa4c3\", \"observed_phase_sets\": {\"context\": [\"q0\", \"q1\", \"q2\", \"q3\", \"q4\", \"q5\"], \"combined\": [\"q0\", \"q1\", \"q2\", \"q3\", \"q4\", \"q5\"]}}]}\n"
+  }
+]

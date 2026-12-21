@@ -1,0 +1,535 @@
+{
+  "frozen_model_sha256": "2f016e46e3476e82fdabfad8b0cc03243d8a68bf5baa74c61d08deefbc605250",
+  "operation_test": {
+    "discordant_with_fixed_rule": {
+      "A/all": {
+        "unchanged": 3600
+      },
+      "A/available": {
+        "unchanged": 3240
+      },
+      "A/ordinary": {
+        "unchanged": 2448
+      },
+      "A/restored": {
+        "unchanged": 792
+      },
+      "A/silence": {
+        "unchanged": 360
+      },
+      "B/all": {
+        "unchanged": 3600
+      },
+      "B/available": {
+        "unchanged": 3240
+      },
+      "B/ordinary": {
+        "unchanged": 2448
+      },
+      "B/restored": {
+        "unchanged": 792
+      },
+      "B/silence": {
+        "unchanged": 360
+      }
+    },
+    "operations": {
+      "A": {
+        "after": {
+          "Brier": 0.0229760654246312,
+          "FP": 0,
+          "TP": 512,
+          "active_ticks": 643,
+          "known_ticks": 3600,
+          "log_loss": 0.0696983074909899
+        },
+        "before": {
+          "Brier": 0.022895187049067588,
+          "FP": 0,
+          "TP": 512,
+          "active_ticks": 643,
+          "known_ticks": 3600,
+          "log_loss": 0.07265160861216255
+        },
+        "calibration_diagnostic": {
+          "all": {
+            "after": {
+              "ECE10": 0.004104870988059529,
+              "active": 643,
+              "bins": {
+                "0": {
+                  "active": 3,
+                  "mean_prediction": 0.0009428693852222346,
+                  "ticks": 2752
+                },
+                "3": {
+                  "active": 128,
+                  "mean_prediction": 0.343651934510243,
+                  "ticks": 336
+                },
+                "9": {
+                  "active": 512,
+                  "mean_prediction": 0.9964074958972899,
+                  "ticks": 512
+                }
+              },
+              "predicted_active_total": 628.2224644429857,
+              "ticks": 3600
+            },
+            "before": {
+              "ECE10": 0.005151817605497985,
+              "active": 643,
+              "bins": {
+                "0": {
+                  "active": 3,
+                  "mean_prediction": 0.005217596952652853,
+                  "ticks": 2752
+                },
+                "3": {
+                  "active": 128,
+                  "mean_prediction": 0.3810022324067918,
+                  "ticks": 336
+                },
+                "9": {
+                  "active": 512,
+                  "mean_prediction": 0.9859942060988085,
+                  "ticks": 512
+                }
+              },
+              "predicted_active_total": 647.2046104249727,
+              "ticks": 3600
+            }
+          },
+          "available": {
+            "after": {
+              "ECE10": 0.0006984362321770953,
+              "active": 515,
+              "bins": {
+                "0": {
+                  "active": 3,
+                  "mean_prediction": 0.0009444386760754257,
+                  "ticks": 2728
+                },
+                "9": {
+                  "active": 512,
+                  "mean_prediction": 0.9964074958972899,
+                  "ticks": 512
+                }
+              },
+              "predicted_active_total": 512.7370666077462,
+              "ticks": 3240
+            },
+            "before": {
+              "ECE10": 0.005685152277149519,
+              "active": 515,
+              "bins": {
+                "0": {
+                  "active": 3,
+                  "mean_prediction": 0.005223213673223752,
+                  "ticks": 2728
+                },
+                "9": {
+                  "active": 512,
+                  "mean_prediction": 0.9859942060988085,
+                  "ticks": 512
+                }
+              },
+              "predicted_active_total": 519.0779604231443,
+              "ticks": 3240
+            }
+          },
+          "silence": {
+            "after": {
+              "ECE10": 0.034864716234322704,
+              "active": 128,
+              "bins": {
+                "0": {
+                  "active": 0,
+                  "mean_prediction": 0.000764493324909518,
+                  "ticks": 24
+                },
+                "3": {
+                  "active": 128,
+                  "mean_prediction": 0.343651934510243,
+                  "ticks": 336
+                }
+              },
+              "predicted_active_total": 115.48539783523948,
+              "ticks": 360
+            },
+            "before": {
+              "ECE10": 0.0003518055606341679,
+              "active": 128,
+              "bins": {
+                "0": {
+                  "active": 0,
+                  "mean_prediction": 0.004579163047760649,
+                  "ticks": 24
+                },
+                "3": {
+                  "active": 128,
+                  "mean_prediction": 0.3810022324067918,
+                  "ticks": 336
+                }
+              },
+              "predicted_active_total": 128.1266500018283,
+              "ticks": 360
+            }
+          }
+        },
+        "change_per_two_session_group": {
+          "Brier": {
+            "higher": 7,
+            "lower": 5,
+            "unchanged": 0
+          },
+          "log_loss": {
+            "higher": 3,
+            "lower": 9,
+            "unchanged": 0
+          }
+        },
+        "during_silence": {
+          "FN": 128,
+          "FP": 0,
+          "TN": 232,
+          "TP": 0,
+          "unknown": 0
+        },
+        "negative_sessions": {
+          "negative": 12,
+          "negative_ever_positive": 0,
+          "positive": 12
+        },
+        "temperature": 0.75,
+        "test_ticks_with_vector_in_train": 3600,
+        "threshold": 0.5
+      },
+      "B": {
+        "after": {
+          "Brier": 0.023496542486849768,
+          "FP": 0,
+          "TP": 535,
+          "active_ticks": 661,
+          "known_ticks": 3600,
+          "log_loss": 0.07257274418034018
+        },
+        "before": {
+          "Brier": 0.02332933010250646,
+          "FP": 0,
+          "TP": 535,
+          "active_ticks": 661,
+          "known_ticks": 3600,
+          "log_loss": 0.07603503900226592
+        },
+        "calibration_diagnostic": {
+          "all": {
+            "after": {
+              "ECE10": 0.005573687910407029,
+              "active": 661,
+              "bins": {
+                "0": {
+                  "active": 7,
+                  "mean_prediction": 0.0022243850567412573,
+                  "ticks": 2729
+                },
+                "3": {
+                  "active": 119,
+                  "mean_prediction": 0.30318742853481795,
+                  "ticks": 336
+                },
+                "9": {
+                  "active": 535,
+                  "mean_prediction": 0.9962493471308205,
+                  "ticks": 535
+                }
+              },
+              "predicted_active_total": 640.9347235225347,
+              "ticks": 3600
+            },
+            "before": {
+              "ECE10": 0.006995853787535522,
+              "active": 661,
+              "bins": {
+                "0": {
+                  "active": 7,
+                  "mean_prediction": 0.008404891607913568,
+                  "ticks": 2729
+                },
+                "3": {
+                  "active": 119,
+                  "mean_prediction": 0.3488441036660966,
+                  "ticks": 336
+                },
+                "9": {
+                  "active": 535,
+                  "mean_prediction": 0.986056554637495,
+                  "ticks": 535
+                }
+              },
+              "predicted_active_total": 667.6888247608643,
+              "ticks": 3600
+            }
+          },
+          "available": {
+            "after": {
+              "ECE10": 0.0009134579026431973,
+              "active": 542,
+              "bins": {
+                "0": {
+                  "active": 7,
+                  "mean_prediction": 0.0022354882367641633,
+                  "ticks": 2705
+                },
+                "9": {
+                  "active": 535,
+                  "mean_prediction": 0.9962493471308205,
+                  "ticks": 535
+                }
+              },
+              "predicted_active_total": 539.040396395436,
+              "ticks": 3240
+            },
+            "before": {
+              "ECE10": 0.007180588083526047,
+              "active": 542,
+              "bins": {
+                "0": {
+                  "active": 7,
+                  "mean_prediction": 0.008430817789901734,
+                  "ticks": 2705
+                },
+                "9": {
+                  "active": 535,
+                  "mean_prediction": 0.986056554637495,
+                  "ticks": 535
+                }
+              },
+              "predicted_active_total": 550.345618852744,
+              "ticks": 3240
+            }
+          },
+          "silence": {
+            "after": {
+              "ECE10": 0.04764548653250278,
+              "active": 119,
+              "bins": {
+                "0": {
+                  "active": 0,
+                  "mean_prediction": 0.0009729641416595672,
+                  "ticks": 24
+                },
+                "3": {
+                  "active": 119,
+                  "mean_prediction": 0.30318742853481795,
+                  "ticks": 336
+                }
+              },
+              "predicted_active_total": 101.89432712709866,
+              "ticks": 360
+            },
+            "before": {
+              "ECE10": 0.005333245123620779,
+              "active": 119,
+              "bins": {
+                "0": {
+                  "active": 0,
+                  "mean_prediction": 0.005482794846330474,
+                  "ticks": 24
+                },
+                "3": {
+                  "active": 119,
+                  "mean_prediction": 0.3488441036660966,
+                  "ticks": 336
+                }
+              },
+              "predicted_active_total": 117.34320590812038,
+              "ticks": 360
+            }
+          }
+        },
+        "change_per_two_session_group": {
+          "Brier": {
+            "higher": 8,
+            "lower": 4,
+            "unchanged": 0
+          },
+          "log_loss": {
+            "higher": 4,
+            "lower": 8,
+            "unchanged": 0
+          }
+        },
+        "during_silence": {
+          "FN": 119,
+          "FP": 0,
+          "TN": 241,
+          "TP": 0,
+          "unknown": 0
+        },
+        "negative_sessions": {
+          "negative": 12,
+          "negative_ever_positive": 0,
+          "positive": 12
+        },
+        "temperature": 0.75,
+        "test_ticks_with_vector_in_train": 3599,
+        "threshold": 0.5
+      }
+    },
+    "physical_receipts": {
+      "proof_attachments": 18742,
+      "unique_physical_admissions": 696
+    },
+    "receiver_ticks_per_model": 3600,
+    "sessions": 24,
+    "sessions_across_four_splits": 96
+  },
+  "retrospective_phase_replay": {
+    "ambiguous": 3600,
+    "intervention_arms": 6,
+    "intervention_comparisons": 21600,
+    "known_phase_ticks": 0,
+    "phase_sets_changed": 0,
+    "ticks": 3600,
+    "work_points_reproduced": 7200
+  },
+  "revision_delivery": {
+    "by_phase": {
+      "damaged_work": {
+        "q0": {
+          "tasks": 6,
+          "timely_correct": 6,
+          "timely_wrong": 0
+        },
+        "q3": {
+          "tasks": 3,
+          "timely_correct": 0,
+          "timely_wrong": 0
+        },
+        "q5": {
+          "tasks": 3,
+          "timely_correct": 0,
+          "timely_wrong": 0
+        }
+      },
+      "late_route": {
+        "q0": {
+          "tasks": 6,
+          "timely_correct": 6,
+          "timely_wrong": 0
+        },
+        "q3": {
+          "tasks": 3,
+          "timely_correct": 3,
+          "timely_wrong": 0
+        },
+        "q5": {
+          "tasks": 3,
+          "timely_correct": 3,
+          "timely_wrong": 0
+        }
+      },
+      "shared_endpoint": {
+        "q0": {
+          "tasks": 6,
+          "timely_correct": 0,
+          "timely_wrong": 0
+        },
+        "q3": {
+          "tasks": 3,
+          "timely_correct": 0,
+          "timely_wrong": 0
+        },
+        "q5": {
+          "tasks": 3,
+          "timely_correct": 0,
+          "timely_wrong": 0
+        }
+      }
+    },
+    "conditions": {
+      "damaged_work": {
+        "any_wrong_during_work": 0,
+        "baseline_ambiguous": 12,
+        "baseline_timely_correct": 0,
+        "closed_after_end": 12,
+        "first_timely_after_enrichment": 6,
+        "missing_ticks": 0,
+        "no_singleton_during_work": 6,
+        "received_ticks": 960,
+        "scheduled_ticks": 960,
+        "tasks": 12,
+        "timely_correct": 6,
+        "timely_wrong": 0
+      },
+      "late_route": {
+        "any_wrong_during_work": 0,
+        "baseline_ambiguous": 12,
+        "baseline_timely_correct": 0,
+        "closed_after_end": 12,
+        "first_timely_after_enrichment": 12,
+        "missing_ticks": 0,
+        "no_singleton_during_work": 0,
+        "received_ticks": 960,
+        "scheduled_ticks": 960,
+        "tasks": 12,
+        "timely_correct": 12,
+        "timely_wrong": 0
+      },
+      "shared_endpoint": {
+        "any_wrong_during_work": 0,
+        "baseline_ambiguous": 12,
+        "baseline_timely_correct": 0,
+        "closed_after_end": 12,
+        "first_timely_after_enrichment": 0,
+        "missing_ticks": 0,
+        "no_singleton_during_work": 12,
+        "received_ticks": 960,
+        "scheduled_ticks": 960,
+        "tasks": 12,
+        "timely_correct": 0,
+        "timely_wrong": 0
+      }
+    },
+    "deadline_from_task_start_ns": 40000000,
+    "end_to_first_terminal_receipt_ns": {
+      "damaged_work": {
+        "max": 6226200,
+        "median": 4478350.0,
+        "min": 1121500,
+        "n": 12
+      },
+      "late_route": {
+        "max": 5553000,
+        "median": 2758650.0,
+        "min": 1668700,
+        "n": 12
+      },
+      "shared_endpoint": {
+        "max": 5965900,
+        "median": 4183350.0,
+        "min": 1966000,
+        "n": 12
+      }
+    },
+    "scope": "Separate controlled task pairs. Timing is measured at receipt, not actuation.",
+    "sessions": 18,
+    "singleton_receipts_after_end_ns": [
+      531400,
+      871700,
+      1113700
+    ],
+    "source_sha256": {
+      "predictions": "b691289267793ef5b4a56591310e4f791dc2c9c0947982b04aab4a9a55652aed",
+      "reference": "0108760f0018032d883b25ef45096c880e36ce8f3058887c774452b6f951564f"
+    },
+    "tasks": 36,
+    "tasks_with_singleton_received_after_end": {
+      "damaged_work": 2,
+      "late_route": 1,
+      "shared_endpoint": 0
+    }
+  },
+  "scope": "TEST scores predict active reads only. No corporate incident outcome or phase calibration is inferred. Group comparisons are descriptive."
+}

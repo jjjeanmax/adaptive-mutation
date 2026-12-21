@@ -1,0 +1,261 @@
+{
+  "article4": {
+    "U1": {
+      "above_forecast": 4,
+      "above_limits": 0,
+      "breaches": [
+        {
+          "action": "aS",
+          "components": [
+            "readiness"
+          ],
+          "forecast_ready_ns": 150000000,
+          "member": "data/cycle01/evaluation/episode-015.json.gz",
+          "policy": "no_readmit",
+          "ready_ns": 473765211
+        },
+        {
+          "action": "aS",
+          "components": [
+            "readiness"
+          ],
+          "forecast_ready_ns": 150000000,
+          "member": "data/cycle01/evaluation/episode-016.json.gz",
+          "policy": "readmit",
+          "ready_ns": 473726742
+        },
+        {
+          "action": "aE",
+          "components": [
+            "readiness"
+          ],
+          "forecast_ready_ns": 150000000,
+          "member": "data/cycle01/evaluation/episode-022.json.gz",
+          "policy": "no_readmit",
+          "ready_ns": 440005715
+        },
+        {
+          "action": "aE",
+          "components": [
+            "readiness"
+          ],
+          "forecast_ready_ns": 150000000,
+          "member": "data/cycle01/evaluation/episode-023.json.gz",
+          "policy": "readmit",
+          "ready_ns": 439150504
+        }
+      ],
+      "by_applied_delay": {
+        "delay_400ms": {
+          "above_forecast": 4,
+          "episodes": 4
+        },
+        "without_delay": {
+          "above_forecast": 0,
+          "episodes": 68
+        }
+      },
+      "by_policy": {
+        "keep": {
+          "above_forecast": 0,
+          "above_limits": 0,
+          "episodes": 24,
+          "planned": 4800,
+          "successful": 4800
+        },
+        "no_readmit": {
+          "above_forecast": 2,
+          "above_limits": 0,
+          "episodes": 24,
+          "planned": 4800,
+          "successful": 4764
+        },
+        "readmit": {
+          "above_forecast": 2,
+          "above_limits": 0,
+          "episodes": 24,
+          "planned": 4800,
+          "successful": 4764
+        }
+      },
+      "episodes": 72,
+      "planned": 14400,
+      "retrospective_exceedance_ids_by_table": {
+        "U1": [
+          "r07-c01-evaluation-015",
+          "r07-c01-evaluation-016",
+          "r07-c01-evaluation-022",
+          "r07-c01-evaluation-023"
+        ],
+        "U2": [
+          "r07-c01-evaluation-015",
+          "r07-c01-evaluation-016",
+          "r07-c01-evaluation-022",
+          "r07-c01-evaluation-023"
+        ],
+        "U_src": [
+          "r07-c01-evaluation-015",
+          "r07-c01-evaluation-016",
+          "r07-c01-evaluation-022",
+          "r07-c01-evaluation-023"
+        ]
+      },
+      "successful": 14328
+    },
+    "U2": {
+      "above_forecast": 0,
+      "above_limits": 0,
+      "breaches": [],
+      "by_applied_delay": {
+        "delay_400ms": {
+          "above_forecast": 0,
+          "episodes": 0
+        },
+        "without_delay": {
+          "above_forecast": 0,
+          "episodes": 72
+        }
+      },
+      "by_policy": {
+        "keep": {
+          "above_forecast": 0,
+          "above_limits": 0,
+          "episodes": 24,
+          "planned": 4800,
+          "successful": 4800
+        },
+        "no_readmit": {
+          "above_forecast": 0,
+          "above_limits": 0,
+          "episodes": 24,
+          "planned": 4800,
+          "successful": 4764
+        },
+        "readmit": {
+          "above_forecast": 0,
+          "above_limits": 0,
+          "episodes": 24,
+          "planned": 4800,
+          "successful": 4764
+        }
+      },
+      "episodes": 72,
+      "planned": 14400,
+      "retrospective_exceedance_ids_by_table": {
+        "U1": [],
+        "U2": [],
+        "U_src": []
+      },
+      "successful": 14328
+    },
+    "qualification_only": {
+      "U1": {
+        "above_forecast": 0,
+        "above_limits": 0,
+        "breaches": [],
+        "by_applied_delay": {
+          "delay_400ms": {
+            "above_forecast": 0,
+            "episodes": 0
+          },
+          "without_delay": {
+            "above_forecast": 0,
+            "episodes": 18
+          }
+        },
+        "by_policy": {
+          "fixed": {
+            "above_forecast": 0,
+            "above_limits": 0,
+            "episodes": 18,
+            "planned": 3600,
+            "successful": 3582
+          }
+        },
+        "episodes": 18,
+        "planned": 3600,
+        "retrospective_exceedance_ids_by_table": {
+          "U1": [],
+          "U2": [],
+          "U_src": []
+        },
+        "successful": 3582
+      },
+      "U2": {
+        "above_forecast": 0,
+        "above_limits": 0,
+        "breaches": [],
+        "by_applied_delay": {
+          "delay_400ms": {
+            "above_forecast": 0,
+            "episodes": 0
+          },
+          "without_delay": {
+            "above_forecast": 0,
+            "episodes": 18
+          }
+        },
+        "by_policy": {
+          "fixed": {
+            "above_forecast": 0,
+            "above_limits": 0,
+            "episodes": 18,
+            "planned": 3600,
+            "successful": 3582
+          }
+        },
+        "episodes": 18,
+        "planned": 3600,
+        "retrospective_exceedance_ids_by_table": {
+          "U1": [],
+          "U2": [],
+          "U_src": []
+        },
+        "successful": 3582
+      }
+    },
+    "rescoring": "U_src, U1 and U2 on the same recorded actions in each group. Not a policy rerun. U2 did not exist in cycle 1. No new observations."
+  },
+  "article5": {
+    "by_protocol": {
+      "atomic_revalidation": {
+        "applied_when_eligible": 24,
+        "applied_when_invalid": 0,
+        "confirmed": 24,
+        "correct_timely": 1428,
+        "eligible": 24,
+        "episodes": 72,
+        "invalidated": 48,
+        "planned": 1440,
+        "probes": 216
+      },
+      "precheck_control": {
+        "applied_when_eligible": 24,
+        "applied_when_invalid": 48,
+        "confirmed": 72,
+        "correct_timely": 1428,
+        "eligible": 24,
+        "episodes": 72,
+        "invalidated": 48,
+        "planned": 1440,
+        "probes": 216
+      }
+    },
+    "pairs": 72
+  },
+  "scope": "Archived local service trials. No attack outcome or independent corporate labels.",
+  "sources": {
+    "article4": {
+      "blob": "fae6cd397af1738acd31ab4fa0b018f260dc8293",
+      "commit": "4a16641f3692aac334e612da0b4552c394bad690",
+      "path": "experiments/article4-service-constraints-lab-v04/r08/evidence.zip",
+      "sha256": "8a79f4d74e5be170228689f0106c81ec15132f090e11a052f4de90833570f8e1"
+    },
+    "article5": {
+      "blob": "966c491339d1f00debc9b46574ad2fb0b3cce03e",
+      "commit": "b27419bbfd5db4dde9beccbf1768f16b781b1635",
+      "path": "experiments/article5-evidence-integration-v01/outcomes/retained_series1_evidence.zip",
+      "sha256": "94cf1ceb8682e9b0f6ba75c60fd35ffef3ea0d1bc2ded54ff009eee7abccb01a"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "input_sha256_utf8_lf_bundle": "35bb4cccdba28022eba238472bcda02196258ff6c3eb3f7652c59cb0946e6413",
+  "limits": "Three separate client scenarios on one testbed. No simultaneous service load and no unchanged-address control. Gateway data matched by time, not request ID. No independently adjudicated real incident outcomes.",
+  "rates": "Mean weights runs equally. Pooled weights individual post requests equally. Rates are exact fractions. Percentages are rounded to four decimal places.",
+  "scenarios": {
+    "adaptive": {
+      "by_start_time": {
+        "post": {
+          "attempts": 1495,
+          "failures": 25,
+          "successes": 1470
+        },
+        "pre": {
+          "attempts": 300,
+          "failures": 0,
+          "successes": 300
+        },
+        "transition": {
+          "attempts": 5,
+          "failures": 5,
+          "successes": 0
+        }
+      },
+      "failures": 30,
+      "mean_adaptation_ms": "501.913",
+      "mean_recovery_ms": "1316.378",
+      "post_mean_of_run_rates": "59/60",
+      "post_mean_pct": "98.3333",
+      "post_pooled_pct": "98.3278",
+      "post_pooled_rate": "294/299",
+      "post_run_rates_frequency": {
+        "1": 5,
+        "49/50": 25
+      },
+      "recovered_after_one_failure": 30,
+      "requests": 1800,
+      "runs": 30
+    },
+    "cached": {
+      "by_start_time": {
+        "post": {
+          "attempts": 1495,
+          "failures": 1495,
+          "successes": 0
+        },
+        "pre": {
+          "attempts": 300,
+          "failures": 0,
+          "successes": 300
+        },
+        "transition": {
+          "attempts": 5,
+          "failures": 5,
+          "successes": 0
+        }
+      },
+      "failures": 1500,
+      "post_mean_of_run_rates": "0",
+      "post_mean_pct": "0.0000",
+      "post_pooled_pct": "0.0000",
+      "post_pooled_rate": "0",
+      "post_run_rates_frequency": {
+        "0": 30
+      },
+      "requests": 1800,
+      "runs": 30
+    },
+    "legit": {
+      "by_start_time": {
+        "post": {
+          "attempts": 1498,
+          "failures": 0,
+          "successes": 1498
+        },
+        "pre": {
+          "attempts": 300,
+          "failures": 0,
+          "successes": 300
+        },
+        "transition": {
+          "attempts": 2,
+          "failures": 0,
+          "successes": 2
+        }
+      },
+      "failures": 0,
+      "gateway": {
+        "post_http_200_B": 1498,
+        "pre_http_200_A": 300,
+        "transition_http_200_B": 2
+      },
+      "gateway_unique_matches": 1800,
+      "post_mean_of_run_rates": "1",
+      "post_mean_pct": "100.0000",
+      "post_pooled_pct": "100.0000",
+      "post_pooled_rate": "1",
+      "post_run_rates_frequency": {
+        "1": 30
+      },
+      "requests": 1800,
+      "runs": 30
+    }
+  },
+  "selection": "90 runs with mutation requested after 5 s. Six pilots with a 2 s delay excluded.",
+  "times": "First successful post request completion minus mutation completion (recovery) or failed request completion (adaptation). Means rounded to 0.001 ms.",
+  "total_requests": 5400,
+  "windows": "By request start. Pre before mutation_start, post strictly after mutation_complete, transition includes both boundary timestamps."
+}
