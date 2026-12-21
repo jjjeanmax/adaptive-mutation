@@ -1,0 +1,120 @@
+"""Precommitted assignment on an isolated guest. The estimator only sees the local prefix."""
+from contextlib import ExitStack
+from pathlib import Path
+import os
+import sys
+from uuid import uuid4
+
+from . import eve_mandate as m, eve_serial as s, run
+from ..evaluate import require
+from ..task_accumulation import infer
+
+
+PLAN = 'fd1f812e6f1e0a51517999b5060a9d21dc695f87'
+PUBLIC = ('session','tasks','resource')
+SCOPE = ('session','task','version','operation','resource')
+
+
+class Consumer(m.Ledger):
+    script_name = 'eve_blind_peer.py'
+
+    def public(self):
+        def read():
+            raw = self.out.readline(2048)
+            require(raw.endswith('\n'), 'missing public enrollment')
+            return run.parse(raw.encode())
+        jobs = [read() for _ in range(96)]
+        pin = read()
+        require(set(pin)=={'truth_sha256'} and len(pin['truth_sha256'])==64, 'missing commitment')
+        return jobs, pin['truth_sha256']
+
+    def reveal(self, folder, pin):
+        self.archive(folder/'journal.jsonl')
+        for name in ('truth.jsonl','final.jsonl'):
+            with self.sftp.file(self.folder+'/'+name, 'rb') as raw:
+                data = raw.read()
+                if name == 'truth.jsonl':
+                    require(run.digest(data)==pin, 'assignment changed')
+                (folder/name).write_bytes(data)
+
+
+def enroll(jobs):
+    require(len(jobs)==96 and len({j['session'] for j in jobs})==96
+            and len({t for j in jobs for t in j['tasks']})==192, 'duplicate enrollment')
+    for job in jobs:
+        require(set(job)==set(PUBLIC) and job['resource'] in ('directory','file') and len(job['tasks'])==2,
+                'unexpected input to coordinator')
+
+
+def perform(jobs, call, now, save):
+    enroll(jobs)
+    for job in jobs:
+        keys = [dict(session=job['session'], task=t) for t in job['tasks']]
+        for version in (1,2):
+            opened = [call('reader',dict(k, op='begin', resource=job['resource'])) for k in keys]
+            prefixes = [[],[]]
+            for part in (1,2,3):
+                for lane, key in enumerate(keys):
+                    read = call('reader',dict(key,op='deliver'))
+                    r = read['reply']
+                    identity = dict(key,version=version,operation=opened[lane]['reply']['operation'],
+                                    resource=job['resource'])
+                    require(all(identity[k]==r[k] for k in SCOPE) and r['parts']==part, 'operation mismatch')
+                    write = call('consumer',dict(identity, part=part, data=r['data']))
+                    if part==3:
+                        continue
+                    prefixes[lane].append((read,write))
+                    if part==2:
+                        tick = now()
+                        wire = run.encode(infer(identity,prefixes[lane],tick,s.TTL))
+                        issued = now()
+                        estimate = run.parse(wire)
+                        received = now()
+                        save(dict(**identity, start_ns=opened[lane]['sent_ns'], tick_ns=tick,
+                                  issued_ns=issued, received_ns=received, estimate=estimate))
+        for key in keys:
+            call('reader',dict(key,op='close'))
+
+
+def execute(folder, dmz, internal):
+    pins = [c.get_transport().get_remote_server_key().asbytes() for c in (dmz,internal)]
+    require(len(set(pins))==2, 'distinct registered reader and consumer required')
+    folder.mkdir(exist_ok=False)
+    ident = uuid4().hex
+    domain = ('QPC/' if sys.platform=='win32' else 'CLOCK_MONOTONIC/')+ident
+    timer = run.local_clock(domain,ident).now_ns
+    with ExitStack() as stack:
+        consumer, reader = Consumer(stack,dmz), s.Peer(stack,internal)
+        jobs, pin = consumer.public()
+        enroll(jobs)
+        (folder/'public.json').write_bytes(run.encode(dict(jobs=jobs,truth_sha256=pin,plan=PLAN,domain=domain)))
+        print('committed assignments',pin,flush=True)
+        predictions = folder/'predictions.jsonl'
+        with (folder/'calls.jsonl').open('xb') as calls, predictions.open('xb') as ticks:
+            count = 0
+
+            def call(peer, req):
+                request = dict(req,nonce=uuid4().hex)
+                sent = timer()
+                answer = (reader if peer=='reader' else consumer).call(request)
+                row = dict(peer=peer,request=request,reply=answer,sent_ns=sent,arrived_ns=timer())
+                require(all(answer[k]==v for k,v in request.items() if k!='data'), 'channel mismatch')
+                calls.write(run.encode(row))
+                return row
+
+            def save(prediction):
+                nonlocal count
+                ticks.write(run.encode(prediction))
+                ticks.flush()
+                count += 1
+                if count%128==0:
+                    print(count,'predictions',flush=True)
+
+            perform(jobs,call,timer,save)
+            os.fsync(ticks.fileno())
+        frozen = dict(predictions_sha256=run.digest(predictions.read_bytes()), frozen_ns=timer(),
+                      calls_sha256=run.digest((folder/'calls.jsonl').read_bytes()))
+        (folder/'frozen.json').write_bytes(run.encode(frozen))
+        print('frozen before disclosure',frozen['predictions_sha256'],flush=True)
+        reader.archive(folder/'reader.jsonl')
+        consumer.reveal(folder,pin)

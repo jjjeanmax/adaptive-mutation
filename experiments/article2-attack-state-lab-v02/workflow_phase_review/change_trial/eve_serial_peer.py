@@ -32,7 +32,7 @@ def requests():
     while line := sys.stdin.buffer.readline(MAX_LINE + 1):
         require(len(line) <= MAX_LINE and line.endswith(b'\n'))
         req = json.loads(line.decode('utf-8'), object_pairs_hook=unique_fields)
-        require(isinstance(req, dict) and req.get('op') in ('begin','current','read','close','probe','inspect','use'))
+        require(isinstance(req, dict) and req.get('op') in ('begin','current','read','deliver','close','probe','inspect','use'))
         if req['op'] == 'begin':
             require(req.keys() == FIELDS | {'resource'} and req['resource'] in ('directory', 'file'))
         elif req['op']=='use':
@@ -100,10 +100,12 @@ def serve():
                     require(state is not None and (state['parts'] < 3 or op in ('probe','inspect','use')))
                     if op == 'use':
                         req['admitted'] = admit(req,state)
-                    if op == 'read':
+                    if op in ('read', 'deliver'):
                         data = read_next(state['resource'], state['parts'], page)
                         state['parts'] += 1
                         req['sha256'] = hashlib.sha256(data).hexdigest()
+                        if op == 'deliver':
+                            req['data'] = data.hex()
                 req.update(state)
             req.update(local_ns=time.monotonic_ns(), seq=seq)
             wire = (json.dumps(req, separators=(',', ':')) + '\n').encode('ascii')
