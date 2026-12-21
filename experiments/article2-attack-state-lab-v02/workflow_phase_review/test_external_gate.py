@@ -6,7 +6,11 @@ import tempfile
 import unittest
 
 from . import test_task_archive as archive_fixtures
-from .external_gate import OWNER_PROFILE, PHASES, PROFILE, decide, prepare, score
+from .evaluate import TASK_PROFILE
+from .external_gate import OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide, prepare, score
+from .relation import PHASE_REQUIREMENTS
+from .task_replay import INVENTORY, QUEUE, WORK_INPUT, TaskPhaseObserver
+from .task_stream import WORK_VERSION
 
 
 class ExternalGateTests(unittest.TestCase):
@@ -95,3 +99,190 @@ class ExternalGateTests(unittest.TestCase):
         regression = fixture.put('cohort_attestation.json', dict(owner, truth_unsealed_utc_ns=19))
         with self.assertRaisesRegex(ValueError, 'chronology'):
             score(fixture.root, plan_sha, manifest_pin, regression, prediction_sha, receiver_sha)
+
+
+class ExternalCohortTests(unittest.TestCase):
+    """Synthetic /2 decisions and sealed /3 reviews, with one observed tick per phase."""
+
+    put = archive_fixtures.TaskArchiveTests.put
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.sources = {
+            'sensor': {'kinds': ['benign_exclusive_task', 'incident_exclusive_task', INVENTORY,
+                                 *(kind for kind, _ in PHASE_REQUIREMENTS.values())], 'max_age_ns': 10},
+            'queue': {'kinds': [QUEUE], 'max_age_ns': 10},
+        }
+        self.roster, self.rows, self.receipts, self.intervals = [], [], [], []
+        self.online = {}
+        self.assertions = {'context_review': {}, 'phase_review': {}}
+
+    def observe(self, observer, key, ref, kind, stamp, **fields):
+        source = 'queue' if kind == QUEUE else 'sensor'
+        body = dict(key, source_id=source, kind=kind, asof_ns=stamp, **fields)
+        payload = ref + '.json'
+        receipt = dict(key, profile='Lab02-task-observation-receipt/1', source_id=source,
+                       evidence_id=ref, available_ns=stamp + 1, observation_sha256=self.put(payload, body))
+        self.online[ref] = dict(file=ref, observation_file=payload, source_id=source,
+                                sha256=self.put(ref, receipt))
+        observer.receive(ref, source, body, receipt['available_ns'])
+
+    def enroll(self, task, session, phases):
+        binding = ['entity', session, 'epoch', 'resource-' + task, 'clock']
+        key = dict(binding=binding, task_id=task)
+        self.roster.append(dict(key, origin_ns=0, period_ns=10, tick_count=len(phases)))
+        observer = TaskPhaseObserver((*binding, task), self.sources, measured_work=True)
+        for index, phase in enumerate(phases, start=1):
+            tick = 10 * index
+            context = 'benign' if phase == 'q0' else 'incident'
+            self.observe(observer, key, 'context-' + phase, context + '_exclusive_task', tick - 8)
+            if context == 'incident':
+                kind, code = PHASE_REQUIREMENTS[phase]
+                member = 'mechanism-' + phase
+                operation = {'operation_id': 'op-' + task} if code else {}
+                self.observe(observer, key, member, kind, tick - 7, **operation)
+                self.observe(observer, key, 'inventory-' + phase, INVENTORY, tick - 6, member_ids=[member])
+                if code:
+                    item = dict(operation, resource_kind='directory' if code == 'A' else 'file',
+                                admitted_units=3, remaining_units=1)
+                    self.observe(observer, key, 'work-' + phase, QUEUE, tick - 5, complete=True, items=[item])
+            row = dict(observer.decide(tick), type='decision', observer_profile=WORK_VERSION, issued_ns=tick)
+            self.assertEqual(row['phases'], [phase])
+            self.rows.append(row)
+            observed = {'combined': row['phases'], 'context': row['context_only_phases']}
+            self.receipts.append(dict(key, tick_ns=tick, received_ns=tick, receiver_clock_domain='clock',
+                                      observed_phase_sets=observed))
+            interval = dict(key, start_ns=tick - 9, end_ns=tick + 1)
+            for kind, value in (('context_review', context), ('phase_review', phase)):
+                self.assertions[kind][kind + '-' + phase] = dict(interval, kind=kind, value=value)
+            self.intervals.append(dict(interval, context=context, phase=phase,
+                                       context_evidence_id='context_review-' + phase,
+                                       phase_evidence_id='phase_review-' + phase))
+
+    def sample(self, *, shared_session=False):
+        self.enroll('first', 'left', ['q1', 'q2', 'q3'])
+        self.enroll('second', 'left' if shared_session else 'right', ['q4', 'q5'])
+        self.enroll('control', 'ordinary', ['q0'])
+
+    def score_cohort(self, registration=None, *, legacy=False, sealed_index=None, omit=None, **changes):
+        if registration is None:
+            registration = {'profile': 'Lab02-task-source-registration/1', 'sources': self.sources}
+        evidence = {}
+        for kind, assertions in self.assertions.items():
+            document = {'profile': 'Lab02-independent-attestation/2', 'source_id': kind,
+                        'authority': kind + '-reviewer', 'assertions': assertions}
+            pin = self.put(kind, document)
+            for ref in assertions:
+                if ref != omit:
+                    evidence[ref] = {'file': kind, 'sha256': pin}
+        truth = dict(intervals=self.intervals, evidence=evidence, online_source_ids=list(self.sources),
+                     online_evidence=self.online)
+        roster = self.put('roster.json', self.roster)
+        predictions = self.put('predictions.jsonl', b''.join(json.dumps(r).encode() + b'\n' for r in self.rows))
+        pins = {'roster.json': roster, 'predictions.jsonl': predictions, 'truth.json': self.put('truth.json', truth)}
+        manifest = self.put('manifest.json', dict(profile=TASK_PROFILE, timing_mode='live', files_sha256=pins))
+        groups = [dict(binding=r['binding'], task_id=r['task_id'], group_id=r['task_id']) for r in self.roster]
+        policy = dict(profile='Lab02-phase-delivery-policy/2', roster_sha256=roster, groups=groups,
+                      deadline_ns=1, max_exclusion_risk=[1, 20], receiver_source_id='receiver', layout='paired_envelope')
+        receiver = self.put('receiver.json', dict(profile='Lab02-phase-receiver/2', source_id='receiver',
+                                                  receipts=self.receipts))
+        plan = dict(profile=PROFILE, method_commit='1' * 40, roster_sha256=roster,
+                    policy_sha256=self.put('delivery_policy.json', policy),
+                    registration_sha256=self.put('source_registration.json', registration),
+                    min_timely_singleton_fraction=[4, 5], max_truth_exclusion_fraction=[1, 20])
+        plan_pin = self.put('external_plan.json', plan)
+        owner = dict(profile=OWNER_PROFILE, source_id='holder', plan_sha256=plan_pin,
+                     manifest_sha256=manifest, predictions_sha256=predictions, method_commit=plan['method_commit'],
+                     registration_sha256=plan['registration_sha256'], plan_fixed_utc_ns=10,
+                     predictions_fixed_utc_ns=20, truth_unsealed_utc_ns=30,
+                     whole_incidents_held_out=True, production_observations=True,
+                     autonomous_actor_linked_to_incident_tasks=True, controls_include_same_observed_operations=True,
+                     groups={'first': 'autonomous_incident', 'second': 'autonomous_incident',
+                             'control': 'ordinary_control'})
+        if not legacy:
+            inputs = dict(profile=WORK_INPUT, roster_sha256=roster, sources=self.sources,
+                          online_evidence=self.online if sealed_index is None else sealed_index)
+            owner.update(profile=SEALED_PROFILE, observations_sha256=self.put('observations.json', inputs),
+                         observations_fixed_utc_ns=22, receiver_sha256=receiver, receiver_fixed_utc_ns=23)
+        owner.update(changes)
+        return score(self.root, plan_pin, manifest, self.put('cohort_attestation.json', owner), predictions, receiver)
+
+    def assert_ineligible(self, result, reason):
+        self.assertEqual(result['status'], 'not_evaluable')
+        self.assertIn(reason, result['missing'])
+
+    def test_scoped_reproducible_predictions_can_satisfy_all_six_descriptive_endpoints(self):
+        self.sample()
+        result = self.score_cohort()
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria', result['missing'])
+        self.assertEqual(result['known_phase_ticks'], 6)
+        self.assertEqual(result['grid_supported_incident_transitions'], 3)
+
+    def test_different_tasks_and_resources_cannot_split_a_session_into_two_incidents(self):
+        self.sample(shared_session=True)
+        self.assert_ineligible(self.score_cohort(), 'session_split_across_groups')
+
+    def test_pre_unblinding_seals_required_for_both_receipts_and_observations(self):
+        self.sample()
+        self.assert_ineligible(self.score_cohort(legacy=True),
+                               'observations_and_receiver_not_sealed_before_unblinding')
+        for field in ('observations_fixed_utc_ns', 'receiver_fixed_utc_ns'):
+            for stamp in (10, 30, True):
+                with self.subTest(field=field, stamp=stamp), self.assertRaisesRegex(ValueError, 'chronology'):
+                    self.score_cohort(**{field: stamp})
+        with self.assertRaisesRegex(ValueError, 'holdout seals'):
+            self.score_cohort(receiver_sha256='0' * 64)
+        with self.assertRaisesRegex(ValueError, 'sealed observations'):
+            self.score_cohort(sealed_index={})
+
+    def test_both_arms_and_their_evidence_must_match_the_actual_stream(self):
+        self.sample()
+        self.rows[2]['context_only_evidence_ids'] = []
+        self.assert_ineligible(self.score_cohort(), 'unsupported_phase_predictions')
+
+    def test_predeclared_source_ages_apply_even_if_the_forecasts_are_correct(self):
+        self.sample()
+        self.sources['sensor']['max_age_ns'] = 1
+        self.assert_ineligible(self.score_cohort(), 'unsupported_phase_predictions')
+
+    def test_hash_alone_cannot_validate_source_registration(self):
+        self.sample()
+        for registration in (b'not-json', {'profile': 'unknown', 'sources': self.sources}):
+            with self.subTest(registration=type(registration)):
+                self.assert_ineligible(self.score_cohort(registration), 'invalid_source_registration')
+
+    def test_perfect_singletons_without_any_observations_do_not_qualify(self):
+        self.sample()
+        self.online.clear()
+        for row in self.rows:
+            row.update(evidence_ids=[], context_only_evidence_ids=[], work_evidence_ids=[])
+        self.assert_ineligible(self.score_cohort(), 'unsupported_phase_predictions')
+
+    def test_pinned_work_from_another_operation_cannot_support_q5(self):
+        self.sample()
+        entry = self.online['work-q5']
+        body = json.loads((self.root / entry['observation_file']).read_bytes())
+        body['items'][0]['operation_id'] = 'another-operation'
+        receipt = json.loads((self.root / entry['file']).read_bytes())
+        receipt['observation_sha256'] = self.put(entry['observation_file'], body)
+        entry['sha256'] = self.put(entry['file'], receipt)
+        self.assert_ineligible(self.score_cohort(), 'unsupported_phase_predictions')
+
+    def test_disjoint_selected_intervals_do_not_resolve_conflicting_primary_assertions(self):
+        self.sample()
+        self.assertions['phase_review']['phase_review-q1']['end_ns'] = 31
+        self.assert_ineligible(self.score_cohort(), 'conflicting_reference_assertions')
+
+    def test_primary_review_cannot_hide_a_contradictory_assertion_by_omitting_its_index(self):
+        self.sample()
+        phases = self.assertions['phase_review']
+        phases['other'] = dict(phases['phase_review-q5'], value='q4')
+        with self.assertRaisesRegex(ValueError, 'unindexed assertion'):
+            self.score_cohort(omit='other')
+
+    def test_issue_time_cannot_reverse_between_two_ticks_of_the_same_process(self):
+        self.sample()
+        self.rows[0]['issued_ns'] = self.receipts[0]['received_ns'] = 21
+        self.assert_ineligible(self.score_cohort(), 'unsupported_phase_predictions')

@@ -334,6 +334,21 @@ class TaskPhaseObserver:
         self.assertions[item.evidence_id] = signature
         self.pending.append(item)
 
+    def _valid_until(self, phases, witnesses):
+        """Conservative exclusive expiry of the facts supporting a singleton at this tick."""
+        if len(phases) != 1:
+            return None
+        phase = phases[0]
+        required = {'benign_exclusive_task'}
+        code = None
+        if phase != 'q0':
+            kind, code = PHASE_REQUIREMENTS[phase]
+            required = {'incident_exclusive_task', INVENTORY, kind}
+        ends = [w.end_ns for w in witnesses if w.kind in required]
+        if code is not None:
+            ends.append(self.queue.end)
+        return min(ends)
+
     def decide(self, tick_ns, *, work_source_invalid=False):
         require(natural(tick_ns) and tick_ns > self.last_tick, 'expected increasing observation ticks')
         self.last_tick = tick_ns
@@ -353,6 +368,7 @@ class TaskPhaseObserver:
         work = dict.fromkeys(CODES, UNKNOWN)
         snapshot_ns, queue_status, work_used = None, 'not_received', False
         work_ids = []
+        witnesses = []
         if self.completion is not None:
             row = {'phases': list(PHASES), 'reason': COMPLETION, 'evidence_ids': [self.completion.evidence_id]}
             context_phases = row['phases']
@@ -388,6 +404,7 @@ class TaskPhaseObserver:
             version = 3
             telemetry = 'observed' if snapshot_ns is not None else 'unknown'
             work_details = {'work_at_snapshot': work, 'snapshot_ns': snapshot_ns, 'queue_status': queue_status,
+                            'valid_until_ns': self._valid_until(row['phases'], witnesses),
                             'work_evidence_ids': work_ids, 'context_only_evidence_ids': context_ids}
         return {**binding_fields(self.key), 'tick_ns': tick_ns, 'issued_ns': None,
                 **(lifetime if self.version_two else {}), **work_details,

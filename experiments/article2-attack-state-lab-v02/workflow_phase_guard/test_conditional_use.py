@@ -1,5 +1,7 @@
 """Regression tests for application against authoritative task state, on the ordinary /2 output."""
 from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
 from tempfile import TemporaryFile
 from threading import Barrier, Event, Lock
 import unittest
@@ -8,12 +10,13 @@ from workflow_phase_review.relation import PHASE_REQUIREMENTS
 from workflow_phase_review.task_replay import COMPLETION, INVENTORY, NATIVE, TaskPhaseObserver
 from workflow_phase_review.task_stream import WORK_VERSION
 from .conditional_use import ConditionalUse
+from .conditional_use_trial import audit, report
 
 
 KEY = ('entity', 'sid', 'epoch-1', 'scope', 'local-test-clock', 'task-A')
 
 
-def live_row(tick=100):
+def live_row(tick=100, *, refreshed=0):
     mechanism = PHASE_REQUIREMENTS['q5'][0]
     sources = {'context': {'kinds': ['incident_exclusive_task', mechanism, INVENTORY], 'max_age_ns': 200},
                'work': {'kinds': [NATIVE], 'operation_code_map': {'read': 'B'}, 'max_age_ns': 200}}
@@ -23,7 +26,7 @@ def live_row(tick=100):
                ('context', 'inventory', INVENTORY, {'member_ids': ['goal']}),
                ('work', 'active', NATIVE, {'complete': True, 'items':[{'operation_id':'op',
                                                                         'operation_type':'read'}]})]
-    for i, (source, ref, kind, body) in enumerate(records, start=1):
+    for i, (source, ref, kind, body) in enumerate(records, start=refreshed+1):
         observer.receive(ref, source, dict(binding=list(KEY[:5]), task_id=KEY[5], kind=kind,
                                           source_id=source, asof_ns=i, **body), i)
     return dict(observer.decide(tick), type='decision', issued_ns=tick+1, observer_profile=WORK_VERSION)
@@ -170,13 +173,29 @@ class ConditionalUseTests(unittest.TestCase):
         clock = iter((0,110,210,220))
         owner = self.owner(clock.__next__)
         other = self.owner(iter((0,120)).__next__, (*KEY[:5], 'task-B'))
-        first, next_row = live_row(), live_row(tick=200)
+        first, next_row = live_row(), live_row(tick=200, refreshed=100)
         self.assertTrue(owner.apply(first)['applied'])
         self.assertTrue(owner.apply(next_row)['applied'])
         self.assertEqual(owner.apply(first)['status'], 'duplicate_or_superseded')
         self.assertFalse(other.apply(first)['applied'])
         self.assertEqual(len(owner.markers), 2)
         self.assertFalse(other.markers)
+
+    def test_expired_evidence_is_not_extended_by_an_active_owner_or_by_the_grid(self):
+        row = live_row(tick=200)
+        self.assertEqual(row['valid_until_ns'], row['issued_ns'])
+        for expiry, status in ((201, 'expired_evidence'), (210, 'expired_evidence'),
+                               (None, 'unverified_evidence_lifetime'), (True, 'unverified_evidence_lifetime'),
+                               (211, 'applied')):
+            with self.subTest(expiry=expiry):
+                owner = self.owner(iter((0, 210, 211)).__next__)
+                receipt = owner.apply(dict(row, valid_until_ns=expiry))
+                self.assertEqual(receipt['status'], status)
+                self.assertEqual(len(owner.markers), int(status == 'applied'))
+                self.assertEqual(owner.apply(row)['status'], 'duplicate_or_superseded')
+        legacy = live_row()
+        del legacy['valid_until_ns']
+        self.assertFalse(self.owner(iter((0,110)).__next__).apply(legacy)['applied'])
 
     def test_competing_finish_and_application_yield_only_service_linearizations(self):
         row = live_row()
@@ -196,6 +215,78 @@ class ConditionalUseTests(unittest.TestCase):
                 self.assertEqual(decision['applied'], decision['use_ns'] < finished)
                 self.assertEqual(len(owner.markers), int(decision['applied']))
                 self.assertIn(decision['status'], ('applied', 'task_finished'))
+
+
+class ConditionalUseAuditTests(unittest.TestCase):
+    folder = Path(__file__).with_name('conditional_use_measured')
+
+    def pair(self, condition):
+        # Decode fresh in-memory copies for each mutation. Never run the collector.
+        decisions, refs = [(self.folder / name).read_bytes().splitlines()
+                           for name in ('decisions.jsonl', 'file_intervals.jsonl')]
+        for line, reference in zip(decisions, refs):
+            pred = json.loads(line)
+            if pred['condition'] == condition:
+                ref = json.loads(reference)
+                audit(pred, ref)
+                return pred, ref
+        self.fail('missing condition ' + condition)
+
+    def test_measured_archive_reproduces_without_recollection(self):
+        self.assertEqual(report(self.folder), json.loads((self.folder / 'result.json').read_bytes()))
+
+    def test_closure_reservation_cannot_precede_check_when_file_closes_after_use(self):
+        pred, ref = self.pair('active')
+        pred['service_finish'] = pred['check_lo'] - 1
+        with self.assertRaisesRegex(ValueError, 'service closure'):
+            audit(pred, ref)
+
+    def test_child_cannot_issue_during_read_after_exit(self):
+        pred, ref = self.pair('active')
+        pred['decision']['issued_ns'] = pred['receive_lo'] + 1
+        self.assertLessEqual(pred['decision']['issued_ns'], pred['receive_hi'])
+        with self.assertRaisesRegex(ValueError, 'inconsistent clocks'):
+            audit(pred, ref)
+
+    def test_ambiguity_cannot_claim_positive_authorization(self):
+        pred, ref = self.pair('no_authorization')
+        pred['decision']['reason'] = 'independently_authorized_exclusive_task'
+        with self.assertRaisesRegex(ValueError, 'unsupported ambiguity'):
+            audit(pred, ref)
+
+    def test_context_and_work_must_match_only_registered_input(self):
+        for field, altered in [('context_only_phases', ['q5']), ('context_only_evidence_ids', []),
+                               ('work_evidence_used', True), ('work_evidence_ids', ['foreign']),
+                               ('queue_status', 'received'), ('snapshot_ns', 1)]:
+            with self.subTest(field=field):
+                pred, ref = self.pair('active')
+                pred['decision'][field] = altered
+                with self.assertRaisesRegex(ValueError, 'inconsistent source evidence'):
+                    audit(pred, ref)
+
+    def test_swapping_withheld_statuses_preserves_totals_but_invalidates_both_receipts(self):
+        first, second = self.pair('no_authorization'), self.pair('receive_after_close')
+        left, right = first[0]['receipt'], second[0]['receipt']
+        left['status'], right['status'] = right['status'], left['status']
+        for pred, ref in [first, second]:
+            with self.subTest(condition=pred['condition']), self.assertRaisesRegex(ValueError, 'invalid use receipt'):
+                audit(pred, ref)
+
+    def test_active_timely_authorized_marker_cannot_be_withheld_as_expired_or_invalid(self):
+        for status in ('expired', 'invalid_issue_time', 'ineligible_estimate', 'task_finished'):
+            with self.subTest(status=status):
+                pred, ref = self.pair('active')
+                pred['receipt'].update(status=status, applied=False, phase=None)
+                pred['conditional_markers'] = []
+                with self.assertRaisesRegex(ValueError, 'invalid use receipt'):
+                    audit(pred, ref)
+
+    def test_clock_tie_is_reported_as_boundary(self):
+        pred, ref = self.pair('close_after_check')
+        ref['close_hi'] = pred['cached_lo']
+        outcome = audit(pred, ref)
+        self.assertFalse(outcome['order_ok'])
+        self.assertEqual(outcome['states']['cached'], 'boundary')
 
 
 if __name__ == '__main__':

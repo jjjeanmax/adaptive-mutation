@@ -163,6 +163,18 @@ class ArchiveWorkTests(unittest.TestCase):
         self.queue(items=[item(), item('second', 'file')])
         self.assertEqual(self.rows(WORK_INPUT)[0]['phases'], OPEN)
 
+    def test_current_phase_expires_at_the_first_required_source_deadline(self):
+        self.case()
+        self.queue()
+        for source, asof in dict(queue=7, issuer=5, context=1, sensor=2).items():
+            previous = self.sources[source]['max_age_ns']
+            self.sources[source]['max_age_ns'] = 12 - asof
+            with self.subTest(source=source):
+                first, second, *_ = self.rows(WORK_INPUT)
+                self.assertEqual((first['phases'], first['valid_until_ns']), (['q3'], 12))
+                self.assertIsNone(second['valid_until_ns'])
+            self.sources[source]['max_age_ns'] = previous
+
     def test_scoped_transition_requires_new_mechanism_context_and_work(self):
         self.sources['sensor']['max_age_ns'] = 10
         self.case()

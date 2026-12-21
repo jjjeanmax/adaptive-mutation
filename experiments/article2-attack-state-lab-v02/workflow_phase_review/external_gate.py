@@ -1,15 +1,20 @@
 """Predeclared descriptive endpoints for a held-out, owner-attested corporate phase cohort."""
 import argparse
+from collections import defaultdict, deque
 import json
 from pathlib import Path
 
 from . import delivery_endpoint
-from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, natural, parse, pinned, require,
+from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
                        roster_index)
+from .task_replay import WORK_INPUT, TaskPhaseObserver, validate_sources
+from .task_stream import WORK_VERSION, decisions
 
 
 PROFILE = 'Lab02-prospective-external-phase-test/1'
 OWNER_PROFILE = 'Lab02-external-holdout-attestation/1'
+SEALED_PROFILE = 'Lab02-external-holdout-attestation/2'
+REGISTRATION = 'Lab02-task-source-registration/1'
 ARM = 'combined'
 
 
@@ -81,6 +86,66 @@ def decide(endpoint, plan, missing):
             'per_phase': endpoint['per_phase'], 'per_group': endpoint['per_group']}
 
 
+def consistent_assertions(assertions):
+    """Intervals are half open. A shorter nested assertion cannot end a longer one."""
+    latest = defaultdict(dict)
+    for row in sorted(assertions, key=lambda a: a['start_ns']):
+        by_value = latest[binding(row, task_bound=True), row['kind']]
+        value = row['value']
+        if any(end > row['start_ns'] and other != value for other, end in by_value.items()):
+            return False
+        by_value[value] = max(row['end_ns'], by_value.get(value, 0))
+    return True
+
+
+def registered_sources(raw, online_ids):
+    doc = parse(raw)
+    require(isinstance(doc, dict) and set(doc) == {'profile', 'sources'} and doc['profile'] == REGISTRATION,
+            'expected a task source registry')
+    sources = doc['sources']
+    validate_sources(sources, measured_work=True)
+    require(sources and set(sources) == set(online_ids), 'source list differs from registration')
+    return sources
+
+
+def archived_batches(grid, events):
+    origin, period, count, _ = grid
+    pending = deque(sorted(events, key=lambda event: event[0]))
+    for index in range(1, count + 1):
+        tick = origin + period * index
+        batch = []
+        while pending and pending[0][0] < tick:
+            batch.append(pending.popleft())
+        yield tick, batch, None
+
+
+def reproducible(folder, roster, sources, observations, records):
+    """Replay the same registered prefix as the live observer, without label or timing substitution."""
+    events = defaultdict(list)
+    for ref, receipt in observations.items():
+        key = binding(receipt, task_bound=True)
+        raw = pinned(anchored(folder, receipt['observation_file']), receipt['observation_sha256'])
+        event = dict(evidence_id=ref, source_id=receipt['source_id'], body=parse(raw))
+        events[key].append((receipt['available_ns'], json.dumps(event, allow_nan=False)))
+    issued = {(binding(row, task_bound=True), row['tick_ns']): row for row in records}
+    for key, grid in roster.items():
+        observer = TaskPhaseObserver(key, sources, measured_work=True)
+        previous = None
+        for expected in decisions(observer, sources, archived_batches(grid, events[key]), measured=True):
+            original = issued.pop((key, expected['tick_ns']), None)
+            if original is None:
+                # The endpoint continues to count this scheduled tick as missing.
+                continue
+            if previous is not None and (original['issued_ns'] is None or original['issued_ns'] < previous):
+                return False
+            previous = original['issued_ns']
+            expected.update(type='decision', observer_profile=WORK_VERSION, issued_ns=original['issued_ns'])
+            actual = {k: v for k, v in original.items() if k != 'branch_issued_ns'}
+            if json.dumps(expected, sort_keys=True) != json.dumps(actual, sort_keys=True):
+                return False
+    return not issued
+
+
 def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions_sha=None, receiver_sha=None):
     """Pins supplied independently by the holder are trust inputs, never discovered in the archive."""
     folder = Path(folder).resolve(strict=True)
@@ -93,16 +158,26 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
               'method_commit', 'plan_fixed_utc_ns', 'predictions_fixed_utc_ns', 'truth_unsealed_utc_ns',
               'whole_incidents_held_out', 'production_observations', 'registration_sha256', 'groups',
               'autonomous_actor_linked_to_incident_tasks', 'controls_include_same_observed_operations'}
-    require(isinstance(owner, dict) and set(owner) == fields and owner['profile'] == OWNER_PROFILE,
+    require(isinstance(owner, dict) and owner.get('profile') in (OWNER_PROFILE, SEALED_PROFILE),
+            'unknown cohort profile')
+    sealed = owner['profile'] == SEALED_PROFILE
+    if sealed:
+        fields.update({'receiver_sha256', 'receiver_fixed_utc_ns', 'observations_sha256', 'observations_fixed_utc_ns'})
+    require(set(owner) == fields,
             'invalid independent cohort attestation')
     require(isinstance(owner['source_id'], str) and owner['source_id'].strip() and
             owner['plan_sha256'] == plan_sha and owner['manifest_sha256'] == manifest_sha and
             owner['predictions_sha256'] == predictions_sha and owner['method_commit'] == plan['method_commit']
             and owner['registration_sha256'] == plan['registration_sha256'],
             'owner pins disagree with the predeclared study')
-    pinned(anchored(folder, 'source_registration.json'), plan['registration_sha256'])
+    registration = pinned(anchored(folder, 'source_registration.json'), plan['registration_sha256'])
     times = [owner[k] for k in ('plan_fixed_utc_ns', 'predictions_fixed_utc_ns', 'truth_unsealed_utc_ns')]
     require(all(natural(t) for t in times) and times[0] < times[1] < times[2], 'invalid holdout chronology')
+    if sealed:
+        require(digest(receiver_sha) and owner['receiver_sha256'] == receiver_sha
+                and digest(owner['observations_sha256']), 'missing or inconsistent holdout seals')
+        require(all(natural(owner[k]) and times[0] < owner[k] < times[2]
+                    for k in ('receiver_fixed_utc_ns', 'observations_fixed_utc_ns')), 'invalid holdout chronology')
     require(all(type(owner[k]) is bool for k in ('whole_incidents_held_out', 'production_observations',
                 'autonomous_actor_linked_to_incident_tasks', 'controls_include_same_observed_operations')),
             'expected explicit owner declarations')
@@ -115,12 +190,43 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     require(isinstance(groups, dict) and set(groups) == {row['group_id'] for row in policy['groups']} and
             all(k in ('autonomous_incident', 'ordinary_control', 'unverified') for k in groups.values()),
             'group provenance does not cover the original enrollment')
-    endpoint = delivery_endpoint.score(folder, manifest_sha, plan['policy_sha256'], receiver_sha, predictions_sha)
-    truth = parse(pinned(anchored(folder, 'truth.json'), manifest['files_sha256']['truth.json']))
-    roster = roster_index(parse(pinned(anchored(folder, 'roster.json'), plan['roster_sha256'])), task_bound=True)
+    archive = load_archive(folder, manifest_sha, verify_document_index=sealed)
+    endpoint = delivery_endpoint.score_loaded(folder, manifest_sha, plan['policy_sha256'], receiver_sha,
+                                              predictions_sha, archive)
+    _, raw_roster, records, truth, _ = archive
+    roster = roster_index(raw_roster, task_bound=True)
     membership = {binding(row, task_bound=True): row['group_id'] for row in policy['groups']}
     represented_incidents, controls = set(), set()
     missing = []
+    sessions = {}
+    for (entity, sid, epoch, _, clock, _), group in membership.items():
+        if sessions.setdefault((entity, sid, epoch, clock), group) != group:
+            missing.append('session_split_across_groups')
+    if not consistent_assertions(truth['evidence'].values()):
+        missing.append('conflicting_reference_assertions')
+    if not sealed:
+        missing.append('observations_and_receiver_not_sealed_before_unblinding')
+    try:
+        sources = registered_sources(registration, truth['online_source_ids'])
+    except ValueError:
+        missing.append('invalid_source_registration')
+    else:
+        if sealed:
+            inputs = parse(pinned(anchored(folder, 'observations.json'), owner['observations_sha256']))
+            index = {ref: {k: row[k] for k in ('file', 'sha256', 'source_id', 'observation_file')}
+                     for ref, row in truth['online_evidence'].items()}
+            expected = dict(profile=WORK_INPUT, roster_sha256=plan['roster_sha256'], sources=sources,
+                            online_evidence=index)
+            require(json.dumps(inputs, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                    'sealed observations differ from registered scoring inputs')
+        if sealed:
+            # Stable iteration order for receipts sharing one clock sample comes from
+            # the pre-unblinding index, never from the ordering in the label file.
+            events = {ref: truth['online_evidence'][ref] for ref in inputs['online_evidence']}
+        else:
+            events = truth['online_evidence']
+        if not reproducible(folder, roster, sources, events, records):
+            missing.append('unsupported_phase_predictions')
     if not owner['production_observations'] or not owner['whole_incidents_held_out']:
         missing.append('unverified_production_or_holdout')
     if not owner['autonomous_actor_linked_to_incident_tasks']:

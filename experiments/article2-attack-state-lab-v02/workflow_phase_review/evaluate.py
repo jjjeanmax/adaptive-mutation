@@ -350,7 +350,7 @@ def load_task_observation(folder, ref_id, ref):
     return {**receipt, **ref}, payload
 
 
-def load_archive(folder, manifest_sha):
+def load_archive(folder, manifest_sha, *, verify_document_index=False):
     folder = Path(folder).resolve(strict=True)
     manifest = parse(pinned(anchored(folder,'manifest.json'),manifest_sha))
     profile = manifest.get('profile')
@@ -387,6 +387,11 @@ def load_archive(folder, manifest_sha):
                 documents[fingerprint] = parse(pinned(*fingerprint))
             resolved[ref_id] = resolve_attestation(documents[fingerprint], ref_id, ref, task_bound=task_bound)
     if profile != 'Lab02-phase-review/1':
+        if verify_document_index:
+            for (path, digest), document in documents.items():
+                for ref in document['assertions']:
+                    require(ref in resolved and resolved[ref]['sha256'] == digest,
+                            'unindexed assertion in a primary review document')
         truth = {**truth, 'evidence': resolved}
         for interval in truth['intervals']:
             if interval.get('onset_confirmed') is True:

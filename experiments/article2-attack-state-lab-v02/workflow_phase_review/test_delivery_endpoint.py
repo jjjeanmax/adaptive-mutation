@@ -36,6 +36,16 @@ class DeliveryEndpointTests(unittest.TestCase):
         receiver = {**self.receiver,'receipts':list(receipts)}
         return measure(self.roster,rows,self.truth,self.policy,receiver)
 
+    def test_evidence_expiry_is_exclusive_even_before_the_service_deadline(self):
+        row = dict(self.row(10, ['q3']), valid_until_ns=13)
+        for arrival, success in ((12, 1), (13, 0), (14, 0)):
+            with self.subTest(arrival=arrival):
+                result = self.run_score([row], [self.receipt(row, arrival)])
+                for arm in ('context', 'combined'):
+                    counts = result['all'][arm]
+                    self.assertEqual(counts['timely_correct_count_bounds'][0], success)
+                    self.assertEqual(counts['correct_singletons_ignoring_delivery'], 1)
+
     def test_deadline_inclusive_episode_end_exclusive_known_denominator(self):
         rows = [self.row(10,['q3'],['q1','q3']),self.row(20,['q3']),self.row(30,['q3'],['q3','q5']),
                 self.row(40,['q5']),self.row(50,['q0'])]

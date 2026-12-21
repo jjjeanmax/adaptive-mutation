@@ -62,10 +62,11 @@ class ConditionalUse:
 
     def apply(self, decision):
         """Commit at most one marker per enrolled tick while the task is still active."""
-        key, phase, tick, issued = None, None, None, None
+        key, phase, tick, issued, expiry = None, None, None, None, None
         if isinstance(decision, dict):
             tick = decision.get('tick_ns')
             issued = decision.get('issued_ns')
+            expiry = decision.get('valid_until_ns')
             if decision.get('type') == 'decision' and decision.get('observer_profile') == WORK_VERSION:
                 try:
                     key = task_binding(decision, task_bound=True)
@@ -101,6 +102,10 @@ class ConditionalUse:
             self._sealed_tick = tick
             if phase is None:
                 return dict(receipt, status='ineligible_estimate')
+            if not natural(expiry) or expiry <= tick:
+                return dict(receipt, status='unverified_evidence_lifetime')
+            if now >= expiry:
+                return dict(receipt, status='expired_evidence')
             marker = dict(receipt, status='applied', applied=True, phase=phase)
             self._markers.append(marker.copy())
             return marker

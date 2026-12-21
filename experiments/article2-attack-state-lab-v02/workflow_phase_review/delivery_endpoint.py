@@ -82,6 +82,12 @@ def tick_outcome(row, arm, issued, arrival, phase, limit, end):
         return -1
     if row[PHASE_FIELD[arm]] != [phase]:
         return 0
+    # A singleton in the context branch is identical in the combined branch.
+    # Old descriptive archives without an evidence deadline keep their original metric.
+    if 'valid_until_ns' in row:
+        expiry = row['valid_until_ns']
+        require(natural(expiry) and expiry > row['tick_ns'], 'invalid singleton lifetime')
+        end = min(end, expiry)
     if issued is not None and (issued > limit or issued >= end):
         return 0
     if arrival is None:
@@ -182,7 +188,12 @@ def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *
 
 def score(folder, manifest_sha, policy_sha, receiver_sha=None, predictions_sha=None):
     folder = Path(folder).resolve(strict=True)
-    manifest, roster, records, truth, timing = load_archive(folder, manifest_sha)
+    return score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha,
+                        load_archive(folder, manifest_sha))
+
+
+def score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha, archive):
+    manifest, roster, records, truth, timing = archive
     policy = parse(pinned(anchored(folder,'delivery_policy.json'),policy_sha))
     require(policy.get('roster_sha256') == manifest['files_sha256']['roster.json'],
             'delivery policy roster differs')

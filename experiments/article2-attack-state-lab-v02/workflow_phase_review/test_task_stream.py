@@ -13,6 +13,8 @@ from unittest.mock import patch
 
 from . import task_stream as stream
 from .evaluate import pred_index, roster_index
+from .task_replay import replay
+from .relation import PHASE_REQUIREMENTS
 
 
 class TaskStreamTests(unittest.TestCase):
@@ -147,6 +149,70 @@ class TaskStreamTests(unittest.TestCase):
         self.config['sources']['service'] = {'kinds': ['task_queue_snapshot'], 'max_age_ns': 120_000_000_000}
         self.config['sources']['feed']['kinds'].extend(['benign_exclusive_task', 'task_completion_recorded',
                                                       'collection_object_in_goal_registry'])
+
+    def test_capture_cli_binds_the_original_arrival_and_replays_both_branches(self):
+        self.work_feed()
+        folder = self.file.parent / 'private'
+        event = self.event('../never-a-file', 'benign_exclusive_task', self.clock.now_ns())
+        command = [*self.command(), '--capture-inputs', str(folder)]
+        result = subprocess.run(command, cwd=Path(__file__).resolve().parents[1], check=True,
+                                capture_output=True, timeout=15, input=json.dumps(event).encode()+b'\n')
+        ready, *actual = [json.loads(row) for row in result.stdout.splitlines()]
+        pin = json.loads(result.stderr)['observations_sha256']
+        rows = list(replay(folder, pin))
+        self.assertEqual(len(rows), len(actual))
+        self.assertFalse((folder.parent / 'never-a-file').exists())
+        receipt = json.loads((folder / 'receipt-0.json').read_bytes())
+        self.assertEqual(receipt['evidence_id'], event['evidence_id'])
+        self.assertGreaterEqual(receipt['available_ns'], event['body']['asof_ns'])
+        self.assertEqual(ready['origin_ns'] + ready['period_ns'], rows[0]['tick_ns'])
+        self.assertEqual(actual[-1]['phases'], ['q0'])
+        for original, row in zip(actual, rows):
+            self.assertIsNone(row['issued_ns'])
+            self.assertEqual(original, dict(row, type='decision', issued_ns=original['issued_ns'],
+                                            observer_profile=stream.WORK_VERSION))
+
+    def test_capture_never_promotes_a_partial_or_duplicate_input_journal(self):
+        self.work_feed()
+        event = json.dumps(self.event('item', self.kinds[0], 1)).encode()
+        for entries, error in (([(2,event)], 'registration_read_error'), ([(2,event),(3,event)], None)):
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as folder:
+                journal = stream.InputCapture()
+                batch = [(10, entries, error)]
+                self.assertEqual(list(journal.observe(batch)), batch)
+                with self.assertRaises(ValueError):
+                    journal.write(Path(folder), self.config, 0)
+                self.assertFalse((Path(folder) / 'observations.json').exists())
+
+    def test_live_six_phase_contract_has_an_independently_replayable_input_per_process(self):
+        self.work_feed()
+        self.config['sources']['feed']['kinds'] = ['benign_exclusive_task', 'incident_exclusive_task',
+            'mechanism_inventory_complete', *(kind for kind, _ in PHASE_REQUIREMENTS.values())]
+        for phase in stream.PHASES:
+            with self.subTest(phase=phase):
+                folder = self.file.parent / phase
+                stamp = self.clock.now_ns()
+                context = 'benign' if phase == 'q0' else 'incident'
+                messages = [self.event('ctx', context + '_exclusive_task', stamp)]
+                if phase != 'q0':
+                    kind, code = PHASE_REQUIREMENTS[phase]
+                    token = {'operation_id': 'unit'} if code else {}
+                    messages.extend([self.event('purpose', kind, stamp, **token),
+                                     self.event('members', self.kinds[3], stamp, member_ids=['purpose'])])
+                    if code:
+                        item = dict(token, resource_kind='directory' if code == 'A' else 'file',
+                                    admitted_units=3, remaining_units=1)
+                        messages.append(self.work_event('sensor', stamp, items=[item]))
+                cp = subprocess.run([*self.command(), '--capture-inputs', str(folder)],
+                                    cwd=Path(__file__).resolve().parents[1], check=True, capture_output=True,
+                                    input=b''.join(json.dumps(m).encode()+b'\n' for m in messages), timeout=15)
+                pin = json.loads(cp.stderr)['observations_sha256']
+                live = [json.loads(row) for row in cp.stdout.splitlines()[1:]]
+                self.assertEqual(live[-1]['phases'], [phase])
+                self.assertEqual(len(live), self.config['tick_count'])
+                for row, original in zip(replay(folder, pin), live, strict=True):
+                    self.assertEqual(original, dict(row, type='decision', issued_ns=original['issued_ns'],
+                                                    observer_profile=stream.WORK_VERSION))
 
     def work_event(self, ref, now, **extra):
         packet = self.event(ref, 'task_queue_snapshot', now, complete=True, **extra)

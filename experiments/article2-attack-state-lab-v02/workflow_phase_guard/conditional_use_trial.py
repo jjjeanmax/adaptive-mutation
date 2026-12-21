@@ -11,7 +11,8 @@ from tempfile import TemporaryDirectory
 import time
 from uuid import uuid4
 
-from workflow_phase_review.evaluate import PHASES, require
+from workflow_phase_review.evaluate import PHASES, natural, require
+from workflow_phase_review.relation import CODES, UNKNOWN
 from workflow_phase_review.task_stream import WORK_CONFIG, WORK_VERSION, local_clock
 from .conditional_use import ConditionalUse
 
@@ -177,6 +178,14 @@ def audit(pred, ref):
     row, ready = pred['decision'], pred['ready']
     key, task = ref['binding'], ref['task_id']
     condition = ref['condition']
+    receipt = pred['receipt']
+    use = receipt['use_ns']
+    finish = pred['service_finish']
+    times = [pred[name] for name in ('receive_lo','receive_hi','check_lo','check_hi','cached_lo','cached_hi',
+                                       'conditional_lo','conditional_hi')]
+    require(all(natural(t) for t in (*times, ref['open_lo'], ref['open_hi'], ref['close_lo'], ref['close_hi'],
+                                     ready['origin_ns'], row['tick_ns'], row['issued_ns'], finish, use,
+                                     receipt['tick_ns'])), 'invalid clock sample')
     require(ready['type'] == 'ready' and ready['observer_profile'] == WORK_VERSION and
             ready['binding'] == key and ready['task_id'] == task and ready['tick_count'] == 1 and
             ready['period_ns'] == PERIOD and ready['config_sha256'] == digest(encode(config_for(key, task))),
@@ -193,39 +202,56 @@ def audit(pred, ref):
         stamp = packet['body']['asof_ns']
         expected = dict(evidence_id='auth-' + task, source_id=SOURCE, body=dict(
             source_id=SOURCE, binding=key, task_id=task, kind=KIND, asof_ns=stamp))
-        require(packet == expected and ready['origin_ns'] <= stamp, 'authorization identity or time')
+        require(packet == expected and natural(stamp) and ready['origin_ns'] <= stamp <= min(finish, times[0]),
+                'authorization identity or time')
     authorized = packet is not None and row['evidence_ids'] == [packet['evidence_id']]
     if authorized:
         require(row['phases'] == ['q0'] and row['reason'] == REASON and packet['body']['asof_ns'] < tick,
                 'unsupported point')
     else:
-        require(row['phases'] == list(PHASES) and row['evidence_ids'] == [], 'unsupported ambiguity')
+        require(row['phases'] == list(PHASES) and row['evidence_ids'] == [] and
+                row['reason'] == 'no_exclusive_task_context', 'unsupported ambiguity')
+    # This registration has only the authorization source, no queue or work sensor.
+    require(row['context_only_phases'] == row['phases'] and row['context_only_evidence_ids'] == row['evidence_ids']
+            and row['work_evidence_used'] is False and row['work_evidence_ids'] == [] and row['snapshot_ns'] is None
+            and row['queue_status'] == 'not_received' and row['telemetry'] == 'unknown'
+            and row['work_at_snapshot'] == dict.fromkeys(CODES, UNKNOWN), 'inconsistent source evidence')
     require(ref['content_sha256'] == digest(CONTENTS) and
-            ref['open_lo'] <= ref['open_hi'] <= pred['service_finish'] <= ref['close_lo'] <= ref['close_hi'],
+            ref['open_lo'] <= ref['open_hi'] <= ready['origin_ns'] <= finish <= ref['close_lo'] <= ref['close_hi'],
             'invalid independent file lifetime')
-    # Normal reads may begin before issuance; their completion is the consumer receipt.
-    times = [pred[name] for name in ('receive_lo','receive_hi','check_lo','check_hi','cached_lo','cached_hi',
-                                       'conditional_lo','conditional_hi')]
-    require(times == sorted(times) and tick <= row['issued_ns'] <= pred['receive_hi'], 'inconsistent clocks')
+    # The collector waits for the child's exit before it starts reading the decision.
+    require(times == sorted(times) and tick <= row['issued_ns'] <= pred['receive_lo'], 'inconsistent clocks')
+    # The owner synchronously reserves and closes in one of three gaps. Reconstruct
+    # possible orders from the clocks, leaving ties and the planned-order score separate.
+    before_read = row['issued_ns'] <= finish and ref['close_hi'] <= pred['receive_lo']
+    after_check = pred['check_hi'] <= finish and ref['close_hi'] <= pred['cached_lo']
+    after_use = pred['conditional_hi'] <= finish
+    require(before_read or after_check or after_use, 'inconsistent service closure')
     checked = state_at(ref, pred['check_lo'], pred['check_hi'])
     eligible_at_check = eligible(row, key, task, tick, pred['check_lo'])
-    if checked != 'boundary':
-        require(pred['cached_check'] == (eligible_at_check and checked == 'active'), 'cached check mismatch')
-    else:
-        require(not pred['cached_check'] or eligible_at_check, 'unsupported cached point')
+    before_read = before_read and pred['cached_check'] is False
+    after_check = after_check and pred['cached_check'] is eligible_at_check
+    after_use = after_use and pred['cached_check'] is eligible_at_check
+    require(before_read or after_check or after_use, 'cached check mismatch')
     cached = pred['cached_check'] and pred['cached_lo'] < tick + PERIOD
     require(pred['cached_markers'] == ([dict(task_id=task, tick_ns=tick, phase='q0')] if cached else []),
             'cached marker mismatch')
-    receipt = pred['receipt']
-    use = receipt['use_ns']
     atomic = receipt['applied']
     require(pred['conditional_lo'] <= use <= pred['conditional_hi'] and receipt['tick_ns'] == tick and
             type(atomic) is bool and pred['conditional_markers'] == ([receipt] if atomic else []),
             'conditional receipt or marker mismatch')
-    require((atomic and receipt['status'] == 'applied' and receipt['phase'] == 'q0' and
-             eligible(row, key, task, tick, use)) or
-            (not atomic and receipt['phase'] is None and receipt['status'] in
-             ('expired','task_finished','invalid_issue_time','ineligible_estimate')), 'invalid use receipt')
+    possible = {'task_finished'} if before_read or after_check else set()
+    if after_use:
+        # Admission itself was not logged. Creating the packet bounds it from above.
+        admission_upper = packet['body']['asof_ns'] if packet else pred['receive_lo']
+        if admission_upper > tick:
+            possible.add('invalid_issue_time')
+        if use >= tick + PERIOD:
+            possible.add('expired')
+        else:
+            possible.add('applied' if eligible(row, key, task, tick, use) else 'ineligible_estimate')
+    require(receipt['status'] in possible and atomic == (receipt['status'] == 'applied') and
+            receipt['phase'] == ('q0' if atomic else None), 'invalid use receipt')
     states = {arm: state_at(ref, pred[arm+'_lo'], pred[arm+'_hi']) for arm in ARMS}
     if condition in ('active','no_authorization'):
         order_ok = all(value == 'active' for value in states.values())
