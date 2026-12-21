@@ -166,7 +166,6 @@ class TaskInventories:
         self.latest_by_issuer = {}
         self.latest_context = {}
         self.latest_lists = {}
-        self.latest_list_time = -1
         self.latest_mechanism_time = -1
         self.latest_mechanism_ids = set()
 
@@ -177,11 +176,13 @@ class TaskInventories:
         elif witness.kind == INVENTORY:
             issuer = witness.source_id
             self.latest_by_issuer[issuer] = max(self.latest_by_issuer.get(issuer, -1), witness.start_ns)
-            if witness.start_ns > self.latest_list_time:
-                self.latest_lists.clear()
-                self.latest_list_time = witness.start_ns
-            if witness.start_ns == self.latest_list_time:
-                self.latest_lists[witness.member_ids] = witness.evidence_id
+            # Keep the two newest distinct lists in source time. For any live
+            # list one of these is the latest disagreement, if one exists.
+            stamp = (witness.start_ns, witness.evidence_id)
+            members = witness.member_ids
+            self.latest_lists[members] = max(stamp, self.latest_lists.get(members, stamp))
+            if len(self.latest_lists) > 2:
+                del self.latest_lists[min(self.latest_lists, key=self.latest_lists.get)]
         elif witness.kind in MECHANISMS:
             if witness.start_ns > self.latest_mechanism_time:
                 self.latest_mechanism_time = witness.start_ns
@@ -211,13 +212,18 @@ class TaskInventories:
             reason = 'conflicting_mechanism_inventories'
         else:
             members = next(iter(lists))
+            # A short-lived reconfirmation can defeat a prior contradiction
+            # only while still available. Expired records may block, never clear.
+            latest_live = max(w.start_ns for w in current)
             if ('incident_exclusive_task' in contexts and 'benign_exclusive_task' in self.latest_context
-                    and self.latest_list_time <= self.latest_context['benign_exclusive_task'][0]):
+                    and latest_live <= self.latest_context['benign_exclusive_task'][0]):
                 return (observations, 'superseded_mechanism_inventory',
                         [self.latest_context['benign_exclusive_task'][1], *(w.evidence_id for w in current)])
-            if any(members != other for other in self.latest_lists):
+            blockers = [ref for other, (stamp, ref) in self.latest_lists.items()
+                        if members != other and stamp >= latest_live]
+            if blockers:
                 return (observations, 'superseded_mechanism_inventory',
-                        [*self.latest_lists.values(), *(w.evidence_id for w in current)])
+                        [*blockers, *(w.evidence_id for w in current)])
             seen = {w.evidence_id for w in observations if w.kind in MECHANISMS}
             asof = min(w.start_ns for w in current)
             if not members <= seen:

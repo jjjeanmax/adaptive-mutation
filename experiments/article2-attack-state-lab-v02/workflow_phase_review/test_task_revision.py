@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from .task_replay import replay
+from .task_replay import WORK_INPUT, replay
 
 
 INCIDENT = 'incident_exclusive_task'
@@ -178,6 +178,49 @@ class TaskRevisionTests(unittest.TestCase):
         self.assertEqual(third['reason'], 'superseded_mechanism_inventory')
         self.assertIn('contradiction', third['evidence_ids'])
         self.assertEqual(fourth['phases'], ['q2'])
+
+    def test_expired_reconfirmation_cannot_bridge_an_intervening_benign_context(self):
+        self.sources['notice'] = {'kinds': [BENIGN], 'max_age_ns': 5}
+        self.sources['issuer']['max_age_ns'] = 100
+        self.sources['other_issuer']['max_age_ns'] = 19
+        self.record('access', ACCESS, 2, 3)
+        self.inventory('old', ['access'], 4, 5)
+        self.record('opposite', BENIGN, 11, 12, source='notice')
+        self.record('incident-again', INCIDENT, 17, 18, source='context')
+        self.inventory('short', ['access'], 21, 22, source='other_issuer')
+        self.inventory('fresh', ['access'], 40, 40)
+        for profile in ('Lab02-task-observer-input/2', WORK_INPUT):
+            with self.subTest(profile=profile):
+                rows = self.rows(profile)
+                self.assertEqual([r['phases'] for r in rows], [['q2'], OPEN, ['q2'], OPEN, ['q2']])
+                # The short list expires at 40. The next one arrives exactly at
+                # that tick, so it cannot support a decision until the next tick.
+                live, expired = rows[2:4]
+                self.assertIn('opposite', expired['evidence_ids'])
+                self.assertNotIn('short', expired['evidence_ids'])
+                self.assertEqual(expired['reason'], 'superseded_mechanism_inventory')
+                if profile == WORK_INPUT:
+                    self.assertEqual(live['valid_until_ns'], 40)
+                    self.assertIsNone(expired['valid_until_ns'])
+
+    def test_expiring_agreement_cannot_erase_an_earlier_contradictory_revision(self):
+        self.sources['issuer']['max_age_ns'] = 100
+        self.sources['other_issuer']['max_age_ns'] = 12
+        self.record('access', ACCESS, 2, 3)
+        self.inventory('old', ['access'], 4, 5)
+        self.inventory('agreement', ['access'], 21, 22, source='other_issuer')
+        self.inventory('fresh', ['access'], 44, 45)
+        # A redundant observation alone does not revoke the older valid record.
+        self.assertEqual(self.rows(WORK_INPUT)[3]['phases'], ['q2'])
+        for arrival in (12, 31):
+            with self.subTest(arrival=arrival):
+                self.inventory('different', ['missing'], 11, arrival, source='other_issuer')
+                _, _, live, expired, renewed = self.rows(WORK_INPUT)
+                self.assertEqual((live['phases'], expired['phases'], renewed['phases']),
+                                 (['q2'], OPEN, ['q2']))
+                self.assertIn('different', expired['evidence_ids'])
+                self.assertNotIn('agreement', expired['evidence_ids'])
+                self.assertIsNone(expired['valid_until_ns'])
 
     def test_conflicting_lists_from_two_issuers_do_not_authorize_narrowing(self):
         self.record('access', ACCESS, 2, 3)
