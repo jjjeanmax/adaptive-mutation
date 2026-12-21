@@ -46,12 +46,13 @@ def enroll(jobs):
                 'unexpected input to coordinator')
 
 
-def perform(jobs, call, now, save):
+def perform(jobs, call, now, save, *, protocol=None):
     enroll(jobs)
     for job in jobs:
         keys = [dict(session=job['session'], task=t) for t in job['tasks']]
         for version in (1,2):
             opened = [call('reader',dict(k, op='begin', resource=job['resource'])) for k in keys]
+            grants = [protocol.register(call,r) for r in opened] if protocol else None
             prefixes = [[],[]]
             for part in (1,2,3):
                 for lane, key in enumerate(keys):
@@ -60,13 +61,19 @@ def perform(jobs, call, now, save):
                     identity = dict(key,version=version,operation=opened[lane]['reply']['operation'],
                                     resource=job['resource'])
                     require(all(identity[k]==r[k] for k in SCOPE) and r['parts']==part, 'operation mismatch')
-                    write = call('consumer',dict(identity, part=part, data=r['data']))
+                    request = dict(identity, part=part, data=r['data'])
+                    if protocol:
+                        request.update(protocol.destinations(grants[lane]))
+                    write = call('consumer',request)
                     if part==3:
                         continue
                     prefixes[lane].append((read,write))
                     if part==2:
                         tick = now()
-                        wire = run.encode(infer(identity,prefixes[lane],tick,s.TTL))
+                        if protocol:
+                            wire = run.encode(protocol.predict(identity,prefixes[lane],grants[lane],tick,s.TTL))
+                        else:
+                            wire = run.encode(infer(identity,prefixes[lane],tick,s.TTL))
                         issued = now()
                         estimate = run.parse(wire)
                         received = now()
@@ -76,18 +83,24 @@ def perform(jobs, call, now, save):
             call('reader',dict(key,op='close'))
 
 
-def execute(folder, dmz, internal):
-    pins = [c.get_transport().get_remote_server_key().asbytes() for c in (dmz,internal)]
-    require(len(set(pins))==2, 'distinct registered reader and consumer required')
+def execute(folder, dmz, internal, *, protocol=None, registry=None):
+    hosts = (dmz,internal,registry) if protocol else (dmz,internal)
+    pins = [c.get_transport().get_remote_server_key().asbytes() for c in hosts]
+    require(len(set(pins))==len(hosts), 'distinct registered guests required')
     folder.mkdir(exist_ok=False)
     ident = uuid4().hex
     domain = ('QPC/' if sys.platform=='win32' else 'CLOCK_MONOTONIC/')+ident
     timer = run.local_clock(domain,ident).now_ns
     with ExitStack() as stack:
-        consumer, reader = Consumer(stack,dmz), s.Peer(stack,internal)
+        consumer = (protocol.Consumer if protocol else Consumer)(stack,dmz)
+        reader = s.Peer(stack,internal)
+        channels = dict(consumer=consumer,reader=reader)
+        if protocol:
+            channels['registry'] = protocol.Registry(stack,registry)
         jobs, pin = consumer.public()
         enroll(jobs)
-        (folder/'public.json').write_bytes(run.encode(dict(jobs=jobs,truth_sha256=pin,plan=PLAN,domain=domain)))
+        plan = protocol.PLAN if protocol else PLAN
+        (folder/'public.json').write_bytes(run.encode(dict(jobs=jobs,truth_sha256=pin,plan=plan,domain=domain)))
         print('committed assignments',pin,flush=True)
         predictions = folder/'predictions.jsonl'
         with (folder/'calls.jsonl').open('xb') as calls, predictions.open('xb') as ticks:
@@ -96,9 +109,10 @@ def execute(folder, dmz, internal):
             def call(peer, req):
                 request = dict(req,nonce=uuid4().hex)
                 sent = timer()
-                answer = (reader if peer=='reader' else consumer).call(request)
+                answer = channels[peer].call(request)
                 row = dict(peer=peer,request=request,reply=answer,sent_ns=sent,arrived_ns=timer())
-                require(all(answer[k]==v for k,v in request.items() if k!='data'), 'channel mismatch')
+                require(all(answer[k]==v for k,v in request.items() if k not in ('data','approved','alternate')),
+                        'channel mismatch')
                 calls.write(run.encode(row))
                 return row
 
@@ -110,11 +124,13 @@ def execute(folder, dmz, internal):
                 if count%128==0:
                     print(count,'predictions',flush=True)
 
-            perform(jobs,call,timer,save)
+            perform(jobs,call,timer,save,protocol=protocol)
             os.fsync(ticks.fileno())
         frozen = dict(predictions_sha256=run.digest(predictions.read_bytes()), frozen_ns=timer(),
                       calls_sha256=run.digest((folder/'calls.jsonl').read_bytes()))
         (folder/'frozen.json').write_bytes(run.encode(frozen))
         print('frozen before disclosure',frozen['predictions_sha256'],flush=True)
         reader.archive(folder/'reader.jsonl')
+        if protocol:
+            channels['registry'].archive(folder/'permissions.jsonl')
         consumer.reveal(folder,pin)
