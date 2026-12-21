@@ -3,9 +3,13 @@ from . import serial_journal
 from .serial_journal import _UUID, _require, _same
 
 
-def verify(service_calls, service_journal, grant_calls, grant_journal):
+def verify(service_calls, service_journal, grant_calls, grant_journal, *, early_lanes=None):
     """Compare cross-channel order on the coordinator only. Each peer has its own clock."""
     counts = serial_journal.verify(service_calls, service_journal)
+    if early_lanes is not None:
+        _require(len(early_lanes) == 2*counts['sessions']
+                 and all(type(j) is int and j in (0,1) for j in early_lanes),
+                 'invalid early completion plan')
     _require(type(grant_calls) is list and type(grant_journal) is list and
              len(grant_calls) == len(grant_journal) == counts['sessions'] * 8,
              'incomplete grant calls or journal')
@@ -52,6 +56,9 @@ def verify(service_calls, service_journal, grant_calls, grant_journal):
         for j, action in enumerate(actions):
             for lane, task in enumerate(tasks):
                 row = service_journal[s + 2 * j + lane]
+                if early_lanes is not None and j in (3,4,8,9):
+                    early = early_lanes[2*group + j//5]
+                    task = tasks[early if j%5 == 3 else 1-early]
                 _require((row['session'], row['task'], row['op']) == (sid, task, action),
                          'unexpected service pair order')
         _require(service_journal[s]['resource'] != service_journal[s + 10]['resource'],

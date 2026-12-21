@@ -3,7 +3,7 @@ from . import mandate_journal
 from .serial_journal import _UUID, _require, _same
 
 
-def verify(calls, journal, grants, mandates):
+def verify(calls, journal, grants, mandates, *, early_lanes=None):
     """Preserve both raw journals. Only coordinator times can order events across hosts."""
     _require(type(grants) is list and type(mandates) is list and grants
              and len(grants) == len(mandates) and len(grants) % 12 == 0,
@@ -26,16 +26,17 @@ def verify(calls, journal, grants, mandates):
             originals.append(original)
             projected.append(dict(call, reply=original))
 
-    counts = mandate_journal.verify(calls, journal, projected, originals)
+    counts = mandate_journal.verify(calls, journal, projected, originals, early_lanes=early_lanes)
     _require(counts['out_of_scope'] == 0, 'not all operations initially authorized')
     seen = {row[k] for rows in (journal, originals) for row in rows
             for k in ('session', 'task', 'operation', 'nonce', 'ticket') if k in row}
     revoked = 0
     for i in range(0, len(mandates), 6):
         start = 22 * (i // 12) + 10 * ((i // 6) % 2)
-        _require(calls[start + 5]['arrived_ns'] < grants[i + 4]['sent_ns']
-                 and grants[i + 5]['arrived_ns'] < calls[start + 6]['sent_ns'],
-                 'both reviews must follow both first reads and precede both second reads')
+        before = start + (5 if early_lanes is None else 7)
+        _require(calls[before]['arrived_ns'] < grants[i + 4]['sent_ns']
+                 and grants[i + 5]['arrived_ns'] < calls[before + 1]['sent_ns'],
+                 'both reviews must fall between the scheduled reads')
         statuses = []
         for lane in (0, 1):
             j = i + 4 + lane
