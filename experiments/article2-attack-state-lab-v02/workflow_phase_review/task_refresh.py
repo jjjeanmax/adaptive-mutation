@@ -69,6 +69,9 @@ class TaskRefresh:
         self._version = 0
         self._order = 0
         self._operations = set()
+        self._last_inspection = None
+        self._challenges = set()
+        self._ended_version = None
         self._operation_owners = operation_owners
         self._token = self._confirmation = None
 
@@ -291,10 +294,19 @@ class TaskRefresh:
         The caller supplies its outstanding nonce and enrolled resource. Recheck
         ownership and deadlines at use, even after a successful service reply.
         """
-        return self._inspect((resource, nonce, deepcopy(record)))
+        return self._inspect((resource, nonce, deepcopy(record), False))
+
+    def recheck_owner(self, resource, nonce, record):
+        """One scoped readback after an earlier check, without clearing a shared conflict.
+
+        The service must uniquely bind the response on the caller's trusted
+        channel. A new task, tick or lifecycle version needs a new check.
+        """
+        return self._inspect((resource, nonce, deepcopy(record), True))
 
     def _inspect(self, readback=None):
         with self._lock:
+            previous = self._time
             if self._operation_owners is None:
                 now, blocked = self._read_time(), None
             else:
@@ -306,7 +318,14 @@ class TaskRefresh:
                           required_phase=None, confirmed_phase=None,
                           confirmation_order=self._confirmation['order'] if self._confirmation else None,
                           automatic_defender_action_authorized=False)
-            if blocked:
+            retry = readback is not None and readback[3]
+            if readback is not None and not retry and data is not None:
+                challenge = readback[1]
+                if not names([challenge]) or challenge in self._challenges:
+                    return dict(result, status='readback_stale_or_reused')
+                self._challenges.add(challenge)
+                self._last_inspection = (data['decision_sha256'], self._version)
+            if blocked and not (blocked == 'operation_conflict' and retry):
                 if not self._legacy and not self._mandate:
                     result['unbound_owner_phase'] = None
                 return dict(result, status=blocked)
@@ -314,8 +333,10 @@ class TaskRefresh:
                 return dict(result, status='no_delivery')
             if self._retired_tick is not None:
                 return dict(result, status='retired', terminal_tick_ns=self._retired_tick)
+            if self._ended_version == self._version:
+                return dict(result, status='readback_ended')
             if readback is not None:
-                resource, nonce, record = readback
+                resource, nonce, record, _ = readback
                 if self._operation_owners is None or self._token is None or self._legacy:
                     return dict(result, status='missing_operation_registry')
                 if not self._service or not self._issuer or self._execution_conflict:
@@ -325,10 +346,24 @@ class TaskRefresh:
                 if self._closed:
                     return dict(result, status='finished')
                 check = Readback(self.key, self._token, self._version, resource)
-                state = check.validate('inspect', nonce, record, after_ns=data['available_ns'], before_ns=now)
+                if retry:
+                    prior = self._last_inspection
+                    if prior != (data['decision_sha256'], self._version) or previous < data['available_ns']:
+                        return dict(result, status='no_prior_check')
+                    if not names([nonce]) or nonce in self._used or nonce in self._challenges:
+                        return dict(result, status='readback_stale_or_reused')
+                    self._challenges.add(nonce)
+                    expected = {'q3':'directory','q5':'file'}.get(data['phase'])
+                    if expected and resource != expected:
+                        return dict(result, status='resource_conflict')
+                state = check.validate('inspect', nonce, record,
+                                       after_ns=previous if retry else data['available_ns'], before_ns=now)
+                if state == 'ended':
+                    self._ended_version = self._version
                 if state != 'running':
                     return dict(result, status='readback_' + state)
-                if nonce in self._used or now >= record['sent_ns'] + self._roster['sources'][self._service]['max_age_ns']:
+                if ((not retry and nonce in self._used)
+                        or now >= record['sent_ns'] + self._roster['sources'][self._service]['max_age_ns']):
                     return dict(result, status='readback_stale_or_reused')
                 self._used.add(nonce)
             if self._service and self._execution_conflict:

@@ -31,7 +31,7 @@ def adapt(record, token):
     return dict(record, reply=dict(record['reply'],operation=token))
 
 
-def collect(domain, now, call, uid, save, wait, plan):
+def collect(domain, now, call, uid, save, wait, plan, *, recovery=None):
     clock = SimpleNamespace(domain=domain,now_ns=now)
     for i,(mode,first,side) in enumerate(plan):
         session = uid()
@@ -49,7 +49,7 @@ def collect(domain, now, call, uid, save, wait, plan):
             lane = (side+v-1)%2
             starts = [call(k,'begin',resource=resource) for k in keys]
             tokens = [x['reply']['operation'] for x in starts]
-            if mode=='duplicate':
+            if mode in ('duplicate','duplicate_end'):
                 tokens[1-lane] = tokens[lane]
             elif mode=='swap':
                 tokens.reverse()
@@ -112,10 +112,13 @@ def collect(domain, now, call, uid, save, wait, plan):
                 first_owner,shared = owners[j]
                 checks = dict(local=first_owner.inspect(),registry=shared.inspect(),
                               direct=shared.inspect_with_readback(resource,probes[j],
-                                      None if mode=='missing' else direct))
+                                      None if mode in ('missing','both_missing','early','neighbor') else direct))
                 payload = run.parse(run.encode(checks))
                 save('ticks',dict(index=i,lane=j,version=v,tick_ns=tick,token=tokens[j],
                                   row=admissions[j][0],receipt=admissions[j][1],results=payload,returned_ns=now()))
+            if recovery:
+                recovery(mode,lane,keys,owners,resource,uid,call,now,save,i,v)
+                continue
             for _ in range(3):
                 for key in keys:
                     call(key,'read')
@@ -123,14 +126,15 @@ def collect(domain, now, call, uid, save, wait, plan):
             call(k,'close')
 
 
-def execute(folder, internal, *, plan=None):
+def execute(folder, internal, *, plan=None, recovery=None):
     ident = uuid4().hex
     domain = ('QPC/' if sys.platform=='win32' else 'CLOCK_MONOTONIC/')+ident
     timer = run.local_clock(domain,ident).now_ns
     folder.mkdir(exist_ok=False)
     with ExitStack() as stack:
         service = s.Peer(stack,internal)
-        streams = {n:stack.enter_context((folder/(n+'.jsonl')).open('xb')) for n in ('calls','ticks')}
+        streams = {n:stack.enter_context((folder/(n+'.jsonl')).open('xb'))
+                   for n in (('calls','ticks','repeat') if recovery else ('calls','ticks'))}
         times,ids = [],[]
         def now():
             times.append(timer())
@@ -149,7 +153,7 @@ def execute(folder, internal, *, plan=None):
             save('calls',record)
             return record
         collect(domain,now,call,uid,save,lambda tick:run.wait_until(timer,tick),
-                schedule() if plan is None else plan)
+                schedule() if plan is None else plan,recovery=recovery.repeat if recovery else None)
         service.archive(folder/'journal.jsonl')
         with (folder/'clock.json').open('xb') as f:
-            f.write(run.encode(dict(plan=PLAN,domain=domain,times=times,ids=ids)))
+            f.write(run.encode(dict(plan=recovery.PLAN if recovery else PLAN,domain=domain,times=times,ids=ids)))
