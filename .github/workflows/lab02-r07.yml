@@ -140,6 +140,7 @@ jobs:
           python -B ../../analyses/article_chain_20261221/verify_service_phases.py --verify
           python -B -m unittest workflow_phase_review.change_trial.test_eve_rows workflow_phase_review.change_trial.test_eve_rows_executor workflow_phase_review.change_trial.test_eve_rows_peers
           python -B -m workflow_phase_review.change_trial.eve_rows_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_field_grants.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
