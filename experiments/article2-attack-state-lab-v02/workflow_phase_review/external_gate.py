@@ -3,13 +3,12 @@ import argparse
 from collections import defaultdict, deque
 import json
 from pathlib import Path
-from unicodedata import normalize
 
 from . import delivery_endpoint
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
                        roster_index)
 from .task_changes import continuous_labels
-from .task_replay import WORK_INPUT, TaskPhaseObserver, validate_sources
+from .task_replay import WORK_INPUT, TaskPhaseObserver, source_alias, validate_sources
 from .task_stream import WORK_VERSION, decisions
 
 
@@ -106,13 +105,10 @@ def consistent_assertions(assertions):
 
 def overlapping_review_roles(truth, receiver):
     """Detect reused identities across review roles, regardless of which field names them."""
-    def alias(value):
-        return normalize('NFKC', value).strip().casefold()
-
-    operational = {alias(name) for name in (*truth['online_source_ids'], receiver)}
+    operational = {source_alias(name) for name in (*truth['online_source_ids'], receiver)}
     roles = {'context_review': set(), 'phase_review': set()}
     for record in truth['evidence'].values():
-        roles[record['kind']].update(alias(record[k]) for k in ('source_id', 'authority'))
+        roles[record['kind']].update(source_alias(record[k]) for k in ('source_id', 'authority'))
     context, phase = roles['context_review'], roles['phase_review']
     return bool(context & phase or operational & (context | phase))
 

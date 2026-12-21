@@ -12,7 +12,7 @@ from .external_gate import (CURRENT_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHAS
                             joint_reference_gap, prepare, score)
 from .task_receiver import decision_digest
 from .relation import PHASE_REQUIREMENTS
-from .task_replay import INVENTORY, QUEUE, WORK_INPUT, TaskPhaseObserver
+from .task_replay import INVENTORY, QUEUE, WORK_INPUT, TaskPhaseObserver, validate_sources
 from .task_stream import WORK_VERSION
 
 
@@ -169,7 +169,7 @@ class ExternalCohortTests(unittest.TestCase):
         self.enroll('second', 'left' if shared_session else 'right', ['q4', 'q5'])
         self.enroll('control', 'ordinary', ['q0'])
 
-    def build_captures(self, profile=PROFILE):
+    def build_captures(self, profile=PROFILE, *, receiver_id='receiver'):
         self.sample(shared_session=True)
         if profile == CURRENT_PROFILE:
             self.attach_digests()
@@ -188,7 +188,7 @@ class ExternalCohortTests(unittest.TestCase):
                     (self.root/name/file.name).write_bytes(file.read_bytes())
             inp = dict(profile=WORK_INPUT, roster_sha256=self.put(name+'/roster.json', [task]),
                        sources=self.sources, online_evidence=entries)
-            received = dict(profile='Lab02-phase-receiver/2', source_id='receiver',
+            received = dict(profile='Lab02-phase-receiver/2', source_id=receiver_id,
                             receipts=[r for r in self.receipts if r['task_id'] == name])
             data = b''.join(json.dumps(row).encode()+b'\n' for row in rows)
             captures.append(dict(inputs=name, receiver=name,
@@ -197,7 +197,7 @@ class ExternalCohortTests(unittest.TestCase):
                                  receiver_sha256=self.put(name+'/receiver.json', received)))
         pin = self.put('roster.json', self.roster)
         policy = dict(profile='Lab02-phase-delivery-policy/2', roster_sha256=pin, groups=groups,
-                      deadline_ns=1, max_exclusion_risk=[1,20], receiver_source_id='receiver', layout='paired_envelope')
+                      deadline_ns=1, max_exclusion_risk=[1,20], receiver_source_id=receiver_id, layout='paired_envelope')
         plan = dict(profile=profile, method_commit='1'*40, roster_sha256=pin,
                     policy_sha256=self.put('delivery_policy.json',policy),
                     registration_sha256=self.put('source_registration.json',registry),
@@ -216,6 +216,12 @@ class ExternalCohortTests(unittest.TestCase):
         self.assertFalse((self.root/'truth.json').exists())
         with self.assertRaisesRegex(ValueError, 'already exists'):
             combine(self.root, plan, pin)
+
+    def test_strict_blind_capture_rejects_receiver_alias_before_unblinding(self):
+        plan, entries = self.build_captures(CURRENT_PROFILE, receiver_id=' ＳＥＮＳＯＲ ')
+        with self.assertRaisesRegex(ValueError, 'overlapping task source or receiver'):
+            combine(self.root, plan, self.put('captures.json', entries))
+        self.assertFalse((self.root / 'observations.json').exists())
 
     def test_missing_duplicate_and_substituted_captures_do_not_publish_a_joint_manifest(self):
         plan, entries = self.build_captures()
@@ -419,6 +425,37 @@ class ExternalCohortTests(unittest.TestCase):
         self.sample()
         self.assertions['phase_review']['phase_review-q1']['end_ns'] = 31
         self.assert_ineligible(self.score_cohort(), 'conflicting_reference_assertions')
+
+    def test_work_registry_requires_distinct_aliases_but_keeps_exact_ids(self):
+        for alias in (' SENSOR ', 'ＳＥＮＳＯＲ', 'ſenſor'):
+            with self.subTest(alias=alias), self.assertRaisesRegex(ValueError, 'overlapping task source'):
+                validate_sources({'sensor': self.sources['sensor'], alias: self.sources['queue']},
+                                 measured_work=True)
+        validate_sources({'sensor': self.sources['sensor'], ' SENSOR ': self.sources['sensor']})
+        name = ' ＳＥＮＳＯＲ '
+        registry = {name: self.sources['sensor'], 'queue': self.sources['queue']}
+        observer = TaskPhaseObserver(('e', 's', 'v', 'r', 'c', 't'), registry, measured_work=True)
+        self.assertEqual(list(observer.sources), [name, 'queue'])
+
+    def test_strict_archive_rejects_resealed_operational_aliases(self):
+        self.sample()
+        self.attach_digests()
+        previous = 'queue'
+        for alias in (' SENSOR ', ' Receiver ', ' Ｒeceiver '):
+            with self.subTest(alias=alias):
+                self.sources[alias] = self.sources.pop(previous)
+                previous = alias
+                for entry in self.online.values():
+                    if entry['source_id'] == 'sensor':
+                        continue
+                    body = json.loads((self.root / entry['observation_file']).read_bytes())
+                    receipt = json.loads((self.root / entry['file']).read_bytes())
+                    body['source_id'] = receipt['source_id'] = entry['source_id'] = alias
+                    receipt['observation_sha256'] = self.put(entry['observation_file'], body)
+                    entry['sha256'] = self.put(entry['file'], receipt)
+                with self.assertRaisesRegex(ValueError, 'overlapping task source or receiver'):
+                    self.score_cohort(profile=CURRENT_PROFILE)
+        self.assertEqual(self.score_cohort(profile=PROFILE)['status'], 'observed_cohort_meets_criteria')
 
     def test_strict_external_review_roles_are_disjoint_after_alias_normalization(self):
         self.sample()

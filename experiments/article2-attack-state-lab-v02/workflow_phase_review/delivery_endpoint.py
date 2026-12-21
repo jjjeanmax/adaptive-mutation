@@ -9,6 +9,7 @@ from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, na
                        pinned, pred_index, ratio, require, roster_index, truth_index)
 from .task_changes import ChangeSummary, Episode, continuous_labels
 from .task_receiver import decision_digest
+from .task_replay import distinct_sources
 
 
 ARMS = ('context', 'combined')
@@ -52,6 +53,8 @@ def receiver_index(document, policy, rows, truth, timing_mode, *, task_bound=Fal
     previous = {}
     if strict_stream:
         require(task_bound and policy['layout'] == 'paired_envelope', 'expected a paired task stream')
+        require(distinct_sources((*truth['online_source_ids'], policy['receiver_source_id'])),
+                'overlapping task source or receiver aliases')
     if document is None:
         return deliveries
     require(timing_mode == 'live', 'retrospective outputs cannot acquire a live receipt')

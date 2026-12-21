@@ -396,8 +396,9 @@ class TaskStreamTests(unittest.TestCase):
                 capture(ready, rows)
         with self.assertRaises(ValueError):
             capture(dict(ready, config_sha256='0'*64), [first])
-        with self.assertRaises(ValueError):
-            capture(ready, [first], reader='feed')
+        for reader in ('feed', ' FEED ', ' ＳＥＲＶＩＣＥ '):
+            with self.subTest(reader=reader), self.assertRaisesRegex(ValueError, 'separate receiver'):
+                capture(ready, [first], reader=reader)
 
     def test_grid_origin_is_pinned_before_start_and_must_be_a_natural_clock_value(self):
         self.work_feed()

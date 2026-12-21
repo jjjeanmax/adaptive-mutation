@@ -7,7 +7,8 @@ from .relation import ONTOLOGY, PHASES, VERSION, binding_key, natural
 from .task_receiver import decision_digest
 from .task_stream import WORK_VERSION
 from .task_support import support_blocks
-from .task_assignment import execution_issuer, issuer
+from .task_assignment import EXECUTION, execution_issuer, issuer
+from .task_replay import read_observation, validate_sources
 
 
 # Lab03 is a sibling experiment whose modules import one another by top-level names.
@@ -19,11 +20,23 @@ finally:
     sys.path.remove(str(LAB03))
 
 
-def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None):
+def read_execution(key, sources, proof):
+    """Parse a separate service-channel receipt on the enrolled local clock."""
+    require(isinstance(proof, dict) and set(proof) == {'evidence_id', 'source_id', 'body', 'available_ns'}
+            and proof['source_id'] == execution_issuer(sources), 'missing or foreign execution receipt')
+    event = read_observation(key, sources, True, proof['evidence_id'], proof['source_id'],
+                             proof['body'], proof['available_ns'], measured_work=True)
+    require(event.kind == EXECUTION, 'expected execution receipt')
+    return event
+
+
+def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=None):
     """Inspect a trusted paired stream decision, never grant permission to act.
 
     The live /2 profile fixes the ontology. Γ is not a calibrated mass set.
     No controller time, identity, resource inventory or probability is imputed.
+    For serial tasks execution must come from the trusted service channel,
+    independently of the observer decision and the receiver's digest.
     """
     table = consumer.hypotheses_v3
     require(row.get('type') == 'decision' and row.get('observer_profile') == WORK_VERSION
@@ -40,11 +53,25 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None):
     blocks = support_blocks(row)
     if enrollment and issuer(enrollment.get('sources', {})) and 'operation_binding' not in row:
         blocks.append('absent_operation_binding')
-    if enrollment and execution_issuer(enrollment.get('sources', {})):
+    serial = enrollment and execution_issuer(enrollment.get('sources', {}))
+    if serial:
+        validate_sources(enrollment['sources'], measured_work=True)
         ref = row.get('execution_evidence_id')
-        if (not ref or ref not in row.get('context_only_evidence_ids', []) or ref not in refs
-                or ref == row.get('operation_binding', {}).get('evidence_id')):
+        claim = row.get('operation_binding')
+        work, context_refs = row.get('work_evidence_ids', []), row.get('context_only_evidence_ids')
+        baseline = row.get('unbound', {})
+        if (not ref or ref not in refs or not names(context_refs) or ref not in context_refs
+                or not isinstance(claim, dict) or ref == claim.get('evidence_id')
+                or not names(work) or ref in work or not isinstance(baseline, dict)
+                or not names(baseline.get('evidence_ids', [])) or ref in baseline.get('evidence_ids', [])):
             blocks.append('absent_execution_evidence')
+        elif not blocks:
+            proof = read_execution(key, enrollment['sources'], execution) if execution is not None else None
+            if (proof is None or proof.evidence_id != ref or proof.work_token != claim['operation_id']
+                    or proof.execution_version != claim['operation_version']
+                    or not claim['asof_ns'] <= proof.start_ns <= proof.available_ns < tick
+                    or not natural(expiry) or expiry > proof.end_ns):
+                blocks.append('unverified_execution')
     out = dict(version='lab02.task-phase-lab03-diagnostic/1', ontology=ONTOLOGY,
                observer_profile=WORK_VERSION, template_version=table.TEMPLATE_VERSION,
                binding=list(key[:5]), task_id=key[5], tick_ns=tick, issued_ns=issue,
@@ -68,6 +95,8 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None):
             and natural(arrived) and natural(now_ns) and issue <= arrived <= now_ns, 'unmatched receipt')
     if 'decision_sha256' in receipt:
         require(receipt['decision_sha256'] == decision_digest(row), 'receipt decision digest differs')
+    elif serial:
+        blocks.append('missing_decision_digest')
     out['received_ns'] = arrived
     # Older rosters without an explicit end use a one-nanosecond annotation
     # convention. It is not a measured deadline at the controller.

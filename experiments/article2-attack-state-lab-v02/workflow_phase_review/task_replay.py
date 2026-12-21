@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 import json
 from pathlib import Path
+from unicodedata import normalize
 
 from .evaluate import (anchored, binding, binding_fields, load_task_observation, names, natural, parse,
                        pinned, require, roster_index)
@@ -33,12 +34,24 @@ def native_type(value):
             and value not in KINDS)
 
 
+def source_alias(value):
+    """Compare role identities only. Signed or pinned source names stay exact."""
+    return normalize('NFKC', value).strip().casefold()
+
+
+def distinct_sources(sources):
+    aliases = {source_alias(name) for name in sources}
+    return '' not in aliases and len(aliases) == len(sources)
+
+
 def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
         allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION}
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
+    if measured_work:
+        require(distinct_sources(sources), 'overlapping task source aliases')
     for policy in sources.values():
         require(isinstance(policy, dict) and names(policy.get('kinds')) and set(policy['kinds']) <= allowed,
                 'invalid source kinds')

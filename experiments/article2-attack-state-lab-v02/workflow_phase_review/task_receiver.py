@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 
 from .evaluate import PHASES, binding, binding_fields, names, natural, parse, require
+from .task_replay import distinct_sources
 from .task_stream import WORK_CONFIG, WORK_VERSION, load_config
 
 
@@ -21,7 +22,7 @@ def decision_digest(row):
 
 def receive(pipe, clock, config, config_pin, receiver, folder, *, on_delivery=None):
     require(config['profile'] == WORK_CONFIG and 'origin_ns' in config, 'expected a pre-enrolled /2 stream')
-    require(isinstance(receiver, str) and receiver.strip() and receiver not in config['sources'],
+    require(isinstance(receiver, str) and distinct_sources((*config['sources'], receiver)),
             'expected a separate receiver')
     key = binding(config, task_bound=True)
     require(clock.domain == key[4], 'receiver clock differs from registered task')

@@ -3,9 +3,9 @@ from copy import deepcopy
 from threading import Lock
 
 from .evaluate import binding, names, natural, require, roster_index
-from .lab03_bridge import diagnose_task
+from .lab03_bridge import diagnose_task, read_execution
 from .task_receiver import decision_digest
-from .task_assignment import Registration, issuer
+from .task_assignment import Registration, execution_issuer, issuer
 from .relation import PHASES
 
 
@@ -32,6 +32,9 @@ class TaskRefresh:
     def __init__(self, enrollment, clock, *, legacy_references_only=False):
         self._roster = deepcopy(enrollment)
         self._issuer = issuer(self._roster.get('sources', {}))
+        self._service = execution_issuer(self._roster.get('sources', {}))
+        self._executions = {}
+        self._execution_conflict = False
         require(not (legacy_references_only and self._issuer), 'cannot downgrade registered stream')
         self._legacy = legacy_references_only
         self._assignment = None
@@ -72,6 +75,8 @@ class TaskRefresh:
                 self._operations.add(operation_id)
             self._token, self._confirmation = operation_id, None
             self._assignment = None
+            self._executions.clear()
+            self._execution_conflict = False
             start = self._read_time()
             self._refs = frozenset(ids)
             self._used.update(ids)
@@ -92,6 +97,29 @@ class TaskRefresh:
             self._assignment = dict(status='verified', **record.claim(self._start, evidence_id))
             self._bound_at = available
             return dict(available_ns=available, order=self._order)
+
+    def observe_execution(self, evidence_id, source_id, body):
+        """Receive a running-operation fact directly from the trusted service.
+
+        The caller binds source_id to the service channel. An observer row
+        cannot supply the fact or backdate its availability on this clock.
+        """
+        body = deepcopy(body)
+        with self._lock:
+            require(self._service and not self._closed and self._token is not None
+                    and not self._execution_conflict, 'execution channel unavailable')
+            proof = dict(evidence_id=evidence_id, source_id=source_id, body=body, available_ns=self._read_time())
+            event = read_execution(self.key, self._roster['sources'], proof)
+            previous = self._executions.get(evidence_id)
+            if (event.work_token != self._token or event.execution_version != self._version
+                    or event.start_ns < self._start or previous and previous['body'] != body):
+                self._execution_conflict = True
+                raise ValueError('conflicting execution receipt')
+            require(evidence_id in self._refs and proof['available_ns'] < event.end_ns,
+                    'unregistered or expired execution receipt')
+            # A retransmission must never move the original receipt time.
+            stored = self._executions.setdefault(evidence_id, proof)
+            return dict(available_ns=stored['available_ns'], order=self._order)
 
     def acknowledge(self, receipt, *, route, expected_sha256):
         """Only for the two local destinations. Route is bound to the receiver pipe, never a label."""
@@ -120,6 +148,7 @@ class TaskRefresh:
             end = self._read_time()
             self._closed = True
             self._confirmation = None
+            self._executions.clear()
             self._refs = frozenset()
             return end, self._order
 
@@ -127,8 +156,11 @@ class TaskRefresh:
         """Publish the complete received pair. A more recent ambiguous tick supersedes older data."""
         row, receipt = deepcopy((row, receipt))
         require(receipt.get('decision_sha256') == decision_digest(row), 'missing or mismatched decision digest')
-        report = diagnose_task(row, enrollment=self._roster, receipt=receipt, now_ns=receipt['received_ns'])
         with self._lock:
+            ref = row.get('execution_evidence_id')
+            proof = self._executions.get(ref) if isinstance(ref, str) and not self._execution_conflict else None
+            report = diagnose_task(row, enrollment=self._roster, receipt=receipt,
+                                   now_ns=receipt['received_ns'], execution=proof)
             tick, issued, arrived = report['tick_ns'], report['issued_ns'], report['received_ns']
             require(tick > self._last and issued >= self._issued and self._arrived <= arrived,
                     'reordered decision')
@@ -143,7 +175,7 @@ class TaskRefresh:
                                 deadline_ns=min(cutoff, report['valid_until_ns']) if states else None,
                                 evidence_ids=report['evidence_ids'], required=required_references(row),
                                 blockers=report['blocking'], claim=row.get('operation_binding'),
-                                baseline=row.get('unbound'), cutoff=cutoff)
+                                execution_ref=ref, baseline=row.get('unbound'), cutoff=cutoff)
             # Return a separate admission record for auditing, not a handle to internal state.
             return dict(tick_ns=tick, available_ns=available, order=self._order,
                         decision_sha256=receipt['decision_sha256'])
@@ -176,12 +208,16 @@ class TaskRefresh:
                 return dict(result, status='unsupported', blocking=list(data['blockers']))
             if now >= data['deadline_ns']:
                 return dict(result, status='expired')
+            registered = (self._assignment is not None and self._assignment == data['claim']
+                          and self._token == self._assignment['operation_id'] and self._bound_at < data['tick_ns']
+                          and now < self._start + self._roster['sources'][self._issuer]['max_age_ns'])
+            if self._service and (not registered or self._execution_conflict
+                                  or data['execution_ref'] not in self._executions):
+                return dict(result, status='unverified_execution')
             result['stream_phase'] = data['phase']
             if self._closed:
                 return dict(result, status='finished')
-            if not self._legacy and (self._assignment is None or self._assignment != data['claim']
-                    or self._token != self._assignment['operation_id'] or self._bound_at >= data['tick_ns']
-                    or now >= self._start + self._roster['sources'][self._issuer]['max_age_ns']):
+            if not self._legacy and not registered:
                 return dict(result, status='unverified_assignment')
             if (self._start is not None and self._start < data['tick_ns']
                     and self._refs.issuperset(data['required'])):
