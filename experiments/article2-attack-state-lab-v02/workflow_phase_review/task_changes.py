@@ -29,8 +29,9 @@ class Episode:
     first: dict = field(default_factory=dict)
     counters: Counter = field(default_factory=Counter)
 
-    def observe(self, row, tick, period, outcomes, arrivals, fields):
+    def observe(self, row, tick, period, outcomes, arrivals, fields, issued=None):
         self.ticks += 1
+        current = outcomes.copy()
         # Preserve the descriptive metric for historical unprofiled rows.
         # Stream records must satisfy the same support checks as the bridge.
         unsupported = (row is not None and ('observer_profile' in row or 'type' in row)
@@ -45,6 +46,13 @@ class Episode:
             self.counters[arm, 'empty'] += not phases
             self.counters[arm, 'wrong_singleton'] += len(phases) == 1 and phases != [self.phase]
             self.counters[arm, 'missing_receipt'] += arrived is None
+            sent = issued.get(arm) if issued else None
+            # A missing receipt cannot rescue a decision already obsolete at issue.
+            if (unsupported or not natural(row.get('valid_until_ns'))
+                    or 'input_error' in row or row.get('task_applicability') != 'unverified'
+                    or (sent is not None and sent >= tick + period)
+                    or (arrived is not None and arrived >= tick + period)):
+                current[arm] = 0
             if phases != [self.phase] or arrived is None:
                 continue
             self.counters[arm, 'received_after_state_end'] += arrived >= self.end
@@ -52,12 +60,12 @@ class Episode:
                 continue
             # Delivery may still be timely by the registered service budget when
             # the next tick has already superseded the decision at the consumer.
-            if (unsupported or arrived >= tick + period or not natural(row.get('valid_until_ns'))
-                    or 'input_error' in row or row.get('task_applicability') != 'unverified'):
+            if current[arm] != 1:
                 self.counters[arm, 'timely_but_not_current'] += 1
                 continue
             self.counters[arm, 'current_correct'] += 1
             self.first[arm] = min(self.first.get(arm, arrived), arrived)
+        return current
 
 
 class ChangeSummary:

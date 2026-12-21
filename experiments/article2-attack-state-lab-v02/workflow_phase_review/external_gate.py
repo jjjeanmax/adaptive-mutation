@@ -13,6 +13,7 @@ from .task_stream import WORK_VERSION, decisions
 
 
 PROFILE = 'Lab02-prospective-external-phase-test/1'
+CURRENT_PROFILE = 'Lab02-prospective-external-phase-test/2'
 OWNER_PROFILE = 'Lab02-external-holdout-attestation/1'
 SEALED_PROFILE = 'Lab02-external-holdout-attestation/2'
 REGISTRATION = 'Lab02-task-source-registration/1'
@@ -26,7 +27,8 @@ def digest(value):
 def prepare(plan):
     fields = {'profile', 'method_commit', 'roster_sha256', 'policy_sha256', 'registration_sha256',
               'min_timely_singleton_fraction', 'max_truth_exclusion_fraction'}
-    require(isinstance(plan, dict) and set(plan) == fields and plan['profile'] == PROFILE, 'invalid test plan')
+    require(isinstance(plan, dict) and set(plan) == fields and plan['profile'] in (PROFILE, CURRENT_PROFILE),
+            'invalid test plan')
     commit = plan['method_commit']
     require(isinstance(commit, str) and len(commit) == 40 and all(c in '0123456789abcdef' for c in commit),
             'method revision must be pinned')
@@ -48,6 +50,7 @@ def matches_fraction(count, n, fraction, *, minimum):
 def decide(endpoint, plan, missing):
     """Use exact count bounds, preserving unresolved deliveries and the size of the unlabelled region."""
     reasons = list(missing)
+    primary = 'current_correct' if plan['profile'] == CURRENT_PROFILE else 'timely_correct'
     failed, unresolved = [], []
     known = endpoint['all']['known_phase_ticks']
     unknown = endpoint['all']['unknown_phase_ticks']
@@ -64,7 +67,7 @@ def decide(endpoint, plan, missing):
         if arm['receipts_known'] == 0:
             reasons.append(phase + ':no_receiver_evidence')
         for metric, boundary, minimum in (
-            ('timely_correct', plan['min_timely_singleton_fraction'], True),
+            (primary, plan['min_timely_singleton_fraction'], True),
             ('truth_exclusion', plan['max_truth_exclusion_fraction'], False),
         ):
             lo, hi = arm[metric + '_count_bounds']
@@ -82,6 +85,7 @@ def decide(endpoint, plan, missing):
     else:
         status = 'observed_cohort_meets_criteria'
     return {'status': status, 'missing': reasons, 'failed_observed_endpoints': failed,
+            'plan_profile': plan['profile'], 'primary_delivery_endpoint': primary,
             'endpoints_indeterminate_due_to_missing_receipts': unresolved,
             'known_phase_ticks': known, 'unknown_phase_ticks': unknown,
             'per_phase': endpoint['per_phase'], 'per_group': endpoint['per_group']}
@@ -194,7 +198,8 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             'group provenance does not cover the original enrollment')
     archive = load_archive(folder, manifest_sha, verify_document_index=sealed)
     endpoint = delivery_endpoint.score_loaded(folder, manifest_sha, plan['policy_sha256'], receiver_sha,
-                                              predictions_sha, archive)
+                                              predictions_sha, archive,
+                                              strict_stream=plan['profile'] == CURRENT_PROFILE)
     _, raw_roster, records, truth, _ = archive
     roster = roster_index(raw_roster, task_bound=True)
     membership = {binding(row, task_bound=True): row['group_id'] for row in policy['groups']}

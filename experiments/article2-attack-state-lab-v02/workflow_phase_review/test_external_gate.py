@@ -8,7 +8,8 @@ import unittest
 from . import test_task_archive as archive_fixtures
 from .blind_capture import combine
 from .evaluate import TASK_PROFILE
-from .external_gate import OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide, prepare, score
+from .external_gate import CURRENT_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide, prepare, score
+from .task_receiver import decision_digest
 from .relation import PHASE_REQUIREMENTS
 from .task_replay import INVENTORY, QUEUE, WORK_INPUT, TaskPhaseObserver
 from .task_stream import WORK_VERSION
@@ -167,8 +168,10 @@ class ExternalCohortTests(unittest.TestCase):
         self.enroll('second', 'left' if shared_session else 'right', ['q4', 'q5'])
         self.enroll('control', 'ordinary', ['q0'])
 
-    def build_captures(self):
+    def build_captures(self, profile=PROFILE):
         self.sample(shared_session=True)
+        if profile == CURRENT_PROFILE:
+            self.attach_digests()
         registry = dict(profile='Lab02-task-source-registration/1', sources=self.sources)
         captures, groups = [], []
         for task in self.roster:
@@ -194,7 +197,7 @@ class ExternalCohortTests(unittest.TestCase):
         pin = self.put('roster.json', self.roster)
         policy = dict(profile='Lab02-phase-delivery-policy/2', roster_sha256=pin, groups=groups,
                       deadline_ns=1, max_exclusion_risk=[1,20], receiver_source_id='receiver', layout='paired_envelope')
-        plan = dict(profile=PROFILE, method_commit='1'*40, roster_sha256=pin,
+        plan = dict(profile=profile, method_commit='1'*40, roster_sha256=pin,
                     policy_sha256=self.put('delivery_policy.json',policy),
                     registration_sha256=self.put('source_registration.json',registry),
                     min_timely_singleton_fraction=[4,5], max_truth_exclusion_fraction=[1,20])
@@ -221,7 +224,7 @@ class ExternalCohortTests(unittest.TestCase):
                 combine(self.root, plan, self.put('captures.json',bad))
             self.assertFalse((self.root/'observations.json').exists())
 
-    def score_cohort(self, registration=None, *, legacy=False, sealed_index=None, omit=None, **changes):
+    def score_cohort(self, registration=None, *, legacy=False, sealed_index=None, omit=None, profile=PROFILE, **changes):
         if registration is None:
             registration = {'profile': 'Lab02-task-source-registration/1', 'sources': self.sources}
         evidence = {}
@@ -243,7 +246,7 @@ class ExternalCohortTests(unittest.TestCase):
                       deadline_ns=1, max_exclusion_risk=[1, 20], receiver_source_id='receiver', layout='paired_envelope')
         receiver = self.put('receiver.json', dict(profile='Lab02-phase-receiver/2', source_id='receiver',
                                                   receipts=self.receipts))
-        plan = dict(profile=PROFILE, method_commit='1' * 40, roster_sha256=roster,
+        plan = dict(profile=profile, method_commit='1' * 40, roster_sha256=roster,
                     policy_sha256=self.put('delivery_policy.json', policy),
                     registration_sha256=self.put('source_registration.json', registration),
                     min_timely_singleton_fraction=[4, 5], max_truth_exclusion_fraction=[1, 20])
@@ -267,6 +270,85 @@ class ExternalCohortTests(unittest.TestCase):
     def assert_ineligible(self, result, reason):
         self.assertEqual(result['status'], 'not_evaluable')
         self.assertIn(reason, result['missing'])
+
+    def attach_digests(self):
+        for row, receipt in zip(self.rows, self.receipts, strict=True):
+            receipt['decision_sha256'] = decision_digest(row)
+
+    def two_controls(self):
+        self.sample()
+        self.roster[-1].update(origin_ns=9, period_ns=1, tick_count=2)
+        for item in (self.intervals[-1], self.assertions['context_review']['context_review-q0'],
+                     self.assertions['phase_review']['phase_review-q0']):
+            item.update(start_ns=9, end_ns=12)
+        self.rows.append(dict(self.rows[-1], tick_ns=11, issued_ns=11))
+        self.receipts.append(dict(self.receipts[-1], tick_ns=11, received_ns=11))
+        self.attach_digests()
+
+    def test_next_tick_can_meet_service_budget_but_cannot_qualify_as_current(self):
+        self.two_controls()
+        self.receipts[-2]['received_ns'] = 11
+        legacy = self.score_cohort()
+        self.assertEqual(legacy['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(legacy['primary_delivery_endpoint'], 'timely_correct')
+        report = self.score_cohort(profile=CURRENT_PROFILE)
+        self.assertEqual(report['status'], 'criteria_not_met')
+        self.assertEqual(report['failed_observed_endpoints'], ['q0:current_correct'])
+        for arm in ('context', 'combined'):
+            stats = report['per_phase']['q0'][arm]
+            self.assertEqual(stats['timely_correct_count_bounds'], [2, 2])
+            self.assertEqual(stats['current_correct_count_bounds'], [1, 1])
+            self.assertEqual(report['per_group']['control'][arm]['current_correct_fraction_bounds'], [.5, .5])
+            self.assertEqual(report['task_changes']['per_phase']['q0'][arm]['current_correct'], 1)
+
+    def test_missing_receipt_after_expired_issue_is_a_certain_miss(self):
+        self.two_controls()
+        self.receipts.pop(-2)
+        result = self.score_cohort(profile=CURRENT_PROFILE)
+        self.assertEqual(result['status'], 'not_evaluable')
+        self.assertEqual(result['per_phase']['q0']['combined']['current_correct_count_bounds'], [1, 2])
+        self.rows[-2]['issued_ns'] = 11
+        result = self.score_cohort(profile=CURRENT_PROFILE)
+        self.assertEqual(result['status'], 'criteria_not_met')
+        self.assertEqual(result['per_phase']['q0']['combined']['current_correct_count_bounds'], [1, 1])
+
+    def test_strict_receipts_match_full_decision_and_are_ordered_per_task(self):
+        self.two_controls()
+        result = self.score_cohort(profile=CURRENT_PROFILE)
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(result['primary_delivery_endpoint'], 'current_correct')
+        self.receipts[-2]['received_ns'] = 12
+        with self.assertRaisesRegex(ValueError, 'chronology'):
+            self.score_cohort(profile=CURRENT_PROFILE)
+        self.receipts[-2]['received_ns'] = 10
+        self.receipts[-2]['decision_sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'digest differs'):
+            self.score_cohort(profile=CURRENT_PROFILE)
+        del self.receipts[-2]['decision_sha256']
+        with self.assertRaisesRegex(ValueError, 'missing decision digest'):
+            self.score_cohort(profile=CURRENT_PROFILE)
+
+    def test_strict_capture_checks_digest_and_grid_end_before_unblinding(self):
+        plan, entries = self.build_captures(profile=CURRENT_PROFILE)
+        first = entries[0]
+        original = (self.root/'first/receiver.json').read_bytes()
+        receipt_log = json.loads(original)
+        del receipt_log['receipts'][0]['decision_sha256']
+        first['receiver_sha256'] = self.put('first/receiver.json', receipt_log)
+        with self.assertRaisesRegex(ValueError, 'missing decision digest'):
+            combine(self.root, plan, self.put('captures.json', entries))
+        first['receiver_sha256'] = self.put('first/receiver.json', original)
+        source = (self.root/'first/observations.json').read_bytes()
+        inp = json.loads(source)
+        grid = (self.root/'first/roster.json').read_bytes()
+        inp['roster_sha256'] = self.put('first/roster.json', [dict(self.roster[0], end_ns=39)])
+        first['observations_sha256'] = self.put('first/observations.json', inp)
+        with self.assertRaisesRegex(ValueError, 'end changed'):
+            combine(self.root, plan, self.put('captures.json', entries))
+        self.put('first/roster.json', grid)
+        first['observations_sha256'] = self.put('first/observations.json', source)
+        summary = combine(self.root, plan, self.put('captures.json', list(reversed(entries))))
+        self.assertEqual(summary['received_pairs'], 6)
 
     def test_scoped_reproducible_predictions_can_satisfy_all_six_descriptive_endpoints(self):
         self.sample()

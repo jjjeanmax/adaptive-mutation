@@ -47,8 +47,11 @@ def arm_times(row, layout):
     return separate
 
 
-def receiver_index(document, policy, rows, truth, timing_mode, *, task_bound=False):
+def receiver_index(document, policy, rows, truth, timing_mode, *, task_bound=False, strict_stream=False):
     deliveries = {}
+    previous = {}
+    if strict_stream:
+        require(task_bound and policy['layout'] == 'paired_envelope', 'expected a paired task stream')
     if document is None:
         return deliveries
     require(timing_mode == 'live', 'retrospective outputs cannot acquire a live receipt')
@@ -69,6 +72,11 @@ def receiver_index(document, policy, rows, truth, timing_mode, *, task_bound=Fal
                 (set(payload) == expected if expected is not None
                  else len(payload) == 1 and set(payload) <= set(ARMS)), 'wrong receipt envelope')
         row = rows[key, tick]
+        if strict_stream:
+            require('decision_sha256' in receipt, 'missing decision digest')
+            require(key not in previous or (tick > previous[key][0] and arrival >= previous[key][1]),
+                    'invalid task receiver chronology')
+            previous[key] = tick, arrival
         if 'decision_sha256' in receipt:
             require(receipt['decision_sha256'] == decision_digest(row), 'receipt decision digest differs')
         issued = arm_times(row, policy['layout'])
@@ -99,7 +107,7 @@ def tick_outcome(row, arm, issued, arrival, phase, limit, end):
     return int(arrival <= limit and arrival < end)
 
 
-def accumulate(c, row, phase, outcomes, arrivals, shared):
+def accumulate(c, row, phase, outcomes, arrivals, shared, current=None):
     c['known'] += 1
     c['missing_prediction'] += row is None
     for arm in ARMS:
@@ -109,6 +117,9 @@ def accumulate(c, row, phase, outcomes, arrivals, shared):
         c[arm, 'size_sum'] += len(row[PHASE_FIELD[arm]]) if row is not None else 0
         c[arm, 'timely'] += outcomes[arm] == 1
         c[arm, 'unresolved'] += outcomes[arm] < 0
+        if current is not None:
+            c[arm, 'current'] += current[arm] == 1
+            c[arm, 'current_unknown'] += current[arm] < 0
     plain, combined = (outcomes[arm] for arm in ARMS)
     if min(plain, combined) >= 0:
         pair = {(0,0):'neither',(0,1):'combined_only',(1,0):'context_only',(1,1):'both'}[plain, combined]
@@ -122,7 +133,7 @@ def accumulate(c, row, phase, outcomes, arrivals, shared):
         c['delta_hi'] += (combined if combined >= 0 else 1) - max(plain, 0)
 
 
-def summarize(c, budget):
+def summarize(c, budget, *, strict_stream=False):
     n = c['known']
     result = {'known_phase_ticks': n, 'unknown_phase_ticks': c['unknown'], 'missing_predictions_known': c['missing_prediction']}
     for arm in ARMS:
@@ -143,12 +154,18 @@ def summarize(c, budget):
             'truth_exclusion_count_bounds': [excluded,excluded_max],
             'truth_exclusion_fraction_bounds': [ratio(excluded,n),ratio(excluded_max,n)],
             'empirical_exclusion_budget': empirical}
+        if strict_stream:
+            lo = c[arm, 'current']
+            hi = lo + c[arm, 'current_unknown']
+            result[arm].update(current_correct_count_bounds=[lo, hi],
+                               current_correct_fraction_bounds=[ratio(lo, n), ratio(hi, n)])
     result['timely_pairs'] = {name:c['pair',name] for name in ('both','combined_only','context_only','neither','unresolved')}
     result['combined_minus_context_fraction_bounds'] = [ratio(c['delta_lo'],n),ratio(c['delta_hi'],n)]
     return result
 
 
-def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *, task_bound=False):
+def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *, task_bound=False,
+            strict_stream=False):
     require(timing_mode in ('live', 'retrospective'), 'invalid timing mode')
     enrollment = roster_index(roster, task_bound=task_bound)
     groups = policy_settings(policy, enrollment, task_bound=task_bound)
@@ -161,7 +178,8 @@ def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *
                 'invalid pair of phase sets')
         arm_times(row, policy['layout'])
         rows[binding(row, task_bound=task_bound),row['tick_ns']] = row
-    receipts = receiver_index(receiver, policy, rows, truth, timing_mode, task_bound=task_bound)
+    receipts = receiver_index(receiver, policy, rows, truth, timing_mode, task_bound=task_bound,
+                              strict_stream=strict_stream)
     total, by_phase, by_group = Counter(), defaultdict(Counter), defaultdict(Counter)
     changes = ChangeSummary(ARMS)
     for key, (origin, period, count, _) in enrollment.items():
@@ -184,18 +202,20 @@ def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *
             arrivals = {arm:receipts.get((key,tick,arm)) for arm in ARMS}
             outcomes = {arm:tick_outcome(row,arm,times[arm],arrivals[arm],phase,
                                          tick+policy['deadline_ns'],end) for arm in ARMS}
+            current = None
             if task_bound:
-                episodes[j].observe(row, tick, period, outcomes, arrivals, PHASE_FIELD)
+                current = episodes[j].observe(row, tick, period, outcomes, arrivals, PHASE_FIELD, times)
             for counter in (total,by_phase[phase],group):
-                accumulate(counter,row,phase,outcomes,arrivals,policy['layout']=='paired_envelope')
+                accumulate(counter,row,phase,outcomes,arrivals,policy['layout']=='paired_envelope',
+                           current if strict_stream else None)
         if task_bound:
             changes.add_task(groups[key], episodes.values())
     budget = policy['max_exclusion_risk']
     return {'timing_mode':timing_mode, 'deadline_ns':policy['deadline_ns'], 'max_exclusion_risk':budget,
             **({'task_changes': changes.report()} if task_bound else {}),
-            'all':summarize(total,budget),
-            'per_phase':{p:summarize(by_phase[p],budget) for p in PHASES},
-            'per_group':{g:summarize(c,budget) for g,c in sorted(by_group.items())}}
+            'all':summarize(total,budget,strict_stream=strict_stream),
+            'per_phase':{p:summarize(by_phase[p],budget,strict_stream=strict_stream) for p in PHASES},
+            'per_group':{g:summarize(c,budget,strict_stream=strict_stream) for g,c in sorted(by_group.items())}}
 
 
 def score(folder, manifest_sha, policy_sha, receiver_sha=None, predictions_sha=None):
@@ -204,7 +224,7 @@ def score(folder, manifest_sha, policy_sha, receiver_sha=None, predictions_sha=N
                         load_archive(folder, manifest_sha))
 
 
-def score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha, archive):
+def score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha, archive, *, strict_stream=False):
     manifest, roster, records, truth, timing = archive
     policy = parse(pinned(anchored(folder,'delivery_policy.json'),policy_sha))
     require(policy.get('roster_sha256') == manifest['files_sha256']['roster.json'],
@@ -224,7 +244,8 @@ def score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha
     return {'manifest_sha256':manifest_sha,'policy_sha256':policy_sha,'receiver_sha256':receiver_sha,
             'prediction_pin_supplied':predictions_sha is not None,
             'label_profile':manifest['profile'], **measure(roster,records,truth,policy,receiver,timing,
-                                                         task_bound=manifest['profile']==TASK_PROFILE)}
+                                                         task_bound=manifest['profile']==TASK_PROFILE,
+                                                         strict_stream=strict_stream)}
 
 
 if __name__ == '__main__':
