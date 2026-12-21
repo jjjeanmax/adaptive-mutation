@@ -10,6 +10,17 @@ from ..task_support import support_blocks
 
 
 class ReviewTests(TestCase):
+    def test_renewal_schedule_and_arms(self):
+        order = list(v.renewal_schedule())
+        self.assertEqual(len(order), 40)
+        for i in range(0, 40, 4):
+            self.assertEqual({v.DELIVERY[k] for k in order[i:i+4]},
+                             {(False, False), (False, True), (True, False), (True, True)})
+        arms = v.renewal_pair(support.ScopeTests.key)
+        self.assertTrue(arms['strict'].mandates.renew_each_tick)
+        self.assertFalse(arms['reviewed'].mandates.renew_each_tick)
+        self.assertTrue(all(o.mandates.revocable for o in arms.values()))
+
     def setUp(self):
         sample = support.ScopeTests()
         self.obs = TaskPhaseObserver(sample.key, v.SOURCES, measured_work=True)
