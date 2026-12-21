@@ -93,14 +93,18 @@ def hold_fixture(row, at):
             or not row['received_ns'] <= at < decision['valid_until_ns'])
 
 
-def collect(folder, peers):
+def collect(folder, peers, *, study=None):
     folder.mkdir(exist_ok=False)
     ident = uuid4().hex
     domain = ('QPC/' if sys.platform == 'win32' else 'CLOCK_MONOTONIC/') + ident
     now = run.local_clock(domain, ident).now_ns
     with ThreadPoolExecutor(2) as pool, (folder / 'raw.jsonl').open('xb') as log, (
             folder / 'frozen.jsonl').open('xb') as frozen:
-        for pair, (block, condition, resource, exercise, policy) in enumerate(schedule()):
+        cases = schedule() if study is None else study.schedule()
+        for pair, (block, condition, resource, exercise, policy) in enumerate(cases):
+            comparison = policy if study is not None else None
+            if study is not None:
+                policy = 'retry'
             session = uuid4().hex
             rows = []
             start = now()
@@ -114,9 +118,13 @@ def collect(folder, peers):
                 rows.append(dict(plan=PLAN, block=block, policy=policy, pair=pair, lane=lane, condition=condition,
                                  session=session, task=task, operation=operation, key=key, resource=resource,
                                  start_ns=start, batch=batch, available_ns=now(), transfers=[]))
+            if study is not None:
+                for row in rows:
+                    row.update(plan=study.PLAN, comparison=comparison)
             for part, delay in enumerate((0, 200), 1):
                 run.wait_until(now, start + delay * MS)
-                jobs = [pool.submit(trial.dispatch, peers[i], row, part, trial.route(i, exercise, condition, part), now)
+                channels = [dict(peer) for peer in peers]
+                jobs = [pool.submit(trial.dispatch, channels[i], row, part, trial.route(i, exercise, condition, part), now)
                         for i, row in enumerate(rows)]
                 for row, job in zip(rows, jobs, strict=True):
                     row['transfers'].append(job.result(timeout=30))
@@ -128,11 +136,15 @@ def collect(folder, peers):
             frozen.flush()
             run.wait_until(now, start + 550 * MS)
             for lane, row in enumerate(rows):
-                at = now()
-                row.update(use_ns=at, hold=hold_fixture(row, at))
-                if not row['hold']:
-                    dest = trial.route(lane, exercise, condition, 3)
-                    row['transfers'].append(trial.dispatch(peers[lane], row, 3, dest, now))
+                if study is not None:
+                    study.release(rows, lane, channels[lane], peers[lane],
+                                  trial.route(lane, exercise, condition, 3), now)
+                else:
+                    at = now()
+                    row.update(use_ns=at, hold=hold_fixture(row, at))
+                    if not row['hold']:
+                        dest = trial.route(lane, exercise, condition, 3)
+                        row['transfers'].append(trial.dispatch(peers[lane], row, 3, dest, now))
                 log.write(run.encode(row))
             log.flush()
             print(pair, condition, resource, policy, flush=True)

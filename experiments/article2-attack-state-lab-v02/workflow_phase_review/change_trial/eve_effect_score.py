@@ -43,12 +43,16 @@ def check_lookups(folder, rows):
             require(count == len(log), 'unconsumed receipt query')
 
 
-def validate(rows, frozen):
-    require(len(rows) == len(frozen) == len(list(e.schedule())) * 2, 'missing measurements')
+def validate(rows, frozen, *, study=None):
+    profile = study or e
+    require(len(rows) == len(frozen) == len(list(profile.schedule())) * 2, 'missing measurements')
     last = -1
     tasks, sessions = set(), set()
     domain = rows[0]['key'][4]
-    for pair, (block, condition, resource, exercise, policy) in enumerate(e.schedule()):
+    for pair, (block, condition, resource, exercise, policy) in enumerate(profile.schedule()):
+        comparison = policy if study is not None else None
+        if study is not None:
+            policy = 'retry'
         group = rows[2*pair:2*pair+2]
         start, session = group[0]['start_ns'], group[0]['session']
         require(session not in sessions and start > last, 'invalid session')
@@ -56,7 +60,7 @@ def validate(rows, frozen):
         for lane, row in enumerate(group):
             task, op = row['task'], row['operation']
             key = ['paired-reader', session, 'one', 'pages', domain, task]
-            require(row['plan'] == e.PLAN and row['pair'] == pair and row['block'] == block
+            require(row['plan'] == profile.PLAN and row['pair'] == pair and row['block'] == block
                     and row['policy'] == policy and row['condition'] == condition and row['lane'] == lane
                     and row['session'] == session and row['resource'] == resource and row['start_ns'] == start
                     and row['key'] == key and task not in tasks, 'wrong plan or binding')
@@ -64,7 +68,8 @@ def validate(rows, frozen):
             ts = row['transfers']
             require(type(row['hold']) is bool and len(ts) == (2 if row['hold'] else 3),
                     'inconsistent release and transfer count')
-            prefix = {k: v for k, v in row.items() if k not in ('hold', 'use_ns')}
+            post = ('hold', 'use_ns') if study is None else ('hold', 'use_ns', 'check')
+            prefix = {k: v for k, v in row.items() if k not in post}
             prefix['transfers'] = ts[:2]
             require(run.encode(prefix) == run.encode(frozen[2*pair+lane]), 'decision edited after freeze')
             for i, t in enumerate(ts, 1):
@@ -98,8 +103,12 @@ def validate(rows, frozen):
             require(candidate == row['provisional'] and len(row['queries']) == (2 if repeat else 0),
                     'incorrect preliminary response or requery')
             replies = e.messages(row, row['queries']) if repeat else None
-            require(run.encode(e.assess(row, visible, tick, replies)) == run.encode(row['result'])
-                    and e.hold_fixture(row, use) == row['hold'], 'incorrect final response or release')
+            require(run.encode(e.assess(row, visible, tick, replies)) == run.encode(row['result']),
+                    'incorrect final response')
+            if study is None:
+                require(e.hold_fixture(row, use) == row['hold'], 'incorrect final release')
+            else:
+                study.check_release(group, lane, comparison, trial.route(lane, exercise, condition, 3))
 
 
 def summary(rows, routes, completed):
