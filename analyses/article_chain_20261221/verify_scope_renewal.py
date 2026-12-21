@@ -22,6 +22,20 @@ def interval(rows):
             'maximum_upper_ns': max(y for x,y in rows)}
 
 
+def recommendations(views, initial_ids):
+    """At the second tick only, with no ledger, schedule or outcome argument."""
+    earlier = views['reviewed']
+    ordinary = earlier['phases'] == ['q0']
+    current_ids = set(earlier['mandate_evidence_ids'])
+    reviewed = initial_ids < current_ids and len(current_ids) == 3
+    return {'unconditional': True,
+            'until_revoked': earlier['mandate_status'] != 'revoked_mandate',
+            'reviewed_q0': ordinary,
+            'reviewed_q0_with_reply': ordinary and reviewed,
+            'strict_q0': views['strict']['phases'] == ['q0'],
+            'hold_all': False}
+
+
 def analyze(name):
     folder = LAB / ('eve_'+name+'_measured')
     pins = json.loads((folder/'summary.json').read_bytes())['pins']
@@ -54,6 +68,8 @@ def analyze(name):
     ticks = read('ticks')
     counts, samples, crossing = defaultdict(Counter), defaultdict(list), defaultdict(list)
     used = set()
+    initial = {}
+    policies = defaultdict(Counter)
     for tick in ticks:
         step = tick['step']
         views = tick['decisions']
@@ -70,6 +86,9 @@ def analyze(name):
         check(tick['tick_ns'] <= tick['issued_ns'] <= at < receipts[op][step]['sent_ns'])
         if step == 0:
             check(at < left)
+            ids = set(first['mandate_evidence_ids'])
+            check(len(ids) == 2 and first['phases'] == ['q0'])
+            initial[op] = tick['tick_ns'], ids
             continue
         check(receipts[op][0]['arrived_ns'] <= left <= right < tick['tick_ns']
               and receipts[op][step-1]['arrived_ns'] <= tick['tick_ns'])
@@ -85,6 +104,13 @@ def analyze(name):
             check(first['work_evidence_ids'] == views['strict']['work_evidence_ids']
                   and first['mandate_evidence_ids'] == views['strict']['mandate_evidence_ids'])
             crossing[pair].append((mode, denied))
+            earlier_tick, initial_ids = initial[op]
+            for policy, issue in recommendations(views, initial_ids).items():
+                outcome = policies[policy]
+                outcome[group] += 1
+                outcome['continued_after_withdrawal'] += int(denied and issue)
+                outcome['held_despite_permission'] += int(not denied and not issue)
+                outcome['continued_with_old_snapshot'] += int(issue and first['snapshot_ns'] < earlier_tick)
         for arm, output in views.items():
             check(output['binding'][1] == original['session'] and output['task_id'] == original['task']
                   and output['operation_binding']['operation_id'] == op
@@ -109,7 +135,9 @@ def analyze(name):
         modes[rows[0][0]] += 1
     if name == 'renewal':
         check(modes == dict(both=20,queue=20,review=20,neither=20))
+        check(len(policies) == 6 and all(c['withdrawn'] == c['retained'] == 80 for c in policies.values()))
     return {'counts': dict(counts), 'response_after_change': {str(k): interval(x) for k,x in samples.items()},
+            'offline_recommendations_step_1': dict(policies),
             'observed_paired_channels_at_step_1': dict(modes)}
 
 
