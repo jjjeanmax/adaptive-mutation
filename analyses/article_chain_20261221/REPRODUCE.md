@@ -10,11 +10,13 @@ git cat-file -t b27419bbfd5db4dde9beccbf1768f16b781b1635
 
 Файл `service.json` содержит точные пути к ZIP, идентификаторы объектов и контрольные суммы. Сценарий извлекает данные в память из Git. Код из архивов не исполняется. Для проверки имеющихся записей виртуальные машины не требуются.
 
+В версии 1.1 проверка `lifetime` воспроизводит доставку по сохранённым квитанциям двух серий и сопоставляет диапазоны времени с архивами четвёртой и пятой работ. В `lifetime.json` поля `phase_runs` разделяют серии и методы, а `pooled_receipt_counts_by_delay_ms` суммирует ответы при трёх проверочных задержках. Каждую задержку применяют к одним и тем же 204 исходным оценкам. Выбор задержек ретроспективный. В момент проверки доступны только уже принятые сообщения. Эталонные интервалы использованы только для подсчёта результатов.
+
 ```powershell
 $python = (Resolve-Path -LiteralPath .\.venv\Scripts\python.exe).Path
 Push-Location -LiteralPath .\analyses\article_chain_20261221
 try {
-    foreach ($part in 'address','forecast','bridge','goals','service') {
+    foreach ($part in 'address','forecast','bridge','goals','service','lifetime') {
         & $python -B "verify_$part.py" --verify
         if ($LASTEXITCODE -ne 0) { throw $part }
     }
