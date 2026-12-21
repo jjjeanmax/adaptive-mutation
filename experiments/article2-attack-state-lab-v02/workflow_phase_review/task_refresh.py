@@ -7,9 +7,9 @@ from .lab03_bridge import diagnose_task, read_execution
 from .task_receiver import decision_digest
 from .task_probe import Readback
 from .task_assignment import Registration, execution_issuer, issuer
-from .task_mandate import CHECK, GRANT, REVIEW, Mandates, mandate_issuer
+from .task_mandate import CHECK, CODES, GRANT, REVIEW, Mandates, mandate_issuer
 from .task_replay import COMPLETION, QUEUE, TaskWorkSnapshots, read_observation
-from .relation import PHASE_REQUIREMENTS, PHASES
+from .relation import ACTIVE, PHASE_REQUIREMENTS, PHASES
 
 
 def required_references(row):
@@ -271,7 +271,10 @@ class TaskRefresh:
             self._last, self._issued, self._arrived = tick, issued, arrived
             cutoff = min(tick + self._period, self._roster.get('end_ns', tick + self._period))
             states = report['diagnostic_states']
+            snapshot = row.get('work_at_snapshot')
+            active = {r for r,c in CODES.items() if isinstance(snapshot,dict) and snapshot.get(c)==ACTIVE}
             self._latest = dict(tick_ns=tick, received_ns=arrived, available_ns=available,
+                                observed_resources=active, mandate_code=row.get('mandate_code'),
                                 decision_sha256=receipt['decision_sha256'],
                                 phase=states[0] if states else None,
                                 deadline_ns=min(cutoff, report['valid_until_ns']) if states else None,
@@ -346,8 +349,10 @@ class TaskRefresh:
                 if self._closed:
                     return dict(result, status='finished')
                 check = Readback(self.key, self._token, self._version, resource)
-                expected = {'q3':'directory','q5':'file'}.get(data['phase'])
-                if expected and resource != expected:
+                expected = PHASE_REQUIREMENTS.get(data['phase'],(None,None))[1]
+                if (expected and CODES[resource] != expected
+                        or data['mandate_code'] and CODES[resource] != data['mandate_code']
+                        or data['observed_resources'] and resource not in data['observed_resources']):
                     return dict(result, status='resource_conflict')
                 if retry:
                     prior = self._last_inspection

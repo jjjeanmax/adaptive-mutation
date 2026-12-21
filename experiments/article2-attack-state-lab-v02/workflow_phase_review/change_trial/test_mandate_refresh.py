@@ -17,7 +17,7 @@ class MandateRefreshTests(unittest.TestCase):
 
     def enroll(self, *, phase='q0', omit=None, at_start=False, at_tick=False, skip_ref=None,
                ticket='ticket', resource='directory', queue_token='op', serial_only=False, reviews=False,
-               renew=False):
+               renew=False, registry=None):
         self.identity = s.run.binding_fields(self.key)
         sources = dict(s.SERIAL, mandate=dict(kinds=[GRANT, CHECK], max_age_ns=21))
         if reviews:
@@ -27,7 +27,7 @@ class MandateRefreshTests(unittest.TestCase):
             sources['mandate']['max_age_ns'] = 80
         self.cfg = dict(self.identity, origin_ns=0, period_ns=20, tick_count=3, sources=sources)
         clock = SimpleNamespace(domain='clock', now_ns=lambda: self.now)
-        self.owner = TaskRefresh(self.cfg, clock)
+        self.owner = TaskRefresh(self.cfg, clock, operation_owners=registry)
         observer = TaskPhaseObserver(self.key, s.SERIAL if serial_only else sources, measured_work=True)
         self.observer = observer
         events = s.assertions(self.key, 'op', 1, 10, phase, 'healthy')
