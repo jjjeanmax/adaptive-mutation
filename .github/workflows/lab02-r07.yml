@@ -22,6 +22,7 @@ on:
       - "analyses/article_chain_20261221/*prefix_caps*"
       - "analyses/article_chain_20261221/*service_phases*"
       - "analyses/article_chain_20261221/*field_grants*"
+      - "analyses/article_chain_20261221/*pairs_*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
@@ -45,6 +46,7 @@ on:
       - "analyses/article_chain_20261221/*prefix_caps*"
       - "analyses/article_chain_20261221/*service_phases*"
       - "analyses/article_chain_20261221/*field_grants*"
+      - "analyses/article_chain_20261221/*pairs_*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -146,6 +148,10 @@ jobs:
           python -B -m workflow_phase_review.change_trial.eve_rows_score --verify
           python -B ../../analyses/article_chain_20261221/verify_field_grants.py --verify
           python -B ../../analyses/article_chain_20261221/verify_field_grants_policy.py --verify
+          python -B -m unittest workflow_phase_review.test_task_pairs workflow_phase_review.change_trial.test_eve_pairs_grant workflow_phase_review.change_trial.test_eve_pairs_executor
+          python -B -m workflow_phase_review.change_trial.eve_pairs_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_pairs_outcomes.py --verify
+          python -B ../../analyses/article_chain_20261221/verify_pairs_risk.py --verify
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
