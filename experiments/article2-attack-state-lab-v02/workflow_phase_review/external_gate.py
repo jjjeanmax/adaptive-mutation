@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict, deque
 import json
 from pathlib import Path
+from unicodedata import category
 
 from . import delivery_endpoint
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
@@ -11,12 +12,15 @@ from .matched_controls import QueueControls
 from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, source_alias, validate_sources
 from .task_stream import WORK_VERSION, decisions
+from .transition_endpoint import transition_report
 
 
 PROFILE = 'Lab02-prospective-external-phase-test/1'
 CURRENT_PROFILE = 'Lab02-prospective-external-phase-test/2'
 MATCHED_PROFILE = 'Lab02-prospective-external-phase-test/3'
-STRICT_PROFILES = (CURRENT_PROFILE, MATCHED_PROFILE)
+TRANSITION_PROFILE = 'Lab02-prospective-external-phase-test/4'
+MATCHED_PROFILES = (MATCHED_PROFILE, TRANSITION_PROFILE)
+STRICT_PROFILES = (CURRENT_PROFILE, *MATCHED_PROFILES)
 OWNER_PROFILE = 'Lab02-external-holdout-attestation/1'
 SEALED_PROFILE = 'Lab02-external-holdout-attestation/2'
 REGISTRATION = 'Lab02-task-source-registration/1'
@@ -30,6 +34,12 @@ def digest(value):
 def prepare(plan):
     fields = {'profile', 'method_commit', 'roster_sha256', 'policy_sha256', 'registration_sha256',
               'min_timely_singleton_fraction', 'max_truth_exclusion_fraction'}
+    targets = ['min_timely_singleton_fraction', 'max_truth_exclusion_fraction']
+    if isinstance(plan, dict) and plan.get('profile') == TRANSITION_PROFILE:
+        fields.update({'min_confirmed_transition_fraction', 'max_transition_delay_ns'})
+        targets.append('min_confirmed_transition_fraction')
+        delay = plan.get('max_transition_delay_ns')
+        require(natural(delay) and delay > 0, 'positive transition delay bound required')
     require(isinstance(plan, dict) and set(plan) == fields and plan['profile'] in (PROFILE, *STRICT_PROFILES),
             'invalid test plan')
     commit = plan['method_commit']
@@ -37,11 +47,13 @@ def prepare(plan):
             'method revision must be pinned')
     require(all(digest(plan[k]) for k in ('roster_sha256', 'policy_sha256', 'registration_sha256')),
             'invalid enrollment, source registration or policy pin')
-    for name in ('min_timely_singleton_fraction', 'max_truth_exclusion_fraction'):
+    for name in targets:
         value = plan[name]
         require(isinstance(value, list) and len(value) == 2 and all(natural(x) for x in value) and
                 0 <= value[0] <= value[1] and value[1] > 0, 'expected a rational criterion')
     require(plan['min_timely_singleton_fraction'][0] > 0, 'a zero timely success target tests nothing')
+    if plan['profile'] == TRANSITION_PROFILE:
+        require(plan['min_confirmed_transition_fraction'][0] > 0, 'positive transition target required')
     return plan
 
 
@@ -50,10 +62,10 @@ def matches_fraction(count, n, fraction, *, minimum):
     return left >= right if minimum else left <= right
 
 
-def decide(endpoint, plan, missing, *, control_matching=None):
+def decide(endpoint, plan, missing, *, control_matching=None, incident_transitions=None):
     """Use exact count bounds, preserving unresolved deliveries and the size of the unlabelled region."""
     reasons = list(missing)
-    if plan['profile'] == MATCHED_PROFILE:
+    if plan['profile'] in MATCHED_PROFILES:
         if control_matching is None:
             reasons.append('missing_control_matching_audit')
         else:
@@ -65,6 +77,20 @@ def decide(endpoint, plan, missing, *, control_matching=None):
                     reasons.append(phase + ':unmatched_ordinary_operations')
     primary = 'current_correct' if plan['profile'] in STRICT_PROFILES else 'timely_correct'
     failed, unresolved = [], []
+    if plan['profile'] == TRANSITION_PROFILE:
+        if incident_transitions is None:
+            reasons.append('missing_transition_audit')
+        else:
+            summary = incident_transitions['all']
+            n = summary['transitions']
+            confirmed = summary[ARM]['confirmed']
+            require(natural(n) and natural(confirmed) and confirmed <= n
+                    and incident_transitions['max_transition_delay_ns'] == plan['max_transition_delay_ns'],
+                    'inconsistent transition audit')
+            if not n:
+                reasons.append('no_incident_transition')
+            elif not matches_fraction(confirmed, n, plan['min_confirmed_transition_fraction'], minimum=True):
+                failed.append('incident_transitions:confirmed')
     known = endpoint['all']['known_phase_ticks']
     unknown = endpoint['all']['unknown_phase_ticks']
     if not known:
@@ -114,6 +140,15 @@ def consistent_assertions(assertions):
             return False
         by_value[value] = max(row['end_ns'], by_value.get(value, 0))
     return True
+
+
+def invisible_role_codepoint(truth, receiver, holder):
+    """Reject control and formatting characters in raw role IDs before normalization."""
+    def invisible(value):
+        return any(category(char) in ('Cc', 'Cf') for char in value)
+
+    return (any(invisible(value) for value in (*truth['online_source_ids'], receiver, holder))
+            or any(invisible(row[k]) for row in truth['evidence'].values() for k in ('source_id', 'authority')))
 
 
 def overlapping_review_roles(truth, receiver):
@@ -274,9 +309,15 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     missing = []
     if plan['profile'] in STRICT_PROFILES and overlapping_review_roles(truth, policy['receiver_source_id']):
         missing.append('overlapping_review_roles')
+    strict_incidents = plan['profile'] == TRANSITION_PROFILE
+    if strict_incidents and invisible_role_codepoint(truth, policy['receiver_source_id'], owner['source_id']):
+        missing.append('control_or_format_character_in_role')
     sessions = {}
     for (entity, sid, epoch, _, clock, _), group in membership.items():
-        if sessions.setdefault((entity, sid, epoch, clock), group) != group:
+        # A second clock does not create an independent incident. Do not
+        # remove it from the task key or compare timestamps across clocks.
+        session = (entity, sid, epoch) if strict_incidents else (entity, sid, epoch, clock)
+        if sessions.setdefault(session, group) != group:
             missing.append('session_split_across_groups')
     if not consistent_assertions(truth['evidence'].values()):
         missing.append('conflicting_reference_assertions')
@@ -284,7 +325,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append(gap)
     if not sealed:
         missing.append('observations_and_receiver_not_sealed_before_unblinding')
-    matched = plan['profile'] == MATCHED_PROFILE
+    matched = plan['profile'] in MATCHED_PROFILES
     controls_audit = QueueControls() if matched and sealed else None
     extra = {'control_matching': None} if matched else {}
     try:
@@ -350,6 +391,14 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append('no_independently_labelled_ordinary_controls')
     if not transitions:
         missing.append('no_grid_supported_within_task_phase_transition')
+    if plan['profile'] == TRANSITION_PROFILE:
+        receiver = parse(pinned(anchored(folder, 'receiver.json'), receiver_sha)) if receiver_sha else None
+        extra['incident_transitions'] = transition_report(
+            annotated, roster, membership, groups, records, truth, policy, receiver,
+            endpoint['timing_mode'], plan['max_transition_delay_ns'])
+        extra['incident_transitions']['min_confirmed_transition_fraction'] = plan['min_confirmed_transition_fraction']
+        require(extra['incident_transitions']['all']['both_have_ticks'] == transitions,
+                'incident transition grid count mismatch')
     return {**decide(endpoint, plan, sorted(set(missing)), **extra), **extra,
             'represented_incidents': len(represented_incidents),
             'represented_control_groups': len(controls), 'grid_supported_incident_transitions': transitions,

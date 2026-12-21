@@ -8,8 +8,8 @@ import unittest
 from . import test_task_archive as archive_fixtures
 from .blind_capture import combine
 from .evaluate import TASK_PROFILE
-from .external_gate import (CURRENT_PROFILE, MATCHED_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE, decide,
-                            joint_reference_gap, prepare, score)
+from .external_gate import (CURRENT_PROFILE, MATCHED_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE,
+                            STRICT_PROFILES, TRANSITION_PROFILE, decide, joint_reference_gap, prepare, score)
 from .task_receiver import decision_digest
 from .relation import PHASE_REQUIREMENTS
 from .task_replay import INVENTORY, QUEUE, WORK_INPUT, TaskPhaseObserver, validate_sources
@@ -48,6 +48,28 @@ class ExternalGateTests(unittest.TestCase):
             stats['combined']['current_correct_count_bounds'] = [20, 20]
         result = decide(self.endpoint, dict(self.plan, profile=MATCHED_PROFILE), [])
         self.assertEqual(result['status'], 'not_evaluable')
+        self.assertIn('missing_control_matching_audit', result['missing'])
+
+    def test_transition_criteria_must_be_predeclared_and_cannot_apply_retroactively(self):
+        plan = dict(self.plan, profile=TRANSITION_PROFILE, min_confirmed_transition_fraction=[2, 3],
+                    max_transition_delay_ns=9)
+        self.assertEqual(prepare(plan), plan)
+        for field in ('min_confirmed_transition_fraction', 'max_transition_delay_ns'):
+            with self.assertRaises(ValueError):
+                prepare({k: v for k, v in plan.items() if k != field})
+        for bad in ([0, 1], [1, 0], [1, True], [2, 1], 0.8):
+            with self.assertRaises(ValueError):
+                prepare(dict(plan, min_confirmed_transition_fraction=bad))
+        for bad in (0, -1, True, 1.0):
+            with self.assertRaises(ValueError):
+                prepare(dict(plan, max_transition_delay_ns=bad))
+        for previous in (PROFILE, CURRENT_PROFILE, MATCHED_PROFILE):
+            with self.assertRaises(ValueError):
+                prepare(dict(plan, profile=previous))
+        for stats in self.endpoint['per_phase'].values():
+            stats['combined']['current_correct_count_bounds'] = [20, 20]
+        result = decide(self.endpoint, plan, [])
+        self.assertIn('missing_transition_audit', result['missing'])
         self.assertIn('missing_control_matching_audit', result['missing'])
 
     def test_missing_class_or_holdout_is_ineligible_even_with_strong_aggregate(self):
@@ -139,8 +161,8 @@ class ExternalCohortTests(unittest.TestCase):
                                 sha256=self.put(ref, receipt))
         observer.receive(ref, source, body, receipt['available_ns'])
 
-    def enroll(self, task, session, phases):
-        binding = ['entity', session, 'epoch', 'resource-' + task, 'clock']
+    def enroll(self, task, session, phases, *, clock='clock'):
+        binding = ['entity', session, 'epoch', 'resource-' + task, clock]
         key = dict(binding=binding, task_id=task)
         self.roster.append(dict(key, origin_ns=0, period_ns=10, tick_count=len(phases)))
         observer = TaskPhaseObserver((*binding, task), self.sources, measured_work=True)
@@ -162,7 +184,7 @@ class ExternalCohortTests(unittest.TestCase):
             self.assertEqual(row['phases'], [phase])
             self.rows.append(row)
             observed = {'combined': row['phases'], 'context': row['context_only_phases']}
-            self.receipts.append(dict(key, tick_ns=tick, received_ns=tick, receiver_clock_domain='clock',
+            self.receipts.append(dict(key, tick_ns=tick, received_ns=tick, receiver_clock_domain=clock,
                                       observed_phase_sets=observed))
             interval = dict(key, start_ns=tick - 9, end_ns=tick + 1)
             for kind, value in (('context_review', context), ('phase_review', phase)):
@@ -171,14 +193,14 @@ class ExternalCohortTests(unittest.TestCase):
                                        context_evidence_id='context_review-' + phase,
                                        phase_evidence_id='phase_review-' + phase))
 
-    def sample(self, *, shared_session=False):
+    def sample(self, *, shared_session=False, second_clock='clock'):
         self.enroll('first', 'left', ['q1', 'q2', 'q3'])
-        self.enroll('second', 'left' if shared_session else 'right', ['q4', 'q5'])
+        self.enroll('second', 'left' if shared_session else 'right', ['q4', 'q5'], clock=second_clock)
         self.enroll('control', 'ordinary', ['q0'])
 
     def build_captures(self, profile=PROFILE, *, receiver_id='receiver'):
         self.sample(shared_session=True)
-        if profile in (CURRENT_PROFILE, MATCHED_PROFILE):
+        if profile in STRICT_PROFILES:
             self.attach_digests()
         registry = dict(profile='Lab02-task-source-registration/1', sources=self.sources)
         captures, groups = [], []
@@ -209,6 +231,8 @@ class ExternalCohortTests(unittest.TestCase):
                     policy_sha256=self.put('delivery_policy.json',policy),
                     registration_sha256=self.put('source_registration.json',registry),
                     min_timely_singleton_fraction=[4,5], max_truth_exclusion_fraction=[1,20])
+        if profile == TRANSITION_PROFILE:
+            plan.update(min_confirmed_transition_fraction=[1, 1], max_transition_delay_ns=9)
         return self.put('external_plan.json', plan), captures
 
     def test_blind_capture_keeps_parallel_tasks_separate_and_requires_no_truth(self):
@@ -239,7 +263,7 @@ class ExternalCohortTests(unittest.TestCase):
             self.assertFalse((self.root/'observations.json').exists())
 
     def score_cohort(self, registration=None, *, legacy=False, sealed_index=None, omit=None, profile=PROFILE,
-                     reviewers=None, **changes):
+                     reviewers=None, transition_fraction=(1, 1), delay=9, receiver_id='receiver', **changes):
         if registration is None:
             registration = {'profile': 'Lab02-task-source-registration/1', 'sources': self.sources}
         evidence = {}
@@ -259,13 +283,15 @@ class ExternalCohortTests(unittest.TestCase):
         manifest = self.put('manifest.json', dict(profile=TASK_PROFILE, timing_mode='live', files_sha256=pins))
         groups = [dict(binding=r['binding'], task_id=r['task_id'], group_id=r['task_id']) for r in self.roster]
         policy = dict(profile='Lab02-phase-delivery-policy/2', roster_sha256=roster, groups=groups,
-                      deadline_ns=1, max_exclusion_risk=[1, 20], receiver_source_id='receiver', layout='paired_envelope')
-        receiver = self.put('receiver.json', dict(profile='Lab02-phase-receiver/2', source_id='receiver',
+                      deadline_ns=1, max_exclusion_risk=[1, 20], receiver_source_id=receiver_id, layout='paired_envelope')
+        receiver = self.put('receiver.json', dict(profile='Lab02-phase-receiver/2', source_id=receiver_id,
                                                   receipts=self.receipts))
         plan = dict(profile=profile, method_commit='1' * 40, roster_sha256=roster,
                     policy_sha256=self.put('delivery_policy.json', policy),
                     registration_sha256=self.put('source_registration.json', registration),
                     min_timely_singleton_fraction=[4, 5], max_truth_exclusion_fraction=[1, 20])
+        if profile == TRANSITION_PROFILE:
+            plan.update(min_confirmed_transition_fraction=list(transition_fraction), max_transition_delay_ns=delay)
         plan_pin = self.put('external_plan.json', plan)
         owner = dict(profile=OWNER_PROFILE, source_id='holder', plan_sha256=plan_pin,
                      manifest_sha256=manifest, predictions_sha256=predictions, method_commit=plan['method_commit'],
@@ -317,8 +343,9 @@ class ExternalCohortTests(unittest.TestCase):
             self.assertEqual(report['per_group']['control'][arm]['current_correct_fraction_bounds'], [.5, .5])
             self.assertEqual(report['task_changes']['per_phase']['q0'][arm]['current_correct'], 1)
 
-    def matched_sample(self, *, change=None, complete=True, extra=False, first_stamp=5):
-        self.sample()
+    def matched_sample(self, *, change=None, complete=True, extra=False, first_stamp=5,
+                       shared_session=False, second_clock='clock'):
+        self.sample(shared_session=shared_session, second_clock=second_clock)
         self.roster[-1]['tick_count'] = 2
         for item in (self.intervals[-1], self.assertions['context_review']['context_review-q0'],
                      self.assertions['phase_review']['phase_review-q0']):
@@ -346,6 +373,179 @@ class ExternalCohortTests(unittest.TestCase):
                                   issued_ns=tick))
             self.receipts.append(dict(receipt, tick_ns=tick, received_ns=tick))
         self.attach_digests()
+
+    def confirm_onsets(self):
+        for row in self.intervals:
+            if row['context'] == 'incident':
+                row['onset_confirmed'] = True
+                self.assertions['phase_review'][row['phase_evidence_id']]['onset_ns'] = row['start_ns']
+
+    def test_second_clock_cannot_split_a_session_into_independent_incidents(self):
+        self.matched_sample(shared_session=True, second_clock='clock-two')
+        self.confirm_onsets()
+        for profile in (PROFILE, CURRENT_PROFILE, MATCHED_PROFILE):
+            self.assertEqual(self.score_cohort(profile=profile)['status'], 'observed_cohort_meets_criteria')
+        self.assert_ineligible(self.score_cohort(profile=TRANSITION_PROFILE), 'session_split_across_groups')
+
+    def test_distinct_incidents_are_allowed_to_use_distinct_clocks(self):
+        self.matched_sample(second_clock='clock-two')
+        self.confirm_onsets()
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(result['incident_transitions']['all']['combined']['confirmed'], 3)
+
+    def test_control_and_format_characters_in_role_names_block_only_new_profile(self):
+        self.matched_sample()
+        self.confirm_onsets()
+        for overrides in ({'reviewers': {'phase_review': {'authority': 'sensor\u200b'}}},
+                          {'reviewers': {'context_review': {'source_id': 'ind\x00ex'}}},
+                          {'reviewers': {'context_review': {'authority': 'expert\t'}}},
+                          {'receiver_id': 'rec\u202eeiver'}, {'source_id': 'holder\ufeff'}):
+            with self.subTest(overrides=overrides):
+                for profile in (PROFILE, CURRENT_PROFILE, MATCHED_PROFILE):
+                    result = self.score_cohort(profile=profile, **overrides)
+                    self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+                self.assert_ineligible(self.score_cohort(profile=TRANSITION_PROFILE, **overrides),
+                                       'control_or_format_character_in_role')
+        self.sources['spare\u2060'] = dict(self.sources['sensor'])
+        self.assertEqual(self.score_cohort(profile=MATCHED_PROFILE)['status'], 'observed_cohort_meets_criteria')
+        self.assert_ineligible(self.score_cohort(profile=TRANSITION_PROFILE),
+                               'control_or_format_character_in_role')
+
+    def test_onsets_and_paired_receipts_are_required_for_transition_confirmation(self):
+        self.matched_sample()
+        before = self.score_cohort(profile=MATCHED_PROFILE)
+        self.assertNotIn('incident_transitions', before)
+        self.assertEqual(before['status'], 'observed_cohort_meets_criteria')
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        self.assertEqual(result['status'], 'criteria_not_met')
+        total = result['incident_transitions']['all']
+        self.assertEqual((total['transitions'], total['both_have_ticks'], total['onset_confirmed']), (3, 3, 0))
+        self.assertEqual(total['combined']['confirmed'], 0)
+        self.assertEqual(total['combined']['first_new_delays_ns'], [])
+        self.confirm_onsets()
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        total = result['incident_transitions']['all']
+        self.assertEqual(total['combined']['confirmed'], 3)
+        self.assertEqual(total['context']['confirmed'], 1)
+        self.assertEqual(total['combined']['first_new_delays_ns'], [9, 9, 9])
+        self.assertEqual(result['incident_transitions']['per_group']['first']['transitions'], 2)
+        self.assertEqual(self.score_cohort(profile=TRANSITION_PROFILE, delay=8)['status'], 'criteria_not_met')
+        del self.assertions['phase_review']['phase_review-q2']['onset_ns']
+        with self.assertRaisesRegex(ValueError, 'claimed onset'):
+            self.score_cohort(profile=TRANSITION_PROFILE)
+
+    def test_no_tick_tail_remains_in_denominator_and_split_same_phase_is_one_change(self):
+        self.matched_sample()
+        self.confirm_onsets()
+        self.roster[0]['end_ns'] = 37
+        last = self.intervals[2]
+        self.assertions['context_review']['context_review-q3']['end_ns'] = 37
+        phases = self.assertions['phase_review']
+        phases['tail'] = dict(phases['phase_review-q3'], start_ns=31, end_ns=37, value='q4', onset_ns=31)
+        self.intervals.append(dict(last, start_ns=31, end_ns=37, phase='q4', phase_evidence_id='tail'))
+        self.intervals.append(dict(last, start_ns=25, onset_confirmed=False))
+        last['end_ns'] = 25
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        self.assertEqual(result['status'], 'criteria_not_met')
+        total = result['incident_transitions']['all']
+        self.assertEqual((total['transitions'], total['both_have_ticks'], total['combined']['confirmed']), (4, 3, 3))
+        self.assertEqual(total['combined']['first_new_delays_ns'], [9, 9, 9])
+        self.assertEqual(self.score_cohort(profile=TRANSITION_PROFILE, transition_fraction=(3, 4))['status'],
+                         'observed_cohort_meets_criteria')
+        self.assertEqual(self.score_cohort(profile=TRANSITION_PROFILE, transition_fraction=(751, 1000))['status'],
+                         'criteria_not_met')
+
+    def test_transition_uses_receipt_delay_even_if_issued_on_deadline(self):
+        self.matched_sample()
+        self.roster[1]['end_ns'] = 22
+        for row in (self.intervals[4], self.assertions['context_review']['context_review-q5'],
+                    self.assertions['phase_review']['phase_review-q5']):
+            row['end_ns'] = 22
+        self.confirm_onsets()
+        self.receipts[4]['received_ns'] = 21
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        self.assertEqual(result['failed_observed_endpoints'], ['incident_transitions:confirmed'])
+        change = result['incident_transitions']['per_change']['q4->q5']['combined']
+        self.assertEqual((change['both_current'], change['first_new_delays_ns'], change['confirmed']), (1, [10], 0))
+        self.assertEqual(self.score_cohort(profile=TRANSITION_PROFILE, delay=10)['status'],
+                         'observed_cohort_meets_criteria')
+        del self.receipts[4]
+        result = self.score_cohort(profile=TRANSITION_PROFILE, delay=10)
+        self.assertEqual(result['incident_transitions']['all']['combined']['confirmed'], 2)
+        self.assertIn('incident_transitions:confirmed', result['failed_observed_endpoints'])
+
+    def test_missing_old_decision_cannot_be_replaced_by_an_earlier_one(self):
+        self.matched_sample()
+        # Add a second scheduled q4 tick at 15 with no prediction. q5 starts at 16.
+        self.roster[1].update(origin_ns=5, period_ns=5, tick_count=3)
+        for row in (self.intervals[3], self.assertions['context_review']['context_review-q4'],
+                    self.assertions['phase_review']['phase_review-q4']):
+            row.update(start_ns=5, end_ns=16)
+        for row in (self.intervals[4], self.assertions['context_review']['context_review-q5'],
+                    self.assertions['phase_review']['phase_review-q5']):
+            row.update(start_ns=16)
+        self.confirm_onsets()
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        old = result['task_changes']['per_change']['q4->q5']['combined']
+        new = result['incident_transitions']['per_change']['q4->q5']['combined']
+        self.assertEqual((old['both_current'], new['previous_current'], new['new_current']), (1, 0, 1))
+        self.assertEqual(result['incident_transitions']['all']['transitions'], 3)
+        self.assertIn('incident_transitions:confirmed', result['failed_observed_endpoints'])
+
+    def test_gaps_do_not_create_transitions_and_zero_denominator_never_passes(self):
+        self.matched_sample()
+        for phase in ('q2', 'q3', 'q5'):
+            for kind, by_id in self.assertions.items():
+                by_id[kind + '-' + phase]['start_ns'] += 1
+            next(x for x in self.intervals if x['phase'] == phase)['start_ns'] += 1
+        self.confirm_onsets()
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        self.assert_ineligible(result, 'no_incident_transition')
+        self.assertEqual(result['incident_transitions']['all']['transitions'], 0)
+
+    def test_isolated_successes_cannot_replace_the_only_missed_transition(self):
+        self.matched_sample()
+        # Leave exactly one adjacent change, q1 -> q2. Its only q2 reply arrives late.
+        for phase in ('q3', 'q5'):
+            for kind, by_id in self.assertions.items():
+                by_id[kind + '-' + phase]['start_ns'] += 1
+            next(x for x in self.intervals if x['phase'] == phase)['start_ns'] += 1
+        self.receipts[1]['received_ns'] = 22
+        # Four correctly delivered q2 ticks from another session satisfy the /3 threshold.
+        key = dict(binding=['entity', 'extra', 'epoch', 'resource-first', 'clock'], task_id='first')
+        self.roster.append(dict(key, origin_ns=9, period_ns=1, tick_count=4))
+        observer = TaskPhaseObserver((*key['binding'], 'first'), self.sources, measured_work=True)
+        self.observe(observer, key, 'context-add', 'incident_exclusive_task', 4)
+        self.observe(observer, key, 'mechanism-add', PHASE_REQUIREMENTS['q2'][0], 5)
+        self.observe(observer, key, 'inventory-add', INVENTORY, 6, member_ids=['mechanism-add'])
+        interval = dict(key, start_ns=9, end_ns=14)
+        for kind, value in (('context_review', 'incident'), ('phase_review', 'q2')):
+            self.assertions[kind][kind + '-add'] = dict(interval, kind=kind, value=value)
+        self.intervals.append(dict(interval, context='incident', phase='q2', context_evidence_id='context_review-add',
+                                   phase_evidence_id='phase_review-add'))
+        for tick in range(10, 14):
+            row = dict(observer.decide(tick), type='decision', observer_profile=WORK_VERSION, issued_ns=tick)
+            self.rows.append(row)
+            self.receipts.append(dict(key, tick_ns=tick, received_ns=tick, receiver_clock_domain='clock',
+                                      observed_phase_sets={'combined': row['phases'],
+                                                           'context': row['context_only_phases']}))
+        self.confirm_onsets()
+        self.attach_digests()
+        self.assertEqual(self.score_cohort(profile=MATCHED_PROFILE)['status'], 'observed_cohort_meets_criteria')
+        result = self.score_cohort(profile=TRANSITION_PROFILE)
+        self.assertEqual(result['status'], 'criteria_not_met')
+        self.assertEqual(result['failed_observed_endpoints'], ['incident_transitions:confirmed'])
+        self.assertEqual(result['per_phase']['q2']['combined']['current_correct_count_bounds'], [4, 4])
+        total = result['incident_transitions']['all']
+        self.assertEqual((total['transitions'], total['combined']['confirmed']), (1, 0))
+
+    def test_blind_combination_inherits_transition_profile(self):
+        plan, entries = self.build_captures(TRANSITION_PROFILE)
+        summary = combine(self.root, plan, self.put('captures.json', entries))
+        self.assertEqual(summary['received_pairs'], 6)
+        self.assertFalse((self.root/'truth.json').exists())
 
     def test_matched_profile_requires_observations_even_if_owner_claims_a_match(self):
         self.sample()
