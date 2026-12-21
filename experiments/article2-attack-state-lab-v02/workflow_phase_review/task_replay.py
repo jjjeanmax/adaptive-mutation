@@ -601,9 +601,16 @@ class TaskPhaseObserver:
             elif self.queue is not None:
                 work, active_tokens, snapshot_ns, queue_status = self.queue.snapshot(tick_ns)
                 if snapshot_ns is not None:
+                    context_row = row
                     row = interpret(self.key[:5], tick_ns, point, work, witnesses,
                                     snapshot_ns=snapshot_ns, work_tokens=active_tokens)
                     work_used = row['phases'] != context_phases
+                    # Preserve the measured snapshot for audit, but never
+                    # renew a work-dependent phase on an earlier interval.
+                    if (work_used and self.mandates is not None and self.mandates.renew_each_tick
+                            and snapshot_ns < previous_tick):
+                        row = dict(context_row, reason='stale_work_tick')
+                        work_used = False
                 work_ids = sorted(self.queue.ids | self.queue.conflict_ids)
                 row['evidence_ids'] = sorted(set(row['evidence_ids']).union(work_ids))
             if reason and (row['reason'] == 'incident_task_mechanism_open' or reason == 'superseded_task_context'):

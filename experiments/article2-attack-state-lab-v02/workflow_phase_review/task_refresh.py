@@ -8,7 +8,7 @@ from .task_receiver import decision_digest
 from .task_assignment import Registration, execution_issuer, issuer
 from .task_mandate import CHECK, GRANT, REVIEW, Mandates, mandate_issuer
 from .task_replay import COMPLETION, QUEUE, TaskWorkSnapshots, read_observation
-from .relation import PHASES
+from .relation import PHASE_REQUIREMENTS, PHASES
 
 
 def required_references(row):
@@ -185,7 +185,17 @@ class TaskRefresh:
             self._scope_conflict = False
             return dict(available_ns=now, order=self._order)
 
+    def _renew_work(self, phase):
+        return (self._scope_grants is not None and self._scope_grants.renew_each_tick
+                and PHASE_REQUIREMENTS.get(phase, (None, None))[1] is not None)
+
     def _scope_proofs(self, row):
+        phases = row.get('phases')
+        if names(phases) and len(phases) == 1 and self._renew_work(phases[0]):
+            ref = self._scope_index.get((self._version, QUEUE))
+            return [self._scope[ref]] if not self._scope_conflict and ref in self._refs else None
+        if phases != ['q0']:
+            return None
         refs, work = row.get('mandate_evidence_ids'), row.get('work_evidence_ids')
         review = self._scope_index.get((self._version, REVIEW))
         kinds = (GRANT, CHECK, REVIEW) if review else (GRANT, CHECK)
@@ -237,7 +247,7 @@ class TaskRefresh:
         with self._lock:
             ref = row.get('execution_evidence_id')
             proof = self._executions.get(ref) if isinstance(ref, str) and not self._execution_conflict else None
-            scope = self._scope_proofs(row) if self._mandate and row.get('phases') == ['q0'] else None
+            scope = self._scope_proofs(row) if self._mandate else None
             report = diagnose_task(row, enrollment=self._roster, receipt=receipt,
                                    now_ns=receipt['received_ns'], execution=proof, scope_proofs=scope)
             tick, issued, arrived = report['tick_ns'], report['issued_ns'], report['received_ns']
@@ -311,6 +321,10 @@ class TaskRefresh:
                     or data['scope_review'] != self._scope_index.get((self._version, REVIEW))
                     or data['scope_queue'] != self._scope_index.get((self._version, QUEUE))):
                 return dict(result, status='unverified_mandate')
+            if self._renew_work(data['phase']) and (
+                    self._scope_conflict or not self._refs.issuperset(data['evidence_ids'])
+                    or data['scope_queue'] != self._scope_index.get((self._version, QUEUE))):
+                return dict(result, status='unverified_work_renewal')
             result['stream_phase'] = data['phase']
             if self._closed:
                 return dict(result, status='finished')

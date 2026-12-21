@@ -2,14 +2,15 @@
 import sys
 from pathlib import Path
 
+from workflow_queue_lineage.method import TARGET_DEPTH
 from .evaluate import binding, names, require, roster_index
-from .relation import ONTOLOGY, PHASES, VERSION, binding_key, natural
+from .relation import ONTOLOGY, PHASE_REQUIREMENTS, PHASES, VERSION, binding_key, natural
 from .task_receiver import decision_digest
 from .task_stream import WORK_VERSION
 from .task_support import support_blocks
 from .task_assignment import EXECUTION, execution_issuer, issuer
 from .task_mandate import mandate_issuer, verify_scope
-from .task_replay import read_observation, validate_sources
+from .task_replay import QUEUE, read_observation, validate_sources
 
 
 # Lab03 is a sibling experiment whose modules import one another by top-level names.
@@ -31,6 +32,28 @@ def read_execution(key, sources, proof):
     return event
 
 
+def _verified_work(key, sources, row, proofs, code, prior):
+    """Reproduce a strict incident work observation without requiring a routine grant."""
+    if not isinstance(proofs, (tuple, list)) or len(proofs) != 1:
+        return False
+    proof = proofs[0]
+    if not isinstance(proof, dict) or set(proof) != {'evidence_id', 'source_id', 'body', 'available_ns'}:
+        return False
+    try:
+        event = read_observation(key, sources, True, proof['evidence_id'], proof['source_id'],
+                                 proof['body'], proof['available_ns'], measured_work=True)
+        if event.kind != QUEUE or not event.census.complete or len(event.census.items) != 1:
+            return False
+        token, observed, initial, _ = event.census.items[0]
+        claim = row['operation_binding']
+        return (token == claim['operation_id'] and observed == code and initial == TARGET_DEPTH
+                and row['work_evidence_ids'] == [event.evidence_id]
+                and max(prior, claim['asof_ns']) <= event.start_ns == row['snapshot_ns']
+                and event.available_ns < row['tick_ns'] < row['valid_until_ns'] <= event.end_ns)
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
 def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=None, scope_proofs=None):
     """Inspect a trusted paired stream decision, never grant permission to act.
 
@@ -39,6 +62,7 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=
     For serial tasks execution must come from the trusted service channel,
     independently of the observer decision and the receiver's digest.
     A scoped q0 also requires local copies of the grant, lookup and queue.
+    In per-tick mode q3 and q5 require just the queue in scope_proofs.
     """
     table = consumer.hypotheses_v3
     require(row.get('type') == 'decision' and row.get('observer_profile') == WORK_VERSION
@@ -77,16 +101,20 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=
     mandate = enrollment and mandate_issuer(enrollment.get('sources', {}))
     if not mandate and any(k in row for k in ('mandate_status', 'mandate_evidence_ids', 'mandate_code')):
         blocks.append('missing_mandate_registration')
-    elif mandate and phases == ['q0'] and not blocks:
-        baseline_ids = row.get('unbound', {}).get('evidence_ids', [])
-        # An omitted decision must not extend the preceding grant.
+    elif mandate and not blocks:
+        # A missed decision must not extend either the grant or the queue observation.
         prior = None
         if enrollment['sources'][mandate].get('renew_each_tick'):
             start, interval, _, _ = roster_index([enrollment], task_bound=True)[key]
             prior = -1 if tick == start + interval else tick - interval
-        if (not serial or not scope_proofs or not set(row.get('mandate_evidence_ids', [])).isdisjoint(baseline_ids)
-                or not verify_scope(key, enrollment['sources'], row, scope_proofs, previous_tick=prior)):
-            blocks.append('unverified_mandate')
+        code = PHASE_REQUIREMENTS.get(phases[0], (None, None))[1]
+        if phases == ['q0']:
+            baseline_ids = row.get('unbound', {}).get('evidence_ids', [])
+            if (not serial or not scope_proofs or not set(row.get('mandate_evidence_ids', [])).isdisjoint(baseline_ids)
+                    or not verify_scope(key, enrollment['sources'], row, scope_proofs, previous_tick=prior)):
+                blocks.append('unverified_mandate')
+        elif code and prior is not None and not _verified_work(key, enrollment['sources'], row, scope_proofs, code, prior):
+            blocks.append('unverified_work_renewal')
     out = dict(version='lab02.task-phase-lab03-diagnostic/1', ontology=ONTOLOGY,
                observer_profile=WORK_VERSION, template_version=table.TEMPLATE_VERSION,
                binding=list(key[:5]), task_id=key[5], tick_ns=tick, issued_ns=issue,
