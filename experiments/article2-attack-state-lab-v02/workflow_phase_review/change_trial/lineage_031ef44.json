@@ -1,0 +1,349 @@
+{
+  "cases": {
+    "native_mixed": {
+      "q3": {
+        "first_mismatch": {
+          "delivery_order": [
+            0,
+            1,
+            2
+          ],
+          "expected_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "expected_status": "conflicting_census",
+          "history": [
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": null
+            },
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": "directory"
+            },
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": "file"
+            }
+          ],
+          "observed_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "observed_status": "incomplete_census"
+        },
+        "histories": 189,
+        "mismatched_orders": 432,
+        "missed_conflicts": 432,
+        "orders": 1134,
+        "phase_set_mismatches": 60,
+        "reference_conflicts": 540,
+        "singletons_on_conflict": 60,
+        "spurious_conflicts": 0,
+        "status_mismatches": 432
+      },
+      "q5": {
+        "first_mismatch": {
+          "delivery_order": [
+            0,
+            1,
+            2
+          ],
+          "expected_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "expected_status": "conflicting_census",
+          "history": [
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": null
+            },
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": "file"
+            },
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": "directory"
+            }
+          ],
+          "observed_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "observed_status": "incomplete_census"
+        },
+        "histories": 189,
+        "mismatched_orders": 432,
+        "missed_conflicts": 432,
+        "orders": 1134,
+        "phase_set_mismatches": 60,
+        "reference_conflicts": 540,
+        "singletons_on_conflict": 60,
+        "spurious_conflicts": 0,
+        "status_mismatches": 432
+      }
+    },
+    "queue_depth": {
+      "q3": {
+        "first_mismatch": {
+          "delivery_order": [
+            0,
+            1,
+            2
+          ],
+          "expected_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "expected_status": "conflicting_census",
+          "history": [
+            {
+              "admitted": null,
+              "complete": true,
+              "remaining": 4,
+              "resource": "directory"
+            },
+            {
+              "admitted": null,
+              "complete": true,
+              "remaining": 1,
+              "resource": "directory"
+            },
+            {
+              "admitted": 3,
+              "complete": true,
+              "remaining": 1,
+              "resource": "directory"
+            }
+          ],
+          "observed_phases": [
+            "q3"
+          ],
+          "observed_status": "complete_census"
+        },
+        "histories": 1331,
+        "mismatched_orders": 126,
+        "missed_conflicts": 126,
+        "orders": 7986,
+        "phase_set_mismatches": 90,
+        "reference_conflicts": 6606,
+        "singletons_on_conflict": 90,
+        "spurious_conflicts": 0,
+        "status_mismatches": 126
+      },
+      "q5": {
+        "first_mismatch": {
+          "delivery_order": [
+            0,
+            1,
+            2
+          ],
+          "expected_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "expected_status": "conflicting_census",
+          "history": [
+            {
+              "admitted": null,
+              "complete": true,
+              "remaining": 4,
+              "resource": "file"
+            },
+            {
+              "admitted": null,
+              "complete": true,
+              "remaining": 1,
+              "resource": "file"
+            },
+            {
+              "admitted": 3,
+              "complete": true,
+              "remaining": 1,
+              "resource": "file"
+            }
+          ],
+          "observed_phases": [
+            "q5"
+          ],
+          "observed_status": "complete_census"
+        },
+        "histories": 1331,
+        "mismatched_orders": 126,
+        "missed_conflicts": 126,
+        "orders": 7986,
+        "phase_set_mismatches": 90,
+        "reference_conflicts": 6606,
+        "singletons_on_conflict": 90,
+        "spurious_conflicts": 0,
+        "status_mismatches": 126
+      }
+    },
+    "queue_mixed": {
+      "q3": {
+        "first_mismatch": {
+          "delivery_order": [
+            0,
+            1,
+            2
+          ],
+          "expected_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "expected_status": "conflicting_census",
+          "history": [
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": null
+            },
+            {
+              "admitted": 3,
+              "complete": false,
+              "remaining": 2,
+              "resource": "directory"
+            },
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": 4,
+              "resource": "directory"
+            }
+          ],
+          "observed_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "observed_status": "incomplete_census"
+        },
+        "histories": 1512,
+        "mismatched_orders": 5220,
+        "missed_conflicts": 5220,
+        "orders": 9072,
+        "phase_set_mismatches": 366,
+        "reference_conflicts": 6840,
+        "singletons_on_conflict": 366,
+        "spurious_conflicts": 0,
+        "status_mismatches": 5220
+      },
+      "q5": {
+        "first_mismatch": {
+          "delivery_order": [
+            0,
+            1,
+            2
+          ],
+          "expected_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "expected_status": "conflicting_census",
+          "history": [
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": null,
+              "resource": null
+            },
+            {
+              "admitted": 3,
+              "complete": false,
+              "remaining": 2,
+              "resource": "file"
+            },
+            {
+              "admitted": null,
+              "complete": false,
+              "remaining": 4,
+              "resource": "file"
+            }
+          ],
+          "observed_phases": [
+            "q1",
+            "q2",
+            "q3",
+            "q4",
+            "q5"
+          ],
+          "observed_status": "incomplete_census"
+        },
+        "histories": 1512,
+        "mismatched_orders": 5220,
+        "missed_conflicts": 5220,
+        "orders": 9072,
+        "phase_set_mismatches": 366,
+        "reference_conflicts": 6840,
+        "singletons_on_conflict": 366,
+        "spurious_conflicts": 0,
+        "status_mismatches": 5220
+      }
+    }
+  },
+  "decision_ns": 20,
+  "profile": "Lab02-synthetic-operation-lineage/1",
+  "receipt_times_ns": [
+    10,
+    11,
+    12
+  ],
+  "source_times_ns": [
+    5,
+    6,
+    7
+  ],
+  "totals": {
+    "histories": 6064,
+    "mismatched_orders": 11556,
+    "missed_conflicts": 11556,
+    "orders": 36384,
+    "phase_set_mismatches": 1032,
+    "reference_conflicts": 27972,
+    "singletons_on_conflict": 1032,
+    "spurious_conflicts": 0,
+    "status_mismatches": 11556
+  }
+}

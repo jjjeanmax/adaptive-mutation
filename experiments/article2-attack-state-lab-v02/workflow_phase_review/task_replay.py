@@ -22,6 +22,7 @@ BOUND_MECHANISMS = frozenset(kind for kind, code in PHASE_REQUIREMENTS.values() 
 INVENTORY = 'mechanism_inventory_complete'
 PROVENANCE = 'task_provenance_recorded'
 COMPLETION = 'task_completion_recorded'
+EXCLUSIVE = frozenset(('benign_exclusive_task', 'incident_exclusive_task'))
 MECHANISMS = frozenset(kind for kind, _ in PHASE_REQUIREMENTS.values())
 
 
@@ -155,13 +156,24 @@ class TaskInventories:
 
     def __init__(self):
         self.latest_by_issuer = {}
+        self.latest_context = {}
+        self.latest_lists = {}
+        self.latest_list_time = -1
         self.latest_mechanism_time = -1
         self.latest_mechanism_ids = set()
 
     def receive(self, witness):
-        if witness.kind == INVENTORY:
+        if witness.kind in EXCLUSIVE:
+            stamp = (witness.start_ns, witness.evidence_id)
+            self.latest_context[witness.kind] = max(stamp, self.latest_context.get(witness.kind, stamp))
+        elif witness.kind == INVENTORY:
             issuer = witness.source_id
             self.latest_by_issuer[issuer] = max(self.latest_by_issuer.get(issuer, -1), witness.start_ns)
+            if witness.start_ns > self.latest_list_time:
+                self.latest_lists.clear()
+                self.latest_list_time = witness.start_ns
+            if witness.start_ns == self.latest_list_time:
+                self.latest_lists[witness.member_ids] = witness.evidence_id
         elif witness.kind in MECHANISMS:
             if witness.start_ns > self.latest_mechanism_time:
                 self.latest_mechanism_time = witness.start_ns
@@ -172,6 +184,15 @@ class TaskInventories:
     def resolve(self, active):
         """Suppress incomplete inventories before evaluating the phase relation."""
         observations = [w for w in active if w.kind != INVENTORY]
+        # A longer retention time cannot restore an older, contradicted claim.
+        # Keep the newer reference as a blocker, never as positive evidence.
+        contexts = {w.kind for w in observations if w.kind in EXCLUSIVE}
+        if len(contexts) == 1 and len(self.latest_context) == 2:
+            other, = EXCLUSIVE - contexts
+            stamp, ref = self.latest_context[other]
+            if stamp >= max(w.start_ns for w in observations if w.kind in contexts):
+                return ([w for w in observations if w.kind not in EXCLUSIVE],
+                        'superseded_task_context', [ref, *(w.evidence_id for w in observations if w.kind in contexts)])
         current = [w for w in active if w.kind == INVENTORY and
                    w.start_ns == self.latest_by_issuer[w.source_id]]
         if not current:
@@ -182,6 +203,13 @@ class TaskInventories:
             reason = 'conflicting_mechanism_inventories'
         else:
             members = next(iter(lists))
+            if ('incident_exclusive_task' in contexts and 'benign_exclusive_task' in self.latest_context
+                    and self.latest_list_time <= self.latest_context['benign_exclusive_task'][0]):
+                return (observations, 'superseded_mechanism_inventory',
+                        [self.latest_context['benign_exclusive_task'][1], *(w.evidence_id for w in current)])
+            if any(members != other for other in self.latest_lists):
+                return (observations, 'superseded_mechanism_inventory',
+                        [*self.latest_lists.values(), *(w.evidence_id for w in current)])
             seen = {w.evidence_id for w in observations if w.kind in MECHANISMS}
             asof = min(w.start_ns for w in current)
             if not members <= seen:
@@ -339,6 +367,10 @@ class PairedWorkSnapshots:
         t, ref = observation.start_ns, observation.evidence_id
         present = {row[0] for row in observation.census.items}
         if observation.census.complete:
+            if t in self.complete and self.complete[t][0] != present:
+                # The two lists purport to cover precisely the same instant.
+                # Detect the omission before one can overwrite the other.
+                self.conflict_ids.update((self.complete[t][1], ref))
             self.complete[t] = present, ref
             for token, (first, last) in self.observed.items():
                 if token not in present and first[0] <= t <= last[0]:
@@ -482,7 +514,7 @@ class TaskPhaseObserver:
             row = interpret(self.key[:5], tick_ns, point, work, witnesses)
             context_phases = row['phases']
             context_ids = row['evidence_ids']
-            if reason and row['reason'] == 'incident_task_mechanism_open':
+            if reason and (row['reason'] == 'incident_task_mechanism_open' or reason == 'superseded_task_context'):
                 context_ids = sorted(set(context_ids).union(census_ids))
             if self.queue is not None and work_source_invalid:
                 queue_status = 'work_source_invalid'
@@ -494,7 +526,7 @@ class TaskPhaseObserver:
                     work_used = row['phases'] != context_phases
                 work_ids = sorted(self.queue.ids | self.queue.conflict_ids)
                 row['evidence_ids'] = sorted(set(row['evidence_ids']).union(work_ids))
-            if reason and row['reason'] == 'incident_task_mechanism_open':
+            if reason and (row['reason'] == 'incident_task_mechanism_open' or reason == 'superseded_task_context'):
                 row['reason'] = reason
                 row['evidence_ids'] = sorted(set(row['evidence_ids']).union(census_ids))
         lifetime = {'task_applicability': 'closed' if self.completion is not None else 'unverified'}

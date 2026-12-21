@@ -137,6 +137,48 @@ class TaskRevisionTests(unittest.TestCase):
         self.inventory('reviewed', ['access'], 31, 32)
         self.assertEqual([r['phases'] for r in self.rows()][:4], [['q2'], OPEN, OPEN, ['q2']])
 
+    def test_an_expired_newer_opposite_context_cannot_resurrect_a_stale_singleton(self):
+        self.sources['notice'] = {'kinds': [BENIGN, INCIDENT], 'max_age_ns': 13}
+        self.record('access', ACCESS, 1, 3)
+        self.inventory('list', ['access'], 4, 5)
+        self.inventory('renewed', ['access'], 33, 34)
+        for earlier, later, answer in ((INCIDENT, BENIGN, 'q2'), (BENIGN, INCIDENT, 'q0')):
+            with self.subTest(earlier=earlier):
+                self.record('case', earlier, 1, 2, source='context')
+                self.record('opposite', later, 11, 12, source='notice')
+                self.record('new', earlier, 31, 32, source='context')
+                a, b, c, d, _ = self.rows()
+                self.assertEqual((a['phases'], b['phases'], c['phases'], d['phases']),
+                                 ([answer], ['q0', *OPEN], ['q0', *OPEN], [answer]))
+                self.assertEqual(c['reason'], 'superseded_task_context')
+                self.assertIn('opposite', c['evidence_ids'])
+
+    def test_renewed_incident_context_does_not_reopen_previously_closed_list(self):
+        self.sources['notice'] = {'kinds': [BENIGN], 'max_age_ns': 13}
+        self.sources['issuer']['max_age_ns'] = 100
+        self.record('access', ACCESS, 1, 3)
+        self.inventory('list', ['access'], 4, 5)
+        self.record('opposite', BENIGN, 11, 12, source='notice')
+        self.record('new', INCIDENT, 25, 26, source='context')
+        self.inventory('renewed', ['access'], 33, 34)
+        a, b, c, d, _ = self.rows()
+        self.assertEqual((a['phases'], b['phases'], c['phases'], d['phases']),
+                         (['q2'], ['q0', *OPEN], OPEN, ['q2']))
+        self.assertEqual(c['reason'], 'superseded_mechanism_inventory')
+
+    def test_other_issuer_expiry_does_not_restore_superseded_inventory(self):
+        self.sources['issuer']['max_age_ns'] = 100
+        self.sources['other_issuer']['max_age_ns'] = 12
+        self.record('access', ACCESS, 1, 3)
+        self.inventory('first', ['access'], 4, 5)
+        self.inventory('contradiction', ['missing'], 11, 12, source='other_issuer')
+        self.inventory('new', ['access'], 31, 32)
+        _, _, third, fourth, _ = self.rows()
+        self.assertEqual(third['phases'], OPEN)
+        self.assertEqual(third['reason'], 'superseded_mechanism_inventory')
+        self.assertIn('contradiction', third['evidence_ids'])
+        self.assertEqual(fourth['phases'], ['q2'])
+
     def test_conflicting_lists_from_two_issuers_do_not_authorize_narrowing(self):
         self.record('access', ACCESS, 2, 3)
         self.record('cross', CROSS_ZONE, 4, 5)

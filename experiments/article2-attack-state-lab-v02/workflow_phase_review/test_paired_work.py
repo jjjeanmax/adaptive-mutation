@@ -86,6 +86,20 @@ class PairedTests(unittest.TestCase):
             self.assertEqual(row['phases'], base.OPEN)
             self.assertEqual(set(row['work_evidence_ids']), {'first', 'empty', 'again'})
 
+    def test_simultaneous_complete_disagreement_survives_refresh_in_all_delivery_orders(self):
+        for kind, resource, action in ((base.K3, 'directory', 'listDir'), (base.K5, 'file', 'readFile')):
+            self.case(kind)
+            for order in permutations(range(10, 14)):
+                with self.subTest(kind=kind, order=order):
+                    self.queue('empty', 5, order[0], items=[])
+                    self.registry(5, order[1], ref='seen', name=action)
+                    self.queue('queue-next', 8, order[2], items=[base.item(resource=resource, remaining=2)])
+                    self.registry(8, order[3], ref='runtime-next', name=action)
+                    row = self.rows(WORK_INPUT)[1]
+                    self.assertEqual(row['phases'], base.OPEN)
+                    self.assertEqual(row['queue_status'], 'conflicting_census')
+                    self.assertTrue({'empty', 'seen'} <= set(row['work_evidence_ids']))
+
     def test_native_mapping_cannot_override_a_proven_different_depth(self):
         for queue, runtime in ((8, 9), (9, 8)):
             for entry in (base.item(admitted=2), base.item(admitted=None, remaining=4)):
