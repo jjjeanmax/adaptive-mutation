@@ -26,9 +26,9 @@ def read(folder=c.HERE/'measured', index_sha=INDEX, pin=COMMITMENT,
     check(c.digest(raw)==index_sha)
     index=json.loads(raw)
     data={}
-    for name,pin in index.items():
+    for name,file_sha in index.items():
         raw=(folder/name).read_bytes()
-        check(c.digest(raw)==pin)
+        check(c.digest(raw)==file_sha)
         data[name.split('.')[0]]=json.loads(raw) if name.endswith('.json') else list(map(json.loads,raw.splitlines()))
     check(data['public']['pin']==index['truth.jsonl']==pin)
     check(data['public']['plan']==plan and data['public']['code']==code())
