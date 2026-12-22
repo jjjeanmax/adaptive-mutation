@@ -161,9 +161,10 @@ jobs:
       - name: Check observed gate responses, exclusion budgets and pre-merge evidence
         run: |
           cd control34
-          python -B -S -m unittest test_audit test_ambiguity
+          python -B -S -m unittest test_audit test_ambiguity test_authority_bound
           python -B -S audit.py
           python -B -S ambiguity.py
+          python -B -S authority_bound.py
           cd ../../outside_outcomes/troubadour34
           python -B -S -m unittest test_reviews
           python -B -S reviews.py
