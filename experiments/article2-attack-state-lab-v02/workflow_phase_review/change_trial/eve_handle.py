@@ -90,7 +90,7 @@ def frames(identity,current,prefix):
             for k,v in bodies.items()}
 
 
-def assess(observers,identity,current,prefix,origins,proof,opened,audit,neighbor,now):
+def assess(observers,identity,current,prefix,origins,proof,opened,audit,neighbor,now,watch=None):
     base = frames(identity,current,prefix)
     stamp = current['arrived_ns']
     require(proof['reply']['sha256']==prefix[-1][0]['reply']['sha256'],'worker did not see this page')
@@ -124,13 +124,15 @@ def assess(observers,identity,current,prefix,origins,proof,opened,audit,neighbor
                    wrong_observer=apply(false_report), wrong_order=apply(audit,'inverted'),
                    wrong_order_consensus=apply(audit,'inverted',True),
                    wrong_observer_consensus=apply(false_report,consensus=True))
+    if watch is not None:
+        watch.assess(results, proof, tick)
     wire = run.encode(results)
     issued = now()
     decoded = run.parse(wire)
     return dict(results=decoded,current_ns=stamp,tick_ns=tick,issued_ns=issued,received_ns=now())
 
 
-def perform(jobs,domain,call,now,save):
+def perform(jobs,domain,call,now,save,*,watch=None):
     f.blind.enroll(jobs,256)
     for index,job in enumerate(jobs):
         keys = [dict(session=job['session'],task=k) for k in job['tasks']]
@@ -151,8 +153,13 @@ def perform(jobs,domain,call,now,save):
                 coords.append(dict(coord,root=order['root']))
                 handles.append(call('sink',dict(coords[i],op='open',
                                                  expected='local' if order['ticket'] else 'review')))
+            if watch is not None:
+                watch.begin(call, handles)
             audits = [call('handle_audit',dict(c,op='audit')) for c in coords]
             for part in (1,2,3):
+                if part==2 and watch is not None:
+                    watch.advance(call, coords)
+                    audits = [call('handle_audit',dict(c,op='audit')) for c in coords]
                 for i,key in enumerate(keys):
                     read = call('reader',dict(key,op='deliver'))
                     r = read['reply']
@@ -167,18 +174,20 @@ def perform(jobs,domain,call,now,save):
                     if part!=3:
                         current = call('reader',dict(key,op='current'))
                         result = assess(observers[i],ids[i],current,prefixes[i],origins[i],proof,
-                                        handles[i],audits[i],audits[1-i],now)
+                                        handles[i],audits[i],audits[1-i],now,watch)
                         save(dict(header,order_ns=origins[i][0]['sent_ns'],start_ns=starts[i]['sent_ns'],
                                   **result))
             for i,coord in enumerate(coords):
                 payload = ''.join(v['reply']['fragment'] for _,v in prefixes[i])
                 result = call('sink',dict(coord,op='finish',payload=payload))
                 require(result['reply']['sha256']==run.digest(bytes.fromhex(payload)),'wrong product')
+            if watch is not None:
+                call('events',dict(op='drain'))
         for key in keys:
             call('reader',dict(key,op='close'))
 
 
-def execute(dest, internal, receiver, dispatcher, sink):
+def execute(dest, internal, receiver, dispatcher, sink, *, watch=None):
     require(len({c.get_transport().get_remote_server_key().asbytes() for c in
                  (internal,receiver,dispatcher,sink)})==4,'guests must differ')
     dest.mkdir(exist_ok=False)
@@ -187,13 +196,18 @@ def execute(dest, internal, receiver, dispatcher, sink):
     now = run.local_clock(domain,boot).now_ns
     with ExitStack() as stack:
         peers = dict(reader=f.s.Peer(stack,internal),service=Service(stack,receiver),
-                     worker=o.Worker(stack,dispatcher),ledger=o.Ledger(stack,dispatcher),sink=Sink(stack,sink))
+                     worker=o.Worker(stack,dispatcher),ledger=o.Ledger(stack,dispatcher),
+                     sink=Sink(stack,sink) if watch is None else watch.sink(stack,sink))
         jobs = [dict(session=uuid4().hex,tasks=[uuid4().hex,uuid4().hex],resource='file') for _ in range(256)]
         service = o.pin_from(peers['service'],'service_sha256')
         orders = o.pin_from(peers['ledger'],'orders_sha256')
         switches = o.pin_from(peers['sink'],'switches_sha256')
-        peers['handle_audit'] = Audit(stack,sink,peers['sink'])
-        (dest/'public.json').write_bytes(run.encode(dict(jobs=jobs,service_sha256=service,plan=PLAN,
+        if watch is None:
+            peers['handle_audit'] = Audit(stack,sink,peers['sink'])
+        else:
+            peers.update(watch.monitors(stack,sink,peers['sink']))
+        plan = PLAN if watch is None else watch.plan
+        (dest/'public.json').write_bytes(run.encode(dict(jobs=jobs,service_sha256=service,plan=plan,
                                             domain=domain,orders_sha256=orders,switches_sha256=switches)))
         print('committed',service[:12],flush=True)
         with (dest/'calls.jsonl').open('xb') as calls, (dest/'predictions.jsonl').open('xb') as rows:
@@ -206,15 +220,19 @@ def execute(dest, internal, receiver, dispatcher, sink):
                 calls.write(run.encode(row))
                 return row
 
-            perform(jobs,domain,call,now,lambda row:rows.write(run.encode(row)))
+            perform(jobs,domain,call,now,lambda row:rows.write(run.encode(row)),watch=watch)
             for stream in (calls,rows):
                 stream.flush()
                 os.fsync(stream.fileno())
         pins = {k:run.digest((dest/(k+'.jsonl')).read_bytes()) for k in ('calls','predictions')}
         (dest/'frozen.json').write_bytes(run.encode(dict(pins=pins,frozen_ns=now())))
         print('frozen',pins['predictions'][:12],flush=True)
+        if watch is not None:
+            peers['events'].archive(dest/'events.jsonl')
         for name in ('handle_audit','service','reader','worker','ledger','sink'):
             peers[name].archive(dest/(name+'.jsonl'))
+        if watch is not None:
+            f.output.copy(peers['sink'],'custody',dest/'custody.jsonl')
         for peer,kind in [('ledger','orders'),('sink','switches'),('sink','outcomes'),
                           ('service','service_plan'),('service','service_final')]:
             f.output.copy(peers[peer],kind,dest/(kind+'.jsonl'))
