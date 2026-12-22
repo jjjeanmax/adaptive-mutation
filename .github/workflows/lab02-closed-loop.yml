@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/troubadour34/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_control_input.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
       - "analyses/article_chain_20261221/outside_outcomes/shimmer33/**"
@@ -21,6 +22,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/troubadour34/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_control_input.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
       - "analyses/article_chain_20261221/outside_outcomes/shimmer33/**"
@@ -43,7 +45,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     defaults:
       run:
         working-directory: analyses/article_chain_20261221/closed_loop
@@ -152,6 +154,15 @@ jobs:
         run: |
           cd intake33
           python -B -S -m unittest test_audit test_handoff test_shortcut
+      - name: Check observed gate responses, exclusion budgets and pre-merge evidence
+        run: |
+          cd control34
+          python -B -S -m unittest test_audit test_ambiguity
+          python -B -S audit.py
+          python -B -S ambiguity.py
+          cd ../../outside_outcomes/troubadour34
+          python -B -S -m unittest test_reviews
+          python -B -S reviews.py
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
