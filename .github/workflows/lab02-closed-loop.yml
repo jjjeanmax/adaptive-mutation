@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/independent29/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_authority.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent27/**"
       - "analyses/article_chain_20261221/outside_outcomes/wikimedia/**"
       - "analyses/article_chain_20261221/closed_loop/**"
@@ -9,6 +11,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/independent29/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_authority.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent27/**"
       - "analyses/article_chain_20261221/outside_outcomes/wikimedia/**"
       - "analyses/article_chain_20261221/closed_loop/**"
@@ -78,6 +82,16 @@ jobs:
           python -B -S handoff.py
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_live_object
+      - name: Verify recipient permissions, initial destinations and secondary outcomes
+        run: |
+          cd authority29
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          cd ../../outside_outcomes/independent29
+          python -B -S -m unittest test_elastic_check
+          python -B -S elastic_check.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_authority
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
