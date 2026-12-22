@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_control_input.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
       - "analyses/article_chain_20261221/outside_outcomes/shimmer33/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_link_public/agent_task_context/**"
@@ -20,6 +21,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_control_input.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
       - "analyses/article_chain_20261221/outside_outcomes/shimmer33/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_link_public/agent_task_context/**"
@@ -144,6 +146,7 @@ jobs:
           python -B -S shimmer_check.py
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_intake workflow_phase_link_public.agent_task_context.test_audit
+          python -B -S -m unittest workflow_phase_review.test_task_control_input
           python -B -S -m workflow_phase_link_public.agent_task_context.audit
       - name: Verify the two paired requester and receiver archives
         run: |
