@@ -294,8 +294,11 @@ class ServiceFrames:
             for root, value in item.frame.rows:
                 claims = self.root_claims.setdefault(root, {})
                 claims.setdefault((item.kind, value), item.evidence_id)
-        if item.kind in (lineage.DISPATCH, lineage.RUNTIME) and item.frame.complete:
-            remember(('operation-origin', version, item.kind), item.frame.rows)
+        if item.kind in (lineage.DISPATCH, lineage.RUNTIME):
+            if item.frame.complete:
+                remember(('operation-origin', version, item.kind), item.frame.rows)
+            # A partial cut cannot establish the full origin, but each
+            # reported edge still commits its root and invocation identity.
             for root, (ident, _, _) in item.frame.rows:
                 remember(('single-root', root), version)
                 remember(('invocation', item.kind, ident), root)
