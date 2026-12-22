@@ -49,6 +49,13 @@ jobs:
       - run: python -B -S history_control.py
       - run: python -B -S audit_command.py
       - run: python -B -S audit_parent.py
+      - name: Verify the two passive worker trials and their strict timing checks
+        run: |
+          cd enrollment
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_enrollment
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
