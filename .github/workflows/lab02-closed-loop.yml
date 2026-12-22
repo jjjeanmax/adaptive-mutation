@@ -1,0 +1,29 @@
+name: lab02-closed-loop
+on:
+  push:
+    paths:
+      - "analyses/article_chain_20261221/closed_loop/**"
+      - "analyses/article_chain_20261221/paired_outcomes.py"
+      - ".github/workflows/lab02-closed-loop.yml"
+  pull_request:
+    paths:
+      - "analyses/article_chain_20261221/closed_loop/**"
+      - "analyses/article_chain_20261221/paired_outcomes.py"
+      - ".github/workflows/lab02-closed-loop.yml"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: analyses/article_chain_20261221/closed_loop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -B -S -m unittest discover
+      - run: python -B -S verify.py
+      - run: python -B -S audit_contrast.py

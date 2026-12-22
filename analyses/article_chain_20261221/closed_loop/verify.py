@@ -20,21 +20,21 @@ def check(ok):
         raise ValueError('inconsistent endpoint, schedule, decision or result')
 
 
-def read():
-    folder=c.HERE/'measured'
+def read(folder=c.HERE/'measured', index_sha=INDEX, pin=COMMITMENT,
+         plan=c.PLAN, code=c.pins, allocation=schedule):
     raw=(folder/'index.json').read_bytes()
-    check(c.digest(raw)==INDEX)
+    check(c.digest(raw)==index_sha)
     index=json.loads(raw)
     data={}
     for name,pin in index.items():
         raw=(folder/name).read_bytes()
         check(c.digest(raw)==pin)
         data[name.split('.')[0]]=json.loads(raw) if name.endswith('.json') else list(map(json.loads,raw.splitlines()))
-    check(data['public']['pin']==index['truth.jsonl']==COMMITMENT)
-    check(data['public']['plan']==c.PLAN and data['public']['code']==c.pins())
+    check(data['public']['pin']==index['truth.jsonl']==pin)
+    check(data['public']['plan']==plan and data['public']['code']==code())
     check(data['frozen']['pins']=={k:index[k+'.jsonl'] for k in ('calls','forecasts','decisions')})
-    check(data['source'][0]=={'plan':COMMITMENT})
-    check(list(schedule(data['truth'][0]['seed']))==data['truth'][1:])
+    check(data['source'][0]=={'plan':pin})
+    check(list(allocation(data['truth'][0]['seed']))==data['truth'][1:])
     for name,n in dict(truth=161,forecasts=160,decisions=160,calls=1940,
                        service=1120,recorder=640,source=181).items():
         check(len(data[name])==n)
@@ -82,7 +82,7 @@ def outcome(rows,op,start):
                 elapsed=end,goal_ns=complete_at)
 
 
-def reconcile(data):
+def reconcile(data, select_rule=select):
     calls=iter(data['calls'])
     streams={k:iter(data[k][int(k=='source'):]) for k in c.PEERS}
     clocks=Counter()
@@ -125,7 +125,7 @@ def reconcile(data):
         if arm=='oracle':
             oracle=take('source','oracle')['reply']['answer']['q']
             check(oracle==ref['reference'])
-        action=select(arm,prev_answer,ref['seed'],oracle)
+        action=select_rule(arm,prev_answer,ref['seed'],oracle)
         fresh=take('service','check')
         check(fresh['reply']['answer']==dict(version=1,active=True,latency=info['latency']))
         check(previous<=decision['at'])
@@ -156,7 +156,7 @@ def reconcile(data):
     check(all(next(it,None) is None for it in streams.values()))
 
 
-def summary(rows):
+def summary(rows,policies=ARMS):
     groups=defaultdict(Counter)
     forecast=defaultdict(Counter)
     arms=defaultdict(dict)
@@ -187,11 +187,11 @@ def summary(rows):
     for side in ('extra','ordinary'):
         side_report[side]={a:dict(stats=groups[a,side],
                                  vs_no_phase=paired(arms[a,side],arms['PI_obs',side]))
-                           for a in ARMS}
+                           for a in policies}
     both={arm:{i:joint(1-arms[arm,'ordinary'][i] if arms[arm,'ordinary'][i] is not None else None,
-                            arms[arm,'extra'][i]) for i in range(10)} for arm in ARMS}
+                            arms[arm,'extra'][i]) for i in range(10)} for arm in policies}
     return dict(phases=primary,by_side=side_report,forecast=forecast,
-                both_tasks_vs_no_phase={a:paired(both[a],both['PI_obs']) for a in ARMS},
+                both_tasks_vs_no_phase={a:paired(both[a],both['PI_obs']) for a in policies},
                 maximum_ns={k:max(r[k] for r in rows) for k in
                             ('issue','received','committed','elapsed','checked_age','peak')},
                 tasks=[r for r in rows if r['policy']=='PI_phase'])
