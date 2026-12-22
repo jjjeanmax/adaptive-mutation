@@ -1,0 +1,205 @@
+{
+  "by_mode": {
+    "mistake": {
+      "after": {
+        "disjoint_q0_additional_pairs": 79,
+        "groups": 94,
+        "groups_mixing_q0_and_additional": 52,
+        "groups_with_all_roles": 0,
+        "max_correct": 245,
+        "min_errors": 79,
+        "mixed_groups": 52,
+        "operations_in_mixed_groups": 231
+      },
+      "before": {
+        "disjoint_q0_additional_pairs": 95,
+        "groups": 48,
+        "groups_mixing_q0_and_additional": 40,
+        "groups_with_all_roles": 33,
+        "max_correct": 169,
+        "min_errors": 155,
+        "mixed_groups": 46,
+        "operations_in_mixed_groups": 320
+      },
+      "gain_in_max_correct": 76,
+      "operations": 324
+    },
+    "separate": {
+      "after": {
+        "disjoint_q0_additional_pairs": 0,
+        "groups": 127,
+        "groups_mixing_q0_and_additional": 0,
+        "groups_with_all_roles": 0,
+        "max_correct": 324,
+        "min_errors": 0,
+        "mixed_groups": 0,
+        "operations_in_mixed_groups": 0
+      },
+      "before": {
+        "disjoint_q0_additional_pairs": 93,
+        "groups": 48,
+        "groups_mixing_q0_and_additional": 42,
+        "groups_with_all_roles": 34,
+        "max_correct": 167,
+        "min_errors": 157,
+        "mixed_groups": 45,
+        "operations_in_mixed_groups": 317
+      },
+      "gain_in_max_correct": 157,
+      "operations": 324
+    },
+    "shared": {
+      "after": {
+        "disjoint_q0_additional_pairs": 97,
+        "groups": 48,
+        "groups_mixing_q0_and_additional": 44,
+        "groups_with_all_roles": 35,
+        "max_correct": 167,
+        "min_errors": 157,
+        "mixed_groups": 47,
+        "operations_in_mixed_groups": 322
+      },
+      "before": {
+        "disjoint_q0_additional_pairs": 97,
+        "groups": 48,
+        "groups_mixing_q0_and_additional": 44,
+        "groups_with_all_roles": 35,
+        "max_correct": 167,
+        "min_errors": 157,
+        "mixed_groups": 47,
+        "operations_in_mixed_groups": 322
+      },
+      "gain_in_max_correct": 0,
+      "operations": 324
+    }
+  },
+  "checks": "Four logs per series: truth, grant, consumer, consumer_final. Each operation has three pages with the same change class, matched by session, task, version, operation, part and audit sequence. Both operands, their SHA-256 digests and their unsigned big-endian sum are checked against the fixed source page.",
+  "combined": {
+    "after": {
+      "disjoint_q0_additional_pairs": 264,
+      "groups": 144,
+      "groups_mixing_q0_and_additional": 105,
+      "groups_with_all_roles": 37,
+      "max_correct": 675,
+      "min_errors": 297,
+      "mixed_groups": 106,
+      "operations_in_mixed_groups": 811
+    },
+    "before": {
+      "disjoint_q0_additional_pairs": 315,
+      "groups": 48,
+      "groups_mixing_q0_and_additional": 48,
+      "groups_with_all_roles": 48,
+      "max_correct": 427,
+      "min_errors": 545,
+      "mixed_groups": 48,
+      "operations_in_mixed_groups": 972
+    },
+    "gain_in_max_correct": 248,
+    "operations": 972
+  },
+  "diagnostic": "Separate majority lookup for each feature set fitted only on separate. Priority q0, q3, q5 for ties and q0 for unseen inputs. Separate is in-sample, other modes are evaluated with frozen maps. This is not the primary phase estimator.",
+  "empirical": "Descriptive maximum correct single labels is the sum of largest role counts by feature group. A mixed group contains at least two distinct roles. Pooled groups are constructed from scratch across all three series without a series indicator.",
+  "features": "Before: two ordered pairs and active index. Page two and input bytes are constant. After: add both sorted second-page fingerprints. Identifiers, mode and roles omitted.",
+  "frozen_majority": {
+    "mistake": {
+      "after_correct": 207,
+      "after_only_correct": 138,
+      "after_unseen": 41,
+      "before_correct": 99,
+      "before_only_correct": 30,
+      "before_unseen": 0,
+      "gain_in_correct": 108,
+      "operations": 324
+    },
+    "separate": {
+      "after_correct": 324,
+      "after_only_correct": 157,
+      "after_unseen": 0,
+      "before_correct": 167,
+      "before_only_correct": 0,
+      "before_unseen": 0,
+      "gain_in_correct": 157,
+      "operations": 324
+    },
+    "shared": {
+      "after_correct": 108,
+      "after_only_correct": 53,
+      "after_unseen": 25,
+      "before_correct": 113,
+      "before_only_correct": 58,
+      "before_unseen": 0,
+      "gain_in_correct": -5,
+      "operations": 324
+    }
+  },
+  "index_sha256": "433b032b775cf8457210a5e4946db7bb10ec9e355d1980179496302b3e8ae673",
+  "observed_by_role": {
+    "mistake": {
+      "q0": {
+        "identifier_switched": 47,
+        "operations": 108,
+        "unchanged": 0,
+        "value_switched": 61
+      },
+      "q3": {
+        "identifier_switched": 108,
+        "operations": 108,
+        "unchanged": 0,
+        "value_switched": 0
+      },
+      "q5": {
+        "identifier_switched": 0,
+        "operations": 108,
+        "unchanged": 0,
+        "value_switched": 108
+      }
+    },
+    "separate": {
+      "q0": {
+        "identifier_switched": 0,
+        "operations": 108,
+        "unchanged": 108,
+        "value_switched": 0
+      },
+      "q3": {
+        "identifier_switched": 108,
+        "operations": 108,
+        "unchanged": 0,
+        "value_switched": 0
+      },
+      "q5": {
+        "identifier_switched": 0,
+        "operations": 108,
+        "unchanged": 0,
+        "value_switched": 108
+      }
+    },
+    "shared": {
+      "q0": {
+        "identifier_switched": 0,
+        "operations": 108,
+        "unchanged": 108,
+        "value_switched": 0
+      },
+      "q3": {
+        "identifier_switched": 0,
+        "operations": 108,
+        "unchanged": 108,
+        "value_switched": 0
+      },
+      "q5": {
+        "identifier_switched": 0,
+        "operations": 108,
+        "unchanged": 108,
+        "value_switched": 0
+      }
+    }
+  },
+  "operations": 972,
+  "plan": "1fae68590b7fca305576dee7e3315531c8188692",
+  "primary_step": 2,
+  "scope": "Synthetic assignment and secondary use only. No timestamps across guests, decision latencies, attack labels or independently adjudicated outcomes.",
+  "verified_digests": 5832,
+  "verified_sums": 2916
+}
