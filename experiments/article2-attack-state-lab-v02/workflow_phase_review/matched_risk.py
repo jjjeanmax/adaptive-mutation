@@ -168,6 +168,9 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                               wrong=len(prediction) == 1 and prediction != [phase],
                               ambiguous=len(prediction) > 1, empty=row is not None and not prediction,
                               excluded=row is not None and phase not in prediction)
+                # Counter.update on its first dictionary preserves booleans.
+                # A one-tick cell must still export integer counts in JSON.
+                values = {k:int(v) for k,v in values.items()}
                 phases[phase].update(values)
                 if groups[group] == 'autonomous_incident' and context == 'incident' and phase != 'q0':
                     incidents[group][phase].update(values)

@@ -1,6 +1,7 @@
 """Additional same-input, same-use controls for the prospective shared-file cohort."""
 from collections import Counter, defaultdict
 
+from . import task_lineage
 from .task_secondary import RETURN_FIELDS, SECONDARY_RESULTS
 from .task_service import REQUEST, RESULT
 
@@ -16,11 +17,23 @@ def use_signature(observer, token, snapshot, remaining):
             or observer.register is None or observer.register.latest is None):
         return None
     frames = state.latest
-    for kind in (REQUEST,RESULT,RETURN_FIELDS,SECONDARY_RESULTS):
+    kinds = (REQUEST,RESULT,RETURN_FIELDS,SECONDARY_RESULTS)
+    if state.linked:
+        # A reported use alone cannot establish equivalence in the linked cohort.
+        registration = observer.register.latest.registration
+        if registration.token != token:
+            return None
+        kinds += (task_lineage.AUDIT,)
+    for kind in kinds:
         event = frames.get(kind)
         if (event is None or not event.frame.complete or event.work_token!=token
                 or event.start_ns!=snapshot or event.end_ns<=observer.last_tick):
             return None
+        if state.linked and (event.execution_version != registration.version
+                             or event.binding != observer.key[:5] or event.available_ns >= observer.last_tick):
+            return None
+    if state.linked and not task_lineage.corroborated(frames):
+        return None
     calls = frames[REQUEST].frame.rows
     if len(calls)!=1:
         return None
@@ -85,7 +98,23 @@ def audit_use(controls, comparable, incidents, membership, groups, labels):
         for p,other in (('q3','q5'),('q5','q3')):
             matched[p] += min(counts[p], max(0,counts['q0']-counts[other]))
     slots = {k:targets[g] for k,g in ordinary.items() if g in targets}
+    # A single snapshot can cover several ticks. Show the unit counts on
+    # common support without treating any of these units as independent.
+    units = {p:dict(tasks=set(), operations=set(), snapshots=set()) for p in ('q0','q3','q5')}
+    for key, samples in controls.samples.items():
+        for tick, snapshot, operation, signature in samples:
+            slot = key, tick
+            if slot in slots:
+                phase = 'q0'
+            elif slot in incidents and (key[3],signature,controls.uses.get(slot)) in targets:
+                phase = next(p for start,end,_,p,_ in labels[key] if start<=tick<end)
+            else:
+                continue
+            units[phase]['tasks'].add(key)
+            units[phase]['operations'].add(operation)
+            units[phase]['snapshots'].add((operation,snapshot))
     return slots, dict(patterns_with_ordinary_and_incident=len(targets),
+                       common_support_units={p:{k:len(s) for k,s in cell.items()} for p,cell in units.items()},
                        ticks={p:dict(total=totals[p], identified=found[p], unavailable=totals[p]-found[p])
                               for p in ('q0','q3','q5')},
                        guaranteed_disjoint_matches={p:matched[p] for p in ('q3','q5')})

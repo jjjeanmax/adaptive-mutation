@@ -153,6 +153,9 @@ class ServiceFrames:
         self.range_by_version = {}
         self.observed = {}
         self.registers = {}
+        # A ledger may mention a different or a future invocation. Remember
+        # positive claims by root across versions, but never use them as a grant.
+        self.root_claims = {}
 
     def receive(self, item):
         version, token, stamp = item.execution_version, item.work_token, item.start_ns
@@ -164,6 +167,10 @@ class ServiceFrames:
                 self.conflicts.update((ref, item.evidence_id))
 
         remember(('cut', item.kind, stamp), (version, item.frame))
+        if self.linked and item.kind in (lineage.ORDERS, lineage.ANCHORS):
+            for root, value in item.frame.rows:
+                claims = self.root_claims.setdefault(root, {})
+                claims.setdefault((item.kind, value), item.evidence_id)
         if item.kind in (lineage.DISPATCH, lineage.RUNTIME) and item.frame.complete:
             remember(('operation-origin', version, item.kind), item.frame.rows)
             for root, (ident, _, _) in item.frame.rows:

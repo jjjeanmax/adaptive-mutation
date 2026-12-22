@@ -16,6 +16,7 @@ task_mandate task_product task_receiver task_replay task_secondary task_service 
 task_support task_usage test_external_gate test_joint_controls test_primary_records
 test_secondary_flow test_service_queue test_task_archive test_task_service transition_endpoint
 usage_stream test_task_lineage test_attribution_origins test_lineage_receipt
+incident_requirements test_incident_requirements test_incident_gate
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
@@ -24,6 +25,7 @@ workflow_queue_v2/stream
 """.split()
 DOCUMENTS = """
 JOINT_VALIDATION PRIMARY_RECORDS EXTERNAL_PHASE_PROTOCOL TRANSITION_PROTOCOL LINEAGE_VALIDATION
+INCIDENT_VALIDATION
 """.split()
 
 

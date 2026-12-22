@@ -92,6 +92,17 @@ def refine(row, state, register, receipt, queue):
                    valid_until_ns=None, work_evidence_used=False)
         return
     status = resolve(frames, register.latest.start_ns)
+    if status in ('ordered', 'linked'):
+        # The selected root occurs in both execution edges and one fresh
+        # ledger. Prior positive claims may contradict this selection, even
+        # when received late or as part of an incomplete, older version.
+        root, = dict(frames[DISPATCH].frame.rows)
+        history = state.root_claims[root]
+        if len(history) > 1:
+            status = 'conflict'
+            row['evidence_ids'] = sorted(set(row['evidence_ids']) | set(history.values()))
+            row['context_only_evidence_ids'] = sorted(
+                set(row['context_only_evidence_ids']) | set(history.values()))
     row['lineage_status'] = status
     parents = {k:row['service_evidence'].pop(k) for k in sorted(PARENTS)}
     row['lineage_evidence'] = parents

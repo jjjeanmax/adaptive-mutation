@@ -1,12 +1,12 @@
-"""Owner-side /7 and /8 aggregate. No network, captures, task IDs or individual timestamps in the output."""
+"""Owner-side /7 to /9 aggregate. No network, captures, task IDs or individual timestamps in the output."""
 import argparse
 import json
 from pathlib import Path
 import re
 import sys
 
-from .external_gate import JOINT_PROFILES, prepare, score
-from .evaluate import PHASES, anchored, parse, pinned, require
+from .external_gate import JOINT_PROFILES, INCIDENT_PROFILE, prepare, score
+from .evaluate import PHASES, anchored, natural, parse, pinned, require
 
 
 def counts(row):
@@ -27,12 +27,25 @@ def aggregate(report):
                   phases={p:counts(dict(report['per_phase'][p]['combined'],
                                         known_phase_ticks=report['per_phase'][p]['known_phase_ticks']))
                           for p in PHASES})
+    if report['plan_profile'] == INCIDENT_PROFILE:
+        group = report['group_audit']
+        fields = ('incident_groups', 'control_groups', 'incident_phase_cells', 'ordinary_cells',
+                  'same_scope_cells', 'transition_groups', 'unknown_phase_ticks', 'failed_cells',
+                  'unresolved_cells', 'missing_cells')
+        require(all(natural(group.get(field)) for field in fields), 'invalid anonymous cell counts')
+        result['group_audit'] = {field: group[field] for field in fields}
     if report.get('matched_risk'):
         routine = report['matched_risk']['matched_q0']
         use = routine['same_secondary_use']
         result['ordinary_same_file'] = counts(routine['all'])
         result['ordinary_same_use'] = {p:counts(use['ordinary_by_phase'][p]) for p in ('q3','q5')}
         result['guaranteed_pairs'] = {p:use['guaranteed_disjoint_matches'][p] for p in ('q3','q5')}
+        if report['plan_profile'] == INCIDENT_PROFILE:
+            units = use['common_support_units']
+            fields = ('tasks','operations','snapshots')
+            require(all(natural(units[p][k]) for p in ('q0','q3','q5') for k in fields),
+                    'invalid support counts')
+            result['common_support_units'] = {p:{k:units[p][k] for k in fields} for p in ('q0','q3','q5')}
     if report.get('incident_transitions'):
         events = report['incident_transitions']['all']
         result['transitions'] = dict(n=events['transitions'],confirmed=events['combined']['confirmed'])
@@ -45,7 +58,10 @@ def check(root, method, seals):
     require(len(seals)==6 and all(re.fullmatch(r'[0-9a-f]{64}',s) for s in seals),'missing seals')
     plan = prepare(parse(pinned(anchored(root,'external_plan.json'),seals[0])))
     require(plan['profile'] in JOINT_PROFILES and plan['method_commit']==method,'unregistered method')
-    return aggregate(score(root,*seals))
+    report = score(root,*seals)
+    if report.get('status') == 'not_evaluable' and report.get('known_phase_ticks') is None:
+        return dict(status='not_evaluable', invalid_submission=True)
+    return aggregate(report)
 
 
 if __name__=='__main__':

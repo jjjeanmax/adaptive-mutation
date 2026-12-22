@@ -212,3 +212,50 @@ class LineageReceiptTests(TestCase):
                     self.assertEqual(stats['supported_at_tick'],supported)
             edge['body']['binding'][4] = 'different-clock'
             self.assertEqual(audit_report(initial,latest,[([edge],13)])['outcomes'],{'ambiguous_root':1})
+
+
+class LineageUseControlTests(TestCase):
+    def test_only_a_complete_current_audit_confirms_the_same_use(self):
+        from .matched_controls import QueueControls
+
+        for phase in ('q0','q3','q5'):
+            for fault in ('valid','missing','partial','other_cut','expired','late','token','version','binding'):
+                with self.subTest(phase=phase,fault=fault):
+                    observer = TaskPhaseObserver(KEY,SOURCES,measured_work=True)
+                    fixture.feed(observer,fixture.sample(phase))
+                    row = observer.decide(10)
+                    frames = observer.services.latest
+                    audit = frames.pop(link.AUDIT)
+                    changes = {
+                        'valid':{}, 'partial':dict(frame=replace(audit.frame,complete=False)),
+                        'other_cut':dict(start_ns=8), 'expired':dict(end_ns=10),
+                        'late':dict(available_ns=10), 'token':dict(work_token='foreign'),
+                        'version':dict(execution_version=2), 'binding':dict(binding=(*KEY[:4],'other')),
+                    }
+                    if fault!='missing':
+                        frames[link.AUDIT] = replace(audit,**changes[fault])
+                    controls = QueueControls(session_wide=True)
+                    controls.observe(observer,row)
+                    self.assertEqual(len(controls.samples[KEY]),1)
+                    self.assertEqual(bool(controls.uses[KEY,10]),fault=='valid')
+
+    def test_contradiction_removes_only_the_unconfirmed_pair(self):
+        for task,version,other,phase in [('first',3,'q5','q3'),('control',2,'q3','q5')]:
+            with self.subTest(task=task):
+                def contradictory(series):
+                    batch = fixture.linked(series)
+                    audit = fixture.find(batch,'audit')
+                    if (audit['task_id'],audit['operation_version'])==(task,version):
+                        audit['items'] = fixture.find(fixture.sample(other,version),'audit')['items']
+                    return batch
+
+                helper = fixture.flow.SecondaryFlowTests()
+                self.addCleanup(helper.doCleanups)
+                trial = helper.build_archive(registry=SOURCES,transform=contradictory,profile=link.PROFILE)
+                report = trial.score()
+                self.assertEqual(report['status'],'not_evaluable')
+                self.assertIn(phase+':no_same_use_control',report['missing'])
+                self.assertEqual(report['control_matching']['summary']['max_matched_ticks'],2)
+                use = report['matched_risk']['matched_q0']['same_secondary_use']
+                self.assertEqual(use['guaranteed_disjoint_matches'],{other:1,phase:0})
+                self.assertEqual(use['ticks']['q0' if task=='control' else phase]['unavailable'],1)

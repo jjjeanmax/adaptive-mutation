@@ -13,12 +13,13 @@ from .joint_controls import compare_joint
 from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, read_observation, source_alias, validate_sources
 from .task_secondary import SECONDARY_INPUTS
-from .task_lineage import CHANNELS, DISPATCH, RUNTIME, PROFILE as LINEAGE_USE_PROFILE
+from .task_lineage import CHANNELS, DISPATCH, RUNTIME, ORDERS, ANCHORS, PROFILE as LINEAGE_USE_PROFILE
 from .task_stream import WORK_VERSION, decisions
 from .transition_endpoint import transition_report
 from .receipt_work import receipt_work_report
 from .matched_risk import audit_matched_controls, MIN_CURRENT, MAX_EXCLUSION
 from . import primary_records
+from .incident_requirements import assess as assess_incidents
 
 
 PROFILE = 'Lab02-prospective-external-phase-test/1'
@@ -28,7 +29,9 @@ TRANSITION_PROFILE = 'Lab02-prospective-external-phase-test/4'
 LINEAGE_PROFILE = 'Lab02-prospective-external-phase-test/5'
 SUBGROUP_PROFILE = 'Lab02-prospective-external-phase-test/6'
 JOINT_PROFILE = 'Lab02-prospective-external-phase-test/7'
-JOINT_PROFILES = (JOINT_PROFILE, LINEAGE_USE_PROFILE)
+INCIDENT_PROFILE = 'Lab02-prospective-external-phase-test/9'
+INVOCATION_PROFILES = (LINEAGE_USE_PROFILE, INCIDENT_PROFILE)
+JOINT_PROFILES = (JOINT_PROFILE, *INVOCATION_PROFILES)
 RISK_PROFILES = (SUBGROUP_PROFILE, *JOINT_PROFILES)
 LINEAGE_PROFILES = (LINEAGE_PROFILE, *RISK_PROFILES)
 TRANSITION_PROFILES = (TRANSITION_PROFILE, *LINEAGE_PROFILES)
@@ -170,6 +173,19 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
                 failed.append(phase + ':' + metric)
             elif not matches_fraction(worst, n, boundary, minimum=minimum):
                 unresolved.append(phase + ':' + metric)
+    additional = {}
+    if plan['profile'] == INCIDENT_PROFILE:
+        checks = assess_incidents(endpoint, plan, matched_risk, incident_transitions)
+        additional['group_audit'] = checks['summary']
+        reasons.extend(checks['missing'])
+        failed.extend(checks['failed'])
+        unresolved.extend(checks['unresolved'])
+        # A single pair per class does not cover the rest of the demand.
+        use = (matched_risk or {}).get('matched_q0', {}).get('same_secondary_use', {})
+        for p in ('q3', 'q5'):
+            required = endpoint['per_phase'][p]['known_phase_ticks']
+            if not required or use.get('guaranteed_disjoint_matches', {}).get(p) != required:
+                reasons.append(p + ':incomplete_same_use_matching')
     if reasons:
         status = 'not_evaluable'
     elif failed:
@@ -178,7 +194,7 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
         status = 'not_evaluable'
     else:
         status = 'observed_cohort_meets_criteria'
-    return {'status': status, 'missing': reasons, 'failed_observed_endpoints': failed,
+    return {**additional, 'status': status, 'missing': reasons, 'failed_observed_endpoints': failed,
             'plan_profile': plan['profile'], 'primary_delivery_endpoint': primary,
             'endpoints_indeterminate_due_to_missing_receipts': unresolved,
             'known_phase_ticks': known, 'unknown_phase_ticks': unknown,
@@ -264,22 +280,26 @@ def registered_sources(raw, online_ids=None, *, profile=None):
     kinds = {k for policy in sources.values() for k in policy['kinds']}
     require((kinds & SECONDARY_INPUTS) == (SECONDARY_INPUTS if profile in JOINT_PROFILES else set()),
             'joint file sources require both channels and a joint profile')
-    require(kinds & CHANNELS == (CHANNELS if profile == LINEAGE_USE_PROFILE else set()),
-            'attribution sources require a complete /8 registry')
+    require(kinds & CHANNELS == (CHANNELS if profile in INVOCATION_PROFILES else set()),
+            'attribution sources require a complete /8 or /9 registry')
     require(sources and (online_ids is None or set(sources) == set(online_ids)),
             'source list differs from registration')
     return sources
 
 
-def invocation_conflict(folder, sources, observations):
-    """Audit the /8 exclusive-invocation contract on the whole sealed cohort.
+def invocation_conflict(folder, sources, observations, *, check_ledgers=False):
+    """Audit exclusive invocations and, for /9, their ledgers across the sealed cohort.
 
     This is selection of eligible archives, never a feature of an earlier
     prediction. Only execution edges bind roots. Shared ledgers may legitimately
     describe unrelated invocations, including roots from other sessions.
     """
     owners = {}
-    edge_sources = {name for name,policy in sources.items() if {DISPATCH,RUNTIME} & set(policy['kinds'])}
+    claims = defaultdict(set)
+    kinds = {DISPATCH, RUNTIME}
+    if check_ledgers:
+        kinds.update((ORDERS, ANCHORS))
+    edge_sources = {name for name,policy in sources.items() if kinds & set(policy['kinds'])}
     for ref,receipt in observations.items():
         src = receipt['source_id']
         if src not in edge_sources:
@@ -291,10 +311,18 @@ def invocation_conflict(folder, sources, observations):
                                     measured_work=True)
         except ValueError:
             return 'invalid_invocation_edge'
+        if edge.kind in (ORDERS, ANCHORS):
+            for root, value in edge.frame.rows:
+                claims[root].add((edge.kind, value))
+            continue
         owner = key,edge.work_token,edge.execution_version
         for root,_ in edge.frame.rows:
             if owners.setdefault(root,owner) != owner:
                 return 'ambiguous_invocation_root'
+    # Only relevant roots count. A shared ledger may contain unrelated rows.
+    # No time ordering across observers or domains is inferred here.
+    if any(len(claims[root]) > 1 for root in owners):
+        return 'inconsistent_invocation_ledger'
     return None
 
 
@@ -450,8 +478,8 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             events = {ref: truth['online_evidence'][ref] for ref in inputs['online_evidence']}
         else:
             events = truth['online_evidence']
-        if plan['profile'] == LINEAGE_USE_PROFILE:
-            conflict = invocation_conflict(folder,sources,events)
+        if plan['profile'] in INVOCATION_PROFILES:
+            conflict = invocation_conflict(folder,sources,events, check_ledgers=plan['profile']==INCIDENT_PROFILE)
             if conflict:
                 # With no defensible task assignment, withhold phase counts
                 # instead of reporting an apparent score for the wrong cohort.
@@ -515,6 +543,8 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             if plan['profile'] in RISK_PROFILES:
                 extra['matched_risk'].update(affects_gate_verdict=True,
                     scope='prospective_joint_file_q0' if joint else 'prospective_matched_q0')
+                if plan['profile'] == INCIDENT_PROFILE:
+                    extra['matched_risk']['same_scope_diagnostic']['affects_gate_verdict'] = True
             # Retrospective integrity check only. Never feed an owner's
             # terminal receipt back into a decision with an earlier cutoff.
             affected = [key for key, end in controls_audit.completed.items()
