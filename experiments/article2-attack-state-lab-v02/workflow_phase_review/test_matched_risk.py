@@ -3,6 +3,7 @@ from unittest import TestCase
 
 from . import external_gate as gate, test_primary_records as fixtures
 from .evaluate import binding
+from .matched_risk import ScopeComparison, _comparable
 from .relation import PHASE_REQUIREMENTS
 from .task_replay import INVENTORY, QUEUE, TaskPhaseObserver
 from .task_stream import WORK_VERSION
@@ -126,6 +127,13 @@ class MatchedRiskTests(TestCase):
             self.assertEqual(entry['all']['current_correct_count_bounds'], [n, n])
             self.assertEqual(entry['per_phase'][missing]['status'], 'not_evaluable')
         self.assertEqual(report['matched_q0']['all']['known_phase_ticks'], 2)
+        # The baseline controls use distinct resource identifiers.
+        self.assertFalse(report['same_scope_diagnostic']['affects_gate_verdict'])
+        for g,p in [('first','q3'),('second','q5')]:
+            control = report['per_incident'][g]['same_scope_q0'][p]
+            self.assertEqual(control['known_phase_ticks'],0)
+            self.assertEqual(control['unmatched_incident_ticks'],1)
+            self.assertEqual(control['status'],'not_evaluable')
 
     def test_same_code_with_different_residual_is_not_a_comparison(self):
         self._replace_controls(3, 1, 0)
@@ -183,3 +191,44 @@ class MatchedRiskTests(TestCase):
     def test_earlier_profile_does_not_acquire_new_diagnostic(self):
         result = self.case.score_cohort(profile=gate.TRANSITION_PROFILE)
         self.assertNotIn('matched_risk', result)
+
+
+class SharedScopeTests(TestCase):
+    def test_exact_scope_against_each_incident(self):
+        from .matched_controls import QueueControls
+        from collections import Counter
+
+        controls = QueueControls(session_wide=True)
+        labels, members, roles = {}, {}, {}
+        def enroll(scope, name, group, residual=1):
+            incident = group!='normal'
+            key = ('agent',name,'epoch',scope,'clock',name)
+            members[key] = group
+            roles[group] = 'autonomous_incident' if incident else 'ordinary_control'
+            labels[key] = [(1,11,'incident' if incident else 'benign','q5' if incident else 'q0',True)]
+            controls.samples[key].append((10,7,name,('B',3,residual)))
+            controls.owners[name].add(key)
+            return key
+
+        enroll('x','a','first')
+        enroll('x','b','first')
+        enroll('x','c','second')
+        enroll('y','d','third')
+        x = enroll('x','routine-x','normal')
+        y = enroll('y','routine-y','normal')
+        enroll('z','routine-z','normal')
+        enroll('x','routine-other-depth','normal',2)
+        matched, incidents = _comparable(controls,labels,members,roles)
+        self.assertEqual((len(matched),len(incidents)),(3,4))
+        scoped = ScopeComparison()
+        for (key,_),sig in incidents.items():
+            scoped.incident(members[key],'q5',key[3],sig)
+        for (key,_),data in matched.items():
+            scoped.ordinary(key[3],data,dict(ticks=1,received=1,current=key==x,excluded=key==y))
+        for group,n in [('first',2),('second',1),('third',1)]:
+            result = scoped.report(group,{'q5':Counter(ticks=n),'q3':Counter()})['q5']
+            self.assertEqual(result['known_phase_ticks'],1)
+            self.assertEqual(result['incident_ticks'],n)
+            self.assertEqual(result['matched_incident_ticks'],1)
+            self.assertEqual(result['unmatched_incident_ticks'],n-1)
+            self.assertEqual(result['status'],'criteria_not_met' if group=='third' else 'meets_targets')

@@ -1,4 +1,4 @@
-"""Descriptive subgroup endpoints after a sealed /5 replay. Never used to qualify it."""
+"""Descriptive /5 endpoints and registered /6 controls after a sealed replay."""
 from bisect import bisect_right
 from collections import Counter, defaultdict
 
@@ -39,8 +39,9 @@ def _summary(counts):
 
 def _comparable(controls, labels, membership, groups):
     """Use all ordinary ticks on common support. Never pick pairs by outcome."""
-    demand = {}
+    demand = defaultdict(set)
     candidates = {}
+    incident_slots = {}
     for key, samples in controls.samples.items():
         epochs = labels.get(key, [])
         starts = [item[0] for item in epochs]
@@ -56,8 +57,50 @@ def _comparable(controls, labels, membership, groups):
                 candidates[key, tick] = signature
             elif (role == 'autonomous_incident' and context == 'incident'
                   and WORK_PHASES.get(phase) == signature[0]):
-                demand[signature] = phase
-    return {slot: demand[sig] for slot, sig in candidates.items() if sig in demand}
+                demand[signature].add((membership[key],phase,key[3]))
+                incident_slots[key,tick] = signature
+    comparable = {}
+    for slot, sig in candidates.items():
+        if sig not in demand:
+            continue
+        # A and B have disjoint support. Each global control counts just once.
+        matches = demand[sig]
+        comparable[slot] = (next(iter(matches))[1], sig, matches)
+    return comparable, incident_slots
+
+
+class ScopeComparison:
+    """Same published scope token, code, initial depth and remaining units.
+
+    An ordinary tick can be eligible for multiple incidents, but only once per
+    incident. This never contributes additional samples to the registered gate.
+    """
+    def __init__(self):
+        self.demand = defaultdict(Counter)
+        self.supply = defaultdict(Counter)
+        self.outcomes = defaultdict(Counter)
+
+    def incident(self, group, phase, scope, signature):
+        self.demand[group,phase][scope,signature] += 1
+
+    def ordinary(self, scope, comparison, values):
+        phase, signature, matches = comparison
+        for group, target, resource in matches:
+            if target == phase and scope == resource:
+                self.supply[group,phase][scope,signature] += 1
+                self.outcomes[group,phase].update(values)
+
+    def report(self, group, counts):
+        result = {}
+        for phase in WORK_PHASES:
+            key = group,phase
+            needed, supplied = self.demand[key], self.supply[key]
+            covered = sum((needed & supplied).values())
+            total = counts[phase]['ticks']
+            result[phase] = dict(_summary(self.outcomes[key]),
+                                 incident_ticks=total, eligible_incident_ticks=sum(needed.values()),
+                                 matched_incident_ticks=covered, unmatched_incident_ticks=total-covered)
+        return result
 
 
 def audit_matched_controls(controls, annotated, roster, membership, groups, records, truth,
@@ -72,7 +115,8 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
     rows = {(binding(r, task_bound=True), r['tick_ns']): r for r in records}
     arrivals = receiver_index(receiver, policy, rows, truth, timing, task_bound=True, strict_stream=True)
     labels = {key: continuous_labels(sorted(values)) for key, values in annotated.items()}
-    comparable = _comparable(controls, labels, membership, groups)
+    comparable, incident_slots = _comparable(controls, labels, membership, groups)
+    scoped = ScopeComparison()
     phases = defaultdict(Counter)
     incidents = defaultdict(lambda: defaultdict(Counter))
     ordinary = defaultdict(Counter)
@@ -104,12 +148,17 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                 if groups[group] == 'autonomous_incident' and context == 'incident' and phase != 'q0':
                     incidents[group][phase].update(values)
                     incidents[group]['all'].update(values)
+                if (key, tick) in incident_slots:
+                    scoped.incident(group, phase, key[3], incident_slots[key,tick])
                 if (key, tick) in comparable:
-                    ordinary[comparable[key, tick]].update(values)
+                    comparison = comparable[key, tick]
+                    ordinary[comparison[0]].update(values)
                     ordinary['all'].update(values)
+                    scoped.ordinary(key[3], comparison, values)
 
     per_phase = {p: _summary(phases[p]) for p in PHASES}
     per_incident = {g: dict(all=_summary(incidents[g]['all']),
+                            same_scope_q0=scoped.report(g, incidents[g]),
                             per_phase={p: _summary(incidents[g][p]) for p in PHASES if p != 'q0'})
                     for g, role in groups.items() if role == 'autonomous_incident'}
     controls_by_phase = {p: dict(_summary(ordinary[p]), code=code,
@@ -127,4 +176,6 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
         status = 'meets_targets'
     return dict(status=status, scope='descriptive_combined_arm_only', affects_gate_verdict=False,
                 min_current_correct_fraction=list(MIN_CURRENT), max_truth_exclusion_fraction=list(MAX_EXCLUSION),
-                per_phase=per_phase, per_incident=per_incident, matched_q0=matched)
+                per_phase=per_phase, per_incident=per_incident, matched_q0=matched,
+                same_scope_diagnostic=dict(affects_gate_verdict=False,
+                    scope_field='binding[3]', shared_controls_across_incidents=True))
