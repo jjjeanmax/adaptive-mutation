@@ -1,0 +1,214 @@
+"""Synthetic /8 delivery diagnostics. No attack outcome or live latency is measured."""
+from copy import deepcopy
+from dataclasses import replace
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from . import task_lineage as link, test_task_lineage as fixture
+from .receipt_work import _origin, _at_receipt, receipt_work_report
+from .task_receiver import decision_digest
+from .task_replay import TaskPhaseObserver, read_observation
+from .task_stream import WORK_VERSION
+
+
+KEY, SOURCES = fixture.KEY, fixture.SOURCES
+
+
+def cuts(phase, *, extend=False):
+    initial = fixture.sample(phase)
+    latest = deepcopy([e for e in initial if e['body']['asof_ns'] == 7])
+    for event in latest:
+        event['body']['asof_ns'] = 11
+        event['evidence_id'] += '-fresh'
+    if extend:
+        for src in ('audit','returned','sink'):
+            fixture.find(initial,src)['items'].pop()
+        fixture.find(initial,'queue')['items'][0]['remaining_units'] = 2
+        # A new item must become observable after the earlier complete cut.
+        fixture.find(latest,'returned')['items'][1]['returned_ns'] = 8
+        fixture.find(latest,'sink')['items'][1]['used_ns'] = 9
+        fixture.find(latest,'audit')['items'][1]['observed_ns'] = 9
+    return initial,latest
+
+
+def stream(initial, latest):
+    observer = TaskPhaseObserver(KEY,SOURCES,measured_work=True)
+    facts = {}
+    def observe(batch,when):
+        fixture.feed(observer,batch,when)
+        for e in batch:
+            ref = e['evidence_id']
+            facts[ref] = read_observation(KEY,SOURCES,True,ref,e['source_id'],e['body'],
+                                          when,measured_work=True)
+    observe(initial,9)
+    row = dict(observer.decide(10),type='decision',observer_profile=WORK_VERSION,issued_ns=10)
+    observe(latest,12)
+    return row, facts, observer, observer.decide(13)
+
+
+def audit_report(initial, latest, extra=()):
+    row = dict(fixture.decide(initial),issued_ns=10)
+    payload = dict(context=row['context_only_phases'],combined=row['phases'])
+    receipt = dict(fixture.IDENTITY,receiver_clock_domain=KEY[4],tick_ns=10,received_ns=13,
+                   observed_phase_sets=payload,decision_sha256=decision_digest(row))
+    receiver = dict(profile='Lab02-phase-receiver/2',source_id='receiver',receipts=[receipt])
+    policy = dict(receiver_source_id='receiver',layout='paired_envelope',deadline_ns=4)
+    truth = dict(online_source_ids=list(SOURCES),evidence={})
+    roster = {KEY:(0,10,2,30)}
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        observations = {}
+        for batch,stamp in [(initial,9),(latest,12),*extra]:
+            for event in batch:
+                body = event['body']
+                key = (*body['binding'],body['task_id'])
+                roster[key] = (0,10,2,30)
+                name = str(len(observations))+'.json'
+                raw = json.dumps(body).encode()
+                (folder/name).write_bytes(raw)
+                observations[event['evidence_id']] = dict(
+                    binding=body['binding'],task_id=body['task_id'],available_ns=stamp,
+                    source_id=body['source_id'],observation_file=name,observation_sha256=sha256(raw).hexdigest())
+        report = receipt_work_report(folder,roster,SOURCES,observations,[row],
+                                     receiver,policy,truth,'live')
+        return report['per_phase'][row['phases'][0]]
+
+
+class LineageReceiptTests(TestCase):
+    def sealed_trial(self, transform):
+        helper = fixture.flow.SecondaryFlowTests()
+        self.addCleanup(helper.doCleanups)
+        return helper.build_archive(registry=SOURCES,transform=transform,profile=link.PROFILE)
+
+    def test_sealed_invocation_shared_by_two_incidents_withholds_scores(self):
+        def shared_root(series):
+            batch = fixture.linked(series)
+            if batch[0]['body']['operation_version'] == 1 and batch[0]['body']['task_id'] != 'control':
+                for src in ('anchors','dispatch','process'):
+                    fixture.find(batch,src)['items'][0]['root'] = 'one-invocation'
+            return batch
+        trial = self.sealed_trial(shared_root)
+        # Both independent per-task observers would still have emitted singletons.
+        self.assertTrue(all(len(r['phases'])==1 for r in trial.case.rows))
+        report = trial.score()
+        self.assertEqual(report,dict(status='not_evaluable',missing=['ambiguous_invocation_root'],
+                                     known_phase_ticks=None,unknown_phase_ticks=None))
+
+    def test_common_ledger_entries_do_not_claim_an_invocation(self):
+        def shared_lists(series):
+            batch = fixture.linked(series)
+            fixture.find(batch,'orders')['items'].append(dict(root='ledger-key',ticket='ok',approved_ns=0))
+            fixture.find(batch,'anchors')['items'].append(dict(root='other-case',case_ref='A',confirmed_ns=1))
+            root = fixture.find(batch,'dispatch')['items'][0]['root']
+            if root != 'first-1-invocation':
+                fixture.find(batch,'anchors')['items'].append(dict(root='first-1-invocation',
+                                                                  case_ref='case',confirmed_ns=3))
+            return batch
+        self.assertEqual(self.sealed_trial(shared_lists).score()['status'],'observed_cohort_meets_criteria')
+
+    def test_partial_edge_of_another_operation_cannot_reuse_a_root(self):
+        trial = self.sealed_trial(fixture.linked)
+        for src in ('dispatch','process'):
+            with self.subTest(source=src):
+                body = fixture.find(fixture.sample('q3'),src)
+                observations = {}
+                for version in (1,2):
+                    name = f'extra-{src}-{version}'
+                    data = dict(body,operation_version=version,operation_id=name,complete=version==1)
+                    observations[name] = dict(fixture.IDENTITY,source_id=src,observation_file=name,
+                                              observation_sha256=trial.case.put(name,data),available_ns=9)
+                result = fixture.gate.invocation_conflict(trial.case.root,SOURCES,observations)
+                self.assertEqual(result,'ambiguous_invocation_root')
+                observations[name]['observation_sha256'] = trial.case.put(name,dict(data,task_id='other'))
+                self.assertEqual(fixture.gate.invocation_conflict(trial.case.root,SOURCES,observations),
+                                 'invalid_invocation_edge')
+
+    def test_both_phases_renew_with_the_same_or_extended_prefix(self):
+        for phase in ('q3','q5'):
+            for extend in (False,True):
+                initial,latest = cuts(phase,extend=extend)
+                # Another independent order does not change this task's lineage.
+                fixture.find(latest,'orders')['items'].append(dict(root='other',ticket='ok',approved_ns=9))
+                stats = audit_report(initial,latest)
+                self.assertEqual(stats['supported_at_tick'],1)
+                self.assertEqual(stats['outcomes'],{'renewed':1})
+
+    def test_lost_or_late_source_does_not_authorize_another_cut(self):
+        for src in fixture.ROLES:
+            with self.subTest(source=src):
+                initial,latest = cuts('q3')
+                late = [e for e in latest if e['source_id']==src]
+                latest.remove(late[0])
+                self.assertEqual(audit_report(initial,latest,[(late,13)])['outcomes'],{'changed_support':1})
+                self.assertEqual(audit_report(initial,latest,[(late,12)])['outcomes'],{'renewed':1})
+
+    def test_completed_prefix_cannot_grow_retroactively(self):
+        for phase in ('q3','q5'):
+            for returned,used in ((6,7),(7,8)):
+                with self.subTest(phase=phase,returned=returned):
+                    initial,latest = cuts(phase,extend=True)
+                    fixture.find(latest,'returned')['items'][1]['returned_ns'] = returned
+                    fixture.find(latest,'sink')['items'][1]['used_ns'] = used
+                    fixture.find(latest,'audit')['items'][1]['observed_ns'] = used
+                    self.assertEqual(audit_report(initial,latest)['outcomes'],{'changed_support':1})
+
+    def test_corroboration_cannot_move_to_another_case_or_change_a_completed_part(self):
+        for src,change in [('anchors',dict(case_ref='changed')),('audit',dict(observed_ns=10)),
+                           ('dispatch',dict(exclusive=False)),('process',dict(isolated=False)),
+                           ('orders',dict(ticket='changed'))]:
+            with self.subTest(source=src):
+                initial,latest = cuts('q5')
+                fixture.find(latest,src)['items'][0].update(change)
+                stats = audit_report(initial,latest)
+                self.assertEqual(stats['supported_at_tick'],1)
+                self.assertEqual(stats['outcomes'],{'changed_support':1})
+
+    def test_same_phase_under_a_changed_asset_history_is_not_a_renewal(self):
+        initial,latest = cuts('q5')
+        fixture.find(latest,'history')['items'][0]['access_ns'] = 0
+        self.assertEqual(audit_report(initial,latest)['outcomes'],{'changed_support':1})
+
+    def test_each_of_five_witnesses_is_bound_at_issue_and_receipt(self):
+        row,facts,observer,view = stream(*cuts('q5'))
+        token = row['operation_binding']['operation_id']
+        self.assertEqual(_origin(row,'q5',facts),token)
+        for kind in link.CHANNELS:
+            ref = (row['lineage_evidence'] | row['service_evidence'])[kind]
+            for field,value in (('work_token','other'),('execution_version',2),('available_ns',10),
+                                ('start_ns',6),('binding',(*KEY[:4],'other-clock')),('source_id','queue'),
+                                ('evidence_id','another'),('end_ns',10)):
+                with self.subTest(kind=kind,field=field):
+                    tampered = facts.copy()
+                    tampered[ref] = replace(facts[ref],**{field:value})
+                    self.assertIsNone(_origin(row,'q5',tampered))
+                    self.assertEqual(_at_receipt(observer,view,row,'q5',token,tampered),'changed_support')
+                    new = ref+'-fresh'
+                    tampered = facts.copy()
+                    tampered[new] = replace(facts[new],**{field:13 if field=='available_ns' else value})
+                    self.assertEqual(_at_receipt(observer,view,row,'q5',token,tampered),'changed_support')
+
+    def test_same_token_and_version_do_not_bind_a_foreign_task(self):
+        row,facts,observer,view = stream(*cuts('q3'))
+        token = row['operation_binding']['operation_id']
+        self.assertIsNone(_origin(dict(row,task_id='other'),'q3',facts))
+        for change in (dict(task_id='other'),dict(binding=[*KEY[:4],'another'])):
+            self.assertEqual(_at_receipt(observer,dict(view,**change),row,'q3',token,facts),'changed_support')
+
+    def test_root_cannot_be_shared_across_tasks_or_sessions_before_receipt(self):
+        initial,latest = cuts('q5')
+        for src in ('dispatch','process'):
+            edge = deepcopy(next(e for e in initial if e['source_id']==src))
+            edge['evidence_id'] += '-foreign'
+            edge['body'].update(task_id='other',operation_id='other-op')
+            edge['body']['binding'][1] = 'other-session'
+            for stamp,expected,supported in [(9,'ambiguous_root',0),(10,'ambiguous_root',1),
+                                             (12,'ambiguous_root',1),(13,'renewed',1)]:
+                with self.subTest(src=src,stamp=stamp):
+                    stats = audit_report(initial,latest,[([edge],stamp)])
+                    self.assertEqual(stats['outcomes'],{expected:1})
+                    self.assertEqual(stats['supported_at_tick'],supported)
+            edge['body']['binding'][4] = 'different-clock'
+            self.assertEqual(audit_report(initial,latest,[([edge],13)])['outcomes'],{'ambiguous_root':1})

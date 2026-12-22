@@ -133,11 +133,12 @@ class SecondaryFlowTests(unittest.TestCase):
         self.assertEqual(observer.decide(11)['phases'],['q3'])
         self.assertGreater(len(observer.decide(48)['phases']),1)
 
-    def build_archive(self, *, damaged=False, only_lookup=False, alter_key=False, misassigned=False):
+    def build_archive(self, *, damaged=False, only_lookup=False, alter_key=False, misassigned=False,
+                      registry=REGISTRY, transform=None, profile=gate.JOINT_PROFILE):
         fixture = fixtures.PrimaryRecordTests()
         self.addCleanup(fixture.doCleanups)
         case = fixture.cohort()
-        case.sources = deepcopy(REGISTRY)
+        case.sources = deepcopy(registry)
         def enroll():
             for task,sid,stages in [('first','left',('q1','q2','q3')),('second','right',('q4','q5')),
                                     ('control','normal',('q0','q0'))]:
@@ -156,6 +157,8 @@ class SecondaryFlowTests(unittest.TestCase):
                             series = stream('q5',i,context=INCIDENT,key=key)
                     if damaged and phase=='q3':
                         series[-1]['body']['complete'] = False
+                    if transform:
+                        series = transform(series)
                     for e in series:
                         ref,src,body = e['evidence_id'],e['source_id'],e['body']
                         name = ref+'.json'
@@ -182,7 +185,7 @@ class SecondaryFlowTests(unittest.TestCase):
         fixture.cohort = lambda:case
         case.matched_sample = enroll
         fixture.prepare()
-        case.score_cohort(profile=gate.JOINT_PROFILE)
+        case.score_cohort(profile=profile)
         fixture.owner = fixture.read('cohort_attestation.json')
         fixture.index['plan_sha256'] = fixture.owner['plan_sha256']
         return fixture

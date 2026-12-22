@@ -5,6 +5,7 @@ from .task_stream import WORK_VERSION
 from .task_assignment import verified
 from .task_service import FILE_CODES, RESOURCE, SERVICE
 from .task_secondary import SECONDARY_INPUTS, SECONDARY_REASON
+from . import task_lineage as lineage
 
 
 def support_blocks(row):
@@ -29,10 +30,16 @@ def support_blocks(row):
     secondary = row.get('secondary_mode') is True
     fields = {k for k in row if isinstance(k, str) and k.startswith('secondary_')}
     support = row.get('service_evidence')
+    linked = any(isinstance(k,str) and k.startswith('lineage_') for k in row)
+    if linked:
+        if not lineage.supported(row):
+            return [*blocks, 'unsupported_lineage']
+    elif type(support)==dict and lineage.CHANNELS.intersection(support):
+        return [*blocks, 'unsupported_lineage']
     if secondary:
         # One registry for all six states. Only the two file states have
         # a secondary code. A second mode must not broaden legacy evidence.
-        file_use = phase in ('q3', 'q5')
+        file_use = phase in ('q3', 'q5') or (linked and phase=='q0' and 'secondary_code' in row)
         expected_fields = {'secondary_mode', 'secondary_code'} if file_use else {'secondary_mode'}
         if (fields != expected_fields or (file_use and row.get('secondary_code') != 'B')
                 or any(k.startswith(('mandate_', 'usage')) for k in row if isinstance(k, str))):
@@ -40,6 +47,8 @@ def support_blocks(row):
         if phase != 'q0':
             reason = SECONDARY_REASON if file_use else 'paired_service_records'
             paired = True
+        elif linked:
+            paired,reason = True,'corroborated_order'
         elif any(k in row for k in ('service_evidence', 'service_cut_ns', 'service_queue_id')):
             return [*blocks, 'unsupported_secondary_mode']
     elif fields or (isinstance(support, dict) and SECONDARY_INPUTS.intersection(support)):
@@ -76,12 +85,16 @@ def support_blocks(row):
         inputs = SERVICE | {RESOURCE} if joint else SERVICE
         if secondary:
             inputs = inputs | SECONDARY_INPUTS
-        if not (phase in (PHASES[1:] if joint else ('q1', 'q2', 'q4')) and context == list(PHASES[1:])
+        if linked:
+            inputs = inputs | {lineage.AUDIT}
+        routine = linked and phase=='q0'
+        if not ((routine or phase in (PHASES[1:] if joint else ('q1', 'q2', 'q4')))
+                and context == (['q0'] if routine else list(PHASES[1:]))
                 and verified(row) and execution in context_ids and len(context_ids) >= 3
                 and execution != row['operation_binding']['evidence_id']
                 and natural(cut) and row['operation_binding']['asof_ns'] <= cut < row['tick_ns']
                 and natural(row.get('valid_until_ns')) and row['tick_ns'] < row['valid_until_ns']
-                and row.get('service_status') == 'matched' and row.get('work_evidence_used') is True
+                and row.get('service_status') == 'matched' and row.get('work_evidence_used') is (not routine)
                 and type(support) is dict and support.keys() == inputs and names(list(support.values()))
                 and names(work_ids) and sorted([*support.values(), *([queue] if joint else [])]) == sorted(work_ids)
                 and set(work_ids).isdisjoint(context_ids) and set(work_ids) | set(context_ids) == set(refs)

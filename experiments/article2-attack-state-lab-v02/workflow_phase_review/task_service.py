@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from .evaluate import names, natural, require
 from .relation import PHASES
 from .task_assignment import OPERATION, EXECUTION, verified
+from . import task_lineage as lineage
 from .task_secondary import (SECONDARY_INPUTS, SECONDARY_REASON, RETURN_FIELDS, SECONDARY_RESULTS,
                              mechanism, parse_item)
 from workflow_queue_lineage.method import TARGET_DEPTH
@@ -21,6 +22,10 @@ CONTEXTS = {'incident_exclusive_task', 'benign_exclusive_task', 'session_inciden
 def validate_registry(sources, queue_kind):
     groups = [set(p['kinds']) for p in sources.values()]
     unclassified = any(p.get('without_purpose') is True for p in sources.values())
+    linked = any(g & lineage.CHANNELS for g in groups)
+    if linked:
+        require(unclassified and any(g & SECONDARY_INPUTS for g in groups),
+                'attribution requires unclassified operations and downstream evidence')
     if not any(group & (SERVICE | {RESOURCE} | SECONDARY_INPUTS) for group in groups):
         require(not unclassified, 'a context-free registry requires service evidence')
         return
@@ -29,6 +34,8 @@ def validate_registry(sources, queue_kind):
         inputs = SERVICE | {RESOURCE, queue_kind}
     if any(group & SECONDARY_INPUTS for group in groups):
         inputs = SERVICE | {RESOURCE, queue_kind} | SECONDARY_INPUTS
+    if linked:
+        inputs = inputs | lineage.CHANNELS
     # No ready-made mechanism witnesses or fallback to an unrelated work census.
     roles = inputs | {OPERATION, EXECUTION}
     for kind in roles:
@@ -54,7 +61,9 @@ class Frame:
         kind = body['kind']
         for item in body['items']:
             require(type(item) is dict, 'invalid service entry')
-            if kind in SECONDARY_INPUTS:
+            if kind in lineage.CHANNELS:
+                key, value = lineage.parse_item(kind, item, body['asof_ns'])
+            elif kind in SECONDARY_INPUTS:
                 require(natural(body.get('asof_ns')), 'bad observation cut')
                 key, value = parse_item(kind, item, body['asof_ns'])
             elif kind == RESOURCE:
@@ -129,17 +138,21 @@ def match(calls, returns, zones, *, assets=None, scope=None, start=None):
 class ServiceFrames:
     """One current cut. A superseded or conflicted frame cannot reappear after expiry."""
 
-    def __init__(self, with_files=False, secondary=False):
+    def __init__(self, with_files=False, secondary=False, linked=False):
         self.inputs = SERVICE | {RESOURCE} if with_files else SERVICE
         self.secondary = secondary
         if secondary:
             self.inputs = self.inputs | SECONDARY_INPUTS
+        self.linked = linked
+        if linked:
+            self.inputs = self.inputs | lineage.CHANNELS
         self.latest = {}
         self.conflicts = set()
         self.tokens = {}
         self.versions = {}
         self.range_by_version = {}
         self.observed = {}
+        self.registers = {}
 
     def receive(self, item):
         version, token, stamp = item.execution_version, item.work_token, item.start_ns
@@ -151,7 +164,24 @@ class ServiceFrames:
                 self.conflicts.update((ref, item.evidence_id))
 
         remember(('cut', item.kind, stamp), (version, item.frame))
-        if item.kind in SECONDARY_INPUTS:
+        if item.kind in (lineage.DISPATCH, lineage.RUNTIME) and item.frame.complete:
+            remember(('operation-origin', version, item.kind), item.frame.rows)
+            for root, (ident, _, _) in item.frame.rows:
+                remember(('single-root', root), version)
+                remember(('invocation', item.kind, ident), root)
+        if self.linked and item.kind in (SECONDARY_INPUTS | {lineage.ORDERS,lineage.ANCHORS,lineage.AUDIT}) and item.frame.complete:
+            # Each complete register is cumulative for one operation. Check both
+            # neighbours by time, since a delayed older snapshot may arrive last.
+            rows = dict(item.frame.rows)
+            cuts = self.registers.setdefault((version,item.kind), {})
+            for other, (history, ref) in cuts.items():
+                early, late = (history, rows) if other < stamp else (rows, history)
+                timestamp = 1 if item.kind in (lineage.ORDERS,lineage.ANCHORS) else 0
+                if (not early.items() <= late.items() or
+                        any(late[k][timestamp]<=min(stamp,other) for k in late.keys()-early.keys())):
+                    self.conflicts.update((ref, item.evidence_id))
+            cuts[stamp] = rows, item.evidence_id
+        if item.kind in SECONDARY_INPUTS or item.kind == lineage.AUDIT:
             for ref, details in item.frame.rows:
                 remember(('single-file-call', version), ref[0])
                 remember(('transaction', ref[0]), (version, token))

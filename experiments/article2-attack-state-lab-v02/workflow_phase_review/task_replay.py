@@ -15,6 +15,7 @@ from .task_assignment import (EXECUTION, OPERATION, OperationRegister, Registrat
 from .task_mandate import CHECK, REVIEW, REVOCABLE as MANDATE_TYPES, Mandates, Scope, mandate_issuer
 from .task_service import RESOURCE, SERVICE, Frame, ServiceFrames, validate_registry
 from .task_secondary import SECONDARY_INPUTS
+from . import task_lineage as lineage
 from . import usage_stream as usage
 
 
@@ -53,7 +54,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
         allowed = (allowed | WORK_SOURCES | {OPERATION, EXECUTION, RESOURCE}
-                   | MANDATE_TYPES | SERVICE | usage.TYPES | SECONDARY_INPUTS)
+                   | MANDATE_TYPES | SERVICE | usage.TYPES | SECONDARY_INPUTS | lineage.CHANNELS)
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     if measured_work:
         require(distinct_sources(sources), 'overlapping task source aliases')
@@ -180,7 +181,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
         require(body.keys()==fields and names([token]) and natural(version) and version>0,
                 'expected bound field evidence without labels')
         frame = usage.Fields.parse(body)
-    if measured_work and kind in SERVICE | {RESOURCE} | SECONDARY_INPUTS:
+    if measured_work and kind in SERVICE | {RESOURCE} | SECONDARY_INPUTS | lineage.CHANNELS:
         fields.update(('operation_id', 'operation_version', 'complete', 'items'))
         frame = Frame.parse(body)
         token, version = body['operation_id'], body['operation_version']
@@ -530,7 +531,8 @@ class TaskPhaseObserver:
                          if owner else None)
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
         kinds = set().union(*(p['kinds'] for p in self.sources.values()))
-        self.services = ServiceFrames(RESOURCE in kinds, bool(kinds & SECONDARY_INPUTS)) if kinds & SERVICE else None
+        self.services = (ServiceFrames(RESOURCE in kinds, bool(kinds & SECONDARY_INPUTS),
+                                      bool(kinds & lineage.CHANNELS)) if kinds & SERVICE else None)
         self.usage = usage.UsageHistory() if kinds & usage.TYPES else None
         authority = mandate_issuer(sources) if measured_work else None
         self.mandates = (Mandates(revocable=REVIEW in sources[authority]['kinds'],
@@ -688,6 +690,8 @@ class TaskPhaseObserver:
                     if self.services.secondary:
                         result['secondary_mode'] = True
                     self.services.refine(result, self.register, receipt, active, self.queue)
+                    if self.services.linked:
+                        lineage.refine(result, self.services, self.register, receipt, self.queue)
                 if self.mandates is not None:
                     self.mandates.enforce(result, self.queue, previous_tick=previous_tick)
         return result

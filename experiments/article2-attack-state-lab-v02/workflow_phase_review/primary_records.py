@@ -13,6 +13,10 @@ from .task_replay import source_alias
 
 PROFILE = 'Lab02-primary-record-index/1'
 ROLES = ('online','context_review','phase_review')
+ATTRIBUTION_PROFILES = frozenset(f'Lab02-prospective-external-phase-test/{n}' for n in (7, 8))
+CONTEXT_KINDS = frozenset(('benign_exclusive_task','incident_exclusive_task','session_incident_notice'))
+ATTRIBUTION_KINDS = frozenset(('task_order_ledger','task_incident_anchors','task_dispatch_edge',
+                               'task_runtime_edge','task_use_audit'))
 # Shared task coordinates and document descriptors are expected across
 # independent sources. A match on these alone does not identify an event.
 METADATA = frozenset({
@@ -49,7 +53,23 @@ def _json_digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
 
 
-def _content_digests(raw):
+def _channel(event):
+    kind = event.get('kind') if isinstance(event,dict) else None
+    if not isinstance(kind,str):
+        return 'online'
+    if kind in CONTEXT_KINDS:
+        return 'task_context'
+    return kind if kind in ATTRIBUTION_KINDS else 'online'
+
+
+def _event_digest(event):
+    # Native producer names need not be the names assigned by the online adapter.
+    # Keep every other field, including binding, event time and operation version
+    # when present. In /7 the owner's registration binds context at its start time.
+    return _json_digest({k:v for k,v in event.items() if k != 'source_id'})
+
+
+def _content_digests(raw, events=None):
     """Compare whole files and complete event objects inside envelopes and lists.
 
     For fragments, ignore individual values, arrays and one-field objects.
@@ -67,19 +87,27 @@ def _content_digests(raw):
                 if not line.strip():
                     continue
                 try:
-                    yield from _objects(parse(line))
+                    yield from _objects(parse(line), events=events)
                 except (ValueError, UnicodeError, RecursionError):
                     continue
     else:
         yield whole
-        yield from _objects(data, skip_root=True)
+        yield from _objects(data, skip_root=True, events=events)
 
 
-def _objects(data, *, skip_root=False):
+def _objects(data, *, skip_root=False, events=None):
     pending = [data]
     while pending:
         value = pending.pop()
         if isinstance(value, dict):
+            if events is not None and {'binding','task_id','asof_ns','kind'} <= value.keys():
+                # Check the payload even if a copy changes the adapter's source name.
+                fingerprint = _event_digest(value)
+                yield fingerprint
+                if _channel(value) != 'online':
+                    sources = events.setdefault(fingerprint, set())
+                    if 'source_id' in value:
+                        sources.add(normalize(value['source_id']))
             if not (skip_root and value is data) and len(value) > 1 and not METADATA.issuperset(value):
                 yield _json_digest(value)
             pending.extend(value.values())
@@ -119,18 +147,35 @@ def verify(root,truth,owner,receiver):
     require(len(ids)==len(records),'ambiguous primary record identifier')
     errors = set()
     raw_roles = defaultdict(set)
+    profile = parse(pinned(anchored(root,'external_plan.json'),owner['plan_sha256']))['profile']
+    strict = profile in ATTRIBUTION_PROFILES
+    attribution = {}
+    channels = {}
+    origin_roles = defaultdict(set)
 
-    def remember(data, roles):
-        for fingerprint in _content_digests(data):
+    def remember(data, roles, events=None):
+        for fingerprint in _content_digests(data, events):
             raw_roles[fingerprint].update(roles)
 
-    origin_roles = defaultdict(set)
+    # Read the sealed observations themselves. A holder's primary index cannot
+    # reclassify activity evidence as proof of assignment or of incident linkage.
+    for ref, entry in observed.items():
+        data = pinned(anchored(root,entry['observation_file']),entry['observation_sha256'])
+        event = parse(data) if strict else None
+        channel = channels[ref] = _channel(event)
+        if channel != 'online':
+            attribution[ref] = _event_digest(event)
+        origin_roles[normalize(entry['source_id'])].add(channel)
+        remember(data, (channel,), {} if strict else None)
+        remember(pinned(anchored(root,entry['file']),entry['sha256']), (channel,))
+
     usage = defaultdict(set)
+    assigned = defaultdict(set)
     for ref,ids_for_ref in links.items():
         require(names(ids_for_ref) and ids_for_ref and set(ids_for_ref)<=records.keys(),
                 'missing or unknown primary record link')
         target = observed[ref] if ref in observed else reviewed[ref]
-        role = 'online' if ref in observed else target['kind']
+        role = channels[ref] if ref in observed else target['kind']
         for rid in ids_for_ref:
             item = records[rid]
             require(isinstance(item,dict) and set(item)=={'source_id','file','sha256','binding','task_id'},
@@ -138,17 +183,17 @@ def verify(root,truth,owner,receiver):
             require(binding(item,task_bound=True)==binding(target,task_bound=True),
                     'foreign primary task binding')
             usage[rid].add(role)
+            if ref in attribution:
+                assigned[rid].add(ref)
     require(usage.keys()==records.keys(),'unlinked primary record')
-    for origin in (*truth['online_source_ids'],receiver):
-        origin_roles[normalize(origin)].add('online')
+    for origin in truth['online_source_ids']:
+        if not origin_roles[normalize(origin)]:
+            origin_roles[normalize(origin)].add('online')
+    origin_roles[normalize(receiver)].add('online')
     for ref in reviewed.values():
         for name in ('authority','source_id'):
             origin_roles[normalize(ref[name])].add(ref['kind'])
     origin_roles[normalize(owner['source_id'])].add('holder')
-    for ref in observed.values():
-        for path, digest in [('file','sha256'),('observation_file','observation_sha256')]:
-            data = pinned(anchored(root,ref[path]),ref[digest])
-            remember(data, ('online',))
     for file, field in [('predictions.jsonl','predictions_sha256'),('receiver.json','receiver_sha256'),
                         ('observations.json','observations_sha256')]:
         data = pinned(anchored(root,file),owner[field])
@@ -158,19 +203,46 @@ def verify(root,truth,owner,receiver):
                 'roster.json','delivery_policy.json'}:
         data = anchored(root,path).read_bytes()
         remember(data, ('scored_output',))
+    confirmed = set()
+    files_for_ref = defaultdict(set)
     for rid, item in records.items():
         roles = usage[rid]
         origin_roles[normalize(item['source_id'])].update(roles)
         data = pinned(anchored(root,item['file']),item['sha256'])
         require(data.strip(),'empty primary record')
-        remember(data, roles)
+        # A canonical event may be embedded in a native envelope. Additional
+        # opaque native records are allowed but cannot establish a match.
+        events = {} if strict else None
+        remember(data, roles, events)
+        if rid in assigned:
+            files_for_ref[canonical_digest(data)].update(assigned[rid])
+        if events:
+            refs = assigned.get(rid, ())
+            for sources in events.values():
+                for source in sources:
+                    origin_roles[source].update(roles)
+            if len(refs) != 1 or events.keys() != {attribution[ref] for ref in refs}:
+                errors.add('foreign_attribution_event')
+            else:
+                confirmed.update(refs)
+    if len(confirmed) != len(attribution):
+        errors.add('missing_attribution_event')
+    if any(len(refs)>1 for refs in files_for_ref.values()):
+        errors.add('reused_attribution_record')
     if any(len(part)>1 for part in usage.values()):
         errors.add('shared_primary_record_id')
     if any(len(part)>1 for part in origin_roles.values()):
         errors.add('shared_primary_origin')
-    if any((set(ROLES) & part) and len(part)>1 for part in raw_roles.values()):
+    if any(len(part)>1 for part in raw_roles.values()):
         errors.add('shared_or_derived_primary_content')
+    report = {}
+    online_roles = set(channels.values())
+    if strict:
+        report['attribution'] = dict(required_events=len(attribution), confirmed_events=len(confirmed),
+                                     channels=len(online_roles-{'online'}))
     return dict(records=len(records),links=len(links),per_role={
-        role:sum(role in group for group in usage.values()) for role in ROLES},
+        role:sum((bool(online_roles & group) if role=='online' else role in group)
+                 for group in usage.values()) for role in ROLES},
         conflicts=sorted(errors),primary_records_sha256=owner['primary_records_sha256'],
+        **report,
         independence_basis='declared_lineage_and_local_bytes_subject_to_holder_review')

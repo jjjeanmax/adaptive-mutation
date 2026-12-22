@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULES = """
 blind_capture compare_context delivery_endpoint evaluate external_gate holder_report
 joint_controls matched_controls matched_risk primary_records receipt_work receipts relation
-secondary_controls shared_operations task_accumulation task_assignment task_changes task_fields
+secondary_controls shared_operations task_accumulation task_assignment task_changes task_fields task_lineage
 task_mandate task_product task_receiver task_replay task_secondary task_service task_stream
 task_support task_usage test_external_gate test_joint_controls test_primary_records
 test_secondary_flow test_service_queue test_task_archive test_task_service transition_endpoint
-usage_stream
+usage_stream test_task_lineage test_attribution_origins test_lineage_receipt
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
@@ -23,7 +23,7 @@ workflow_queue_lineage/method workflow_queue_v1/runtime workflow_queue_v2/operat
 workflow_queue_v2/stream
 """.split()
 DOCUMENTS = """
-JOINT_VALIDATION PRIMARY_RECORDS EXTERNAL_PHASE_PROTOCOL TRANSITION_PROTOCOL
+JOINT_VALIDATION PRIMARY_RECORDS EXTERNAL_PHASE_PROTOCOL TRANSITION_PROTOCOL LINEAGE_VALIDATION
 """.split()
 
 

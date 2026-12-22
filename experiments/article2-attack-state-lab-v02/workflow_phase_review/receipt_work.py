@@ -12,9 +12,10 @@ from .delivery_endpoint import receiver_index
 from .evaluate import anchored, binding, natural, parse, pinned
 from .matched_controls import WORK_PHASES
 from .relation import PHASE_REQUIREMENTS
-from .task_assignment import EXECUTION, OPERATION
+from . import task_lineage as lineage
+from .task_assignment import EXECUTION, OPERATION, unclassified_digest
 from .task_replay import (QUEUE, PairedWorkSnapshots, QueueCensus, TaskPhaseObserver,
-                          read_observation)
+                          read_observation, source_alias)
 from .task_secondary import SECONDARY_INPUTS, SECONDARY_REASON
 from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
@@ -22,6 +23,50 @@ from .task_support import support_blocks
 
 DISAGREEMENTS = {'task_closed', 'operation_absent', 'operation_changed',
                  'conflicting_work', 'changed_support'}
+
+
+def _linked_cut(row, facts, token):
+    """Recheck the /8 assignment and outcome on a single task's sealed facts.
+
+    read_observation validates the full key before indexing by task. Its
+    TaskObservation keeps only the five session coordinates. The registration
+    digest also binds the task, even without an assigned purpose.
+    """
+    try:
+        key = binding(row, task_bound=True)
+    except ValueError:
+        return False
+    claim = row['operation_binding']
+    version = claim['operation_version']
+    if claim['context_sha256'] != unclassified_digest(key, token, version):
+        return False
+    refs = {**row['lineage_evidence'], **row['service_evidence'],
+            OPERATION:claim['evidence_id'], EXECUTION:row['execution_evidence_id'],
+            QUEUE:row['service_queue_id']}
+    frames = {}
+    sources = set()
+    for kind,ref in refs.items():
+        event = facts.get(ref)
+        if (event is None or event.kind != kind or event.evidence_id != ref
+                or event.binding != key[:5] or event.end_ns < row['valid_until_ns']
+                or not event.start_ns <= event.available_ns < row['tick_ns']):
+            return False
+        sources.add(source_alias(event.source_id))
+        if kind == OPERATION:
+            continue
+        if event.start_ns != row['service_cut_ns']:
+            return False
+        if kind == QUEUE:
+            continue
+        if event.work_token != token or event.execution_version != version:
+            return False
+        if kind != EXECUTION:
+            if event.frame is None or not event.frame.complete:
+                return False
+            frames[kind] = event
+    return (len(sources) == len(refs) and '' not in sources
+            and lineage.resolve(frames, claim['asof_ns']) == 'linked'
+            and bool(frames[lineage.AUDIT].frame.rows) and lineage.corroborated(frames))
 
 
 def _origin(row, phase, facts):
@@ -75,6 +120,8 @@ def _origin(row, phase, facts):
     claim = row.get('operation_binding')
     if claim is not None and claim['operation_id'] != token:
         return None
+    if row.get('lineage_mode') and not _linked_cut(row, facts, token):
+        return None
     return token
 
 
@@ -127,11 +174,41 @@ def _at_receipt(observer, view, row, phase, token, facts=None):
             return 'changed_support'
         # A fresh cut may extend the completed prefix, never replace it by
         # a different transaction with the same task, version and phase.
-        for kind in SECONDARY_INPUTS:
-            prior = facts[row['service_evidence'][kind]].frame.rows
-            current = dict(facts[view['service_evidence'][kind]].frame.rows)
-            if not prior or any(current.get(key) != value for key, value in prior):
+        prior_refs, current_refs = row['service_evidence'], view['service_evidence']
+        kinds = SECONDARY_INPUTS
+        if row.get('lineage_mode') or view.get('lineage_mode') or observer.services.linked:
+            if (not row.get('lineage_mode') or not view.get('lineage_mode')
+                    or not observer.services.linked or _origin(row,phase,facts) != token
+                    or view['tick_ns'] >= row['valid_until_ns']
+                    or binding(row,task_bound=True) != observer.key
+                    or binding(view,task_bound=True) != observer.key):
                 return 'changed_support'
+            prior_refs = {**prior_refs, **row['lineage_evidence']}
+            current_refs = {**current_refs, **view['lineage_evidence']}
+            kinds = prior_refs.keys()
+            # Compare the selected references with the observer's actual
+            # renewed frames, including the independent database audit.
+            if (any(observer.services.latest.get(k) != facts[ref] for k,ref in current_refs.items())
+                    or facts[view['service_queue_id']].census != queue.census
+                    or facts[view['execution_evidence_id']] != observer.serial.receipts.get(
+                        view['operation_binding']['operation_version'])
+                    or facts[view['operation_binding']['evidence_id']] != observer.register.latest):
+                return 'changed_support'
+        for kind in kinds:
+            prior = facts[prior_refs[kind]]
+            current = facts[current_refs[kind]]
+            before, after = dict(prior.frame.rows), dict(current.frame.rows)
+            if (kind in SECONDARY_INPUTS and not before) or not before.items() <= after.items():
+                return 'changed_support'
+            if row.get('lineage_mode'):
+                if prior.source_id != current.source_id:
+                    return 'changed_support'
+                # Previously absent parts of a complete prefix cannot be
+                # inserted retrospectively, even if all observers now agree.
+                if kind in SECONDARY_INPUTS | {lineage.AUDIT, lineage.ORDERS, lineage.ANCHORS}:
+                    stamp = 1 if kind in (lineage.ORDERS, lineage.ANCHORS) else 0
+                    if any(after[k][stamp] <= prior.start_ns for k in after.keys() - before.keys()):
+                        return 'changed_support'
     return 'renewed'
 
 
@@ -145,6 +222,7 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
     rows = {(binding(row, task_bound=True), row['tick_ns']): row for row in records}
     arrivals = receiver_index(receiver, policy, rows, truth, timing, task_bound=True, strict_stream=True)
     events, facts, owners = defaultdict(list), defaultdict(dict), defaultdict(dict)
+    invocations = defaultdict(dict)
     for ref, receipt in observations.items():
         key = binding(receipt, task_bound=True)
         stamp = receipt['available_ns']
@@ -166,6 +244,13 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         for token in tokens:
             seen = owners[key[:3], token]
             seen[key] = min(stamp, seen.get(key, stamp))
+        # A ledger or case list can legitimately mention unrelated roots.
+        # Only the two execution edges bind a root to a particular invocation.
+        if fact.kind in (lineage.DISPATCH, lineage.RUNTIME):
+            operation = key, fact.work_token, fact.execution_version
+            for root,_ in fact.frame.rows:
+                seen = invocations[root]
+                seen[operation] = min(stamp, seen.get(operation, stamp))
 
     counts = {phase: Counter() for phase in WORK_PHASES}
     outcomes = {phase: Counter() for phase in WORK_PHASES}
@@ -179,7 +264,17 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         received = arrivals.get((key, tick, 'combined'))
         stats['received'] += int(received is not None)
         token = _origin(row, phase, facts[key])
-        stats['supported_at_tick'] += int(token is not None)
+        conflict = None
+        if token is not None and row.get('lineage_mode'):
+            dispatch = facts[key][row['lineage_evidence'][lineage.DISPATCH]]
+            root = dispatch.frame.rows[0][0]
+            operation = key, token, dispatch.execution_version
+            # Unordered clocks cannot prove exclusivity. Within one clock,
+            # a witness at receipt or later cannot change the prior result.
+            conflict = min((stamp if other[0][4] == key[4] else -1
+                            for other,stamp in invocations[root].items() if other != operation),
+                           default=None)
+        stats['supported_at_tick'] += int(token is not None and (conflict is None or conflict >= tick))
         origin, period, count, end = roster[key]
         if received is None:
             reasons['missing_receipt'] += 1
@@ -190,6 +285,8 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
             reasons['expired_delivery'] += 1
         elif received > origin + period * count:
             reasons['outside_capture'] += 1
+        elif conflict is not None and conflict < received:
+            reasons['ambiguous_root'] += 1
         elif any(other != key and (other[4] != key[4] or stamp < received)
                  for other, stamp in owners[key[:3], token].items()):
             # Unknown ordering across clocks cannot demonstrate unique ownership.

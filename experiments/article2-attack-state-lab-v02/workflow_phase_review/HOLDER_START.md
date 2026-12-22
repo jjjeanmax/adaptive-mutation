@@ -7,7 +7,7 @@ This package is for a data custodian and an independent reviewer. It does not co
 Obtain the archive SHA-256 through a trusted channel, verify it before extracting, and compare METHOD.txt with the agreed Git commit. Internal SHA256SUMS detects damaged files but cannot establish who provided them. Use a separate working directory with Python 3.11 or later. Run the following in the extracted directory.
 
 ```sh
-python -B -S -m unittest workflow_phase_review.test_secondary_flow workflow_phase_review.test_joint_controls
+python -B -S -m unittest workflow_phase_review.test_task_lineage workflow_phase_review.test_attribution_origins workflow_phase_review.test_lineage_receipt
 python -B -S -m workflow_phase_review.holder_report --help
 ```
 
@@ -19,7 +19,7 @@ These tests contain invented observations and labels. They exercise the format a
 * Independent reviewers establish task affiliation and phase intervals, including changes. Keep these records inaccessible to the observer until predictions and receiver logs are sealed. Online evidence of purpose must already exist before the decision. Lack of a routine order cannot establish an incident.
 * q0 means routine activity, q1 external assessment, q2 attempted access, q3 post-access discovery, q4 activity across zones and q5 collection of the target object. Compare q3 and q5 with routine reads of the same version of a file at the same progress, including the same downstream use. The current service contract requires three parts, observable returned fields and outcomes. If these channels are unavailable, record the gap. Do not invent parts or copy the final label into an input.
 * In addition to ordinary service and queue observations, register task_return_fields and task_secondary_results as separate channels. A field return carries id, part, returned_ns, key_digest and body_digest. Its use carries id, part, used_ns, query_digest, matches, stored_digest and object_id. A successful lookup has a matching key and nonempty matches. Storage has a matching body and object ID. Unused fields are null. Capture the full sequence so far and the actual arrival times. Do not disclose raw hashes of low-entropy values.
-* The protocol documents in workflow_phase_review are in Russian. Start with JOINT_VALIDATION.md and PRIMARY_RECORDS.md. Earlier profiles described in the other documents are historical. The current profile is Lab02-prospective-external-phase-test/7. References to EVE-NG trials are outside this kit.
+* Start with LINEAGE_VALIDATION.md, JOINT_VALIDATION.md and PRIMARY_RECORDS.md. Profile Lab02-prospective-external-phase-test/8 requires two independently observed links to an isolated execution, the pre-existing order and incident registers, and a separate store observer. An approved ticket by itself proves neither actual purpose nor benign intent. A shared invocation or ambiguous provenance cannot authorize a singleton decision. Profile /7 remains a comparison with a different input contract. Fix the profile before observing outcomes. Never pool these results. References to EVE-NG trials are outside this kit.
 
 ## Run locally
 
