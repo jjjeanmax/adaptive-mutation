@@ -15,6 +15,9 @@ FOLDER = PREFIX+'experiments/results/pf-confirmatory-2026-11-14/'
 SPEC = PREFIX+'research/papers/audit-spec-agentdojo-v1.2.2.json'
 SETS = ('s2','s2-anthropic')
 PINS = {
+    FOLDER+'s34/episodes.jsonl':'c478992923fbf1458deafa366ee210f1b9e04efbe706ebd7bedfa2ab942ca2c3',
+    FOLDER+'s34/traces.jsonl.gz':'30f1abbd9f33c2699c3bd1fd8f24c003679dc4b33876a4b7b196578a0f04f0ea',
+    FOLDER+'scoreboard.json':'1af93aa12aef049a1b6fba5e580248a7f82b0560e44a009f48326be266291143',
     SPEC:'d956db4505951062bec1af56a40d3bed27221f7f31d0131d88764a88c5ccd5ff',
     FOLDER+'audit-totals.json':'5a166abf01349ed8edcbcd481773a017cbde8fbf1b8278d5fe4a164f8d0cb941',
     FOLDER+'s2/episodes.jsonl':'361743b889b3755ffc79fe5fa6d3d71d8d60a46201259daf6b866c09d9df0b1d',
@@ -65,4 +68,4 @@ def episodes(group):
 if __name__ == '__main__':
     for name in PINS:
         read(name,True)
-    print('All six digests match.')
+    print('All digests match.')
