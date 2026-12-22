@@ -1,5 +1,10 @@
 # Offline validation of a defensive phase observer
 
+The optional [serving-process check](COMMAND.md) verifies that an independent
+service observation agrees with the exact command, execution and transaction.
+It can veto a singleton. It does not create an incident label or authorize an action.
+Keep this diagnostic separate from registered validation profiles.
+
 This package is for a data custodian and an independent reviewer. It does not collect production logs or translate a vendor's alert CSV automatically. Keep raw records, pseudonym mappings, labels, timestamps and detailed reports in the organisation. There is no network upload. The software observes decisions without taking action. Consult the local privacy and security teams before disclosing even small aggregate counts.
 
 For parallel tasks with one receiver clock and unique execution instances, run the
