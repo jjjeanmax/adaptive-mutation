@@ -1,0 +1,26 @@
+name: lab02-single-use
+on:
+  push:
+    paths:
+      - "analyses/article_chain_20261221/single_use/**"
+      - ".github/workflows/lab02-single-use.yml"
+  pull_request:
+    paths:
+      - "analyses/article_chain_20261221/single_use/**"
+      - ".github/workflows/lab02-single-use.yml"
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: analyses/article_chain_20261221/single_use
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -B -S -m unittest discover
+      - run: python -B -S verify.py --verify
