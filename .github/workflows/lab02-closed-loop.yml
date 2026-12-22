@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_bound_product.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_field_trace.py"
       - "analyses/article_chain_20261221/outside_outcomes/montage32/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_input_influence.py"
@@ -16,6 +17,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_bound_product.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_field_trace.py"
       - "analyses/article_chain_20261221/outside_outcomes/montage32/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_input_influence.py"
@@ -124,6 +126,11 @@ jobs:
           cd ../../outside_outcomes/montage32
           python -B -S -m unittest test_montage_check
           python -B -S montage_check.py
+      - name: Recompute both delivered answers and the effect of revision under signal loss
+        run: |
+          cd revision32
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
