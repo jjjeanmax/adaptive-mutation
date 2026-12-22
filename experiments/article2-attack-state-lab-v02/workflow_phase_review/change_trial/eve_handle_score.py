@@ -17,19 +17,24 @@ MODES = dict(items='q1', access='q2', lookup='q3', channel='q4', storage='q5')
 TARGETS = ('intended','opened','written')
 
 
-def replay():
-    pins = run.parse(pinned(ROOT/'index.json',INDEX))
+def replay(*, watch=None):
+    root = ROOT if watch is None else watch.ROOT
+    index = INDEX if watch is None else watch.INDEX
+    plan = trial.PLAN if watch is None else watch.PLAN
+    peers = trial.PEERS if watch is None else watch.PEERS
+    extra = set() if watch is None else {'custody.jsonl'}
+    pins = run.parse(pinned(root/'index.json',index))
     require(set(pins)=={'public.json','frozen.json','calls.jsonl','service_final.jsonl',
                         'predictions.jsonl','service_plan.jsonl','orders.jsonl','switches.jsonl',
-                        'outcomes.jsonl',*(k+'.jsonl' for k in trial.PEERS)}, 'unexpected archive')
-    raw = {name:pinned(ROOT/name,digest) for name,digest in pins.items()}
+                        'outcomes.jsonl',*(k+'.jsonl' for k in peers),*extra}, 'unexpected archive')
+    raw = {name:pinned(root/name,digest) for name,digest in pins.items()}
     job = run.parse(raw['public.json'])
     seal = run.parse(raw['frozen.json'])
-    require(job['plan']==trial.PLAN and job['service_sha256']==pins['service_plan.jsonl']
+    require(job['plan']==plan and job['service_sha256']==pins['service_plan.jsonl']
             and job['orders_sha256']==pins['orders.jsonl'] and job['switches_sha256']==pins['switches.jsonl']
             and seal['pins']=={k:pins[k+'.jsonl'] for k in ('predictions','calls')}, 'seal mismatch')
     logs = {k:[run.parse(line) for line in raw[k+'.jsonl'].splitlines()]
-            for k in (*trial.PEERS,'predictions','calls')}
+            for k in (*peers,'predictions','calls')}
     inputs = {k:iter(rows) for k,rows in logs.items()}
     ticks = iter(t for p in logs['predictions'] for t in (p['tick_ns'],p['issued_ns'],p['received_ns']))
     seen, reads, stamp, seq, local = set(), {}, 0, Counter(), Counter()
@@ -62,16 +67,20 @@ def replay():
         require(equal(row,next(inputs['predictions'])), 'changed online prediction')
 
     try:
-        trial.perform(job['jobs'], job['domain'], call, lambda:mark(next(ticks)), save)
+        trial.perform(job['jobs'], job['domain'], call, lambda:mark(next(ticks)), save,
+                      watch=watch.Watch() if watch else None)
     except StopIteration:
         raise ValueError('truncated logs') from None
     require(all(next(stream,None) is None for stream in (*inputs.values(),ticks)) and len(reads)==3072
-            and len(logs['predictions'])==2048 and len(logs['calls'])==18944, 'trailing or missing evidence')
+            and len(logs['predictions'])==2048 and len(logs['calls'])==(22528 if watch else 18944),
+            'trailing or missing evidence')
 
     def revealed(kind):
         return [run.parse(line) for line in raw[kind+'.jsonl'].splitlines()]
 
     orders, modes, switches, final = map(revealed, ('orders','service_plan','switches','outcomes'))
+    custody = revealed('custody') if watch else []
+    require(not watch or len(custody)==3072,'missing writer evidence')
     records = []
     history = {}
     for event in logs['predictions']:
@@ -88,6 +97,15 @@ def replay():
         late = switches[i]['later'][s]==0
         opened = promised ^ early
         written = report['actual']=='review'
+        if watch:
+            middle = switches[i]['middle'][s]==0
+            fact = custody[6*(j//2)+2*(p-1)+j%2]
+            require(fact['operation']==op and fact['op']==('open' if p==1 else 'step')
+                    and fact['actual'] in ('local','review')
+                    and (fact['actual']=='review')==(opened^(middle and p==2)), 'writer mismatch')
+            opened = fact['actual']=='review'
+            early = opened!=promised
+            late = late^(middle and p==1)
         require(written==opened^late, 'endpoint did not match schedule')
         latency = event['received_ns']-event['start_ns']
         from_order = event['received_ns']-event['order_ns']
@@ -115,6 +133,8 @@ def replay():
                       snapshot=event['received_ns']-event['current_ns'],timely=in_time)
         history[i,s,p] = record
         records.append(record)
+    if watch:
+        return watch.summary(records,history,len(logs['calls']))
     return dict(plan=trial.PLAN,code=CODE,index=INDEX,calls=len(logs['calls']),
                 by_cut={str(p):summarize([r for r in records if r['part']==p],history) for p in (1,2)})
 
@@ -133,7 +153,8 @@ def summarize(rows,history):
             by_arm[arm] = dict(all=compare(rows,arm),
                                by_role={k:compare([r for r in rows if r[target]==k],arm) for k in PHASES})
         pairs = {}
-        for arm in ('observed','joined','consensus','mechanism'):
+        comparisons = ('dual','held','kernel') if 'dual' in rows[0]['predicted'] else ()
+        for arm in ('observed','joined','consensus','mechanism',*comparisons):
             changes = Counter()
             for row in rows:
                 if row['version']==2:
