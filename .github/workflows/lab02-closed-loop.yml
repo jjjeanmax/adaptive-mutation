@@ -2,11 +2,13 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/wikimedia/**"
       - "analyses/article_chain_20261221/closed_loop/**"
       - "analyses/article_chain_20261221/paired_outcomes.py"
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/wikimedia/**"
       - "analyses/article_chain_20261221/closed_loop/**"
       - "analyses/article_chain_20261221/paired_outcomes.py"
       - ".github/workflows/lab02-closed-loop.yml"
@@ -29,3 +31,4 @@ jobs:
       - run: python -B -S audit_contrast.py
       - run: python -B -S sensitivity.py
       - run: python -B -S audit_reservation.py
+      - run: python -B -S ../outside_outcomes/wikimedia/audit.py
