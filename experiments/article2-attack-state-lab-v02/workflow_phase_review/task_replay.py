@@ -14,6 +14,7 @@ from .task_assignment import (EXECUTION, OPERATION, OperationRegister, Registrat
                               SerialExecution, digest, execution_issuer, issuer)
 from .task_mandate import CHECK, REVIEW, REVOCABLE as MANDATE_TYPES, Mandates, Scope, mandate_issuer
 from .task_service import RESOURCE, SERVICE, Frame, ServiceFrames, validate_registry
+from . import usage_stream as usage
 
 
 LEGACY_INPUT = 'Lab02-task-observer-input/1'
@@ -50,7 +51,7 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
     allowed = KINDS | {PROVENANCE, COMPLETION} if version_two else KINDS
     if measured_work:
         require(version_two, 'measured work requires a named inventory')
-        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION, RESOURCE} | MANDATE_TYPES | SERVICE
+        allowed = allowed | WORK_SOURCES | {OPERATION, EXECUTION, RESOURCE} | MANDATE_TYPES | SERVICE | usage.TYPES
     require(isinstance(sources, dict) and names(list(sources)), 'invalid source registry')
     if measured_work:
         require(distinct_sources(sources), 'overlapping task source aliases')
@@ -82,7 +83,10 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
                 and natural(policy['max_age_ns']) and policy['max_age_ns'] > 0,
                 'invalid source kinds or maximum age')
     if measured_work:
-        validate_registry(sources, QUEUE)
+        if any(usage.TYPES.intersection(p['kinds']) for p in sources.values()):
+            usage.validate(sources, QUEUE)
+        else:
+            validate_registry(sources, QUEUE)
         issuer(sources)
         execution_issuer(sources)
         mandate_issuer(sources)
@@ -152,7 +156,7 @@ class TaskObservation:
     execution_version: int | None = None
     scope: Scope | None = None
     revoked: bool | None = None
-    frame: Frame | None = None
+    frame: Frame | usage.Fields | None = None
 
 
 def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
@@ -168,6 +172,12 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     version = None
     scope = None
     frame = None
+    if measured_work and kind in usage.TYPES:
+        fields.update(('operation_id','operation_version','transaction','part','fields'))
+        token, version = body.get('operation_id'), body.get('operation_version')
+        require(body.keys()==fields and names([token]) and natural(version) and version>0,
+                'expected bound field evidence without labels')
+        frame = usage.Fields.parse(body)
     if measured_work and kind in SERVICE | {RESOURCE}:
         fields.update(('operation_id', 'operation_version', 'complete', 'items'))
         frame = Frame.parse(body)
@@ -519,6 +529,7 @@ class TaskPhaseObserver:
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
         kinds = set().union(*(p['kinds'] for p in self.sources.values()))
         self.services = ServiceFrames(RESOURCE in kinds) if kinds & SERVICE else None
+        self.usage = usage.UsageHistory() if kinds & usage.TYPES else None
         authority = mandate_issuer(sources) if measured_work else None
         self.mandates = (Mandates(revocable=REVIEW in sources[authority]['kinds'],
                                   report_withdrawal=sources[authority].get('report_withdrawal', False),
@@ -567,6 +578,9 @@ class TaskPhaseObserver:
         self.last_tick = tick_ns
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
+            if item.kind in usage.TYPES:
+                self.usage.receive(item)
+                continue
             if item.frame is not None:
                 self.services.receive(item)
                 continue
@@ -666,6 +680,8 @@ class TaskPhaseObserver:
                            for view in views for stamp, (census, _) in view.history.items()):
                         status = 'overlapping_execution'
                 self.serial.enforce(result, status, receipt)
+                if self.usage is not None:
+                    self.usage.report(result, self.register, receipt, self.queue)
                 if self.services is not None:
                     self.services.refine(result, self.register, receipt, active, self.queue)
                 if self.mandates is not None:
