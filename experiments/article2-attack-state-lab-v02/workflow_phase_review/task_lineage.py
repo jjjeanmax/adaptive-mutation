@@ -19,6 +19,11 @@ CHANNELS = PARENTS | {AUDIT}
 PROFILE = 'Lab02-prospective-external-phase-test/8'
 
 
+def execution_instance(key, edge, value):
+    """Source-local job/process instance within one host, session and epoch."""
+    return key[:3], edge.source_id, edge.kind, value[0]
+
+
 def parse_item(kind, item, cut):
     require(natural(cut), 'invalid lineage snapshot')
     if kind == AUDIT:

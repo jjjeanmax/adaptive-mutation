@@ -164,15 +164,17 @@ class _CallPrefix:
         self.positive = []
 
     def conflict(self, item):
-        stamp, ref = item.start_ns, item.evidence_id
-        ids = frozenset(k for k, _ in item.frame.rows)
+        return self.observe(item.start_ns, item.evidence_id,
+                            frozenset(k for k, _ in item.frame.rows), item.frame.complete)
+
+    def observe(self, stamp, ref, ids, complete):
         # Full sets are nested. The first later full set must contain all
         # incoming facts, including those from an incomplete or delayed cut.
         index = bisect_left(self.complete, stamp, key=lambda c: c[0])
         later = self.complete[index] if index < len(self.complete) else None
         if later and not ids <= later[1]:
             return later[2]
-        if not item.frame.complete:
+        if not complete:
             for k in ids:
                 heappush(self.positive, (stamp, k, ref))
             return None
@@ -288,6 +290,21 @@ class ServiceFrames:
             prior = prefix.conflict(item)
             if prior is not None:
                 self.conflicts.update((prior,item.evidence_id))
+        if self.linked and item.kind in (RESULT, RETURN_FIELDS) and not self.conflicts:
+            # A result implies an earlier call, even on an incomplete cut.
+            # A page bounds the call time, not the final service completion.
+            # Neither is a substitute for an actual client observation.
+            calls = self.call_prefixes.setdefault((version, REQUEST), _CallPrefix())
+            if item.kind == RESULT:
+                witnesses = [(stamp, frozenset(k for k, _ in item.frame.rows))]
+            else:
+                witnesses = ((details[0], frozenset((tx,)))
+                             for (tx, _), details in item.frame.rows)
+            for upper, ids in witnesses:
+                prior = calls.observe(upper, item.evidence_id, ids, False)
+                if prior is not None:
+                    self.conflicts.update((prior, item.evidence_id))
+                    break
         if self.linked and item.kind == RESOURCE:
             self._record_assets(item)
         if self.linked and item.kind in (lineage.ORDERS, lineage.ANCHORS):

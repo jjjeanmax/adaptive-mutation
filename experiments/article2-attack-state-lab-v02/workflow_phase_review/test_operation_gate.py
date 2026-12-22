@@ -1,4 +1,5 @@
 """Synthetic sealed archives. Vary tick multiplicity without supplying new evidence."""
+from copy import deepcopy
 import unittest
 
 from . import external_gate as gate, test_incident_gate, test_primary_records, test_task_lineage as v
@@ -15,7 +16,7 @@ def _record(case, observer, ref, source, body):
     observer.receive(ref, source, body, stamp)
 
 
-def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False):
+def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, shared=None):
     key = ('host', sid, 'epoch', 'resource', 'clock', task)
     identity = dict(binding=list(key[:5]), task_id=task)
     count = len(actions) + repeat - 1
@@ -32,6 +33,8 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False):
         context_source = v.flow.ORDINARY if ordered else v.flow.INCIDENT
         stream = v.flow.stream(action, version, context=context_source, key=key)
         for event in v.linked(stream):
+            if shared and version == 1 and event['source_id'] == shared[0]:
+                event['body']['items'][0][shared[1]] = 'shared-instance'
             _record(case, observer, event['evidence_id'], event['source_id'], event['body'])
         first = version * 10
         last = count * 10 if version == len(actions) else first
@@ -58,16 +61,18 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False):
 
 
 class OperationGateTests(unittest.TestCase):
-    def trial(self, profile, *, repeat=1, demand=1, wrong=False, missing_first=False, in_transit=False):
+    def trial(self, profile, *, repeat=1, demand=1, wrong=False, missing_first=False, in_transit=False,
+              shared=None):
         trial = test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)
         case = trial.cohort()
         case.sources = {k: dict(value, max_age_ns=400) for k, value in v.SOURCES.items()}
 
         def enroll():
-            _enroll(case, 'first', 'left', ('q1', 'q2', 'q3'))
+            _enroll(case, 'first', 'left', ('q1', 'q2', 'q3'), shared=shared)
             actions = ('q5', 'q4') if in_transit else ('q4',) + ('q5',) * demand
-            _enroll(case, 'second', 'right', actions, in_transit=in_transit)
+            _enroll(case, 'second', 'left' if shared else 'right', actions,
+                    in_transit=in_transit, shared=shared)
             # One ordinary lookup and two ordinary storage operations.
             _enroll(case, 'control', 'normal', ('q3', 'q5', 'q5'), repeat, wrong)
             case.attach_digests()
@@ -84,6 +89,38 @@ class OperationGateTests(unittest.TestCase):
         trial.owner = trial.read('cohort_attestation.json')
         trial.index['plan_sha256'] = trial.owner['plan_sha256']
         return trial
+
+    def test_two_tasks_assign_one_execution_instance_to_different_roots(self):
+        for pair in (('dispatch','job'),('process','process')):
+            with self.subTest(source=pair):
+                trial = self.trial(gate.OPERATION_PROFILE,shared=pair)
+                self.assertEqual(trial.score(),dict(status='not_evaluable',
+                                 missing=['ambiguous_invocation_instance'],
+                                 known_phase_ticks=None,unknown_phase_ticks=None))
+
+    def test_sealed_contradictory_service_and_client_cuts_cannot_pass(self):
+        def inconsistent(series):
+            batch = v.linked(series)
+            client,service = [deepcopy(next(e for e in batch if e['source_id']==src))
+                              for src in ('client','service')]
+            for event in (service,client):
+                event['evidence_id'] += '-early'
+            client['body']['asof_ns'] -= 1
+            client['body']['items'] = []
+            service['body']['asof_ns'] -= 2
+            service['body']['complete'] = False
+            return [batch[0],service,client,*batch[1:]]
+
+        fixture = test_incident_gate.IncidentGateTests()
+        self.addCleanup(fixture.doCleanups)
+        trial = fixture.archive(inconsistent, profile=gate.OPERATION_PROFILE)
+        report = trial.score()
+        self.assertEqual(report['status'],'not_evaluable')
+        self.assertEqual(report['known_phase_ticks'],7)
+        self.assertEqual(len(trial.case.rows),7)
+        for row in trial.case.rows:
+            self.assertEqual(row['reason'],'conflicting_service_scope')
+            self.assertEqual(row['phases'],list(v.PHASES))
 
     def test_one_tick_per_version_keeps_all_six_phases(self):
         fixture = test_incident_gate.IncidentGateTests()

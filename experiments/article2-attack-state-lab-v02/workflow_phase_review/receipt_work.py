@@ -263,6 +263,7 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
     arrivals = receiver_index(receiver, policy, rows, truth, timing, task_bound=True, strict_stream=True)
     events, facts, owners = defaultdict(list), defaultdict(dict), defaultdict(dict)
     invocations = defaultdict(dict)
+    instances = defaultdict(dict)
     for ref, receipt in observations.items():
         key = binding(receipt, task_bound=True)
         stamp = receipt['available_ns']
@@ -288,9 +289,14 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         # Only the two execution edges bind a root to a particular invocation.
         if fact.kind in (lineage.DISPATCH, lineage.RUNTIME):
             operation = key, fact.work_token, fact.execution_version
-            for root,_ in fact.frame.rows:
+            for root,value in fact.frame.rows:
                 seen = invocations[root]
                 seen[operation] = min(stamp, seen.get(operation, stamp))
+                # Preserve each clock separately. A same-clock update cannot
+                # supersede a competing edge with an incomparable timestamp.
+                claims = instances[lineage.execution_instance(key, fact, value)]
+                target = root, key[4]
+                claims[target] = min(stamp, claims.get(target, stamp))
 
     phases = PHASES if check_service_conflicts else WORK_PHASES
     counts = {phase: Counter() for phase in phases}
@@ -306,6 +312,7 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         stats['received'] += int(received is not None)
         token = _origin(row, phase, facts[key])
         conflict = None
+        instance_conflict = None
         if token is not None and row.get('lineage_mode'):
             dispatch = facts[key][row['lineage_evidence'][lineage.DISPATCH]]
             root = dispatch.frame.rows[0][0]
@@ -315,7 +322,15 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
             conflict = min((stamp if other[0][4] == key[4] else -1
                             for other,stamp in invocations[root].items() if other != operation),
                            default=None)
-        stats['supported_at_tick'] += int(token is not None and (conflict is None or conflict >= tick))
+            assigned = [facts[key][row['lineage_evidence'][kind]]
+                        for kind in (lineage.DISPATCH, lineage.RUNTIME)]
+            instance_conflict = min(
+                (stamp if clock == key[4] else -1
+                 for edge in assigned for _,value in edge.frame.rows
+                 for (other,clock),stamp in instances[lineage.execution_instance(key, edge, value)].items()
+                 if other != root), default=None)
+        stats['supported_at_tick'] += int(token is not None and (conflict is None or conflict >= tick)
+                                         and (instance_conflict is None or instance_conflict >= tick))
         origin, period, count, end = roster[key]
         if received is None:
             reasons['missing_receipt'] += 1
@@ -328,6 +343,8 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
             reasons['outside_capture'] += 1
         elif conflict is not None and conflict < received:
             reasons['ambiguous_root'] += 1
+        elif instance_conflict is not None and instance_conflict < received:
+            reasons['ambiguous_instance'] += 1
         elif any(other != key and (other[4] != key[4] or stamp < received)
                  for other, stamp in owners[key[:3], token].items()):
             # Unknown ordering across clocks cannot demonstrate unique ownership.

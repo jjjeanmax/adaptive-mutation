@@ -720,6 +720,7 @@ def observation_archive(folder, manifest_sha):
 
 
 def replay(folder, manifest_sha):
+    """Reproduce each task in isolation. Use task_cohort.replay for concurrent evidence."""
     enrollment, sources, events, version_two, measured_work = observation_archive(folder, manifest_sha)
     for key, (origin, period, count, _) in enrollment.items():
         observer = TaskPhaseObserver(key, sources, version_two=version_two, measured_work=measured_work)

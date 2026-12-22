@@ -13,7 +13,7 @@ import time
 
 from .evaluate import binding, binding_fields, natural, require, roster_index
 from .relation import PHASES
-from .task_lineage import DISPATCH, RUNTIME, ORDERS, ANCHORS
+from .task_lineage import DISPATCH, RUNTIME, ORDERS, ANCHORS, execution_instance
 from .task_replay import TaskPhaseObserver, observation_archive, read_observation
 from .task_stream import MAX_OBSERVATIONS, envelope
 
@@ -42,7 +42,7 @@ class Invocations:
             owner = key, item.work_token, item.execution_version
             self.owners[root].setdefault(owner, ref)
             # Instance IDs, not recyclable PIDs. Never compare across epochs.
-            instance = (key[:3], item.source_id, item.kind, value[0])
+            instance = execution_instance(key, item, value)
             self.instances[instance].setdefault(root, ref)
             self.roots[root].add(instance)
 

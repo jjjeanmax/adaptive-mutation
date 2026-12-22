@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from . import task_cohort as joint
+from . import external_gate, task_cohort as joint
 from .evaluate import binding_fields
 from .relation import PHASES
 from .task_replay import WORK_INPUT
@@ -61,6 +61,28 @@ def archive(folder, records):
 
 
 class CohortTests(unittest.TestCase):
+    def test_sealed_archive_and_joint_cut_agree_on_instance_scope(self):
+        with TemporaryDirectory() as d:
+            folder = Path(d)
+            for phase,(src,field),reverse in product(PHASES,(('dispatch','job'),('process','process')),
+                                                     (False,True)):
+                with self.subTest(phase=phase,source=src,reverse=reverse):
+                    peer = peer_claim(src,field=field)
+                    records = [(9,e) for e in sample(phase)+[peer]]
+                    if reverse:
+                        records.reverse()
+                    pin = archive(folder, records)
+                    index = json.loads((folder/'observations.json').read_bytes())['online_evidence']
+                    entries = {ref:dict(json.loads((folder/e['file']).read_bytes()),
+                                        observation_file=e['observation_file'])
+                               for ref,e in index.items()}
+                    for check in (True,False):
+                        veto = external_gate.invocation_conflict(folder,SOURCES,entries,check_ledgers=check)
+                        self.assertEqual(veto,'ambiguous_invocation_instance')
+                    self.assertEqual(next(joint.replay(folder,pin))['conflicts'],['shared_execution_instance'])
+                    del entries[peer['evidence_id']]
+                    self.assertIsNone(external_gate.invocation_conflict(folder,SOURCES,entries))
+
     def test_partial_foreign_edge_vetoes_every_singleton(self):
         for p,src,first in product(PHASES,('dispatch','process'),(False,True)):
             with self.subTest(p=p,src=src,first=first):

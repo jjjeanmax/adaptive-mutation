@@ -14,6 +14,7 @@ from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, read_observation, source_alias, validate_sources
 from .task_secondary import SECONDARY_INPUTS
 from .task_lineage import CHANNELS, DISPATCH, RUNTIME, ORDERS, ANCHORS, PROFILE as LINEAGE_USE_PROFILE
+from .task_lineage import execution_instance
 from .task_stream import WORK_VERSION, decisions
 from .transition_endpoint import transition_report
 from .receipt_work import receipt_work_report
@@ -305,6 +306,7 @@ def invocation_conflict(folder, sources, observations, *, check_ledgers=False):
     describe unrelated invocations, including roots from other sessions.
     """
     owners = {}
+    instances = {}
     claims = defaultdict(set)
     kinds = {DISPATCH, RUNTIME}
     if check_ledgers:
@@ -326,9 +328,11 @@ def invocation_conflict(folder, sources, observations, *, check_ledgers=False):
                 claims[root].add((edge.kind, value))
             continue
         owner = key,edge.work_token,edge.execution_version
-        for root,_ in edge.frame.rows:
+        for root,value in edge.frame.rows:
             if owners.setdefault(root,owner) != owner:
                 return 'ambiguous_invocation_root'
+            if instances.setdefault(execution_instance(key,edge,value),root) != root:
+                return 'ambiguous_invocation_instance'
     # Only relevant roots count. A shared ledger may contain unrelated rows.
     # No time ordering across observers or domains is inferred here.
     if any(len(claims[root]) > 1 for root in owners):

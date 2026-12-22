@@ -153,7 +153,7 @@ class OperationAudit:
         if self.during_delivery:
             self.missing.add('operations:expired_version_at_delivery')
         if any(x['outcomes'].get(label,0) for x in receipt['per_phase'].values()
-               for label in ('ambiguous_owner','ambiguous_root')):
+               for label in ('ambiguous_owner','ambiguous_root','ambiguous_instance')):
             self.missing.add('operations:ambiguous_delivery_owner')
         phases = {p:self.check(p,self.by_phase[p]) for p in PHASES}
         groups = {g:i for i,g in enumerate(sorted(set(self.membership.values())),1)}

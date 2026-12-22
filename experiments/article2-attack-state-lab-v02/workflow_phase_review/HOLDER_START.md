@@ -1,5 +1,11 @@
 # Offline validation of a defensive phase observer
 
+For concurrent tasks on one clock, use the [shared observer](workflow_phase_review/COHORT_VALIDATION.md)
+to check other tasks at decision time. A single-task replay cannot see its peers.
+The [archive and receipt checks](workflow_phase_review/OPERATION_VALIDATION.md)
+have different cutoffs. Pin the method before collecting results. Only declare
+a client snapshot complete if it covers all calls through its timestamp.
+
 For the optional consistency check against separate requester and receiver
 records see [Original scope](workflow_phase_review/INTAKE.md). Report it separately.
 

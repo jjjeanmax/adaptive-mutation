@@ -21,6 +21,54 @@ def observer():
 
 
 class ServicePrefixTests(unittest.TestCase):
+    def test_return_requires_a_call_in_a_full_client_prefix(self):
+        for phase,full,reverse,when in product(fixture.PHASES,(True,False),(True,False),(5,6)):
+            with self.subTest(phase=phase,full=full,reverse=reverse,when=when):
+                batch = fixture.sample(phase)
+                early = [deepcopy(next(e for e in batch if e['source_id']==src))
+                         for src in ('service','client')]
+                for event in early:
+                    event['evidence_id'] += '-early'
+                early[0]['body'].update(asof_ns=5,complete=full)
+                early[1]['body'].update(asof_ns=when,items=[])
+                if reverse:
+                    early.reverse()
+                row = fixture.decide([batch[0],*early,*batch[1:]])
+                self.assertEqual(row['reason'],'conflicting_service_scope')
+                self.assertEqual(row['phases'],list(fixture.PHASES))
+                self.assertIsNone(row['valid_until_ns'])
+                self.assertFalse(row['work_evidence_used'])
+                self.assertTrue(all(e['evidence_id'] in row['evidence_ids'] for e in early))
+
+    def test_partial_client_and_before_first_page_do_not_prove_a_conflict(self):
+        for phase,full,when in product(('q0','q3','q5'),(True,False),(3,4,6)):
+            with self.subTest(phase=phase,full=full,when=when):
+                batch = fixture.sample(phase)
+                client = deepcopy(next(e for e in batch if e['source_id']=='client'))
+                client['evidence_id'] += '-early'
+                client['body'].update(asof_ns=when,items=[],complete=full)
+                row = fixture.decide([batch[0],client,*batch[1:]])
+                self.assertEqual(row['phases'],list(fixture.PHASES) if full and when>=4 else [phase])
+
+    def test_late_result_bound_only_affects_next_decision(self):
+        for phase in fixture.PHASES:
+            batch = fixture.sample(phase)
+            client = deepcopy(next(e for e in batch if e['source_id']=='client'))
+            client['evidence_id'] += '-delayed'
+            client['body'].update(asof_ns=6,items=[])
+            service = deepcopy(next(e for e in batch if e['source_id']=='service'))
+            service['evidence_id'] += '-early'
+            service['body'].update(asof_ns=5,complete=False)
+            obs = observer()
+            fixture.feed(obs,[batch[0],service,*batch[1:]],9)
+            fixture.feed(obs,[client],10)
+            first = obs.decide(10)
+            second = obs.decide(11)
+            self.assertEqual(first['phases'],[phase])
+            self.assertNotIn(client['evidence_id'],first['evidence_ids'])
+            self.assertEqual(second['reason'],'conflicting_service_scope')
+            self.assertIn(client['evidence_id'],second['evidence_ids'])
+
     def test_disappearing_call_cannot_turn_a_pair_into_a_singleton(self):
         for phase,other in (('q1','q2'),('q2','q4'),('q4','q1')):
             with self.subTest(phase=phase):

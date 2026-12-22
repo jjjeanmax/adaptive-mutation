@@ -49,7 +49,7 @@ def stream(initial, latest):
     return row, facts, observer, observer.decide(13)
 
 
-def audit_report(initial, latest, extra=()):
+def audit_report(initial, latest, extra=(), *, check_service_conflicts=False):
     row = dict(fixture.decide(initial),issued_ns=10)
     payload = dict(context=row['context_only_phases'],combined=row['phases'])
     receipt = dict(fixture.IDENTITY,receiver_clock_domain=KEY[4],tick_ns=10,received_ns=13,
@@ -73,7 +73,7 @@ def audit_report(initial, latest, extra=()):
                     binding=body['binding'],task_id=body['task_id'],available_ns=stamp,
                     source_id=body['source_id'],observation_file=name,observation_sha256=sha256(raw).hexdigest())
         report = receipt_work_report(folder,roster,SOURCES,observations,[row],
-                                     receiver,policy,truth,'live')
+                                     receiver,policy,truth,'live',check_service_conflicts=check_service_conflicts)
         return report['per_phase'][row['phases'][0]]
 
 
@@ -212,6 +212,79 @@ class LineageReceiptTests(TestCase):
                     self.assertEqual(stats['supported_at_tick'],supported)
             edge['body']['binding'][4] = 'different-clock'
             self.assertEqual(audit_report(initial,latest,[([edge],13)])['outcomes'],{'ambiguous_root':1})
+
+    def test_instance_conflict_on_either_edge_at_both_boundaries(self):
+        for phase in fixture.PHASES:
+            initial,latest = cuts(phase)
+            for src in ('dispatch','process'):
+                other = deepcopy(next(e for e in initial if e['source_id']==src))
+                other['evidence_id'] += '-other'
+                other['body'].update(task_id='other',operation_id='other-op',complete=False)
+                other['body']['items'][0]['root'] = 'another-root'
+                for stamp in (9,10,12,13,14):
+                    with self.subTest(phase=phase,src=src,stamp=stamp):
+                        stats = audit_report(initial,latest,[([other],stamp)],check_service_conflicts=True)
+                        outcome = 'ambiguous_instance' if stamp<13 else 'renewed'
+                        self.assertEqual(stats['outcomes'],{outcome:1})
+                        self.assertEqual(stats['supported_at_tick'],int(stamp>=10))
+
+    def test_instance_namespace_and_repeated_link(self):
+        initial,latest = cuts('q5')
+        for src,field in (('dispatch','job'),('process','process')):
+            repeat = deepcopy(next(e for e in initial if e['source_id']==src))
+            repeat['evidence_id'] += '-repeat'
+            self.assertEqual(audit_report(initial,latest,[([repeat],11)])['outcomes'],{'renewed':1})
+            other = deepcopy(repeat)
+            other['body'].update(task_id='other',operation_id='other-op')
+            other['body']['items'][0]['root'] = 'another-root'
+            for coord in (0,1,2):
+                different = deepcopy(other)
+                different['body']['binding'][coord] += '-other'
+                self.assertEqual(audit_report(initial,latest,[([different],9)])['outcomes'],{'renewed':1})
+            unrelated = deepcopy(other)
+            unrelated['body']['items'][0][field] += '-different'
+            self.assertEqual(audit_report(initial,latest,[([unrelated],9)])['outcomes'],{'renewed':1})
+            other_clock = deepcopy(other)
+            other_clock['body']['binding'][4] += '-other'
+            other_clock['evidence_id'] += '-clock'
+            stats = audit_report(initial,latest,[([other],13),([other_clock],14)])
+            self.assertEqual(stats['outcomes'],{'ambiguous_instance':1})
+            self.assertEqual(stats['supported_at_tick'],0)
+
+    def test_instance_conflict_blocks_operation_validation(self):
+        from .test_operation_validation import audit, labels
+        initial,latest = cuts('q5')
+        edge = deepcopy(next(e for e in initial if e['source_id']=='dispatch'))
+        edge['evidence_id'] += '-peer'
+        edge['body'].update(task_id='peer',operation_id='peer-op')
+        item = edge['body']['items'][0]
+        item['root'] = 'another-root'
+        for field in ('job','process'):
+            source = 'dispatch' if field=='job' else 'process'
+            item['job'] = fixture.find(initial,source)['items'][0][field]
+            stats = audit_report(initial,latest,[([edge],12)],check_service_conflicts=True)
+            report = audit([(1,1,'one')],labels()).report({'per_phase':{'q5':stats}})
+            self.assertEqual('operations:ambiguous_delivery_owner' in report['missing'],field=='job')
+            self.assertEqual(stats['outcomes'],{'ambiguous_instance' if field=='job' else 'renewed':1})
+
+    def test_return_without_request_arriving_around_receipt(self):
+        for phase in fixture.PHASES:
+            initial,latest = cuts(phase)
+            # At the original tick the two full cuts at 7 agree. An older
+            # client cut, delivered later, denies a call already answered.
+            response = deepcopy(next(e for e in initial if e['source_id']=='service'))
+            empty = deepcopy(next(e for e in initial if e['source_id']=='client'))
+            response['evidence_id'] += '-answered'
+            response['body'].update(asof_ns=5,complete=False)
+            empty['evidence_id'] += '-absent'
+            empty['body'].update(asof_ns=6,items=[])
+            for stamp in (12,13,14):
+                with self.subTest(phase=phase,stamp=stamp):
+                    stats = audit_report(initial,latest,[([response],11),([empty],stamp)],
+                                         check_service_conflicts=True)
+                    self.assertEqual(stats['supported_at_tick'],1)
+                    self.assertEqual(stats['outcomes'],{'changed_support' if stamp<13 else 'renewed':1})
+                    self.assertEqual(stats['observed_disagreements'],int(stamp<13))
 
 
 class LineageUseControlTests(TestCase):
