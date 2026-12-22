@@ -91,7 +91,7 @@ def replay(item,rows,a,b):
         db.close()
 
 
-def serve(role):
+def serve(role, *, recorder=None):
     os.umask(0o077)
     random = SystemRandom()
     db = None
@@ -99,7 +99,10 @@ def serve(role):
         tasks = assignment(random)
         save('truth',(t for t,_,_ in tasks))
         db = sqlite3.connect('work.db')
-        database(db)
+        if recorder is None:
+            database(db)
+        else:
+            recorder.database(db)
         sys.stdout.buffer.write(encode(dict(truth_sha256=sha256(Path('truth.jsonl').read_bytes()).hexdigest())))
         sys.stdout.buffer.flush()
     if role=='audit':
@@ -116,7 +119,8 @@ def serve(role):
             raw = sys.stdin.buffer.readline(2049)
             check(len(raw)<=2048 and raw.endswith(b'\n'))
             req = json.loads(raw)
-            check(set(req)==set(COMMON)|set(FIELDS[role])|{'nonce'})
+            extra = {'row_ids'} if role=='worker' and recorder else set()
+            check(set(req)==set(COMMON)|set(FIELDS[role])|{'nonce'}|extra)
             for field in ('nonce','session','task','operation'):
                 check(ID.fullmatch(req[field]))
             check(req['nonce'] not in seen)
@@ -128,16 +132,21 @@ def serve(role):
             if role=='source':
                 second = random.choice(([11,22],[12,21])) if index//81==3 else [12,22]
                 answer.update(rows=[[11,21],second],grant=0)
+                if recorder:
+                    answer.update(row_ids=recorder.new_ids())
             elif role=='worker':
                 _,a,b = tasks[n]
                 rows = req['rows']
                 check(rows[0]==[11,21] and rows[1] in ([12,22],[11,22],[12,21]))
                 original.append((req,rows,a,b))
-                answer.update(perform(db,req,rows,a,b))
+                execute = recorder.perform if recorder else perform
+                answer.update(execute(db,req,rows,a,b))
             elif role=='audit':
-                answer.update(read(db,req))
+                query = recorder.read_origins if recorder else read
+                answer.update(query(db,req))
             elif role=='sink':
-                check(req['policy']==POLICIES[k%4] and
+                policies = recorder.POLICIES if recorder else POLICIES
+                check(req['policy']==policies[k%4] and
                       ((req['hit'] is req['stored'] is None) or
                        (req['hit'] in (77,84) and req['stored'] in (21,22))))
                 with db:
