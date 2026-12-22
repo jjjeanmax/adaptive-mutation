@@ -6,6 +6,7 @@ from .delivery_endpoint import ARMS, PHASE_FIELD, arm_times, receiver_index, tic
 from .evaluate import PHASES, binding, ratio
 from .matched_controls import WORK_PHASES
 from .joint_controls import joint_slots
+from .secondary_controls import audit_use
 from .shared_operations import audit_shared_operations
 from .task_changes import Episode, continuous_labels
 
@@ -135,6 +136,9 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
     labels = {key: continuous_labels(sorted(values)) for key, values in annotated.items()}
     select = joint_slots if joint else _comparable
     comparable, incident_slots = select(controls, labels, membership, groups)
+    if joint:
+        use_slots, use_report = audit_use(controls, comparable, incident_slots, membership, groups, labels)
+        use_counts = defaultdict(Counter)
     joint_outcomes = defaultdict(Counter) if joint else None
     scoped = ScopeComparison()
     phases = defaultdict(Counter)
@@ -174,6 +178,8 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                     comparison = comparable[key, tick]
                     ordinary['all'].update(values)
                     if joint:
+                        for label in use_slots.get((key,tick), ()):
+                            use_counts[label].update(values)
                         covered, signature = comparison
                         joint_outcomes[key[3], signature].update(values)
                         for target in covered:
@@ -193,6 +199,10 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                          for p, code in WORK_PHASES.items()}
     matched = dict(all=_summary(ordinary['all']), by_incident_phase=controls_by_phase)
     targets = [*per_phase.values(), matched['all'], *controls_by_phase.values()]
+    if joint:
+        use_report['ordinary_by_phase'] = {p:_summary(use_counts[p]) for p in WORK_PHASES}
+        matched['same_secondary_use'] = use_report
+        targets.extend(use_report['ordinary_by_phase'].values())
     if ((joint and matching['summary']['status'] != 'matched')
             or any(s['status'] == 'not_evaluable' for s in targets)
             or any(s['unmatched_incident_ticks'] for s in controls_by_phase.values())):

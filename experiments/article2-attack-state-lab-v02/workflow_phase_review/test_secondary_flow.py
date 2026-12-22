@@ -1,6 +1,7 @@
 """Hand-authored observations and reference intervals, never evidence of effectiveness."""
 from copy import deepcopy
 from itertools import product
+import json
 import unittest
 
 from . import external_gate as gate, test_primary_records as fixtures
@@ -10,6 +11,7 @@ from .task_replay import TaskPhaseObserver
 from .task_secondary import RETURN_FIELDS, SECONDARY_RESULTS
 from .task_stream import WORK_VERSION
 from .task_support import support_blocks
+from .holder_report import aggregate, check
 from .test_service_queue import SOURCES, joint
 from .test_task_service import KEY, NOTICE, ORDINARY, INCIDENT, event, feed
 
@@ -57,6 +59,19 @@ def decide(events):
 
 
 class SecondaryFlowTests(unittest.TestCase):
+    def test_explicit_profile_and_evidence_cannot_be_substituted(self):
+        def registry(sources):
+            return json.dumps(dict(profile=gate.REGISTRATION,sources=sources)).encode()
+        with self.assertRaises(ValueError):
+            gate.registered_sources(registry(REGISTRY),profile=gate.SUBGROUP_PROFILE)
+        with self.assertRaises(ValueError):
+            gate.registered_sources(registry(SOURCES),profile=gate.JOINT_PROFILE)
+        for src in ('returned','sink'):
+            with self.assertRaises(ValueError):
+                gate.registered_sources(registry({k:v for k,v in REGISTRY.items() if k!=src}),
+                                        profile=gate.JOINT_PROFILE)
+        self.assertEqual(gate.registered_sources(registry(REGISTRY),profile=gate.JOINT_PROFILE),REGISTRY)
+
     def test_equal_file_calls_and_exclusive_context(self):
         same = stream('q3')
         self.assertEqual(same[:-1],stream('q5')[:-1])
@@ -118,7 +133,7 @@ class SecondaryFlowTests(unittest.TestCase):
         self.assertEqual(observer.decide(11)['phases'],['q3'])
         self.assertGreater(len(observer.decide(48)['phases']),1)
 
-    def build_archive(self, *, damaged=False):
+    def build_archive(self, *, damaged=False, only_lookup=False, alter_key=False, misassigned=False):
         fixture = fixtures.PrimaryRecordTests()
         self.addCleanup(fixture.doCleanups)
         case = fixture.cohort()
@@ -133,6 +148,12 @@ class SecondaryFlowTests(unittest.TestCase):
                 for i,phase in enumerate(stages,1):
                     tick = i*10
                     series = stream(phase,i,key=key)
+                    if task=='control' and i==2 and not only_lookup:
+                        series = stream('q5',i,context=ORDINARY,key=key)
+                        if alter_key:
+                            series[-2]['body']['items'][0]['key_digest'] = '8'*64
+                        if misassigned:
+                            series = stream('q5',i,context=INCIDENT,key=key)
                     if damaged and phase=='q3':
                         series[-1]['body']['complete'] = False
                     for e in series:
@@ -176,6 +197,34 @@ class SecondaryFlowTests(unittest.TestCase):
         self.assertEqual(risk['matched_q0']['all']['known_phase_ticks'],2)
         self.assertEqual(risk['shared_operations']['max_disjoint_triples'],1)
         self.assertEqual(report['incident_transitions']['all']['combined']['confirmed'],3)
+        use = risk['matched_q0']['same_secondary_use']
+        self.assertEqual(use['guaranteed_disjoint_matches'],{'q3':1,'q5':1})
+        skew = self.build_archive(only_lookup=True).score()
+        self.assertEqual(skew['status'],'not_evaluable')
+        self.assertIn('q5:no_same_use_control',skew['missing'])
+        changed = self.build_archive(alter_key=True).score()
+        self.assertIn('q5:no_same_use_control',changed['missing'])
+        wrong = self.build_archive(misassigned=True).score()
+        self.assertIn('same_use_q0:q5',wrong['failed_observed_endpoints'])
+        self.assertNotIn('same_use_q0:q3',wrong['failed_observed_endpoints'])
+        self.assertEqual(wrong['matched_risk']['matched_q0']['all']['wrong_singletons'],1)
         bad = self.build_archive(damaged=True).score()
-        self.assertEqual(bad['status'],'criteria_not_met')
+        self.assertEqual(bad['status'],'not_evaluable')
         self.assertIn('q3:current_correct',bad['failed_observed_endpoints'])
+
+    def test_owner_summary_and_method_pin(self):
+        fixture = self.build_archive()
+        report = fixture.score()
+        root = fixture.case.root
+        from hashlib import sha256
+        pins = [sha256((root/name).read_bytes()).hexdigest() for name in (
+            'external_plan.json','manifest.json','cohort_attestation.json','predictions.jsonl',
+            'receiver.json','primary_records.json')]
+        result = check(root,'1'*40,pins)
+        self.assertEqual(result,aggregate(report))
+        self.assertEqual(result['guaranteed_pairs'],{'q3':1,'q5':1})
+        self.assertEqual(result['transitions'],{'n':3,'confirmed':3})
+        self.assertFalse(any(name in json.dumps(result) for name in ('left','right','object','clock','task')))
+        for rev,seals in [('3'*40,pins),('1'*40,pins[:-1]),('1'*40,[*pins[:-1],'2'*64])]:
+            with self.assertRaises(ValueError):
+                check(root,rev,seals)

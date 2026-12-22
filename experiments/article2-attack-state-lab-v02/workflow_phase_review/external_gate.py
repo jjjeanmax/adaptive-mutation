@@ -115,6 +115,15 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
                 if (not n or controls['all']['known_phase_ticks'] != n or set(subsets) != {'q3', 'q5'}
                         or any(s['known_phase_ticks'] != n or s['code'] != 'B' for s in subsets.values())):
                     reasons.append('incomplete_joint_control_risk')
+                uses = controls.get('same_secondary_use',{})
+                for phase in ('q3','q5'):
+                    if not uses.get('guaranteed_disjoint_matches',{}).get(phase):
+                        reasons.append(phase+':no_same_use_control')
+                    group = uses.get('ordinary_by_phase',{}).get(phase,{})
+                    if group.get('status')=='criteria_not_met':
+                        failed.append('same_use_q0:'+phase)
+                    elif group.get('status')!='meets_targets':
+                        unresolved.append('same_use_q0:'+phase)
             for kind, group in (('all', controls['all']), *controls['by_incident_phase'].items()):
                 name = 'matched_q0:' + kind
                 if group['status'] == 'criteria_not_met':

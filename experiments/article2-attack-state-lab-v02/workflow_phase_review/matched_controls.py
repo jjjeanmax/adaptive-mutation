@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from .evaluate import binding, require
 from .relation import ACTIVE, PHASE_REQUIREMENTS
 from .task_changes import continuous_labels
+from .secondary_controls import use_signature
 from .task_replay import COMPLETION, QUEUE, PairedWorkSnapshots, QueueCensus, read_observation
 
 
@@ -22,6 +23,7 @@ class QueueControls:
     def __init__(self, *, session_wide=False):
         self.session_wide = session_wide
         self.samples = defaultdict(list)
+        self.uses = {}
         self.owners = defaultdict(set)
         self.completed = {}
 
@@ -72,6 +74,8 @@ class QueueControls:
         elif any(w.work_token and w.work_token != token for w in observer.active):
             return
         self.samples[key].append((tick, row['snapshot_ns'], self.operation(key, token), (code, admitted, remaining)))
+        if code=='B' and getattr(observer,'services',None) is not None:
+            self.uses[key,tick] = use_signature(observer,token,row['snapshot_ns'],remaining)
 
     def compare(self, intervals, membership, groups, endpoints):
         """One-to-one tick matching by exact code, admission depth and residual work.

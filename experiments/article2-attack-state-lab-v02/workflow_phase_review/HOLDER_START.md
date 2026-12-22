@@ -1,0 +1,37 @@
+# Offline validation of a defensive phase observer
+
+This package is for a data custodian and an independent reviewer. It does not collect production logs or translate a vendor's alert CSV automatically. Keep raw records, pseudonym mappings, labels, timestamps and detailed reports in the organisation. There is no network upload. The software observes decisions without taking action. Consult the local privacy and security teams before disclosing even small aggregate counts.
+
+## Check the installation
+
+Obtain the archive SHA-256 through a trusted channel, verify it before extracting, and compare METHOD.txt with the agreed Git commit. Internal SHA256SUMS detects damaged files but cannot establish who provided them. Use a separate working directory with Python 3.11 or later. Run the following in the extracted directory.
+
+```sh
+python -B -S -m unittest workflow_phase_review.test_secondary_flow workflow_phase_review.test_joint_controls
+python -B -S -m workflow_phase_review.holder_report --help
+```
+
+These tests contain invented observations and labels. They exercise the format and the implementation only. The example in test_secondary_flow.py shows the observation fields and a small artificial archive. Never use its times, identity, roles or digests as observations of an incident.
+
+## Check feasibility before enrolling anyone
+
+* Use at least two separately confirmed production incidents with independent evidence of autonomous execution, and separate ordinary control periods. Count an incident once across all of its sessions. An alert is insufficient. Preserve concurrent task identities, actor, session, epoch, versioned resource and clock binding. A human reviewer must establish the provenance of each source.
+* Independent reviewers establish task affiliation and phase intervals, including changes. Keep these records inaccessible to the observer until predictions and receiver logs are sealed. Online evidence of purpose must already exist before the decision. Lack of a routine order cannot establish an incident.
+* q0 means routine activity, q1 external assessment, q2 attempted access, q3 post-access discovery, q4 activity across zones and q5 collection of the target object. Compare q3 and q5 with routine reads of the same version of a file at the same progress, including the same downstream use. The current service contract requires three parts, observable returned fields and outcomes. If these channels are unavailable, record the gap. Do not invent parts or copy the final label into an input.
+* In addition to ordinary service and queue observations, register task_return_fields and task_secondary_results as separate channels. A field return carries id, part, returned_ns, key_digest and body_digest. Its use carries id, part, used_ns, query_digest, matches, stored_digest and object_id. A successful lookup has a matching key and nonempty matches. Storage has a matching body and object ID. Unused fields are null. Capture the full sequence so far and the actual arrival times. Do not disclose raw hashes of low-entropy values.
+* The protocol documents in workflow_phase_review are in Russian. Start with JOINT_VALIDATION.md and PRIMARY_RECORDS.md. Earlier profiles described in the other documents are historical. The current profile is Lab02-prospective-external-phase-test/7. References to EVE-NG trials are outside this kit.
+
+## Run locally
+
+1. Register external_plan.json with method_commit from METHOD.txt. Pin roster_sha256, policy_sha256 and registration_sha256 before observing the cohort. Set min_timely_singleton_fraction to [4,5] and max_truth_exclusion_fraction to [1,20] for each phase. Predefine the receiver deadline, min_confirmed_transition_fraction and max_transition_delay_ns for the service. Arrange independent custody of the plan and all seals. Do not change criteria or discard failed runs after unblinding.
+2. The local adapter must emit registered observations on standard input. For each task run task_stream with a pinned /2 configuration and --capture-inputs. Route its live output to task_receiver on the agreed clock. Each output folder must be new. Seal the observed inputs, predictions and receipt times before viewing labels. Replaying a historical log today cannot recover the original delivery latency. Consult the commands below for parameters.
+3. Link captures through blind_capture and seal the combined files. After unblinding, prepare the independent review, cohort attestation, manifest and primary_records.json. Retain the full external_gate output locally for per-incident errors, paired controls and missing conditions. Inspect the per-incident outcomes before interpreting pooled rates.
+4. For the limited summary replace the capitalised tokens below with the archive directory, full commit and the six independently recorded lower-case SHA-256 seals. The order corresponds to external_plan.json, manifest.json, cohort_attestation.json, predictions.jsonl, receiver.json and primary_records.json. A malformed submission yields not_evaluable and exit code 2. A valid summary can still report insufficient evidence or failed endpoints. A successful software run is never proof of data independence or protection effectiveness.
+
+```sh
+python -B -S -m workflow_phase_review.task_stream --help
+python -B -S -m workflow_phase_review.task_receiver --help
+python -B -S -m workflow_phase_review.blind_capture --help
+python -B -S -m workflow_phase_review.external_gate --help
+python -B -S -m workflow_phase_review.holder_report ARCHIVE --method REVISION --plan-sha256 PLAN --manifest-sha256 MANIFEST --attestation-sha256 OWNER --predictions-sha256 PREDICTIONS --receiver-sha256 RECEIVER --primary-records-sha256 PRIMARY
+```
