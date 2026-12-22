@@ -161,10 +161,18 @@ def dispatch(journal):
     finally:
         for state in active.values():
             child = state['child']
-            if child.poll() is None:
+            # A rejected request leaves the worker blocked on its next page.
+            # Deliver EOF first. Terminating a Windows launcher immediately
+            # can leave its subprocess holding the working directory.
+            try:
+                child.stdin.close()
+            except BrokenPipeError:
+                pass
+            try:
+                child.wait(timeout=5)
+            except subprocess.TimeoutExpired:
                 child.kill()
-            child.wait()
-            child.stdin.close()
+                child.wait()
             child.stdout.close()
 
 
