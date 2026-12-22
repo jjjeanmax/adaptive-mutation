@@ -3,11 +3,15 @@ on:
   push:
     paths:
       - "analyses/article_chain_20261221/call_origin/**"
+      - "analyses/article_chain_20261221/goal_contrast/**"
+      - "analyses/article_chain_20261221/verify_goals.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/**"
       - ".github/workflows/lab02-call-origin.yml"
   pull_request:
     paths:
       - "analyses/article_chain_20261221/call_origin/**"
+      - "analyses/article_chain_20261221/goal_contrast/**"
+      - "analyses/article_chain_20261221/verify_goals.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/**"
       - ".github/workflows/lab02-call-origin.yml"
 permissions:
@@ -25,3 +29,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -B -S -m unittest discover -v
+      - run: python -B -S -m unittest discover -s diagnostics -v
+      - name: Check paired outcome and deadline analysis from five frozen archives
+        working-directory: analyses/article_chain_20261221/goal_contrast
+        run: |
+          python -B -S -m unittest test_goal
+          python -B -S audit.py
