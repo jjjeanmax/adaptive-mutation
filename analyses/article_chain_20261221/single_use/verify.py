@@ -34,15 +34,15 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def read(root):
-    check(digest(root/'index.json')==PIN)
+def read(root, *, pin=PIN, plan=PLAN, extra=()):
+    check(digest(root/'index.json')==pin)
     index = json.loads((root/'index.json').read_bytes())
     same(index,{k:digest(root/k) for k in ['frozen.json','public.json',*(n+'.jsonl' for n in N)]})
     header = json.loads((root/'public.json').read_bytes())
     frozen = json.loads((root/'frozen.json').read_bytes())
-    same(header['plan'],PLAN)
+    same(header['plan'],plan)
     same(header['code'],{name:sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
-                         for name in ('observer.py','guest.py','collect.py')})
+                         for name in ('observer.py','guest.py','collect.py',*extra)})
     same(header['truth_sha256'],index['truth.jsonl'])
     same(frozen['pins'],{k:index[k] for k in ('calls.jsonl','predictions.jsonl')})
     journal = {n:list(map(json.loads,(root/(n+'.jsonl')).read_bytes().splitlines())) for n in N}
@@ -66,7 +66,7 @@ def independent(tickets, options, mode, expected):
     return forecasts
 
 
-def validate(logs, frozen):
+def validate(logs, frozen, *, recovery=False):
     offsets = {k:0 for k in ('source','worker','sink','audit')}
     clocks = dict(offsets)
     used = set()
@@ -135,6 +135,12 @@ def validate(logs, frozen):
             same(sorted(opts[i]),sorted(should))
             same(tokens[spent[i]]!=expected,plan['extra'][i]!=(block==4))
         reference = independent(tokens,opts,plan['modes'],expected)
+        if recovery and (bool(opts[0]) != bool(opts[1])):
+            # With four tokens available the missing lane cannot constrain
+            # the nonempty one. No debit for the absent lane is asserted.
+            i = int(not opts[0])
+            reference[i]['directions'] = sorted({tokens[t] for t in opts[i]})
+            reference[i]['phases']['joint'] = reference[i]['phases']['separate'].copy()
         same(p['answer'],reference)
         allow = [{name:v['phases'][name]==['q0'] for name in ('separate','joint')} for v in reference]
         terms = dict(tickets=tickets,expected=expected)
