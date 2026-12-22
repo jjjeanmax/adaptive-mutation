@@ -155,6 +155,44 @@ class TestTaskLineage(unittest.TestCase):
             self.assertEqual(after['phases'],['q3'] if cut==11 else list(PHASES))
         self.assertEqual(before['phases'],['q0','q3'])
 
+    def test_partial_positive_cannot_be_erased_by_a_complete_cut(self):
+        for phase,src in (('q0','anchors'),('q3','orders'),('q5','orders'),
+                          ('q3','dispatch'),('q5','process')):
+            batch = sample(phase)
+            late = deepcopy(next(e for e in batch if e['source_id']==src))
+            late['evidence_id'] += '-partial'
+            late['body'].update(asof_ns=6,complete=False)
+            item = late['body']['items'][0]
+            if src in ('anchors','orders'):
+                item['root'] = find(batch,'dispatch')['items'][0]['root']
+            elif src=='dispatch':
+                item['exclusive'] = False
+            else:
+                item['isolated'] = False
+            for delayed in (True,False):
+                with self.subTest(phase=phase,source=src,delayed=delayed):
+                    observer = TaskPhaseObserver(KEY,SOURCES,measured_work=True)
+                    if not delayed:
+                        feed(observer,[late],8)
+                    feed(observer,batch,9)
+                    if delayed:
+                        feed(observer,[late],10)
+                        first = observer.decide(10)
+                        self.assertEqual(first['phases'],[phase])
+                        self.assertNotIn(late['evidence_id'],first['evidence_ids'])
+                    after = observer.decide(11)
+                    self.assertEqual(after['phases'],list(PHASES))
+                    self.assertIsNone(after['valid_until_ns'])
+                    self.assertIn(late['evidence_id'],after['evidence_ids'])
+
+    def test_partial_omission_is_not_a_contradiction(self):
+        for src in ROLES:
+            batch = sample('q5')
+            partial = deepcopy(next(e for e in batch if e['source_id']==src))
+            partial['evidence_id'] += '-partial'
+            partial['body'].update(asof_ns=6,complete=False,items=[])
+            self.assertEqual(decide([*batch,partial])['phases'],['q5'])
+
     def test_certificate_and_registry(self):
         for p in PHASES:
             row = decide(sample(p))

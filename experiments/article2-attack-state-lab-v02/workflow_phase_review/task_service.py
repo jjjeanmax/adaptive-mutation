@@ -169,18 +169,18 @@ class ServiceFrames:
             for root, (ident, _, _) in item.frame.rows:
                 remember(('single-root', root), version)
                 remember(('invocation', item.kind, ident), root)
-        if self.linked and item.kind in (SECONDARY_INPUTS | {lineage.ORDERS,lineage.ANCHORS,lineage.AUDIT}) and item.frame.complete:
-            # Each complete register is cumulative for one operation. Check both
-            # neighbours by time, since a delayed older snapshot may arrive last.
+        if self.linked and item.kind in (SECONDARY_INPUTS | lineage.CHANNELS):
+            # Only a complete cut proves absence. A partial cut can still
+            # contradict it with a positive fact, in either arrival order.
             rows = dict(item.frame.rows)
             cuts = self.registers.setdefault((version,item.kind), {})
-            for other, (history, ref) in cuts.items():
-                early, late = (history, rows) if other < stamp else (rows, history)
-                timestamp = 1 if item.kind in (lineage.ORDERS,lineage.ANCHORS) else 0
-                if (not early.items() <= late.items() or
-                        any(late[k][timestamp]<=min(stamp,other) for k in late.keys()-early.keys())):
+            timestamp = 1 if item.kind in lineage.PARENTS else 0
+            for other, (history, complete, ref) in cuts.items():
+                if ((complete and any(v[timestamp] <= other and history.get(k) != v for k,v in rows.items()))
+                        or (item.frame.complete and any(
+                            v[timestamp] <= stamp and rows.get(k) != v for k,v in history.items()))):
                     self.conflicts.update((ref, item.evidence_id))
-            cuts[stamp] = rows, item.evidence_id
+            cuts[stamp] = rows, item.frame.complete, item.evidence_id
         if item.kind in SECONDARY_INPUTS or item.kind == lineage.AUDIT:
             for ref, details in item.frame.rows:
                 remember(('single-file-call', version), ref[0])
