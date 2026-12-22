@@ -1,5 +1,8 @@
 # Offline validation of a defensive phase observer
 
+For the optional consistency check against separate requester and receiver
+records see [Original scope](workflow_phase_review/INTAKE.md). Report it separately.
+
 For conclusions about autonomous incidents, run the separate
 [blind task-interval check](workflow_phase_review/AUTONOMY_REVIEW.md)
 on top of profile /10. This requires evidence from a distinct origin and

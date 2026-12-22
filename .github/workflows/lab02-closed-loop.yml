@@ -2,6 +2,9 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
+      - "analyses/article_chain_20261221/outside_outcomes/shimmer33/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_link_public/agent_task_context/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_bound_product.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_field_trace.py"
       - "analyses/article_chain_20261221/outside_outcomes/montage32/**"
@@ -17,6 +20,9 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
+      - "analyses/article_chain_20261221/outside_outcomes/shimmer33/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_link_public/agent_task_context/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_bound_product.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_field_trace.py"
       - "analyses/article_chain_20261221/outside_outcomes/montage32/**"
@@ -131,6 +137,14 @@ jobs:
           cd revision32
           python -B -S -m unittest test_audit
           python -B -S audit.py
+      - name: Check original instructions, receiver identity and public confirmations
+        run: |
+          cd ../outside_outcomes/shimmer33
+          python -B -S -m unittest test_shimmer_check
+          python -B -S shimmer_check.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_intake workflow_phase_link_public.agent_task_context.test_audit
+          python -B -S -m workflow_phase_link_public.agent_task_context.audit
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
