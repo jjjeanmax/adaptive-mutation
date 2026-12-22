@@ -2,6 +2,10 @@
 
 This package is for a data custodian and an independent reviewer. It does not collect production logs or translate a vendor's alert CSV automatically. Keep raw records, pseudonym mappings, labels, timestamps and detailed reports in the organisation. There is no network upload. The software observes decisions without taking action. Consult the local privacy and security teams before disclosing even small aggregate counts.
 
+For parallel tasks with one receiver clock and unique execution instances, run the
+[shared-prefix diagnostic](workflow_phase_review/COHORT_VALIDATION.md) before interpreting
+single-task output. Its decision stream is separate from the sealed scoring profiles.
+
 ## Check the installation
 
 Obtain the archive SHA-256 through a trusted channel, verify it before extracting, and compare METHOD.txt with the agreed Git commit. Internal SHA256SUMS detects damaged files but cannot establish who provided them. Use a separate working directory with Python 3.11 or later. Run the following in the extracted directory.

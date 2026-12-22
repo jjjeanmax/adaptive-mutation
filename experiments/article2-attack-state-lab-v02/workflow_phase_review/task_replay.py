@@ -697,7 +697,7 @@ class TaskPhaseObserver:
         return result
 
 
-def replay(folder, manifest_sha):
+def observation_archive(folder, manifest_sha):
     root = Path(folder).resolve(strict=True)
     manifest = parse(pinned(anchored(root, 'observations.json'), manifest_sha))
     require(isinstance(manifest, dict) and set(manifest) == {'profile', 'roster_sha256', 'online_evidence', 'sources'}
@@ -716,6 +716,11 @@ def replay(folder, manifest_sha):
         require(key in enrollment, 'observation outside enrolled tasks')
         events[key].append(read_observation(key, sources, version_two, ref, receipt['source_id'],
                                             parse(raw), receipt['available_ns'], measured_work=measured_work))
+    return enrollment, sources, events, version_two, measured_work
+
+
+def replay(folder, manifest_sha):
+    enrollment, sources, events, version_two, measured_work = observation_archive(folder, manifest_sha)
     for key, (origin, period, count, _) in enrollment.items():
         observer = TaskPhaseObserver(key, sources, version_two=version_two, measured_work=measured_work)
         for item in sorted(events[key], key=lambda w: w.available_ns):
