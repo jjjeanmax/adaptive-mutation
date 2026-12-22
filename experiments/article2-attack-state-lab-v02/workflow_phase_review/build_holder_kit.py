@@ -19,7 +19,7 @@ usage_stream test_task_lineage test_attribution_origins test_lineage_receipt
 incident_requirements test_incident_requirements test_incident_gate test_lineage_progress
 operation_validation test_operation_gate test_service_prefix test_operation_validation test_service_map
 test_operation_continuity test_partial_origin task_cohort test_task_cohort test_receipt_all
-task_delegation test_task_delegation
+task_delegation test_task_delegation task_command test_task_command task_sender test_task_sender
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
@@ -28,7 +28,7 @@ workflow_queue_v2/stream
 """.split()
 DOCUMENTS = """
 JOINT_VALIDATION PRIMARY_RECORDS EXTERNAL_PHASE_PROTOCOL TRANSITION_PROTOCOL LINEAGE_VALIDATION
-INCIDENT_VALIDATION OPERATION_VALIDATION COHORT_VALIDATION DELEGATION
+INCIDENT_VALIDATION OPERATION_VALIDATION COHORT_VALIDATION DELEGATION COMMAND
 """.split()
 
 

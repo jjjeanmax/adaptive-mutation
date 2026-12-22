@@ -1,9 +1,17 @@
 # Offline validation of a defensive phase observer
 
-The optional [serving-process check](COMMAND.md) verifies that an independent
+The optional [serving-process check](workflow_phase_review/COMMAND.md) verifies that an independent
 service observation agrees with the exact command, execution and transaction.
 It can veto a singleton. It does not create an incident label or authorize an action.
 Keep this diagnostic separate from registered validation profiles.
+
+The optional [sender check](workflow_phase_review/task_sender.py) compares the
+recorded sender of a read and its use in one local execution cohort. It needs a
+trusted mapping from unique process instances to tasks and two receipts per
+transaction on one receiver clock. Only receipts strictly before the tick count.
+The [examples](workflow_phase_review/test_task_sender.py) include a wrong mapping.
+Even an exact sender match cannot validate that mapping, establish a purpose or
+turn a missing observation into an attack. Report this check separately.
 
 This package is for a data custodian and an independent reviewer. It does not collect production logs or translate a vendor's alert CSV automatically. Keep raw records, pseudonym mappings, labels, timestamps and detailed reports in the organisation. There is no network upload. The software observes decisions without taking action. Consult the local privacy and security teams before disclosing even small aggregate counts.
 
@@ -23,6 +31,7 @@ python -B -S -m unittest workflow_phase_review.test_task_lineage workflow_phase_
 python -B -S -m unittest workflow_phase_review.test_incident_requirements workflow_phase_review.test_incident_gate workflow_phase_review.test_lineage_progress
 python -B -S -m unittest workflow_phase_review.test_operation_gate workflow_phase_review.test_service_prefix workflow_phase_review.test_operation_validation workflow_phase_review.test_operation_continuity
 python -B -S -m unittest workflow_phase_review.test_service_map
+python -B -S -m unittest workflow_phase_review.test_task_cohort workflow_phase_review.test_task_delegation workflow_phase_review.test_task_command workflow_phase_review.test_task_sender
 python -B -S -m workflow_phase_review.holder_report --help
 ```
 
