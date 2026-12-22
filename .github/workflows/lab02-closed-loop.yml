@@ -32,6 +32,20 @@ jobs:
       - run: python -B -S sensitivity.py
       - run: python -B -S audit_reservation.py
       - run: python -B -S audit_phase_use.py
+      - name: Check the paired prospective trial and the stored recipient outcomes
+        run: |
+          python -B -S -m unittest contrast26.test_control
+          python -B -S -m contrast26.audit
+      - name: Compare matched actions and verify the scheduled control protocol
+        run: |
+          cd ../article1_matched
+          python -B -S check_plan.py
+          python -B -S -m unittest test_matched
+          python -B -S matched.py
+          cd ../policy_sla_check
+          python -B -S audit.py --pilots-only
+          cd ../outside_outcomes/control_incidents
+          python -B -S -m unittest test_audit
       - run: python -B -S history_control.py
       - run: python -B -S audit_command.py
       - run: python -B -S audit_parent.py
