@@ -2,12 +2,14 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/independent27/**"
       - "analyses/article_chain_20261221/outside_outcomes/wikimedia/**"
       - "analyses/article_chain_20261221/closed_loop/**"
       - "analyses/article_chain_20261221/paired_outcomes.py"
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/independent27/**"
       - "analyses/article_chain_20261221/outside_outcomes/wikimedia/**"
       - "analyses/article_chain_20261221/closed_loop/**"
       - "analyses/article_chain_20261221/paired_outcomes.py"
@@ -46,6 +48,9 @@ jobs:
           python -B -S audit.py --pilots-only
           cd ../outside_outcomes/control_incidents
           python -B -S -m unittest test_audit
+          cd ../independent27
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
       - run: python -B -S history_control.py
       - run: python -B -S audit_command.py
       - run: python -B -S audit_parent.py
@@ -56,6 +61,14 @@ jobs:
           python -B -S audit.py
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_enrollment
+      - name: Verify use-time estimates against two paired receiver databases
+        run: |
+          cd checkpoint
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          python -B -S limits.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_checkpoint
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
