@@ -4,6 +4,7 @@ on:
     paths:
       - "experiments/article2-attack-state-lab-v02/**"
       - "analyses/article_chain_20261221/*scope_renewal*"
+      - "analyses/article_chain_20261221/*revision*"
       - "analyses/article_chain_20261221/*early_end*"
       - "analyses/article_chain_20261221/*probe_results*"
       - "analyses/article_chain_20261221/*recheck_results*"
@@ -38,6 +39,7 @@ on:
   pull_request:
     paths:
       - "experiments/article2-attack-state-lab-v02/**"
+      - "analyses/article_chain_20261221/*revision*"
       - "analyses/article_chain_20261221/*scope_renewal*"
       - "analyses/article_chain_20261221/*early_end*"
       - "analyses/article_chain_20261221/*probe_results*"
@@ -211,6 +213,9 @@ jobs:
           python -B -m unittest workflow_phase_review.test_lineage_progress
           python -B -S -m unittest workflow_phase_review.test_operation_gate workflow_phase_review.test_service_prefix workflow_phase_review.test_operation_validation
           python -B -S -m unittest workflow_phase_review.test_service_map
+          python -B -S -m unittest workflow_phase_review.test_revision workflow_phase_review.test_revision_guest workflow_phase_review.test_revision_decision
+          python -B -S ../../analyses/article_chain_20261221/verify_revision.py --verify
+          python -B -S ../../analyses/article_chain_20261221/revision_limits.py --verify
           python -B -S ../../analyses/article_chain_20261221/verify_dependency.py --verify
           python -B -S ../../analyses/article_chain_20261221/verify_operand.py --verify
           python -B -S ../../analyses/article_chain_20261221/operand_transfer.py --verify
