@@ -58,6 +58,10 @@ def validate_sources(sources, *, version_two=True, measured_work=False):
         require(isinstance(policy, dict) and names(policy.get('kinds')) and set(policy['kinds']) <= allowed,
                 'invalid source kinds')
         expected = {'kinds', 'max_age_ns'}
+        if 'without_purpose' in policy:
+            require(measured_work and policy['kinds']==[OPERATION] and policy['without_purpose'] is True,
+                    'only the service operation owner may declare no purpose source')
+            expected.add('without_purpose')
         if REVIEW in policy['kinds']:
             for flag in ('renew_each_tick', 'report_withdrawal'):
                 if flag in policy:
@@ -509,7 +513,9 @@ class TaskPhaseObserver:
         if measured_work and any('corroborates_queue' in s for s in sources.values()):
             self.queue = PairedWorkSnapshots()
         self.inventories = TaskInventories() if version_two else None
-        self.register = OperationRegister(self.key) if measured_work and issuer(sources) else None
+        owner = issuer(sources) if measured_work else None
+        self.register = (OperationRegister(self.key, unclassified=sources[owner].get('without_purpose',False))
+                         if owner else None)
         self.serial = SerialExecution() if measured_work and execution_issuer(sources) else None
         kinds = set().union(*(p['kinds'] for p in self.sources.values()))
         self.services = ServiceFrames(RESOURCE in kinds) if kinds & SERVICE else None

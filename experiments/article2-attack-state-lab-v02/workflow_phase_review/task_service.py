@@ -18,7 +18,9 @@ CONTEXTS = {'incident_exclusive_task', 'benign_exclusive_task', 'session_inciden
 
 def validate_registry(sources, queue_kind):
     groups = [set(p['kinds']) for p in sources.values()]
+    unclassified = any(p.get('without_purpose') is True for p in sources.values())
     if not any(group & (SERVICE | {RESOURCE}) for group in groups):
+        require(not unclassified, 'a context-free registry requires service evidence')
         return
     inputs = SERVICE
     if any(RESOURCE in group for group in groups):
@@ -29,7 +31,7 @@ def validate_registry(sources, queue_kind):
         require(groups.count({kind}) == 1, 'one isolated source required for each service role')
     remaining = [g for g in groups if not g <= roles]
     require(all(g and (g <= CONTEXTS or g <= {'task_completion_recorded', 'task_provenance_recorded'})
-                for g in remaining) and sum(bool(g & CONTEXTS) for g in remaining) == 1
+                for g in remaining) and sum(bool(g & CONTEXTS) for g in remaining) == int(not unclassified)
             and all(len(g) == 1 for g in groups if g & roles),
             'service scope requires a separate context and no assigned mechanisms')
 

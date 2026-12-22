@@ -24,6 +24,19 @@ def context_digest(key, token, version, fingerprints):
     return digest(['task-context/1', key, token, version, sorted(fingerprints)])
 
 
+def unclassified_digest(key, token, version):
+    return digest(['task-without-purpose-source/1', key, token, version])
+
+
+def register_unclassified(identity, token, version, start):
+    """Deliberately distinct from a missing or stripped context on a normal job."""
+    key = binding(identity, task_bound=True)
+    body = dict(identity, source_id='owner', kind=OPERATION, asof_ns=start, operation_id=token,
+                operation_version=version, context_sha256=unclassified_digest(key, token, version))
+    Registration.parse(body)
+    return dict(evidence_id=digest([token, OPERATION]), source_id='owner', body=body)
+
+
 def make_registration(identity, token, version, start, events):
     """Call at the owner on original assertions, before sending through the dispatcher."""
     key = binding(identity, task_bound=True)
@@ -113,15 +126,13 @@ class SerialExecution:
             return 'incomplete_serial_history', None
         if self.conflicts or any(v > n for v in self.receipts):
             return 'conflicting_execution', None
-        if len(self.facts) != n:
+        if len(self.facts) != (0 if register.unclassified else n):
             return 'unaccounted_context', None
         for version in register.versions:
             item = register.by_version[version]
             reg = item.registration
             facts = self.facts.get(item.start_ns, ())
-            if (not facts or any(w.work_token not in (None, reg.token) for w in facts)
-                    or context_digest(register.key, reg.token, version,
-                                      [w.fingerprint for w in facts]) != reg.context):
+            if not register.matches_context(item, facts):
                 return 'context_mismatch', None
             receipt = self.receipts.get(version)
             if receipt and (receipt.work_token != reg.token or self.earliest[version].start_ns < item.start_ns
@@ -169,8 +180,9 @@ def verified(row):
 class OperationRegister:
     """One immutable registration per version. Arrival order does not select the winner."""
 
-    def __init__(self, key):
+    def __init__(self, key, *, unclassified=False):
         self.key = key
+        self.unclassified = unclassified
         self.latest = None
         self.by_version = {}
         self.versions = []
@@ -200,6 +212,15 @@ class OperationRegister:
         if self.latest is None or record.version > self.latest.registration.version:
             self.latest = event
 
+    def matches_context(self, item, facts):
+        record = item.registration
+        if self.unclassified:
+            return not facts and record.context == unclassified_digest(self.key, record.token, record.version)
+        return (bool(facts) and all(w.start_ns == item.start_ns and w.work_token in (None,record.token)
+                                   for w in facts)
+                and context_digest(self.key, record.token, record.version,
+                                   [w.fingerprint for w in facts]) == record.context)
+
     def _status(self, row, facts, tokens, allow_empty_queue=False):
         if self.latest is None:
             return 'missing_registration'
@@ -210,9 +231,7 @@ class OperationRegister:
         record = self.latest.registration
         if any(w.work_token is not None and w.work_token != record.token for w in facts):
             return 'operation_mismatch'
-        if (not facts or any(w.start_ns != self.latest.start_ns for w in facts)
-                or context_digest(self.key, record.token, record.version,
-                                  [w.fingerprint for w in facts]) != record.context):
+        if not self.matches_context(self.latest, facts):
             return 'context_mismatch'
         if row['snapshot_ns'] is not None:
             if row['snapshot_ns'] < self.latest.start_ns or (
