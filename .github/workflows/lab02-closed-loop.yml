@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/cloud30/**"
       - "analyses/article_chain_20261221/outside_outcomes/independent29/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_authority.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent27/**"
@@ -11,6 +12,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/cloud30/**"
       - "analyses/article_chain_20261221/outside_outcomes/independent29/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_authority.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent27/**"
@@ -99,3 +101,8 @@ jobs:
           python -B -S audit.py
       - run: python -B -S safeguard.py
       - run: python -B -S ../outside_outcomes/wikimedia/audit.py
+      - name: Check AWS event overlap without loading any event logs
+        run: |
+          cd ../outside_outcomes/cloud30
+          python -B -S -m unittest test_cloud_check
+          python -B -S cloud_check.py
