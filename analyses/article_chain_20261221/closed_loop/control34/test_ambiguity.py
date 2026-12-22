@@ -4,6 +4,40 @@ from itertools import product
 import unittest
 
 from ambiguity import INDEX, archive, groups, limits, observation
+from policy_check import AGE, compare, proposals, replay
+
+
+class PolicyCheck(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.table = proposals()
+
+    def test_matched_histories(self):
+        for node in INDEX:
+            rows,example = replay(node)
+            self.assertEqual(len(example),2)
+            for (policy,h),actions in self.table.items():
+                for variant in ('open','dependency','mandate'):
+                    result = compare(rows,actions,variant)
+                    self.assertEqual(sum(result),2400)
+                    if policy in ('PI_obs','Prule') or (policy=='PI_phase' and h=='none'):
+                        self.assertEqual(result,(2400,0,0,0))
+            example_table = self.table['PI_phase','both']
+            self.assertEqual(example_table['q0',],'a0')
+            self.assertEqual(example_table['q5',],'aE')
+            self.assertEqual(example_table['q0','q5'],'a0')
+            self.assertEqual(compare(rows,example_table,'mandate'),
+                             (1604,157,639,0) if node=='observed' else (1600,160,640,0))
+            self.assertEqual(compare(rows,example_table,'dependency'),
+                             (1603,317,480,0) if node=='observed' else (1600,320,480,0))
+
+    def test_no_advantage_for_late_reference(self):
+        from audit import PHASES
+        row = dict(truth='q5',elapsed=AGE,answers={'mandate':list(PHASES)})
+        table = self.table['PI_phase','both']
+        self.assertEqual(compare([row],table,'mandate'),(1,0,0,0))
+        row['elapsed'] -= 1
+        self.assertEqual(compare([row],table,'mandate'),(0,0,1,0))
 
 
 class Limits(unittest.TestCase):
