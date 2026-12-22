@@ -135,6 +135,25 @@ def match(calls, returns, zones, *, assets=None, scope=None, start=None):
     return sorted(phases)
 
 
+def return_conflicts(queue, token, start, returns):
+    """A received page has already left the queue, but a sent page may still be in transit.
+
+    The caller has bound the returned prefix to one three-page file operation.
+    Compare only positive observations of this token. A simultaneous snapshot
+    has no established order relative to the receipt.
+    """
+    conflicts = set()
+    for stamp, (census, ref) in queue.history.items():
+        if stamp < start:
+            continue
+        for owner, code, _, remaining in census.items:
+            if owner == token and code == 'B' and any(
+                    returned < stamp and part > TARGET_DEPTH - remaining
+                    for (_, part), (returned, _, _) in returns.items()):
+                conflicts.add(ref)
+    return conflicts
+
+
 class ServiceFrames:
     """One current cut. A superseded or conflicted frame cannot reappear after expiry."""
 
@@ -157,6 +176,31 @@ class ServiceFrames:
         # positive claims by root across versions, but never use them as a grant.
         self.root_claims = {}
 
+    def _record_assets(self, item):
+        """Check each resource fact in source time, within this task and execution.
+
+        A complete snapshot reports the most recent access and target registration.
+        A later event may supersede a time, but cannot repair a previous complete
+        snapshot by inserting a fact at or before its cut. Partial cuts only
+        assert the positive facts that they contain.
+        """
+        stamp, ref = item.start_ns, item.evidence_id
+        rows = {(endpoint, scope, field): when
+                for endpoint, (scope, access, target) in item.frame.rows
+                for field, when in (('access', access), ('target', target)) if when is not None}
+        if any(when > stamp for when in rows.values()):
+            self.conflicts.add(ref)
+        cuts = self.registers.setdefault((item.execution_version, RESOURCE), {})
+        for other, (history, complete, prior_ref) in cuts.items():
+            if other <= stamp:
+                cut, before, full, after, final = other, history, complete, rows, item.frame.complete
+            else:
+                cut, before, full, after, final = stamp, rows, item.frame.complete, history, complete
+            if ((full and any(t <= cut and before.get(k) != t for k, t in after.items()))
+                    or (final and any(after.get(k, -1) < t for k, t in before.items()))):
+                self.conflicts.update((prior_ref, ref))
+        cuts[stamp] = rows, item.frame.complete, ref
+
     def receive(self, item):
         version, token, stamp = item.execution_version, item.work_token, item.start_ns
         # A transaction has a single immutable caller and final return, even
@@ -167,6 +211,8 @@ class ServiceFrames:
                 self.conflicts.update((ref, item.evidence_id))
 
         remember(('cut', item.kind, stamp), (version, item.frame))
+        if self.linked and item.kind == RESOURCE:
+            self._record_assets(item)
         if self.linked and item.kind in (lineage.ORDERS, lineage.ANCHORS):
             for root, value in item.frame.rows:
                 claims = self.root_claims.setdefault(root, {})
@@ -276,6 +322,13 @@ class ServiceFrames:
                             candidates = mechanism(returns,results,tx,options['start'],
                                                    TARGET_DEPTH-items[0][3],asset[1],asset[2])
                             used = bool(candidates)
+                            if self.linked and used:
+                                conflicts = return_conflicts(queue,receipt.work_token,options['start'],returns)
+                                if conflicts:
+                                    row.update(reason='queue_return_disagreement', service_status='conflict',
+                                               phases=list(PHASES), valid_until_ns=None, work_evidence_used=False,
+                                               evidence_ids=sorted(set(row['evidence_ids']) | conflicts))
+                                    return
                 elif returns or results or any(p in FILE_CODES for p in candidates):
                     candidates = []
             elif any(p in FILE_CODES for p in candidates):

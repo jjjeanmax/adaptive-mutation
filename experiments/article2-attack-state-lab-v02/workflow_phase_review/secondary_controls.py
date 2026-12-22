@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 
 from . import task_lineage
 from .task_secondary import RETURN_FIELDS, SECONDARY_RESULTS
-from .task_service import REQUEST, RESULT
+from .task_service import REQUEST, RESULT, return_conflicts
 
 
 def use_signature(observer, token, snapshot, remaining):
@@ -47,6 +47,8 @@ def use_signature(observer, token, snapshot, remaining):
         return None
     pattern, fingerprints = [], set()
     prior = observer.register.latest.start_ns
+    if state.linked and return_conflicts(observer.queue, token, prior, inputs):
+        return None
     for i in range(1,4-remaining):
         returned, key, body = inputs[tx,i]
         used, query, hits, stored, oid = outputs[tx,i]

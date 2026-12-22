@@ -8,7 +8,7 @@ Obtain the archive SHA-256 through a trusted channel, verify it before extractin
 
 ```sh
 python -B -S -m unittest workflow_phase_review.test_task_lineage workflow_phase_review.test_attribution_origins workflow_phase_review.test_lineage_receipt
-python -B -S -m unittest workflow_phase_review.test_incident_requirements workflow_phase_review.test_incident_gate
+python -B -S -m unittest workflow_phase_review.test_incident_requirements workflow_phase_review.test_incident_gate workflow_phase_review.test_lineage_progress
 python -B -S -m workflow_phase_review.holder_report --help
 ```
 

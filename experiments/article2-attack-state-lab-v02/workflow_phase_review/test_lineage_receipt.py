@@ -259,3 +259,68 @@ class LineageUseControlTests(TestCase):
                 use = report['matched_risk']['matched_q0']['same_secondary_use']
                 self.assertEqual(use['guaranteed_disjoint_matches'],{other:1,phase:0})
                 self.assertEqual(use['ticks']['q0' if task=='control' else phase]['unavailable'],1)
+
+
+class AssetHistoryTests(TestCase):
+    def test_complete_cut_cannot_gain_an_earlier_access_or_target(self):
+        for phase,field in (('q3','access_ns'),('q5','target_ns')):
+            for old in (None,0,6,'missing','foreign'):
+                with self.subTest(phase=phase,old=old):
+                    first,latest = cuts(phase)
+                    items = fixture.find(first,'history')['items']
+                    if old=='missing':
+                        items.clear()
+                    elif old=='foreign':
+                        items[0]['scope'] = 'another-file'
+                    else:
+                        items[0][field] = old
+                    _,_,observer,view = stream(first,latest)
+                    self.assertEqual(view['reason'],'conflicting_service_scope')
+                    self.assertIsNone(view['valid_until_ns'])
+                    self.assertEqual(observer.services.conflicts,{'job-history-1','job-history-1-fresh'})
+
+    def test_late_contradiction_affects_only_subsequent_decisions(self):
+        first,latest = cuts('q3')
+        history = next(e for e in first if e['source_id']=='history')
+        history['body']['items'][0]['access_ns'] = None
+        observer = TaskPhaseObserver(KEY,SOURCES,measured_work=True)
+        fixture.feed(observer,[first[0],*latest],12)
+        fixture.feed(observer,[history],13)
+        self.assertEqual(observer.decide(13)['phases'],['q3'])
+        self.assertEqual(observer.decide(14)['reason'],'conflicting_service_scope')
+
+    def test_only_a_complete_cut_proves_absence(self):
+        for phase,field in (('q3','target_ns'),('q5','access_ns')):
+            for complete,stamp,conflict in ((True,7,True),(True,8,False),(False,1,False)):
+                with self.subTest(phase=phase,complete=complete,stamp=stamp):
+                    first,latest = cuts(phase)
+                    history = fixture.find(first,'history')
+                    history['complete'] = complete
+                    history['items'][0][field] = None
+                    fixture.find(latest,'history')['items'][0][field] = stamp
+                    _,_,observer,view = stream(first,latest)
+                    self.assertEqual(bool(observer.services.conflicts),conflict)
+                    if not conflict:
+                        self.assertEqual(view['phases'],[phase])
+
+    def test_partial_evidence_and_impossible_future_dates(self):
+        for when in (1,8):
+            with self.subTest(when=when):
+                first,latest = cuts('q3')
+                history = fixture.find(first,'history')
+                history['complete'] = False
+                history['items'][0]['target_ns'] = when
+                if when==1:
+                    fixture.find(latest,'history')['items'][0]['target_ns'] = None
+                self.assertEqual(stream(first,latest)[3]['reason'],'conflicting_service_scope')
+
+    def test_each_version_has_its_own_asset_history(self):
+        observer = TaskPhaseObserver(KEY,SOURCES,measured_work=True)
+        first = fixture.sample('q3')
+        fixture.find(first,'history')['items'][0]['target_ns'] = None
+        fixture.feed(observer,first)
+        self.assertEqual(observer.decide(10)['phases'],['q3'])
+        second = fixture.sample('q5',2)
+        fixture.find(second,'history')['items'][0]['target_ns'] = 1
+        fixture.feed(observer,second,19)
+        self.assertEqual(observer.decide(20)['phases'],['q5'])
