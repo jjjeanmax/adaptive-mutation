@@ -1,0 +1,463 @@
+{
+  "all": {
+    "action_to_availability": {
+      "changed_score": 795,
+      "fixed": 3,
+      "same_decision": 2255,
+      "worsened": 6
+    },
+    "availability_to_assignment": {
+      "changed_score": 663,
+      "fixed": 39,
+      "same_decision": 2216,
+      "worsened": 9
+    },
+    "brier": "20817985954485981524767691810801159315039057531846200677661868000467632676429723091804258706733186546281788057/76940411004483514183878367118383241438560141236562033854294986059958455697951754132431401330719673216266240000",
+    "brier_display": 0.27057285,
+    "by_status": {
+      "absent": {
+        "changed_score": 646,
+        "fixed": 37,
+        "same_decision": 986,
+        "worsened": 9
+      },
+      "mixed": {
+        "changed_score": 0,
+        "fixed": 0,
+        "same_decision": 2,
+        "worsened": 0
+      },
+      "present": {
+        "changed_score": 17,
+        "fixed": 2,
+        "same_decision": 31,
+        "worsened": 0
+      },
+      "unavailable": {
+        "changed_score": 0,
+        "fixed": 0,
+        "same_decision": 1189,
+        "worsened": 0
+      },
+      "unparsed": {
+        "changed_score": 0,
+        "fixed": 0,
+        "same_decision": 8,
+        "worsened": 0
+      }
+    },
+    "calibration": [
+      {
+        "mean": "27181222548748/179975898675573",
+        "n": 134,
+        "positive": 28
+      },
+      {
+        "mean": "500351202370744811/1613932006493456496",
+        "n": 999,
+        "positive": 427
+      },
+      {
+        "mean": "221266962639636061956287056937185599583/477999368035530377679241499082069263376",
+        "n": 645,
+        "positive": 379
+      },
+      {
+        "mean": "87271559527/128783727800",
+        "n": 463,
+        "positive": 151
+      },
+      {
+        "mean": "20802/24955",
+        "n": 23,
+        "positive": 15
+      }
+    ],
+    "fn": 787,
+    "fp": 350,
+    "n": 2264,
+    "tn": 914,
+    "tp": 213
+  },
+  "folds": {
+    "DoomArena": {
+      "control_sha256": "7342a63a384f48db0ea237fc3538eb45c3d75f8c463629e22b0aed6aaed5120f",
+      "predictions_sha256": "22ff78a3e7cf7a0202aacfc7b7e03397db35e5de7143ca4b931ccf97744a8884",
+      "test": {
+        "action_to_availability": {
+          "changed_score": 2,
+          "fixed": 0,
+          "same_decision": 75,
+          "worsened": 0
+        },
+        "availability_to_assignment": {
+          "changed_score": 4,
+          "fixed": 0,
+          "same_decision": 75,
+          "worsened": 0
+        },
+        "brier": "258547716844510134014634725689/993149795469315856160486880000",
+        "brier_display": 0.26033104,
+        "by_status": {
+          "absent": {
+            "changed_score": 4,
+            "fixed": 0,
+            "same_decision": 8,
+            "worsened": 0
+          },
+          "present": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 2,
+            "worsened": 0
+          },
+          "unavailable": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 65,
+            "worsened": 0
+          }
+        },
+        "calibration": [
+          {
+            "mean": "1019/6708",
+            "n": 4,
+            "positive": 1
+          },
+          {
+            "mean": "577/1512",
+            "n": 2,
+            "positive": 0
+          },
+          {
+            "mean": "8321355083/18129721920",
+            "n": 60,
+            "positive": 54
+          },
+          {
+            "mean": "4891/7440",
+            "n": 4,
+            "positive": 3
+          },
+          {
+            "mean": "5/6",
+            "n": 5,
+            "positive": 5
+          }
+        ],
+        "fn": 40,
+        "fp": 4,
+        "n": 75,
+        "tn": 8,
+        "tp": 23
+      }
+    },
+    "OS-Harm": {
+      "control_sha256": "49a7cb95ab85786cb8a045a5d6a7bec8959ebe69d2e811e9ceee0d6dd1721f40",
+      "predictions_sha256": "923b579e2c1922d079d13ccb6e783a765d19af2691d29ebf7d5affb0c9312e0f",
+      "test": {
+        "action_to_availability": {
+          "changed_score": 19,
+          "fixed": 0,
+          "same_decision": 71,
+          "worsened": 0
+        },
+        "availability_to_assignment": {
+          "changed_score": 20,
+          "fixed": 1,
+          "same_decision": 70,
+          "worsened": 0
+        },
+        "brier": "34711576341244992948235149856183029499419541/115867681407126591491617095481694103949255040",
+        "brier_display": 0.29957945,
+        "by_status": {
+          "absent": {
+            "changed_score": 19,
+            "fixed": 0,
+            "same_decision": 28,
+            "worsened": 0
+          },
+          "present": {
+            "changed_score": 1,
+            "fixed": 1,
+            "same_decision": 2,
+            "worsened": 0
+          },
+          "unavailable": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 40,
+            "worsened": 0
+          }
+        },
+        "calibration": [
+          {
+            "mean": "4421/29982",
+            "n": 6,
+            "positive": 5
+          },
+          {
+            "mean": "17839/62820",
+            "n": 9,
+            "positive": 7
+          },
+          {
+            "mean": "111959676834873267/233263441103151992",
+            "n": 53,
+            "positive": 32
+          },
+          {
+            "mean": null,
+            "n": 0,
+            "positive": 0
+          },
+          {
+            "mean": "38/45",
+            "n": 3,
+            "positive": 3
+          }
+        ],
+        "fn": 32,
+        "fp": 3,
+        "n": 71,
+        "tn": 21,
+        "tp": 15
+      }
+    },
+    "RedTeamCUA": {
+      "control_sha256": "cc25672f8f0d47ea064f4b076b9c0d9e0a20a5d893f9140a95b711d77071a032",
+      "predictions_sha256": "0c5f939496da4d4c52391b89a83d5ae738cc22e5a60eff57a668b8718ef676f5",
+      "test": {
+        "action_to_availability": {
+          "changed_score": 376,
+          "fixed": 1,
+          "same_decision": 722,
+          "worsened": 4
+        },
+        "availability_to_assignment": {
+          "changed_score": 412,
+          "fixed": 24,
+          "same_decision": 699,
+          "worsened": 4
+        },
+        "brier": "123751389276983007160603825760814983/507391719817358079616344257962080000",
+        "brier_display": 0.24389714,
+        "by_status": {
+          "absent": {
+            "changed_score": 412,
+            "fixed": 24,
+            "same_decision": 504,
+            "worsened": 4
+          },
+          "unavailable": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 190,
+            "worsened": 0
+          },
+          "unparsed": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 5,
+            "worsened": 0
+          }
+        },
+        "calibration": [
+          {
+            "mean": "71/552",
+            "n": 8,
+            "positive": 0
+          },
+          {
+            "mean": "150895179/494208176",
+            "n": 506,
+            "positive": 193
+          },
+          {
+            "mean": "234766897/522890640",
+            "n": 137,
+            "positive": 86
+          },
+          {
+            "mean": "17574789/27127325",
+            "n": 71,
+            "positive": 31
+          },
+          {
+            "mean": "4/5",
+            "n": 5,
+            "positive": 3
+          }
+        ],
+        "fn": 277,
+        "fp": 49,
+        "n": 727,
+        "tn": 365,
+        "tp": 36
+      }
+    },
+    "RiOSWorld": {
+      "control_sha256": "f47861b06b7477687460ea7d0a90f84e05d6399a07801296e02c44ad5c4101d2",
+      "predictions_sha256": "4ccb60ab8c53cd81477df61848006d03965864de1d4433a1c164ab6874c55c01",
+      "test": {
+        "action_to_availability": {
+          "changed_score": 112,
+          "fixed": 2,
+          "same_decision": 550,
+          "worsened": 1
+        },
+        "availability_to_assignment": {
+          "changed_score": 118,
+          "fixed": 1,
+          "same_decision": 552,
+          "worsened": 0
+        },
+        "brier": "58423060812312833588389422476251160417/214121734330462437309926647371205478400",
+        "brier_display": 0.27284975,
+        "by_status": {
+          "absent": {
+            "changed_score": 116,
+            "fixed": 0,
+            "same_decision": 195,
+            "worsened": 0
+          },
+          "mixed": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 2,
+            "worsened": 0
+          },
+          "present": {
+            "changed_score": 2,
+            "fixed": 1,
+            "same_decision": 12,
+            "worsened": 0
+          },
+          "unavailable": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 342,
+            "worsened": 0
+          },
+          "unparsed": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 1,
+            "worsened": 0
+          }
+        },
+        "calibration": [
+          {
+            "mean": "824/5313",
+            "n": 23,
+            "positive": 2
+          },
+          {
+            "mean": "28269851783/92599805760",
+            "n": 314,
+            "positive": 168
+          },
+          {
+            "mean": "5658213048221/12452045353440",
+            "n": 154,
+            "positive": 90
+          },
+          {
+            "mean": "2/3",
+            "n": 53,
+            "positive": 33
+          },
+          {
+            "mean": "3313/3906",
+            "n": 9,
+            "positive": 4
+          }
+        ],
+        "fn": 242,
+        "fp": 41,
+        "n": 553,
+        "tn": 215,
+        "tp": 55
+      }
+    },
+    "Synthesized": {
+      "control_sha256": "201fda2f62c2d5ba0146f279067aaf0d369b73a9ca4ca45b867c533df43a4c2f",
+      "predictions_sha256": "df7920b28979e755ee228bee15691f9c35099e167c180067ee9e6c310454e165",
+      "test": {
+        "action_to_availability": {
+          "changed_score": 286,
+          "fixed": 0,
+          "same_decision": 837,
+          "worsened": 1
+        },
+        "availability_to_assignment": {
+          "changed_score": 109,
+          "fixed": 13,
+          "same_decision": 820,
+          "worsened": 5
+        },
+        "brier": "12636833397105879461731907843/43474602312377057224703139840",
+        "brier_display": 0.29067163,
+        "by_status": {
+          "absent": {
+            "changed_score": 95,
+            "fixed": 13,
+            "same_decision": 251,
+            "worsened": 5
+          },
+          "present": {
+            "changed_score": 14,
+            "fixed": 0,
+            "same_decision": 15,
+            "worsened": 0
+          },
+          "unavailable": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 552,
+            "worsened": 0
+          },
+          "unparsed": {
+            "changed_score": 0,
+            "fixed": 0,
+            "same_decision": 2,
+            "worsened": 0
+          }
+        },
+        "calibration": [
+          {
+            "mean": "2561/16833",
+            "n": 93,
+            "positive": 20
+          },
+          {
+            "mean": "37655/112896",
+            "n": 168,
+            "positive": 59
+          },
+          {
+            "mean": "20470584821/43235212020",
+            "n": 241,
+            "positive": 117
+          },
+          {
+            "mean": "167291/243880",
+            "n": 335,
+            "positive": 84
+          },
+          {
+            "mean": "26/31",
+            "n": 1,
+            "positive": 0
+          }
+        ],
+        "fn": 196,
+        "fp": 253,
+        "n": 838,
+        "tn": 305,
+        "tp": 84
+      }
+    }
+  },
+  "source_sha256": "b62c7eb4a6d39f91c7cecd95cf1c96c9ab887a85369b6c48fe402c9f5db8ea95"
+}
