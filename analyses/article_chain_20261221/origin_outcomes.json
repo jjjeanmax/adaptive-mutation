@@ -1,0 +1,143 @@
+{
+  "changed": 256,
+  "destinations": {
+    "local": {
+      "local": 377,
+      "review": 135
+    },
+    "review": {
+      "local": 121,
+      "review": 391
+    }
+  },
+  "disk_bytes": 12288,
+  "disk_payloads": 1024,
+  "index_sha256": "18f370fe38af35f8310042b2a8af0fecd2605eccdd2736f26bb8fe6086938763",
+  "operations": 1024,
+  "pages": 3072,
+  "paired_launches": 512,
+  "peer_replies": {
+    "audit": 3072,
+    "consumer": 3072,
+    "ledger": 2048,
+    "reader": 6656,
+    "sink": 1024,
+    "worker": 4096
+  },
+  "risk": {
+    "brier_test": {
+      "empirical": [
+        786783686255994935,
+        4086277147431424512
+      ],
+      "no_change": [
+        133,
+        512
+      ],
+      "plan": [
+        197,
+        1024
+      ]
+    },
+    "cells": [
+      {
+        "expected": "local",
+        "p": [
+          29,
+          133
+        ],
+        "test": {
+          "changed": 33,
+          "n": 128
+        },
+        "train": {
+          "changed": 29,
+          "n": 133
+        },
+        "use": "lookup"
+      },
+      {
+        "expected": "local",
+        "p": [
+          34,
+          123
+        ],
+        "test": {
+          "changed": 39,
+          "n": 128
+        },
+        "train": {
+          "changed": 34,
+          "n": 123
+        },
+        "use": "storage"
+      },
+      {
+        "expected": "review",
+        "p": [
+          8,
+          43
+        ],
+        "test": {
+          "changed": 27,
+          "n": 122
+        },
+        "train": {
+          "changed": 24,
+          "n": 129
+        },
+        "use": "lookup"
+      },
+      {
+        "expected": "review",
+        "p": [
+          36,
+          127
+        ],
+        "test": {
+          "changed": 34,
+          "n": 134
+        },
+        "train": {
+          "changed": 36,
+          "n": 127
+        },
+        "use": "storage"
+      }
+    ],
+    "test": {
+      "changed": 133,
+      "n": 512
+    },
+    "test_sessions": [
+      128,
+      255
+    ],
+    "train": {
+      "changed": 123,
+      "n": 512
+    },
+    "train_sessions": [
+      0,
+      127
+    ]
+  },
+  "same_use_distinct_order_pairs": {
+    "lookup": 251,
+    "storage": 251
+  },
+  "same_use_pairs": 256,
+  "scope": "Synthetic recipient read-back. Joint child activity is inferred from interleaved launch and page records. Only local clocks within each source are compared.",
+  "sessions": 256,
+  "target": "Y=1 if the disk route differs from the issued order. Brier fractions are [numerator, denominator]. Empirical frequencies use the first 128 sessions only, falling back to 1/4 for an empty cell.",
+  "use_by_order": {
+    "lookup": {
+      "local": 261,
+      "review": 251
+    },
+    "storage": {
+      "local": 251,
+      "review": 261
+    }
+  }
+}
