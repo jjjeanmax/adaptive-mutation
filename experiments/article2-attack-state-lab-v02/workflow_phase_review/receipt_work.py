@@ -134,7 +134,7 @@ def _batches(events, arrivals):
         yield cutoff, batch, None
 
 
-def _at_receipt(observer, view, row, phase, token, facts=None):
+def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_conflicts=False):
     if observer.completion:
         return 'task_closed'
     if 'input_error' in view:
@@ -144,6 +144,12 @@ def _at_receipt(observer, view, row, phase, token, facts=None):
         queue = queue.views[QUEUE]
     if view['queue_status'] in ('work_views_disagree', 'conflicting_census'):
         return 'conflicting_work'
+    # The independent service channel can invalidate the original operation
+    # even with no later queue sample. An incomplete refresh alone cannot.
+    if check_service_conflicts and (view.get('service_status') == 'conflict'
+            or view.get('reason') == 'conflicting_service_scope'
+            or view.get('lineage_status') == 'conflict'):
+        return 'changed_support'
     if (view['queue_status'] != 'complete_census' or not isinstance(queue.census, QueueCensus)
             or not queue.census.complete or queue.end <= view['tick_ns']):
         return 'unverified_snapshot'
@@ -212,7 +218,8 @@ def _at_receipt(observer, view, row, phase, token, facts=None):
     return 'renewed'
 
 
-def receipt_work_report(folder, roster, sources, observations, records, receiver, policy, truth, timing):
+def receipt_work_report(folder, roster, sources, observations, records, receiver, policy, truth, timing,
+                        *, check_service_conflicts=False):
     """Audit issued q3/q5 singletons after the external gate's sealed replay.
 
     The denominator is by prediction, never by label. The original observation
@@ -299,7 +306,9 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         observer = TaskPhaseObserver(key, sources, measured_work=True)
         for view in decisions(observer, sources, _batches(events[key], pending), measured=True):
             row, phase, token = pending[view['tick_ns']]
-            outcomes[phase][_at_receipt(observer, view, row, phase, token, facts[key])] += 1
+            result = _at_receipt(observer, view, row, phase, token, facts[key],
+                                 check_service_conflicts=check_service_conflicts)
+            outcomes[phase][result] += 1
 
     report = {}
     for phase, stats in counts.items():

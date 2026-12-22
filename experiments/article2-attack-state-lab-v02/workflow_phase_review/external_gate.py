@@ -434,9 +434,6 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             all(k in ('autonomous_incident', 'ordinary_control', 'unverified') for k in groups.values()),
             'group provenance does not cover the original enrollment')
     archive = load_archive(folder, manifest_sha, verify_document_index=sealed)
-    endpoint = delivery_endpoint.score_loaded(folder, manifest_sha, plan['policy_sha256'], receiver_sha,
-                                              predictions_sha, archive,
-                                              strict_stream=plan['profile'] in STRICT_PROFILES)
     _, raw_roster, records, truth, _ = archive
     roster = roster_index(raw_roster, task_bound=True)
     membership = {binding(row, task_bound=True): row['group_id'] for row in policy['groups']}
@@ -462,6 +459,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         missing.append('observations_and_receiver_not_sealed_before_unblinding')
     matched = plan['profile'] in MATCHED_PROFILES
     controls_audit = QueueControls(session_wide=strict_incidents) if matched and sealed else None
+    replayed = False
     extra = {'control_matching': None} if matched else {}
     if strict_incidents:
         missing.extend(primary_records.identity_errors(truth,policy['receiver_source_id'],owner['source_id']))
@@ -495,12 +493,9 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
                 # instead of reporting an apparent score for the wrong cohort.
                 return {'status':'not_evaluable','missing':[conflict],
                         'known_phase_ticks':None,'unknown_phase_ticks':None}
-        if not reproducible(folder, roster, sources, events, records, controls=controls_audit):
+        replayed = reproducible(folder, roster, sources, events, records, controls=controls_audit)
+        if not replayed:
             missing.append('unsupported_phase_predictions')
-        elif controls_audit is not None:
-            compare = compare_joint if plan['profile'] in JOINT_PROFILES else QueueControls.compare
-            extra['control_matching'] = compare(controls_audit,
-                truth['intervals'], membership, groups, endpoint['per_phase'])
     if not owner['production_observations'] or not owner['whole_incidents_held_out']:
         missing.append('unverified_production_or_holdout')
     if not owner['autonomous_actor_linked_to_incident_tasks']:
@@ -514,6 +509,17 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     for row in truth['intervals']:
         annotated[binding(row, task_bound=True)].append(
             (row['start_ns'], row['end_ns'], row['context'], row['phase'], row.get('onset_confirmed', False)))
+    # Only the sealed scorer may consult registrations that arrived after a prediction.
+    # Share a single operation timeline across tick, group, contrast and transition scores.
+    audit = (OperationAudit(controls_audit, roster, annotated, membership, groups)
+             if replayed and plan['profile'] == OPERATION_PROFILE else None)
+    endpoint = delivery_endpoint.score_loaded(folder, manifest_sha, plan['policy_sha256'], receiver_sha,
+                                              predictions_sha, archive, operations=audit,
+                                              strict_stream=plan['profile'] in STRICT_PROFILES)
+    if replayed and controls_audit is not None:
+        compare = compare_joint if plan['profile'] in JOINT_PROFILES else QueueControls.compare
+        extra['control_matching'] = compare(controls_audit,
+            truth['intervals'], membership, groups, endpoint['per_phase'])
     for key, entries in annotated.items():
         origin, step, count, _ = roster[key]
         group = membership[key]
@@ -545,10 +551,9 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         receiver = parse(pinned(anchored(folder, 'receiver.json'), receiver_sha)) if receiver_sha else None
         if with_lineage and extra.get('control_matching') is not None:
             extra['receipt_work'] = receipt_work_report(
-                folder, roster, sources, events, records, receiver, policy, truth, endpoint['timing_mode'])
+                folder, roster, sources, events, records, receiver, policy, truth, endpoint['timing_mode'],
+                check_service_conflicts=audit is not None)
             joint = plan['profile'] in JOINT_PROFILES
-            audit = (OperationAudit(controls_audit, roster, annotated, membership, groups)
-                     if plan['profile']==OPERATION_PROFILE else None)
             extra['matched_risk'] = audit_matched_controls(
                 controls_audit, annotated, roster, membership, groups, records, truth, policy,
                 receiver, endpoint['timing_mode'], extra['control_matching'], joint=joint, operations=audit)
@@ -569,7 +574,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
                 missing.append('labelled_phase_extends_beyond_recorded_task_completion')
         extra['incident_transitions'] = transition_report(
             annotated, roster, membership, groups, records, truth, policy, receiver,
-            endpoint['timing_mode'], plan['max_transition_delay_ns'])
+            endpoint['timing_mode'], plan['max_transition_delay_ns'], operations=audit)
         extra['incident_transitions']['min_confirmed_transition_fraction'] = plan['min_confirmed_transition_fraction']
         require(extra['incident_transitions']['all']['both_have_ticks'] == transitions,
                 'incident transition grid count mismatch')

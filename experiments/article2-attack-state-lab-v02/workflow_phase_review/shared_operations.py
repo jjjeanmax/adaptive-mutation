@@ -52,7 +52,7 @@ def _slots(controls, labels, roster, membership, groups):
                 yield group, key, tick, (start, end, context, phase), sig, operation, reason
 
 
-def _measure(row, key, tick, episode, period, arrivals, policy, timing):
+def _measure(row, key, tick, episode, period, arrivals, policy, timing, audit=None):
     """Use the registered deadline and the original paired receipt, including missing output."""
     issue = (arm_times(row, policy['layout']) if row is not None and timing == 'live'
              else dict.fromkeys(ARMS))
@@ -60,7 +60,8 @@ def _measure(row, key, tick, episode, period, arrivals, policy, timing):
     limit = tick + policy['deadline_ns']
     outcomes = {a: tick_outcome(row, a, issue[a], received[a], episode.phase, limit, episode.end)
                 for a in ARMS}
-    current = episode.observe(row, tick, period, outcomes, received, PHASE_FIELD, issue)
+    current = episode.observe(row, tick, period, outcomes, received, PHASE_FIELD, issue,
+                              operations=audit, key=key)
     c = Counter()
     accumulate(c, row, episode.phase, outcomes, received, policy['layout'] == 'paired_envelope', current)
     c.update(episode.counters)
@@ -86,7 +87,7 @@ def _report(c, operations, policy):
 
 
 def audit_shared_operations(controls: QueueControls, labels, roster, membership, groups,
-                            rows, arrivals, policy, timing):
+                            rows, arrivals, policy, timing, *, audit=None):
     """Count maximal disjoint triples of ticks, not independent tasks or incidents.
 
     Within an exact signature any q0, q3 and q5 slots can be joined. One triple
@@ -118,7 +119,7 @@ def audit_shared_operations(controls: QueueControls, labels, roster, membership,
             continue
         phase = episode[3]
         values = _measure(rows.get((key, tick)), key, tick, Episode(*episode),
-                          roster[key][1], arrivals, policy, timing)
+                          roster[key][1], arrivals, policy, timing, audit)
         for tag in ((None, phase), (group, phase)):
             totals[tag].update(values)
             operations[tag]['common'].add(op)

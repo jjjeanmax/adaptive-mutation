@@ -76,6 +76,40 @@ class OperationTests(unittest.TestCase):
             self.assertEqual(report['per_phase']['q0']['current_correct_count_bounds'],[units,units])
             self.assertEqual('operations:expired_version_at_delivery' in report['missing'],not units)
 
+    def test_receipt_missing_replaced_at_issue_and_before_tick(self):
+        obj = audit([(1,1,'one'),(22,2,'two')],labels())
+        claim = dict(status='verified',operation_id='one',operation_version=1,
+                     context_sha256='0'*64,asof_ns=1,evidence_id='e')
+        row = dict(tick_ns=20,phases=['q0'],operation_binding=claim,context_only_evidence_ids=['e'])
+        self.assertTrue(obj.current(KEY,20,row,21,None))
+        self.assertFalse(obj.current(KEY,20,row,22,None))
+        self.assertFalse(obj.current(KEY,30,dict(row,tick_ns=30),30,30))
+        other = dict(row,operation_binding=dict(claim,operation_id='other'))
+        self.assertFalse(obj.current(KEY,20,other,20,21))
+        self.assertEqual(obj.during_delivery,0)
+
+    def test_transition_requires_current_last_tick_of_first_state(self):
+        from .transition_endpoint import _side, _add, _empty
+        obj = audit([(1,1,'one'),(22,2,'two')],labels())
+        rows, arrivals = {}, {}
+        for tick, phase, version in ((10,'q1',1),(20,'q1',1),(30,'q2',2)):
+            claim = dict(status='verified',operation_id='one' if version==1 else 'two',
+                         operation_version=version,context_sha256='0'*64,
+                         asof_ns=1 if version==1 else 22,evidence_id='e')
+            rows[KEY,tick] = dict(tick_ns=tick,issued_ns=tick,phases=[phase],
+                context_only_phases=[phase],operation_binding=claim,context_only_evidence_ids=['e'],
+                valid_until_ns=41,task_applicability='unverified')
+            for arm in ('context','combined'):
+                arrivals[KEY,tick,arm] = 22 if tick==20 else tick
+        for timeline, hits in ((None,1),(obj,0)):
+            old, new = [_side(s,KEY,(0,10,3,41),rows,arrivals,4,'live',timeline)
+                        for s in ((0,25,'incident','q1',True),(25,41,'incident','q2',True))]
+            result = _empty()
+            _add(result,old,new,10)
+            for arm in ('context','combined'):
+                self.assertEqual(result[arm]['new_current'],1)
+                self.assertEqual(result[arm]['confirmed'],hits)
+
     def test_export_is_counts_only(self):
         fixture = records.IncidentGateTests()
         self.addCleanup(fixture.doCleanups)

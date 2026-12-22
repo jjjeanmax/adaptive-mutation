@@ -161,7 +161,8 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                 received = {a: arrivals.get((key, tick, a)) for a in ARMS}
                 outcomes = {a: tick_outcome(row, a, issued[a], received[a], phase,
                                             tick + policy['deadline_ns'], end) for a in ARMS}
-                current = episode.observe(row, tick, period, outcomes, received, PHASE_FIELD, issued)['combined']
+                current = episode.observe(row, tick, period, outcomes, received, PHASE_FIELD, issued,
+                                          operations=operations, key=key)['combined']
                 prediction = row['phases'] if row is not None else []
                 values = dict(ticks=1, received=received['combined'] is not None,
                               current=current == 1, unresolved=current < 0, missing=row is None,
@@ -220,6 +221,6 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                 min_current_correct_fraction=list(MIN_CURRENT), max_truth_exclusion_fraction=list(MAX_EXCLUSION),
                 per_phase=per_phase, per_incident=per_incident, matched_q0=matched,
                 shared_operations=audit_shared_operations(controls, labels, roster, membership, groups,
-                                                          rows, arrivals, policy, timing),
+                                                          rows, arrivals, policy, timing, audit=operations),
                 same_scope_diagnostic=dict(affects_gate_verdict=False,
                     scope_field='binding[3]', shared_controls_across_incidents=True))

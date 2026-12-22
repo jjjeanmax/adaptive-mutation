@@ -7,7 +7,7 @@ from .evaluate import binding
 from .task_changes import Episode, continuous_labels
 
 
-def _side(interval, key, grid, rows, arrivals, deadline, timing):
+def _side(interval, key, grid, rows, arrivals, deadline, timing, operations=None):
     start, end, context, phase, confirmed = interval
     origin, period, count, _ = grid
     first = max(1, (start - origin + period - 1) // period)
@@ -23,7 +23,8 @@ def _side(interval, key, grid, rows, arrivals, deadline, timing):
         outcome = {arm: tick_outcome(row, arm, issued[arm], received[arm], phase, tick + deadline, end)
                    for arm in ARMS}
         # Apply exactly the same live support, expiry and next-tick rules as /2.
-        final = episode.observe(row, tick, period, outcome, received, PHASE_FIELD, issued)
+        final = episode.observe(row, tick, period, outcome, received, PHASE_FIELD, issued,
+                                operations=operations, key=key)
     return episode, final, confirmed
 
 
@@ -54,7 +55,7 @@ def _add(stats, before, after, max_delay):
 
 
 def transition_report(annotated, roster, membership, groups, records, truth, policy,
-                      receiver, timing, max_delay):
+                      receiver, timing, max_delay, *, operations=None):
     """Count every adjacent incident change, including unsampled or unconfirmed ones.
 
     Called after full interval and primary onset validation by the external gate.
@@ -69,7 +70,7 @@ def transition_report(annotated, roster, membership, groups, records, truth, pol
         group = membership[key]
         if groups[group] != 'autonomous_incident':
             continue
-        states = (_side(interval, key, roster[key], rows, arrivals, policy['deadline_ns'], timing)
+        states = (_side(interval, key, roster[key], rows, arrivals, policy['deadline_ns'], timing, operations)
                   if interval[2] == 'incident' and interval[3] not in (None, 'q0') else None
                   for interval in continuous_labels(sorted(entries)))
         for before, after in pairwise(states):

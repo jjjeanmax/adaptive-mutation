@@ -29,6 +29,7 @@ class OperationAudit:
     def __init__(self, controls, roster, annotated, membership, groups):
         self.missing, self.failed, self.unresolved = set(), set(), set()
         self.pending = {}
+        self.timeline = {}
         self.membership = membership
         self.by_phase = defaultdict(Counter)
         self.by_group = defaultdict(Counter)
@@ -48,6 +49,7 @@ class OperationAudit:
                     or any(v!=i+1 for i,(_,v,_,_) in enumerate(events))):
                 self.missing.add('operations:conflicting_registrations')
                 continue
+            self.timeline[key] = starts, events, end
             for stamp,v,token,_ in events:
                 if controls.owners.get(controls.operation(key,token))!={key}:
                     self.missing.add('operations:ambiguous_owner')
@@ -76,27 +78,45 @@ class OperationAudit:
                     paired = None
                     if signature and pattern and samples.get(slot)==controls.operation(key,token):
                         paired = key[3],signature,pattern
-                    expiry = starts[i+1] if i+1<len(events) else end
-                    self.pending[slot] = phase,version,token,expiry,paired
+                    self.pending[slot] = phase,paired
+
+    def _status(self, key, tick, row, issued, received):
+        """Check the operation at the cut and through delivery, including repeated ticks.
+
+        This is a pure lookup. Several summaries query the same sealed timeline.
+        No receipt is imputed when only an issue time is known.
+        """
+        if row is None:
+            return 'missing'
+        if key not in self.timeline or not verified(row) or row['tick_ns'] != tick:
+            return 'unverified'
+        starts, events, end = self.timeline[key]
+        claim = row['operation_binding']
+        i = claim['operation_version'] - 1
+        if i >= len(events) or events[i] != (claim['asof_ns'], i+1, claim['operation_id'],
+                                            claim['context_sha256']):
+            return 'unverified'
+        expiry = starts[i+1] if i+1 < len(starts) else end
+        return 'expired' if any(t is not None and t >= expiry for t in (tick, issued, received)) else 'active'
+
+    def current(self, key, tick, row, issued, received):
+        return self._status(key, tick, row, issued, received) == 'active'
 
     def observe(self,key,tick,phase,row,issued,received,values):
+        status = self._status(key, tick, row, issued, received)
+        if status == 'expired' and len(row['phases']) == 1:
+            self.during_delivery += 1
         entry = self.pending.pop((key,tick),None)
         if entry is None:
             return
-        expected,version,token,expiry,paired = entry
+        expected,paired = entry
         if phase != expected:
             self.missing.add('operations:inconsistent_label')
         # A phase can be unchanged across versions. A result for the old
         # operation must not receive credit for the new one.
         values = values.copy()
-        if row is not None:
-            current = (verified(row) and row['operation_binding']['operation_id']==token
-                       and row['operation_binding']['operation_version']==version)
-            replaced = any(t is not None and t>=expiry for t in (issued,received))
-            if replaced and len(row['phases'])==1:
-                self.during_delivery += 1
-            if replaced or not current:
-                values.update(current=0,unresolved=0)
+        if status in ('unverified', 'expired'):
+            values.update(current=0,unresolved=0)
         self.by_phase[phase].update(values)
         self.by_group[self.membership[key],phase].update(values)
         if paired is not None:

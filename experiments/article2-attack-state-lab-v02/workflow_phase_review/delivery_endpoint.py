@@ -168,7 +168,7 @@ def summarize(c, budget, *, strict_stream=False):
 
 
 def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *, task_bound=False,
-            strict_stream=False):
+            strict_stream=False, operations=None):
     require(timing_mode in ('live', 'retrospective'), 'invalid timing mode')
     enrollment = roster_index(roster, task_bound=task_bound)
     groups = policy_settings(policy, enrollment, task_bound=task_bound)
@@ -207,7 +207,8 @@ def measure(roster, records, truth, policy, receiver=None, timing_mode='live', *
                                          tick+policy['deadline_ns'],end) for arm in ARMS}
             current = None
             if task_bound:
-                current = episodes[j].observe(row, tick, period, outcomes, arrivals, PHASE_FIELD, times)
+                current = episodes[j].observe(row, tick, period, outcomes, arrivals, PHASE_FIELD, times,
+                                              operations=operations, key=key)
             for counter in (total,by_phase[phase],group):
                 accumulate(counter,row,phase,outcomes,arrivals,policy['layout']=='paired_envelope',
                            current if strict_stream else None)
@@ -227,7 +228,8 @@ def score(folder, manifest_sha, policy_sha, receiver_sha=None, predictions_sha=N
                         load_archive(folder, manifest_sha))
 
 
-def score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha, archive, *, strict_stream=False):
+def score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha, archive, *,
+                 strict_stream=False, operations=None):
     manifest, roster, records, truth, timing = archive
     policy = parse(pinned(anchored(folder,'delivery_policy.json'),policy_sha))
     require(policy.get('roster_sha256') == manifest['files_sha256']['roster.json'],
@@ -248,7 +250,7 @@ def score_loaded(folder, manifest_sha, policy_sha, receiver_sha, predictions_sha
             'prediction_pin_supplied':predictions_sha is not None,
             'label_profile':manifest['profile'], **measure(roster,records,truth,policy,receiver,timing,
                                                          task_bound=manifest['profile']==TASK_PROFILE,
-                                                         strict_stream=strict_stream)}
+                                                         strict_stream=strict_stream,operations=operations)}
 
 
 if __name__ == '__main__':

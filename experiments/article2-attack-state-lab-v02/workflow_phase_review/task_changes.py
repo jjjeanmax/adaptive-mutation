@@ -29,7 +29,8 @@ class Episode:
     first: dict = field(default_factory=dict)
     counters: Counter = field(default_factory=Counter)
 
-    def observe(self, row, tick, period, outcomes, arrivals, fields, issued=None):
+    def observe(self, row, tick, period, outcomes, arrivals, fields, issued=None,
+                *, operations=None, key=None):
         self.ticks += 1
         current = outcomes.copy()
         # Preserve the descriptive metric for historical unprofiled rows.
@@ -49,6 +50,7 @@ class Episode:
             sent = issued.get(arm) if issued else None
             # A missing receipt cannot rescue a decision already obsolete at issue.
             if (unsupported or not natural(row.get('valid_until_ns'))
+                    or (operations is not None and not operations.current(key, tick, row, sent, arrived))
                     or 'input_error' in row or row.get('task_applicability') != 'unverified'
                     or (sent is not None and sent >= tick + period)
                     or (arrived is not None and arrived >= tick + period)):
