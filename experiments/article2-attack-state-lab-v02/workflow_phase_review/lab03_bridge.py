@@ -8,6 +8,7 @@ from .relation import ONTOLOGY, PHASE_REQUIREMENTS, PHASES, VERSION, binding_key
 from .task_receiver import decision_digest
 from .task_stream import WORK_VERSION
 from .task_support import support_blocks
+from .task_secondary import SECONDARY_INPUTS, SECONDARY_REASON
 from .task_assignment import EXECUTION, execution_issuer, issuer
 from .task_mandate import mandate_issuer, verify_scope
 from .task_replay import QUEUE, read_observation, validate_sources
@@ -77,6 +78,12 @@ def diagnose_task(row, *, enrollment=None, receipt=None, now_ns=None, execution=
     refs = row.get('evidence_ids')
     require(names(refs), 'invalid evidence references')
     blocks = support_blocks(row)
+    if ('secondary_mode' in row or 'secondary_code' in row or row.get('reason') == SECONDARY_REASON
+            or (enrollment and any(SECONDARY_INPUTS.intersection(source.get('kinds', ()))
+                                   for source in enrollment.get('sources', {}).values()))):
+        # A passive certificate can be scored offline but may never become
+        # a current state in ConsumerGuard, even for an ordinary task.
+        blocks.append('passive_secondary_only')
     if enrollment and issuer(enrollment.get('sources', {})) and 'operation_binding' not in row:
         blocks.append('absent_operation_binding')
     serial = enrollment and execution_issuer(enrollment.get('sources', {}))

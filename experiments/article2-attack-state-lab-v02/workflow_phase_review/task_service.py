@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from .evaluate import names, natural, require
 from .relation import PHASES
 from .task_assignment import OPERATION, EXECUTION, verified
+from .task_secondary import (SECONDARY_INPUTS, SECONDARY_REASON, RETURN_FIELDS, SECONDARY_RESULTS,
+                             mechanism, parse_item)
 from workflow_queue_lineage.method import TARGET_DEPTH
 
 
@@ -19,12 +21,14 @@ CONTEXTS = {'incident_exclusive_task', 'benign_exclusive_task', 'session_inciden
 def validate_registry(sources, queue_kind):
     groups = [set(p['kinds']) for p in sources.values()]
     unclassified = any(p.get('without_purpose') is True for p in sources.values())
-    if not any(group & (SERVICE | {RESOURCE}) for group in groups):
+    if not any(group & (SERVICE | {RESOURCE} | SECONDARY_INPUTS) for group in groups):
         require(not unclassified, 'a context-free registry requires service evidence')
         return
     inputs = SERVICE
     if any(RESOURCE in group for group in groups):
         inputs = SERVICE | {RESOURCE, queue_kind}
+    if any(group & SECONDARY_INPUTS for group in groups):
+        inputs = SERVICE | {RESOURCE, queue_kind} | SECONDARY_INPUTS
     # No ready-made mechanism witnesses or fallback to an unrelated work census.
     roles = inputs | {OPERATION, EXECUTION}
     for kind in roles:
@@ -50,7 +54,10 @@ class Frame:
         kind = body['kind']
         for item in body['items']:
             require(type(item) is dict, 'invalid service entry')
-            if kind == RESOURCE:
+            if kind in SECONDARY_INPUTS:
+                require(natural(body.get('asof_ns')), 'bad observation cut')
+                key, value = parse_item(kind, item, body['asof_ns'])
+            elif kind == RESOURCE:
                 require(set(item) == {'endpoint','scope','access_ns','target_ns'}
                         and names([item['endpoint']]) and names([item['scope']])
                         and all(item[k] is None or natural(item[k]) for k in ('access_ns','target_ns')),
@@ -122,8 +129,11 @@ def match(calls, returns, zones, *, assets=None, scope=None, start=None):
 class ServiceFrames:
     """One current cut. A superseded or conflicted frame cannot reappear after expiry."""
 
-    def __init__(self, with_files=False):
+    def __init__(self, with_files=False, secondary=False):
         self.inputs = SERVICE | {RESOURCE} if with_files else SERVICE
+        self.secondary = secondary
+        if secondary:
+            self.inputs = self.inputs | SECONDARY_INPUTS
         self.latest = {}
         self.conflicts = set()
         self.tokens = {}
@@ -141,6 +151,11 @@ class ServiceFrames:
                 self.conflicts.update((ref, item.evidence_id))
 
         remember(('cut', item.kind, stamp), (version, item.frame))
+        if item.kind in SECONDARY_INPUTS:
+            for ref, details in item.frame.rows:
+                remember(('single-file-call', version), ref[0])
+                remember(('transaction', ref[0]), (version, token))
+                remember((item.kind, ref), details)
         if item.kind in (REQUEST, RESULT):
             for ref, details in item.frame.rows:
                 remember(('transaction', ref), (version, token))
@@ -198,9 +213,35 @@ class ServiceFrames:
                            scope=row['binding'][3], start=latest.start_ns)
             refs.update(queue.ids)
         candidates = match(*(dict(self.latest[k].frame.rows) for k in (REQUEST, RESULT, MAP)), **options)
+        used = False
         if options:
             items = queue.census.items
-            if any(p in FILE_CODES for p in candidates):
+            if self.secondary:
+                returns = dict(self.latest[RETURN_FIELDS].frame.rows)
+                results = dict(self.latest[SECONDARY_RESULTS].frame.rows)
+                if items:
+                    calls = self.latest[REQUEST].frame.rows
+                    if (len(items)!=1 or items[0][:3]!=(receipt.work_token,'B',TARGET_DEPTH)
+                            or len(calls)!=1 or calls[0][1][3]!=('content',)):
+                        candidates = []
+                    else:
+                        tx, (src,dst,channel,_) = calls[0]
+                        zones = dict(self.latest[MAP].frame.rows)
+                        response = dict(self.latest[RESULT].frame.rows)
+                        scope = options['scope']
+                        asset = options['assets'].get(dst)
+                        if (not asset or asset[0]!=scope or channel is not None or src not in zones
+                                or dst not in zones or zones[src]!=zones[dst] or zones[src][1]
+                                or len(set(zones.values()))!=len({z for z,_ in zones.values()})
+                                or response!={tx:(src,dst,None,(scope,),None)}):
+                            candidates = []
+                        else:
+                            candidates = mechanism(returns,results,tx,options['start'],
+                                                   TARGET_DEPTH-items[0][3],asset[1],asset[2])
+                            used = bool(candidates)
+                elif returns or results or any(p in FILE_CODES for p in candidates):
+                    candidates = []
+            elif any(p in FILE_CODES for p in candidates):
                 if (len(candidates) != 1 or len(items) != 1 or items[0][:3] !=
                         (receipt.work_token, FILE_CODES[candidates[0]], TARGET_DEPTH)):
                     candidates = []
@@ -216,6 +257,8 @@ class ServiceFrames:
         row.update(phases=candidates, reason='paired_service_records', work_evidence_used=True,
                    work_evidence_ids=sorted(refs), service_cut_ns=receipt.start_ns,
                    service_evidence={k:v.evidence_id for k,v in self.latest.items()})
+        if used:
+            row.update(reason=SECONDARY_REASON, secondary_code='B')
         if options:
             row['service_queue_id'], = queue.ids
         if len(candidates) == 1:

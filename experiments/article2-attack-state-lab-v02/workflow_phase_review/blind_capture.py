@@ -28,7 +28,8 @@ def combine(folder, plan_sha, captures_sha):
     require(policy['roster_sha256'] == plan['roster_sha256'] and policy['layout'] == 'paired_envelope' and
             policy['max_exclusion_risk'] == plan['max_truth_exclusion_fraction'], 'policy differs from plan')
     policy_settings(policy, roster, task_bound=True)
-    sources = registered_sources(pinned(anchored(root, 'source_registration.json'), plan['registration_sha256']))
+    sources = registered_sources(pinned(anchored(root, 'source_registration.json'), plan['registration_sha256']),
+                                 profile=plan['profile'])
     receiver = dict(profile='Lab02-phase-receiver/2', source_id=policy['receiver_source_id'], receipts=[])
     index, observed, records, wire, seen = {}, {}, [], [], set()
     captures = read('captures.json', captures_sha)

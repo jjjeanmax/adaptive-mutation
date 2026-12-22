@@ -12,9 +12,11 @@ from .delivery_endpoint import receiver_index
 from .evaluate import anchored, binding, natural, parse, pinned
 from .matched_controls import WORK_PHASES
 from .relation import PHASE_REQUIREMENTS
+from .task_assignment import EXECUTION, OPERATION
 from .task_replay import (QUEUE, PairedWorkSnapshots, QueueCensus, TaskPhaseObserver,
                           read_observation)
-from .task_stream import decisions
+from .task_secondary import SECONDARY_INPUTS, SECONDARY_REASON
+from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
 
 
@@ -25,7 +27,7 @@ DISAGREEMENTS = {'task_closed', 'operation_absent', 'operation_changed',
 def _origin(row, phase, facts):
     """Resolve the actual request in a reproduced decision. Never infer it from A/B alone."""
     tick = row['tick_ns']
-    if support_blocks(row) or not natural(row.get('valid_until_ns')):
+    if row.get('phases') != [phase] or support_blocks(row) or not natural(row.get('valid_until_ns')):
         return None
     work = [facts.get(ref) for ref in row['work_evidence_ids']]
     context = [facts.get(ref) for ref in row['context_only_evidence_ids']]
@@ -38,11 +40,27 @@ def _origin(row, phase, facts):
     if not (queue.census.complete and len(queue.census.items) == 1
             and row['snapshot_ns'] <= queue.start_ns < tick < row['valid_until_ns'] <= queue.end_ns):
         return None
-    token, code, initial, _ = queue.census.items[0]
+    token, code, initial, remaining = queue.census.items[0]
     kind, expected = PHASE_REQUIREMENTS[phase]
+    secondary = row.get('reason') == SECONDARY_REASON
+    if secondary:
+        expected = row['secondary_code']
+        claim = row['operation_binding']
+        registration = facts[claim['evidence_id']]
+        execution = facts[row['execution_evidence_id']]
+        # The new mode has a single service cut. The assignment and the
+        # context may precede it but must still be valid for this decision.
+        if not (remaining in (1, 2) and row['snapshot_ns'] == queue.start_ns == execution.start_ns
+                and execution.kind == EXECUTION and execution.work_token == token
+                and execution.execution_version == claim['operation_version']
+                and registration.kind == OPERATION and registration.registration is not None
+                and claim == dict(registration.registration.claim(
+                    registration.start_ns, registration.evidence_id), status='verified')
+                and all(item.end_ns >= row['valid_until_ns'] for item in context)):
+            return None
     if initial != TARGET_DEPTH or code != expected:
         return None
-    if row.get('reason') == 'paired_service_records':
+    if secondary or row.get('reason') == 'paired_service_records':
         # Already replayed and checked by the external gate. Service proof
         # resides in the work arm, not an assigned mechanism in the context.
         if (row.get('service_queue_id') != queue.evidence_id or any(
@@ -69,7 +87,7 @@ def _batches(events, arrivals):
         yield cutoff, batch, None
 
 
-def _at_receipt(observer, view, row, phase, token):
+def _at_receipt(observer, view, row, phase, token, facts=None):
     if observer.completion:
         return 'task_closed'
     if 'input_error' in view:
@@ -90,13 +108,30 @@ def _at_receipt(observer, view, row, phase, token):
     if len(items) != 1 or len(queue.ids) != 1:
         return 'ambiguous_snapshot'
     _, code, depth, _ = items[0]
-    if code != WORK_PHASES[phase] or depth != TARGET_DEPTH:
+    secondary = row.get('reason') == SECONDARY_REASON
+    expected = row['secondary_code'] if secondary else WORK_PHASES[phase]
+    if code != expected or depth != TARGET_DEPTH:
         return 'unverified_snapshot'
     if queue.asof < row['tick_ns'] or view['snapshot_ns'] < row['tick_ns']:
         return 'no_post_tick_snapshot'
     if (view['phases'] != [phase] or view.get('operation_binding') != row.get('operation_binding')
             or not natural(view['valid_until_ns']) or view['valid_until_ns'] <= view['tick_ns']):
         return 'changed_support'
+    if secondary or view.get('secondary_mode') is True:
+        # Replay returns an observer view, not a wire decision. Validate the
+        # renewed certificate on a copy without changing the original digest.
+        renewed = dict(view, type='decision', observer_profile=WORK_VERSION)
+        if (not secondary or facts is None or view.get('reason') != SECONDARY_REASON
+                or view['snapshot_ns'] != queue.asof or view.get('service_queue_id') not in queue.ids
+                or _origin(renewed, phase, facts) != token):
+            return 'changed_support'
+        # A fresh cut may extend the completed prefix, never replace it by
+        # a different transaction with the same task, version and phase.
+        for kind in SECONDARY_INPUTS:
+            prior = facts[row['service_evidence'][kind]].frame.rows
+            current = dict(facts[view['service_evidence'][kind]].frame.rows)
+            if not prior or any(current.get(key) != value for key, value in prior):
+                return 'changed_support'
     return 'renewed'
 
 
@@ -167,7 +202,7 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         observer = TaskPhaseObserver(key, sources, measured_work=True)
         for view in decisions(observer, sources, _batches(events[key], pending), measured=True):
             row, phase, token = pending[view['tick_ns']]
-            outcomes[phase][_at_receipt(observer, view, row, phase, token)] += 1
+            outcomes[phase][_at_receipt(observer, view, row, phase, token, facts[key])] += 1
 
     report = {}
     for phase, stats in counts.items():

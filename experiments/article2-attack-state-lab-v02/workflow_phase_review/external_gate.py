@@ -9,8 +9,10 @@ from . import delivery_endpoint
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
                        roster_index)
 from .matched_controls import QueueControls
+from .joint_controls import compare_joint
 from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, source_alias, validate_sources
+from .task_secondary import SECONDARY_INPUTS
 from .task_stream import WORK_VERSION, decisions
 from .transition_endpoint import transition_report
 from .receipt_work import receipt_work_report
@@ -24,7 +26,9 @@ MATCHED_PROFILE = 'Lab02-prospective-external-phase-test/3'
 TRANSITION_PROFILE = 'Lab02-prospective-external-phase-test/4'
 LINEAGE_PROFILE = 'Lab02-prospective-external-phase-test/5'
 SUBGROUP_PROFILE = 'Lab02-prospective-external-phase-test/6'
-LINEAGE_PROFILES = (LINEAGE_PROFILE, SUBGROUP_PROFILE)
+JOINT_PROFILE = 'Lab02-prospective-external-phase-test/7'
+RISK_PROFILES = (SUBGROUP_PROFILE, JOINT_PROFILE)
+LINEAGE_PROFILES = (LINEAGE_PROFILE, *RISK_PROFILES)
 TRANSITION_PROFILES = (TRANSITION_PROFILE, *LINEAGE_PROFILES)
 MATCHED_PROFILES = (MATCHED_PROFILE, *TRANSITION_PROFILES)
 STRICT_PROFILES = (CURRENT_PROFILE, *MATCHED_PROFILES)
@@ -59,10 +63,10 @@ def prepare(plan):
         require(isinstance(value, list) and len(value) == 2 and all(natural(x) for x in value) and
                 0 <= value[0] <= value[1] and value[1] > 0, 'expected a rational criterion')
     require(plan['min_timely_singleton_fraction'][0] > 0, 'a zero timely success target tests nothing')
-    if plan['profile'] == SUBGROUP_PROFILE:
+    if plan['profile'] in RISK_PROFILES:
         require(tuple(plan['min_timely_singleton_fraction']) == MIN_CURRENT
                 and tuple(plan['max_truth_exclusion_fraction']) == MAX_EXCLUSION,
-                'profile /6 fixes the accuracy and exclusion thresholds')
+                f"profile /{plan['profile'].split('/')[-1]} fixes the accuracy and exclusion thresholds")
     if plan['profile'] in TRANSITION_PROFILES:
         require(plan['min_confirmed_transition_fraction'][0] > 0, 'positive transition target required')
     return plan
@@ -77,6 +81,7 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
            matched_risk=None):
     """Use exact count bounds, preserving unresolved deliveries and the size of the unlabelled region."""
     reasons = list(missing)
+    joint = plan['profile'] == JOINT_PROFILE
     if plan['profile'] in LINEAGE_PROFILES:
         if lineage is None:
             reasons.append('missing_primary_record_audit')
@@ -86,6 +91,11 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
         if control_matching is None:
             reasons.append('missing_control_matching_audit')
         else:
+            if joint:
+                summary = control_matching.get('summary', {})
+                if (summary.get('status') != 'matched' or not summary.get('common_strata')
+                        or not summary.get('eligible_control_ticks')):
+                    reasons.append('incomplete_joint_file_matching')
             for phase in ('q3', 'q5'):
                 counts = control_matching[phase]
                 require(counts['matched_ticks'] + counts['unmatched_ticks']
@@ -94,11 +104,17 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
                     reasons.append(phase + ':unmatched_ordinary_operations')
     primary = 'current_correct' if plan['profile'] in STRICT_PROFILES else 'timely_correct'
     failed, unresolved = [], []
-    if plan['profile'] == SUBGROUP_PROFILE:
+    if plan['profile'] in RISK_PROFILES:
         if matched_risk is None:
             reasons.append('missing_matched_control_risk')
         else:
             controls = matched_risk['matched_q0']
+            if joint:
+                n = (control_matching or {}).get('summary', {}).get('eligible_control_ticks', 0)
+                subsets = controls['by_incident_phase']
+                if (not n or controls['all']['known_phase_ticks'] != n or set(subsets) != {'q3', 'q5'}
+                        or any(s['known_phase_ticks'] != n or s['code'] != 'B' for s in subsets.values())):
+                    reasons.append('incomplete_joint_control_risk')
             for kind, group in (('all', controls['all']), *controls['by_incident_phase'].items()):
                 name = 'matched_q0:' + kind
                 if group['status'] == 'criteria_not_met':
@@ -228,12 +244,15 @@ def joint_reference_gap(roster, truth):
     return 'incomplete_joint_reference_coverage' if missing else None
 
 
-def registered_sources(raw, online_ids=None):
+def registered_sources(raw, online_ids=None, *, profile=None):
     doc = parse(raw)
     require(isinstance(doc, dict) and set(doc) == {'profile', 'sources'} and doc['profile'] == REGISTRATION,
             'expected a task source registry')
     sources = doc['sources']
     validate_sources(sources, measured_work=True)
+    kinds = {k for policy in sources.values() for k in policy['kinds']}
+    require((kinds & SECONDARY_INPUTS) == (SECONDARY_INPUTS if profile == JOINT_PROFILE else set()),
+            'joint file sources require both channels and the /7 profile')
     require(sources and (online_ids is None or set(sources) == set(online_ids)),
             'source list differs from registration')
     return sources
@@ -374,7 +393,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         report = primary_records.verify(folder,truth,owner,policy['receiver_source_id'])
         extra['primary_records'] = report
     try:
-        sources = registered_sources(registration, truth['online_source_ids'])
+        sources = registered_sources(registration, truth['online_source_ids'], profile=plan['profile'])
     except ValueError:
         missing.append('invalid_source_registration')
     else:
@@ -394,7 +413,8 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         if not reproducible(folder, roster, sources, events, records, controls=controls_audit):
             missing.append('unsupported_phase_predictions')
         elif controls_audit is not None:
-            extra['control_matching'] = controls_audit.compare(
+            compare = compare_joint if plan['profile'] == JOINT_PROFILE else QueueControls.compare
+            extra['control_matching'] = compare(controls_audit,
                 truth['intervals'], membership, groups, endpoint['per_phase'])
     if not owner['production_observations'] or not owner['whole_incidents_held_out']:
         missing.append('unverified_production_or_holdout')
@@ -441,11 +461,13 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         if with_lineage and extra.get('control_matching') is not None:
             extra['receipt_work'] = receipt_work_report(
                 folder, roster, sources, events, records, receiver, policy, truth, endpoint['timing_mode'])
+            joint = plan['profile'] == JOINT_PROFILE
             extra['matched_risk'] = audit_matched_controls(
                 controls_audit, annotated, roster, membership, groups, records, truth, policy,
-                receiver, endpoint['timing_mode'], extra['control_matching'])
-            if plan['profile'] == SUBGROUP_PROFILE:
-                extra['matched_risk'].update(affects_gate_verdict=True, scope='prospective_matched_q0')
+                receiver, endpoint['timing_mode'], extra['control_matching'], joint=joint)
+            if plan['profile'] in RISK_PROFILES:
+                extra['matched_risk'].update(affects_gate_verdict=True,
+                    scope='prospective_joint_file_q0' if joint else 'prospective_matched_q0')
             # Retrospective integrity check only. Never feed an owner's
             # terminal receipt back into a decision with an earlier cutoff.
             affected = [key for key, end in controls_audit.completed.items()

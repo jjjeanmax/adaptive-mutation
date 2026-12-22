@@ -4,6 +4,7 @@ from .relation import ABSENT, ACTIVE, CODES, ONTOLOGY, PHASE_REQUIREMENTS, PHASE
 from .task_stream import WORK_VERSION
 from .task_assignment import verified
 from .task_service import FILE_CODES, RESOURCE, SERVICE
+from .task_secondary import SECONDARY_INPUTS, SECONDARY_REASON
 
 
 def support_blocks(row):
@@ -25,28 +26,56 @@ def support_blocks(row):
     refs, context_ids = row.get('evidence_ids'), row.get('context_only_evidence_ids')
     reason = 'independently_authorized_exclusive_task' if phase == 'q0' else 'closed_task_mechanisms'
     paired = row.get('reason') == 'paired_service_records'
-    if paired:
+    secondary = row.get('secondary_mode') is True
+    fields = {k for k in row if isinstance(k, str) and k.startswith('secondary_')}
+    support = row.get('service_evidence')
+    if secondary:
+        # One registry for all six states. Only the two file states have
+        # a secondary code. A second mode must not broaden legacy evidence.
+        file_use = phase in ('q3', 'q5')
+        expected_fields = {'secondary_mode', 'secondary_code'} if file_use else {'secondary_mode'}
+        if (fields != expected_fields or (file_use and row.get('secondary_code') != 'B')
+                or any(k.startswith(('mandate_', 'usage')) for k in row if isinstance(k, str))):
+            return [*blocks, 'unsupported_secondary_mode']
+        if phase != 'q0':
+            reason = SECONDARY_REASON if file_use else 'paired_service_records'
+            paired = True
+        elif any(k in row for k in ('service_evidence', 'service_cut_ns', 'service_queue_id')):
+            return [*blocks, 'unsupported_secondary_mode']
+    elif fields or (isinstance(support, dict) and SECONDARY_INPUTS.intersection(support)):
+        return [*blocks, 'unsupported_secondary_mode']
+    elif paired:
         reason = 'paired_service_records'
     if (not names(context) or not set(phases) <= set(context) <= set(PHASES)
             or not names(refs) or not names(context_ids) or not context_ids
             or not set(context_ids) <= set(refs) or row.get('reason') != reason):
         return [*blocks, 'unsupported_singleton']
-    if ('operation_binding' in row or 'unbound' in row) and not verified(row):
+    if (secondary or 'operation_binding' in row or 'unbound' in row) and not verified(row):
         blocks.append('invalid_operation_binding')
+    if secondary and phase == 'q0':
+        execution = row.get('execution_evidence_id')
+        if not (verified(row) and execution in context_ids and len(context_ids) >= 3
+                and execution != row['operation_binding']['evidence_id']
+                and natural(row.get('valid_until_ns')) and row['tick_ns'] < row['valid_until_ns']):
+            blocks.append('unsupported_secondary_context')
     if paired:
-        support = row.get('service_evidence')
         cut = row.get('service_cut_ns')
         work_ids = row.get('work_evidence_ids')
         execution = row.get('execution_evidence_id')
         joint = 'service_queue_id' in row
+        if secondary and not joint:
+            return [*blocks, 'unsupported_service_queue']
         if joint:
             queue = row['service_queue_id']
             work = row.get('work_at_snapshot')
-            expected = {k: ACTIVE if k==FILE_CODES.get(phase) else ABSENT for k in CODES}
+            code = row.get('secondary_code') if secondary else FILE_CODES.get(phase)
+            expected = {k: ACTIVE if k == code else ABSENT for k in CODES}
             if not (names([queue]) and row.get('queue_status')=='complete_census' and work==expected
                     and natural(row.get('snapshot_ns')) and row['snapshot_ns']==cut):
                 return [*blocks, 'unsupported_service_queue']
         inputs = SERVICE | {RESOURCE} if joint else SERVICE
+        if secondary:
+            inputs = inputs | SECONDARY_INPUTS
         if not (phase in (PHASES[1:] if joint else ('q1', 'q2', 'q4')) and context == list(PHASES[1:])
                 and verified(row) and execution in context_ids and len(context_ids) >= 3
                 and execution != row['operation_binding']['evidence_id']

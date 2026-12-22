@@ -1,10 +1,11 @@
-"""Descriptive /5 endpoints and registered /6 controls after a sealed replay."""
+"""Descriptive /5 endpoints and registered /6 and /7 controls after a sealed replay."""
 from bisect import bisect_right
 from collections import Counter, defaultdict
 
 from .delivery_endpoint import ARMS, PHASE_FIELD, arm_times, receiver_index, tick_outcome
 from .evaluate import PHASES, binding, ratio
 from .matched_controls import WORK_PHASES
+from .joint_controls import joint_slots
 from .shared_operations import audit_shared_operations
 from .task_changes import Episode, continuous_labels
 
@@ -91,32 +92,50 @@ class ScopeComparison:
                 self.supply[group,phase][scope,signature] += 1
                 self.outcomes[group,phase].update(values)
 
-    def report(self, group, counts):
+    def report(self, group, counts, *, joint_outcomes=None):
         result = {}
         for phase in WORK_PHASES:
             key = group,phase
             needed, supplied = self.demand[key], self.supply[key]
+            outcomes = self.outcomes[key]
+            if joint_outcomes is not None:
+                # Count a stratum's full ordinary pool once per relevant
+                # incident/phase, independent of how many demands it contains.
+                supplied = Counter()
+                outcomes = Counter()
+                for sig in needed:
+                    values = joint_outcomes.get(sig, {})
+                    outcomes.update(values)
+                    supplied[sig] = values.get('ticks', 0)
+                # Guaranteed local coverage under every maximum pairing. The
+                # registered global capacity is computed in compare_joint.
+                other = 'q5' if phase == 'q3' else 'q3'
+                supplied = supplied - self.demand[group,other]
             covered = sum((needed & supplied).values())
             total = counts[phase]['ticks']
-            result[phase] = dict(_summary(self.outcomes[key]),
+            result[phase] = dict(_summary(outcomes),
                                  incident_ticks=total, eligible_incident_ticks=sum(needed.values()),
                                  matched_incident_ticks=covered, unmatched_incident_ticks=total-covered)
         return result
 
 
 def audit_matched_controls(controls, annotated, roster, membership, groups, records, truth,
-                           policy, receiver, timing, matching):
+                           policy, receiver, timing, matching, *, joint=False):
     """Report combined-arm errors by incident, phase and comparable q0 operations.
 
     Called after input validation and reproduction. A control matches on the full
     queue signature (code, admitted, remaining) at the scheduled tick. All such
     controls count once, including surplus controls and missing predictions.
     The gate's separate one-to-one matching remains the coverage requirement.
+    In /7 the same scope must support both incident phases. Each eligible
+    ordinary tick enters both subgroup diagnostics and the pooled risk once.
     """
     rows = {(binding(r, task_bound=True), r['tick_ns']): r for r in records}
     arrivals = receiver_index(receiver, policy, rows, truth, timing, task_bound=True, strict_stream=True)
     labels = {key: continuous_labels(sorted(values)) for key, values in annotated.items()}
-    comparable, incident_slots = _comparable(controls, labels, membership, groups)
+    select = joint_slots if joint else _comparable
+    comparable, incident_slots = select(controls, labels, membership, groups)
+    joint_outcomes = defaultdict(Counter) if joint else None
     scoped = ScopeComparison()
     phases = defaultdict(Counter)
     incidents = defaultdict(lambda: defaultdict(Counter))
@@ -153,22 +172,29 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                     scoped.incident(group, phase, key[3], incident_slots[key,tick])
                 if (key, tick) in comparable:
                     comparison = comparable[key, tick]
-                    ordinary[comparison[0]].update(values)
                     ordinary['all'].update(values)
-                    scoped.ordinary(key[3], comparison, values)
+                    if joint:
+                        covered, signature = comparison
+                        joint_outcomes[key[3], signature].update(values)
+                        for target in covered:
+                            ordinary[target].update(values)
+                    else:
+                        ordinary[comparison[0]].update(values)
+                        scoped.ordinary(key[3], comparison, values)
 
     per_phase = {p: _summary(phases[p]) for p in PHASES}
     per_incident = {g: dict(all=_summary(incidents[g]['all']),
-                            same_scope_q0=scoped.report(g, incidents[g]),
+                            same_scope_q0=scoped.report(g, incidents[g], joint_outcomes=joint_outcomes),
                             per_phase={p: _summary(incidents[g][p]) for p in PHASES if p != 'q0'})
                     for g, role in groups.items() if role == 'autonomous_incident'}
-    controls_by_phase = {p: dict(_summary(ordinary[p]), code=code,
+    controls_by_phase = {p: dict(_summary(ordinary[p]), code=matching[p]['code'] if joint else code,
                                  matched_incident_ticks=matching[p]['matched_ticks'],
                                  unmatched_incident_ticks=matching[p]['unmatched_ticks'])
                          for p, code in WORK_PHASES.items()}
     matched = dict(all=_summary(ordinary['all']), by_incident_phase=controls_by_phase)
     targets = [*per_phase.values(), matched['all'], *controls_by_phase.values()]
-    if (any(s['status'] == 'not_evaluable' for s in targets)
+    if ((joint and matching['summary']['status'] != 'matched')
+            or any(s['status'] == 'not_evaluable' for s in targets)
             or any(s['unmatched_incident_ticks'] for s in controls_by_phase.values())):
         status = 'not_evaluable'
     elif any(s['status'] == 'criteria_not_met' for s in targets):
