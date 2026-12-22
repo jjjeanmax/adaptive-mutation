@@ -148,7 +148,7 @@ jobs:
       - name: Verify the two paired requester and receiver archives
         run: |
           cd intake33
-          python -B -S -m unittest test_audit
+          python -B -S -m unittest test_audit test_handoff
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
