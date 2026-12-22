@@ -22,6 +22,7 @@ def audit():
     check(archive.score(rows) == json.loads((archive.c.BASE / 'result.json').read_bytes()))
     # These four arms passed the background service checks on every task.
     # Reactive refresh is deliberately not included (40 failed background requests).
+    paired = {}
     for arm in ('static', 'direct', 'linked', 'phase'):
         pairs = {}
         selected = []
@@ -46,8 +47,34 @@ def audit():
             'linked': (10, 10, 60), 'direct': (10, 10, 60)
         }[arm])
         print(arm, 'extra/routine', sorted(counts.items()))
+        paired[arm] = pairs
         if selected:
             sensitivity(arm, selected)
+    compare_pairs(paired)
+
+
+def compare_pairs(paired):
+    """Compare actual outcomes, not proposed actions, at identical case/block keys."""
+    keys = set(paired['direct'])
+    check(keys == {(case, i) for case in archive.CASES for i in range(10)})
+    check(all(set(arm) == keys for arm in paired.values()))
+    # First bit is extra completion, second bit is routine completion.
+    def outcome(arm, key):
+        pair = paired[arm][key]
+        return pair[True], pair[False]
+
+    check(all(outcome('direct', k) == outcome('linked', k) for k in keys))
+    for case in archive.CASES:
+        counts = Counter((outcome('phase', k) == (0, 1),
+                          outcome('direct', k) == (0, 1))
+                         for k in keys if k[0] == case)
+        expected = {
+            'steady': {(True, True): 4, (False, True): 6},
+            'flip': {(True, False): 4, (False, False): 6},
+            'gap': {(True, False): 4, (False, False): 6},
+        }.get(case, {(False, False): 10})
+        check(counts == expected)
+        print(case, 'joint success (history, direct)', sorted(counts.items()))
 
 
 def perturb(arm, selected, mapping):
