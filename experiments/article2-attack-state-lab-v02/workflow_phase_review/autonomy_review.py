@@ -1,6 +1,6 @@
 """Owner-side addendum to /10. No new input to the observer or the phase scorer."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import sys
@@ -204,6 +204,55 @@ def _verify(root, review, truth, policy, owner, primary, roster):
     return dict(incidents=len(by_case), task_bindings=len(required), execution_records=len(records))
 
 
+def _coverage(roster, truth, predictions, receiver, summary):
+    """Audit the original grids, including tasks absent from every observation.
+
+    Called after /10 validates disjoint intervals, unique predictions and receipt
+    bindings. Count scheduled instants in half-open intervals using integer time.
+    No retrospective work inference or new limits on partial delivery loss.
+    """
+    predicted = Counter(binding(row, task_bound=True) for row in predictions)
+    received = Counter(binding(row, task_bound=True) for row in receiver['receipts'])
+    observed = set()
+    for row in truth['online_evidence'].values():
+        key = binding(row, task_bound=True)
+        origin, period, count, _ = roster[key]
+        if count and row['available_ns'] < origin + count * period:
+            observed.add(key)
+
+    phase, context, joint = Counter(), Counter(), Counter()
+    for row in truth['intervals']:
+        key = binding(row, task_bound=True)
+        origin, period, count, _ = roster[key]
+        lo = max(1, (row['start_ns'] - origin + period - 1) // period)
+        hi = min(count, (row['end_ns'] - origin - 1) // period)
+        ticks = max(0, hi - lo + 1)
+        if row['phase'] is not None:
+            phase[key] += ticks
+        if row['context'] != 'unknown':
+            context[key] += ticks
+            if row['phase'] is not None:
+                joint[key] += ticks
+    scheduled = sum(grid[2] for grid in roster.values())
+    require(sum(phase.values()) == summary['known'] and
+            scheduled == summary['known'] + summary['unknown'], 'inconsistent base denominator')
+    tasks = len(roster)
+    complete = sum(grid[2] > 0 and joint[key] == grid[2] for key, grid in roster.items())
+    empty = sum(grid[2] == 0 for grid in roster.values())
+    unlabelled = sum(grid[2] > 0 and not joint[key] for key, grid in roster.items())
+    return dict(
+        enrolled_tasks=tasks, scheduled_ticks=scheduled, jointly_labelled_ticks=sum(joint.values()),
+        missing_phase_ticks=scheduled - sum(phase.values()),
+        missing_context_ticks=scheduled - sum(context.values()),
+        tasks_fully_labelled=complete, tasks_partly_labelled=tasks - complete - empty - unlabelled,
+        tasks_without_ticks=empty, tasks_without_labels=unlabelled,
+        tasks_without_observations=tasks - len(observed), tasks_without_predictions=tasks - len(predicted),
+        tasks_without_receipts=tasks - len(received), missing_predictions=scheduled - len(predictions),
+        missing_receipts_for_predictions=len(predictions) - len(receiver['receipts']),
+        complete_reference=tasks == complete,
+        all_tasks_represented=tasks == len(observed) == len(predicted) == len(received))
+
+
 def check(root, method, seals, review_sha256, link_sha256):
     """Accept only externally supplied seals. Invalid input raises, an ineligible /10 never passes."""
     root = Path(root).resolve(strict=True)
@@ -222,15 +271,25 @@ def check(root, method, seals, review_sha256, link_sha256):
     require(natural(review['fixed_utc_ns']) and owner['plan_fixed_utc_ns'] < review['fixed_utc_ns']
             < owner['truth_unsealed_utc_ns'], 'blind review not sealed before unblinding')
     summary = holder_report.check(root, method, seals)
+    result = dict(status=summary['status'], phase_review=summary, autonomy_review='ineligible_archive',
+                  scope='owner_attested_execution_intervals_only')
+    if summary.get('invalid_submission'):
+        return result
+    _, roster, predictions, truth, _ = load_archive(root, seals[1], verify_document_index=True)
+    enrollment = roster_index(roster, task_bound=True)
+    receiver = _read(root, 'receiver.json', seals[4])
+    coverage = _coverage(enrollment, truth, predictions, receiver, summary)
+    result['cohort_coverage'] = coverage
     if summary['status'] == 'not_evaluable':
-        return dict(status='not_evaluable', autonomy_review='ineligible_archive')
-    _, roster, _, truth, _ = load_archive(root, seals[1], verify_document_index=True)
+        return result
     primary = _read(root, 'primary_records.json', seals[5])
     policy = _read(root, 'delivery_policy.json', plan['policy_sha256'])
     _verify_materials(root, truth, primary)
-    audit = _verify(root, review, truth, policy, owner, primary, roster_index(roster, task_bound=True))
-    return dict(status=summary['status'], phase_review=summary, autonomy_review=audit,
-                scope='owner_attested_execution_intervals_only')
+    result['autonomy_review'] = _verify(root, review, truth, policy, owner, primary, enrollment)
+    if (summary['status'] == 'observed_cohort_meets_criteria' and
+            not (coverage['complete_reference'] and coverage['all_tasks_represented'])):
+        result['status'] = 'not_evaluable'
+    return result
 
 
 if __name__ == '__main__':

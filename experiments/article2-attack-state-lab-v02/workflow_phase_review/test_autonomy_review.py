@@ -80,6 +80,133 @@ class AutonomyTests(unittest.TestCase):
         self.seals[2] = self.put('cohort_attestation.json', owner)
         self.seal()
 
+    def alternate_enrollment(self, roster, policy, receiver):
+        """Seal a different synthetic plan and all its dependent material."""
+        observations = self.read('observations.json')
+        manifest = self.read('manifest.json')
+        plan = self.read('external_plan.json')
+        owner = self.read('cohort_attestation.json')
+        index = self.read('primary_records.json')
+        pin = self.put('roster.json', roster)
+        policy['roster_sha256'] = observations['roster_sha256'] = plan['roster_sha256'] = pin
+        manifest['files_sha256']['roster.json'] = pin
+        plan['policy_sha256'] = self.put('delivery_policy.json', policy)
+        self.seals[0] = self.put('external_plan.json', plan)
+        self.review['plan_sha256'] = index['plan_sha256'] = owner['plan_sha256'] = self.seals[0]
+        self.seals[1] = owner['manifest_sha256'] = self.put('manifest.json', manifest)
+        self.seals[4] = owner['receiver_sha256'] = self.put('receiver.json', receiver)
+        owner['observations_sha256'] = self.put('observations.json', observations)
+        self.put('cohort_attestation.json', owner)
+        self.reseal(index)
+
+    def test_unknown_tail_cannot_be_claimed_for_the_whole_enrollment(self):
+        self.prepare()
+        roster = self.read('roster.json')
+        for task in roster:
+            task['tick_count'] += 100
+        self.alternate_enrollment(roster, self.read('delivery_policy.json'), self.read('receiver.json'))
+        result = self.score()
+        self.assertEqual(result['phase_review']['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(result['status'], 'not_evaluable')
+        coverage = result['cohort_coverage']
+        self.assertEqual(coverage['scheduled_ticks'], 307)
+        self.assertEqual(coverage['jointly_labelled_ticks'], 7)
+        self.assertEqual(coverage['tasks_partly_labelled'], 3)
+        self.assertEqual(coverage['missing_phase_ticks'], 300)
+        self.assertEqual(coverage['missing_context_ticks'], 300)
+        self.assertEqual(coverage['missing_predictions'], 300)
+        self.assertEqual(coverage['missing_receipts_for_predictions'], 0)
+
+    def add_context_only(self, task):
+        ref = 'context_review-extra'
+        rid = 'raw-' + ref
+        context = self.read('context_review')
+        truth = self.read('truth.json')
+        index = self.read('primary_records.json')
+        manifest = self.read('manifest.json')
+        identity = dict(binding=task['binding'], task_id=task['task_id'])
+        interval = dict(identity, start_ns=1, end_ns=1001)
+        event = dict(interval, kind='context_review', value='incident')
+        context['assertions'][ref] = event
+        truth['evidence'][ref] = dict(file='context_review')
+        pin = self.put('context_review', context)
+        for entry in truth['evidence'].values():
+            if entry['file'] == 'context_review':
+                entry['sha256'] = pin
+        truth['intervals'].append(dict(interval, context='incident', phase=None, context_evidence_id=ref))
+        manifest['files_sha256']['truth.json'] = self.put('truth.json', truth)
+        self.put('manifest.json', manifest)
+        source = 'journal-context_review'
+        record = dict(event, profile=a.REFERENCE, record_id=rid, source_id=source)
+        index['records'][rid] = dict(identity, source_id=source, file=rid, sha256=self.put(rid, record))
+        index['links'][ref] = [rid]
+        self.put('primary_records.json', index)
+        self.rows.append(dict(self.rows[0], **interval))
+
+    def test_missing_parallel_task_with_and_without_autonomy_record_and_empty_grid(self):
+        for count, has_context in ((100, True), (100, False), (0, False)):
+            with self.subTest(count=count, context=has_context):
+                self.prepare()
+                roster = self.read('roster.json')
+                task = dict(roster[0], task_id='nonpublic-extra-task', tick_count=count)
+                roster.append(task)
+                policy = self.read('delivery_policy.json')
+                policy['groups'].append(dict(binding=task['binding'], task_id=task['task_id'],
+                                             group_id='first'))
+                if has_context:
+                    self.add_context_only(task)
+                self.alternate_enrollment(roster, policy, self.read('receiver.json'))
+                result = self.score()
+                self.assertEqual(result['phase_review']['status'], 'observed_cohort_meets_criteria')
+                self.assertEqual(result['status'], 'not_evaluable')
+                self.assertNotIn(task['task_id'], json.dumps(result))
+                coverage = result['cohort_coverage']
+                self.assertEqual(coverage['enrolled_tasks'], 4)
+                self.assertEqual(coverage['tasks_without_ticks'], int(not count))
+                self.assertEqual(coverage['tasks_without_labels'], int(bool(count)))
+                self.assertEqual(coverage['tasks_without_observations'], 1)
+                self.assertEqual(coverage['tasks_without_predictions'], 1)
+                self.assertEqual(coverage['tasks_without_receipts'], 1)
+                self.assertEqual(coverage['missing_phase_ticks'], count)
+                self.assertEqual(coverage['missing_context_ticks'], 0 if has_context else count)
+                if has_context:
+                    self.assertEqual(result['autonomy_review']['task_bindings'], 3)
+
+    def test_known_label_with_missing_receipt_keeps_original_conditional_verdict(self):
+        self.prepare()
+        receiver = self.read('receiver.json')
+        receiver['receipts'].pop()
+        self.alternate_enrollment(self.read('roster.json'), self.read('delivery_policy.json'), receiver)
+        result = self.score()
+        self.assertEqual(result['status'], 'not_evaluable')
+        self.assertEqual(result['phase_review']['status'], 'not_evaluable')
+        self.assertEqual(result['cohort_coverage']['missing_receipts_for_predictions'], 1)
+        self.assertEqual(result['cohort_coverage']['missing_predictions'], 0)
+        self.assertEqual(result['cohort_coverage']['jointly_labelled_ticks'], 7)
+
+    def test_grid_boundaries_do_not_turn_partial_loss_into_a_missing_task(self):
+        key = ('host', 'session', 'epoch', 'resource', 'clock', 'task')
+        row = dict(binding=list(key[:5]), task_id=key[-1])
+        # Ticks at 110, 120 and 130. The right endpoint 120 belongs to the second interval.
+        grid = {key: (100, 10, 3, 135)}
+        truth = dict(online_evidence={'a': dict(row, available_ns=109)}, intervals=[
+            dict(row, start_ns=110, end_ns=120, context='benign', phase='q0'),
+            dict(row, start_ns=120, end_ns=131, context='incident', phase='q2')])
+        forecasts = [dict(row, tick_ns=110), dict(row, tick_ns=130)]
+        receipts = dict(receipts=forecasts[:1])
+        summary = dict(known=3, unknown=0)
+        coverage = a._coverage(grid, truth, forecasts, receipts, summary)
+        self.assertTrue(coverage['complete_reference'] and coverage['all_tasks_represented'])
+        self.assertEqual(coverage['missing_predictions'], 1)
+        self.assertEqual(coverage['missing_receipts_for_predictions'], 1)
+        truth['online_evidence']['a']['available_ns'] = 130
+        truth['intervals'][1]['context'] = 'unknown'
+        coverage = a._coverage(grid, truth, forecasts, receipts, summary)
+        self.assertFalse(coverage['all_tasks_represented'])
+        self.assertFalse(coverage['complete_reference'])
+        self.assertEqual(coverage['missing_context_ticks'], 2)
+        self.assertEqual(coverage['missing_phase_ticks'], 0)
+
     def test_three_opaque_placeholders_do_not_confirm_77_records(self):
         self.prepare()
         index = self.read('primary_records.json')
@@ -169,6 +296,9 @@ class AutonomyTests(unittest.TestCase):
         result = self.score()
         self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
         self.assertEqual(result['phase_review']['known'], 7)
+        self.assertTrue(result['cohort_coverage']['complete_reference'])
+        self.assertTrue(result['cohort_coverage']['all_tasks_represented'])
+        self.assertEqual(result['cohort_coverage']['tasks_fully_labelled'], 3)
         self.assertEqual(result['autonomy_review'], dict(incidents=2, task_bindings=2, execution_records=2))
         for value in ('external-one', 'nonpublic-actor', 'left', 'adjudicator', 'execution-0'):
             self.assertNotIn(value, json.dumps(result))
