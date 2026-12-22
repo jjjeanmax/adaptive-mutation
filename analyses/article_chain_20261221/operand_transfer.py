@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1] / 'experiments/article2-attack-state-lab-v02/workflow_phase_review/change_trial'
 TRAIN = '57a706f6c95eac5acb58c348fa5aa8bfc4a30d0fd97ecfe08ec73893aa319fd1'
-TEST = 'PLACEHOLDER'
+TEST = 'f88dcd679f4f813c7fcfad0f2b455f281df16fa077a63cb599e419b15e0dd5d6'
 TRAIN_PLAN = 'f8ac402c2ef1c10f44c1f573a447729a8ecdce53'
 TEST_PLAN = 'ce75b53a990645ebcc160c56cffcf141298c426c'
 BLOCKS = ('clear', 'mistake', 'shared', 'collision', 'both', 'shift')

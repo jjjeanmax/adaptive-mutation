@@ -53,7 +53,7 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def load(root, pin):
+def load(root, pin, *, plan=PLAN):
     raw = (root / 'index.json').read_bytes()
     require(digest(raw) == pin, 'unexpected archive index')
     index = parse(raw)
@@ -66,7 +66,7 @@ def load(root, pin):
         require(digest(files[name]) == value, 'changed '+name)
     public = parse(files['public.json'])
     frozen = parse(files['frozen.json'])
-    require(public.keys() == {'plan', 'domain', 'truth_sha256'} and public['plan'] == PLAN
+    require(public.keys() == {'plan', 'domain', 'truth_sha256'} and public['plan'] == plan
             and public['truth_sha256'] == index['truth.jsonl'], 'inconsistent truth seal')
     require(frozen.keys() == {'pins', 'frozen_ns'} and frozen['pins'].keys() == {'calls', 'predictions'}
             and frozen['pins']['predictions'] == index['predictions.jsonl']
@@ -77,7 +77,7 @@ def load(root, pin):
     return public, frozen['frozen_ns'], files
 
 
-def reconcile(files, frozen):
+def reconcile(files, frozen, *, schema=PEERS, policies=POLICIES):
     """Check session membership, producer replies, binding and the two clock domains separately."""
     operations = defaultdict(dict)
     seen, bound = set(), {}
@@ -104,7 +104,7 @@ def reconcile(files, frozen):
                 'coordinator chronology')
         require(frozen < sent if peer == 'probe' else arrived <= frozen, 'measurement on wrong side of seal')
         previous = arrived
-        inputs, outputs = PEERS[peer]
+        inputs, outputs = schema[peer]
         require(req.keys() == KEYS | inputs | {'nonce'}
                 and reply.keys() == req.keys() | outputs | {'seq', 'local_ns'}
                 and same(req, {k: reply[k] for k in req}), 'wrong request or echoed coordinates')
@@ -121,10 +121,15 @@ def reconcile(files, frozen):
         bind(('task', i, s % 2), req['task'])
         bind(('operation', i, s), req['operation'])
         bind(('nonce', j), req['nonce'])
+        if peer == 'source' and 'row_ids' in outputs:
+            ids = reply['row_ids']
+            require(type(ids) is list and len(ids) == 2, 'missing operand identity')
+            for position, token in enumerate(ids):
+                bind(('source-row', i, s, position), token)
         role = peer
         if peer == 'sink':
             role = req['policy']
-            require(role == POLICIES[(seq-1)%4], 'unknown recipient or order')
+            require(role == policies[(seq-1)%4], 'unknown recipient or order')
         group = operations[i, s]
         require(role not in group, 'duplicate witness')
         group[role] = call
@@ -154,7 +159,7 @@ def index_rows(files, filename, extra, *, policy=False):
     return result
 
 
-def check_point(calls, pred, finals):
+def check_point(calls, pred, finals, *, policies=POLICIES, trace=None):
     """Reconstruct evidence from the original page and use, without the committed roles."""
     source, worker, audit = (calls[name] for name in ('source', 'worker', 'audit'))
     common = identity(source['request'])
@@ -169,7 +174,7 @@ def check_point(calls, pred, finals):
     require(all(type(x) is int for x in (start, tick, issued, received))
             and start == source['sent_ns'] and audit['arrived_ns'] < tick <= issued <= received,
             'invalid prediction chronology')
-    first_send = min(calls[p]['sent_ns'] for p in POLICIES)
+    first_send = min(calls[p]['sent_ns'] for p in policies)
     timely = received-start <= LIMIT and received < first_send
     actual = audit['reply']
     key, value = actual['key'], actual['value']
@@ -180,17 +185,21 @@ def check_point(calls, pred, finals):
     compatible = [a + 2*b for b in (0, 1) for a in (0, 1) if same([page[a][0], page[b][1]], [key, value])]
     # A stale input at decision time expands the response, even if the
     # later analysis can reconstruct a unique origin from the raw values.
-    possible = compatible if tick < start + TTL else [0, 1, 2, 3]
+    visible = compatible if tick < start + TTL else [0, 1, 2, 3]
+    if trace is None:
+        possible = visible
+        decisions = dict(open=True, visible=0 in visible, strict=visible == [0], rule=output == [77, 21])
+    else:
+        possible, decisions = trace(source, worker, actual, compatible, visible, pred)
     require(compatible and type(pred['masks']) is list and same(sorted(pred['masks']), possible),
             'invalid attribution of visible fields')
     forced = dict(enumerate(PHASES)).get(possible[0]) if len(possible) == 1 else None
     require(pred['forced'] == forced and type(pred['phases']) is list and len(pred['phases']) == 3
             and set(pred['phases']) == set(PHASES),
             'leaked or inconsistent purpose')
-    decisions = dict(open=True, visible=0 in possible, strict=possible == [0], rule=output == [77, 21])
     require(same(decisions, pred['allow']), 'unreproducible policies')
     delivered = {}
-    for policy in POLICIES:
+    for policy in policies:
         req = calls[policy]['request']
         request = [req['hit'], req['stored']]
         final = finals[common['index'], common['slot'], policy]
@@ -209,7 +218,8 @@ def check_point(calls, pred, finals):
             and same(after_value, [output[0], 23 if mask & 2 else output[1]]),
             'impossible dependency or collateral change')
     direct_mask = int(output[0] != 77) + 2*int(output[1] != 21)
-    return dict(mask=mask, masks=possible, page=page, output=output, delivered=delivered,
+    return dict(mask=mask, masks=possible, value_masks=visible, page=page, output=output, delivered=delivered,
+                sink_ns={p:calls[p]['arrived_ns']-start for p in policies},
                 stale=tick >= start + TTL,
                 direct_mask=direct_mask, direct=dict(enumerate(PHASES)).get(direct_mask),
                 forced=forced, phases=pred['phases'], timely=timely, latency=received-start,
@@ -297,7 +307,7 @@ def accuracy(rows, target, responses, *, timed):
     return stats
 
 
-def summarize(points):
+def summarize(points, *, policies=POLICIES):
     values = list(points.values())
     n = len(values)
     latencies = sorted(v['latency'] for v in values)
@@ -321,22 +331,28 @@ def summarize(points):
         stale_at_tick=sum(v['stale'] for v in values), timely=sum(v['timely'] for v in values),
         before_send=sum(v['before_send'] for v in values),
         latency_ns=dict(max=latencies[-1], p95=latencies[(95*n-1)//100]),
-        policies={policy: policy_counts(points, policy) for policy in POLICIES})
+        policies={policy: policy_counts(points, policy) for policy in policies})
+
+
+def inspect_archive(root, pin, *, plan, policies=POLICIES, schema=PEERS, trace=None):
+    public, frozen, files = load(root, pin, plan=plan)
+    operations = reconcile(files, frozen, schema=schema, policies=policies)
+    predictions = index_rows(files, 'predictions.jsonl', {
+        'start_ns', 'tick_ns', 'issued_ns', 'received_ns', 'masks', 'phases', 'forced', 'allow'}
+        | ({'value_masks'} if trace else set()))
+    finals = index_rows(files, 'sink_final.jsonl', {'policy', 'hit', 'stored'}, policy=True)
+    require(operations.keys() == predictions.keys() and finals.keys() ==
+            {(*k, policy) for k in operations for policy in policies}, 'mismatched result coverage')
+    points = {}
+    for k, calls in operations.items():
+        points[k] = check_point(calls, predictions[k], finals, policies=policies, trace=trace)
+        require(predictions[k]['received_ns'] < frozen, 'result outside frozen prefix')
+    reveal(files, points)
+    return public, points
 
 
 def report(pin=INDEX, root=ROOT):
-    public, frozen, files = load(root, pin)
-    operations = reconcile(files, frozen)
-    predictions = index_rows(files, 'predictions.jsonl', {
-        'start_ns', 'tick_ns', 'issued_ns', 'received_ns', 'masks', 'phases', 'forced', 'allow'})
-    finals = index_rows(files, 'sink_final.jsonl', {'policy', 'hit', 'stored'}, policy=True)
-    require(operations.keys() == predictions.keys() and finals.keys() ==
-            {(*k, policy) for k in operations for policy in POLICIES}, 'mismatched result coverage')
-    points = {}
-    for k, calls in operations.items():
-        points[k] = check_point(calls, predictions[k], finals)
-        require(predictions[k]['received_ns'] < frozen, 'result outside frozen prefix')
-    reveal(files, points)
+    public, points = inspect_archive(root, pin, plan=PLAN)
 
     def partition(data):
         return dict(all=summarize(data), by_phase={
