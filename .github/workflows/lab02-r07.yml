@@ -24,6 +24,8 @@ on:
       - "analyses/article_chain_20261221/*field_grants*"
       - "analyses/article_chain_20261221/*pairs_*"
       - "analyses/article_chain_20261221/*usage_*"
+      - "analyses/article_chain_20261221/*reuse_*"
+      - "analyses/article_chain_20261221/*follow_*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
@@ -49,6 +51,8 @@ on:
       - "analyses/article_chain_20261221/*field_grants*"
       - "analyses/article_chain_20261221/*pairs_*"
       - "analyses/article_chain_20261221/*usage_*"
+      - "analyses/article_chain_20261221/*reuse_*"
+      - "analyses/article_chain_20261221/*follow_*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -164,6 +168,11 @@ jobs:
           python -B -m unittest workflow_phase_review.test_usage_stream
           python -B -m workflow_phase_review.change_trial.eve_usage_stream --verify
           python -B ../../analyses/article_chain_20261221/verify_usage_outcomes.py --verify
+          python -B -m unittest workflow_phase_review.test_task_reuse workflow_phase_review.change_trial.test_eve_reuse_peer workflow_phase_review.test_joint_controls workflow_phase_review.test_secondary_support workflow_phase_review.test_secondary_flow workflow_phase_review.change_trial.test_eve_follow_peer
+          python -B -m workflow_phase_review.change_trial.eve_reuse_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_reuse_outcomes.py --verify
+          python -B -m workflow_phase_review.change_trial.eve_follow_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_follow_outcomes.py --verify
           python -B -m unittest workflow_phase_link_public.metr_incident.test_timing
           python -B -m unittest workflow_phase_link_public.wiki_outcomes.test_audit
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify

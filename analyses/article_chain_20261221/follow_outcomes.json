@@ -1,0 +1,133 @@
+{
+  "ceilings": {
+    "changed_or_unchanged": {
+      "groups": 32,
+      "max_correct": 320,
+      "min_errors": 192,
+      "mixed_groups": 32,
+      "n": 512
+    },
+    "entire_session": {
+      "groups": 16,
+      "max_correct": 16,
+      "min_errors": 240,
+      "mixed_groups": 16,
+      "n": 256
+    },
+    "ordered_transition": {
+      "groups": 32,
+      "max_correct": 128,
+      "min_errors": 384,
+      "mixed_groups": 32,
+      "n": 512
+    },
+    "role": {
+      "groups": 64,
+      "max_correct": 512,
+      "min_errors": 512,
+      "mixed_groups": 64,
+      "n": 1024
+    },
+    "transition_matrix": [
+      [
+        128,
+        64,
+        64
+      ],
+      [
+        64,
+        32,
+        32
+      ],
+      [
+        64,
+        32,
+        32
+      ]
+    ]
+  },
+  "counterfactual": {
+    "assumption": "A hypothetical office flags every q0 order as incident while leaving q3/q5 flagged. Classification by action then equals the all-incident rule. No such office or correction feed was observed.",
+    "false_alarm_operations": 512,
+    "q0_to_q3": 256,
+    "q0_to_q5": 256,
+    "routine_orders": 512,
+    "sessions": 256,
+    "sessions_with_false_alarm": 240
+  },
+  "counts": {
+    "q0": {
+      "lookup": 256,
+      "storage": 256
+    },
+    "q3": {
+      "lookup": 256,
+      "storage": 0
+    },
+    "q5": {
+      "lookup": 0,
+      "storage": 256
+    }
+  },
+  "features": "All four action types in version-major order within each session, lane and version. No identifiers, time or labels. Includes later actions for an optimistic descriptive ceiling. Transition endpoints are the two versions of the same lane.",
+  "forced": {
+    "all_incident_by_action": {
+      "confusion": [
+        [
+          0,
+          256,
+          256
+        ],
+        [
+          0,
+          256,
+          0
+        ],
+        [
+          0,
+          0,
+          256
+        ]
+      ],
+      "correct": 512,
+      "false_alarms": 512,
+      "missed": 0,
+      "operations": 1024,
+      "routine_only_sessions": 16,
+      "routine_only_sessions_with_false_alarm": 16,
+      "sessions_with_false_alarm": 240
+    },
+    "all_routine": {
+      "confusion": [
+        [
+          512,
+          0,
+          0
+        ],
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          256,
+          0,
+          0
+        ]
+      ],
+      "correct": 512,
+      "false_alarms": 0,
+      "missed": 512,
+      "operations": 1024,
+      "routine_only_sessions": 16,
+      "routine_only_sessions_with_false_alarm": 0,
+      "sessions_with_false_alarm": 0
+    }
+  },
+  "index_sha256": "ab927c2f3fd740db8a3a1f91c7e36f870c8c2b33ccb0c70bf95f2cd6da7c5298",
+  "matrices": "Rows and columns in q0,q3,q5 order. Transition is from/to. Confusion is true/forced.",
+  "operations": 1024,
+  "scope": "Synthetic roles only. Post-hoc observation bounds and counterfactual decisions, not incident validation, live accuracy or timing.",
+  "sessions": 256,
+  "verified_parts": 3072
+}
