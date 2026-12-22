@@ -211,7 +211,7 @@ jobs:
           python -B -m unittest workflow_phase_review.test_incident_requirements workflow_phase_review.test_incident_gate
           python -B -m unittest workflow_phase_review.test_dependency workflow_phase_review.test_operand
           python -B -m unittest workflow_phase_review.test_lineage_progress
-          python -B -S -m unittest workflow_phase_review.test_operation_gate workflow_phase_review.test_service_prefix workflow_phase_review.test_operation_validation workflow_phase_review.test_operation_continuity
+          python -B -S -m unittest workflow_phase_review.test_operation_gate workflow_phase_review.test_operation_origins workflow_phase_review.test_service_prefix workflow_phase_review.test_operation_validation workflow_phase_review.test_operation_continuity
           python -B -S -m unittest workflow_phase_review.test_service_map workflow_phase_review.test_partial_origin workflow_phase_review.test_task_cohort workflow_phase_review.test_receipt_all
           python -B -S -m unittest workflow_phase_review.test_task_delegation
           python -B -S -m unittest workflow_phase_review.test_task_command workflow_phase_review.test_task_sender
@@ -221,7 +221,7 @@ jobs:
           (
             cd "$kit_dir/extracted"
             sha256sum --quiet -c SHA256SUMS
-            python -B -S -m unittest workflow_phase_review.test_task_command workflow_phase_review.test_task_sender
+            python -B -S -m unittest workflow_phase_review.test_task_command workflow_phase_review.test_task_sender workflow_phase_review.test_operation_origins
           )
           python -B -S -m unittest workflow_phase_review.test_revision workflow_phase_review.test_revision_guest workflow_phase_review.test_revision_decision
           python -B -S ../../analyses/article_chain_20261221/verify_revision.py --verify

@@ -13,7 +13,7 @@ from .task_replay import source_alias
 
 PROFILE = 'Lab02-primary-record-index/1'
 ROLES = ('online','context_review','phase_review')
-ATTRIBUTION_PROFILES = frozenset(f'Lab02-prospective-external-phase-test/{n}' for n in (7, 8, 9))
+ATTRIBUTION_PROFILES = frozenset(f'Lab02-prospective-external-phase-test/{n}' for n in (7, 8, 9, 10))
 CONTEXT_KINDS = frozenset(('benign_exclusive_task','incident_exclusive_task','session_incident_notice'))
 ATTRIBUTION_KINDS = frozenset(('task_order_ledger','task_incident_anchors','task_dispatch_edge',
                                'task_runtime_edge','task_use_audit'))
