@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/change35/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_*.py"
       - "analyses/article_chain_20261221/outside_outcomes/troubadour34/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_control_input.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
@@ -22,6 +24,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/change35/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_*.py"
       - "analyses/article_chain_20261221/outside_outcomes/troubadour34/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_control_input.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_intake.py"
@@ -163,10 +167,14 @@ jobs:
           cd ../../outside_outcomes/troubadour34
           python -B -S -m unittest test_reviews
           python -B -S reviews.py
+          cd ../change35
+          python -B -S -m unittest test_change
+          python -B -S signals.py
+          python -B -S check.py
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
-          python -B -S -m unittest test_sender test_archive
+          python -B -S -m unittest test_sender test_archive test_source_history
           python -B -S audit.py
       - run: python -B -S safeguard.py
       - run: python -B -S ../outside_outcomes/wikimedia/audit.py
