@@ -1,0 +1,235 @@
+"""Synthetic tests of owner-side records. No inference about production performance."""
+from copy import deepcopy
+import json
+import unittest
+
+from . import application_review as app, test_autonomy_review as fixtures
+
+
+def extend_fixture(a):
+    """Leave a real integer clock step strictly between receipt and deadline."""
+    def extend(row):
+        row['end_ns'] += 1
+        if row['start_ns'] != 1:
+            row['start_ns'] += 1
+        if 'onset_ns' in row:
+            row['onset_ns'] = row['start_ns']
+
+    roster = a.read('roster.json')
+    for task in roster:
+        task['end_ns'] = task['tick_count'] * 10 + 2
+    truth = a.read('truth.json')
+    primary = a.read('primary_records.json')
+    for kind in ('context_review', 'phase_review'):
+        review = a.read(kind)
+        for ref, row in review['assertions'].items():
+            extend(row)
+            record = primary['records']['raw-' + ref]
+            doc = a.read(record['file'])
+            extend(doc)
+            record['sha256'] = a.put(record['file'], doc)
+        pin = a.put(kind, review)
+        for ref in review['assertions']:
+            truth['evidence'][ref]['sha256'] = pin
+    for row in truth['intervals']:
+        extend(row)
+    for row in a.rows:
+        extend(row)
+    a.put('primary_records.json', primary)
+    manifest = a.read('manifest.json')
+    manifest['files_sha256']['truth.json'] = a.put('truth.json', truth)
+    a.put('manifest.json', manifest)
+    policy = a.read('delivery_policy.json')
+    policy['deadline_ns'] = 2
+    a.alternate_enrollment(roster, policy, a.read('receiver.json'))
+
+
+class ApplicationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        a = cls.archive = fixtures.AutonomyTests()
+        cls.addClassCleanup(a.doCleanups)
+        a.prepare()
+        extend_fixture(a)
+        cls.grids = app.roster_index(a.read('roster.json'), task_bound=True)
+        _, _, rows, cls.truth, _ = app.load_archive(a.root, a.seals[1], verify_document_index=True)
+        cls.timeline, cls.versions = app._timelines(a.root, cls.truth, cls.grids)
+        cls.rows = {app._slot(row): row for row in rows}
+        cls.receipts = {app._slot(row): row for row in a.read('receiver.json')['receipts']}
+        cls.membership = {app._task(row): row['group_id'] for row in a.read('delivery_policy.json')['groups']}
+
+    def setUp(self):
+        a = self.archive
+        self.plan = dict(profile=app.PLAN, plan_sha256=a.seals[0], consumer_source_id='consumer',
+                         lifetime_source_id='life', fixed_utc_ns=11)
+        self.records = []
+        for i, (slot, row) in enumerate(self.rows.items()):
+            key, tick = slot
+            claim = row['operation_binding']
+            common = dict(binding=list(key[:5]), task_id=key[5], operation_id=claim['operation_id'],
+                          operation_version=claim['operation_version'], clock_domain=key[4])
+            self.records.extend([
+                dict(common, profile=app.USE, source_id='consumer', record_id='u'+str(i),
+                     tick_ns=tick, received_ns=tick, consumer_ns=tick+1,
+                     decision_sha256=app.decision_digest(row), phases=row['phases'], outcome='used'),
+                dict(common, profile=app.WINDOW, source_id='life', record_id='w'+str(i),
+                     start_ns=claim['asof_ns'], end_ns=tick+2)])
+        self.index = dict(profile=app.REVIEW, predictions_sha256=a.seals[3], receiver_sha256=a.seals[4],
+                          fixed_utc_ns=25)
+
+    def seal(self, **link_changes):
+        a = self.archive
+        pin = a.put('application_plan.json', self.plan)
+        entries = []
+        for i, doc in enumerate(self.records):
+            name = 'application-record-' + str(i)
+            entries.append(dict(file=name, sha256=a.put(name, doc)))
+        digest = a.put('application_review.json', dict(self.index, application_plan_sha256=pin,
+                                                      records=entries))
+        link = dict(profile=app.LINK, archive=dict(zip(app.base.SEALS, a.seals)),
+                    review_sha256=a.review_pin, link_sha256=a.link_pin,
+                    application_plan_sha256=pin, application_sha256=digest)
+        link.update(link_changes)
+        return pin, digest, a.put('application_link.json', link)
+
+    def score(self, pins=None):
+        a = self.archive
+        return app.check(a.root, '1' * 40, a.seals, a.review_pin, a.link_pin, *(pins or self.seal()))
+
+    def test_owner_audit_and_disclosure(self):
+        result = self.score()
+        self.assertEqual(result['status'], 'observed_application_criteria_met')
+        self.assertEqual(result['application']['all']['timely_correct'], 7)
+        self.assertEqual(result['application']['per_phase']['q0']['ticks'], 2)
+        self.assertEqual(result['application']['first_tick_per_operation_phase']['q0']['ticks'], 2)
+        for private in ('external-one', 'nonpublic-actor', 'op-first', 'journal-', 'host', 'epoch'):
+            self.assertNotIn(private, json.dumps(result))
+
+    def test_lost_and_late_preserve_denominators(self):
+        self.records[0]['consumer_ns'] = 12
+        self.records[2]['outcome'] = 'not_used'
+        del self.records[7]  # missing window
+        del self.records[4]  # missing consumer record
+        result = self.score()
+        self.assertEqual(result['status'], 'not_evaluable')
+        cell = result['application']['all']
+        self.assertEqual(cell['ticks'], 7)
+        self.assertEqual(cell['timely_correct'], 3)
+        for field in ('not_used', 'late', 'deadline_elapsed', 'interval_ended', 'version_changed',
+                      'operation_ended', 'missing_consumer_records', 'missing_operation_windows'):
+            self.assertEqual(cell[field], 1, field)
+
+    def test_resolved_deadline_failure(self):
+        self.records[0]['consumer_ns'] = 12
+        result = self.score()
+        self.assertEqual(result['status'], 'criteria_not_met')
+        self.assertEqual(result['application']['per_phase']['q1']['timely_correct'], 0)
+
+    def test_no_application_inputs(self):
+        self.records.clear()
+        result = self.score()
+        self.assertEqual(result['status'], 'not_evaluable')
+        self.assertEqual(result['application']['all']['missing_consumer_records'], 7)
+
+    def test_lost_seal_or_substituted_source(self):
+        pins = self.seal()
+        self.archive.put('application-record-0', dict(self.records[0], outcome='not_used'))
+        with self.assertRaises(ValueError):
+            self.score(pins)
+        with self.assertRaises(ValueError):
+            self.score(self.seal(review_sha256='0'*64))
+
+    def test_roles_and_chronology(self):
+        for role in ('receiver', 'controller', ' ADJUDICATOR ', 'LiFe', 'journal-context_review'):
+            with self.subTest(role=role), self.assertRaises(ValueError):
+                app._sources(self.archive.root, self.archive.read('autonomy_review.json'), self.truth,
+                             self.archive.read('delivery_policy.json'), self.archive.read('cohort_attestation.json'),
+                             self.archive.read('primary_records.json'), self.membership,
+                             dict(self.plan, consumer_source_id=role))
+        self.plan['fixed_utc_ns'] = 20
+        with self.assertRaises(ValueError):
+            self.score()
+        self.plan['fixed_utc_ns'] = 11
+        self.index['fixed_utc_ns'] = 30
+        with self.assertRaises(ValueError):
+            self.score()
+
+    def parse(self, docs):
+        entries = []
+        for i, doc in enumerate(docs):
+            name = 'unit-' + str(i)
+            entries.append(dict(file=name, sha256=self.archive.put(name, doc)))
+        return app._records(self.archive.root, self.plan, entries, self.versions, self.rows,
+                            self.receipts, set())
+
+    def test_receipt_is_not_use_and_cannot_be_substituted(self):
+        record = self.records[0]
+        for field, value in (('task_id', 'second'), ('tick_ns', 20), ('clock_domain', 'other'),
+                             ('received_ns', 9), ('consumer_ns', 10), ('consumer_ns', True),
+                             ('operation_id', 'other'), ('operation_version', True),
+                             ('decision_sha256', '1'*64), ('outcome', 'received'),
+                             ('source_id', 'receiver'), ('phases', ['q0']), ('unknown', 0)):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.parse([dict(record, **{field:value})])
+        for doc in (dict(record, record_id='new'), dict(self.records[2], record_id=' U0 ')):
+            with self.assertRaises(ValueError):
+                self.parse([record, doc])
+        with self.assertRaises(ValueError):
+            self.parse([dict(self.records[1], end_ns=2)])
+
+    def test_disjoint_losses_and_exclusions(self):
+        uses, windows = self.parse(self.records)
+        predictions, receipts = deepcopy(self.rows), dict(self.receipts)
+        slots = list(predictions)
+        predictions.pop(slots[0])
+        receipts.pop(slots[0])
+        receipts.pop(slots[1])
+        uses.pop(slots[0])
+        uses.pop(slots[1])
+        predictions[slots[2]]['phases'] = ['q0']
+        summary, complete, meets = app._measure(
+            self.grids, self.truth, self.timeline, self.versions, self.membership, predictions,
+            receipts, uses, windows, 2)
+        self.assertFalse(complete or meets)
+        counts = summary['all']
+        self.assertEqual(counts['prediction_exclusion_bounds'], [1, 2])
+        self.assertEqual(counts['used_exclusions'], 1)
+        self.assertEqual(counts['timely_exclusions'], 1)
+        self.assertEqual(counts['missing_predictions'], 1)
+        self.assertEqual(counts['missing_receipts'], 1)
+        self.assertEqual(counts['timely_correct'], 4)
+
+    def test_each_time_limit_is_exclusive(self):
+        uses, windows = self.parse(self.records)
+        slot = next(iter(uses))
+        key, tick = slot
+        for limit in ('deadline_elapsed', 'interval_ended', 'next_tick', 'decision_expired',
+                      'operation_ended', 'version_changed', 'inactive_at_tick'):
+            with self.subTest(limit=limit):
+                versions = deepcopy(self.versions)
+                rows = deepcopy(self.rows)
+                if limit == 'decision_expired':
+                    rows[slot]['valid_until_ns'] = tick+1
+                if limit == 'version_changed':
+                    versions[key, 1]['end'] = tick+1
+                windows[key, 1] = (tick+1 if limit == 'inactive_at_tick' else tick-1,
+                                   tick+1 if limit == 'operation_ended' else tick+2)
+                cell = app._outcome(slot, 'q1', tick+1 if limit == 'interval_ended' else tick+2,
+                                    1 if limit == 'next_tick' else 10,
+                                    1 if limit == 'deadline_elapsed' else 2, 1, versions,
+                                    rows, self.receipts, uses, windows)
+                self.assertEqual(cell[limit], 1)
+                self.assertEqual(cell['timely_correct'], 0)
+
+    def test_other_valid_operation_never_gets_credit(self):
+        self.records[0].update(operation_id='op-first-2', operation_version=2)
+        result = self.score()
+        self.assertEqual(result['status'], 'criteria_not_met')
+        self.assertEqual(result['application']['all']['wrong_operation'], 1)
+        self.assertEqual(result['application']['all']['timely_correct'], 6)
+
+    def test_exact_thresholds(self):
+        self.assertTrue(app._meets(app.Counter(ticks=20, timely_correct=16, prediction_exclusions=1)))
+        self.assertFalse(app._meets(app.Counter(ticks=20, timely_correct=15)))
+        self.assertFalse(app._meets(app.Counter(ticks=20, timely_correct=17, prediction_exclusions=2)))
+        self.assertFalse(app._meets(app.Counter()))

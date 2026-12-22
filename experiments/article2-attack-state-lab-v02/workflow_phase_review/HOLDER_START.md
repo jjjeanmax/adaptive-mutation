@@ -5,6 +5,15 @@ For conclusions about autonomous incidents, run the separate
 on top of profile /10. This requires evidence from a distinct origin and
 an externally sealed review. A passing phase score alone is insufficient.
 
+Check the full roster as well as the score on labelled instants. Missing
+reference intervals must stay explicit. To establish whether the consumer
+actually used an estimate in time, register the two additional sources in
+the [application protocol](workflow_phase_review/APPLICATION_REVIEW.md)
+before freezing predictions. Use the independent operation lifetime and
+consumer records after the blind evaluation. Delivery alone establishes
+no application time. This audit measures the use of an estimate only.
+The outcome of a defensive action needs separate evidence.
+
 The registered scorer replays TaskPhaseObserver. Its tests and reports do
 not validate the live receiver or permission experiments. Profile /10 must
 require primary attribution records and disjoint source identities just as

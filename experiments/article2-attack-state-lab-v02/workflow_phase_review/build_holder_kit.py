@@ -21,6 +21,7 @@ operation_validation test_operation_gate test_operation_origins test_service_pre
 test_operation_continuity test_partial_origin task_cohort test_task_cohort test_receipt_all
 task_delegation test_task_delegation task_command test_task_command task_sender test_task_sender
 autonomy_review test_autonomy_review
+application_review test_application_review
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
@@ -31,6 +32,7 @@ DOCUMENTS = """
 JOINT_VALIDATION PRIMARY_RECORDS EXTERNAL_PHASE_PROTOCOL TRANSITION_PROTOCOL LINEAGE_VALIDATION
 INCIDENT_VALIDATION OPERATION_VALIDATION COHORT_VALIDATION DELEGATION COMMAND
 AUTONOMY_REVIEW
+APPLICATION_REVIEW
 """.split()
 
 

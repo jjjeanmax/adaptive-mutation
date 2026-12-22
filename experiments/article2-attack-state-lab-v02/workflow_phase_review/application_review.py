@@ -1,0 +1,296 @@
+"""Blind owner-side audit of the actual use of combined decisions after /10."""
+import argparse
+from bisect import bisect_right
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import sys
+
+from . import autonomy_review as base, external_gate, primary_records, task_assignment
+from .evaluate import (PHASES, anchored, binding, load_archive, natural, parse,
+                       pinned, require, roster_index)
+from .primary_records import normalize
+from .task_changes import continuous_labels
+from .task_receiver import decision_digest
+from .task_replay import COMPLETION
+from .task_support import support_blocks
+
+PLAN = 'Lab02-application-plan/1'
+REVIEW = 'Lab02-application-review/1'
+LINK = 'Lab02-application-link/1'
+USE = 'Lab02-consumer-record/1'
+WINDOW = 'Lab02-operation-lifetime/1'
+COMMON = {'profile', 'source_id', 'record_id', 'binding', 'task_id', 'clock_domain',
+          'operation_id', 'operation_version'}
+COUNTS = ('ticks', 'missing_predictions', 'missing_receipts', 'missing_consumer_records',
+          'missing_operation_windows', 'not_used', 'used', 'ambiguous_used', 'unsupported_used',
+          'late', 'deadline_elapsed', 'interval_ended', 'next_tick', 'decision_expired',
+          'operation_ended', 'version_changed', 'inactive_at_tick', 'wrong_operation',
+          'prediction_exclusions', 'used_exclusions', 'timely_exclusions', 'timely_correct')
+
+
+def _task(row):
+    return binding(row, task_bound=True)
+
+
+def _slot(row):
+    return _task(row), row['tick_ns']
+
+
+def _timelines(root, truth, grids):
+    """Use all sealed registrations, including those received after the decision."""
+    events = defaultdict(list)
+    ends = {key: grid[3] for key, grid in grids.items()}
+    for ref, entry in truth['online_evidence'].items():
+        body = base._read(root, entry['observation_file'], entry['observation_sha256'])
+        key = _task(body)
+        if body['kind'] == COMPLETION:
+            ends[key] = min(ends[key], body['asof_ns'])
+        if body['kind'] == task_assignment.OPERATION:
+            reg = task_assignment.Registration.parse(body)
+            events[key].append((body['asof_ns'], reg.version, reg.token, reg.context, ref))
+    timeline, versions = {}, {}
+    for key in grids:
+        ordered = sorted(events[key])
+        starts = [item[0] for item in ordered]
+        require(len(starts) == len(set(starts)), 'duplicate registration time')
+        for i, (start, version, token, context, ref) in enumerate(ordered):
+            require(version == i + 1, 'operation version gap')
+            limit = min(ends[key], starts[i+1]) if i+1 < len(starts) else ends[key]
+            versions[key, version] = dict(start=start, end=limit, token=token,
+                                          context=context, ref=ref)
+        timeline[key] = starts
+    return timeline, versions
+
+
+def _sources(root, review, truth, policy, owner, primary, membership, plan):
+    excluded, fingerprints = base._origins(root, truth, policy, owner, primary, membership)
+    excluded.update(normalize(review[k]) for k in ('authority', 'source_id'))
+    for row in review['assertions']:
+        raw = pinned(anchored(root, row['file']), row['sha256'])
+        excluded.add(normalize(parse(raw)['source_id']))
+        fingerprints.update(primary_records._content_digests(raw))
+    ids = {normalize(plan[k]) for k in ('consumer_source_id', 'lifetime_source_id')}
+    require(len(ids) == 2 and ids.isdisjoint(excluded), 'overlapping application sources')
+    return fingerprints
+
+
+def _records(root, plan, index, versions, predictions, receipts, fingerprints):
+    """The consumer records a use or explicit non-use, never merely a receipt."""
+    require(isinstance(index, list), 'expected a list of primary references')
+    uses, windows, seen = {}, {}, set()
+    for entry in index:
+        require(isinstance(entry, dict) and set(entry) == {'file', 'sha256'}
+                and external_gate.digest(entry['sha256']), 'invalid application reference')
+        raw = pinned(anchored(root, entry['file']), entry['sha256'])
+        require(fingerprints.isdisjoint(primary_records._content_digests(raw)),
+                'application evidence reused in another channel')
+        row = parse(raw)
+        key = _task(row)
+        version = row['operation_version']
+        require(natural(version) and (key, version) in versions
+                and row['operation_id'] == versions[key, version]['token']
+                and row['clock_domain'] == key[4], 'unknown operation or clock')
+        rid = normalize(row['source_id']), normalize(row['record_id'])
+        require(rid not in seen, 'reused primary record')
+        seen.add(rid)
+        if row['profile'] == WINDOW:
+            start, end = row['start_ns'], row['end_ns']
+            require(set(row) == COMMON | {'start_ns', 'end_ns'}
+                    and row['source_id'] == plan['lifetime_source_id']
+                    and natural(start) and natural(end)
+                    and versions[key, version]['start'] <= start < end
+                    and (key, version) not in windows, 'invalid or repeated operation interval')
+            windows[key, version] = start, end
+            continue
+        slot = _slot(row)
+        require(row['profile'] == USE and set(row) == COMMON | {
+                    'tick_ns', 'received_ns', 'consumer_ns', 'decision_sha256', 'phases', 'outcome'}
+                and row['source_id'] == plan['consumer_source_id']
+                and natural(row['tick_ns']) and slot in predictions and slot in receipts
+                and slot not in uses, 'duplicate or unbound application')
+        decision, receipt = predictions[slot], receipts[slot]
+        require(row['decision_sha256'] == receipt['decision_sha256'] == decision_digest(decision)
+                and row['phases'] == decision['phases'] == receipt['observed_phase_sets']['combined']
+                and row['outcome'] in ('used', 'not_used')
+                and natural(row['received_ns']) and natural(row['consumer_ns'])
+                and decision['issued_ns'] <= row['received_ns'] == receipt['received_ns']
+                < row['consumer_ns'], 'different decision, receipt or acausal use')
+        uses[slot] = row
+    return uses, windows
+
+
+def _outcome(slot, phase, stop, period, deadline, version, versions, predictions,
+             receipts, uses, windows):
+    key, tick = slot
+    cell = Counter(ticks=1)
+    if (key, version) not in windows:
+        cell['missing_operation_windows'] += 1
+    if slot not in predictions:
+        cell['missing_predictions'] += 1
+        return cell
+    row = predictions[slot]
+    excluded = phase not in row['phases']
+    cell['prediction_exclusions'] += excluded
+    if slot not in receipts:
+        cell['missing_receipts'] += 1
+        return cell
+    if slot not in uses:
+        cell['missing_consumer_records'] += 1
+        return cell
+    record = uses[slot]
+    if record['outcome'] != 'used':
+        cell['not_used'] += 1
+        return cell
+    now = record['consumer_ns']
+    cell['used'] += 1
+    cell['used_exclusions'] += excluded
+    cell['ambiguous_used'] += len(row['phases']) != 1
+    cell['unsupported_used'] += bool(support_blocks(row))
+    op = versions[key, version]
+    claim = row.get('operation_binding')
+    match = (record['operation_version'] == version and task_assignment.verified(row)
+             and claim['operation_version'] == version and claim['operation_id'] == op['token']
+             and claim['context_sha256'] == op['context'] and claim['asof_ns'] == op['start']
+             and claim['evidence_id'] == op['ref'])
+    cell['wrong_operation'] += not match
+    expiry = row.get('valid_until_ns')
+    late = dict(deadline_elapsed=now >= tick + deadline, interval_ended=now >= stop,
+                next_tick=now >= tick + period, version_changed=now >= op['end'],
+                decision_expired=natural(expiry) and now >= expiry)
+    if (key, version) in windows:
+        start, end = windows[key, version]
+        cell['inactive_at_tick'] += not start <= tick < end
+        late['operation_ended'] = now >= end
+    cell.update(late)
+    cell['late'] += any(late.values())
+    if (match and not cell['missing_operation_windows'] and not cell['inactive_at_tick']
+            and not cell['late'] and natural(expiry)):
+        cell['timely_exclusions'] += excluded
+        cell['timely_correct'] += row['phases'] == [phase] and not cell['unsupported_used']
+    return cell
+
+
+def _summary(cell):
+    values = {k: cell[k] for k in COUNTS}
+    values['prediction_exclusion_bounds'] = [cell['prediction_exclusions'],
+                                             cell['prediction_exclusions'] + cell['missing_predictions']]
+    return values
+
+
+def _meets(cell):
+    return (cell['ticks'] > 0 and 5 * cell['timely_correct'] >= 4 * cell['ticks']
+            and 20 * (cell['prediction_exclusions'] + cell['missing_predictions']) <= cell['ticks'])
+
+
+def _measure(grids, truth, timeline, versions, membership, predictions, receipts, uses, windows, deadline):
+    intervals = defaultdict(list)
+    for row in truth['intervals']:
+        intervals[_task(row)].append((row['start_ns'], row['end_ns'], row['context'], row['phase'], False))
+    all_ticks, first_ticks = defaultdict(Counter), defaultdict(Counter)
+    groups, first_groups = defaultdict(Counter), defaultdict(Counter)
+    total = Counter()
+    seen = set()
+    for key, (origin, period, count, _) in grids.items():
+        starts = timeline[key]
+        for begin, end, context, phase, _ in continuous_labels(sorted(intervals[key])):
+            if phase is None or context == 'unknown':
+                continue
+            lo = max(1, (begin-origin + period-1) // period)
+            hi = min(count, (end-origin-1) // period)
+            for i in range(lo, hi+1):
+                tick = origin + i*period
+                version = bisect_right(starts, tick)
+                require(version and (key, version) in versions, 'no registration at labelled tick')
+                counts = _outcome((key, tick), phase, end, period, deadline, version, versions,
+                                  predictions, receipts, uses, windows)
+                total.update(counts)
+                all_ticks[phase].update(counts)
+                groups[membership[key], phase].update(counts)
+                if (key, version, phase) not in seen:
+                    seen.add((key, version, phase))
+                    first_ticks[phase].update(counts)
+                    first_groups[membership[key], phase].update(counts)
+    unlabelled = sum(grid[2] for grid in grids.values()) - total['ticks']
+    missing = any(total[k] for k in ('missing_predictions', 'missing_receipts',
+                                      'missing_consumer_records', 'missing_operation_windows'))
+    output = dict(all=_summary(total), without_joint_label=unlabelled,
+                  per_phase={p: _summary(all_ticks[p]) for p in PHASES},
+                  first_tick_per_operation_phase={p: _summary(first_ticks[p]) for p in PHASES},
+                  group_phase_cells=len(groups),
+                  failed_group_phase_cells=sum(not _meets(groups[k]) or not _meets(first_groups[k])
+                                               for k in groups))
+    complete = not missing and not unlabelled and all(all_ticks[p]['ticks'] for p in PHASES)
+    meets = (all(_meets(all_ticks[p]) and _meets(first_ticks[p]) for p in PHASES)
+             and not output['failed_group_phase_cells'])
+    return output, complete, meets
+
+
+def check(root, method, seals, review_sha256, link_sha256,
+          application_plan_sha256, application_sha256, application_link_sha256):
+    root = Path(root).resolve(strict=True)
+    require(all(external_gate.digest(x) for x in
+                (application_plan_sha256, application_sha256, application_link_sha256)),
+            'required external application seals')
+    previous = base.check(root, method, seals, review_sha256, link_sha256)
+    result = dict(status='not_evaluable', scope='documented_consumer_use_only',
+                  prior_status=previous['status'])
+    if previous.get('autonomy_review') == 'ineligible_archive':
+        return result
+    link = base._read(root, 'application_link.json', application_link_sha256)
+    require(link == dict(profile=LINK, archive=dict(zip(base.SEALS, seals)),
+                         review_sha256=review_sha256, link_sha256=link_sha256,
+                         application_plan_sha256=application_plan_sha256,
+                         application_sha256=application_sha256), 'application bound to a different archive')
+    plan = base._read(root, 'application_plan.json', application_plan_sha256)
+    owner = base._read(root, 'cohort_attestation.json', seals[2])
+    require(set(plan) == {'profile', 'plan_sha256', 'consumer_source_id', 'lifetime_source_id',
+                          'fixed_utc_ns'} and plan['profile'] == PLAN and plan['plan_sha256'] == seals[0]
+            and natural(plan['fixed_utc_ns']) and owner['plan_fixed_utc_ns'] <= plan['fixed_utc_ns']
+            < owner['predictions_fixed_utc_ns'], 'sources must be registered before predictions')
+    index = base._read(root, 'application_review.json', application_sha256)
+    require(set(index) == {'profile', 'application_plan_sha256', 'predictions_sha256',
+                           'receiver_sha256', 'fixed_utc_ns', 'records'}
+            and index['profile'] == REVIEW and index['application_plan_sha256'] == application_plan_sha256
+            and index['predictions_sha256'] == seals[3] and index['receiver_sha256'] == seals[4]
+            and natural(index['fixed_utc_ns']) and owner['receiver_fixed_utc_ns'] < index['fixed_utc_ns']
+            < owner['truth_unsealed_utc_ns'], 'application index must be sealed blind')
+    _, roster, rows, truth, timing = load_archive(root, seals[1], verify_document_index=True)
+    require(timing == 'live', 'expected live predictions')
+    grids = roster_index(roster, task_bound=True)
+    policy = base._read(root, 'delivery_policy.json', base._read(
+        root, 'external_plan.json', seals[0])['policy_sha256'])
+    membership = {_task(row): row['group_id'] for row in policy['groups']}
+    predictions = {_slot(row): row for row in rows}
+    receipts = {_slot(row): row for row in base._read(root, 'receiver.json', seals[4])['receipts']}
+    fingerprints = _sources(root, base._read(root, 'autonomy_review.json', review_sha256),
+                            truth, policy, owner, base._read(root, 'primary_records.json', seals[5]),
+                            membership, plan)
+    timeline, versions = _timelines(root, truth, grids)
+    uses, windows = _records(root, plan, index['records'], versions, predictions, receipts, fingerprints)
+    summary, complete, meets = _measure(grids, truth, timeline, versions, membership, predictions,
+                                        receipts, uses, windows, policy['deadline_ns'])
+    require(summary['all']['ticks'] == previous['cohort_coverage']['jointly_labelled_ticks'],
+            'different application denominator')
+    result['application'] = summary
+    if complete and previous['status'] != 'not_evaluable':
+        passed = meets and previous['status'] == 'observed_cohort_meets_criteria'
+        result['status'] = 'observed_application_criteria_met' if passed else 'criteria_not_met'
+    return result
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--method', required=True)
+    names = (*base.SEALS, 'review', 'link', 'application-plan', 'application', 'application-link')
+    for name in names:
+        parser.add_argument('--' + name + '-sha256', required=True)
+    args = parser.parse_args()
+    try:
+        pins = [getattr(args, name.replace('-', '_') + '_sha256') for name in names]
+        output = check(args.folder, args.method, pins[:6], *pins[6:])
+    except (ValueError, TypeError, KeyError, IndexError, OSError, AttributeError, OverflowError, RecursionError):
+        print(json.dumps(dict(status='not_evaluable', invalid_submission=True)))
+        sys.exit(2)
+    print(json.dumps(output, indent=2, allow_nan=False))
