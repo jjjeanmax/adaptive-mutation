@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_delivery_order.py"
       - "analyses/article_chain_20261221/outside_outcomes/cloud30/**"
       - "analyses/article_chain_20261221/outside_outcomes/independent29/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_authority.py"
@@ -12,6 +13,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_delivery_order.py"
       - "analyses/article_chain_20261221/outside_outcomes/cloud30/**"
       - "analyses/article_chain_20261221/outside_outcomes/independent29/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_authority.py"
@@ -94,6 +96,14 @@ jobs:
           python -B -S elastic_check.py
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_authority
+      - name: Replay serial observations, shared orders and all ordered role changes
+        run: |
+          cd delivery30
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          python -B -S contrasts.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_delivery_order
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
