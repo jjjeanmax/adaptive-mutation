@@ -1,5 +1,10 @@
 # Offline validation of a defensive phase observer
 
+For conclusions about autonomous incidents, run the separate
+[blind task-interval check](workflow_phase_review/AUTONOMY_REVIEW.md)
+on top of profile /10. This requires evidence from a distinct origin and
+an externally sealed review. A passing phase score alone is insufficient.
+
 The registered scorer replays TaskPhaseObserver. Its tests and reports do
 not validate the live receiver or permission experiments. Profile /10 must
 require primary attribution records and disjoint source identities just as

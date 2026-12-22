@@ -221,7 +221,7 @@ jobs:
           (
             cd "$kit_dir/extracted"
             sha256sum --quiet -c SHA256SUMS
-            python -B -S -m unittest workflow_phase_review.test_task_command workflow_phase_review.test_task_sender workflow_phase_review.test_operation_origins
+            python -B -S -m unittest workflow_phase_review.test_task_command workflow_phase_review.test_task_sender workflow_phase_review.test_operation_origins workflow_phase_review.test_autonomy_review
           )
           python -B -S -m unittest workflow_phase_review.test_revision workflow_phase_review.test_revision_guest workflow_phase_review.test_revision_decision
           python -B -S ../../analyses/article_chain_20261221/verify_revision.py --verify
