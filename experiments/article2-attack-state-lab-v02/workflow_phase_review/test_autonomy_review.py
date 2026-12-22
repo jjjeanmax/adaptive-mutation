@@ -17,11 +17,30 @@ def distinct_cases(series):
     return observations
 
 
+def synthetic_reference_journals(trial):
+    """Invent separate normalized records, without copying the scored reviewer documents."""
+    for task, sid, stages in (('first', 'left', ('q1', 'q2', 'q3')),
+                              ('second', 'right', ('q4', 'q5')),
+                              ('control', 'normal', ('q0', 'q0'))):
+        for i, phase in enumerate(stages, 1):
+            context = 'benign' if phase == 'q0' else 'incident'
+            for kind, value in (('context_review', context), ('phase_review', phase)):
+                rid = f'raw-{kind}-{task}-{i}'
+                row = trial.index['records'][rid]
+                doc = dict(profile='Lab02-normalized-reference-record/1', record_id=rid,
+                           source_id='journal-' + kind, binding=['host', sid, 'epoch', 'resource', 'clock'],
+                           task_id=task, kind=kind, value=value, start_ns=10*i-9, end_ns=10*i+1)
+                if phase != 'q0' and kind == 'phase_review':
+                    doc['onset_ns'] = doc['start_ns']
+                row['sha256'] = trial.case.put(row['file'], doc)
+
+
 class AutonomyTests(unittest.TestCase):
     def prepare(self, transform=distinct_cases, profile=gate.OPERATION_PROFILE):
         helper = test_incident_gate.IncidentGateTests()
         self.addCleanup(helper.doCleanups)
         trial = helper.archive(transform, profile=profile)
+        synthetic_reference_journals(trial)
         self.assertEqual(trial.score()['status'], 'observed_cohort_meets_criteria')
         self.root = trial.case.root
         self.put = trial.case.put
@@ -50,6 +69,99 @@ class AutonomyTests(unittest.TestCase):
 
     def score(self):
         return a.check(self.root, '1' * 40, self.seals, self.review_pin, self.link_pin)
+
+    def read(self, name):
+        return a.parse((self.root / name).read_bytes())
+
+    def reseal(self, index):
+        owner = self.read('cohort_attestation.json')
+        self.seals[5] = self.put('primary_records.json', index)
+        owner['primary_records_sha256'] = self.seals[5]
+        self.seals[2] = self.put('cohort_attestation.json', owner)
+        self.seal()
+
+    def test_three_opaque_placeholders_do_not_confirm_77_records(self):
+        self.prepare()
+        index = self.read('primary_records.json')
+        replaced = 0
+        for record in index['records'].values():
+            name = record['source_id']
+            if name in ('anchors', 'dispatch', 'orders', 'process', 'audit'):
+                continue
+            role = name if name.startswith('journal-') else 'online'
+            record.update(file=role, sha256=self.put(role, dict(placeholder=role)))
+            replaced += 1
+        self.assertEqual(replaced, 77)
+        self.reseal(index)
+        original = a.holder_report.check(self.root, '1' * 40, self.seals)
+        self.assertEqual(original['status'], 'observed_cohort_meets_criteria')
+        with self.assertRaises(ValueError):
+            self.score()
+
+    def test_validly_resealed_swapped_observations_are_rejected(self):
+        self.prepare()
+        index = self.read('primary_records.json')
+        for source in ('queue', 'service', 'returned', 'exec'):
+            left = index['records'][f'raw-first-{source}-3']
+            right = index['records'][f'raw-second-{source}-2']
+            for field in ('file', 'sha256'):
+                left[field], right[field] = right[field], left[field]
+        self.reseal(index)
+        original = a.holder_report.check(self.root, '1' * 40, self.seals)
+        self.assertEqual(original['status'], 'observed_cohort_meets_criteria')
+        with self.assertRaisesRegex(ValueError, 'observation'):
+            self.score()
+
+    def test_normalized_journals_can_span_tasks_and_must_address_each_row(self):
+        self.prepare()
+        index = self.read('primary_records.json')
+        for family in ('queue', 'journal-phase_review', 'journal-context_review'):
+            entries = {rid: rec for rid, rec in index['records'].items() if rec['source_id'] == family}
+            docs = []
+            for rid, rec in entries.items():
+                doc = self.read(rec['file'])
+                if family == 'queue':
+                    doc = dict(profile='Lab02-normalized-observation-record/1', record_id=rid,
+                               source_id=family, observation=doc)
+                docs.append(json.dumps(doc).encode())
+            name = family + '.jsonl'
+            pin = self.put(name, b'\n'.join(reversed(docs)) + b'\n')
+            for rec in entries.values():
+                rec.update(file=name, sha256=pin)
+        self.reseal(index)
+        self.assertEqual(self.score()['status'], 'observed_cohort_meets_criteria')
+        for suffix in (b'\n' + docs[0], b'\n{', b'\n{}'):
+            pin = self.put(name, b'\n'.join(docs) + suffix)
+            for rec in entries.values():
+                rec.update(sha256=pin)
+            self.reseal(index)
+            with self.assertRaises(ValueError):
+                self.score()
+
+    def test_direct_reference_content_is_checked_even_if_all_pins_match(self):
+        self.prepare()
+        index = self.read('primary_records.json')
+        rec = index['records']['raw-phase_review-first-1']
+        original = self.read(rec['file'])
+        for edit in (dict(value='q0'), dict(kind='context_review'), dict(task_id='second'),
+                     dict(end_ns=12), dict(start_ns=True), dict(onset_ns=2), dict(record_id='other'),
+                     dict(source_id='queue'), dict(binding=['host', 'left', 'epoch', 'other', 'clock'])):
+            with self.subTest(edit=edit):
+                rec.update(sha256=self.put(rec['file'], dict(original, **edit)))
+                self.reseal(index)
+                with self.assertRaises(ValueError):
+                    self.score()
+
+    def test_observation_same_binding_and_time_but_other_payload(self):
+        self.prepare()
+        index = self.read('primary_records.json')
+        rec = index['records']['raw-first-queue-1']
+        doc = self.read(rec['file'])
+        doc['complete'] = not doc['complete']
+        rec.update(file='other', sha256=self.put('other', doc))
+        self.reseal(index)
+        with self.assertRaisesRegex(ValueError, 'observation'):
+            self.score()
 
     def test_blind_intervals_can_span_phase_cuts_and_report_no_identifiers(self):
         self.prepare()

@@ -13,12 +13,86 @@ from .task_lineage import ANCHORS, DISPATCH, RUNTIME
 REVIEW = 'Lab02-blind-autonomy-review/1'
 LINK = 'Lab02-autonomy-link/1'
 RECORD = 'Lab02-execution-mode-record/1'
+REFERENCE = 'Lab02-normalized-reference-record/1'
+OBSERVATION = 'Lab02-normalized-observation-record/1'
 SEALS = ('plan', 'manifest', 'attestation', 'predictions', 'receiver', 'primary-records')
 FIELDS = {'binding', 'task_id', 'start_ns', 'end_ns', 'incident_id', 'actor_id', 'mode'}
 
 
 def _read(root, name, pin):
     return parse(pinned(anchored(root, name), pin))
+
+
+def _journal(raw, ids):
+    """A plain observation stands alone. Journal rows have explicit primary index keys."""
+    try:
+        rows = [parse(raw)]
+    except (ValueError, UnicodeError):
+        rows = [parse(line) for line in raw.splitlines() if line.strip()]
+    indexed = {}
+    for row in rows:
+        require(isinstance(row, dict), 'invalid normalized primary row')
+        if row.get('profile') in (REFERENCE, OBSERVATION):
+            rid = row['record_id']
+        else:
+            require(len(rows) == len(ids) == 1, 'unaddressed primary journal row')
+            rid, = ids
+        require(rid in ids and rid not in indexed, 'unexpected or repeated primary row')
+        indexed[rid] = row
+    require(indexed.keys() == ids, 'missing primary rows')
+    return indexed
+
+
+def _verify_materials(root, truth, primary):
+    """Require content-level evidence for every link, including the two review roles.
+
+    The unmodified /10 scorer checks component pins, task coordinates and channel
+    separation first. Only the extra autonomy qualification requires normalized
+    materials for all links. An opaque file cannot establish an event match.
+    """
+    records = primary['records']
+    targets = {}
+    for ref, ids in primary['links'].items():
+        for rid in ids:
+            require(rid not in targets, 'primary record assigned to multiple assertions')
+            targets[rid] = ref
+    files = defaultdict(set)
+    for rid, record in records.items():
+        files[record['file'], record['sha256']].add(rid)
+    role_ids = {normalize(row[k]) for row in truth['evidence'].values()
+                for k in ('authority', 'source_id')}
+    observations = truth['online_evidence']
+    consumed = {}
+    for (name, pin), ids in files.items():
+        journal = _journal(pinned(anchored(root, name), pin), ids)
+        for rid, row in journal.items():
+            ref = targets[rid]
+            source = normalize(records[rid]['source_id'])
+            require(normalize(row.get('source_id')) == source, 'primary producer differs from index')
+            if ref in observations:
+                entry = observations[ref]
+                event = _read(root, entry['observation_file'], entry['observation_sha256'])
+                observed = row
+                if row.get('profile') == OBSERVATION:
+                    require(set(row) == {'profile', 'record_id', 'source_id', 'observation'},
+                            'invalid observation envelope')
+                    observed = row['observation']
+                require(isinstance(observed, dict) and normalize(observed.get('source_id')) == source,
+                        'primary observation producer differs from index')
+                fingerprint = primary_records._event_digest(observed)
+                require(fingerprint == primary_records._event_digest(event),
+                        'primary observation differs from sealed event')
+            else:
+                require(source not in role_ids, 'reviewer reused as primary producer')
+                assertion = truth['evidence'][ref]
+                expected = {k: v for k, v in assertion.items()
+                            if k not in ('file', 'sha256', 'authority', 'source_id')}
+                actual = {k: v for k, v in row.items() if k not in ('record_id', 'profile', 'source_id')}
+                fingerprint = primary_records._json_digest(actual)
+                require(row.get('profile') == REFERENCE and fingerprint == primary_records._json_digest(expected),
+                        'primary reference differs from independent assertion')
+            require(consumed.setdefault((source, fingerprint), ref) == ref,
+                    'primary evidence reused across references')
 
 
 def _spans(rows, *, repeated_reviews=False):
@@ -153,6 +227,7 @@ def check(root, method, seals, review_sha256, link_sha256):
     _, roster, _, truth, _ = load_archive(root, seals[1], verify_document_index=True)
     primary = _read(root, 'primary_records.json', seals[5])
     policy = _read(root, 'delivery_policy.json', plan['policy_sha256'])
+    _verify_materials(root, truth, primary)
     audit = _verify(root, review, truth, policy, owner, primary, roster_index(roster, task_bound=True))
     return dict(status=summary['status'], phase_review=summary, autonomy_review=audit,
                 scope='owner_attested_execution_intervals_only')
