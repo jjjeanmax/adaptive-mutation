@@ -102,6 +102,9 @@ class Cohort:
             return decision(key, tick, self.failure)
         observer = self.observers[key]
         row = observer.decide(tick)
+        return self._finalize(key, tick, observer, row)
+
+    def _finalize(self, key, tick, observer, row):
         refs = set(row['evidence_ids'])
         if row.get('lineage_status') in ('ordered', 'linked'):
             root, = dict(observer.services.latest[DISPATCH].frame.rows)
@@ -139,10 +142,7 @@ def events(batch, sources):
                                     body, arrived, measured_work=True)
 
 
-def live(roster, sources, registration):
-    """Use a single task_stream.Registration for all enrolled sources."""
-    grids = roster_index(roster, task_bound=True)
-    cohort = Cohort(grids, sources)
+def stream(grids, cohort, registration, decode):
     clock = registration.clock
     require(all(key[4] == clock.domain for key in grids), 'clock does not match enrollment')
     for tick, due in schedule(grids):
@@ -151,9 +151,15 @@ def live(roster, sources, registration):
             time.sleep(min(remaining, 1_000_000_000)/1e9)
             remaining = tick-clock.now_ns()
         batch, error = registration.before(tick)
-        for row in cohort.cut(tick, due, events(batch, sources), error):
+        for row in cohort.cut(tick, due, decode(batch), error):
             row['issued_ns'] = clock.now_ns()
             yield row
+
+
+def live(roster, sources, registration):
+    """Use a single task_stream.Registration for all enrolled sources."""
+    grids = roster_index(roster, task_bound=True)
+    yield from stream(grids, Cohort(grids, sources), registration, lambda batch: events(batch, sources))
 
 
 def replay(folder, manifest_sha):

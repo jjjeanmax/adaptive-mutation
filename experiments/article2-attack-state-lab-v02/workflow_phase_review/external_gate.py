@@ -8,7 +8,7 @@ from unicodedata import category
 from . import delivery_endpoint
 from .evaluate import (PHASES, TASK_PROFILE, anchored, binding, load_archive, natural, parse, pinned, require,
                        roster_index)
-from .matched_controls import QueueControls
+from .matched_controls import QueueControls, WORK_PHASES
 from .joint_controls import compare_joint
 from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, read_observation, source_alias, validate_sources
@@ -559,6 +559,11 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
                 receiver, endpoint['timing_mode'], extra['control_matching'], joint=joint, operations=audit)
             if audit is not None:
                 extra['operation_validation'] = audit.report(extra['receipt_work'])
+                # Preserve the q3/q5 work diagnostic for longitudinal comparison.
+                # The /10 veto above uses all six phases, including ordinary tasks.
+                work = extra['receipt_work']['per_phase']
+                extra['operation_validation']['service_receipt'] = {
+                    p: work.pop(p) for p in PHASES if p not in WORK_PHASES}
             if plan['profile'] in RISK_PROFILES:
                 extra['matched_risk'].update(affects_gate_verdict=True,
                     scope='prospective_joint_file_q0' if joint else 'prospective_matched_q0')

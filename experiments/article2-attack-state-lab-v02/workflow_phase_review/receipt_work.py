@@ -11,7 +11,7 @@ from workflow_queue_lineage.method import TARGET_DEPTH
 from .delivery_endpoint import receiver_index
 from .evaluate import anchored, binding, natural, parse, pinned
 from .matched_controls import WORK_PHASES
-from .relation import PHASE_REQUIREMENTS
+from .relation import PHASE_REQUIREMENTS, PHASES
 from . import task_lineage as lineage
 from .task_assignment import EXECUTION, OPERATION, unclassified_digest
 from .task_replay import (QUEUE, PairedWorkSnapshots, QueueCensus, TaskPhaseObserver,
@@ -64,9 +64,13 @@ def _linked_cut(row, facts, token):
             if event.frame is None or not event.frame.complete:
                 return False
             frames[kind] = event
+    # Ordered q0 may use either kind of service. A non-file service has a
+    # complete but empty queue and no secondary-use results to corroborate.
+    expected = 'ordered' if row['phases'] == ['q0'] else 'linked'
     return (len(sources) == len(refs) and '' not in sources
-            and lineage.resolve(frames, claim['asof_ns']) == 'linked'
-            and bool(frames[lineage.AUDIT].frame.rows) and lineage.corroborated(frames))
+            and lineage.resolve(frames, claim['asof_ns']) == expected
+            and bool(frames[lineage.AUDIT].frame.rows) == ('secondary_code' in row)
+            and lineage.corroborated(frames))
 
 
 def _origin(row, phase, facts):
@@ -82,8 +86,30 @@ def _origin(row, phase, facts):
     if len(queues) != 1:
         return None
     queue = queues[0]
-    if not (queue.census.complete and len(queue.census.items) == 1
+    if not (queue.census.complete
             and row['snapshot_ns'] <= queue.start_ns < tick < row['valid_until_ns'] <= queue.end_ns):
+        return None
+    if phase not in WORK_PHASES:
+        # /10 alone opts into the four additional phases. Identify the
+        # operation from its registration and independent execution edge.
+        if not row.get('lineage_mode') or row['service_queue_id'] != queue.evidence_id:
+            return None
+        claim = row['operation_binding']
+        token = claim['operation_id']
+        registration = facts[claim['evidence_id']]
+        if (registration.registration is None or claim != dict(registration.registration.claim(
+                registration.start_ns, registration.evidence_id), status='verified')
+                or not _linked_cut(row, facts, token)):
+            return None
+        items = queue.census.items
+        if 'secondary_code' in row:
+            if (len(items) != 1 or items[0][:3] != (token, row['secondary_code'], TARGET_DEPTH)
+                    or items[0][3] not in (1, 2)):
+                return None
+        elif items:
+            return None
+        return token
+    if len(queue.census.items) != 1:
         return None
     token, code, initial, remaining = queue.census.items[0]
     kind, expected = PHASE_REQUIREMENTS[phase]
@@ -147,26 +173,33 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
     # The independent service channel can invalidate the original operation
     # even with no later queue sample. An incomplete refresh alone cannot.
     if check_service_conflicts and (view.get('service_status') == 'conflict'
-            or view.get('reason') == 'conflicting_service_scope'
+            or view.get('reason') in ('conflicting_service_scope', 'conflicting_registration',
+                                       'conflicting_execution', 'overlapping_execution')
             or view.get('lineage_status') == 'conflict'):
         return 'changed_support'
     if (view['queue_status'] != 'complete_census' or not isinstance(queue.census, QueueCensus)
             or not queue.census.complete or queue.end <= view['tick_ns']):
         return 'unverified_snapshot'
     items = queue.census.items
-    if not items:
-        return 'operation_absent'
-    if all(item[0] != token for item in items):
-        return 'operation_changed'
-    if len(items) != 1 or len(queue.ids) != 1:
-        return 'ambiguous_snapshot'
-    _, code, depth, _ = items[0]
-    secondary = row.get('reason') == SECONDARY_REASON
-    expected = row['secondary_code'] if secondary else WORK_PHASES[phase]
-    if code != expected or depth != TARGET_DEPTH:
-        return 'unverified_snapshot'
+    secondary = row.get('reason') == SECONDARY_REASON or phase not in WORK_PHASES
+    file_use = phase in WORK_PHASES or 'secondary_code' in row
+    if file_use:
+        if not items:
+            return 'operation_absent'
+        if all(item[0] != token for item in items):
+            return 'operation_changed'
+        if len(items) != 1 or len(queue.ids) != 1:
+            return 'ambiguous_snapshot'
+        _, code, depth, _ = items[0]
+        expected = row['secondary_code'] if secondary else WORK_PHASES[phase]
+        if code != expected or depth != TARGET_DEPTH:
+            return 'unverified_snapshot'
+    elif items:
+        return 'changed_support'
     if queue.asof < row['tick_ns'] or view['snapshot_ns'] < row['tick_ns']:
         return 'no_post_tick_snapshot'
+    if check_service_conflicts and view.get('service_status') in ('incomplete', 'missing_joint_cut'):
+        return 'unverified_snapshot'
     if (view['phases'] != [phase] or view.get('operation_binding') != row.get('operation_binding')
             or not natural(view['valid_until_ns']) or view['valid_until_ns'] <= view['tick_ns']):
         return 'changed_support'
@@ -174,7 +207,7 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
         # Replay returns an observer view, not a wire decision. Validate the
         # renewed certificate on a copy without changing the original digest.
         renewed = dict(view, type='decision', observer_profile=WORK_VERSION)
-        if (not secondary or facts is None or view.get('reason') != SECONDARY_REASON
+        if (not secondary or facts is None or view.get('reason') != row.get('reason')
                 or view['snapshot_ns'] != queue.asof or view.get('service_queue_id') not in queue.ids
                 or _origin(renewed, phase, facts) != token):
             return 'changed_support'
@@ -204,7 +237,7 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
             prior = facts[prior_refs[kind]]
             current = facts[current_refs[kind]]
             before, after = dict(prior.frame.rows), dict(current.frame.rows)
-            if (kind in SECONDARY_INPUTS and not before) or not before.items() <= after.items():
+            if (file_use and kind in SECONDARY_INPUTS and not before) or not before.items() <= after.items():
                 return 'changed_support'
             if row.get('lineage_mode'):
                 if prior.source_id != current.source_id:
@@ -220,7 +253,7 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
 
 def receipt_work_report(folder, roster, sources, observations, records, receiver, policy, truth, timing,
                         *, check_service_conflicts=False):
-    """Audit issued q3/q5 singletons after the external gate's sealed replay.
+    """Audit issued q3/q5 singletons and, for /10, the other service phases.
 
     The denominator is by prediction, never by label. The original observation
     capture ends strictly before the final scheduled tick, even if the last
@@ -259,11 +292,12 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
                 seen = invocations[root]
                 seen[operation] = min(stamp, seen.get(operation, stamp))
 
-    counts = {phase: Counter() for phase in WORK_PHASES}
-    outcomes = {phase: Counter() for phase in WORK_PHASES}
+    phases = PHASES if check_service_conflicts else WORK_PHASES
+    counts = {phase: Counter() for phase in phases}
+    outcomes = {phase: Counter() for phase in phases}
     checks = defaultdict(dict)
     for (key, tick), row in rows.items():
-        if len(row['phases']) != 1 or row['phases'][0] not in WORK_PHASES:
+        if len(row['phases']) != 1 or row['phases'][0] not in counts:
             continue
         phase = row['phases'][0]
         stats, reasons = counts[phase], outcomes[phase]

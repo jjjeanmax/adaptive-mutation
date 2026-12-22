@@ -5,6 +5,9 @@ This package is for a data custodian and an independent reviewer. It does not co
 For parallel tasks with one receiver clock and unique execution instances, run the
 [shared-prefix diagnostic](workflow_phase_review/COHORT_VALIDATION.md) before interpreting
 single-task output. Its decision stream is separate from the sealed scoring profiles.
+For orders with an independent grant chain and a separate resource-use record,
+the [delegation diagnostic](workflow_phase_review/DELEGATION.md) checks whether
+an ordinary task actually stayed within the approved use.
 
 ## Check the installation
 
