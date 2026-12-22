@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from .delivery_endpoint import ARMS, PHASE_FIELD, arm_times, receiver_index, tick_outcome
 from .evaluate import PHASES, binding, ratio
 from .matched_controls import WORK_PHASES
+from .shared_operations import audit_shared_operations
 from .task_changes import Episode, continuous_labels
 
 
@@ -177,5 +178,7 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
     return dict(status=status, scope='descriptive_combined_arm_only', affects_gate_verdict=False,
                 min_current_correct_fraction=list(MIN_CURRENT), max_truth_exclusion_fraction=list(MAX_EXCLUSION),
                 per_phase=per_phase, per_incident=per_incident, matched_q0=matched,
+                shared_operations=audit_shared_operations(controls, labels, roster, membership, groups,
+                                                          rows, arrivals, policy, timing),
                 same_scope_diagnostic=dict(affects_gate_verdict=False,
                     scope_field='binding[3]', shared_controls_across_incidents=True))

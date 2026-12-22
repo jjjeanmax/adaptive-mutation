@@ -41,6 +41,9 @@ class MatchedRiskTests(TestCase):
     def test_prospective_profile_cannot_weaken_targets_or_pass_with_partial_evidence(self):
         result, _ = self._report(gate.SUBGROUP_PROFILE)
         self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        shared = result['matched_risk']['shared_operations']
+        self.assertEqual(shared['max_disjoint_triples'], 0)
+        self.assertFalse(shared['affects_gate_verdict'])
         plan = self.fixture.read('external_plan.json')
         for field in ('min_timely_singleton_fraction', 'max_truth_exclusion_fraction'):
             with self.assertRaisesRegex(ValueError, 'fixes'):
