@@ -31,6 +31,7 @@ on:
       - "analyses/article_chain_20261221/*origin_outcomes*"
       - "analyses/article_chain_20261221/*handle_outcomes*"
       - "analyses/article_chain_20261221/*watch_outcomes*"
+      - "analyses/article_chain_20261221/*receiver_rules*"
       - "analyses/article_chain_20261221/*consumer_fault*"
       - "analyses/article_chain_20261221/*role_limits*"
       - ".github/workflows/lab02-r07.yml"
@@ -65,6 +66,7 @@ on:
       - "analyses/article_chain_20261221/*origin_outcomes*"
       - "analyses/article_chain_20261221/*handle_outcomes*"
       - "analyses/article_chain_20261221/*watch_outcomes*"
+      - "analyses/article_chain_20261221/*receiver_rules*"
       - "analyses/article_chain_20261221/*consumer_fault*"
       - "analyses/article_chain_20261221/*role_limits*"
       - ".github/workflows/lab02-r07.yml"
@@ -201,6 +203,7 @@ jobs:
           python -B -m unittest workflow_phase_review.test_task_destination_events workflow_phase_review.change_trial.test_eve_watch_events workflow_phase_review.change_trial.test_eve_watch_sink
           python -B -m workflow_phase_review.change_trial.eve_watch_score --verify
           python -B -S ../../analyses/article_chain_20261221/verify_watch_outcomes.py --verify
+          python -B -S ../../analyses/article_chain_20261221/verify_receiver_rules.py --verify
           python -B -S -m workflow_phase_link_public.gh_aw_outcomes.audit --verify
           python -B -m unittest workflow_phase_review.test_task_lineage workflow_phase_review.test_attribution_origins workflow_phase_review.test_lineage_receipt workflow_phase_review.change_trial.test_eve_store_audit
           python -B -m unittest workflow_phase_link_public.metr_incident.test_timing

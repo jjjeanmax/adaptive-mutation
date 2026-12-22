@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from . import eve_handle as base, run
 from ..evaluate import require
-from ..task_destination_events import event_location, reconcile
+from ..task_destination_events import event_location, events_only_baseline, reconcile
 
 PLAN = 'f81c8329a6dd0675bf8d62676f9e96c78b98420a'
 PEERS = (*base.PEERS,'events')
@@ -74,7 +74,7 @@ class Watch:
         token = proof['reply']['operation']
         if proof['reply']['part']==1:
             self.first[token] = agreed
-        results.update(dual=agreed, kernel=reconcile(options,None,place),
+        results.update(dual=agreed, kernel=events_only_baseline(options,place),
                        held=self.first[token],
                        snapshot_error=reconcile(options,results['wrong_observer'],place),
                        events_error=reconcile(options,results['observed'],opposite),
