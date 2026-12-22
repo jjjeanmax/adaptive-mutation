@@ -224,11 +224,16 @@ def score(sample, part, rules):
                 q0_excluded_by_forced_switch=strata["id"][0] + strata["value"][0])
 
 
-def report():
+def pinned_index():
     raw = (ROOT / "index.json").read_bytes()
     require(sha256(raw).hexdigest() == INDEX, "trial index differs from seal")
     index = json.loads(raw)
     require(set(index) == set(MODES), "unexpected trial blocks")
+    return index
+
+
+def report():
+    index = pinned_index()
     used = set()
     samples = {mode: audit(mode, index[mode], used) for mode in MODES}
     models = {part: fit(samples["early"], part) for part in PARTS}

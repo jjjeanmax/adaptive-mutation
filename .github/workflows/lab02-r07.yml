@@ -142,6 +142,8 @@ jobs:
           python -B ../../analyses/article_chain_20261221/verify_prefix_caps.py --verify
           python -B -m unittest workflow_phase_review.change_trial.test_eve_service workflow_phase_review.change_trial.test_eve_service_peers workflow_phase_link_public.optc_coverage.test_audit workflow_phase_link_public.cloudtrail_reads.test_session_link
           python -B -m unittest workflow_phase_review.test_task_service workflow_phase_review.test_service_queue
+          python -B -m unittest workflow_phase_review.test_no_purpose
+          python -B -m workflow_phase_review.change_trial.eve_bare_score --verify
           python -B -m workflow_phase_review.change_trial.eve_service_score --verify
           python -B ../../analyses/article_chain_20261221/verify_service_phases.py --verify
           python -B -m unittest workflow_phase_review.change_trial.test_eve_rows workflow_phase_review.change_trial.test_eve_rows_executor workflow_phase_review.change_trial.test_eve_rows_peers
@@ -152,6 +154,8 @@ jobs:
           python -B -m workflow_phase_review.change_trial.eve_pairs_score --verify
           python -B ../../analyses/article_chain_20261221/verify_pairs_outcomes.py --verify
           python -B ../../analyses/article_chain_20261221/verify_pairs_risk.py --verify
+          python -B ../../analyses/article_chain_20261221/verify_pairs_limits.py --verify
+          python -B -m unittest workflow_phase_link_public.metr_incident.test_timing
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
           python -B -m workflow_phase_review.change_trial.refresh_score workflow_phase_review/change_trial/refresh_measured --verify
           python -B -m unittest workflow_phase_review.change_trial.test_destination_score
