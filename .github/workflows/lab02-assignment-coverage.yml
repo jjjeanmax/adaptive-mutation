@@ -1,0 +1,31 @@
+name: lab02-assignment-coverage
+on:
+  push:
+    paths:
+      - "analyses/article_chain_20261221/change_transfer/**"
+      - "analyses/article_chain_20261221/*revision*"
+      - ".github/workflows/lab02-assignment-coverage.yml"
+  pull_request:
+    paths:
+      - "analyses/article_chain_20261221/change_transfer/**"
+      - "analyses/article_chain_20261221/*revision*"
+      - ".github/workflows/lab02-assignment-coverage.yml"
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reconcile assignment changes, missing evidence and transfer
+        working-directory: analyses/article_chain_20261221
+        run: |
+          python -B -S verify_revision.py --verify
+          python -B -S revision_limits.py --verify
+          python -B -S revision_recovery.py --verify
+          python -B -S change_transfer/test_transfer.py
+          python -B -S change_transfer/verify.py --verify
