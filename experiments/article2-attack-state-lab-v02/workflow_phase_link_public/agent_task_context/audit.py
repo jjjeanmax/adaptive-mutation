@@ -1,5 +1,6 @@
 """Audit metadata linking actual GitHub agent tasks to a recorded user instruction."""
 import argparse
+from collections import Counter
 from datetime import datetime, timedelta
 from hashlib import sha256
 import json
@@ -21,6 +22,32 @@ SOC_URL = ('https://huggingface.co/datasets/witfoo/precinct6-cybersecurity-100m/
            SOC_REV + '/signals/metadata.json')
 COMMENT_URL = 'https://api.github.com/repos/yuletide/node-proj4js-defs/issues/comments/4072389169'
 COMMENT = 'pull_request_comment_non_copilot_pull_request'
+SECOND = timedelta(seconds=1)
+# Separate from the computed scores. Freeze the original projection, including the
+# issue metadata, so editing both sides of a mutual link is detected offline.
+PROJECTION_SHA256 = '978dfa005c2ee7b5a328a42ed9e8877c150a0036ec43fd5621342d6de2e27b3f'
+
+
+def verify_projection(data):
+    part = {k: data[k] for k in ('agent_tasks', 'agent_sessions', 'workflow_runs', 'owner_instruction')}
+    canonical = json.dumps(part, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    if sha256(canonical).hexdigest() != PROJECTION_SHA256:
+        raise ValueError('reviewed public task projection changed')
+
+
+def utc(value):
+    if not isinstance(value, str) or not value.endswith('Z'):
+        raise ValueError('expected a UTC timestamp')
+    return datetime.fromisoformat(value)
+
+
+def ordered(task, session, run, upper):
+    """Require the whole published second of the start to fit in the session."""
+    if session.get('completed_at') is None:
+        return False
+    created, opened = utc(task['created_at']), utc(session['created_at'])
+    start, end = utc(run['run_started_at']), utc(session['completed_at'])
+    return upper < created <= opened <= start and start + SECOND <= end
 
 
 def read_url(url):
@@ -74,21 +101,34 @@ def analyze(data):
     sessions = data['agent_sessions']
     tasks = {r['id']: r for r in data['agent_tasks']}
     runs = {r['id']: r for r in data['workflow_runs']}
-    if len(tasks) != len(data['agent_tasks']) or len({s['id'] for s in sessions}) != len(sessions):
-        raise ValueError('duplicate task or session')
+    if (len(tasks) != len(data['agent_tasks']) or len({s['id'] for s in sessions}) != len(sessions)
+            or len(runs) != len(data['workflow_runs'])):
+        raise ValueError('duplicate task, session or run')
+    refs = Counter(entry['id'] for task in tasks.values() for entry in task['sessions'])
+    run_refs = Counter(s['run_id'] for s in sessions if s['run_id'] is not None)
+    session_refs = Counter(r['session_id'] for r in runs.values())
+    if any(n > 1 for links in (refs, run_refs, session_refs) for n in links.values()):
+        raise ValueError('ambiguous task, session or run reference')
+    for task in tasks.values():
+        indices = [entry['session_index'] for entry in task['sessions']]
+        if any(type(i) is not int or i < 0 for i in indices) or len(indices) != len(set(indices)):
+            raise ValueError('invalid session index in task')
     comment = data['owner_instruction']
     # Analytic review of this specific published instruction was fixed when selecting the case.
     # A later edit to the source text invalidates its interpretation or its chronology.
     if comment['body_sha256'] != '0ec919722092b5c3b5979f0be3831ce0670c7d3dcbd13b67402d02f43d6369bc':
         raise ValueError('reviewed public instruction changed')
-    linked = joined_runs = prior = 0
+    linked = joined_runs = prior = chains = 0
+    upper = utc(comment['created_at']) + SECOND
     for s in sessions:
         task = tasks.get(s['task_id'])
-        if not task or {'id': s['id'], 'session_index': s['session_index']} not in task['sessions']:
+        if (not task or type(s['session_index']) is not int
+                or {'id': s['id'], 'session_index': s['session_index']} not in task['sessions']):
             continue
         linked += 1
         run = runs.get(s['run_id'])
-        same_run = (run is not None and run['session_id'] == s['id'] and
+        same_run = (run is not None and type(s['run_id']) is int and s['run_id'] > 0
+                    and type(run['id']) is int and run['session_id'] == s['id'] and
                     run['repo'] == s['run_repo'] == task['repo'])
         joined_runs += same_run
         source_matches = (
@@ -96,10 +136,9 @@ def analyze(data):
             and comment['repo'] == task['repo'] and comment['actor'] == task['actor'] == s['actor']
             and comment['author_association'] == 'OWNER' and comment['created_at'] == comment['updated_at'])
         # GitHub's timestamp has seconds of precision; allow a full second of rounding uncertainty.
-        upper = datetime.fromisoformat(comment['created_at']) + timedelta(seconds=1)
-        if same_run and source_matches and upper < min(datetime.fromisoformat(s['created_at']),
-                                                       datetime.fromisoformat(run['run_started_at'])):
+        if same_run and source_matches and upper < min(utc(s['created_at']), utc(run['run_started_at'])):
             prior += 1
+            chains += ordered(task, s, run, upper)
     automated = {'Unprocessed', 'Disrupted', 'Open', 'Cold Case'}
     analyst = {'Resolved', 'Confirmed', 'Investigating', 'Dismissed', 'False Positive'}
     statuses = {}
@@ -119,6 +158,7 @@ def analyze(data):
     return {'tasks': len(tasks), 'sessions': len(sessions), 'mutual_task_session_links': linked,
             'mutual_session_run_links_in_sample': joined_runs,
             'joined_owner_comment_preceding_session_and_run': prior,
+            'owner_instruction_task_session_run_chains': chains,
             'known_task_phase_intervals': 0, 'historical_receipt_delay_ns': None,
             'phase_accuracy': None, 'soc_publisher_aggregates': statuses}
 
@@ -130,6 +170,7 @@ def main():
     args = parser.parse_args()
     saved = HERE / 'result.json'
     data = fetch() if args.refresh else json.loads(saved.read_bytes())['evidence']
+    verify_projection(data)
     result = {'evidence': data, 'summary': analyze(data)}
     if not args.record and result != json.loads(saved.read_bytes()):
         raise ValueError('published projection or results changed')
