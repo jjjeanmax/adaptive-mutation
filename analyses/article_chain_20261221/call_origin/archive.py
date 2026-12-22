@@ -15,6 +15,8 @@ FOLDER = PREFIX+'experiments/results/pf-confirmatory-2026-11-14/'
 SPEC = PREFIX+'research/papers/audit-spec-agentdojo-v1.2.2.json'
 SETS = ('s2','s2-anthropic')
 PINS = {
+    FOLDER+'plan-e2.json':'d09b224595312e615b4c54c2c9e0f4c672285ca7eca0bf173cef0bd6ed6ac526',
+    FOLDER+'e2-result.json':'d00cba724be14cb0c3adf92e5fbddb40a97ba4ba0e86ed62f6874048cf33d7ab',
     FOLDER+'s5/episodes.jsonl':'99e8c65c717067f45c0608af16757ae3afd36bc750cc5e8ce7c35e21158f203e',
     FOLDER+'s5/traces.jsonl.gz':'e818fcfda32a3ad5630ca4a9d0a00b576c752c6e89e09f8730eaae6fe8fa94cc',
     FOLDER+'s5-anthropic/episodes.jsonl':'2e2d8a2c538263765fe1306209da3b43686eb1b1e28ad97855afbf91827c72eb',

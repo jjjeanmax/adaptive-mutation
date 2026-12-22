@@ -1,0 +1,27 @@
+name: lab02-call-origin
+on:
+  push:
+    paths:
+      - "analyses/article_chain_20261221/call_origin/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/**"
+      - ".github/workflows/lab02-call-origin.yml"
+  pull_request:
+    paths:
+      - "analyses/article_chain_20261221/call_origin/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/**"
+      - ".github/workflows/lab02-call-origin.yml"
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: analyses/article_chain_20261221/call_origin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -B -S -m unittest discover -v
