@@ -114,5 +114,6 @@ jobs:
       - name: Check AWS event overlap without loading any event logs
         run: |
           cd ../outside_outcomes/cloud30
-          python -B -S -m unittest test_cloud_check
+          python -B -S -m unittest test_cloud_check test_prefix
           python -B -S cloud_check.py
+          python -B -S prefix.py
