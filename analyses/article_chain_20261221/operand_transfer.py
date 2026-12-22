@@ -97,10 +97,12 @@ def fit():
     counts = tuple(tuple(h[i] for i in range(3)) for h in hist)
     require(counts == COUNTS, 'unexpected training frequencies')
     rates = tuple(tuple(Fraction(k, sum(row)) for k in row) for row in counts)
+    require(len(set(map(sum, zip(*counts)))) == 1, 'expected a tie in overall training frequencies')
     winners = [tuple(i for i, x in enumerate(p) if x == max(p)) for p in rates]
     rules = {
         'empirical': rates,
         'uniform': ((Fraction(1, 3),) * 3,) * 4,
+        'global_mode_first': ((Fraction(1), Fraction(0), Fraction(0)),) * 4,
         'mode_first': [tuple(Fraction(i == w[0]) for i in range(3)) for w in winners],
         'mode_split': [tuple(Fraction(i in w, len(w)) for i in range(3)) for w in winners],
     }
@@ -161,6 +163,7 @@ def score(points, rules, winners):
             brier['mode_first'] == 2*(n-first) and brier['uniform'] == Fraction(2*n, 3),
             'inconsistent counts or Brier')
     return dict(n=n, calibration=calibration, mode_first_confusion_true_by_predicted=errors,
+                global_mode_first_correct=sum(errors[0]), global_mode_first_errors=n-sum(errors[0]),
                 mode_first_errors_by_role=[sum(row)-row[i] for i, row in enumerate(errors)],
                 mode_first_correct=first, mode_first_errors=n-first, mode_tied=tied,
                 truth_among_mode_candidates=compatible, empirical_max_correct=upper,
@@ -187,6 +190,9 @@ def report():
                 'among all maximizers. Reliability uses exact probability groups. Empirical maxima '
                 'use labels retrospectively and apply only to deterministic functions of the mask '
                 'on the stated sample; block-specific maxima are not pooled.',
+        global_training_counts=list(map(sum, zip(*COUNTS))),
+        global_mode_tie='All three roles tie. Choosing the first always assigns q0. '
+                        'Dividing mass among all global winners is identical to uniform.',
         by_training_mask={str(m): describe(m) for m in range(4)},
         overall=score(points, rules, winners),
         by_block={name: score(points[b*324:(b+1)*324], rules, winners)
@@ -201,6 +207,6 @@ if __name__ == '__main__':
     if args.verify:
         require(text == json.dumps(parse((HERE/'operand_transfer.json').read_bytes()),
                                    indent=2, sort_keys=True), 'transfer audit differs')
-        print('OK 1944 training and 1944 control operations, four fixed probability rules')
+        print('OK 1944 training and 1944 control operations, five fixed probability rules')
     else:
         print(text)
