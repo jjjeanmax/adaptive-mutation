@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_field_trace.py"
+      - "analyses/article_chain_20261221/outside_outcomes/montage32/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_input_influence.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_delivery_order.py"
       - "analyses/article_chain_20261221/outside_outcomes/cloud30/**"
@@ -14,6 +16,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_field_trace.py"
+      - "analyses/article_chain_20261221/outside_outcomes/montage32/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_input_influence.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/*task_delivery_order.py"
       - "analyses/article_chain_20261221/outside_outcomes/cloud30/**"
@@ -111,6 +115,15 @@ jobs:
           cd influence31
           python -B -S -m unittest test_audit
           python -B -S audit.py
+      - name: Verify the shared reply, SQL field effects, separate readback and Pegasus controls
+        run: |
+          cd fieldtrace32
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          python -B -S alternatives.py
+          cd ../../outside_outcomes/montage32
+          python -B -S -m unittest test_montage_check
+          python -B -S montage_check.py
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
