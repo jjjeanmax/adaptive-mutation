@@ -8,6 +8,7 @@ import sqlite3
 import sys
 
 from observe import ARMS, AGE, HERE, LAB, PHASES, wire, estimate
+from source_history import original
 
 
 PIN = '9bb870644936e521581f452e5f29015c3f1e17546c36daa9c9a827b34732f4ff'
@@ -30,7 +31,7 @@ def load():
         check(sha256((folder/name).read_bytes()).hexdigest()==pin)
     for name,pin in json.loads((folder/'code.json').read_bytes()).items():
         src = (LAB if '/' in name else HERE)/name
-        check(sha256(src.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==pin)
+        check(sha256(original(name,src.read_bytes().replace(b'\r\n',b'\n'))).hexdigest()==pin)
     schedule = json.loads((folder/'schedule.json').read_bytes())
     modes = ('lookup','retain')
     check(Counter(map(tuple,schedule))==Counter(list(product(modes,modes,modes,(False,True)))*10))

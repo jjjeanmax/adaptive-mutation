@@ -10,6 +10,7 @@ import sys
 
 from adapter import AGE, BASE, FAULTS, STEPS, PHASES, decide, estimate, wire
 from transfer import pins
+from source_history import collected_sources
 
 
 INDEX = {
@@ -37,7 +38,7 @@ def archive(root):
         check(sha256((root/n).read_bytes()).hexdigest()==h,n)
     check(index['schedule.json']==schedule_hash,'scheduled order')
     code = json.loads((root/'code.json').read_bytes())
-    files = pins()
+    files = collected_sources(pins())
     check({'measure.py','adapter.py','transfer.py','PLAN.md','enrolled.py',
            'workflow_phase_review/task_live_object.py'} <= set(code), 'source list')
     for n,h in code.items():

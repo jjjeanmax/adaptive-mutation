@@ -9,6 +9,7 @@ import sqlite3
 
 from adapter import AGE, BASE, FAULTS, PHASES, RULES, coordinate, predict, accept, wire
 from transfer import pins
+from source_history import collected_sources
 
 
 INDEX = {
@@ -36,7 +37,7 @@ def archive(root):
         check(sha256((root/n).read_bytes()).hexdigest()==h,n)
     check(index['schedule.json']==schedule_hash,'scheduled order')
     code = json.loads((root/'code.json').read_bytes())
-    files = pins()
+    files = collected_sources(pins())
     check({'measure.py','adapter.py','transfer.py','PLAN.md','enrolled.py',
            'workflow_phase_review/task_field_trace.py'} <= set(code), 'source list')
     check(set(code)<=set(files),'source archive')

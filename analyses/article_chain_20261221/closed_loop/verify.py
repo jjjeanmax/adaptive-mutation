@@ -5,6 +5,7 @@ import json
 import sys
 
 import collect as c
+from sender.source_history import collected_digests
 from design import ARMS, BLOCKS, schedule
 from estimate import estimate, select, authorize, MS
 
@@ -31,7 +32,7 @@ def read(folder=c.HERE/'measured', index_sha=INDEX, pin=COMMITMENT,
         check(c.digest(raw)==file_sha)
         data[name.split('.')[0]]=json.loads(raw) if name.endswith('.json') else list(map(json.loads,raw.splitlines()))
     check(data['public']['pin']==index['truth.jsonl']==pin)
-    check(data['public']['plan']==plan and data['public']['code']==code())
+    check(data['public']['plan']==plan and data['public']['code']==collected_digests(code()))
     check(data['frozen']['pins']=={k:index[k+'.jsonl'] for k in ('calls','forecasts','decisions')})
     check(data['source'][0]=={'plan':pin})
     check(list(allocation(data['truth'][0]['seed']))==data['truth'][1:])

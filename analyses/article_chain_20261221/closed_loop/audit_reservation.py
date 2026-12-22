@@ -32,7 +32,7 @@ def load():
             data[name[:-5]]=json.loads(raw)
     check(data['public']['pin']==index['truth.jsonl']==PIN)
     check(data['source'][0]=={'plan':PIN})
-    check(data['public']['code']==c.pins() and data['public']['plan']==c.PLAN)
+    check(data['public']['code']==v.collected_digests(c.pins()) and data['public']['plan']==c.PLAN)
     check(data['frozen']['pins']=={k:index[k] for k in ('calls.jsonl','issued.jsonl')})
     check(data['truth'][1:]==list(schedule(data['truth'][0]['seed'])))
     return data

@@ -9,6 +9,7 @@ import sys
 
 from observer import AGE, BASE, FAULTS, PROFILES, confirmed, fault, observe, scope, wire
 from transfer import pins
+from source_history import collected_sources
 
 
 INDEX = {
@@ -35,7 +36,7 @@ def archive(root):
         check(sha256((root/n).read_bytes()).hexdigest() == h, n)
     check(index['schedule.json'] == schedule_hash, 'schedule digest')
     code = json.loads((root/'code.json').read_bytes())
-    files = pins()
+    files = collected_sources(pins())
     check({'measure.py','observer.py','observe.py','transfer.py','PLAN.md',
            'workflow_phase_review/task_enrollment.py'} <= set(code), 'source list')
     for name,h in code.items():

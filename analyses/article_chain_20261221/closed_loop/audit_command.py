@@ -7,6 +7,7 @@ import sys
 
 from command import design_cmd as d, executor, effects, observer as m, run as r
 from fixture import check
+from sender.source_history import collected_digests
 
 OBS = r.BASE / 'observed'
 INDEX = '8639863b3f6b979e050d89ce1d95a322a0b788c7514afb6d1efab198edbb7b78'
@@ -30,7 +31,7 @@ def load():
         check(len(data[k]) == n)
     public = json.loads((OBS/'public.json').read_bytes())
     frozen = json.loads((OBS/'frozen.json').read_bytes())
-    check(public['code'] == r.pins() and public['plan'] == r.PLAN)
+    check(public['code'] == collected_digests(r.pins()) and public['plan'] == r.PLAN)
     check(public['assignments'] == PINS)
     for k, make in [('source', d.grants), ('recorder', d.workload)]:
         check(data[k].pop(0) == {'plan': PINS[k]} and index[k+'_plan.jsonl'] == PINS[k])

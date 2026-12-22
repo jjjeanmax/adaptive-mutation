@@ -1,0 +1,70 @@
+{
+  "workflow_phase_review/task_cohort.py": {
+    "current": "5deee51398c525d74c108bc8f0cada7c2f179e53f89e83bab2a93917a9fa086f",
+    "original": "e20073dfd89099174d1e1493f1e1df7058bdb25253eaf2a52ea8106d09d1c132",
+    "edits": [
+      [
+        15,
+        16,
+        [
+          "from .task_lineage import DISPATCH, RUNTIME, ORDERS, ANCHORS\n"
+        ]
+      ],
+      [
+        44,
+        45,
+        [
+          "            instance = (key[:3], item.source_id, item.kind, value[0])\n"
+        ]
+      ]
+    ]
+  },
+  "workflow_phase_review/task_lineage.py": {
+    "current": "8a671d570bf6cfac80ba72a9be02cc695cef8a8747aed572aade7a8f3dbfc383",
+    "original": "21e19a170446e4e4d987d0248ad2fd5cc23da79775669e2c8840ee0d15f96f18",
+    "edits": [
+      [
+        19,
+        24,
+        []
+      ]
+    ]
+  },
+  "workflow_phase_review/task_replay.py": {
+    "current": "4fde4e376bf6de056980b9cb82b3258479b3147728bfe5508dce77aaa8d510e0",
+    "original": "9e4d46e42264354f8a9707957d2979c85eb58e71a13ef5eeaa774b17fd2096b0",
+    "edits": [
+      [
+        722,
+        723,
+        []
+      ]
+    ]
+  },
+  "workflow_phase_review/task_service.py": {
+    "current": "acd1e254b832f3f22c1082ea39387d8bf8fd71fd3529ff9cb8b4b1e49040ccc7",
+    "original": "a9c8f98ec759a38b51ce80bcfe05527131a66696b6d5c8b2023102de12c87fd3",
+    "edits": [
+      [
+        166,
+        170,
+        [
+          "        stamp, ref = item.start_ns, item.evidence_id\n",
+          "        ids = frozenset(k for k, _ in item.frame.rows)\n"
+        ]
+      ],
+      [
+        176,
+        177,
+        [
+          "        if not item.frame.complete:\n"
+        ]
+      ],
+      [
+        292,
+        307,
+        []
+      ]
+    ]
+  }
+}

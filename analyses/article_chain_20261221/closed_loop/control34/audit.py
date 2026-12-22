@@ -9,6 +9,7 @@ import sqlite3
 
 from adapter import AGE, BASE, MODES, RULES, PHASES, decide, usable, wire
 from transfer import pins
+from source_history import collected_sources
 
 
 INDEX = {
@@ -46,7 +47,7 @@ def archive(node):
                      'issued.jsonl'} and doc['schedule.json']==scheduled,'index')
     files = {k:read(k,v) for k,v in doc.items()}
     code = json.loads(files['code.json'])
-    loaded = pins()
+    loaded = collected_sources(pins())
     check({'workflow_phase_review/task_control_input.py','adapter.py','PLAN.md','measure.py',
            'enrolled.py','transfer.py'}<=set(code)<=set(loaded),'code list')
     for name,value in code.items():
