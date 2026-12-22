@@ -121,7 +121,7 @@ class ScopeComparison:
 
 
 def audit_matched_controls(controls, annotated, roster, membership, groups, records, truth,
-                           policy, receiver, timing, matching, *, joint=False):
+                           policy, receiver, timing, matching, *, joint=False, operations=None):
     """Report combined-arm errors by incident, phase and comparable q0 operations.
 
     Called after input validation and reproduction. A control matches on the full
@@ -171,6 +171,8 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                 # Counter.update on its first dictionary preserves booleans.
                 # A one-tick cell must still export integer counts in JSON.
                 values = {k:int(v) for k,v in values.items()}
+                if operations is not None:
+                    operations.observe(key, tick, phase, row, issued['combined'], received['combined'], values)
                 phases[phase].update(values)
                 if groups[group] == 'autonomous_incident' and context == 'incident' and phase != 'q0':
                     incidents[group][phase].update(values)

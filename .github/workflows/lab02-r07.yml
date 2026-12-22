@@ -209,6 +209,8 @@ jobs:
           python -B -m unittest workflow_phase_review.test_incident_requirements workflow_phase_review.test_incident_gate
           python -B -m unittest workflow_phase_review.test_dependency workflow_phase_review.test_operand
           python -B -m unittest workflow_phase_review.test_lineage_progress
+          python -B -S -m unittest workflow_phase_review.test_operation_gate workflow_phase_review.test_service_prefix workflow_phase_review.test_operation_validation
+          python -B -S -m unittest workflow_phase_review.test_service_map
           python -B -S ../../analyses/article_chain_20261221/verify_dependency.py --verify
           python -B -S ../../analyses/article_chain_20261221/verify_operand.py --verify
           python -B -S ../../analyses/article_chain_20261221/operand_transfer.py --verify

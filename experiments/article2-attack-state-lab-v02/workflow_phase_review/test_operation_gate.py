@@ -1,0 +1,177 @@
+"""Synthetic sealed archives. Vary tick multiplicity without supplying new evidence."""
+import unittest
+
+from . import external_gate as gate, test_incident_gate, test_primary_records, test_task_lineage as v
+
+
+def _record(case, observer, ref, source, body):
+    stamp = body['asof_ns'] + 1
+    name = ref + '.json'
+    receipt = dict(profile='Lab02-task-observation-receipt/1', binding=body['binding'],
+                   task_id=body['task_id'], source_id=source, evidence_id=ref, available_ns=stamp,
+                   observation_sha256=case.put(name, body))
+    case.online[ref] = dict(file=ref, observation_file=name, source_id=source,
+                            sha256=case.put(ref, receipt))
+    observer.receive(ref, source, body, stamp)
+
+
+def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False):
+    key = ('host', sid, 'epoch', 'resource', 'clock', task)
+    identity = dict(binding=list(key[:5]), task_id=task)
+    count = len(actions) + repeat - 1
+    case.roster.append(dict(identity, origin_ns=0, period_ns=10, tick_count=count))
+    observer = v.TaskPhaseObserver(key, case.sources, measured_work=True)
+    for version, action in enumerate(actions, 1):
+        if in_transit and version == 2:
+            # Available at 10, excluded by the strict cutoff for the first
+            # decision but already present at the original receipt at 11.
+            empty = dict(identity, source_id='queue', kind='task_queue_snapshot',
+                         asof_ns=9, complete=True, items=[])
+            _record(case, observer, 'empty-at-receipt', 'queue', empty)
+        ordered = task == 'control' and not (wrong and version == 2)
+        context_source = v.flow.ORDINARY if ordered else v.flow.INCIDENT
+        stream = v.flow.stream(action, version, context=context_source, key=key)
+        for event in v.linked(stream):
+            _record(case, observer, event['evidence_id'], event['source_id'], event['body'])
+        first = version * 10
+        last = count * 10 if version == len(actions) else first
+        # A fresh decision and receipt on every scheduled tick. Only the final
+        # version can span several ticks, with its one original observation.
+        for tick in range(first, last + 1, 10):
+            row = dict(observer.decide(tick), type='decision',
+                       observer_profile=v.task_stream.WORK_VERSION, issued_ns=tick)
+            case.rows.append(row)
+            observed = dict(combined=row['phases'], context=row['context_only_phases'])
+            arrival = 11 if in_transit and tick == 10 else tick
+            case.receipts.append(dict(identity, tick_ns=tick, received_ns=arrival,
+                                      receiver_clock_domain='clock', observed_phase_sets=observed))
+        context, phase = ('benign', 'q0') if task == 'control' else ('incident', action)
+        interval = dict(identity, start_ns=first - 9, end_ns=last + 1)
+        if in_transit:
+            interval['end_ns' if version == 1 else 'start_ns'] = 12
+        suffix = f'-{task}-{version}'
+        for kind, value in (('context_review', context), ('phase_review', phase)):
+            case.assertions[kind][kind + suffix] = dict(interval, kind=kind, value=value)
+        case.intervals.append(dict(interval, context=context, phase=phase,
+                                   context_evidence_id='context_review' + suffix,
+                                   phase_evidence_id='phase_review' + suffix))
+
+
+class OperationGateTests(unittest.TestCase):
+    def trial(self, profile, *, repeat=1, demand=1, wrong=False, missing_first=False, in_transit=False):
+        trial = test_primary_records.PrimaryRecordTests()
+        self.addCleanup(trial.doCleanups)
+        case = trial.cohort()
+        case.sources = {k: dict(value, max_age_ns=400) for k, value in v.SOURCES.items()}
+
+        def enroll():
+            _enroll(case, 'first', 'left', ('q1', 'q2', 'q3'))
+            actions = ('q5', 'q4') if in_transit else ('q4',) + ('q5',) * demand
+            _enroll(case, 'second', 'right', actions, in_transit=in_transit)
+            # One ordinary lookup and two ordinary storage operations.
+            _enroll(case, 'control', 'normal', ('q3', 'q5', 'q5'), repeat, wrong)
+            case.attach_digests()
+            if missing_first:
+                # Missing receipt for the first tick of version 3 only. Keep the
+                # sealed prediction and every subsequent receipt unchanged.
+                case.receipts[:] = [r for r in case.receipts
+                                    if (r['task_id'], r['tick_ns']) != ('control', 30)]
+
+        trial.cohort = lambda: case
+        case.matched_sample = enroll
+        trial.prepare()
+        case.score_cohort(profile=profile)
+        trial.owner = trial.read('cohort_attestation.json')
+        trial.index['plan_sha256'] = trial.owner['plan_sha256']
+        return trial
+
+    def test_one_tick_per_version_keeps_all_six_phases(self):
+        fixture = test_incident_gate.IncidentGateTests()
+        self.addCleanup(fixture.doCleanups)
+        for profile in (gate.INCIDENT_PROFILE, gate.OPERATION_PROFILE):
+            trial = fixture.archive(v.linked, profile=profile)
+            report = trial.score()
+            self.assertEqual(report['status'], 'observed_cohort_meets_criteria')
+            self.assertEqual(report['known_phase_ticks'], 7)
+            if profile == gate.INCIDENT_PROFILE:
+                self.assertNotIn('operation_validation', report)
+                continue
+            audit = report['operation_validation']
+            self.assertEqual(audit['known_units'], 7)
+            self.assertEqual(audit['guaranteed_pairs'], {'q3': 1, 'q5': 1})
+            self.assertEqual({p: s['units'] for p, s in audit['per_phase'].items()},
+                             dict(q0=2, q1=1, q2=1, q3=1, q4=1, q5=1))
+
+    def test_repeated_correct_snapshot_cannot_dilute_wrong_control(self):
+        baseline = self.trial(gate.INCIDENT_PROFILE, repeat=1, wrong=True).score()
+        self.assertEqual(baseline['status'], 'criteria_not_met')
+        self.assertIn('same_use_q0:q5', baseline['failed_observed_endpoints'])
+        old = self.trial(gate.INCIDENT_PROFILE, repeat=19, wrong=True).score()
+        self.assertEqual(old['status'], 'observed_cohort_meets_criteria')
+        use = old['matched_risk']['matched_q0']['same_secondary_use']
+        self.assertEqual(use['common_support_units']['q0'], dict(tasks=1, operations=3, snapshots=3))
+        storage = use['ordinary_by_phase']['q5']
+        self.assertEqual(storage['known_phase_ticks'], 20)
+        self.assertEqual(storage['current_correct_count_bounds'], [19, 19])
+        self.assertEqual(storage['truth_exclusion_count_bounds'], [1, 1])
+
+        new = self.trial(gate.OPERATION_PROFILE, repeat=19, wrong=True).score()
+        self.assertEqual(new['status'], 'criteria_not_met')
+        self.assertEqual(new['per_phase'], old['per_phase'])
+        audit = new['operation_validation']
+        self.assertEqual(audit['known_units'], 8)
+        ordinary = audit['per_phase']['q0']
+        self.assertEqual((ordinary['units'], ordinary['receipts_known']), (3, 3))
+        self.assertEqual(ordinary['current_correct_count_bounds'], [2, 2])
+        self.assertEqual(ordinary['truth_exclusion_count_bounds'], [1, 1])
+        for metric in ('current_correct', 'truth_exclusion'):
+            reason = 'operations:same_use_q0:q5:' + metric
+            self.assertIn(reason, audit['failed'])
+            self.assertIn(reason, new['failed_observed_endpoints'])
+
+    def test_repeated_snapshot_cannot_supply_extra_control_operations(self):
+        old = self.trial(gate.INCIDENT_PROFILE, repeat=19, demand=20).score()
+        self.assertEqual(old['status'], 'observed_cohort_meets_criteria')
+        use = old['matched_risk']['matched_q0']['same_secondary_use']
+        self.assertEqual(use['guaranteed_disjoint_matches'], {'q3': 1, 'q5': 20})
+        self.assertEqual(use['common_support_units']['q5']['operations'], 20)
+        self.assertEqual(use['common_support_units']['q0']['operations'], 3)
+        new = self.trial(gate.OPERATION_PROFILE, repeat=19, demand=20).score()
+        self.assertEqual(new['status'], 'not_evaluable')
+        audit = new['operation_validation']
+        self.assertEqual(audit['guaranteed_pairs'], {'q3': 1, 'q5': 2})
+        self.assertEqual(audit['per_phase']['q5']['units'], 20)
+        self.assertEqual(audit['failed'], [])
+        self.assertIn('operations:q5:incomplete_same_use_matching', new['missing'])
+        self.assertIn('operations:q5:incomplete_same_use_matching', audit['missing'])
+
+    def test_missing_first_receipt_cannot_be_replaced_by_a_later_one(self):
+        old = self.trial(gate.INCIDENT_PROFILE, repeat=19, missing_first=True).score()
+        self.assertEqual(old['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(old['per_phase']['q0']['combined']['current_correct_count_bounds'], [20, 21])
+        new = self.trial(gate.OPERATION_PROFILE, repeat=19, missing_first=True).score()
+        self.assertEqual(new['status'], 'not_evaluable')
+        audit = new['operation_validation']
+        ordinary = audit['per_phase']['q0']
+        self.assertEqual((ordinary['units'], ordinary['receipts_known']), (3, 2))
+        self.assertEqual(ordinary['current_correct_count_bounds'], [2, 3])
+        self.assertEqual(audit['failed'], [])
+        self.assertIn('operations:same_use_q0:q5:current_correct', audit['unresolved'])
+
+    def test_receipt_contradiction_blocks_approval_without_rewriting_prediction(self):
+        old = self.trial(gate.INCIDENT_PROFILE, in_transit=True).score()
+        self.assertEqual(old['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(old['per_phase']['q5']['combined']['current_correct_count_bounds'], [1, 1])
+        receipt = old['receipt_work']['per_phase']['q5']
+        self.assertEqual(receipt['observed_disagreements'], 1)
+        self.assertEqual(receipt['outcomes'], {'operation_absent': 1})
+
+        trial = self.trial(gate.OPERATION_PROFILE, in_transit=True)
+        new = trial.score()
+        self.assertEqual(new['status'], 'not_evaluable')
+        self.assertIn('operations:work_changed_before_receipt', new['missing'])
+        self.assertEqual(new['per_phase'], old['per_phase'])
+        self.assertEqual(new['receipt_work'], old['receipt_work'])
+        row = next(r for r in trial.case.rows if r['task_id'] == 'second' and r['tick_ns'] == 10)
+        self.assertEqual(row['phases'], ['q5'])
+        self.assertNotIn('empty-at-receipt', row['evidence_ids'])

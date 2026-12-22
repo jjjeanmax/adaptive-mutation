@@ -21,7 +21,7 @@ def use_signature(observer, token, snapshot, remaining):
     if state.linked:
         # A reported use alone cannot establish equivalence in the linked cohort.
         registration = observer.register.latest.registration
-        if registration.token != token:
+        if registration.token != token or registration.version in state.uncertain_versions:
             return None
         kinds += (task_lineage.AUDIT,)
     for kind in kinds:

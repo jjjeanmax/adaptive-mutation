@@ -6,6 +6,7 @@ from .evaluate import binding, require
 from .relation import ACTIVE, PHASE_REQUIREMENTS
 from .task_changes import continuous_labels
 from .secondary_controls import use_signature
+from .task_assignment import OPERATION
 from .task_replay import COMPLETION, QUEUE, PairedWorkSnapshots, QueueCensus, read_observation
 
 
@@ -26,6 +27,8 @@ class QueueControls:
         self.uses = {}
         self.owners = defaultdict(set)
         self.completed = {}
+        self.registrations = defaultdict(set)
+        self.invalid_registration = False
 
     def track(self, key, sources, event, arrived):
         """Check identifiers across the entire sealed journal, also between ticks."""
@@ -34,6 +37,8 @@ class QueueControls:
                                     event['body'], arrived, measured_work=True)
         except ValueError:
             # The normal stream records malformed inputs without interpreting them.
+            if OPERATION in sources.get(event['source_id'],{}).get('kinds',()):
+                self.invalid_registration = True
             return
         if fact.kind == COMPLETION:
             self.completed[key] = min(self.completed.get(key, fact.start_ns), fact.start_ns)
@@ -42,6 +47,8 @@ class QueueControls:
             tokens.append(fact.work_token)
         if fact.registration:
             tokens.append(fact.registration.token)
+            self.registrations[key].add((fact.start_ns, fact.registration.version,
+                                         fact.registration.token, fact.registration.context))
         for token in tokens:
             self.owners[self.operation(key, token)].add(key)
 

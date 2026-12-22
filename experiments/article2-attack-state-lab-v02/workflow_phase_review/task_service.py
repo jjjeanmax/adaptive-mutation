@@ -1,5 +1,7 @@
 """Passive interpretation in a closed service scope. No phase names in service records."""
+from bisect import bisect_left
 from dataclasses import dataclass
+from heapq import heappop, heappush
 
 from .evaluate import names, natural, require
 from .relation import PHASES
@@ -154,6 +156,49 @@ def return_conflicts(queue, token, start, returns):
     return conflicts
 
 
+class _CallPrefix:
+    """Cumulative identifiers for one channel and version, in arbitrary arrival order."""
+
+    def __init__(self):
+        self.complete = []
+        self.positive = []
+
+    def conflict(self, item):
+        stamp, ref = item.start_ns, item.evidence_id
+        ids = frozenset(k for k, _ in item.frame.rows)
+        # Full sets are nested. The first later full set must contain all
+        # incoming facts, including those from an incomplete or delayed cut.
+        index = bisect_left(self.complete, stamp, key=lambda c: c[0])
+        later = self.complete[index] if index < len(self.complete) else None
+        if later and not ids <= later[1]:
+            return later[2]
+        if not item.frame.complete:
+            for k in ids:
+                heappush(self.positive, (stamp, k, ref))
+            return None
+
+        # A late full set must also contain every earlier positive. Retain
+        # just the first witness per covered ID, even after many refreshes.
+        first = {k: (stamp, k, ref) for k in ids}
+        while self.positive and self.positive[0][0] <= stamp:
+            evidence = heappop(self.positive)
+            k = evidence[1]
+            if k not in first:
+                return evidence[2]
+            first[k] = min(first[k], evidence)
+        for evidence in first.values():
+            heappush(self.positive, evidence)
+
+        # Equal-sized full sets must be identical. Their latest timestamp
+        # suffices for the later-set check. Insert once per distinct size.
+        cut = stamp, ids, ref
+        if index and len(self.complete[index-1][1]) == len(ids):
+            self.complete[index-1] = cut
+        elif not later or len(later[1]) != len(ids):
+            self.complete.insert(index, cut)
+        return None
+
+
 class ServiceFrames:
     """One current cut. A superseded or conflicted frame cannot reappear after expiry."""
 
@@ -172,6 +217,11 @@ class ServiceFrames:
         self.range_by_version = {}
         self.observed = {}
         self.registers = {}
+        self.call_prefixes = {}
+        self.endpoint_history = {}
+        self.boundary_changes = {}
+        self.called_endpoints = {}
+        self.uncertain_versions = {}
         # A ledger may mention a different or a future invocation. Remember
         # positive claims by root across versions, but never use them as a grant.
         self.root_claims = {}
@@ -211,6 +261,33 @@ class ServiceFrames:
                 self.conflicts.update((ref, item.evidence_id))
 
         remember(('cut', item.kind, stamp), (version, item.frame))
+        if self.linked and item.kind in (MAP, REQUEST, RESULT):
+            # There is no per-call topology version in this input format.
+            # If either endpoint moved, the latest map cannot date a past
+            # call. Do not mix unrelated endpoints or carry this ambiguity
+            # to a new operation. Arrival order is deliberately irrelevant.
+            if item.kind == MAP:
+                endpoints = []
+                for endpoint, zone in item.frame.rows:
+                    endpoints.append(endpoint)
+                    old, ref = self.endpoint_history.setdefault(
+                        (version,endpoint), (zone,item.evidence_id))
+                    if old != zone:
+                        self.boundary_changes.setdefault((version,endpoint), (ref,item.evidence_id))
+            else:
+                endpoints = {k for _,details in item.frame.rows for k in details[:2]}
+                for endpoint in endpoints:
+                    self.called_endpoints.setdefault((version,endpoint),item.evidence_id)
+            for endpoint in endpoints:
+                k = version,endpoint
+                if k in self.called_endpoints and k in self.boundary_changes:
+                    refs = self.uncertain_versions.setdefault(version,set())
+                    refs.update((*self.boundary_changes[k],self.called_endpoints[k]))
+        if self.linked and item.kind in (REQUEST, RESULT) and not self.conflicts:
+            prefix = self.call_prefixes.setdefault((version,item.kind), _CallPrefix())
+            prior = prefix.conflict(item)
+            if prior is not None:
+                self.conflicts.update((prior,item.evidence_id))
         if self.linked and item.kind == RESOURCE:
             self._record_assets(item)
         if self.linked and item.kind in (lineage.ORDERS, lineage.ANCHORS):
@@ -278,6 +355,11 @@ class ServiceFrames:
         if bad:
             row.update(reason='conflicting_service_scope', phases=list(PHASES), valid_until_ns=None,
                        context_only_phases=list(PHASES), context_only_evidence_ids=row['evidence_ids'])
+            return
+        if version in self.uncertain_versions:
+            row.update(reason='endpoint_changed_in_operation', phases=list(PHASES),
+                       service_status='conflict', work_evidence_used=False, valid_until_ns=None,
+                       evidence_ids=sorted(set(row['evidence_ids']) | self.uncertain_versions[version]))
             return
         frames = list(self.latest.values())
         if (len(frames) != len(self.inputs) or any(

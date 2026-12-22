@@ -20,6 +20,7 @@ from .receipt_work import receipt_work_report
 from .matched_risk import audit_matched_controls, MIN_CURRENT, MAX_EXCLUSION
 from . import primary_records
 from .incident_requirements import assess as assess_incidents
+from .operation_validation import OperationAudit
 
 
 PROFILE = 'Lab02-prospective-external-phase-test/1'
@@ -30,7 +31,9 @@ LINEAGE_PROFILE = 'Lab02-prospective-external-phase-test/5'
 SUBGROUP_PROFILE = 'Lab02-prospective-external-phase-test/6'
 JOINT_PROFILE = 'Lab02-prospective-external-phase-test/7'
 INCIDENT_PROFILE = 'Lab02-prospective-external-phase-test/9'
-INVOCATION_PROFILES = (LINEAGE_USE_PROFILE, INCIDENT_PROFILE)
+OPERATION_PROFILE = 'Lab02-prospective-external-phase-test/10'
+INCIDENT_PROFILES = (INCIDENT_PROFILE, OPERATION_PROFILE)
+INVOCATION_PROFILES = (LINEAGE_USE_PROFILE, *INCIDENT_PROFILES)
 JOINT_PROFILES = (JOINT_PROFILE, *INVOCATION_PROFILES)
 RISK_PROFILES = (SUBGROUP_PROFILE, *JOINT_PROFILES)
 LINEAGE_PROFILES = (LINEAGE_PROFILE, *RISK_PROFILES)
@@ -83,7 +86,7 @@ def matches_fraction(count, n, fraction, *, minimum):
 
 
 def decide(endpoint, plan, missing, *, control_matching=None, incident_transitions=None, lineage=None,
-           matched_risk=None):
+           matched_risk=None, operation_validation=None):
     """Use exact count bounds, preserving unresolved deliveries and the size of the unlabelled region."""
     reasons = list(missing)
     joint = plan['profile'] in JOINT_PROFILES
@@ -174,7 +177,7 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
             elif not matches_fraction(worst, n, boundary, minimum=minimum):
                 unresolved.append(phase + ':' + metric)
     additional = {}
-    if plan['profile'] == INCIDENT_PROFILE:
+    if plan['profile'] in INCIDENT_PROFILES:
         checks = assess_incidents(endpoint, plan, matched_risk, incident_transitions)
         additional['group_audit'] = checks['summary']
         reasons.extend(checks['missing'])
@@ -186,6 +189,13 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
             required = endpoint['per_phase'][p]['known_phase_ticks']
             if not required or use.get('guaranteed_disjoint_matches', {}).get(p) != required:
                 reasons.append(p + ':incomplete_same_use_matching')
+    if plan['profile'] == OPERATION_PROFILE:
+        if not operation_validation:
+            reasons.append('operations:missing_audit')
+        else:
+            reasons.extend(operation_validation['missing'])
+            failed.extend(operation_validation['failed'])
+            unresolved.extend(operation_validation['unresolved'])
     if reasons:
         status = 'not_evaluable'
     elif failed:
@@ -479,7 +489,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         else:
             events = truth['online_evidence']
         if plan['profile'] in INVOCATION_PROFILES:
-            conflict = invocation_conflict(folder,sources,events, check_ledgers=plan['profile']==INCIDENT_PROFILE)
+            conflict = invocation_conflict(folder,sources,events, check_ledgers=plan['profile'] in INCIDENT_PROFILES)
             if conflict:
                 # With no defensible task assignment, withhold phase counts
                 # instead of reporting an apparent score for the wrong cohort.
@@ -537,13 +547,17 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             extra['receipt_work'] = receipt_work_report(
                 folder, roster, sources, events, records, receiver, policy, truth, endpoint['timing_mode'])
             joint = plan['profile'] in JOINT_PROFILES
+            audit = (OperationAudit(controls_audit, roster, annotated, membership, groups)
+                     if plan['profile']==OPERATION_PROFILE else None)
             extra['matched_risk'] = audit_matched_controls(
                 controls_audit, annotated, roster, membership, groups, records, truth, policy,
-                receiver, endpoint['timing_mode'], extra['control_matching'], joint=joint)
+                receiver, endpoint['timing_mode'], extra['control_matching'], joint=joint, operations=audit)
+            if audit is not None:
+                extra['operation_validation'] = audit.report(extra['receipt_work'])
             if plan['profile'] in RISK_PROFILES:
                 extra['matched_risk'].update(affects_gate_verdict=True,
                     scope='prospective_joint_file_q0' if joint else 'prospective_matched_q0')
-                if plan['profile'] == INCIDENT_PROFILE:
+                if plan['profile'] in INCIDENT_PROFILES:
                     extra['matched_risk']['same_scope_diagnostic']['affects_gate_verdict'] = True
             # Retrospective integrity check only. Never feed an owner's
             # terminal receipt back into a decision with an earlier cutoff.
@@ -560,6 +574,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         require(extra['incident_transitions']['all']['both_have_ticks'] == transitions,
                 'incident transition grid count mismatch')
     verdict = decide(endpoint, plan, sorted(set(missing)),
+                     operation_validation=extra.get('operation_validation'),
                      matched_risk=extra.get('matched_risk'),
                      lineage=extra.get('primary_records'),
                      control_matching=extra.get('control_matching'),

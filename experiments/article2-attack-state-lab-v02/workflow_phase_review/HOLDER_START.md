@@ -9,6 +9,8 @@ Obtain the archive SHA-256 through a trusted channel, verify it before extractin
 ```sh
 python -B -S -m unittest workflow_phase_review.test_task_lineage workflow_phase_review.test_attribution_origins workflow_phase_review.test_lineage_receipt
 python -B -S -m unittest workflow_phase_review.test_incident_requirements workflow_phase_review.test_incident_gate workflow_phase_review.test_lineage_progress
+python -B -S -m unittest workflow_phase_review.test_operation_gate workflow_phase_review.test_service_prefix workflow_phase_review.test_operation_validation
+python -B -S -m unittest workflow_phase_review.test_service_map
 python -B -S -m workflow_phase_review.holder_report --help
 ```
 
@@ -16,7 +18,7 @@ These tests contain invented observations and labels. They exercise the format a
 
 ## Check feasibility before enrolling anyone
 
-For a new study, read INCIDENT_VALIDATION.md first. Profile /9 extends /8 with checks per incident, routine group and phase, including full matching for q3 and q5. Register the profile, method revision and original receiver timing in advance. Keep previously registered studies separate.
+For a new study, read OPERATION_VALIDATION.md and INCIDENT_VALIDATION.md first. Profile /10 keeps the per-tick, per-incident and matched routine checks of /9. It also scores the first scheduled labelled tick of each operation version and phase. A repeated observation cannot provide a second matched control operation. Keep every original registration, including late arrivals. An observed contradiction before receipt prevents a positive verdict. The absence of such a contradiction does not verify execution at use time. Register the profile, method revision and original receiver timing in advance. Use the original revision for each previously registered study.
 
 * Use at least two separately confirmed production incidents with independent evidence of autonomous execution, and separate ordinary control periods. Count an incident once across all of its sessions. An alert is insufficient. Preserve concurrent task identities, actor, session, epoch, versioned resource and clock binding. A human reviewer must establish the provenance of each source.
 * Independent reviewers establish task affiliation and phase intervals, including changes. Keep these records inaccessible to the observer until predictions and receiver logs are sealed. Online evidence of purpose must already exist before the decision. Lack of a routine order cannot establish an incident.
