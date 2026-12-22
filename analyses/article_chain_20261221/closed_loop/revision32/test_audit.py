@@ -2,6 +2,7 @@ from copy import deepcopy
 import unittest
 
 from audit import BASE, INDEX, AGE, archive, counts, verify
+from symmetry import study
 from adapter import consume, estimate, update
 from workflow_phase_review.task_bound_product import possible
 
@@ -38,6 +39,17 @@ class Checks(unittest.TestCase):
             self.assertEqual(possible(table,dict(draft=10,reset=10,probes=lost)),[])
         self.assertEqual(possible(table,dict(draft=10,reset=10,probes=[20,None])),[(0,'q3')])
         self.assertEqual(possible(table,dict(draft=10,reset=10,probes=[None,21])),[(1,'q3')])
+
+    def test_matched_projections(self):
+        expected = {'observed': (1532,1008,3064,1261),
+                    'observed_mtd': (1531,1004,3062,1257)}
+        for node in INDEX:
+            reports = study(BASE/node)
+            for keep, report in reports.items():
+                keys, pure, forced, cap = expected[node] if keep else (1000,0,2560,253)
+                self.assertEqual(report,dict(block_keys=keys,pure=pure,tied=5120-pure,
+                                             forced=forced,exclusion_budget=253,
+                                             cap=cap,required=4098))
 
     def test_inconsistent_changes(self):
         table = [(0,'q1',10,20),(1,'q1',11,21)]
