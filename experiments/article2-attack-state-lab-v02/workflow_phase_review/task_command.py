@@ -82,6 +82,10 @@ class CommandCohort(DelegatedCohort):
         instance = (b['root'], b['job'], b['process'], b['tx'], b['observed_ns'])
         self.observed['operation',op].setdefault(instance, item.evidence_id)
         self.observed['root',b['root']].setdefault(op, item.evidence_id)
+        # A partial service report for a peer can already disprove exclusivity
+        # of this process or dispatched job even without that peer's scheduler log.
+        for field in ('job', 'process'):
+            self.observed[field,key[:3],b[field]].setdefault(op, item.evidence_id)
         if not b['active']:
             self.finished.setdefault(op, item.evidence_id)
         if op not in self.witnesses or self.witnesses[op].body['asof_ns'] < b['asof_ns']:
@@ -117,13 +121,14 @@ class CommandCohort(DelegatedCohort):
         dispatch = dict(frames[DISPATCH].frame.rows)
         running = dict(frames[RUNTIME].frame.rows)
         root, = dispatch
+        job, _, _ = dispatch[root]
+        process, started, _ = running[root]
         for changes in (self.observed['operation',op], self.observed['root',root],
-                        self.observed['root',b['root']]):
+                        self.observed['root',b['root']], self.observed['job',key[:3],job],
+                        self.observed['process',key[:3],process]):
             if len(changes) > 1:
                 refs.update(changes.values())
                 return stop('conflicting_service_witness')
-        job, _, _ = dispatch[root]
-        process, started, _ = running[root]
         calls = dict(frames[REQUEST].frame.rows)
         if (compare_launch(root, next(iter(running)), b['root']) != 'matched_command'
                 or (b['job'], b['process']) != (job, process)

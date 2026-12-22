@@ -81,6 +81,25 @@ class CommandTests(unittest.TestCase):
         apply(sample('q3'),[capture()],guard=guard)
         self.assertEqual(apply([],[],19,guard)['phases'],ALL)
 
+    def test_partial_peer_witness_cannot_borrow_exclusive_process_or_job(self):
+        for field in ('job','process'):
+            for first in (True,False):
+                current = capture()
+                peer = capture(OTHER,'peer',**{field:current['body'][field]})
+                inputs = [peer,current] if first else [current,peer]
+                result = apply(sample('q3'),inputs,guard=create())
+                self.assertEqual(result['reason'],'conflicting_service_witness')
+                self.assertEqual(result['phases'],ALL)
+                self.assertIn('peer',result['evidence_ids'])
+                self.assertIn('witness',result['evidence_ids'])
+
+    def test_foreign_epoch_does_not_claim_local_process(self):
+        foreign = (*OTHER[:2], 'another-boot', *OTHER[3:])
+        peer = capture(foreign, 'peer', process=capture()['body']['process'])
+        guard = c.CommandCohort([KEY,foreign],SOURCES,POLICY,SOURCE,12)
+        result = apply(sample('q4'),[peer,capture()],guard=guard)
+        self.assertEqual(result['phases'],['q4'])
+
     def test_replay_and_live_never_use_current_tick(self):
         originals = [(9,e) for e in sample('q0')]
         controls = [(9,e) for e in evidence()]+[(10,capture())]
