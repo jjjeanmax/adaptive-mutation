@@ -145,6 +145,10 @@ jobs:
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_intake workflow_phase_link_public.agent_task_context.test_audit
           python -B -S -m workflow_phase_link_public.agent_task_context.audit
+      - name: Verify the two paired requester and receiver archives
+        run: |
+          cd intake33
+          python -B -S -m unittest test_audit
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
