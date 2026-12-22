@@ -23,6 +23,7 @@ on:
       - "analyses/article_chain_20261221/*service_phases*"
       - "analyses/article_chain_20261221/*field_grants*"
       - "analyses/article_chain_20261221/*pairs_*"
+      - "analyses/article_chain_20261221/*usage_*"
       - ".github/workflows/lab02-r07.yml"
   pull_request:
     paths:
@@ -47,6 +48,7 @@ on:
       - "analyses/article_chain_20261221/*service_phases*"
       - "analyses/article_chain_20261221/*field_grants*"
       - "analyses/article_chain_20261221/*pairs_*"
+      - "analyses/article_chain_20261221/*usage_*"
       - ".github/workflows/lab02-r07.yml"
   workflow_dispatch:
 permissions:
@@ -157,6 +159,9 @@ jobs:
           python -B ../../analyses/article_chain_20261221/verify_pairs_risk.py --verify
           python -B ../../analyses/article_chain_20261221/verify_pairs_limits.py --verify
           python -B ../../analyses/article_chain_20261221/verify_pairs_transitions.py --verify
+          python -B -m unittest workflow_phase_review.test_task_usage workflow_phase_review.change_trial.test_eve_usage_executor workflow_phase_review.change_trial.test_eve_usage_store
+          python -B -m workflow_phase_review.change_trial.eve_usage_score --verify
+          python -B ../../analyses/article_chain_20261221/verify_usage_outcomes.py --verify
           python -B -m unittest workflow_phase_link_public.metr_incident.test_timing
           python -B -m unittest workflow_phase_link_public.wiki_outcomes.test_audit
           python -B -m workflow_phase_review.change_trial.assignment_score workflow_phase_review/change_trial/assignment_measured --verify
