@@ -94,7 +94,7 @@ jobs:
       - name: Reconcile both file-identity trials and check the conflict rule
         run: |
           cd receiver28
-          python -B -S -m unittest test_audit test_handoff test_shortcut
+          python -B -S -m unittest test_audit test_handoff
           python -B -S audit.py
           python -B -S conflicts.py
           python -B -S handoff.py
@@ -148,7 +148,7 @@ jobs:
       - name: Verify the two paired requester and receiver archives
         run: |
           cd intake33
-          python -B -S -m unittest test_audit test_handoff
+          python -B -S -m unittest test_audit test_handoff test_shortcut
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
