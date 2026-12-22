@@ -110,6 +110,9 @@ def validate(plan, row, ref, heard, owners, effects):
         check(estimate(p,tx,tick,AGE)==answer, 'replay')
         check(ack['digest']==sha256(wire(answer)).hexdigest(), 'received')
         issued = row['issued'][tx]
+        stamps = [issued, tick, *[ack[f] for f in ('started','announced','wait','cut',
+                                                   'begin','done','accepted')]]
+        check(all(type(t) is int and t>=0 for t in stamps), 'integer clocks')
         check(tick<=issued<=ack['accepted'] and ack['announced']<=ack['wait']
               <=ack['cut']<=ack['begin']<ack['done'], 'receipt timing')
         present = ack['present']

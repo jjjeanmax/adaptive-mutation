@@ -42,6 +42,12 @@ class TestValidation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'database'):
             validate(*self.entry,self.owners,effects)
 
+    def test_fractional_clock(self):
+        row = deepcopy(self.entry)
+        row[1]['issued'][row[2]['jobs'][0]['tx']] = row[1]['tick']+0.5
+        with self.assertRaisesRegex(ValueError,'integer clocks'):
+            validate(*row,self.owners,self.effects)
+
     def test_common_fault_and_late_differ(self):
         for n in INDEX:
             report = audit(BASE/n)
