@@ -19,7 +19,7 @@ usage_stream
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
-workflow_queue_lineage/method workflow_queue_v2/operator_view workflow_queue_v2/runtime
+workflow_queue_lineage/method workflow_queue_v1/runtime workflow_queue_v2/operator_view workflow_queue_v2/runtime
 workflow_queue_v2/stream
 """.split()
 DOCUMENTS = """
@@ -30,7 +30,8 @@ JOINT_VALIDATION PRIMARY_RECORDS EXTERNAL_PHASE_PROTOCOL TRANSITION_PROTOCOL
 def build(method):
     if not re.fullmatch('[a-f0-9]{40}', method):
         raise ValueError('use a full lower-case Git commit ID')
-    base = ['git', '-C', str(ROOT)]
+    # Avoid Windows CRLF conversion of runtime.py, whose Git bytes are pinned at import.
+    base = ['git', '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', '-C', str(ROOT)]
     if subprocess.check_output(base + ['cat-file', '-t', method]).strip() != b'commit':
         raise ValueError('not a commit')
     paths = ['workflow_phase_review/' + name + '.py' for name in MODULES]
