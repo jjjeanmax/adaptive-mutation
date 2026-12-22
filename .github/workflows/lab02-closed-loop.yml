@@ -69,6 +69,14 @@ jobs:
           python -B -S limits.py
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_checkpoint
+      - name: Reconcile both file-identity trials and check the conflict rule
+        run: |
+          cd receiver28
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          python -B -S conflicts.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_live_object
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
