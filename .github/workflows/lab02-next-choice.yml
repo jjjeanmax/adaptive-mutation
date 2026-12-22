@@ -1,0 +1,28 @@
+name: lab02-next-choice
+on:
+  push:
+    paths:
+      - "analyses/article_chain_20261221/next_choice/**"
+      - ".github/workflows/lab02-next-choice.yml"
+  pull_request:
+    paths:
+      - "analyses/article_chain_20261221/next_choice/**"
+      - ".github/workflows/lab02-next-choice.yml"
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: analyses/article_chain_20261221/next_choice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -B -S -m unittest discover
+      - run: python -B -S verify.py --verify
+      - run: python -B -S verify.py --repeat --verify
+      - run: python -B -S limits.py --verify

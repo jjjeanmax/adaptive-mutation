@@ -20,9 +20,14 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def read(root):
+REPEAT = '0be8cba0ef6ded58d3b967fdf667f2f8ed8a4be7cc6042cc0cde95f55faae394'
+REPEAT_PLAN = 'fd37ceef5107fe3e6e891042b8432b510aa7f9b1'
+REPEAT_PIN = 'f3265ed70697edcb66e78a2804c63a3999248a24be326300e991620f818a451f'
+
+
+def read(root,repeat=False):
     blob = (root/'index.json').read_bytes()
-    check(digest(blob)==INDEX)
+    check(digest(blob)==(REPEAT if repeat else INDEX))
     index = json.loads(blob)
     data = {}
     for name,pin in index.items():
@@ -31,8 +36,10 @@ def read(root):
         data[name.split('.')[0]] = (json.loads(raw) if name.endswith('.json') else
                                      [json.loads(line) for line in raw.splitlines()])
     public = data['public']
-    check(public['plan']==PLAN and public['truth_sha256']==index['truth.jsonl']==PIN)
-    for name in ('observer.py','guest.py','collect.py'):
+    check(public['plan']==(REPEAT_PLAN if repeat else PLAN))
+    check(public['truth_sha256']==index['truth.jsonl']==(REPEAT_PIN if repeat else PIN))
+    names = ('paired.py','paired_guest.py','replica.py') if repeat else ('collect.py',)
+    for name in ('observer.py','guest.py',*names):
         normalized = (HERE/name).read_bytes().replace(b'\r\n',b'\n')
         check(public['code'][name]==digest(normalized))
     check(data['frozen']['pins']=={name:index[name] for name in ('calls.jsonl','predictions.jsonl')})
@@ -42,7 +49,32 @@ def read(root):
     return data
 
 
-def reconcile(data):
+def paired_response(view, result, channel, c, target, weights, r, extra):
+    normal, optional, both = [4,0],[0,4],[4,4]
+    expected = optional if extra else normal
+    support = [normal,optional,both] if c==4 else [expected]
+    if c==(3 if extra else 2):
+        support.append(both)
+    check(weights in support and result==[channel,1,1])
+    tests = []
+    for j,(x,y) in enumerate([(0,0)]*3+[(1,0),(0,1),(1,1)]):
+        record = view['samples'][j]
+        if c==5 and j==4:
+            check(record is None)
+            tests.append(None)
+            continue
+        check(record[0]==[channel,x,y])
+        selected = target ^ int(bool(x and weights[0] or y and weights[1]))
+        check(record[1]==selected)
+        tests.append(selected)
+    return tests,int(sum(weights)>r)
+
+
+def reconcile(data,repeat=False):
+    if repeat:
+        from paired import estimate as classify
+    else:
+        classify = estimate
     seq,clock = Counter(),Counter()
     unique,design = set(),defaultdict(set)
     prev = 0
@@ -79,7 +111,8 @@ def reconcile(data):
             if j==2:
                 check(prev<pred['tick_ns']<=pred['issued_ns']<=pred['received_ns'])
                 prev = pred['received_ns']
-        check(pred['answer']==estimate(coord,*calls[:3],pred['tick_ns']))
+        check(pred['answer']==classify(coord,*calls[:3],pred['tick_ns']))
+        positional = classify(coord,*calls[:3],pred['tick_ns'],by_key=False) if repeat else None
         expected = calls[0]['reply']['expected']
         ranks,selected = [calls[k]['reply'][name] for k,name in [(3,'ranks'),(4,'selected')]]
         check(calls[1]['request']['expected']==expected==req['expected'])
@@ -89,19 +122,24 @@ def reconcile(data):
         delivery = prev-start
         for lane,answer in enumerate(pred['answer']):
             mode,extra,w = (truth[k][lane] for k in ('modes','extra','weights'))
-            lo,hi = ((1,7) if c in (4,3 if extra else 2) else (5,7) if extra else (1,3))
-            check(1<=mode<=5 and type(extra) is bool and lo<=w<=hi)
+            check(1<=mode<=5 and type(extra) is bool)
             target,r = expected[lane],ranks[lane]
             check(target in (0,1) and r in RANKS)
             view = calls[2]['reply']['views'][lane]
             check(view==calls[1]['reply']['views'][1-lane if c==6 else lane])
-            check(view['result']==actions[mode] and view['expected']==target)
-            check(view['task']==tasks[lane] and view['op']==ops[lane])
-            tests = [target ^ (w>rank) for rank in [8,8,8,2,4,6]]
-            if c==5:
-                tests[4] = None
-            check(view['probes']==tests and answer['valid']==(c!=6))
-            outside = int(w>r)
+            check(view['expected']==target and view['task']==tasks[lane] and view['op']==ops[lane])
+            if repeat:
+                tests,outside = paired_response(view,calls[4]['reply']['responses'][lane],
+                                                actions[mode][0],c,target,w,r,extra)
+                check(answer['valid'] and positional[lane]['valid']==(c!=6))
+            else:
+                lo,hi = ((1,7) if c in (4,3 if extra else 2) else (5,7) if extra else (1,3))
+                check(lo<=w<=hi and view['result']==actions[mode])
+                tests = [target ^ (w>rank) for rank in [8,8,8,2,4,6]]
+                if c==5:
+                    tests[4] = None
+                check(view['probes']==tests and answer['valid']==(c!=6))
+                outside = int(w>r)
             check(selected[lane]==target^outside)
             risks = {name:Fraction(*values[RANKS.index(r)]) for name,values in answer['risk'].items()}
             allowed = dict(open=True,local=not outside)
@@ -113,14 +151,15 @@ def reconcile(data):
                 check(entry==dict(session=session,task=tasks[lane],op=ops[lane],policy=name,
                                   selected=selected[lane],value=selected[lane] if allowed[name] else None))
             yield dict(c=c,task=tasks[lane],v=version,truth='q'+str(mode if extra else 0),extra=extra,
-                       outside=outside,allowed=allowed,risks=risks,phases=answer['phases'],
+                       outside=outside,allowed=allowed,risks=risks,phases=(dict(answer['phases'],position=positional[lane]['phases']['full'])
+                               if repeat else answer['phases']),
                        elapsed=elapsed,delivery=delivery,initial=target,action=mode,probes=tuple(tests))
     check(len(design)==12 and all(len(v)==100 for v in design.values()))
     check(prev<=data['frozen']['frozen_ns'] and next(receipts,None) is None)
 
 def summary(rows):
     by_arm = {}
-    for arm in ARMS:
+    for arm in rows[0]['phases']:
         counts = defaultdict(Counter)
         history, changes = {},Counter(total=0,both=0)
         for row in rows:
@@ -178,19 +217,24 @@ def summary(rows):
                 best_singleton_by_physical_response=sum(max(g.values()) for g in groups.values()))
 
 
-def report():
-    rows = list(reconcile(read(HERE/'measured')))
-    return dict(index=INDEX,all=summary(rows),by_condition={
+def report(repeat=False):
+    folder = HERE/('repeat' if repeat else 'measured')
+    rows = list(reconcile(read(folder,repeat),repeat))
+    return dict(index=REPEAT if repeat else INDEX,all=summary(rows),by_condition={
         str(c):summary([r for r in rows if r['c']==c]) for c in range(1,7)})
 
 
 if __name__=='__main__':
-    data = report()
+    again = '--repeat' in sys.argv
+    if again:
+        sys.argv.remove('--repeat')
+    data = report(again)
+    target = HERE/('repeat_result.json' if again else 'result.json')
     if sys.argv[1:]==['--verify']:
-        check(data==json.loads((HERE/'result.json').read_bytes()))
+        check(data==json.loads(target.read_bytes()))
         print('Reconciled 7200 calls, 2400 forecasts and 9600 terminal records.')
     else:
         check(sys.argv[1:]==['--write'])
-        with (HERE/'result.json').open('x',encoding='utf-8',newline='\n') as f:
+        with target.open('x',encoding='utf-8',newline='\n') as f:
             json.dump(data,f,indent=2,sort_keys=True)
             f.write('\n')
