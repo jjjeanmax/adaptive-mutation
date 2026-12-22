@@ -183,6 +183,8 @@ jobs:
           python -B ../../analyses/article_chain_20261221/verify_role_limits.py --verify
           python -B -m workflow_phase_review.change_trial.eve_store_score --verify
           python -B ../../analyses/article_chain_20261221/verify_store_observations.py --verify
+          python -B -S ../../analyses/article_chain_20261221/verify_store_windows.py --verify
+          python -B -m unittest workflow_phase_review.change_trial.test_eve_origin workflow_phase_review.change_trial.test_eve_origin_worker workflow_phase_review.change_trial.test_eve_origin_sink
           python -B -m unittest workflow_phase_review.test_task_lineage workflow_phase_review.test_attribution_origins workflow_phase_review.test_lineage_receipt workflow_phase_review.change_trial.test_eve_store_audit
           python -B -m unittest workflow_phase_link_public.metr_incident.test_timing
           python -B -m unittest workflow_phase_link_public.wiki_outcomes.test_audit
