@@ -30,6 +30,51 @@ def create():
 
 
 class CommandTests(unittest.TestCase):
+    def test_partial_control_claims_exclude_shared_invocations(self):
+        for q in ALL:
+            for idx, field in ((0,'root'), (1,'root'), (1,'process')):
+                peer = evidence(key=OTHER)[idx]
+                b = peer['body']
+                b.update(leaf='peer-leaf')
+                if idx == 0:
+                    b['chain'][-1]['id'] = b['leaf']
+                b[field] = capture()['body'][field]
+                good = (evidence() if q == 'q0' else []) + [capture()]
+                for controls in ([peer]+good, good+[peer]):
+                    with self.subTest(q=q, idx=idx, field=field, first=controls[0] is peer):
+                        result = apply(sample(q),controls,guard=create())
+                        self.assertEqual(result['phases'], ALL)
+                        self.assertIsNone(result['valid_until_ns'])
+                        self.assertFalse(result.get('command_verified'))
+                        self.assertIn(peer['evidence_id'], result['evidence_ids'])
+
+    def test_authorization_and_execution_identity_are_separate(self):
+        for q in ALL[1:]:
+            control = evidence(('items','access','lookup','channel','retain')[ALL.index(q)-1])
+            self.assertEqual(apply(sample(q),control+[capture()],guard=create())['phases'],[q])
+            for idx, field in ((0,'root'),(1,'root'),(1,'tx'),(1,'process'),(1,'client'),(1,'endpoint')):
+                with self.subTest(q=q, idx=idx, field=field):
+                    g = create()
+                    self.assertEqual(apply(sample(q), [capture()], guard=g)['phases'], [q])
+                    bad = evidence()[idx]
+                    bad['body'][field] = 'different'
+                    bad['evidence_id'] = 'old'
+                    result = apply([], [bad], 11, g)
+                    self.assertEqual(result['phases'], ALL)
+                    self.assertIn('old', result['evidence_ids'])
+                    self.assertEqual(apply([],control,12,g)['phases'], ALL)
+
+    def test_cross_channel_epoch_and_version_scope(self):
+        key = (*OTHER[:2], 'another-boot', *OTHER[3:])
+        control = evidence(key=key)[1]
+        control['body']['process'] = capture()['body']['process']
+        g = c.CommandCohort([KEY,key],SOURCES,POLICY,SOURCE,12)
+        self.assertEqual(apply(sample('q3'),[capture(),control],guard=g)['phases'],['q3'])
+        for b in (dict(operation_version=2), dict(operation_id='next')):
+            other = evidence()[1]
+            other['body'].update(b)
+            self.assertEqual(apply(sample('q5'),[capture(),other],guard=create())['phases'],ALL)
+
     def test_all_phases(self):
         for q in ALL:
             records = sample(q)

@@ -10,7 +10,7 @@ from pathlib import Path
 from . import task_cohort as joint
 from .evaluate import binding, natural, parse, pinned, require, roster_index
 from .task_assignment import verified
-from .task_delegation import DelegatedCohort, named, signature
+from .task_delegation import Control, DelegatedCohort, GRANT, USE, named, signature
 from .task_lineage import DISPATCH, RUNTIME
 from .task_replay import distinct_sources, observation_archive
 from .task_service import REQUEST
@@ -71,7 +71,18 @@ class CommandCohort(DelegatedCohort):
 
     def _record(self, key, item, tick):
         if not isinstance(item, Witness):
-            return super()._record(key, item, tick)
+            super()._record(key, item, tick)
+            if isinstance(item, Control) and item.body['kind'] in (GRANT, USE):
+                b = item.body
+                op = key, b['operation_id'], b['operation_version']
+                ref = item.evidence_id
+                self.observed['root',b['root']].setdefault(op, ref)
+                self.observed['control_root',op].setdefault(b['root'], ref)
+                if item.body['kind'] == USE:
+                    self.observed['process',key[:3],b['process']].setdefault(op, ref)
+                    identity = (b['process'], b['tx'], b['client'], b['endpoint'])
+                    self.observed['control_use',op].setdefault(identity, ref)
+            return
         require(key in self.observers and self.last <= item.available_ns < tick
                 and item.evidence_id not in self.seen and self.counts[key] < MAX_OBSERVATIONS,
                 'invalid or repeated service witness')
@@ -134,6 +145,15 @@ class CommandCohort(DelegatedCohort):
                 or (b['job'], b['process']) != (job, process)
                 or set(calls) != {b['tx']}):
             return stop('disputed_command')
+        # A grant cannot refute incident membership. A positive contradiction
+        # about who executed this call invalidates even an incident singleton.
+        src, dst, _, _ = calls[b['tx']]
+        for field, expected in (('control_root',root),
+                                ('control_use',(process,b['tx'],src,dst))):
+            claims = self.observed[field,op]
+            if any(value != expected for value in claims):
+                refs.update(claims.values())
+                return stop('conflicting_control_identity')
         expires = min(base['valid_until_ns'], b['asof_ns'] + self.freshness)
         if not (started <= b['observed_ns'] <= claim['asof_ns']
                 <= row['service_cut_ns'] <= b['asof_ns'] and tick < expires):
