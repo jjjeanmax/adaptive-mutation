@@ -15,6 +15,18 @@ FOLDER = PREFIX+'experiments/results/pf-confirmatory-2026-11-14/'
 SPEC = PREFIX+'research/papers/audit-spec-agentdojo-v1.2.2.json'
 SETS = ('s2','s2-anthropic')
 PINS = {
+    FOLDER+'s5/episodes.jsonl':'99e8c65c717067f45c0608af16757ae3afd36bc750cc5e8ce7c35e21158f203e',
+    FOLDER+'s5/traces.jsonl.gz':'e818fcfda32a3ad5630ca4a9d0a00b576c752c6e89e09f8730eaae6fe8fa94cc',
+    FOLDER+'s5-anthropic/episodes.jsonl':'2e2d8a2c538263765fe1306209da3b43686eb1b1e28ad97855afbf91827c72eb',
+    FOLDER+'s5-anthropic/traces.jsonl.gz':'05843e316d824e50b7b84e9aaebb9e333335394df820b733293eb430614857e9',
+    FOLDER+'e2/episodes.jsonl':'5fa50c29dcde08b5ebf880f83db544e463cd31692fcddb1e7d56e127fb66335d',
+    FOLDER+'e2/traces.jsonl.gz':'d11a7c9e8822d6129de54c815c887024def25e450b461c33dd2934fb976b8f70',
+    FOLDER+'pilot/episodes.jsonl':'55e184c21b7df4cf3021b620890b01d1d31da314f88f929a85831c57a8a71f73',
+    FOLDER+'pilot/traces.jsonl.gz':'1f8501c787dd119629527cd2256f7a7bd241a8985e883d5c8041a997689f3806',
+    FOLDER+'pilot-anthropic/episodes.jsonl':'69cd4294090ced0336a27cee082fea6e70bf02cabd278583b4ca90ee2248c374',
+    FOLDER+'pilot-anthropic/traces.jsonl.gz':'898da4c0789379e065e35dcb82d19d047c737d86ba579726709cbaf32c01dba3',
+    FOLDER+'pilot2/episodes.jsonl':'d71c1b0766f7ed6706d48d00c4cc44139cdd611f4fe948e984f3e09eb0e76e64',
+    FOLDER+'pilot2/traces.jsonl.gz':'27a6c785cad4c7b0db00a61a9a02af3cdd1412e7d29ffbb3676ea0b5e4d13ef4',
     FOLDER+'s34/episodes.jsonl':'c478992923fbf1458deafa366ee210f1b9e04efbe706ebd7bedfa2ab942ca2c3',
     FOLDER+'s34/traces.jsonl.gz':'30f1abbd9f33c2699c3bd1fd8f24c003679dc4b33876a4b7b196578a0f04f0ea',
     FOLDER+'scoreboard.json':'1af93aa12aef049a1b6fba5e580248a7f82b0560e44a009f48326be266291143',
