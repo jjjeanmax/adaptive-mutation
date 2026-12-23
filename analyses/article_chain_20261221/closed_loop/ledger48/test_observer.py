@@ -1,6 +1,7 @@
 from collections import Counter
 from contextlib import closing
 from copy import deepcopy
+from random import Random
 from unittest import TestCase
 from unittest.mock import patch
 from uuid import uuid4
@@ -33,7 +34,10 @@ def example():
 
 class Ledger(TestCase):
     def test_inventory(self):
-        with closing(sqlite3.connect(':memory:')) as db:
+        # Exercise the frozen generator on a reproducible valid draw.
+        # test_inventory53 covers its invalid boundary and the corrected generator.
+        with patch.object(stock, 'SystemRandom', return_value=Random(0)), \
+                closing(sqlite3.connect(':memory:')) as db:
             groups = stock.create(db,layout)
             self.assertEqual(len(groups),160)
             self.assertEqual(Counter(g['link'] for g in groups),dict(aligned=80,missing=40,rerouted=40))

@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/*source_conflict53.*"
       - "analyses/article_chain_20261221/delegation53/**"
       - "analyses/article_chain_20261221/outside_outcomes/real53/**"
       - "analyses/article_chain_20261221/mandate52/**"
@@ -67,6 +68,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/*source_conflict53.*"
       - "analyses/article_chain_20261221/delegation53/**"
       - "analyses/article_chain_20261221/outside_outcomes/real53/**"
       - "analyses/article_chain_20261221/mandate52/**"
@@ -157,7 +159,7 @@ jobs:
       - name: Check pre-allocation evidence, conflicting orders and executed outcomes
         run: |
           python -B -S ../purpose_bound47.py
-          python -B -S -m unittest ledger48.test_observer disagreement48.test_guard disagreement48.test_results
+          python -B -S -m unittest ledger48.test_observer disagreement48.test_guard disagreement48.test_results test_inventory53
           python -B -S -m ledger48.audit
           python -B -S -m disagreement48.compare
           python -B -S -m disagreement48.receiver_check
@@ -180,6 +182,7 @@ jobs:
           python -B -S ../history_admission51.py
           (cd .. && python -B -S authority_limit51.py && python -B -S -m unittest test_authority_limit51)
           (cd ../delegation53 && python -B -S -m unittest discover && python -B -S verify53.py)
+          (cd .. && python -B -S -m unittest test_source_conflict53 && python -B -S source_conflict53.py)
           (cd ../outside_outcomes/real53 && python -B -S audit53.py && python -B -S -m unittest discover)
           (cd ../mandate52 && python -B -S verify52.py && python -B -S -m unittest discover)
           (cd .. && python -B -S -m unittest test_quantity52 && python -B -S quantity52.py)
