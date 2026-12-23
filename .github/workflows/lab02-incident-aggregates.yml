@@ -2,6 +2,7 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/order71/**"
       - "analyses/article_chain_20261221/stress71/**"
       - "analyses/article_chain_20261221/outside_outcomes/review71/**"
       - "analyses/article_chain_20261221/outside_outcomes/soc71/**"
@@ -45,6 +46,7 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/order71/**"
       - "analyses/article_chain_20261221/stress71/**"
       - "analyses/article_chain_20261221/outside_outcomes/review71/**"
       - "analyses/article_chain_20261221/outside_outcomes/soc71/**"
@@ -120,6 +122,7 @@ jobs:
           python -B -S recount70.py
           python -B -S scope70.py
           python -B -S stress71/stress.py
+          python -B -S order71/order.py
           python -B -S outside_outcomes/review71/window71.py
           python -B -S -m unittest discover -s outside_outcomes/soc71
           (cd ../../experiments/article2-attack-state-lab-v02 && python -B -S -m unittest workflow_phase_review.test_task_prior_activity)
