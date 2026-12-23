@@ -4,6 +4,7 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/pool45/**"
       - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
       - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
@@ -42,6 +43,7 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/pool45/**"
       - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
       - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
@@ -218,6 +220,11 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Replay the concurrent service and both EVE archives
+        run: |
+          cd ../pool45
+          python -B -S -m unittest test_outcomes
+          python -B -S replay45.py
       - name: Verify the single-use worker and the silent completion loss archive
         run: |
           cd ../handoff44
