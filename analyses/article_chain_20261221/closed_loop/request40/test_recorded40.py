@@ -1,7 +1,8 @@
 from copy import deepcopy
 from unittest import TestCase
 
-from controls40 import collisions, substitutions
+from controls40 import collisions, conservative, cost, substitutions
+from policy40 import PHASES
 from verify40 import (HERE40, SEALS, digest, read, recorded_sources, replay, verify_exchange,
                       wire, witness)
 
@@ -29,6 +30,15 @@ class Recorded(TestCase):
         self.assertEqual(len(counts),3)
         for group in counts.values():
             self.assertEqual(group,dict(groups=10,best=400,n=800))
+
+    def test_conservative_rule(self):
+        self.assertEqual(cost(self.rows),[4400,0,3600,1200,1200])
+        for op in range(1,6):
+            pair = ['q0','q'+str(op)]
+            for code in ('0000','1111','000?','111?'):
+                for x in pair:
+                    self.assertEqual(conservative(op,code,[x]),pair)
+                self.assertEqual(conservative(op,code,list(PHASES)),list(PHASES))
 
     def test_witness_time_and_writer(self):
         for field in ('written','writer'):

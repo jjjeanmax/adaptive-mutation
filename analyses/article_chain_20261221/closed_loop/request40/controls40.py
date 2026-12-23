@@ -1,7 +1,7 @@
 """Post-collection controls only. Never feed an oracle into the observer."""
 from collections import Counter, defaultdict
 
-from policy40 import AGE, HERE40, OLD, request_plan, resolve
+from policy40 import AGE, HERE40, OLD, PHASES, request_plan, resolve
 from verify40 import SEALS, check, read, replay
 
 
@@ -70,10 +70,33 @@ def collisions(rows):
     return out
 
 
+def conservative(op,code,roles):
+    """Post hoc diagnostic rule. Does not read the mode, schedule or outcome."""
+    if roles==list(PHASES):
+        return roles
+    pair = ['q0','q'+str(op)]
+    check(pair[1] in PHASES[1:] and roles in ([pair[0]],[pair[1]],pair),'invalid candidates')
+    return pair if code in ('0000','1111','000?','111?') else roles
+
+
+def cost(rows):
+    totals = Counter()
+    for r in rows:
+        original = r['applied']['confirmed']
+        proposed = conservative(r['op'],r['code'],original)
+        check(set(original)<=set(proposed),'created positive information')
+        if original!=proposed:
+            totals['lost' if original==[r['q']] else 'recovered_set'] += 1
+        outcome = 'C' if proposed==[r['q']] else 'E' if r['q'] not in proposed else 'U'
+        totals[outcome] += 1
+    return [totals[k] for k in ('C','E','U','lost','recovered_set')]
+
+
 if __name__=='__main__':
     for node,hashes in SEALS.items():
         sessions,tables = read(HERE40/node,hashes)
         rows = replay(sessions,tables)
         print(node,substitutions(sessions))
+        print('conservative C E U lost restored-to-set',cost(rows))
         for modes,summary in collisions(rows).items():
             print(modes,summary)
