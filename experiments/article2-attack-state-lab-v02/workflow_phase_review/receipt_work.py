@@ -6,6 +6,7 @@ consumer read, nor that an operation still ran at the instant of use.
 """
 from collections import Counter, defaultdict, deque
 import json
+from types import SimpleNamespace
 
 from workflow_queue_lineage.method import TARGET_DEPTH
 from .delivery_endpoint import receiver_index
@@ -18,7 +19,7 @@ from .task_replay import (QUEUE, PairedWorkSnapshots, QueueCensus, TaskPhaseObse
                           read_observation, source_alias)
 from .task_secondary import (RETURN_FIELDS, SECONDARY_RESULTS, SECONDARY_INPUTS,
                              SECONDARY_REASON, mechanism)
-from .task_service import (MAP, REQUEST, RESOURCE, RESULT, invocation_conflicts,
+from .task_service import (MAP, REQUEST, RESOURCE, RESULT, Frame, invocation_conflicts,
                            match, return_conflicts)
 from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
@@ -193,7 +194,10 @@ def _other_mechanism(state, row, phase):
         results = prefix(SECONDARY_RESULTS)
         audit = prefix(lineage.AUDIT)
         calls = frame(REQUEST, origin)
-        if len(calls) != 1 or not lineage.corroborated_rows(audit, results):
+        # A union of positive observations is never a complete fresh cut.
+        evidence = {kind:SimpleNamespace(frame=Frame(False, tuple(rows.items())))
+                    for kind, rows in ((lineage.AUDIT, audit), (SECONDARY_RESULTS, results))}
+        if len(calls) != 1 or not lineage.corroborated(evidence):
             return False
         tx, (_, dst, _, _) = next(iter(calls.items()))
         asset = frame(RESOURCE, origin).get(dst)
