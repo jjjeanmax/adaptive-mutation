@@ -176,6 +176,13 @@ jobs:
           python -B -S -m unittest test_change
           python -B -S signals.py
           python -B -S check.py
+      - name: Reconcile equal-width competing results and grant projections
+        run: |
+          cd binding37
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_bound_writes
       - name: Verify the recorded public event and recipient controls offline
         run: |
           cd ../outside_outcomes/real37
