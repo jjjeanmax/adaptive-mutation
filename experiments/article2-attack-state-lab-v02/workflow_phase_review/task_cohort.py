@@ -31,6 +31,31 @@ class Invocations:
         self.instances = defaultdict(dict)
         self.roots = defaultdict(set)
         self.operations = defaultdict(dict)
+        self.by_version = defaultdict(dict)
+        self.by_token = defaultdict(dict)
+
+    def claim(self, key, token, item):
+        claims = self.operations[key[:3], token]
+        stamp = item.available_ns, item.evidence_id
+        claims[key] = min(stamp, claims.get(key, stamp))
+
+    def supplement(self, key, item):
+        """A separately observed operation can contradict, never validate, the owner."""
+        token = item.body['operation_id']
+        version = item.body['operation_version']
+        self.claim(key, token, item)
+        stamp = item.available_ns, item.evidence_id
+        for index, value in ((self.by_version[key, version], token),
+                             (self.by_token[key, token], version)):
+            index[value] = min(stamp, index.get(value, stamp))
+
+    def disputed(self, key, registration):
+        token, version = registration['operation_id'], registration['operation_version']
+        for claims, expected in ((self.by_version.get((key, version), {}), token),
+                                 (self.by_token.get((key, token), {}), version)):
+            for value, (_, ref) in claims.items():
+                if value != expected:
+                    yield ref
 
     def add(self, key, item):
         # Match the ownership scope of the delivery audit. A partial census
@@ -41,9 +66,7 @@ class Invocations:
         if item.registration:
             tokens.append(item.registration.token)
         for token in tokens:
-            claims = self.operations[key[:3], token]
-            stamp = item.available_ns, item.evidence_id
-            claims[key] = min(stamp, claims.get(key, stamp))
+            self.claim(key, token, item)
         if item.kind not in EDGES | {ORDERS, ANCHORS}:
             return
         ref = item.evidence_id
@@ -114,7 +137,16 @@ class Cohort:
             return decision(key, tick, self.failure)
         observer = self.observers[key]
         row = observer.decide(tick)
-        return self._finalize(key, tick, observer, row)
+        result = self._finalize(key, tick, observer, row)
+        # Preserve any existing refusal and its reason. A second token for the
+        # same version (or vice versa) also vetoes an otherwise supported answer.
+        if len(result['phases']) == 1 and row.get('lineage_status') in ('ordered', 'linked'):
+            conflicts = set(self.ledger.disputed(key, row['operation_binding']))
+            if conflicts:
+                return decision(key, tick, 'conflicting_invocation',
+                                refs=conflicts.union(result['evidence_ids']),
+                                conflicts=['conflicting_operation_version'])
+        return result
 
     def _finalize(self, key, tick, observer, row):
         refs = set(row['evidence_ids'])

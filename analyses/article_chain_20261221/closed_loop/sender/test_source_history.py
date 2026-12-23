@@ -7,6 +7,35 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_scoped_operation_checks_preserve_producer_bytes(self):
+        source = {name:(h.LAB/name).read_bytes().replace(b'\r\n',b'\n') for name in h.SCOPE}
+        self.assertEqual(len(source),4)
+        rebuilt = h.at_30e51bf(source)
+        studies = ('authority29', 'binding37', 'binding37/direct', 'checkpoint', 'control34',
+                   'delivery30', 'demand41', 'enrollment', 'fieldtrace32', 'influence31',
+                   'intake33', 'obligation36', 'obligation36/watch', 'receiver28',
+                   'request40', 'revision32')
+        folders = [h.HERE/'observed'] + [h.HERE.parent/s/run for s in studies
+                                          for run in ('observed','observed_mtd')]
+        for folder in folders:
+            path = folder / 'code.json'
+            manifest = json.loads(path.read_bytes())
+            keys = manifest.keys() & source.keys()
+            self.assertEqual(len(keys), 4 if 'intake33' in folder.parts else 3)
+            if {'request40','demand41'}.intersection(folder.parts):
+                files = rebuilt
+            elif {'obligation36','binding37'}.intersection(folder.parts):
+                files = h.at_49f0589(source)
+            else:
+                files = h.collected_sources(source)
+            for name in keys:
+                self.assertEqual(sha256(files[name]).hexdigest(), manifest[name], str(path))
+        for name, raw in source.items():
+            with self.assertRaises(ValueError):
+                h.at_30e51bf({name:raw+b' '})
+            with patch.dict(h.SCOPE[name],edits=[]), self.assertRaises(ValueError):
+                h.at_30e51bf(source)
+
     def test_intermediate_manifest_and_bad_reconstruction(self):
         manifest = json.loads((h.HERE.parent/'binding37'/'observed'/'code.json').read_bytes())
         for module in ('task_service.py', 'task_cohort.py'):

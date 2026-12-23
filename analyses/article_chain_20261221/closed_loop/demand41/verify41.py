@@ -23,7 +23,8 @@ SEALS = {
 # Only change the producer set and factor list. Keep the two previous clock and
 # evidence audits, SQLite integrity check and file hashing exactly as registered.
 read_archive = FunctionType(old.read.__code__,
-                            dict(old.read.__globals__,recorded_sources=pins,MODES=MODES))
+                            dict(old.read.__globals__,recorded_sources=lambda: old.at_30e51bf(pins()),
+                                 MODES=MODES))
 read_archive.__kwdefaults__ = old.read.__kwdefaults__
 
 

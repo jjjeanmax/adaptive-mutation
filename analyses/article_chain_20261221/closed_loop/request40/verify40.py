@@ -13,6 +13,7 @@ from metrics40 import summary
 from policy40 import apply
 from verify import attest, audit, check
 from adapter import levels
+from source_history import at_30e51bf
 
 SEALS = {
     'observed': ('2fc003e161075cc0feb28305530be1a3e481e52ccb5ff1f2290cdd78890dafc3',
@@ -27,8 +28,8 @@ def digest(raw):
 
 
 def recorded_sources():
-    """Reconstruct only the single post-collection change, for hash comparison, never execution."""
-    files = pins()
+    """Restore observer and local policy bytes for hash comparison, never execution."""
+    files = at_30e51bf(pins())
     line = b"and begin < proof['armed'] < plan['start'] <= proof['written']"
     strict = line + b' < first_cut\n'
     raw = files['policy40.py']

@@ -85,6 +85,7 @@ class Intake(joint.Cohort):
                 'invalid instruction registration')
         self.seen.add(ref)
         self.counts[key] += 1
+        self.ledger.supplement(key, item)
         op = key, b['operation_id'], b['operation_version']
         self.records[op, b['kind']][ref] = item
         for field in ('root', 'ticket', 'process', 'job'):

@@ -88,6 +88,7 @@ class CommandCohort(DelegatedCohort):
                 'invalid or repeated service witness')
         self.seen.add(item.evidence_id)
         self.counts[key] += 1
+        self.ledger.supplement(key, item)
         b = item.body
         op = key, b['operation_id'], b['operation_version']
         instance = (b['root'], b['job'], b['process'], b['tx'], b['observed_ns'])

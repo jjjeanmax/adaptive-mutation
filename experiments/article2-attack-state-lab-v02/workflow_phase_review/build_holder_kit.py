@@ -22,7 +22,7 @@ test_operation_continuity test_partial_origin task_cohort test_task_cohort test_
 task_delegation test_task_delegation task_command test_task_command task_sender test_task_sender
 autonomy_review test_autonomy_review
 application_review test_application_review
-task_intake test_task_intake
+task_intake test_task_intake test_intake_peers test_side_records
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score

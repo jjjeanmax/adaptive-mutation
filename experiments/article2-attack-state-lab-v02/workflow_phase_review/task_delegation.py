@@ -158,6 +158,7 @@ class DelegatedCohort(joint.Cohort):
         if kind in ('retire', 'revoke'):
             self.invalid.setdefault((kind, b['id']), ref)
             return
+        self.ledger.supplement(key, item)
         op = (key, b['operation_id'], b['operation_version'])
         previous = self.frames[op].get(kind)
         if previous is None or b['asof_ns'] > previous.body['asof_ns']:
