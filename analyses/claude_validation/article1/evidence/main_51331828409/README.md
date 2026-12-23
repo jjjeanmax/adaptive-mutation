@@ -29,6 +29,12 @@
 - `transitions.json` — описательная таблица моментов вокруг фактического интервала переключения
   (`analysis/transitions.py`). Программа написана после сбора и в объявленный до сбора расчёт не
   входит. L, D и C она не меняет.
+- `pairs120.json` — строгая таблица 120 пар для обоих клиентов по сообщению 42 Codex
+  (`analysis/pairs120.py`, определения D1–D9 — в описании модуля): L и D по парам, статусы
+  восстановления, вид первой неудачи, длительности от конца переключения (T_b), от начала (T_f) и
+  от конца (T_e) первой неудачной попытки со знаменателями. Написана после сбора 24 декабря 2026 г.;
+  T_e — новая величина; L, D и C не меняет. Статусы, T_b и T_f совпадают с `main/metrics.json` во
+  всех 480 потоках.
 
 ## Целостность и соблюдение плана
 
@@ -208,4 +214,7 @@ python3 -B -m unittest discover -s tests -p test_main_series.py -v
 python3 -B executor/a1exec.py verify --series-dir D/main --no-write
 python3 -B analysis/metrics.py --series-dir D/main --out-dir <другой новый каталог>
 python3 -B analysis/transitions.py --series-dir D/main --out <новый файл>
+python3 -B analysis/pairs120.py --series-dir D/main --out <новый файл>
 ```
+
+Таблица 120 пар закреплена тестом `tests/test_pairs120.py`.
