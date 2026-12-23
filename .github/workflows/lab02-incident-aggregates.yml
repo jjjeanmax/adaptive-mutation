@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "analyses/article_chain_20261221/recount70.*"
+      - "analyses/article_chain_20261221/timing70/**"
       - "analyses/article_chain_20261221/accept70/**"
       - "analyses/article_chain_20261221/horizon70/**"
       - "analyses/article_chain_20261221/consumer69/**"
@@ -39,6 +40,7 @@ on:
   pull_request:
     paths:
       - "analyses/article_chain_20261221/recount70.*"
+      - "analyses/article_chain_20261221/timing70/**"
       - "analyses/article_chain_20261221/accept70/**"
       - "analyses/article_chain_20261221/horizon70/**"
       - "analyses/article_chain_20261221/consumer69/**"
@@ -104,6 +106,8 @@ jobs:
           python -B -S -m unittest discover -s accept70
           python -B -S accept70/audit70.py
           python -B -S recount70.py
+          python -B -S timing70/partition.py
+          python -B -S timing70/compare70.py
           python -B -S horizon69/check.py
           python -B -S -m unittest discover -s consumer69
           python -B -S consumer69/audit69.py
