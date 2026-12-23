@@ -283,6 +283,7 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
     events, facts, owners = defaultdict(list), defaultdict(dict), defaultdict(dict)
     invocations = defaultdict(dict)
     instances = defaultdict(dict)
+    ledgers = defaultdict(dict)
     for ref, receipt in observations.items():
         key = binding(receipt, task_bound=True)
         stamp = receipt['available_ns']
@@ -306,6 +307,13 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
             seen[key] = min(stamp, seen.get(key, stamp))
         # A ledger or case list can legitimately mention unrelated roots.
         # Only the two execution edges bind a root to a particular invocation.
+        if check_service_conflicts and fact.kind in (lineage.ORDERS, lineage.ANCHORS):
+            # A positive partial row can contradict, but never authorize, a
+            # peer. Neither a later omission nor a duplicate erases it.
+            for root,value in fact.frame.rows:
+                claims = ledgers[root]
+                claim = fact.kind, value, key[4]
+                claims[claim] = min(stamp, claims.get(claim, stamp))
         if fact.kind in (lineage.DISPATCH, lineage.RUNTIME):
             operation = key, fact.work_token, fact.execution_version
             for root,value in fact.frame.rows:
@@ -332,9 +340,26 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         token = _origin(row, phase, facts[key])
         conflict = None
         instance_conflict = None
+        ledger_conflict = None
+        owner_conflict = None
+        if token is not None:
+            owner_conflict = min((stamp if other[4] == key[4] else -1
+                                  for other,stamp in owners[key[:3], token].items() if other != key),
+                                 default=None)
         if token is not None and row.get('lineage_mode'):
             dispatch = facts[key][row['lineage_evidence'][lineage.DISPATCH]]
             root = dispatch.frame.rows[0][0]
+            if check_service_conflicts:
+                # _origin verified a positive local claim, available before
+                # the original tick. Match the complete value, including its
+                # effective time. Cross-clock contradictions cannot be ordered.
+                kind = lineage.ORDERS if phase == 'q0' else lineage.ANCHORS
+                ref = row['lineage_evidence'][kind]
+                expected = dict(facts[key][ref].frame.rows)[root]
+                ledger_conflict = min(
+                    (stamp if clock == key[4] else -1
+                     for (channel,value,clock),stamp in ledgers[root].items()
+                     if (channel,value) != (kind,expected)), default=None)
             operation = key, token, dispatch.execution_version
             # Unordered clocks cannot prove exclusivity. Within one clock,
             # a witness at receipt or later cannot change the prior result.
@@ -348,8 +373,11 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
                  for edge in assigned for _,value in edge.frame.rows
                  for (other,clock),stamp in instances[lineage.execution_instance(key, edge, value)].items()
                  if other != root), default=None)
-        stats['supported_at_tick'] += int(token is not None and (conflict is None or conflict >= tick)
-                                         and (instance_conflict is None or instance_conflict >= tick))
+        invalidators = (conflict, instance_conflict)
+        if check_service_conflicts:
+            invalidators += (ledger_conflict, owner_conflict)
+        stats['supported_at_tick'] += int(token is not None and
+                                         all(t is None or t >= tick for t in invalidators))
         origin, period, count, end = roster[key]
         if received is None:
             reasons['missing_receipt'] += 1
@@ -364,10 +392,11 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
             reasons['ambiguous_root'] += 1
         elif instance_conflict is not None and instance_conflict < received:
             reasons['ambiguous_instance'] += 1
-        elif any(other != key and (other[4] != key[4] or stamp < received)
-                 for other, stamp in owners[key[:3], token].items()):
+        elif owner_conflict is not None and owner_conflict < received:
             # Unknown ordering across clocks cannot demonstrate unique ownership.
             reasons['ambiguous_owner'] += 1
+        elif ledger_conflict is not None and ledger_conflict < received:
+            reasons['changed_support'] += 1
         else:
             # A timely receipt is strictly before the next tick, hence unique.
             checks[key][received] = (row, phase, token)

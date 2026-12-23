@@ -28,8 +28,10 @@ not validate the live receiver or permission experiments. Profile /10 must
 require primary attribution records and disjoint source identities just as
 profile /9 does. Re-check earlier /10 reports on the fixed revision as a
 separate analysis. Do not silently substitute revisions in a frozen trial.
-Run `python -B -S -m unittest workflow_phase_review.test_operation_origins`
-to check that a missing incident document or shared origin blocks validation.
+Run `python -B -S -m unittest workflow_phase_review.test_operation_origins workflow_phase_review.test_receipt_ledger`
+to check primary records and conflicts between tasks before issue and receipt.
+A peer's conflicting ledger entry can invalidate delivery even when that
+task has not yet reached its own decision tick.
 
 The optional [serving-process check](workflow_phase_review/COMMAND.md) verifies that an independent
 service observation agrees with the exact command, execution and transaction.
