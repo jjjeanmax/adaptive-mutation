@@ -105,6 +105,94 @@ class ApplicationTests(unittest.TestCase):
         for private in ('external-one', 'nonpublic-actor', 'op-first', 'journal-', 'host', 'epoch'):
             self.assertNotIn(private, json.dumps(result))
 
+    def test_sealed_impossible_windows_do_not_rewrite_predictions(self):
+        forecasts = self.archive.root / 'predictions.jsonl'
+        original = forecasts.read_bytes()
+        records = deepcopy(self.records)
+        for error, reason in [('after_execution','observed activity'), ('overlap','serial lifetime')]:
+            self.records = deepcopy(records)
+            for record in self.records:
+                if record['profile'] != app.WINDOW:
+                    continue
+                if error == 'after_execution':
+                    # The execution source observed activity three units before the tick.
+                    record['start_ns'] = 10 * record['operation_version']
+                elif record['operation_version'] == 1:
+                    record['end_ns'] += 8
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, reason):
+                self.score()
+            self.assertEqual(forecasts.read_bytes(), original)
+        self.assertEqual(self.archive.score()['status'], 'observed_cohort_meets_criteria')
+
+    def test_return_and_execution_bounds_and_independent_tasks(self):
+        # All three tasks overlap, and adjacent versions meet exactly at registration.
+        self.records.reverse()
+        uses, windows = self.parse(self.records)
+        self.assertEqual(len(windows), 7)
+        for slot, rec in uses.items():
+            op = self.versions[slot[0], rec['operation_version']]
+            tick = slot[1]
+            row = self.rows[slot]
+            # First page was returned at t-6, execution was sampled at t-3.
+            earliest = tick - (6 if 'secondary_code' in row else 3)
+            self.assertEqual((op['earliest'],op['latest']), (earliest,tick-3))
+            window, = [r for r in self.records if r['profile']==app.WINDOW
+                       and r['operation_id']==rec['operation_id']]
+            self.parse([dict(window,start_ns=earliest,end_ns=tick-2)])
+            for update in (dict(start_ns=earliest+1),dict(end_ns=tick-3)):
+                with self.assertRaisesRegex(ValueError, 'observed activity'):
+                    self.parse([dict(window,**update)])
+
+    def test_registration_and_completion_are_distinct_from_horizon(self):
+        # Presence of the next registration suffices even if the next window is absent.
+        with self.assertRaisesRegex(ValueError, 'serial lifetime'):
+            self.parse([dict(self.records[1], end_ns=13)])
+        last = self.records[-1]
+        self.parse([dict(last,end_ns=100)])
+        stamp = 25
+        terminal = dict(binding=last['binding'], task_id=last['task_id'],
+                        kind=app.COMPLETION, asof_ns=stamp)
+        pin = self.archive.put('terminal-body', terminal)
+        entry = dict(observation_file='terminal-body', observation_sha256=pin)
+        truth = dict(online_evidence=dict(self.truth['online_evidence'], terminal=entry))
+        _, self.versions = app._timelines(self.archive.root, truth, self.grids)
+        op = self.versions[app._task(last), last['operation_version']]
+        self.assertEqual((op['end'],op['stop']), (22,25))
+        self.parse([dict(last,end_ns=stamp)])
+        with self.assertRaisesRegex(ValueError, 'serial lifetime'):
+            self.parse([dict(last,end_ns=stamp+1)])
+
+    def test_partial_activity_and_delayed_snapshots(self):
+        fields = dict(operation_id='op',operation_version=1,asof_ns=20,complete=False)
+        for kind,name,active in [(app.RETURN_FIELDS,'returned_ns',True),
+                                 (app.SECONDARY_RESULTS,'used_ns',True),(app.AUDIT,'observed_ns',False)]:
+            body = dict(fields,kind=kind,items=[{name:5}])
+            self.assertEqual(list(app._activity(body)), [('op',1,5,active)])
+        for kind in (app.REQUEST,app.RESULT):
+            body = dict(fields,kind=kind,items=[dict(id='some-call')])
+            self.assertEqual(list(app._activity(body)), [('op',1,20,False)])
+            self.assertFalse(list(app._activity(dict(body,items=[]))))
+        queue = dict(kind=app.QUEUE,asof_ns=5,complete=False,items=[dict(operation_id='op')])
+        self.assertEqual(list(app._activity(queue)), [('op',None,5,True)])
+        self.assertFalse(list(app._activity(dict(queue,items=[]))))
+
+    def test_queue_binds_to_token_within_task_even_when_seen_late(self):
+        window = self.records[1]
+        def append(task, token):
+            body = dict(binding=window['binding'], task_id=task, kind=app.QUEUE, asof_ns=12,
+                        complete=False, items=[dict(operation_id=token)])
+            pin = self.archive.put('partial-queue',body)
+            entry = dict(observation_file='partial-queue', observation_sha256=pin, available_ns=14)
+            truth = dict(online_evidence=dict(self.truth['online_evidence'], extra=entry))
+            _, self.versions = app._timelines(self.archive.root, truth, self.grids)
+        append('peer', window['operation_id'])
+        self.parse([window])
+        append(window['task_id'], 'another-token')
+        self.parse([window])
+        append(window['task_id'], window['operation_id'])
+        with self.assertRaisesRegex(ValueError, 'observed activity'):
+            self.parse([window])
+
     def test_lost_and_late_preserve_denominators(self):
         self.records[0]['consumer_ns'] = 12
         self.records[2]['outcome'] = 'not_used'

@@ -8,6 +8,41 @@ from .receipt_work import _at_receipt, _origin
 
 
 class AllPhaseReceiptTests(unittest.TestCase):
+    def test_page_and_queue_both_arriving_after_the_decision(self):
+        for phase in ('q0','q3','q5'):
+            initial,fresh = cuts.cuts(phase,extend=True)
+            prior = next(e for e in fresh if e['source_id']=='queue')
+            prior['body'].update(asof_ns=9,complete=False)
+            prior['body']['items'][0]['remaining_units'] = 2
+            returned = next(e for e in fresh if e['source_id']=='returned')
+            last = deepcopy(returned)
+            last.update(evidence_id='partial')
+            last['body'].update(asof_ns=12,complete=False,items=[])
+            for order in ([prior,returned,last],[last,returned,prior]):
+                report = cuts.audit_report(initial,order,check_service_conflicts=True)
+                self.assertEqual(report['outcomes'],{'changed_support':1})
+            report = cuts.audit_report(initial,[prior,last],[([returned],13)],check_service_conflicts=True)
+            self.assertEqual(report['outcomes'],{'unverified_snapshot':1})
+
+    def test_received_page_still_queued_before_partial_refresh(self):
+        for phase in ('q0','q3','q5'):
+            initial,refresh = cuts.cuts(phase)
+            prior = next(e for e in refresh if e['source_id']=='queue')
+            extra = deepcopy(prior)
+            extra['evidence_id'] = 'latest-partial'
+            extra['body'].update(asof_ns=11,complete=False,items=[])
+            prior['body']['items'][0]['remaining_units'] = 3
+            for full in (False,True):
+                for stamp,expected in [(4,'unverified_snapshot'),(5,'changed_support')]:
+                    prior['body'].update(asof_ns=stamp,complete=full)
+                    for order in ([extra,prior],[prior,extra]):
+                        with self.subTest(phase=phase,full=full,stamp=stamp,first=order[0]['evidence_id']):
+                            report = cuts.audit_report(initial,order,check_service_conflicts=True)
+                            self.assertEqual(report['outcomes'],{expected:1})
+                            self.assertEqual(report['observed_disagreements'],int(stamp==5))
+            report = cuts.audit_report(initial,[extra],[([prior],13)],check_service_conflicts=True)
+            self.assertEqual(report['outcomes'],{'unverified_snapshot':1})
+
     def test_confirmed_contradiction_survives_partial_or_empty_snapshot(self):
         for phase in v.PHASES:
             initial, refresh = cuts.cuts(phase)

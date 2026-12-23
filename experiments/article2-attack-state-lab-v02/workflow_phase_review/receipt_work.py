@@ -16,8 +16,8 @@ from . import task_lineage as lineage
 from .task_assignment import EXECUTION, OPERATION, unclassified_digest
 from .task_replay import (QUEUE, PairedWorkSnapshots, QueueCensus, TaskPhaseObserver,
                           read_observation, source_alias)
-from .task_secondary import SECONDARY_INPUTS, SECONDARY_REASON
-from .task_service import invocation_conflicts
+from .task_secondary import RETURN_FIELDS, SECONDARY_INPUTS, SECONDARY_REASON
+from .task_service import invocation_conflicts, return_conflicts
 from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
 
@@ -184,6 +184,15 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
         # retirement or a conflicting observation of this same token.
         if invocation_conflicts(queue,token,row['operation_binding']['asof_ns'],file_use=file_use):
             return 'changed_support'
+        if file_use:
+            # Only observations actually consumed before receipt are here.
+            # Include positive page returns arriving after the original tick.
+            # A later partial cut cannot erase them, even on the service side.
+            claim = row['operation_binding']
+            cuts = observer.services.registers.get((claim['operation_version'],RETURN_FIELDS),{})
+            returned = {key:value for rows,_,_ in cuts.values() for key,value in rows.items()}
+            if return_conflicts(queue,token,claim['asof_ns'],returned):
+                return 'changed_support'
         if file_use and token in queue.retired:
             if queue.census.items and queue.census.complete:
                 return 'operation_changed'

@@ -29,9 +29,14 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
             empty = dict(identity, source_id='queue', kind='task_queue_snapshot',
                          asof_ns=9, complete=True, items=[])
             changes = [('empty-at-receipt', empty)]
-            if in_transit in ('partial_last','partial_first'):
+            if in_transit in ('return_only','return_last','return_first'):
+                token = next(r for r in case.rows if r['task_id']==task and
+                             r['tick_ns']==10)['operation_binding']['operation_id']
+                item = dict(operation_id=token,resource_kind='file',admitted_units=3,remaining_units=3)
+                changes = [('late-earlier',dict(empty,asof_ns=5,items=[item]))]
+            if in_transit in ('partial_last','partial_first','return_first','return_last'):
                 changes.append(('partial-later',dict(empty,asof_ns=10,complete=False)))
-                if in_transit == 'partial_first':
+                if in_transit in ('partial_first','return_last'):
                     changes.reverse()
             for ref,body in changes:
                 _record(case, observer, ref, 'queue', body, available=10)
@@ -200,6 +205,17 @@ class OperationGateTests(unittest.TestCase):
         self.assertEqual(ordinary['current_correct_count_bounds'], [2, 3])
         self.assertEqual(audit['failed'], [])
         self.assertIn('operations:same_use_q0:q5:current_correct', audit['unresolved'])
+
+    def test_later_partial_cannot_hide_a_returned_page_in_the_queue(self):
+        stats = []
+        for order in ('return_only','return_first','return_last'):
+            with self.subTest(order=order):
+                report = self.trial(gate.OPERATION_PROFILE,in_transit=order).score()
+                stats.append(report['per_phase'])
+                self.assertEqual(report['status'],'not_evaluable')
+                self.assertIn('operations:work_changed_before_receipt',report['missing'])
+                self.assertEqual(report['operation_validation']['work_disagreements'],1)
+                self.assertEqual(stats[-1],stats[0])
 
     def test_later_partial_cannot_erase_confirmed_retirement(self):
         baseline = self.trial(gate.OPERATION_PROFILE, in_transit=True).score()

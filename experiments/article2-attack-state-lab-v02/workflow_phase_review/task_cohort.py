@@ -30,8 +30,20 @@ class Invocations:
         self.ledgers = defaultdict(dict)
         self.instances = defaultdict(dict)
         self.roots = defaultdict(set)
+        self.operations = defaultdict(dict)
 
     def add(self, key, item):
+        # Match the ownership scope of the delivery audit. A partial census
+        # can prove presence even before the neighbour's own scheduled tick.
+        tokens = [entry[0] for entry in item.census.items] if item.census else []
+        if item.work_token:
+            tokens.append(item.work_token)
+        if item.registration:
+            tokens.append(item.registration.token)
+        for token in tokens:
+            claims = self.operations[key[:3], token]
+            stamp = item.available_ns, item.evidence_id
+            claims[key] = min(stamp, claims.get(key, stamp))
         if item.kind not in EDGES | {ORDERS, ANCHORS}:
             return
         ref = item.evidence_id
@@ -109,6 +121,11 @@ class Cohort:
         if row.get('lineage_status') in ('ordered', 'linked'):
             root, = dict(observer.services.latest[DISPATCH].frame.rows)
             conflicts = set()
+            token = row['operation_binding']['operation_id']
+            claims = self.ledger.operations.get((key[:3], token), {})
+            if len(claims) > 1:
+                conflicts.add('shared_operation_token')
+                refs.update(ref for _, ref in claims.values())
             for code, witnesses in self.ledger.conflicts(root):
                 conflicts.add(code)
                 refs.update(witnesses)

@@ -207,7 +207,44 @@ class AutonomyTests(unittest.TestCase):
         self.assertEqual(coverage['missing_context_ticks'], 2)
         self.assertEqual(coverage['missing_phase_ticks'], 0)
 
-    def test_three_opaque_placeholders_do_not_confirm_77_records(self):
+    def test_two_private_adapters_cannot_hide_one_return_and_use_producer(self):
+        self.prepare()
+        original = self.read('primary_records.json')
+        for sink, expected in [('local-use','observed_cohort_meets_criteria'),
+                               (' LOCAL-RETURN ','not_evaluable'),('receiver','not_evaluable'),
+                               ('returned','not_evaluable')]:
+            with self.subTest(sink=sink):
+                index = deepcopy(original)
+                renamed = {'returned':'local-return','sink':sink}
+                count = 0
+                for rid,row in index['records'].items():
+                    if row['source_id'] not in renamed:
+                        continue
+                    source = renamed[row['source_id']]
+                    doc = self.read(row['file'])
+                    doc['source_id'] = source
+                    row.update(source_id=source,file='producer-'+rid,
+                               sha256=self.put('producer-'+rid,doc))
+                    count += 1
+                self.assertEqual(count,14)
+                self.reseal(index)
+                result = self.score()
+                self.assertEqual(result['phase_review']['status'],expected)
+                self.assertEqual(result['status'],expected)
+                if expected=='not_evaluable':
+                    self.assertEqual(result['autonomy_review'],'ineligible_archive')
+
+    def test_shared_opaque_file_fails_in_operation_review(self):
+        self.prepare()
+        index = self.read('primary_records.json')
+        pin = self.put('combined',dict(placeholder='shared'))
+        for row in index['records'].values():
+            if row['source_id'] in ('returned','sink'):
+                row.update(file='combined',sha256=pin)
+        self.reseal(index)
+        self.assertEqual(self.score()['phase_review']['status'],'not_evaluable')
+
+    def test_per_role_opaque_placeholders_do_not_confirm_77_records(self):
         self.prepare()
         index = self.read('primary_records.json')
         replaced = 0
@@ -215,7 +252,7 @@ class AutonomyTests(unittest.TestCase):
             name = record['source_id']
             if name in ('anchors', 'dispatch', 'orders', 'process', 'audit'):
                 continue
-            role = name if name.startswith('journal-') else 'online'
+            role = 'placeholder-' + name
             record.update(file=role, sha256=self.put(role, dict(placeholder=role)))
             replaced += 1
         self.assertEqual(replaced, 77)

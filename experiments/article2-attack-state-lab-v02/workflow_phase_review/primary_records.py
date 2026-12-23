@@ -69,7 +69,7 @@ def _event_digest(event):
     return _json_digest({k:v for k,v in event.items() if k != 'source_id'})
 
 
-def _content_digests(raw, events=None):
+def _content_digests(raw, events=None, producers=None):
     """Compare whole files and complete event objects inside envelopes and lists.
 
     For fragments, ignore individual values, arrays and one-field objects.
@@ -87,15 +87,15 @@ def _content_digests(raw, events=None):
                 if not line.strip():
                     continue
                 try:
-                    yield from _objects(parse(line), events=events)
+                    yield from _objects(parse(line), events=events, producers=producers)
                 except (ValueError, UnicodeError, RecursionError):
                     continue
     else:
         yield whole
-        yield from _objects(data, skip_root=True, events=events)
+        yield from _objects(data, skip_root=True, events=events, producers=producers)
 
 
-def _objects(data, *, skip_root=False, events=None):
+def _objects(data, *, skip_root=False, events=None, producers=None):
     pending = [data]
     while pending:
         value = pending.pop()
@@ -104,6 +104,8 @@ def _objects(data, *, skip_root=False, events=None):
                 # Check the payload even if a copy changes the adapter's source name.
                 fingerprint = _event_digest(value)
                 yield fingerprint
+                if producers is not None and 'source_id' in value:
+                    producers.add(normalize(value['source_id']))
                 if _channel(value) != 'online':
                     sources = events.setdefault(fingerprint, set())
                     if 'source_id' in value:
@@ -147,14 +149,33 @@ def verify(root,truth,owner,receiver):
     require(len(ids)==len(records),'ambiguous primary record identifier')
     errors = set()
     raw_roles = defaultdict(set)
-    profile = parse(pinned(anchored(root,'external_plan.json'),owner['plan_sha256']))['profile']
+    plan = parse(pinned(anchored(root,'external_plan.json'),owner['plan_sha256']))
+    profile = plan['profile']
     strict = profile in ATTRIBUTION_PROFILES
     attribution = {}
     channels = {}
     origin_roles = defaultdict(set)
 
-    def remember(data, roles, events=None):
-        for fingerprint in _content_digests(data, events):
+    # Keep event matching for the five attribution roles unchanged. The /10
+    # producer boundary additionally follows the sealed service registry,
+    # including adapters that did not emit on this evaluation grid.
+    by_adapter = {}
+    if profile == 'Lab02-prospective-external-phase-test/10':
+        registry = parse(pinned(anchored(root,'source_registration.json'),plan['registration_sha256']))
+        for alias, descriptor in registry['sources'].items():
+            kinds = descriptor['kinds']
+            if set(kinds) <= {'task_completion_recorded','task_provenance_recorded'}:
+                role = 'lifecycle'
+            elif set(kinds) <= CONTEXT_KINDS:
+                role = 'task_context'
+            else:
+                require(len(kinds)==1,'ambiguous service adapter')
+                role = kinds[0]
+            by_adapter[normalize(alias)] = role
+            origin_roles[normalize(alias)].add(role)
+
+    def remember(data, roles, events=None, producers=None):
+        for fingerprint in _content_digests(data, events, producers):
             raw_roles[fingerprint].update(roles)
 
     # Read the sealed observations themselves. A holder's primary index cannot
@@ -162,12 +183,14 @@ def verify(root,truth,owner,receiver):
     for ref, entry in observed.items():
         data = pinned(anchored(root,entry['observation_file']),entry['observation_sha256'])
         event = parse(data) if strict else None
-        channel = channels[ref] = _channel(event)
+        channel = _channel(event)
+        adapter = normalize(entry['source_id'])
+        channels[ref] = by_adapter.get(adapter,channel)
         if channel != 'online':
             attribution[ref] = _event_digest(event)
-        origin_roles[normalize(entry['source_id'])].add(channel)
-        remember(data, (channel,), {} if strict else None)
-        remember(pinned(anchored(root,entry['file']),entry['sha256']), (channel,))
+        origin_roles[adapter].add(channels[ref])
+        remember(data, (channels[ref],), {} if strict else None)
+        remember(pinned(anchored(root,entry['file']),entry['sha256']), (channels[ref],))
 
     usage = defaultdict(set)
     assigned = defaultdict(set)
@@ -189,7 +212,7 @@ def verify(root,truth,owner,receiver):
     for origin in truth['online_source_ids']:
         if not origin_roles[normalize(origin)]:
             origin_roles[normalize(origin)].add('online')
-    origin_roles[normalize(receiver)].add('online')
+    origin_roles[normalize(receiver)].add('delivery_receiver' if by_adapter else 'online')
     for ref in reviewed.values():
         for name in ('authority','source_id'):
             origin_roles[normalize(ref[name])].add(ref['kind'])
@@ -213,7 +236,10 @@ def verify(root,truth,owner,receiver):
         # A canonical event may be embedded in a native envelope. Additional
         # opaque native records are allowed but cannot establish a match.
         events = {} if strict else None
-        remember(data, roles, events)
+        producers = set() if by_adapter else None
+        remember(data, roles, events, producers)
+        for source in producers or ():
+            origin_roles[source].update(roles)
         if rid in assigned:
             files_for_ref[canonical_digest(data)].update(assigned[rid])
         if events:
@@ -239,7 +265,7 @@ def verify(root,truth,owner,receiver):
     online_roles = set(channels.values())
     if strict:
         report['attribution'] = dict(required_events=len(attribution), confirmed_events=len(confirmed),
-                                     channels=len(online_roles-{'online'}))
+                                     channels=len({channels[ref] for ref in attribution}))
     return dict(records=len(records),links=len(links),per_role={
         role:sum((bool(online_roles & group) if role=='online' else role in group)
                  for group in usage.values()) for role in ROLES},

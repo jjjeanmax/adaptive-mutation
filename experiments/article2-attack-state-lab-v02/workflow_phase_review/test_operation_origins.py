@@ -75,3 +75,19 @@ class OperationOriginTests(unittest.TestCase):
         trial = self.archive()
         trial.index['records']['raw-first-1-anchors']['source_id'] = ' ORDERS '
         trial.case.assert_ineligible(trial.score(), 'shared_primary_origin')
+
+    def test_distinct_telemetry_roles_do_not_share_primary_producers(self):
+        trial = self.archive()
+        rows = trial.index['records']
+        for source in ('owner','runtime','client','service','map','history','queue','returned','receiver'):
+            with self.subTest(source=source):
+                rows['raw-first-sink-1']['source_id'] = ' '+source.upper()+' '
+                trial.case.assert_ineligible(trial.score(),'shared_primary_origin')
+
+    def test_same_producer_in_raw_event_under_a_different_index_name(self):
+        trial = self.archive()
+        row = trial.index['records']['raw-first-sink-1']
+        doc = trial.read(row['file'])
+        doc['source_id'] = 'returned'
+        row.update(source_id='other',file='rewrapped',sha256=trial.case.put('rewrapped',dict(event=doc)))
+        trial.case.assert_ineligible(trial.score(),'shared_primary_origin')

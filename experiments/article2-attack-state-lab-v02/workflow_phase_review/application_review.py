@@ -12,7 +12,10 @@ from .evaluate import (PHASES, anchored, binding, load_archive, natural, parse,
 from .primary_records import normalize
 from .task_changes import continuous_labels
 from .task_receiver import decision_digest
-from .task_replay import COMPLETION
+from .task_lineage import AUDIT
+from .task_replay import COMPLETION, QUEUE
+from .task_secondary import RETURN_FIELDS, SECONDARY_RESULTS
+from .task_service import REQUEST, RESULT
 from .task_support import support_blocks
 
 PLAN = 'Lab02-application-plan/1'
@@ -37,29 +40,69 @@ def _slot(row):
     return _task(row), row['tick_ns']
 
 
+def _activity(body):
+    """Yield token, version, time and whether that instant proves activity.
+
+    Queue entries bind only by token within their task. A cumulative service
+    snapshot or a later store audit can bound the start but not the end.
+    """
+    kind = body['kind']
+    if kind == QUEUE:
+        for item in body['items']:
+            yield item['operation_id'], None, body['asof_ns'], True
+    elif kind == task_assignment.EXECUTION:
+        yield body['operation_id'], body['operation_version'], body['asof_ns'], True
+    elif kind in (RETURN_FIELDS, SECONDARY_RESULTS, AUDIT):
+        field = {RETURN_FIELDS:'returned_ns', SECONDARY_RESULTS:'used_ns', AUDIT:'observed_ns'}[kind]
+        for item in body['items']:
+            yield body['operation_id'], body['operation_version'], item[field], kind != AUDIT
+    elif kind in (REQUEST, RESULT) and body['items']:
+        yield body['operation_id'], body['operation_version'], body['asof_ns'], False
+
+
 def _timelines(root, truth, grids):
-    """Use all sealed registrations, including those received after the decision."""
+    """Use all sealed facts, including those received after the decision."""
     events = defaultdict(list)
-    ends = {key: grid[3] for key, grid in grids.items()}
+    completed = {}
+    earliest, latest, tokens = {}, {}, {}
     for ref, entry in truth['online_evidence'].items():
         body = base._read(root, entry['observation_file'], entry['observation_sha256'])
         key = _task(body)
         if body['kind'] == COMPLETION:
-            ends[key] = min(ends[key], body['asof_ns'])
+            stamp = body['asof_ns']
+            completed[key] = min(completed.get(key, stamp), stamp)
         if body['kind'] == task_assignment.OPERATION:
             reg = task_assignment.Registration.parse(body)
             events[key].append((body['asof_ns'], reg.version, reg.token, reg.context, ref))
+        for token, version, stamp, active in _activity(body):
+            slot = key, token
+            require(natural(stamp), 'invalid activity time')
+            earliest[slot] = min(earliest.get(slot, stamp), stamp)
+            if active:
+                latest[slot] = max(latest.get(slot, stamp), stamp)
+            if body['kind'] != QUEUE:
+                require(natural(version) and version > 0, 'invalid activity version')
+                require(tokens.setdefault((key, version), token) == token, 'conflicting activity token')
     timeline, versions = {}, {}
-    for key in grids:
+    for key, grid in grids.items():
         ordered = sorted(events[key])
         starts = [item[0] for item in ordered]
         require(len(starts) == len(set(starts)), 'duplicate registration time')
+        require(len({item[2] for item in ordered}) == len(ordered), 'reused operation token')
         for i, (start, version, token, context, ref) in enumerate(ordered):
             require(version == i + 1, 'operation version gap')
-            limit = min(ends[key], starts[i+1]) if i+1 < len(starts) else ends[key]
+            require(tokens.pop((key, version), token) == token, 'activity for a different operation')
+            # The observation horizon limits scoring, not the physical lifetime.
+            stop = completed.get(key)
+            if i+1 < len(starts):
+                stop = min(stop, starts[i+1]) if stop is not None else starts[i+1]
+            limit = min(grid[3], stop) if stop is not None else grid[3]
             versions[key, version] = dict(start=start, end=limit, token=token,
+                                          stop=stop, earliest=earliest.get((key, token)),
+                                          latest=latest.get((key, token)),
                                           context=context, ref=ref)
         timeline[key] = starts
+    require(not tokens, 'activity for an unregistered version')
     return timeline, versions
 
 
@@ -101,6 +144,11 @@ def _records(root, plan, index, versions, predictions, receipts, fingerprints):
                     and natural(start) and natural(end)
                     and versions[key, version]['start'] <= start < end
                     and (key, version) not in windows, 'invalid or repeated operation interval')
+            op = versions[key, version]
+            require(op['stop'] is None or end <= op['stop'], 'operation exceeds serial lifetime')
+            require((op['earliest'] is None or start <= op['earliest'])
+                    and (op['latest'] is None or op['latest'] < end),
+                    'operation interval contradicts observed activity')
             windows[key, version] = start, end
             continue
         slot = _slot(row)

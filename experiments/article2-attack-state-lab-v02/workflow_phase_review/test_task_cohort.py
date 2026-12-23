@@ -60,6 +60,65 @@ def archive(folder, records):
                                         online_evidence=index, sources=SOURCES))
 
 
+def token_claim(source, phase='q3', key=OTHER):
+    event = next(e for e in paired(phase, key) if e['source_id'] == source)
+    body = event['body']
+    token = find(sample('q0'), 'owner')['operation_id']
+    if source == 'queue':
+        body['complete'] = False
+        body['items'][0]['operation_id'] = token
+    else:
+        body['operation_id'] = token
+    return event
+
+
+class TokenTests(unittest.TestCase):
+    def test_partial_claim_without_shared_root(self):
+        for p, q, first in product(PHASES, PHASES, (False, True)):
+            for source in ('owner', 'runtime', 'returned', 'queue'):
+                if source == 'queue' and q not in ('q0', 'q3', 'q5'):
+                    continue  # these queues are genuinely empty
+                with self.subTest(p=p, q=q, source=source, first=first):
+                    event = token_claim(source, q)
+                    groups = [sample(p), [event]]
+                    if first:
+                        groups.reverse()
+                    row, = cut(joint.Cohort([KEY, OTHER], SOURCES), 10, *groups)
+                    self.assertEqual(row['conflicts'], ['shared_operation_token'])
+                    self.assertIn(event['evidence_id'], row['evidence_ids'])
+                    self.assertEqual(row['phases'], ALL)
+                    self.assertIsNone(row['valid_until_ns'])
+                    self.assertFalse(row['automatic_defender_action_authorized'])
+
+    def test_token_scope_and_next_version(self):
+        for i in range(4):
+            key = list(OTHER)
+            key[i] += '-other'
+            peer = token_claim('queue', key=tuple(key))
+            observer = joint.Cohort([KEY, tuple(key)], SOURCES)
+            old, = cut(observer, 10, sample('q5'))
+            row, = cut(observer, 11, [peer])
+            self.assertEqual(old['phases'], ['q5'])
+            self.assertNotIn(peer['evidence_id'], old['evidence_ids'])
+            self.assertEqual(row['phases'], ALL if i == 3 else ['q5'])
+            self.assertEqual(cut(observer, 12)[0]['phases'], row['phases'])
+            self.assertEqual(cut(observer, 20, sample('q2', 2))[0]['phases'], ['q2'])
+
+    def test_joint_archive_and_live_ignore_future_owner(self):
+        for ns in (9, 10, 11, 20):
+            rows = [(9, e) for e in sample('q3')] + [(ns, token_claim('queue'))]
+            clock = SimpleNamespace(domain=KEY[4], now_ns=lambda: 32)
+            stream = Registration(clock)
+            stream.pending.extend((n, json.dumps(e)) for n, e in rows)
+            live = list(joint.live(roster(), SOURCES, stream))
+            with TemporaryDirectory() as d:
+                pin = archive(Path(d), list(reversed(rows)))
+                replay = list(joint.replay(Path(d), pin))
+                self.assertEqual([dict(r, issued_ns=None) for r in live], replay)
+                self.assertEqual([r['phases'] for r in replay if r['task_id'] == KEY[5]],
+                                 [ALL if ns < t else ['q3'] for t in (10, 20)])
+
+
 class CohortTests(unittest.TestCase):
     def test_sealed_archive_and_joint_cut_agree_on_instance_scope(self):
         with TemporaryDirectory() as d:
