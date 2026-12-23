@@ -2,6 +2,10 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/effect50/**"
+      - "analyses/article_chain_20261221/prefix50/**"
+      - "analyses/article_chain_20261221/outside_outcomes/soleur50/**"
+      - "analyses/article_chain_20261221/purpose_bound49.py"
       - "analyses/article_chain_20261221/phase_trace49/**"
       - "analyses/article_chain_20261221/outside_outcomes/review49/**"
       - "analyses/article_chain_20261221/outside_outcomes/controls49/**"
@@ -52,6 +56,10 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/effect50/**"
+      - "analyses/article_chain_20261221/prefix50/**"
+      - "analyses/article_chain_20261221/outside_outcomes/soleur50/**"
+      - "analyses/article_chain_20261221/purpose_bound49.py"
       - "analyses/article_chain_20261221/phase_trace49/**"
       - "analyses/article_chain_20261221/outside_outcomes/review49/**"
       - "analyses/article_chain_20261221/outside_outcomes/controls49/**"
@@ -142,6 +150,19 @@ jobs:
           python -B -S -m unittest discover
           python -B -S verify.py
           cd ../controls49
+          python -B -S -m unittest discover
+          python -B -S compare.py
+      - name: Check both effects against the original orders, postings and delivery times
+        run: |
+          python -B -S ../purpose_bound49.py
+          cd ../effect50
+          python -B -S audit.py
+          python -B -S -m unittest discover
+          python -B -S direct_check.py
+          cd ../prefix50
+          python -B -S -m unittest discover
+          python -B -S compare.py
+          cd ../outside_outcomes/soleur50
           python -B -S -m unittest discover
           python -B -S compare.py
       - name: Check the fixed public run and task intervals offline
