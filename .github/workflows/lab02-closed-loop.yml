@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/backstage48/**"
+      - "analyses/article_chain_20261221/purpose_bound47.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
       - "analyses/article_chain_20261221/outside_outcomes/prefix47/**"
@@ -47,6 +49,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/backstage48/**"
+      - "analyses/article_chain_20261221/purpose_bound47.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
       - "analyses/article_chain_20261221/outside_outcomes/prefix47/**"
@@ -114,6 +118,18 @@ jobs:
         run: |
           python -B -S -m unittest contrast26.test_control
           python -B -S -m contrast26.audit
+      - name: Check pre-allocation evidence, conflicting orders and executed outcomes
+        run: |
+          python -B -S ../purpose_bound47.py
+          python -B -S -m unittest ledger48.test_observer disagreement48.test_guard disagreement48.test_results
+          python -B -S -m ledger48.audit
+          python -B -S -m disagreement48.compare
+          python -B -S -m disagreement48.receiver_check
+      - name: Check the fixed public run and task intervals offline
+        run: |
+          cd ../outside_outcomes/backstage48
+          python -B -S -m unittest discover
+          python -B -S verify.py
       - name: Compare matched actions and verify the scheduled control protocol
         run: |
           cd ../article1_matched
