@@ -20,6 +20,14 @@ ended, otherwise 'overlap'. A moment without an action (skipped) is classed by i
 Inside the window [intervention; horizon) of the run timing every moment that did not end 'ok' is
 put into exactly one of: overlap, start at most 1 s after the end of the interval, later.
 
+Every not-ok moment of the window is also put into one of three kinds (Codex message 33): an action
+that started and got no timely answer ('not_served_in_time': outcome deadline_exceeded at any stage),
+a moment whose action was not started ('skipped': skipped_busy or skipped_late, the previous action
+of the same client was still running or the start was late), and a started action that ended with
+an explicit error ('error_of_started_action': http_status, connect_error, dns_error,
+invalid_payload). The main indicator keeps all planned moments in its denominator; this split only
+explains them.
+
 Two more lists describe the stand, not a strategy:
 - gateway calls that took 1 s or more (gateway.slice.jsonl, field latency_ms), by condition;
 - late completions of the clients' name resolutions (type late_completion in *_resolver.jsonl).
@@ -68,6 +76,18 @@ def run_interval(run: dict):
     return marker, marker, []
 
 
+KINDS = ("not_served_in_time", "skipped", "error_of_started_action")
+BUCKETS = ("pre", "overlap", "within_1s_after_end", "later")
+
+
+def kind_of(slot: dict) -> str:
+    if not slot["admitted"]:
+        return "skipped"
+    if slot["outcome"] == "deadline_exceeded":
+        return "not_served_in_time"
+    return "error_of_started_action"
+
+
 def classify(slot: dict, start: int, end: int) -> tuple[str, int]:
     """Class of a moment and its reference time (action start, or scheduled time if skipped)."""
     if slot["admitted"]:
@@ -110,7 +130,8 @@ def analyse(series_dir: Path) -> dict:
                 "window_classes": {k: Counter() for k in ("pre", "overlap", "post")},
                 "window_moments": 0, "window_not_ok": 0, "window_not_ok_pre": 0, "window_not_ok_overlap": 0,
                 "window_not_ok_start_within_1s_after_end": 0, "window_not_ok_later": 0,
-                "runs_with_later": set(), "later_start_after_end_ns": []})
+                "runs_with_later": set(), "later_start_after_end_ns": [],
+                "by_timing_and_kind": {b: Counter() for b in BUCKETS}, "runs_with_not_ok": set()})
             c["runs"] += 1
             for s in slots:
                 if s["outcome"] != "ok" and s["outcome"] not in NOT_OK:
@@ -125,16 +146,22 @@ def analyse(series_dir: Path) -> dict:
                 if s["outcome"] == "ok":
                     continue
                 c["window_not_ok"] += 1
+                c["runs_with_not_ok"].add(row["run_id"])
                 if cls == "pre":
                     c["window_not_ok_pre"] += 1
+                    bucket = "pre"
                 elif cls == "overlap":
                     c["window_not_ok_overlap"] += 1
+                    bucket = "overlap"
                 elif ref - end <= ONE_SECOND_NS:
                     c["window_not_ok_start_within_1s_after_end"] += 1
+                    bucket = "within_1s_after_end"
                 else:
                     c["window_not_ok_later"] += 1
                     c["runs_with_later"].add(row["run_id"])
                     c["later_start_after_end_ns"].append(ref - end)
+                    bucket = "later"
+                c["by_timing_and_kind"][bucket][kind_of(s)] += 1
             res = [r for r in read_jsonl(rd / (role + "_resolver.jsonl")) if r.get("type") == "late_completion"]
             if res:
                 lt = late.setdefault("%s/%s/%s" % (strategy, mode, role), {"count": 0, "durations_ms": []})
@@ -165,6 +192,10 @@ def analyse(series_dir: Path) -> dict:
             "window_not_ok_later": c["window_not_ok_later"],
             "runs_with_later": len(c["runs_with_later"]),
             "latest_start_after_end_ms": ms(later[-1]) if later else None,
+            "runs_with_not_ok": len(c["runs_with_not_ok"]),
+            "window_not_ok_by_kind": {k: sum(c["by_timing_and_kind"][b][k] for b in BUCKETS) for k in KINDS},
+            "window_not_ok_by_timing_and_kind": {b: {k: c["by_timing_and_kind"][b][k] for k in KINDS}
+                                                 for b in BUCKETS},
         }
     out_iv = {}
     for strategy in sorted(intervals):

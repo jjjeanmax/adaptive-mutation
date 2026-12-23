@@ -9,7 +9,9 @@ and pass <that directory>/analyses/claude_validation/common/stand.
 
 Every forgery is applied in memory to a copy of the stored W1 journals of that revision; nothing on
 disk changes and no host is contacted. The changed record is the meter record seq 49 (slot 24,
-planned order 4), as in Codex's copies. One JSON line per case: the forgery, whether integrity was
+planned order 4), as in Codex's copies. The last three cases (Codex message 32) move answers of the
+service into a journal of a clock the coordinator never met, or remove the coordinator's registration
+of the service. One JSON line per case: the forgery, whether integrity was
 accepted (exit code 0 of the command line) or not (exit code 3), the pair outcomes, the failure
 kinds and, from the revision after message 31 on, the status of the service confirmation. A refusal
 (exit code 2) is printed as REFUSED.
@@ -22,7 +24,32 @@ from copy import deepcopy
 from pathlib import Path
 
 CASES = ("none", "answer_after_record", "wall_utc_minus_1", "service_journal_removed", "one_service_answer_removed",
-         "service_answer_repeated_own_seq", "service_answer_repeated_same_seq", "meter_record_repeated")
+         "service_answer_repeated_own_seq", "service_answer_repeated_same_seq", "meter_record_repeated",
+         "service_registration_removed", "slot_24_answer_moved_to_unregistered_journal",
+         "all_answers_moved_to_unregistered_journal")
+UNREGISTERED_CLOCK = "service-0000000000ff"   # a service clock the coordinator never met (Codex message 32)
+
+
+def _renumber(rows: list) -> None:
+    for n, r in enumerate(rows, 1):
+        r["seq"] = n
+
+
+def _move_answers(logs: dict, which) -> None:
+    """Move the answers selected by which(record) from the registered service journal into a new journal of
+    an unregistered clock (start record copied, then the answers, then a close record)."""
+    (name,) = [k for k in logs if k.startswith("service-")]
+    svc = logs[name]
+    moved = [r for r in svc if r["event"] == "answer" and which(r)]
+    logs[name] = [r for r in svc if not (r["event"] == "answer" and which(r))]
+    _renumber(logs[name])
+    start = deepcopy(next(r for r in svc if r["event"] == "start"))
+    close = deepcopy(next(r for r in svc if r["event"] == "close"))
+    foreign = [start] + [deepcopy(r) for r in moved] + [close]
+    for r in foreign:
+        r["clock_id"] = UNREGISTERED_CLOCK
+    _renumber(foreign)
+    logs[UNREGISTERED_CLOCK + ".jsonl"] = foreign
 
 
 def _service(logs: dict) -> list:
@@ -64,6 +91,15 @@ def forge(original: dict, case: str) -> dict:
         meter.insert(i + 1, dup)
         for n, r in enumerate(meter, 1):
             r["seq"] = n
+    elif case == "service_registration_removed":
+        coord = logs["coordinator.jsonl"]
+        logs["coordinator.jsonl"] = [r for r in coord if not (r["event"] == "role_hello"
+                                                               and r.get("node_role") == "service")]
+        _renumber(logs["coordinator.jsonl"])
+    elif case == "slot_24_answer_moved_to_unregistered_journal":
+        _move_answers(logs, lambda r: r["request_id"] == row["request_id"])
+    elif case == "all_answers_moved_to_unregistered_journal":
+        _move_answers(logs, lambda r: True)
     elif case != "none":
         raise SystemExit(f"unknown case {case}")
     return logs

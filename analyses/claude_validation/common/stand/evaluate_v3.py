@@ -4,9 +4,10 @@
 
 Reads <evidence dir>/journals/*.jsonl of ONE mode.  Rules use the coordinator's closed table
 (coordinator.jsonl), the final recipient (one journal per recipient start) and the load meter;
-client and service journals are schema-checked and used only to confirm acknowledgements (a
-client's ack names a recipient record of the same task and kind; a meter request answered 'ok'
-has an answer of the service).  Nothing is measured here.
+client and service journals are schema-checked and used only to confirm records of the rule
+journals (a client's ack names a recipient record of the same task and kind; a meter request
+answered 'ok' has exactly one answer of a service the coordinator registered).  Nothing is
+measured here.
 
 Three levels of findings:
 * REFUSED (exit 2, no output): no journals; a journal without records, with two clocks or roles,
@@ -24,9 +25,11 @@ Three levels of findings:
   recorded in_window that disagrees with the readings, a reply recorded by the coordinator
   (readiness, open confirmation, coverage confirmation, session check, session end) or an
   acknowledgement recorded by a client that disagrees with the record it names, a meter request
-  answered 'ok' without exactly one answer of the service (none or repeated; kind service_answer),
-  the loss of a whole service journal (none present, or the journal of a service the coordinator
-  met is missing; kind service_journal_missing), a deadline_covered record the recount does not
+  answered 'ok' without exactly one answer of a registered service, i.e. a service clock the
+  coordinator met in role_hello (none or repeated; kind service_answer; answers in the journal of an
+  unregistered service clock confirm nothing), the loss of a whole service journal (none present,
+  or the journal of a registered service is missing; kind service_journal_missing), service journals
+  none of which is registered (kind service_unregistered), a deadline_covered record the recount does not
   confirm, a meter block_open that differs from the declaration, a host label that differs from
   the declared placement, a record with undeclared or repeated identifiers.  Every journal with
   such a failure loses journal_integrity: no task on that recipient clock is 'delivered' or
@@ -59,7 +62,10 @@ NORM_NS = sc.NORM_MS * 1_000_000
 KEY = ("run_id", "block", "session", "task", "operation")
 SIDES = ("regular", "additional")
 RULE_ROLES = ("coordinator", "recipient", "meter")
-CONTEXT_ROLES = ("client", "service")
+# Clients and the test service do not decide outcomes; they CONFIRM records of the rule journals: a
+# client acknowledgement names a recipient record, a service answer confirms a meter request answered
+# 'ok'. Only a service the coordinator registered (role_hello) may confirm (Codex message 32).
+CONFIRMATION_ROLES = ("client", "service")
 NEG_CONDITIONS = ("journal_integrity", "open_confirmation", "coverage_to_deadline", "marks_bound",
                   "continuity_250ms", "write_channel", "no_unexplained_restart", "single_recipient_clock",
                   "content_integrity")
@@ -115,12 +121,15 @@ RULES = {
                         "renewal, probe 200 -> probe (same part), status 400/404/409 -> reject; a client answer must "
                         "name its own earlier send record (send_seq). A failure taints the journal whose record "
                         "disagrees (recipient, meter or client)",
-    "service_confirmation": "a meter request answered 'ok' must have exactly one service answer with the same "
-                            "request_id (none or more than one: failure 'service_answer'); with no service journal, "
-                            "or without the journal of a service the coordinator met (role_hello), the meter's 'ok' "
-                            "answers are unconfirmed (failure 'service_journal_missing'). Both taint the meter "
-                            "journal. A pair that is a success only when these two checks are left out has "
-                            "success_unverified = true; its pair_outcome is the outcome with every check",
+    "service_confirmation": "a meter request answered 'ok' must have exactly one answer with the same request_id "
+                            "in the journals of REGISTERED services, i.e. service clocks the coordinator met in "
+                            "role_hello (none or more than one: failure 'service_answer'); answers in the journal of "
+                            "an unregistered service clock confirm nothing and are counted separately; with no "
+                            "service journal, or without the journal of a registered service, the 'ok' answers are "
+                            "unconfirmed (failure 'service_journal_missing'); service journals none of which is "
+                            "registered: failure 'service_unregistered'. Each taints the meter journal. A pair that "
+                            "is a success only when these checks are left out has success_unverified = true; its "
+                            "pair_outcome is the outcome with every check",
     "placement": "run_start declares the placement: local-loopback (every process on one computer, label 'loopback') "
                  "or remote with the host label of coordinator, recipient, meter and service given at launch; every "
                  "role_hello and every node start record must carry the declared label of its role. The evidence kind "
@@ -539,7 +548,7 @@ def check_journal(name, recs, fnd: Findings):
 
 # ------------------------------------------------------------------ evaluation
 
-SERVICE_KINDS = ("service_answer", "service_journal_missing")
+SERVICE_KINDS = ("service_answer", "service_journal_missing", "service_unregistered")
 
 
 def evaluate_journals(journals: dict) -> dict:
@@ -568,7 +577,7 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
         if clock in seen_clock:
             raise JoinError(f"{name}: clock_id {clock} appears in two journals")
         seen_clock.add(clock)
-        if role not in RULE_ROLES + CONTEXT_ROLES:
+        if role not in RULE_ROLES + CONFIRMATION_ROLES:
             raise JoinError(f"unknown role {role}")
         by_role.setdefault(role, []).append((name, recs))
         refused_all += [{"journal": f"journals/{name}", **x} for x in refused]
@@ -930,42 +939,61 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
                         "planned in window, sent outside window")})
 
     # 3b. confirmations by other processes: service answers and client acknowledgements
-    # Every 'ok' answer of a meter needs exactly one service answer with its request_id (Codex messages 30
-    # and 31). The loss of a whole service journal (none present, or the journal of a service the
-    # coordinator met in role_hello is missing) is its own kind, 'service_journal_missing'; one missing or
-    # repeated answer is a 'service_answer' failure. Either way the meter journal loses journal_integrity,
-    # its norm is never 'held', and no pair is a success; evaluate_journals marks a pair that is a success
-    # only without these checks as success_unverified. A repeated meter record of one request_id is a
-    # 'join' failure (part 3).
-    answer_count = Counter(r["request_id"] for _, recs in by_role.get("service", []) for r in recs
-                           if r["event"] == "answer")
+    # Every 'ok' answer of a meter needs exactly one answer of a REGISTERED service with its request_id
+    # (Codex messages 30, 31 and 32). A service is registered when the coordinator met its clock in
+    # role_hello (node_role 'service'). Answers in the journal of a service clock the coordinator never
+    # met confirm nothing; they are counted separately in service_confirmation. Kinds:
+    # 'service_journal_missing' (no service journal, or the journal of a registered service is missing),
+    # 'service_unregistered' (service journals exist, but the coordinator registered none of them),
+    # 'service_answer' (no answer or more than one answer of the registered services). Each taints the
+    # meter journal: its norm is never 'held' and no pair is a success; evaluate_journals marks a pair
+    # that is a success only without these checks as success_unverified. A repeated meter record of one
+    # request_id is a 'join' failure (part 3).
     declared_services = {r.get("node_clock_id") for _, recs in by_role.get("coordinator", []) for r in recs
                          if r["event"] == "role_hello" and r.get("node_role") == "service"}
     present_services = {recs[0]["clock_id"] for _, recs in by_role.get("service", []) if recs}
+    registered = present_services & declared_services
+    unregistered = sorted(present_services - declared_services)
     missing_services = sorted(c for c in declared_services - present_services if c)
+    answer_count, foreign_count = Counter(), Counter()
+    for _, recs in by_role.get("service", []):
+        if not recs:
+            continue
+        target = answer_count if recs[0]["clock_id"] in registered else foreign_count
+        target.update(r["request_id"] for r in recs if r["event"] == "answer")
     journal_lost = bool(ok_requests) and (not present_services or bool(missing_services))
-    if journal_lost and service_checks:
+    none_registered = bool(ok_requests) and bool(present_services) and not registered and not missing_services
+    if ok_requests and service_checks:
         rid, (mclock, eid) = sorted(ok_requests.items())[0]
         if not present_services:
-            detail = (f"no service journal: 0 of {len(ok_requests)} requests recorded as answered 'ok' are "
-                      f"confirmed by a service")
-        else:
-            detail = (f"service journal of {', '.join(missing_services)} is missing: the {len(ok_requests)} "
-                      f"requests recorded as answered 'ok' cannot all be confirmed by the services the "
-                      f"coordinator met")
-        fnd.add(mclock, "service_journal_missing", detail, eid)
-    if present_services and service_checks:
+            fnd.add(mclock, "service_journal_missing",
+                    f"no service journal: 0 of {len(ok_requests)} requests recorded as answered 'ok' are "
+                    f"confirmed by a service", eid)
+        elif missing_services:
+            fnd.add(mclock, "service_journal_missing",
+                    f"service journal of {', '.join(missing_services)} is missing: the {len(ok_requests)} "
+                    f"requests recorded as answered 'ok' cannot all be confirmed by the services the "
+                    f"coordinator met", eid)
+        elif none_registered:
+            fnd.add(mclock, "service_unregistered",
+                    f"the coordinator registered no service clock (role_hello) among {', '.join(unregistered)}: "
+                    f"0 of {len(ok_requests)} requests recorded as answered 'ok' are confirmed by a registered "
+                    f"service", eid)
+    if registered and service_checks:
         for rid, (mclock, eid) in sorted(ok_requests.items()):
             n = answer_count.get(rid, 0)
             if n == 0:
-                fnd.add(mclock, "service_answer", f"request {rid} recorded as answered 'ok' without a service answer",
-                        eid)
+                elsewhere = (" (an answer exists only in the journal of an unregistered service)"
+                             if foreign_count.get(rid) else "")
+                fnd.add(mclock, "service_answer", f"request {rid} recorded as answered 'ok' without an answer of "
+                        f"a registered service{elsewhere}", eid)
             elif n > 1:
-                fnd.add(mclock, "service_answer", f"request {rid} recorded as answered 'ok' has {n} service answers "
-                        "with its request_id (exactly one is required)", eid)
+                fnd.add(mclock, "service_answer", f"request {rid} recorded as answered 'ok' has {n} answers of "
+                        "registered services with its request_id (exactly one is required)", eid)
     service_confirmation = {
         "status": ("no_ok_requests" if not ok_requests else
                    "service_journal_missing" if journal_lost else
+                   "service_unregistered" if none_registered else
                    "answers_missing_or_repeated" if any(answer_count.get(x, 0) != 1 for x in ok_requests) else
                    "each_ok_request_confirmed_once"),
         "ok_requests": len(ok_requests),
@@ -975,6 +1003,10 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
         "service_journals_present": sorted(present_services),
         "service_journals_met_by_coordinator": sorted(c for c in declared_services if c),
         "service_journals_missing": missing_services,
+        "service_journals_unregistered": unregistered,
+        "answers_in_unregistered_journals": sum(foreign_count.values()),
+        "ok_requests_answered_only_in_unregistered_journals": sorted(
+            x for x in ok_requests if answer_count.get(x, 0) == 0 and foreign_count.get(x, 0) > 0),
         "request_ids_answered_more_than_once": sorted(x for x, n in answer_count.items() if n > 1)}
     rec_by_seq = {c: {r["seq"]: r for r in recs} for c, recs in rclocks.items()}
     ack_event = {("attempt", 200): "part", ("attempt", 410): "refusal", ("renew", 200): "renewal",
@@ -1159,7 +1191,8 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
             "service_confirmation": service_confirmation,
             "stray_records": strays, "events": events,
             "journals_used_by_rules": [f"journals/{n}" for role in RULE_ROLES for n, _ in by_role.get(role, [])],
-            "journals_context_only": [f"journals/{n}" for role in CONTEXT_ROLES for n, _ in by_role.get(role, [])]}
+            "journals_used_for_confirmation": [f"journals/{n}" for role in CONFIRMATION_ROLES
+                                               for n, _ in by_role.get(role, [])]}
 
 
 def _task(k, decl, open_rec, recs, foreign, rclocks, clocks, digests, successors, restart_explained, fnd,

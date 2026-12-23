@@ -98,6 +98,24 @@ class MainSeries(unittest.TestCase):
             "resolve_each_request/switch/legit": (34, 8, 14, 12), "gateway/switch/legit": (37, 5, 17, 15)})
         self.assertTrue(all(c["window_not_ok"] == 0 for k, c in t.items() if "/static/" in k))
 
+    def test_not_ok_moments_by_kind(self):
+        """Codex message 33: started without a timely answer, skipped, explicit error of a started action."""
+        t = json.loads((EVID / "transitions.json").read_text(encoding="utf-8"))["conditions"]
+        kinds = {k: tuple(c["window_not_ok_by_kind"][x] for x in transitions.KINDS)
+                 for k, c in t.items() if "/switch/" in k}
+        self.assertEqual(kinds, {
+            "cached_ip/switch/probe": (600, 599, 0), "refresh_after_failure/switch/probe": (30, 30, 0),
+            "resolve_each_request/switch/probe": (8, 8, 0), "gateway/switch/probe": (16, 22, 0),
+            "cached_ip/switch/legit": (10, 13, 0), "refresh_after_failure/switch/legit": (6, 8, 0),
+            "resolve_each_request/switch/legit": (14, 20, 0), "gateway/switch/legit": (17, 20, 0)})
+        legit = [c for k, c in t.items() if k.endswith("/switch/legit")]
+        by = {(b, k): sum(c["window_not_ok_by_timing_and_kind"][b][k] for c in legit)
+              for b in transitions.BUCKETS for k in transitions.KINDS}
+        self.assertEqual((sum(c["runs_with_not_ok"] for c in legit),
+                          sum(v for (b, k), v in by.items() if k == "not_served_in_time"),
+                          sum(v for (b, k), v in by.items() if k == "skipped"),
+                          by[("later", "not_served_in_time")], by[("later", "skipped")]), (27, 47, 61, 5, 34))
+
 
 if __name__ == "__main__":
     unittest.main()

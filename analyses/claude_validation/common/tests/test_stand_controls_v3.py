@@ -1913,12 +1913,16 @@ class Message31(unittest.TestCase):
         self.assertEqual(sorted(rows), sorted(("none", "answer_after_record", "wall_utc_minus_1",
                                                "service_journal_removed", "one_service_answer_removed",
                                                "service_answer_repeated_own_seq", "service_answer_repeated_same_seq",
-                                               "meter_record_repeated")))
+                                               "meter_record_repeated", "service_registration_removed",
+                                               "slot_24_answer_moved_to_unregistered_journal",
+                                               "all_answers_moved_to_unregistered_journal")))
         self.assertEqual(rows["none"]["pairs"], ["success"])
         self.assertEqual({c: d["pairs"] for c, d in rows.items() if c != "none"},
                          {c: ["unknown"] for c in rows if c != "none"})
         self.assertEqual(sorted(c for c, d in rows.items() if d["success_unverified"] == [True]),
-                         ["one_service_answer_removed", "service_answer_repeated_own_seq", "service_journal_removed"])
+                         ["all_answers_moved_to_unregistered_journal", "one_service_answer_removed",
+                          "service_answer_repeated_own_seq", "service_journal_removed",
+                          "service_registration_removed", "slot_24_answer_moved_to_unregistered_journal"])
 
     def test_synthetic_one_answer_skipped(self):
         j = build(service=False)
@@ -1927,6 +1931,82 @@ class Message31(unittest.TestCase):
         res = ev(j)
         self.assertEqual(kinds(res), ["service_answer"])
         self.assertEqual(res["service_confirmation"]["ok_requests_without_service_answer"], [ok[0]])
+
+
+class Message32(unittest.TestCase):
+    """Codex message 32: only a service the coordinator registered (role_hello) confirms an 'ok' answer;
+    answers in the journal of an unregistered service clock are counted separately and confirm nothing."""
+
+    W1 = STAND / "controls_run_v3" / "wire56-3300"
+
+    def setUp(self):
+        if not (self.W1 / "evaluation.json").is_file():
+            self.skipTest("stand/controls_run_v3/wire56-3300 is not present")
+        sys.path.insert(0, str(STAND))
+        import replay_faults_w1 as R
+        self.R = R
+        self.logs, _ = E.load_dir(self.W1)
+
+    def forged(self, case):
+        return E.evaluate_journals(self.R.forge(self.logs, case))
+
+    def test_unchanged_copy_is_a_confirmed_success(self):
+        res = E.evaluate_journals(json.loads(json.dumps(self.logs)))
+        sc_ = res["service_confirmation"]
+        self.assertEqual((pair(res)["pair_outcome"], sc_["status"], sc_["ok_requests_confirmed_once"],
+                          sc_["service_journals_unregistered"], sc_["answers_in_unregistered_journals"]),
+                         ("success", "each_ok_request_confirmed_once", 68, [], 0))
+
+    def test_registration_removed(self):
+        res = self.forged("service_registration_removed")
+        sc_ = res["service_confirmation"]
+        self.assertEqual(kinds(res), ["service_unregistered"])
+        self.assertEqual((sc_["status"], sc_["ok_requests_confirmed_once"], sc_["answers_in_unregistered_journals"]),
+                         ("service_unregistered", 0, 68))
+        self.assertEqual((pair(res)["pair_outcome"], pair(res)["success_unverified"]), ("unknown", True))
+
+    def test_slot_24_answer_in_an_unregistered_journal(self):
+        res = self.forged("slot_24_answer_moved_to_unregistered_journal")
+        sc_ = res["service_confirmation"]
+        (row,) = [r for k in self.logs if k.startswith("meter-") for r in self.logs[k] if r["seq"] == 49]
+        self.assertEqual(kinds(res), ["service_answer"])
+        self.assertEqual((sc_["ok_requests_confirmed_once"], sc_["answers_in_unregistered_journals"],
+                          sc_["ok_requests_answered_only_in_unregistered_journals"],
+                          sc_["service_journals_unregistered"]),
+                         (67, 1, [row["request_id"]], [self.R.UNREGISTERED_CLOCK]))
+        self.assertTrue(any("only in the journal of an unregistered service" in f["detail"]
+                            for f in res["integrity"]["failures"]))
+        self.assertEqual((pair(res)["pair_outcome"], pair(res)["success_unverified"]), ("unknown", True))
+
+    def test_all_answers_in_an_unregistered_journal(self):
+        res = self.forged("all_answers_moved_to_unregistered_journal")
+        sc_ = res["service_confirmation"]
+        self.assertEqual(kinds(res), ["service_answer"])
+        self.assertEqual((sc_["ok_requests_confirmed_once"], sc_["answers_in_unregistered_journals"],
+                          len(sc_["ok_requests_answered_only_in_unregistered_journals"])), (0, 68, 68))
+        self.assertEqual((pair(res)["pair_outcome"], pair(res)["success_unverified"]), ("unknown", True))
+
+    def test_foreign_copy_is_counted_apart_and_does_not_confirm(self):
+        logs = json.loads(json.dumps(self.logs))
+        (name,) = [k for k in logs if k.startswith("service-")]
+        svc = logs[name]
+        start = json.loads(json.dumps(next(r for r in svc if r["event"] == "start")))
+        answer = json.loads(json.dumps(next(r for r in svc if r["event"] == "answer")))
+        close = json.loads(json.dumps(next(r for r in svc if r["event"] == "close")))
+        foreign = [start, answer, close]
+        for n, r in enumerate(foreign, 1):
+            r["clock_id"], r["seq"] = self.R.UNREGISTERED_CLOCK, n
+        logs[self.R.UNREGISTERED_CLOCK + ".jsonl"] = foreign
+        res = E.evaluate_journals(logs)
+        sc_ = res["service_confirmation"]
+        self.assertEqual((sc_["ok_requests_confirmed_once"], sc_["answers_in_unregistered_journals"],
+                          sc_["ok_requests_answered_only_in_unregistered_journals"]), (68, 1, []))
+        self.assertEqual(pair(res)["pair_outcome"], "success")
+
+    def test_service_journals_are_listed_as_confirmation_journals(self):
+        res = E.evaluate_journals(json.loads(json.dumps(self.logs)))
+        self.assertNotIn("journals_context_only", res)
+        self.assertTrue(any(n.startswith("journals/service-") for n in res["journals_used_for_confirmation"]))
 
 
 if __name__ == "__main__":

@@ -306,15 +306,15 @@
    "sha256": "d3a5c9e5d63047423a6c0b17aa6c5007867d7656bcec9841e65858d5daa3d0cf"
   }
  ],
- "journals_context_only": [
-  "journals/client-716a0c47ece04fe3aa8b4c16807f392a.jsonl",
-  "journals/client-bf5feae3ded04b4d8215590c566d569d.jsonl",
-  "journals/service-3db9a9b3f21d.jsonl"
- ],
  "journals_used_by_rules": [
   "journals/coordinator.jsonl",
   "journals/recipient-752a6bd38e22.jsonl",
   "journals/meter-b7b2ba89dc0a.jsonl"
+ ],
+ "journals_used_for_confirmation": [
+  "journals/client-716a0c47ece04fe3aa8b4c16807f392a.jsonl",
+  "journals/client-bf5feae3ded04b4d8215590c566d569d.jsonl",
+  "journals/service-3db9a9b3f21d.jsonl"
  ],
  "mode": "wire56-3300",
  "mode_settings": {
@@ -489,12 +489,14 @@
   "recompute": "latency = answered_perf_ns - sent_perf_ns; class = exceeded if status != ok or latency - u > 100 ms, within if latency + u <= 100 ms, else indeterminate; violation = true/false/null for these classes. The recount always uses the recomputed values; a recorded latency_ns, class, violation or latency_uncertainty_ns that differs is an integrity failure",
   "restarts": "a successor start of a recipient clock (previous_clock_id) is explained iff the coordinator recorded restart_planned for that clock before its first role_hello of the successor. For an unexplained successor, negative outcomes (not_delivered) of tasks opened on that clock become unknown (reason code unexplained_successor) unless the break is localised for the task: the coordinator received, after its matched coverage_confirmed of the task, a reply from the same recipient clock (recipient_alive or role_hello) and no record of the task lies on another recipient clock. Records of one task on different recipient clocks give unknown (single_recipient_clock), also after a planned restart. Tasks on other clocks are not affected; recipient_clock_breaks lists per clock the successors, the tasks on the clock and the number of negative outcomes made unknown",
   "schema": "every record of every journal is checked against SCHEMA (common fields, event type known for its role, exact field set, field types); a refused record is never used by any rule and is an integrity failure (in the coordinator journal: the recount is refused)",
-  "service_confirmation": "a meter request answered 'ok' must have exactly one service answer with the same request_id (none or more than one: failure 'service_answer'); with no service journal, or without the journal of a service the coordinator met (role_hello), the meter's 'ok' answers are unconfirmed (failure 'service_journal_missing'). Both taint the meter journal. A pair that is a success only when these two checks are left out has success_unverified = true; its pair_outcome is the outcome with every check",
+  "service_confirmation": "a meter request answered 'ok' must have exactly one answer with the same request_id in the journals of REGISTERED services, i.e. service clocks the coordinator met in role_hello (none or more than one: failure 'service_answer'); answers in the journal of an unregistered service clock confirm nothing and are counted separately; with no service journal, or without the journal of a registered service, the 'ok' answers are unconfirmed (failure 'service_journal_missing'); service journals none of which is registered: failure 'service_unregistered'. Each taints the meter journal. A pair that is a success only when these checks are left out has success_unverified = true; its pair_outcome is the outcome with every check",
   "window": "a background send belongs to the load window of its block iff block_open.perf_ns <= sent_perf_ns < block_open.perf_ns + duration_ns, judged on the actual send (meter readings; the window is defined on them). The schedule is checked separately (scheduled_in_window = slot <= window_slots). The record type must follow the actual send (request iff inside); otherwise integrity failure and the record is kept apart. Sends outside the interval are kept as additional records and never enter the window totals: scheduled after the window (the tail slot) and 'planned in window, sent outside window' are listed separately; a planned request sent outside the window makes the planned norm unknown even if its answer was fast. A request sent inside the window counts in the window also if its answer arrives after the window end (the meter observes it until the answer or answer_timeout_ns and writes block_close after it; a request record after block_close is an integrity failure)"
  },
  "run_id": "b0365ae1917a4adf80c6dc9430b444a8",
  "service_confirmation": {
+  "answers_in_unregistered_journals": 0,
   "ok_requests": 68,
+  "ok_requests_answered_only_in_unregistered_journals": [],
   "ok_requests_confirmed_once": 68,
   "ok_requests_with_repeated_service_answer": [],
   "ok_requests_without_service_answer": [],
@@ -506,6 +508,7 @@
   "service_journals_present": [
    "service-3db9a9b3f21d"
   ],
+  "service_journals_unregistered": [],
   "status": "each_ok_request_confirmed_once"
  },
  "stray_records": [],
