@@ -105,6 +105,128 @@ class ApplicationTests(unittest.TestCase):
         for private in ('external-one', 'nonpublic-actor', 'op-first', 'journal-', 'host', 'epoch'):
             self.assertNotIn(private, json.dumps(result))
 
+    def test_sealed_withdrawal_between_delivery_and_use(self):
+        # Generate a separate sealed software fixture. Never amend the shared
+        # archive or pass a post-decision fact to the original observer.
+        a = self.archive = fixtures.AutonomyTests()
+        self.addCleanup(a.doCleanups)
+        a.prepare()
+        extend_fixture(a)
+        self.plan['plan_sha256'] = a.seals[0]
+        self.index.update(predictions_sha256=a.seals[3], receiver_sha256=a.seals[4])
+        forecast = (a.root / 'predictions.jsonl').read_bytes()
+        truth, inputs = a.read('truth.json'), a.read('observations.json')
+        index = a.read('primary_records.json')
+        prior = 'second-2-dispatch'
+        ref = 'withdrawn-at-delivery'
+        entry = inputs['online_evidence'][prior]
+        body = a.read(entry['observation_file'])
+        body.update(complete=False, asof_ns=19)
+        body['items'][0]['exclusive'] = False
+        digest = a.put(ref+'.json', body)
+        receipt = dict(a.read(entry['file']), evidence_id=ref, available_ns=20, observation_sha256=digest)
+        event = dict(entry, file=ref, observation_file=ref+'.json', sha256=a.put(ref, receipt))
+        truth['online_evidence'][ref] = inputs['online_evidence'][ref] = event
+        index['links'][ref] = ['raw-'+ref]
+        index['records']['raw-'+ref] = dict(index['records']['raw-'+prior], file=ref+'.json', sha256=digest)
+        a.put('primary_records.json', index)
+        a.put('observations.json', inputs)
+        manifest = a.read('manifest.json')
+        manifest['files_sha256']['truth.json'] = a.put('truth.json', truth)
+        a.put('manifest.json', manifest)
+        a.alternate_enrollment(a.read('roster.json'), a.read('delivery_policy.json'), a.read('receiver.json'))
+        result = self.score()
+        self.assertEqual(result['prior_status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(result['status'], 'criteria_not_met')
+        cell = result['application']['all']
+        self.assertEqual((cell['ticks'], cell['timely_correct'], cell['unsupported_used']), (7, 6, 1))
+        self.assertEqual((cell['prediction_exclusions'], cell['late']), (0, 0))
+        self.assertEqual(result['application']['first_tick_per_operation_phase']['q5']['timely_correct'], 0)
+        self.assertEqual((a.root / 'predictions.jsonl').read_bytes(), forecast)
+
+    def loss(self, *changes):
+        uses, _ = self.parse(self.records)
+        inputs = self.archive.read('observations.json')
+        events = dict(self.truth['online_evidence'])
+        for i, (prior, stamp, body) in enumerate(changes):
+            name = 'amended-event-' + str(i)
+            inputs['online_evidence'][name] = {}
+            events[name] = dict(events[prior], observation_file=name, available_ns=stamp,
+                                observation_sha256=self.archive.put(name, body))
+        lost = app._lost_support(self.archive.root, inputs, events, self.rows, uses)
+        return {(key[-1], tick) for key, tick in lost}
+
+    def test_withdrawal_prefix_is_strict_and_bound_to_one_task_and_version(self):
+        for task in ('first', 'second', 'control'):
+            for version in range(1, 4 if task == 'first' else 3):
+                tick = 10 * version
+                for src, field in [('dispatch', 'exclusive'), ('process', 'isolated')]:
+                    ref = f'{task}-{version}-{src}'
+                    body = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+                    body.update(asof_ns=tick-1, complete=False)
+                    body['items'][0][field] = False
+                    for when in (tick, tick+1, tick+2, 30):
+                        with self.subTest(task=task, tick=tick, src=src, stamp=when):
+                            expected = {(task, tick)} if when < tick+1 else set()
+                            self.assertEqual(self.loss((ref, when, body)), expected)
+
+    def test_later_restatement_cannot_remove_a_denial_or_transfer_a_page(self):
+        for ref, replacement in [('second-2-dispatch', {'exclusive':False}),
+                                 ('second-2-process', {'process':'another-run'}),
+                                 ('second-2-audit', {'part':2}),
+                                 ('second-sink-2', {'part':2}),
+                                 ('second-returned-2', {'part':2})]:
+            original = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            positive = (ref, 20, dict(original, asof_ns=20))
+            changed = dict(original, asof_ns=19, complete=False, items=[dict(original['items'][0], **replacement)])
+            negative = (ref, 20, changed)
+            with self.subTest(ref=ref):
+                self.assertEqual(self.loss(positive), set())
+                self.assertEqual(self.loss(negative, positive), {('second',20)})
+                self.assertEqual(self.loss(positive, negative), {('second',20)})
+                self.assertEqual(self.loss((ref, 20, dict(changed, items=[]))), set())
+
+    def test_complete_retraction_of_order_or_incident_anchor(self):
+        for task, channel in [('control','orders'), ('second','anchors')]:
+            ref = f'{task}-2-{channel}'
+            original = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            absent = dict(original, asof_ns=19, items=[])
+            self.assertEqual(self.loss((ref,20,dict(absent, complete=False))), set())
+            self.assertEqual(self.loss((ref,20,absent)), {(task,20)})
+
+    def test_partial_change_for_an_unrelated_ledger_root(self):
+        for ref, field in [('second-2-orders', 'ticket'), ('control-2-anchors', 'case_ref')]:
+            body = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            body.update(asof_ns=19, complete=False)
+            body['items'][0][field] = 'unrelated-amendment'
+            self.assertEqual(self.loss((ref,20,body)), set())
+
+    def test_missing_late_or_ambiguous_dispatch_cannot_support_use(self):
+        uses, _ = self.parse(self.records)
+        ref = 'second-2-dispatch'
+        inputs = self.archive.read('observations.json')
+        entry = self.truth['online_evidence'][ref]
+        original = self.archive.read(entry['observation_file'])
+        other = dict(original['items'][0], root='other-invocation')
+        for variant in ('missing', 'empty', 'partial', 'two', 'late'):
+            with self.subTest(variant=variant):
+                manifest = deepcopy(inputs)
+                events = dict(self.truth['online_evidence'])
+                body = deepcopy(original)
+                if variant == 'missing':
+                    del manifest['online_evidence'][ref]
+                elif variant == 'empty':
+                    body['items'] = []
+                elif variant == 'partial':
+                    body['complete'] = False
+                elif variant == 'two':
+                    body['items'].append(other)
+                events[ref] = dict(entry, observation_file='changed-origin',
+                                   observation_sha256=self.archive.put('changed-origin', body),
+                                   available_ns=20 if variant == 'late' else entry['available_ns'])
+                lost = app._lost_support(self.archive.root, manifest, events, self.rows, uses)
+                self.assertEqual({(key[-1], tick) for key, tick in lost}, {('second',20)})
+
     def test_sealed_impossible_windows_do_not_rewrite_predictions(self):
         forecasts = self.archive.root / 'predictions.jsonl'
         original = forecasts.read_bytes()

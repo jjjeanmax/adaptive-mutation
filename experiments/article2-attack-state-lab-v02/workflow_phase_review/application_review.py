@@ -2,6 +2,7 @@
 import argparse
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from dataclasses import replace
 import json
 from pathlib import Path
 import sys
@@ -10,12 +11,13 @@ from . import autonomy_review as base, external_gate, primary_records, task_assi
 from .evaluate import (PHASES, anchored, binding, load_archive, natural, parse,
                        pinned, require, roster_index)
 from .primary_records import normalize
+from .receipt_work import _batches
 from .task_changes import continuous_labels
 from .task_receiver import decision_digest
-from .task_lineage import AUDIT
-from .task_replay import COMPLETION, QUEUE
-from .task_secondary import RETURN_FIELDS, SECONDARY_RESULTS
-from .task_service import REQUEST, RESULT
+from .task_lineage import ANCHORS, AUDIT, CHANNELS, DISPATCH, ORDERS
+from .task_replay import COMPLETION, QUEUE, read_observation
+from .task_secondary import RETURN_FIELDS, SECONDARY_INPUTS, SECONDARY_RESULTS
+from .task_service import REQUEST, RESULT, ServiceFrames
 from .task_support import support_blocks
 
 PLAN = 'Lab02-application-plan/1'
@@ -168,8 +170,64 @@ def _records(root, plan, index, versions, predictions, receipts, fingerprints):
     return uses, windows
 
 
+def _lost_support(root, inputs, observations, predictions, uses):
+    """Check execution and page evidence available strictly before actual use.
+
+    /10 already verified ownership across tasks and the original predictions.
+    Each version keeps its own history. A late withdrawal for version one
+    cannot be applied to version two, or erased by a later positive repeat.
+    """
+    checks = defaultdict(lambda: defaultdict(list))
+    for slot, record in uses.items():
+        row = predictions[slot]
+        now = record['consumer_ns']
+        if (record['outcome'] == 'used' and not support_blocks(row)
+                and natural(row.get('valid_until_ns')) and now < row['valid_until_ns']):
+            claim = row['operation_binding']
+            identity = slot[0], claim['operation_version'], claim['operation_id']
+            checks[identity][now].append(slot)
+    events = defaultdict(list)
+    for ref in inputs['online_evidence']:
+        entry = observations[ref]
+        body = base._read(root, entry['observation_file'], entry['observation_sha256'])
+        if body['kind'] not in CHANNELS | SECONDARY_INPUTS:
+            continue
+        identity = _task(entry), body['operation_version'], body['operation_id']
+        if identity in checks:
+            stamp = entry['available_ns']
+            fact = read_observation(identity[0], inputs['sources'], True, ref, entry['source_id'],
+                                    body, stamp, measured_work=True)
+            events[identity].append((stamp, fact))
+
+    lost = set()
+    for identity, cutoffs in checks.items():
+        # A ledger is shared. Only rows for the actual invocation in the
+        # original decision can withdraw its support. The /10 gate already
+        # established one dispatch root per version, before the first tick.
+        first = min(slot for slots in cutoffs.values() for slot in slots)
+        dispatch = predictions[first]['lineage_evidence'][DISPATCH]
+        origin = next((f for _, f in events[identity] if f.evidence_id == dispatch), None)
+        if (origin is None or origin.kind != DISPATCH or not origin.frame.complete
+                or len(origin.frame.rows) != 1 or origin.available_ns >= first[1]):
+            lost.update(slot for slots in cutoffs.values() for slot in slots)
+            continue
+        invocation = origin.frame.rows[0][0]
+        history = ServiceFrames(with_files=True, secondary=True, linked=True)
+        for now, batch, _ in _batches(events[identity], cutoffs):
+            for _, fact in batch:
+                if fact.kind in (ORDERS, ANCHORS):
+                    rows = tuple(r for r in fact.frame.rows if r[0] == invocation)
+                    fact = replace(fact, frame=replace(fact.frame, rows=rows))
+                if not fact.frame.complete and not fact.frame.rows:
+                    continue
+                history.receive(fact)
+            if history.conflicts:
+                lost.update(cutoffs[now])
+    return lost
+
+
 def _outcome(slot, phase, stop, period, deadline, version, versions, predictions,
-             receipts, uses, windows):
+             receipts, uses, windows, *, lost_support=False):
     key, tick = slot
     cell = Counter(ticks=1)
     if (key, version) not in windows:
@@ -194,7 +252,7 @@ def _outcome(slot, phase, stop, period, deadline, version, versions, predictions
     cell['used'] += 1
     cell['used_exclusions'] += excluded
     cell['ambiguous_used'] += len(row['phases']) != 1
-    cell['unsupported_used'] += bool(support_blocks(row))
+    cell['unsupported_used'] += lost_support or bool(support_blocks(row))
     op = versions[key, version]
     claim = row.get('operation_binding')
     match = (record['operation_version'] == version and task_assignment.verified(row)
@@ -231,7 +289,8 @@ def _meets(cell):
             and 20 * (cell['prediction_exclusions'] + cell['missing_predictions']) <= cell['ticks'])
 
 
-def _measure(grids, truth, timeline, versions, membership, predictions, receipts, uses, windows, deadline):
+def _measure(grids, truth, timeline, versions, membership, predictions, receipts, uses, windows, deadline,
+             *, lost_support=frozenset()):
     intervals = defaultdict(list)
     for row in truth['intervals']:
         intervals[_task(row)].append((row['start_ns'], row['end_ns'], row['context'], row['phase'], False))
@@ -251,7 +310,7 @@ def _measure(grids, truth, timeline, versions, membership, predictions, receipts
                 version = bisect_right(starts, tick)
                 require(version and (key, version) in versions, 'no registration at labelled tick')
                 counts = _outcome((key, tick), phase, end, period, deadline, version, versions,
-                                  predictions, receipts, uses, windows)
+                                  predictions, receipts, uses, windows, lost_support=(key, tick) in lost_support)
                 total.update(counts)
                 all_ticks[phase].update(counts)
                 groups[membership[key], phase].update(counts)
@@ -316,8 +375,10 @@ def check(root, method, seals, review_sha256, link_sha256,
                             membership, plan)
     timeline, versions = _timelines(root, truth, grids)
     uses, windows = _records(root, plan, index['records'], versions, predictions, receipts, fingerprints)
+    inputs = base._read(root, 'observations.json', owner['observations_sha256'])
+    lost = _lost_support(root, inputs, truth['online_evidence'], predictions, uses)
     summary, complete, meets = _measure(grids, truth, timeline, versions, membership, predictions,
-                                        receipts, uses, windows, policy['deadline_ns'])
+                                        receipts, uses, windows, policy['deadline_ns'], lost_support=lost)
     require(summary['all']['ticks'] == previous['cohort_coverage']['jointly_labelled_ticks'],
             'different application denominator')
     result['application'] = summary
