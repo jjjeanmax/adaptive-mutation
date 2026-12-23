@@ -1,4 +1,4 @@
-"""Passive delegated-order diagnostic. Only a veto on an otherwise ordinary task."""
+"""Passive vetoes on execution identity and, for routine tasks, delegated authority."""
 from collections import defaultdict
 from dataclasses import dataclass
 import json
@@ -168,6 +168,14 @@ class DelegatedCohort(joint.Cohort):
         body = {k:v for k,v in b.items() if k != 'asof_ns'}
         self.claims[kind, op].setdefault(signature(body), ref)
         self.claims['leaf', b['leaf']].setdefault(op, ref)
+        # A partial control can disprove exclusivity before its task has any
+        # primary observations. A process instance is local to one epoch.
+        self.claims['root', b['root']].setdefault(op, ref)
+        self.claims['origin', op].setdefault(b['root'], ref)
+        if kind == USE:
+            self.claims['process', key[:3], b['process']].setdefault(op, ref)
+            call = (b['process'], b['tx'], b['client'], b['endpoint'], b['observed_ns'])
+            self.claims['usage', op].setdefault(call, ref)
         asset = (key[3], b['endpoint'], b['owner'], b['generation'])
         self.claims['generation', b['generation']].setdefault(asset, ref)
         if kind == GRANT:
@@ -175,8 +183,40 @@ class DelegatedCohort(joint.Cohort):
                 self.claims['edge', e['id']].setdefault((asset, signature(e)), ref)
                 self.claims['role', e['id']].setdefault(e is b['chain'][-1], ref)
 
+    def _conflicts(self, key):
+        observer = self.observers[key]
+        frames = observer.services.latest
+        runtime = frames[RUNTIME]
+        (root, (process, _, _)), = runtime.frame.rows
+        op = key, runtime.work_token, runtime.execution_version
+        for index in (('root', root), ('process', key[:3], process)):
+            for owner, ref in self.claims.get(index, {}).items():
+                if owner != op:
+                    yield ref
+        for origin, ref in self.claims.get(('origin', op), {}).items():
+            if origin != root:
+                yield ref
+        # A permission is not proof of actual use. A positive inventory
+        # report must agree with the recorded invocation even in an incident.
+        calls = dict(frames[REQUEST].frame.rows)
+        earliest = observer.register.latest.start_ns
+        latest = min((used for _, (used, *_) in frames[SECONDARY_RESULTS].frame.rows),
+                     default=runtime.start_ns)
+        uses = self.claims.get(('usage', op), {})
+        for (proc, tx, src, dst, when), ref in uses.items():
+            if (len(uses) > 1 or proc != process or set(calls) != {tx}
+                    or calls[tx][:2] != (src, dst) or not earliest <= when <= latest):
+                yield ref
+
     def _row(self, key, tick):
         result = super()._row(key, tick)
+        # Check the measured execution itself, even without a grant on this
+        # task. Run last to preserve any more specific serving-command veto.
+        if len(result['phases']) == 1:
+            foreign = set(self._conflicts(key))
+            if foreign:
+                result = joint.decision(key, tick, 'conflicting_delegation',
+                                        refs=foreign.union(result['evidence_ids']))
         result['observer_profile'] = PROFILE
         return result
 

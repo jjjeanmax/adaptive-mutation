@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
+      - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
       - "analyses/article_chain_20261221/outside_outcomes/actor43/**"
       - "analyses/article_chain_20261221/outside_outcomes/corescope43/**"
       - "analyses/article_chain_20261221/outside_outcomes/transfer42/**"
@@ -35,6 +37,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
+      - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
       - "analyses/article_chain_20261221/outside_outcomes/actor43/**"
       - "analyses/article_chain_20261221/outside_outcomes/corescope43/**"
       - "analyses/article_chain_20261221/outside_outcomes/transfer42/**"
@@ -210,7 +214,13 @@ jobs:
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
       - name: Check external event ordering and paired observation limits offline
         run: |
-          cd ../outside_outcomes/actor43
+          cd ../outside_outcomes/dispatch44
+          python -B -S -m unittest test_dispatch
+          python -B -S dispatch.py
+          cd ../attempts44
+          python -B -S -m unittest test_attempts44
+          python -B -S attempts44.py
+          cd ../actor43
           python -B -S -m unittest test_history
           python -B -S history.py
           cd ../corescope43

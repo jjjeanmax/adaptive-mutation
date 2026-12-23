@@ -55,6 +55,10 @@ For orders with an independent grant chain and a separate resource-use record,
 the [delegation diagnostic](workflow_phase_review/DELEGATION.md) checks whether
 an ordinary task actually stayed within the approved use.
 
+For a passive check of evidence changes during delivery, see
+[Handoff](workflow_phase_review/HANDOFF.md). Keep this diagnostic separate
+from the primary receipt audit and the blinded task scores.
+
 ## Check the installation
 
 Obtain the archive SHA-256 through a trusted channel, verify it before extracting, and compare METHOD.txt with the agreed Git commit. Internal SHA256SUMS detects damaged files but cannot establish who provided them. Use a separate working directory with Python 3.11 or later. Run the following in the extracted directory.
