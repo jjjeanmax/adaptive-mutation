@@ -2,6 +2,9 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/reuse68/**"
+      - "analyses/article_chain_20261221/commitment68/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_reservation.py"
       - "analyses/article_chain_20261221/prepared67/**"
       - "analyses/article_chain_20261221/PREPARATION67.md"
       - "analyses/article_chain_20261221/outside_outcomes/soc67/**"
@@ -64,6 +67,7 @@ jobs:
           python-version: "3.12"
       - name: Check examples and published counts without external data
         run: |
+          python -B -S -m unittest discover -s outside_outcomes/reuse68
           python -B -S -m unittest discover -s outside_outcomes/soc65
           python -B -S outside_outcomes/real65/verify.py
           python -B -S outside_outcomes/real66/verify.py
@@ -71,6 +75,8 @@ jobs:
           python -B -S outside_outcomes/soc67/thresholds.py
       - name: Verify the two computation environments and check delivery independently
         run: |
+          python -B -S -m unittest discover -s commitment68
+          python -B -S commitment68/audit68.py
           python -B -S -m unittest discover -s response67
           python -B -S response67/audit67.py
           python -B -S recount67.py --mode smoke
