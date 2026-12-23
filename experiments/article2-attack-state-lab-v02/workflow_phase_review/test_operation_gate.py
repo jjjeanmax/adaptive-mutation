@@ -5,8 +5,8 @@ import unittest
 from . import external_gate as gate, test_incident_gate, test_primary_records, test_task_lineage as v
 
 
-def _record(case, observer, ref, source, body):
-    stamp = body['asof_ns'] + 1
+def _record(case, observer, ref, source, body, *, available=None):
+    stamp = body['asof_ns'] + 1 if available is None else available
     name = ref + '.json'
     receipt = dict(profile='Lab02-task-observation-receipt/1', binding=body['binding'],
                    task_id=body['task_id'], source_id=source, evidence_id=ref, available_ns=stamp,
@@ -28,7 +28,13 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
             # decision but already present at the original receipt at 11.
             empty = dict(identity, source_id='queue', kind='task_queue_snapshot',
                          asof_ns=9, complete=True, items=[])
-            _record(case, observer, 'empty-at-receipt', 'queue', empty)
+            changes = [('empty-at-receipt', empty)]
+            if in_transit in ('partial_last','partial_first'):
+                changes.append(('partial-later',dict(empty,asof_ns=10,complete=False)))
+                if in_transit == 'partial_first':
+                    changes.reverse()
+            for ref,body in changes:
+                _record(case, observer, ref, 'queue', body, available=10)
         ordered = task == 'control' and not (wrong and version == 2)
         context_source = v.flow.ORDINARY if ordered else v.flow.INCIDENT
         stream = v.flow.stream(action, version, context=context_source, key=key)
@@ -194,6 +200,21 @@ class OperationGateTests(unittest.TestCase):
         self.assertEqual(ordinary['current_correct_count_bounds'], [2, 3])
         self.assertEqual(audit['failed'], [])
         self.assertIn('operations:same_use_q0:q5:current_correct', audit['unresolved'])
+
+    def test_later_partial_cannot_erase_confirmed_retirement(self):
+        baseline = self.trial(gate.OPERATION_PROFILE, in_transit=True).score()
+        for order in ('partial_last', 'partial_first'):
+            with self.subTest(order=order):
+                trial = self.trial(gate.OPERATION_PROFILE, in_transit=order)
+                report = trial.score()
+                self.assertEqual(report['status'], 'not_evaluable')
+                self.assertIn('operations:work_changed_before_receipt', report['missing'])
+                self.assertEqual(report['per_phase'], baseline['per_phase'])
+                self.assertEqual(report['operation_validation']['work_disagreements'], 1)
+                original = next(row for row in trial.case.rows
+                                if row['task_id']=='second' and row['tick_ns']==10)
+                self.assertEqual(original['phases'], ['q5'])
+                self.assertFalse(set(original['evidence_ids']) & {'partial-later','empty-at-receipt'})
 
     def test_receipt_contradiction_blocks_approval_without_rewriting_prediction(self):
         old = self.trial(gate.INCIDENT_PROFILE, in_transit=True).score()

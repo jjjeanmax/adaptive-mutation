@@ -137,6 +137,17 @@ def match(calls, returns, zones, *, assets=None, scope=None, start=None):
     return sorted(phases)
 
 
+def invocation_conflicts(queue, token, start, *, file_use=None):
+    """A job-specific token cannot predate registration or change service kind.
+
+    Check positive facts even on partial cuts. A different old job may
+    legitimately have used this queue before the current registration.
+    """
+    return {ref for stamp,(census,ref) in queue.history.items()
+            if (stamp < start or file_use is False)
+            and any(item[0] == token for item in census.items)}
+
+
 def return_conflicts(queue, token, start, returns):
     """A received page has already left the queue, but a sent page may still be in transit.
 
@@ -381,6 +392,13 @@ class ServiceFrames:
                        service_status='conflict', work_evidence_used=False, valid_until_ns=None,
                        evidence_ids=sorted(set(row['evidence_ids']) | self.uncertain_versions[version]))
             return
+        if self.linked:
+            early = invocation_conflicts(queue, receipt.work_token, latest.start_ns)
+            if early:
+                row.update(reason='queue_before_registration', service_status='conflict',
+                           phases=list(PHASES), work_evidence_used=False, valid_until_ns=None,
+                           evidence_ids=sorted(set(row['evidence_ids']) | early))
+                return
         frames = list(self.latest.values())
         if (len(frames) != len(self.inputs) or any(
                 item.execution_version != version or item.work_token != receipt.work_token
@@ -433,6 +451,13 @@ class ServiceFrames:
                                     return
                 elif returns or results or any(p in FILE_CODES for p in candidates):
                     candidates = []
+                elif self.linked and candidates:
+                    prior = invocation_conflicts(queue,receipt.work_token,latest.start_ns,file_use=False)
+                    if prior:
+                        row.update(reason='queue_service_disagreement', service_status='conflict',
+                                   phases=list(PHASES), work_evidence_used=False, valid_until_ns=None,
+                                   evidence_ids=sorted(set(row['evidence_ids']) | prior))
+                        return
             elif any(p in FILE_CODES for p in candidates):
                 if (len(candidates) != 1 or len(items) != 1 or items[0][:3] !=
                         (receipt.work_token, FILE_CODES[candidates[0]], TARGET_DEPTH)):

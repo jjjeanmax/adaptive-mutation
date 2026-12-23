@@ -7,6 +7,19 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_intermediate_manifest_and_bad_reconstruction(self):
+        manifest = json.loads((h.HERE.parent/'binding37'/'observed'/'code.json').read_bytes())
+        name = 'workflow_phase_review/task_service.py'
+        raw = (h.LAB/name).read_bytes().replace(b'\r\n',b'\n')
+        middle = h.at_49f0589({name:raw})[name]
+        self.assertEqual(sha256(middle).hexdigest(),manifest[name])
+        self.assertNotEqual(middle,h.original(name,raw))
+        with self.assertRaises(ValueError):
+            h.at_49f0589({name:raw+b' '})
+        with patch.dict(h.INTERMEDIATE[name],edits=[]):
+            with self.assertRaises(ValueError):
+                h.at_49f0589({name:raw})
+
     def test_exact_sources_and_no_change_to_live_files(self):
         manifest = json.loads((h.HERE/'observed'/'code.json').read_bytes())
         current = {name:(h.LAB/name).read_bytes().replace(b'\r\n',b'\n') for name in h.DELTAS}

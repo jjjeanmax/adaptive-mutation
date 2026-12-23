@@ -12,12 +12,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LAB = HERE.parents[3]/'experiments'/'article2-attack-state-lab-v02'
 DELTAS = json.loads((HERE/'source_4ec7204.json').read_bytes())
+INTERMEDIATE = json.loads((HERE/'source_49f0589.json').read_bytes())
 
 
-def original(name, raw):
-    if name not in DELTAS:
+def _rewind(deltas, name, raw):
+    if name not in deltas:
         return raw
-    spec = DELTAS[name]
+    spec = deltas[name]
     if sha256(raw).hexdigest() != spec['current']:
         raise ValueError(f'unregistered replay code: {name}')
     lines = raw.decode('utf-8').splitlines(keepends=True)
@@ -27,6 +28,15 @@ def original(name, raw):
     if sha256(source).hexdigest() != spec['original']:
         raise ValueError(f'wrong historical bytes: {name}')
     return source
+
+
+def at_49f0589(files):
+    """Source bytes for the obligation36 and binding37 studies."""
+    return {name:_rewind(INTERMEDIATE,name,raw) for name,raw in files.items()}
+
+
+def original(name, raw):
+    return _rewind(DELTAS,name,_rewind(INTERMEDIATE,name,raw))
 
 
 def collected_sources(files):

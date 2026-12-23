@@ -8,6 +8,7 @@ from statistics import median
 
 from adapter import AGE, BASE, CONDITIONS, PHASES, RULES, SOURCES, apply, decide, levels, wire
 from transfer import pins
+from source_history import at_49f0589
 
 
 SEALS = {
@@ -37,7 +38,7 @@ def read(node, *, base=BASE, seals=SEALS, sources_for_run=pins, modes=CONDITIONS
     for f,sha in index.items():
         check(digest((root/f).read_bytes())==sha, f)
     sources = json.loads((root/'code.json').read_bytes())
-    current = sources_for_run()
+    current = at_49f0589(sources_for_run())
     for f,sha in sources.items():
         check(f in current and digest(current[f])==sha, 'producer '+f)
     schedule = json.loads((root/'schedule.json').read_bytes())

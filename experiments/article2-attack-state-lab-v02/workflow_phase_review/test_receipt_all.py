@@ -8,6 +8,48 @@ from .receipt_work import _at_receipt, _origin
 
 
 class AllPhaseReceiptTests(unittest.TestCase):
+    def test_confirmed_contradiction_survives_partial_or_empty_snapshot(self):
+        for phase in v.PHASES:
+            initial, refresh = cuts.cuts(phase)
+            original = next(e for e in refresh if e['source_id']=='queue')
+            file_use = bool(original['body']['items'])
+            token = initial[0]['body']['operation_id']
+            item = dict(operation_id=token,resource_kind='file',admitted_units=3,remaining_units=2)
+            original['body'].update(asof_ns=9, items=[] if file_use else [item])
+            expected = 'operation_absent' if file_use else 'changed_support'
+            for full in (False,True):
+                last = deepcopy(original)
+                last.update(evidence_id='last')
+                last['body'].update(asof_ns=10,complete=full,items=[])
+                for order in ([last,original],[original,last]):
+                    with self.subTest(phase=phase,full=full,first=order[0]['evidence_id']):
+                        result = cuts.audit_report(initial,order,check_service_conflicts=True)
+                        self.assertEqual(result['outcomes'],{expected:1})
+                        self.assertEqual(result['observed_disagreements'],1)
+                        self.assertEqual(result['supported_at_tick'],1)
+
+    def test_partial_absence_and_evidence_at_receipt_do_not_prove_retirement(self):
+        for phase in v.PHASES:
+            initial, refresh = cuts.cuts(phase)
+            prior = next(e for e in refresh if e['source_id']=='queue')
+            prior['body'].update(asof_ns=10,items=[],complete=False)
+            late = deepcopy(prior)
+            late.update(evidence_id='at-receipt')
+            late['body'].update(asof_ns=11,complete=True)
+            stats = cuts.audit_report(initial,[prior],[([late],13)],check_service_conflicts=True)
+            self.assertEqual(stats['outcomes'],{'unverified_snapshot':1})
+            self.assertEqual(stats['observed_disagreements'],0)
+
+    def test_late_receipt_of_early_work_cannot_restore_an_old_claim(self):
+        for phase in ('q0','q3','q5'):
+            initial, refresh = cuts.cuts(phase)
+            earlier = next(e for e in refresh if e['source_id']=='queue')
+            earlier['body'].update(asof_ns=0,complete=False)
+            for arrival,expected in ((12,'changed_support'),(13,'no_post_tick_snapshot')):
+                stats = cuts.audit_report(initial,[],[([earlier],arrival)],check_service_conflicts=True)
+                self.assertEqual(stats['outcomes'],{expected:1})
+                self.assertEqual(stats['supported_at_tick'],1)
+
     def report(self, phase, *, changed='store', stamp=9, profile=gate.OPERATION_PROFILE):
         trial = g.test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)

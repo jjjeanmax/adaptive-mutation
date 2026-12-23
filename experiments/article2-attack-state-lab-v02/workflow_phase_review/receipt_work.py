@@ -17,6 +17,7 @@ from .task_assignment import EXECUTION, OPERATION, unclassified_digest
 from .task_replay import (QUEUE, PairedWorkSnapshots, QueueCensus, TaskPhaseObserver,
                           read_observation, source_alias)
 from .task_secondary import SECONDARY_INPUTS, SECONDARY_REASON
+from .task_service import invocation_conflicts
 from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
 
@@ -177,12 +178,21 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
                                        'conflicting_execution', 'overlapping_execution')
             or view.get('lineage_status') == 'conflict'):
         return 'changed_support'
+    file_use = phase in WORK_PHASES or 'secondary_code' in row
+    if check_service_conflicts and row.get('lineage_mode'):
+        # A later partial or empty census must not clear earlier proof of
+        # retirement or a conflicting observation of this same token.
+        if invocation_conflicts(queue,token,row['operation_binding']['asof_ns'],file_use=file_use):
+            return 'changed_support'
+        if file_use and token in queue.retired:
+            if queue.census.items and queue.census.complete:
+                return 'operation_changed'
+            return 'operation_absent'
     if (view['queue_status'] != 'complete_census' or not isinstance(queue.census, QueueCensus)
             or not queue.census.complete or queue.end <= view['tick_ns']):
         return 'unverified_snapshot'
     items = queue.census.items
     secondary = row.get('reason') == SECONDARY_REASON or phase not in WORK_PHASES
-    file_use = phase in WORK_PHASES or 'secondary_code' in row
     if file_use:
         if not items:
             return 'operation_absent'

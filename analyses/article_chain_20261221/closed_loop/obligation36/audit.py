@@ -8,6 +8,7 @@ from statistics import median
 
 from adapter import AGE, BASE, CONDITIONS, RULES, PHASES, decide, usable, wire, levels
 from transfer import pins
+from source_history import at_49f0589
 
 SEALS = {
     'observed': ('3cd1949e319f19650aabd87b5f0d72a377e72498fa46cc8152aa306c59e4cdb2',
@@ -36,7 +37,7 @@ def archives(name, *, base=BASE, seals=SEALS, sources=pins):
     for file, value in index.items():
         check(digest((path/file).read_bytes()) == value, file)
     code = json.loads((path/'code.json').read_bytes())
-    actual = sources()
+    actual = at_49f0589(sources())
     for file, value in code.items():
         check(file in actual and digest(actual[file]) == value, 'producer ' + file)
     schedule = json.loads((path/'schedule.json').read_bytes())
