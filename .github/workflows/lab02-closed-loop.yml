@@ -4,6 +4,8 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/outside_outcomes/prefix47/**"
+      - "analyses/article_chain_20261221/outside_outcomes/independent47/**"
       - "analyses/article_chain_20261221/posting46/**"
       - "analyses/article_chain_20261221/outside_outcomes/recipient46/**"
       - "analyses/article_chain_20261221/outside_outcomes/offer46/**"
@@ -47,6 +49,8 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/outside_outcomes/prefix47/**"
+      - "analyses/article_chain_20261221/outside_outcomes/independent47/**"
       - "analyses/article_chain_20261221/posting46/**"
       - "analyses/article_chain_20261221/outside_outcomes/recipient46/**"
       - "analyses/article_chain_20261221/outside_outcomes/offer46/**"
@@ -228,6 +232,16 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Compare timing and the assignment prefixes of published observations
+        run: |
+          cd ../outside_outcomes/prefix47
+          python -B -S -m unittest discover
+          python -B -S assignment.py
+          python -B -S warden.py
+          python -B -S horizon.py
+          cd ../independent47
+          python -B -S -m unittest discover
+          python -B -S independent47.py
       - name: Compare original obligations with reservations and committed outcomes
         run: |
           cd ../posting46
