@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/pokegent36/**"
       - "analyses/article_chain_20261221/outside_outcomes/change35/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_*.py"
       - "analyses/article_chain_20261221/outside_outcomes/troubadour34/**"
@@ -24,6 +25,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/pokegent36/**"
       - "analyses/article_chain_20261221/outside_outcomes/change35/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_*.py"
       - "analyses/article_chain_20261221/outside_outcomes/troubadour34/**"
@@ -172,6 +174,17 @@ jobs:
           python -B -S -m unittest test_change
           python -B -S signals.py
           python -B -S check.py
+      - name: Check both writes, observation limits and the public review controls
+        run: |
+          cd obligation36
+          python -B -S -m unittest test_audit
+          python -B -S audit.py
+          python -B -S bounds.py
+          cd ../../outside_outcomes/pokegent36
+          python -B -S -m unittest test_pokegent
+          python -B -S pokegent.py
+          cd ../../../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_redemption
       - name: Check kernel sender attribution, effects and process delivery
         run: |
           cd sender
