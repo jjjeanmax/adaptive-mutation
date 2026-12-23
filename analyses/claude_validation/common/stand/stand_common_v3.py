@@ -51,7 +51,7 @@ import time
 from pathlib import Path
 
 LOCAL_HOST = "127.0.0.1"
-FORMAT = "stand-v3.1"
+FORMAT = "stand-v3.2"
 MODES = {"controls-3500": 3500, "wire56-3300": 3300}
 # controls-3500: rehearsal of the controls; wire56-3300: the settings fixed for the joint series
 # (message 28): load window 3300 ms from block_open of the meter, deadline 3000 ms from the open of

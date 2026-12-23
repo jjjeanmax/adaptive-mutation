@@ -32,9 +32,11 @@ Sequence of one block: clients READY -> 'block' to the meter -> readiness reply 
 -> the two opens (open_sent, open_confirmed with the five coordinates, clock_id, open_mono_ns)
 -> GO -> await_coverage per task (coverage_confirmed or coverage_unconfirmed) -> session_check to
 the meter (is its window still open, after both confirmations?) -> await_block_end
-(meter_session_end).  After the session check the coordinator asks the recipient for 'hello'
-(recipient_alive): a reply from the same recipient clock shows that this recipient process
-served beyond the coverage of both deadlines (used to localise a later break of that clock).
+(meter_session_end).  After the session check the coordinator sends the recipient a liveness probe
+with a fresh probe_id (alive_sent, alive_reply; v3.2, Codex message 34): only a reply of the same
+recipient clock with that probe_id, matching the recipient's own alive_probe record written after
+its deadline_covered record, shows that this process served beyond the coverage of both deadlines
+(used to localise a later break of that clock).
 The recount judges the overlap of load and task only from this causal order; no reading of one
 host's clock is compared with another host's.
 
@@ -57,6 +59,7 @@ import signal
 import subprocess
 import sys
 import threading
+import uuid
 import time
 from pathlib import Path
 
@@ -466,13 +469,20 @@ class Coordinator:
         self.j.write("session_check_reply", reply_status=(r or {}).get("status"), run_id=rid0, block=name,
                      meter_clock_id=(r or {}).get("clock_id"), check_seq=(r or {}).get("check_seq"),
                      in_window=(r or {}).get("in_window"))
-        # 4. is the recipient that confirmed the coverage still the serving process?
+        # 4. causal liveness check (Codex message 34): after both coverage confirmations, a probe with a fresh
+        # probe_id; only the same recipient clock answering with this probe_id shows that the process that
+        # confirmed the coverage was alive after it. A hello or an old reply does not.
+        probe_id = uuid.uuid4().hex
+        self.j.write("alive_sent", run_id=rid0, block=name, probe_id=probe_id)
         try:
-            r = self.call("recipient", {"type": "hello"}, timeout=2.0)
-            alive = {"reply_status": (r or {}).get("status"), "recipient_clock_id": (r or {}).get("clock_id")}
+            r = self.call("recipient", {"type": "alive", "run_id": rid0, "block": name, "probe_id": probe_id},
+                          timeout=2.0)
+            alive = {"reply_status": (r or {}).get("status"), "recipient_clock_id": (r or {}).get("clock_id"),
+                     "probe_id": (r or {}).get("probe_id"), "alive_seq": (r or {}).get("alive_seq")}
         except OSError as exc:
-            alive = {"reply_status": f"connection:{type(exc).__name__}", "recipient_clock_id": None}
-        self.j.write("recipient_alive", run_id=rid0, block=name, **alive)
+            alive = {"reply_status": f"connection:{type(exc).__name__}", "recipient_clock_id": None,
+                     "probe_id": None, "alive_seq": None}
+        self.j.write("alive_reply", run_id=rid0, block=name, **alive)
         for p in clients:
             p.wait(timeout=60)
         r = self.call("meter", {"type": "await_block_end", "run_id": rid0, "block": name,
@@ -541,7 +551,7 @@ def main(argv=None) -> int:
     ap.add_argument("--placement", help="remote mode: coordinator=LABEL,recipient=LABEL,meter=LABEL,service=LABEL "
                                         "(or STAND_PLACEMENT); host labels, never addresses")
     a = ap.parse_args(argv)
-    out = Path(a.evidence_dir)
+    out = Path(a.evidence_dir).resolve()   # the nodes run in this directory; a relative path would point elsewhere
     if out.exists():
         print(f"REFUSED: evidence directory exists: {out.name}", file=sys.stderr)
         return 2

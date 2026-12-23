@@ -1221,8 +1221,13 @@ class Marks31(unittest.TestCase):
                          ["status ok without request_line_perf_ns"])
 
     def test_complete_event_lists(self):
+        # stand-v3.2 (Codex message 34): the recipient records the coordinator's liveness probe; stand-v3.1 does not
         self.assertEqual(set(E.SCHEMA["recipient"]), {"start", "open", "refusal", "renewal", "part", "probe", "reject",
-                                                      "heartbeat", "deadline_covered", "close"})
+                                                      "heartbeat", "deadline_covered", "alive_probe", "close"})
+        self.assertEqual(set(E.SCHEMA_V31["recipient"]), set(E.SCHEMA["recipient"]) - {"alive_probe"})
+        self.assertEqual(set(E.SCHEMA["coordinator"]) - set(E.SCHEMA_V31["coordinator"]), {"alive_sent", "alive_reply"})
+        self.assertEqual(set(E.SCHEMA_V31["coordinator"]) - set(E.SCHEMA["coordinator"]), {"recipient_alive"})
+        self.assertEqual(E.FORMATS, ("stand-v3.1", "stand-v3.2"))
         self.assertEqual(set(E.SCHEMA["meter"]), {"start", "block_open", "request", "request_outside_window",
                                                   "send_delay_set", "session_check", "block_close", "reject", "close"})
         self.assertEqual(set(E.SCHEMA["service"]), {"start", "delay_set", "answer", "close"})
@@ -1300,6 +1305,33 @@ def add_successor(j, prev="recipient-r", clock="recipient-s"):
 
 HELLO_S = {"node_role": "recipient", "node_clock_id": "recipient-s", "python": "3.12.3", "node_mode": MODE,
            "perf_resolution_ns": 1, "monotonic_resolution_ns": 1, "host_label": SC.LOOPBACK_LABEL}
+PROBE, OLD_PROBE, OTHER_BLOCK = h("probe"), h("old probe"), h("previous block")
+
+
+def recipient_append(j, clock, fields):
+    """Append a record to a recipient journal (before its close record, if any); returns its seq."""
+    rj = j[f"{clock}.jsonl"]
+    at = len(rj) - 1 if rj[-1]["event"] == "close" else len(rj)
+    prev = rj[at - 1]
+    t = prev["perf_ns"] + MS
+    rec = {"role": "recipient", "clock_id": clock, "seq": prev["seq"] + 1, "perf_ns": t, "mono_ns": t,
+           "wall_utc_ns": 1_800_000_000_000_000_000 + t, "mode": prev["mode"], **fields}
+    rj.insert(at, rec)
+    for n, r in enumerate(rj[at + 1:], rec["seq"] + 1):
+        r["seq"] = n
+    return rec["seq"]
+
+
+def add_alive(j, *, sent_after="session_check_reply", clock="recipient-r", reply_probe=PROBE, record=True,
+              record_probe=PROBE, record_block=BLK, status=200, alive_seq=None):
+    """v3.2 liveness (Codex message 34): alive_sent with PROBE after `sent_after`, alive_reply after the session check
+    reply; the recipient's own alive_probe record appended to `clock` unless record is False."""
+    seq = recipient_append(j, clock, {"event": "alive_probe", "run_id": RUN, "block": record_block,
+                                      "probe_id": record_probe}) if record else None
+    coord_insert(j, sent_after, "alive_sent", {"run_id": RUN, "block": BLK, "probe_id": PROBE})
+    coord_insert(j, "session_check_reply" if sent_after != "session_check_reply" else "alive_sent", "alive_reply",
+                 {"run_id": RUN, "block": BLK, "reply_status": status, "recipient_clock_id": clock,
+                  "probe_id": reply_probe, "alive_seq": alive_seq if alive_seq is not None else seq})
 
 
 class Restart31(unittest.TestCase):
@@ -1321,8 +1353,7 @@ class Restart31(unittest.TestCase):
     def test_break_localised_by_a_later_reply_of_the_same_clock(self):
         j = build()
         add_successor(j)
-        coord_insert(j, "session_check_reply", "recipient_alive",
-                     {"run_id": RUN, "block": BLK, "reply_status": 200, "recipient_clock_id": "recipient-r"})
+        add_alive(j)
         res = ev(j)
         a = task(res, "additional")
         self.assertEqual((a["outcome"], a["break_localised"]), ("not_delivered", True))
@@ -1334,8 +1365,7 @@ class Restart31(unittest.TestCase):
             with self.subTest(after=after, clock=clock):
                 j = build()
                 add_successor(j)
-                coord_insert(j, after, "recipient_alive",
-                             {"run_id": RUN, "block": BLK, "reply_status": 200, "recipient_clock_id": clock})
+                add_alive(j, sent_after=after, clock=clock)
                 a = task(ev(j), "additional")
                 self.assertEqual((a["outcome"], a["reason_code"]), ("unknown", "unexplained_successor"))
 
@@ -1369,6 +1399,137 @@ class Restart31(unittest.TestCase):
         coord_insert(j, "restart_planned", "role_hello", HELLO_S)
         a = task(ev(j), "additional")
         self.assertEqual((a["outcome"], a["failed_conditions"]), ("unknown", ["single_recipient_clock"]))
+
+
+class Alive34(unittest.TestCase):
+    """Codex message 34: a break is localised only by a fresh probe after the coverage confirmation, answered by the
+    same recipient clock with that probe_id and recorded by the recipient after its deadline_covered record. A late
+    hello, a delayed old reply and a reply repeated from another block do not localise."""
+
+    def outcome(self, j):
+        a = task(ev(j), "additional")
+        return a["outcome"], a["break_localised"]
+
+    def test_fresh_probe_localises(self):
+        j = build()
+        add_successor(j)
+        add_alive(j)
+        self.assertEqual(self.outcome(j), ("not_delivered", True))
+
+    def test_late_hello_of_the_same_clock_does_not_localise(self):
+        j = build()
+        add_successor(j)
+        coord_insert(j, "session_check_reply", "role_hello", {**HELLO_S, "node_clock_id": "recipient-r"})
+        self.assertEqual(self.outcome(j), ("unknown", False))
+
+    def test_delayed_reply_to_a_probe_sent_before_coverage(self):
+        j = build()
+        add_successor(j)
+        add_alive(j, sent_after="clients_go")          # probe sent before coverage_confirmed, reply recorded after it
+        res = ev(j)
+        self.assertEqual(kinds(res), [])
+        self.assertEqual((task(res, "additional")["outcome"], task(res, "additional")["break_localised"]),
+                         ("unknown", False))
+
+    def test_reply_repeated_from_another_block(self):
+        j = build()
+        add_successor(j)
+        add_alive(j, reply_probe=OLD_PROBE, record_probe=OLD_PROBE, record_block=OTHER_BLOCK)
+        res = ev(j)
+        self.assertEqual(kinds(res), ["liveness"])
+        self.assertEqual(task(res, "additional")["outcome"], "unknown")
+        self.assertFalse(task(res, "additional")["break_localised"])
+
+    def test_reply_of_the_successor_clock(self):
+        j = build()
+        add_successor(j)
+        add_alive(j, clock="recipient-s")
+        self.assertEqual(self.outcome(j), ("unknown", False))
+
+    def test_reply_without_the_recipient_record(self):
+        j = build()
+        add_successor(j)
+        add_alive(j, record=False, alive_seq=99)
+        res = ev(j)
+        self.assertEqual(kinds(res), ["liveness"])
+        self.assertEqual(task(res, "additional")["outcome"], "unknown")
+
+    def test_no_successor_no_check_needed(self):
+        j = build()
+        add_alive(j)
+        res = ev(j)
+        self.assertTrue(res["integrity"]["accepted"])
+        self.assertEqual(task(res, "additional")["outcome"], "not_delivered")
+
+
+class StoredV32(unittest.TestCase):
+    """The live run of version 3.2 (controls_run_v32/controls-3500, C1-C7): recount, the liveness links, and two
+    controls of message 34 on copies: a reply repeated from the previous block and a reply in the name of the
+    predecessor clock without its record."""
+
+    RUN = STAND / "controls_run_v32" / "controls-3500"
+
+    def setUp(self):
+        if not (self.RUN / "evaluation.json").is_file():
+            self.skipTest("stand/controls_run_v32/controls-3500 is not present")
+        self.logs, _ = E.load_dir(self.RUN)
+        co = self.logs["coordinator.jsonl"]
+        self.block_of = {r["control"]: r["block"] for r in co if r["event"] == "declare_block"}
+
+    def copy(self):
+        return json.loads(json.dumps(self.logs))
+
+    def test_recount_reproduces_the_stored_evaluation(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "ev.json"
+            r = subprocess.run(PY + [str(STAND / "evaluate_v3.py"), str(self.RUN), "--out", str(out)],
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+            self.assertEqual(out.read_bytes(), (self.RUN / "evaluation.json").read_bytes())
+
+    def test_every_answered_probe_is_linked_after_coverage(self):
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        sent = {r["block"]: r for r in co if r["event"] == "alive_sent"}
+        recs = {rows[0]["clock_id"]: {r["seq"]: r for r in rows} for k, rows in logs.items() if k.startswith("recipient-")}
+        linked = []
+        for r in co:
+            if r["event"] != "alive_reply" or r["reply_status"] != 200:
+                continue
+            probe = recs[r["recipient_clock_id"]][r["alive_seq"]]
+            covered = [x["seq"] for x in recs[r["recipient_clock_id"]].values()
+                       if x["event"] == "deadline_covered" and x["block"] == r["block"]]
+            self.assertEqual((probe["event"], probe["probe_id"], probe["block"]),
+                             ("alive_probe", sent[r["block"]]["probe_id"], r["block"]))
+            self.assertTrue(all(c < probe["seq"] for c in covered))
+            linked.append(r["block"])
+        self.assertEqual(len(linked), 6)                 # C2: the recipient did not answer
+        res = E.evaluate_journals(logs)
+        self.assertEqual((res["journal_format"], res["integrity"]["accepted"]), ("stand-v3.2", True))
+
+    def test_reply_repeated_from_the_previous_block(self):
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        c6 = next(r for r in co if r["event"] == "alive_reply" and r["block"] == self.block_of["C6"])
+        c7 = next(r for r in co if r["event"] == "alive_reply" and r["block"] == self.block_of["C7"])
+        c7.update(probe_id=c6["probe_id"], alive_seq=c6["alive_seq"], recipient_clock_id=c6["recipient_clock_id"])
+        res = E.evaluate_journals(logs)
+        self.assertIn("liveness", kinds(res))
+        add = next(t for t in res["tasks"] if t["control"] == "C7" and t["side"] == "additional")
+        self.assertEqual((add["outcome"], add["break_localised"]), ("unknown", False))
+
+    def test_reply_in_the_name_of_the_predecessor_without_its_record(self):
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        c7 = next(r for r in co if r["event"] == "alive_reply" and r["block"] == self.block_of["C7"])
+        res0 = E.evaluate_journals(self.copy())
+        (brk,) = [b for b in res0["recipient_clock_breaks"] if b["reason_code"] == "unexplained_successor"]
+        c7["recipient_clock_id"] = brk["clock_id"]
+        res = E.evaluate_journals(logs)
+        self.assertIn("liveness", kinds(res))
+        add = next(t for t in res["tasks"] if t["control"] == "C7" and t["side"] == "additional")
+        self.assertFalse(add["break_localised"])
+        self.assertEqual(add["outcome"], "unknown")
 
 
 class Rule4V31(unittest.TestCase):

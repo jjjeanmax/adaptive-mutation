@@ -69,7 +69,7 @@ CONFIRMATION_ROLES = ("client", "service")
 NEG_CONDITIONS = ("journal_integrity", "open_confirmation", "coverage_to_deadline", "marks_bound",
                   "continuity_250ms", "write_channel", "no_unexplained_restart", "single_recipient_clock",
                   "content_integrity")
-VERSION = "stand-v3.1"
+VERSION = "stand-v3.2"
 ROLE_RU = {"recipient": "получатель", "meter": "измеритель", "service": "тестовая служба",
            "coordinator": "координатор и клиенты"}
 
@@ -180,9 +180,14 @@ RULES = {
     "restarts": "a successor start of a recipient clock (previous_clock_id) is explained iff the coordinator recorded "
                 "restart_planned for that clock before its first role_hello of the successor. For an unexplained "
                 "successor, negative outcomes (not_delivered) of tasks opened on that clock become unknown (reason "
-                "code unexplained_successor) unless the break is localised for the task: the coordinator received, "
-                "after its matched coverage_confirmed of the task, a reply from the same recipient clock "
-                "(recipient_alive or role_hello) and no record of the task lies on another recipient clock. Records "
+                "code unexplained_successor) unless the break is localised for the task (v3.2, Codex message 34): "
+                "after its matched coverage_confirmed of the task the coordinator recorded alive_sent with a fresh "
+                "probe_id for the block, then alive_reply with that probe_id from the same recipient clock; the "
+                "recipient's own alive_probe record with that probe_id and block lies after its deadline_covered "
+                "record; and no record of the task lies on another recipient clock. role_hello, late replies and "
+                "replies repeated from another block do not localise. An alive_reply that does not name such an "
+                "alive_probe record, or carries another probe_id than the probe of its block, is an integrity "
+                "failure 'liveness'. Records "
                 "of one task on different recipient clocks give unknown (single_recipient_clock), also after a "
                 "planned restart. Tasks on other clocks are not affected; recipient_clock_breaks lists per clock the "
                 "successors, the tasks on the clock and the number of negative outcomes made unknown",
@@ -282,6 +287,7 @@ SCHEMA = {
                     "tick": ANY, "payload_sha256": HEX}),
         "heartbeat": ({"hb": POS, "scope": SCOPE}, {}),
         "deadline_covered": ({**IDS5, "open_seq": POS, "covering_seq": POS, "since_open_mono_ns": NAT}, {}),
+        "alive_probe": ({"run_id": ID, "block": ID, "probe_id": ID}, {}),
         "close": CLOSE,
     },
     "meter": {
@@ -346,7 +352,9 @@ SCHEMA = {
         "session_check_sent": ({"run_id": ID, "block": ID}, {}),
         "session_check_reply": ({"reply_status": ANY, "run_id": ID, "block": ID, "meter_clock_id": (STR, NULL),
                                  "check_seq": (POS, NULL), "in_window": (BOOL, NULL)}, {}),
-        "recipient_alive": ({"run_id": ID, "block": ID, "reply_status": ANY, "recipient_clock_id": (STR, NULL)}, {}),
+        "alive_sent": ({"run_id": ID, "block": ID, "probe_id": ID}, {}),
+        "alive_reply": ({"run_id": ID, "block": ID, "reply_status": ANY, "recipient_clock_id": (STR, NULL),
+                         "probe_id": (ID, NULL), "alive_seq": (POS, NULL)}, {}),
         "meter_session_end": ({"reply_status": ANY, "run_id": ID, "block": ID, "meter_clock_id": (STR, NULL),
                                "close_seq": (POS, NULL)}, {}),
         "block_end": ({"run_id": ID, "block": ID}, {}),
@@ -356,8 +364,23 @@ SCHEMA = {
 }
 
 
-def schema_problem(r) -> str | None:
-    """None if the record satisfies the schema, else the reason."""
+# Journal formats this recount accepts. stand-v3.2 (Codex message 34) replaces the coordinator's
+# recipient_alive by alive_sent / alive_reply with a fresh probe_id and adds the recipient's alive_probe
+# record. stand-v3.1 journals are still recounted; they carry no fresh probe, so no break in them is
+# ever localised (a conservative reading). One run must use one format.
+FORMATS = ("stand-v3.1", "stand-v3.2")
+SCHEMA_V31 = {role: dict(events) for role, events in SCHEMA.items()}
+for _ev in ("alive_sent", "alive_reply"):
+    del SCHEMA_V31["coordinator"][_ev]
+SCHEMA_V31["coordinator"]["recipient_alive"] = ({"run_id": ID, "block": ID, "reply_status": ANY,
+                                                 "recipient_clock_id": (STR, NULL)}, {})
+del SCHEMA_V31["recipient"]["alive_probe"]
+SCHEMAS = {"stand-v3.1": SCHEMA_V31, "stand-v3.2": SCHEMA}
+
+
+def schema_problem(r, schema=None) -> str | None:
+    """None if the record satisfies the schema of its journal format (default stand-v3.2), else the reason."""
+    schema = SCHEMA if schema is None else schema
     if type(r) is not dict:
         return "not an object"
     for f, t in COMMON_TYPES.items():
@@ -365,7 +388,7 @@ def schema_problem(r) -> str | None:
             return f"missing common field {f}"
         if not _type_ok(r[f], t):
             return f"common field {f} has a wrong type"
-    role_schema = SCHEMA.get(r["role"])
+    role_schema = schema.get(r["role"])
     if role_schema is None:
         return f"unknown role {r['role']}"
     spec = role_schema.get(r["event"])
@@ -499,12 +522,14 @@ def check_journal(name, recs, fnd: Findings):
     first = min((r for r in recs if isinstance(r.get("seq"), int)), key=lambda r: r["seq"], default=None)
     if first is None or first.get("event") != "start" or first.get("seq") != 1:
         raise JoinError(f"{name}: first record is not the start record")
-    if first.get("journal_format") != sc.FORMAT:
-        raise JoinError(f"{name}: journal format {first.get('journal_format')!r} is not {sc.FORMAT} "
+    fmt = first.get("journal_format")
+    if fmt not in FORMATS:
+        raise JoinError(f"{name}: journal format {fmt!r} is not one of {', '.join(FORMATS)} "
                         "(version 1: evaluate.py, version 2: evaluate_v2.py)")
+    schema = SCHEMAS[fmt]
     valid, refused = [], []
     for r in recs:
-        why = schema_problem(r)
+        why = schema_problem(r, schema)
         if why:
             refused.append({"event_id": _eid(r), "event": r.get("event"), "reason": why})
             if role == "coordinator":
@@ -534,7 +559,7 @@ def check_journal(name, recs, fnd: Findings):
             raise JoinError(f"{name}: coordinator journal lacks sequence integrity: {issues}")
         fnd.add(clock, "sequence", "; ".join(issues), None, journal=f"journals/{name}")
     start = first
-    if schema_problem(start):
+    if schema_problem(start, schema):
         raise JoinError(f"{name}: start record refused by the schema")
     try:
         for c in ("perf_counter", "monotonic"):
@@ -588,6 +613,10 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
                          "previous_clock_id": start.get("previous_clock_id"), "host_label": start.get("host_label"),
                          "sequence_integrity": not issues, "sequence_issues": issues,
                          "refused_records": len(refused)}
+    formats = sorted({recs[0]["journal_format"] for role in by_role for _, recs in by_role[role] if recs})
+    if len(formats) != 1:
+        raise JoinError(f"journals of different formats in one run: {formats}")
+    journal_format = formats[0]
     if len(by_role.get("coordinator", [])) != 1:
         raise JoinError("exactly one coordinator journal is required")
     cname, crecs = by_role["coordinator"][0]
@@ -635,7 +664,7 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
     blocks, declared, by_block, digests = {}, {}, {}, {}
     planned_of = {}          # request_id -> (key, order)
     block_start, restart_planned, hellos = {}, {}, {}
-    replies_from = {}        # recipient clock_id -> coordinator seqs of replies from that clock (hello, alive)
+    alive_sent, alive_reply = {}, {}   # block -> the coordinator's liveness probe and the reply to it (v3.2)
     used = Counter()
     coord = {}               # (event, key or block) -> record
     for r in crecs:
@@ -689,20 +718,21 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
             if r["node_mode"] != mode:
                 raise JoinError(f"role_hello {_eid(r)}: node of another mode")
             hellos.setdefault(r["node_clock_id"], r)
-            if r["node_role"] == "recipient":
-                replies_from.setdefault(r["node_clock_id"], []).append(r["seq"])
             if placement is not None and r.get("host_label") != placement["hosts"].get(r["node_role"]):
                 fnd.add(r["node_clock_id"], "placement", f"{r['node_role']} answered hello with host label "
                         f"{r.get('host_label')!r}, placement declares {placement['hosts'].get(r['node_role'])!r}", _eid(r))
         elif ev in ("block_sent", "meter_ready", "session_check_sent", "session_check_reply", "meter_session_end",
-                    "clients_go", "block_end", "recipient_alive"):
+                    "clients_go", "block_end", "alive_sent", "alive_reply", "recipient_alive"):
             if r["block"] not in blocks or r["run_id"] != run_id:
                 raise JoinError(f"{ev} {_eid(r)} names an undeclared block")
             if (ev, r["block"]) in coord:
                 raise JoinError(f"repeated {ev} for block {r['block']}")
             coord[(ev, r["block"])] = r
-            if ev == "recipient_alive" and r["recipient_clock_id"] is not None and r["reply_status"] == 200:
-                replies_from.setdefault(r["recipient_clock_id"], []).append(r["seq"])
+            if ev == "alive_sent":
+                alive_sent[r["block"]] = r
+                used[("probe_id", r["probe_id"])] += 1
+            elif ev == "alive_reply":
+                alive_reply[r["block"]] = r
         elif ev in ("open_sent", "open_confirmed", "coverage_confirmed", "coverage_unconfirmed"):
             k = _key(r)
             if k not in declared:
@@ -1009,6 +1039,25 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
             x for x in ok_requests if answer_count.get(x, 0) == 0 and foreign_count.get(x, 0) > 0),
         "request_ids_answered_more_than_once": sorted(x for x, n in answer_count.items() if n > 1)}
     rec_by_seq = {c: {r["seq"]: r for r in recs} for c, recs in rclocks.items()}
+    # 3c. the liveness reply (v3.2, Codex message 34) must name the recipient's own alive_probe record of the same
+    # block with the probe_id the coordinator sent in that block, and must follow that alive_sent.
+    for b, reply in sorted(alive_reply.items()):
+        if reply["reply_status"] != 200:
+            continue
+        sent, clock = alive_sent.get(b), reply["recipient_clock_id"]
+        probe = rec_by_seq.get(clock, {}).get(reply["alive_seq"])
+        problems = []
+        if sent is None or sent["seq"] > reply["seq"]:
+            problems.append("no alive_sent of the block before the reply")
+        elif reply["probe_id"] != sent["probe_id"]:
+            problems.append("the reply carries another probe_id than the probe sent in this block")
+        if probe is None or probe["event"] != "alive_probe":
+            problems.append("no alive_probe record at the named seq of the named recipient clock")
+        elif (probe["probe_id"], probe["block"], probe["run_id"]) != (reply["probe_id"], b, run_id):
+            problems.append("the named alive_probe record has another probe_id, block or run")
+        if problems:
+            fnd.add(clock if clock in rclocks else None, "liveness", "alive_reply of block " + b + ": "
+                    + "; ".join(problems), _eid(reply))
     ack_event = {("attempt", 200): "part", ("attempt", 410): "refusal", ("renew", 200): "renewal",
                  ("probe", 200): "probe"}
     acks_checked = 0
@@ -1077,7 +1126,18 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
             return False
         if foreign_clock.get(k):
             return False
-        return any(x > conf["seq"] for x in replies_from.get(clock, []))
+        # causal liveness (Codex message 34): a fresh probe sent after the coverage confirmation of this task,
+        # answered by the same clock with that probe_id, and the recipient's own alive_probe record after its
+        # deadline_covered record. role_hello, late or replayed replies do not localise.
+        b = k[1]
+        sent, reply = alive_sent.get(b), alive_reply.get(b)
+        if sent is None or reply is None or not (conf["seq"] < sent["seq"] < reply["seq"]):
+            return False
+        if reply["reply_status"] != 200 or reply["recipient_clock_id"] != clock or reply["probe_id"] != sent["probe_id"]:
+            return False
+        probe = rec_by_seq.get(clock, {}).get(reply["alive_seq"])
+        return (probe is not None and probe["event"] == "alive_probe" and probe["probe_id"] == sent["probe_id"]
+                and probe["block"] == b and probe["run_id"] == k[0] and probe["seq"] > rec["seq"])
 
     # 4. outcomes
     tasks, pairs = [], []
@@ -1173,11 +1233,11 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
                           "previous_clock_id", "recipient_clock_id", "meter_clock_id", "open_mono_ns", "ready_ns",
                           "covered_seq", "covering_seq", "since_open_mono_ns", "open_seq", "check_seq", "in_window",
                           "close_seq", "reply_status", "probe_id", "node_role", "node_clock_id", "open_order",
-                          "tasks_order", "message_sha256"):
+                          "tasks_order", "message_sha256", "alive_seq"):
                     if f in r and r[f] is not None:
                         e[f] = r[f]
                 events.append(e)
-    return {"version": VERSION, "mode": mode, "run_id": run_id,
+    return {"version": VERSION, "journal_format": journal_format, "mode": mode, "run_id": run_id,
             "evidence_kind": evidence_kind(mode, placement), "placement": placement,
             "mode_settings": {"purpose": sc.MODE_PURPOSE[mode], "window_ms": sc.MODES[mode],
                               "window_origin": "block_open.perf_ns of the meter",

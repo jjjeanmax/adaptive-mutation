@@ -171,6 +171,14 @@ def main(argv=None) -> int:
             return {"status": 200}
         if kind == "await_coverage":
             return await_coverage(msg)
+        if kind == "alive":
+            # causal liveness (Codex message 34): the coordinator sends a fresh probe_id after the coverage
+            # confirmations; the record on this clock and the reply both carry it
+            ids = {f: msg.get(f) for f in ("run_id", "block", "probe_id")}
+            if not all(isinstance(v, str) and ad.opaque(v) for v in ids.values()):
+                return {"status": 400, "error": "identifiers", "clock_id": j.clock_id}
+            rec = j.write("alive_probe", **ids)
+            return {"status": 200, "clock_id": j.clock_id, "probe_id": ids["probe_id"], "alive_seq": rec["seq"]}
         with lock:
             if kind == "open":
                 why = ad.check_open(msg)
