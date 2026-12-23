@@ -162,9 +162,12 @@ class OperationContinuityTests(unittest.TestCase):
 
     def test_used_boundary_conflict_at_receipt_without_new_queue_sample(self):
         report = self.report(21, endpoint='store')
-        # A conflicting observation invalidates a claim of continuity. The
-        # original forecast and its receipt remain the ones that were scored.
-        self.assertEqual(report['per_phase']['q5']['combined']['current_correct_count_bounds'], [1, 1])
+        # A timely correct forecast can lose support before receipt. A
+        # conflict about the map does not prove that the phase was wrong.
+        score = report['per_phase']['q5']['combined']
+        self.assertEqual(score['timely_correct_count_bounds'], [1, 1])
+        self.assertEqual(score['current_correct_count_bounds'], [0, 0])
+        self.assertEqual(score['truth_exclusion_count_bounds'], [0, 0])
         self.assertEqual(report['status'], 'not_evaluable')
         self.assertIn('operations:work_changed_before_receipt', report['missing'])
         self.assertEqual(report['receipt_work']['per_phase']['q5']['observed_disagreements'], 1)

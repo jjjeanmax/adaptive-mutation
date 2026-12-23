@@ -249,6 +249,8 @@ class ServiceFrames:
         self.endpoint_history = {}
         self.boundary_changes = {}
         self.called_endpoints = {}
+        self.zone_flags = {}
+        self.used_zones = {}
         self.uncertain_versions = {}
         # A ledger may mention a different or a future invocation. Remember
         # positive claims by root across versions, but never use them as a grant.
@@ -298,6 +300,10 @@ class ServiceFrames:
                 endpoints = []
                 for endpoint, zone in item.frame.rows:
                     endpoints.append(endpoint)
+                    name, external = zone
+                    flags = self.zone_flags.setdefault((version, name), {})
+                    flags.setdefault(external, item.evidence_id)
+                    self._check_zone(version, name)
                     old, ref = self.endpoint_history.setdefault(
                         (version,endpoint), (zone,item.evidence_id))
                     if old != zone:
@@ -308,6 +314,10 @@ class ServiceFrames:
                     self.called_endpoints.setdefault((version,endpoint),item.evidence_id)
             for endpoint in endpoints:
                 k = version,endpoint
+                if k in self.called_endpoints and k in self.endpoint_history:
+                    (name, _), source = self.endpoint_history[k]
+                    self.used_zones.setdefault((version, name), (self.called_endpoints[k], source))
+                    self._check_zone(version, name)
                 if k in self.called_endpoints and k in self.boundary_changes:
                     refs = self.uncertain_versions.setdefault(version,set())
                     refs.update((*self.boundary_changes[k],self.called_endpoints[k]))
@@ -387,6 +397,17 @@ class ServiceFrames:
         elif stamp == old.start_ns and (version, token, item.frame) != (
                 old.execution_version, old.work_token, old.frame):
             self.conflicts.update((old.evidence_id, item.evidence_id))
+
+    def _check_zone(self, version, name):
+        # A zone has one external flag, even across different endpoints.
+        # A positive conflict in a partial map cannot be resolved by a newer
+        # map without a per-call topology version. Absence is not a claim.
+        key = version, name
+        flags = self.zone_flags[key]
+        if len(flags) > 1 and key in self.used_zones:
+            refs = self.uncertain_versions.setdefault(version, set())
+            refs.update(self.used_zones[key])
+            refs.update(flags.values())
 
     def refine(self, row, register, receipt, active, queue):
         if not verified(row) or receipt is None or row.get('execution_evidence_id') != receipt.evidence_id:

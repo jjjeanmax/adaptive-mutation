@@ -119,7 +119,8 @@ class LineageReceiptTests(TestCase):
                         (conflict, True, 10, 11, True),
                         (conflict, False, 10, 11, True),
                         (conflict, False, 10, 13, False),
-                        (conflict, False, 6, 11, False),
+                        # A late claim about the same operation still matters.
+                        (conflict, False, 6, 11, True),
                         (dict(conflict, zone='other'), True, 10, 11, False),
                         (dict(conflict, external=used['external']), True, 10, 11, False)):
                     with self.subTest(phase=phase, zone=name, item=item,
@@ -138,9 +139,10 @@ class LineageReceiptTests(TestCase):
             gap['evidence_id'] += '-gap'
             body = gap['body']
             body.update(asof_ns=10, complete=False, items=[dict(endpoint='extra', zone='data', external=True)])
-            # The older two-phase diagnostic does not use /10 continuity.
+            # The linked observer itself cannot issue a renewed singleton,
+            # even if the extra /10 receipt checks are disabled.
             legacy = audit_report(initial, latest, [([gap],11)])
-            self.assertEqual(legacy['outcomes'], {'renewed':1})
+            self.assertEqual(legacy['outcomes'], {'changed_support':1})
             row, _, observer, _ = stream(initial, latest)
             # An unrelated version may have a different topology. Check
             # the map rule in isolation from the operation lifecycle.
