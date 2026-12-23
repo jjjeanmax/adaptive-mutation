@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from .evaluate import PHASES
 from .joint_controls import joint_slots
-from .matched_risk import MIN_CURRENT, MAX_EXCLUSION
+from .matched_risk import MIN_CURRENT, MAX_EXCLUSION, IncidentUse
 from .task_assignment import verified
 from .task_changes import continuous_labels
 
@@ -31,6 +31,8 @@ class OperationAudit:
         self.pending = {}
         self.timeline = {}
         self.membership = membership
+        self.incidents = sorted(g for g,role in groups.items() if role=='autonomous_incident')
+        self.exact = IncidentUse()
         self.by_phase = defaultdict(Counter)
         self.by_group = defaultdict(Counter)
         self.strata = defaultdict(lambda: defaultdict(Counter))
@@ -121,6 +123,7 @@ class OperationAudit:
         self.by_group[self.membership[key],phase].update(values)
         if paired is not None:
             self.strata[paired][phase].update(values)
+            self.exact.add(self.membership[key],phase,paired,values)
 
     def check(self,label,cell):
         label = 'operations:'+label+':'
@@ -173,10 +176,24 @@ class OperationAudit:
             if matched[p] != phases[p]['units']:
                 self.missing.add('operations:'+p+':incomplete_same_use_matching')
             same[p] = self.check('same_use_q0:'+p,controls[p])
+        per_incident = []
+        for index,group in enumerate(self.incidents,1):
+            local = {}
+            for p in ('q3','q5'):
+                total = self.by_group.get((group,p),{}).get('ticks',0)
+                if not total:
+                    continue
+                label = 'incident:'+str(index)+':same_use_q0:'+p
+                values, eligible, covered = self.exact.pool(group,p)
+                if covered!=total or eligible!=total:
+                    self.missing.add('operations:'+label+':incomplete_matching')
+                local[p] = dict(self.check(label,values),incident_units=total,
+                                eligible_incident_units=eligible,matched_incident_units=covered)
+            per_incident.append(local)
         return dict(known_units=sum(cell['units'] for cell in phases.values()),
                     registered_versions=len(self.versions), labelled_versions=len(self.selected),
                     version_expired_by_delivery=self.during_delivery,
                     work_disagreements=conflicts, group_phase_cells=len(self.by_group),
-                    per_phase=phases, ordinary_same_use=same,
+                    per_phase=phases, ordinary_same_use=same, per_incident_same_use=per_incident,
                     guaranteed_pairs={p:matched[p] for p in ('q3','q5')},
                     missing=sorted(self.missing),failed=sorted(self.failed),unresolved=sorted(self.unresolved))

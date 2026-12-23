@@ -14,6 +14,14 @@ For conclusions about autonomous incidents, run the separate
 on top of profile /10. This requires evidence from a distinct origin and
 an externally sealed review. A passing phase score alone is insufficient.
 
+For new /10 assessments, require exact ordinary controls for each represented
+incident and file phase at both scheduled ticks and first operation ticks.
+Check the full returned-field and use pattern. A different incident's surplus
+of controls with other fields cannot offset a false alarm in this subset.
+Run `python -B -S -m unittest workflow_phase_review.test_incident_use` before
+opening reference data. Preserve any previous verdict under its pinned method
+revision. Report rescoring on this revision separately.
+
 Check the full roster as well as the score on labelled instants. Missing
 reference intervals must stay explicit. To establish whether the consumer
 actually used an estimate in time, register the two additional sources in

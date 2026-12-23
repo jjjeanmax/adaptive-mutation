@@ -72,6 +72,45 @@ def _comparable(controls, labels, membership, groups):
     return comparable, incident_slots
 
 
+class IncidentUse:
+    """Keep distinct incident needs and all ordinary units on their exact support.
+
+    The global disjoint matching remains mandatory. A control on common
+    support can inform two incident-specific risks but never doubles either
+    denominator. No matching on prediction, delivery or reference outcome.
+    """
+    def __init__(self):
+        self.need = defaultdict(Counter)
+        self.ordinary = defaultdict(Counter)
+
+    def add(self, group, phase, pattern, values):
+        if phase=='q0':
+            self.ordinary[pattern].update(values)
+        elif phase in WORK_PHASES:
+            self.need[group,phase][pattern] += 1
+
+    def pool(self, group, phase):
+        outcomes = Counter()
+        demand = self.need[group,phase]
+        matched = 0
+        for pattern,n in demand.items():
+            controls = self.ordinary[pattern]
+            outcomes.update(controls)
+            matched += min(n,controls['ticks'])
+        return outcomes, sum(demand.values()), matched
+
+    def report(self, group, counts):
+        result = {}
+        for p in WORK_PHASES:
+            total = counts[p]['ticks']
+            if total:
+                values, eligible, matched = self.pool(group,p)
+                result[p] = dict(_summary(values), incident_ticks=total,
+                                 eligible_incident_ticks=eligible, matched_incident_ticks=matched,
+                                 unmatched_incident_ticks=total-matched)
+        return result
+
+
 class ScopeComparison:
     """Same published scope token, code, initial depth and remaining units.
 
@@ -140,6 +179,7 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
         use_slots, use_report = audit_use(controls, comparable, incident_slots, membership, groups, labels)
         use_counts = defaultdict(Counter)
     joint_outcomes = defaultdict(Counter) if joint else None
+    exact = IncidentUse() if joint and operations is not None else None
     scoped = ScopeComparison()
     phases = defaultdict(Counter)
     incidents = defaultdict(lambda: defaultdict(Counter))
@@ -180,6 +220,12 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                     incidents[group]['all'].update(values)
                 if (key, tick) in incident_slots:
                     scoped.incident(group, phase, key[3], incident_slots[key,tick])
+                if exact is not None:
+                    slot = key,tick
+                    pattern = controls.uses.get(slot)
+                    signature = (comparable[slot][1] if slot in comparable else incident_slots.get(slot))
+                    if signature and pattern:
+                        exact.add(group,phase,(key[3],signature,pattern),values)
                 if (key, tick) in comparable:
                     comparison = comparable[key, tick]
                     ordinary['all'].update(values)
@@ -199,6 +245,9 @@ def audit_matched_controls(controls, annotated, roster, membership, groups, reco
                             same_scope_q0=scoped.report(g, incidents[g], joint_outcomes=joint_outcomes),
                             per_phase={p: _summary(incidents[g][p]) for p in PHASES if p != 'q0'})
                     for g, role in groups.items() if role == 'autonomous_incident'}
+    if exact is not None:
+        for group, entry in per_incident.items():
+            entry['same_use_q0'] = exact.report(group, incidents[group])
     controls_by_phase = {p: dict(_summary(ordinary[p]), code=matching[p]['code'] if joint else code,
                                  matched_incident_ticks=matching[p]['matched_ticks'],
                                  unmatched_incident_ticks=matching[p]['unmatched_ticks'])

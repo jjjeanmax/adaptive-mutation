@@ -207,6 +207,7 @@ class OperationGateTests(unittest.TestCase):
         self.assertEqual(storage['known_phase_ticks'], 20)
         self.assertEqual(storage['current_correct_count_bounds'], [19, 19])
         self.assertEqual(storage['truth_exclusion_count_bounds'], [1, 1])
+        self.assertNotIn('same_use_cells', old['group_audit'])
 
         new = self.trial(gate.OPERATION_PROFILE, repeat=19, wrong=True).score()
         self.assertEqual(new['status'], 'criteria_not_met')
@@ -215,6 +216,13 @@ class OperationGateTests(unittest.TestCase):
         self.assertEqual(audit['known_units'], 8)
         ordinary = audit['per_phase']['q0']
         self.assertEqual((ordinary['units'], ordinary['receipts_known']), (3, 3))
+        local = audit['per_incident_same_use'][1]['q5']
+        self.assertEqual(local['units'],2)
+        self.assertEqual(local['current_correct_count_bounds'],[1,1])
+        self.assertEqual(local['truth_exclusion_count_bounds'],[1,1])
+        risk = new['matched_risk']['per_incident']['second']['same_use_q0']['q5']
+        self.assertEqual(risk['current_correct_count_bounds'],[19,19])
+        self.assertEqual(risk['known_phase_ticks'],20)
         self.assertEqual(ordinary['current_correct_count_bounds'], [2, 2])
         self.assertEqual(ordinary['truth_exclusion_count_bounds'], [1, 1])
         for metric in ('current_correct', 'truth_exclusion'):
@@ -237,6 +245,7 @@ class OperationGateTests(unittest.TestCase):
         self.assertEqual(audit['failed'], [])
         self.assertIn('operations:q5:incomplete_same_use_matching', new['missing'])
         self.assertIn('operations:q5:incomplete_same_use_matching', audit['missing'])
+        self.assertIn('operations:incident:2:same_use_q0:q5:incomplete_matching', audit['missing'])
 
     def test_missing_first_receipt_cannot_be_replaced_by_a_later_one(self):
         old = self.trial(gate.INCIDENT_PROFILE, repeat=19, missing_first=True).score()
@@ -250,6 +259,7 @@ class OperationGateTests(unittest.TestCase):
         self.assertEqual(ordinary['current_correct_count_bounds'], [2, 3])
         self.assertEqual(audit['failed'], [])
         self.assertIn('operations:same_use_q0:q5:current_correct', audit['unresolved'])
+        self.assertIn('operations:incident:2:same_use_q0:q5:current_correct', audit['unresolved'])
 
     def test_later_partial_cannot_hide_a_returned_page_in_the_queue(self):
         stats = []

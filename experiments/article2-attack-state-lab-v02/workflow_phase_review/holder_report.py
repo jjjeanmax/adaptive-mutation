@@ -32,6 +32,8 @@ def aggregate(report):
         fields = ('incident_groups', 'control_groups', 'incident_phase_cells', 'ordinary_cells',
                   'same_scope_cells', 'transition_groups', 'unknown_phase_ticks', 'failed_cells',
                   'unresolved_cells', 'missing_cells')
+        if report['plan_profile']==OPERATION_PROFILE:
+            fields += ('same_use_cells',)
         require(all(natural(group.get(field)) for field in fields), 'invalid anonymous cell counts')
         result['group_audit'] = {field: group[field] for field in fields}
     if report.get('matched_risk'):

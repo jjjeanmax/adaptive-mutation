@@ -47,7 +47,7 @@ def _transition(row):
     return n, confirmed
 
 
-def assess(endpoint, plan, matched_risk, incident_transitions):
+def assess(endpoint, plan, matched_risk, incident_transitions, *, require_use=False):
     """Return additional reasons and anonymous cell counts, without changing the input.
 
     Use after global checks. A group can contain ordinary ticks alongside
@@ -58,6 +58,8 @@ def assess(endpoint, plan, matched_risk, incident_transitions):
     summary = dict(incident_groups=0, control_groups=0, incident_phase_cells=0,
                    ordinary_cells=0, same_scope_cells=0, transition_groups=0,
                    unknown_phase_ticks=0)
+    if require_use:
+        summary['same_use_cells'] = 0
 
     def result():
         for label, reasons in (('failed_cells', failed), ('unresolved_cells', unresolved),
@@ -134,16 +136,17 @@ def assess(endpoint, plan, matched_risk, incident_transitions):
                     cells[phase].append(observed_phase)
                     check(label + ':' + phase, observed_phase)
                     if phase in ('q3', 'q5'):
-                        summary['same_scope_cells'] += 1
-                        name = label + ':same_scope_q0:' + phase
-                        scope = report['same_scope_q0'][phase]
-                        pool = _counts(scope)
-                        if (scope['incident_ticks'] != observed_phase.n
-                                or scope['eligible_incident_ticks'] != observed_phase.n
-                                or scope['matched_incident_ticks'] != observed_phase.n
-                                or scope['unmatched_incident_ticks'] or pool.n < observed_phase.n):
-                            missing.append(name + ':incomplete_matching')
-                        check(name, pool)
+                        for level in (('same_scope','same_use') if require_use else ('same_scope',)):
+                            summary[level+'_cells'] += 1
+                            name = label + ':' + level + '_q0:' + phase
+                            scope = report[level+'_q0'][phase]
+                            pool = _counts(scope)
+                            if (scope['incident_ticks'] != observed_phase.n
+                                    or scope['eligible_incident_ticks'] != observed_phase.n
+                                    or scope['matched_incident_ticks'] != observed_phase.n
+                                    or scope['unmatched_incident_ticks'] or pool.n < observed_phase.n):
+                                missing.append(name + ':incomplete_matching')
+                            check(name, pool)
                 if group in changes:
                     n, confirmed = _transition(changes[group])
                     transition_count += n

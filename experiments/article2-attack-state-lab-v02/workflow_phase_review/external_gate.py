@@ -179,7 +179,8 @@ def decide(endpoint, plan, missing, *, control_matching=None, incident_transitio
                 unresolved.append(phase + ':' + metric)
     additional = {}
     if plan['profile'] in INCIDENT_PROFILES:
-        checks = assess_incidents(endpoint, plan, matched_risk, incident_transitions)
+        checks = assess_incidents(endpoint, plan, matched_risk, incident_transitions,
+                                  require_use=plan['profile']==OPERATION_PROFILE)
         additional['group_audit'] = checks['summary']
         reasons.extend(checks['missing'])
         failed.extend(checks['failed'])
