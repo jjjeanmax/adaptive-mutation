@@ -2,6 +2,7 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/sensitivity65.py"
       - "analyses/article_chain_20261221/outside_outcomes/soc65/**"
       - "analyses/article_chain_20261221/outside_outcomes/real65/**"
       - "analyses/article_chain_20261221/frontier64.py"
@@ -11,6 +12,7 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/sensitivity65.py"
       - "analyses/article_chain_20261221/outside_outcomes/soc65/**"
       - "analyses/article_chain_20261221/outside_outcomes/real65/**"
       - "analyses/article_chain_20261221/frontier64.py"
@@ -42,3 +44,4 @@ jobs:
         run: |
           python -B -S -m unittest test_frontier64
           python -B -S frontier64.py
+          python -B -S sensitivity65.py
