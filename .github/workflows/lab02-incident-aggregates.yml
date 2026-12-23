@@ -2,6 +2,7 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/recount70.*"
       - "analyses/article_chain_20261221/accept70/**"
       - "analyses/article_chain_20261221/horizon70/**"
       - "analyses/article_chain_20261221/consumer69/**"
@@ -37,6 +38,7 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/recount70.*"
       - "analyses/article_chain_20261221/accept70/**"
       - "analyses/article_chain_20261221/horizon70/**"
       - "analyses/article_chain_20261221/consumer69/**"
@@ -101,6 +103,7 @@ jobs:
           python -B -S horizon70/replay.py
           python -B -S -m unittest discover -s accept70
           python -B -S accept70/audit70.py
+          python -B -S recount70.py
           python -B -S horizon69/check.py
           python -B -S -m unittest discover -s consumer69
           python -B -S consumer69/audit69.py
