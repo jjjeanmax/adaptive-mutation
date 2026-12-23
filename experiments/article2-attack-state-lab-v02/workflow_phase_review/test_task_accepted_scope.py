@@ -1,5 +1,6 @@
 """Synthetic event clocks, enrollment and archive replay of passive gating."""
 from copy import deepcopy
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -35,6 +36,125 @@ def events(key=cm.KEY, token='first', line='portion', phase='q0'):
 
 def cut(rows):
     return cm.decision(rows,guard=new())
+
+
+BOUND = replace(POLICY, bind_transfer=True)
+
+
+def bound(rows):
+    rows = deepcopy(rows)
+    for _, event in rows:
+        if event['source_id'] == cm.POLICY.beneficiary:
+            event['body'].update(transfer='first', revision=6)
+    return rows
+
+
+def enrolled():
+    return a.AcceptedScope([cm.KEY, cm.OTHER], cm.SOURCES, BOUND)
+
+
+def strict(rows):
+    return cm.decision(rows, guard=enrolled())
+
+
+class BoundScope(unittest.TestCase):
+    def test_equal_error_in_three_reports(self):
+        for phase in cm.PHASES[1:]:
+            # Keep each service action, replace only independent provenance.
+            rows = events(phase=phase)
+            for _, event in rows:
+                src = event['source_id']
+                if src in ('anchors', 'orders'):
+                    event.update(next(x for _, x in events() if x['source_id'] == src))
+            self.assertEqual(strict(bound(rows))['phases'], ['q0'])
+            for delta in (dict(transfer='other'), dict(revision=7),
+                          dict(transfer='other', revision=7)):
+                altered = deepcopy(rows)
+                for _, item in altered[-3:]:
+                    item['body'].update(delta)
+                self.assertEqual(cut(altered)['phases'], ['q0'])
+                r = strict(bound(altered))
+                self.assertEqual(r['phases'], ['q0', phase])
+                self.assertEqual(r['reason'], 'different_reserved_transfer')
+                self.assertIsNone(r['valid_until_ns'])
+                self.assertFalse(r['automatic_defender_action_authorized'])
+            # Failure of every source in common remains unobservable.
+            same = bound(altered)
+            same[0][1]['body'].update(transfer='other', revision=7)
+            self.assertEqual(strict(same)['phases'], ['q0'])
+
+    def test_does_not_cancel_separately_supported_incident(self):
+        for phase in cm.PHASES[1:]:
+            r = strict(bound(events(token='other', phase=phase)))
+            self.assertEqual(r['phases'], [phase])
+            self.assertEqual(r['observer_profile'], a.BOUND_PROFILE)
+            self.assertFalse(r['automatic_defender_action_authorized'])
+
+    def test_reservation_is_prior_and_mandatory(self):
+        self.assertEqual(strict(events())['reason'], 'invalid_registration')
+        self.assertEqual(cut(bound(events()))['reason'], 'invalid_registration')
+        for stamp in (1, 2):
+            rows = bound(events())
+            rows[0] = (stamp, rows[0][1])
+            self.assertEqual(strict(rows)['phases'], ['q0','q3'])
+        for key, value in (('transfer',''), ('revision',True), ('revision',0), ('truth','q0')):
+            rows = bound(events())
+            rows[0][1]['body'][key] = value
+            self.assertEqual(strict(rows)['reason'], 'invalid_registration')
+        with self.assertRaises(ValueError):
+            a.AcceptedScope([cm.KEY], cm.SOURCES, replace(POLICY, bind_transfer=1))
+
+    def test_order_before_first_observed_use(self):
+        for d, g, why in ((0,3,'unproven_transfer_order'), (1,1,'unproven_transfer_order'),
+                          (1,5,'acceptance_not_before_use'), (6,7,'acceptance_not_before_use')):
+            rows = events()
+            for k, stamp in ((-3,d), (-2,g)):
+                rows[k][1]['body']['asof_ns'] = stamp
+                rows[k] = (stamp,rows[k][1])
+            self.assertEqual(cut(rows)['phases'], ['q0'])
+            self.assertEqual(strict(bound(rows))['reason'], why)
+
+    def test_conflicting_reservation_on_another_task(self):
+        other = bound(events(cm.OTHER, line='distinct'))[0]
+        result = strict(bound(events())+[other])
+        self.assertEqual(result['reason'], 'shared_transfer')
+        self.assertIn(other[1]['evidence_id'], result['evidence_ids'])
+        other[1]['body'].update(transfer='other')
+        self.assertEqual(strict(bound(events())+[other])['phases'], ['q0'])
+
+    def test_withdrawal_at_cut_rechecked_before_use(self):
+        rows = bound(events()+[cm.withdraw(10)])
+        self.assertEqual(strict(rows[:-1])['phases'], ['q0'])
+        result = cm.hand.read(rows, factory=enrolled)[0]
+        self.assertEqual(result['issued_phases'], ['q0'])
+        self.assertEqual(result['reason'], 'support_changed')
+        self.assertEqual(result['phases'], list(cm.PHASES))
+
+    def test_organization_and_replay_require_same_profile(self):
+        rows = bound(events())
+        expected = strict(rows)
+        clock = SimpleNamespace(domain=cm.KEY[4], ns=0)
+        clock.now_ns = lambda:clock.ns
+        observer = org.OrganizationObserver('east', org.enrolled('east'), clock, acceptance_policy=BOUND)
+        for ns,event in sorted(rows, key=lambda x:x[0]):
+            clock.ns = ns
+            org.put(observer, [event], sender='east')
+        # Replay has no measured delivery clock. The simulated observer
+        # wakes late, so this estimate has already expired on issue.
+        delivered = org.results(observer,clock)[0]
+        self.assertEqual(delivered, dict(expected, issued_ns=31))
+        self.assertGreaterEqual(delivered['issued_ns'], delivered['valid_until_ns'])
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = cm.archive(root, rows[3:-3])
+            doc = dict(profile=a.BOUND_PROFILE, archive_sha256=manifest,
+                       receipts=[dict(available_ns=t,event=e) for t,e in rows[:3]+rows[-3:]])
+            path = root/'acceptance.json'
+            path.write_bytes(json.dumps(doc).encode())
+            pin = sha256(path.read_bytes()).hexdigest()
+            self.assertEqual(next(a.replay(root,manifest,pin,BOUND)), expected)
+            with self.assertRaises(ValueError):
+                list(a.replay(root,manifest,pin,POLICY))
 
 
 class Scope(unittest.TestCase):

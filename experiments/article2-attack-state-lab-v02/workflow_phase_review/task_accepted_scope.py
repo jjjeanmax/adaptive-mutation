@@ -15,10 +15,12 @@ from .task_acceptance import INDEX, RECEIPT, LOOKUP, qualify
 from .task_delegation import named, signature
 from .task_intake import ACTIONS, Record
 from .task_replay import distinct_sources, observation_archive
+from .task_service import SECONDARY_RESULTS
 from .task_stream import MAX_OBSERVATIONS, envelope
 
 
 PROFILE = 'Lab02-receiver-acceptance/1'
+BOUND_PROFILE = 'Lab02-receiver-acceptance/2'
 TYPES = (INDEX, RECEIPT, LOOKUP)
 COMMON = {'binding', 'task_id', 'kind', 'operation_id', 'operation_version',
           'asof_ns', 'end_ns', 'line', 'ticket', 'transfer', 'revision', *cm.IDENTITY}
@@ -30,6 +32,12 @@ class Policy:
     index: str
     acceptance: str
     reread: str
+    bind_transfer: bool = False
+
+    @property
+    def profile(self):
+        require(type(self.bind_transfer) is bool, 'invalid transfer policy')
+        return BOUND_PROFILE if self.bind_transfer else PROFILE
 
 
 class AcceptedScope(cm.Commitments):
@@ -38,6 +46,7 @@ class AcceptedScope(cm.Commitments):
     def __init__(self, keys, sources, policy):
         require(isinstance(policy, Policy), 'missing acceptance policy')
         super().__init__(keys, sources, policy.commitment)
+        self.profile = policy.profile
         ids = (policy.index, policy.acceptance, policy.reread)
         require(named(*ids) and distinct_sources([*self.enrolled, *ids]),
                 'invalid acceptance enrollment')
@@ -50,6 +59,16 @@ class AcceptedScope(cm.Commitments):
         for arrived, line in batch:
             event = envelope(line, self.enrolled)
             src = event['source_id']
+            if self.profile == BOUND_PROFILE and src == self.policy.beneficiary:
+                # The beneficiary must have named this transfer independently,
+                # in the original reservation. Never fill it from later receipts.
+                b = event['body']
+                require(named(b.get('transfer')) and natural(b.get('revision'))
+                        and b['revision'] > 0, 'invalid reserved transfer')
+                base = {k:v for k,v in b.items() if k not in ('transfer','revision')}
+                cm.reservation(dict(event, body=base), arrived)
+                yield binding(b, task_bound=True), Record(arrived, event['evidence_id'], b)
+                continue
             if src not in self.feeds:
                 yield from super().events([(arrived, line)])
                 continue
@@ -69,7 +88,13 @@ class AcceptedScope(cm.Commitments):
 
     def _record(self, key, item, tick):
         if not isinstance(item, Record) or item.body['kind'] not in TYPES:
-            return super()._record(key, item, tick)
+            super()._record(key, item, tick)
+            if (self.profile == BOUND_PROFILE and isinstance(item, Record)
+                    and item.body['kind'] in (cm.RESERVE, cm.WITHDRAW)):
+                b = item.body
+                op = (*key, b['operation_id'], str(b['operation_version']))
+                self.transfers[b['transfer']].setdefault(op, item.evidence_id)
+            return
         ref, b = item.evidence_id, item.body
         require(key in self.observers and self.last <= item.available_ns < tick
                 and ref not in self.seen and self.counts[key] < MAX_OBSERVATIONS,
@@ -86,7 +111,7 @@ class AcceptedScope(cm.Commitments):
 
     def _row(self, key, tick):
         result = super()._row(key, tick)
-        result['observer_profile'] = PROFILE
+        result['observer_profile'] = self.profile
         return result
 
     def _finalize(self, key, tick, observer, row):
@@ -102,6 +127,15 @@ class AcceptedScope(cm.Commitments):
 
         def unknown(reason):
             return joint.decision(key, tick, reason, ('q0',ACTIONS[reservation['action']]), refs=refs)
+
+        if self.profile == BOUND_PROFILE:
+            owners = self.transfers[reservation['transfer']]
+            if set(owners) != {op}:
+                refs.update(owners.values())
+                return unknown('shared_transfer')
+            if any(item.body[f] != reservation[f] for item in events
+                   for f in ('transfer','revision')):
+                return unknown('different_reserved_transfer')
 
         prefix = []
         expires = result['valid_until_ns']
@@ -147,6 +181,14 @@ class AcceptedScope(cm.Commitments):
                           at=tick,max_age=self.policy.max_age_ns)
         if finding.unit is None:
             return unknown('acceptance_' + finding.status)
+        if self.profile == BOUND_PROFILE:
+            frames = observer.services.latest
+            sent = frames[cm.DISPATCH].frame.rows[0][1][1]
+            if not sent <= issued[INDEX] < issued[RECEIPT]:
+                return unknown('unproven_transfer_order')
+            uses = frames[SECONDARY_RESULTS].frame.rows
+            if any(issued[RECEIPT] >= use[0] for _, use in uses):
+                return unknown('acceptance_not_before_use')
         if tick >= expires:
             return unknown('expired_acceptance')
         result.update(valid_until_ns=min(expires,finding.valid_until), evidence_ids=sorted(refs),
@@ -165,7 +207,8 @@ def replay(folder, manifest_sha, scope_sha, policy):
     require(measured, 'requires observation input /3')
     doc = parse(pinned(Path(folder)/'acceptance.json', scope_sha))
     require(isinstance(doc, dict) and doc.keys() == {'profile','archive_sha256','receipts'}
-            and doc['profile'] == PROFILE and doc['archive_sha256'] == manifest_sha
+            and isinstance(policy, Policy) and doc['profile'] == policy.profile
+            and doc['archive_sha256'] == manifest_sha
             and isinstance(doc['receipts'], list), 'invalid acceptance archive')
     guard = AcceptedScope(grids, sources, policy)
     records = [(k, obs) for k, items in stored.items() for obs in items]
