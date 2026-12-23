@@ -185,6 +185,11 @@ class Cohort:
                     continue
                 for root, _ in event.frame.rows:
                     for code, witnesses in self.ledger.conflicts(root):
+                        # Disagreement about purpose alone does not disprove
+                        # the observed mechanism. It only vetoes a decision
+                        # which relied on an order or an incident link.
+                        if code == 'contradictory_ledger' and row.get('lineage_status') not in ('ordered', 'linked'):
+                            continue
                         conflicts.add(code)
                         refs.update(witnesses)
             if conflicts:

@@ -21,6 +21,19 @@ def provisional(phase):
 
 
 class Provisional(unittest.TestCase):
+    def test_purpose_conflict_is_distinct_from_an_ownership_conflict(self):
+        for phase in PHASES:
+            batch = sample(phase)
+            for src in ('orders', 'anchors'):
+                find(batch, src)['items'][0]['root'] = find(batch, 'dispatch')['items'][0]['root']
+            cohort = joint.Cohort([KEY, OTHER], SOURCES)
+            before, = cut(cohort, 10, batch)
+            self.assertEqual(before['phases'], ['q0', 'q3' if phase == 'q0' else phase])
+            self.assertIsNone(before['valid_until_ns'])
+            after, = cut(cohort, 11, [peer_claim('dispatch')])
+            self.assertEqual(after['phases'], ALL)
+            self.assertEqual(after['conflicts'], ['shared_execution_root'])
+
     def test_strict_cut_and_archive_equivalence(self):
         counts = Counter()
         for phase, src, ns in product(PHASES, ('client', 'service', 'returned', 'sink', 'audit'),
