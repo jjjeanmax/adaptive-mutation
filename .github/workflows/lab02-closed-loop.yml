@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/review49/**"
+      - "analyses/article_chain_20261221/outside_outcomes/controls49/**"
       - "analyses/article_chain_20261221/outside_outcomes/backstage48/**"
       - "analyses/article_chain_20261221/purpose_bound47.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
@@ -125,6 +127,18 @@ jobs:
           python -B -S -m ledger48.audit
           python -B -S -m disagreement48.compare
           python -B -S -m disagreement48.receiver_check
+      - name: Replay approved transfers, receiver pairs and binding faults
+        run: |
+          python -B -S -m unittest approval49.test_approval approval49.test_results
+          python -B -S -m approval49.audit
+          python -B -S -m approval49.independent
+          python -B -S -m approval49.replay
+          cd ../outside_outcomes/review49
+          python -B -S -m unittest discover
+          python -B -S verify.py
+          cd ../controls49
+          python -B -S -m unittest discover
+          python -B -S compare.py
       - name: Check the fixed public run and task intervals offline
         run: |
           cd ../outside_outcomes/backstage48
