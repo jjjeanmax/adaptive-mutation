@@ -413,6 +413,33 @@ class ApplicationTests(unittest.TestCase):
                 unrelated = dict(partial, items=[dict(extra,zone='other')])
                 self.assertEqual(self.loss((ref,tick,unrelated)), set())
 
+    def test_inventory_changes_between_receipt_and_use(self):
+        for (key,tick), row in self.rows.items():
+            ref = row['service_evidence']['task_endpoint_boundaries']
+            prior = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            other = 'inside' if row['phases']==['q1'] else 'rim'
+            used = [r for r in prior['items'] if r['endpoint']!=other]
+            free = next(r for r in prior['items'] if r['endpoint']==other)
+            for full in (True, False):
+                with self.subTest(task=key[-1], tick=tick, complete=full):
+                    for changes in ([], [dict(free, zone='another-zone')]):
+                        update = dict(prior, asof_ns=tick-1, complete=full, items=used+changes)
+                        self.assertEqual(self.loss((ref,tick,update)), set())
+                    contradiction = dict(free, zone='data', external=True)
+                    update = dict(prior, asof_ns=tick-1, complete=full, items=used+[contradiction])
+                    self.assertEqual(self.loss((ref,tick,update)), {(key[-1],tick)})
+                    self.assertEqual(self.loss((ref,tick+1,update)), set())
+        # A foreign row without any dated fact may disappear. A complete
+        # history must still carry the original recorded access and target.
+        ref = 'second-history-2'
+        history = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+        other = dict(endpoint='other', scope='other', access_ns=None, target_ns=None)
+        first = ref, 20, dict(history, asof_ns=18, items=history['items']+[other])
+        self.assertEqual(self.loss(first, (ref,20,dict(history,asof_ns=19))), set())
+        empty = dict(history, asof_ns=19, items=[])
+        self.assertEqual(self.loss(first, (ref,20,empty)), {('second',20)})
+        self.assertEqual(self.loss(first, (ref,20,dict(empty,complete=False))), set())
+
     def test_map_withdrawal_depends_on_cut_endpoint_and_use_time(self):
         for (key,tick), row in self.rows.items():
             ref = row['service_evidence']['task_endpoint_boundaries']

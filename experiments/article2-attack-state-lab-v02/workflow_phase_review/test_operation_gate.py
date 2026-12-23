@@ -30,6 +30,18 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
             empty = dict(identity, source_id='queue', kind='task_queue_snapshot',
                          asof_ns=9, complete=True, items=[])
             changes = [('empty-at-receipt', empty)]
+            if in_transit in ('unrelated_move','unrelated_removal','zone_conflict'):
+                # The second q5 cut is available at 10 and precedes delivery
+                # at 11. The two actual endpoints, inside and store, stay put.
+                refresh = v.linked(v.flow.stream('q5',1,key=key))
+                zones = v.find(refresh,'map')['items']
+                other = next(r for r in zones if r['endpoint']=='rim')
+                if in_transit == 'unrelated_removal':
+                    zones.remove(other)
+                else:
+                    other['zone'] = 'another-zone' if in_transit=='unrelated_move' else 'data'
+                changes = [('refresh-'+e['evidence_id'],dict(e['body'],asof_ns=10))
+                           for e in refresh if e['body']['asof_ns']==7]
             if in_transit in ('return_only','return_last','return_first'):
                 token = next(r for r in case.rows if r['task_id']==task and
                              r['tick_ns']==10)['operation_binding']['operation_id']
@@ -40,7 +52,7 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
                 if in_transit in ('partial_first','return_last'):
                     changes.reverse()
             for ref,body in changes:
-                _record(case, observer, ref, 'queue', body, available=10)
+                _record(case, observer, ref, body['source_id'], body, available=10)
         ordered = (ordinary or task == 'control') and not (wrong and version == 2)
         context_source = v.flow.ORDINARY if ordered else v.flow.INCIDENT
         stream = v.flow.stream(action, version, context=context_source, key=key)
@@ -125,6 +137,26 @@ class OperationGateTests(unittest.TestCase):
         trial.owner = trial.read('cohort_attestation.json')
         trial.index['plan_sha256'] = trial.owner['plan_sha256']
         return trial
+
+    def test_scoped_map_refresh_on_sealed_cohorts(self):
+        baseline = None
+        for profile in (gate.OPERATION_PROFILE, gate.INCIDENT_PROFILE):
+            for change in ('unrelated_move','unrelated_removal','zone_conflict'):
+                with self.subTest(profile=profile, change=change):
+                    trial = self.trial(profile, in_transit=change)
+                    result = trial.score()
+                    eligible = profile==gate.OPERATION_PROFILE and change!='zone_conflict'
+                    audit = result['receipt_work']['per_phase']['q5']
+                    self.assertEqual(audit['outcomes'], {'renewed' if eligible else 'changed_support':1})
+                    if change=='zone_conflict' and profile==gate.OPERATION_PROFILE:
+                        self.assertEqual(result['status'],'not_evaluable')
+                        self.assertIn('operations:work_changed_before_receipt', result['missing'])
+                    else:
+                        self.assertEqual(result['status'],'observed_cohort_meets_criteria')
+                    row, = [r for r in trial.case.rows if r['task_id']=='second' and r['tick_ns']==10]
+                    if baseline is None:
+                        baseline = row
+                    self.assertEqual(row, baseline)
 
     def test_invalid_last_prefix_cannot_mask_an_exit_or_change_of_executor(self):
         for src in (None, 'dispatch', 'process'):

@@ -150,6 +150,53 @@ class LineageReceiptTests(TestCase):
             observer.services.receive(other)
             self.assertFalse(_lost_endpoint(observer.services, row))
 
+    def test_complete_refresh_compares_the_call_not_the_whole_inventory(self):
+        for phase in fixture.PHASES:
+            for change in ('remove', 'move', 'resource'):
+                with self.subTest(phase=phase, change=change):
+                    first, latest = cuts(phase)
+                    if change == 'resource':
+                        fixture.find(first, 'history')['items'].append(
+                            dict(endpoint='other', scope='other', access_ns=None, target_ns=None))
+                    else:
+                        call = fixture.find(first, 'client')['items'][0]
+                        zones = fixture.find(latest, 'map')['items']
+                        other, = [r for r in zones if r['endpoint'] not in (call['src'], call['dst'])]
+                        if change == 'remove':
+                            zones.remove(other)
+                        else:
+                            other['zone'] = 'another-zone'
+                    row, _, _, view = stream(first, latest)
+                    self.assertEqual((row['phases'], view['phases']), ([phase], [phase]))
+                    stats = audit_report(first, latest, check_service_conflicts=True)
+                    self.assertEqual(stats['outcomes'], {'renewed':1})
+                    if phase in ('q3', 'q5'):
+                        self.assertEqual(audit_report(first, latest)['outcomes'], {'changed_support':1})
+
+    def test_scoped_refresh_still_checks_the_actual_destination_and_asset_history(self):
+        for phase in fixture.PHASES:
+            for change in ('destination', 'resource', 'earlier_fact', 'partial'):
+                with self.subTest(phase=phase, change=change):
+                    first, latest = cuts(phase)
+                    if change == 'destination':
+                        zones = fixture.find(latest, 'map')['items']
+                        next(r for r in zones if r['endpoint']=='store')['zone'] = 'another-zone'
+                    elif change == 'resource':
+                        # The observed call still has the same phase. Its
+                        # original destination history is no longer identical.
+                        field = 'target_ns' if phase=='q3' else 'access_ns'
+                        fixture.find(latest, 'history')['items'][0][field] = 9
+                    elif change == 'earlier_fact':
+                        # Disappearance of a positive dated fact remains
+                        # a contradiction in the cumulative source itself.
+                        fixture.find(first, 'history')['items'].append(
+                            dict(endpoint='other', scope='other', access_ns=1, target_ns=None))
+                    else:
+                        fixture.find(latest, 'map').update(complete=False, items=[])
+                    stats = audit_report(first, latest, check_service_conflicts=True)
+                    expected = 'unverified_snapshot' if change=='partial' else 'changed_support'
+                    self.assertEqual(stats['outcomes'], {expected:1})
+
     def sealed_trial(self, transform):
         helper = fixture.flow.SecondaryFlowTests()
         self.addCleanup(helper.doCleanups)

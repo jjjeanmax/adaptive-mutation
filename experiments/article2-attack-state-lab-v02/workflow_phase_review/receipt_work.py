@@ -377,6 +377,16 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
             prior = facts[prior_refs[kind]]
             current = facts[current_refs[kind]]
             before, after = dict(prior.frame.rows), dict(current.frame.rows)
+            if check_service_conflicts and kind in (MAP, RESOURCE):
+                # /10 checks continuity of the original calls. A complete
+                # inventory can also include endpoints outside those calls.
+                # ServiceFrames already checks conflicting histories and
+                # _lost_endpoint checks all interim maps of the used zones.
+                calls = facts[prior_refs[REQUEST]].frame.rows
+                needed = {call[1] for _, call in calls}
+                if kind == MAP:
+                    needed.update(call[0] for _, call in calls)
+                before = {k:v for k,v in before.items() if k in needed}
             if (file_use and kind in SECONDARY_INPUTS and not before) or not before.items() <= after.items():
                 return 'changed_support'
             if row.get('lineage_mode'):
