@@ -14,7 +14,12 @@ from policy40 import apply
 from verify import attest, audit, check
 from adapter import levels
 
-SEALS = {}
+SEALS = {
+    'observed': ('2fc003e161075cc0feb28305530be1a3e481e52ccb5ff1f2290cdd78890dafc3',
+                 'af287eafed26498e44c070223006f684459a068d16a82bc087c76f8feb12e0c8'),
+    'observed_mtd': ('98901c026fef40318accf250f0125223a8add76d86a3d51ca2a1eafa22020f51',
+                     '198afb1a76db68f0edfb9061d5bd550b0bbddb1896506e2ee55bc95fcd94177d')
+}
 
 
 def digest(raw):
@@ -122,13 +127,16 @@ def verify_exchange(mode,msg,ref,receipt,rows,tables):
     w = ref['witness']
     plans = request_plan(frame,msg['results'])
     prev = first
+    stopped = False
     check(len(plans)==len(final['events'])==len(ack['answers'])==2, 'two final answers')
     for p,event in zip(plans,final['events']):
         if event is None:
             check(not p['ask'] or tick>=begin+AGE, 'unaccounted request')
+            stopped |= p['ask']
             continue
+        check(not stopped, 'sent a request after the deadline blocked a previous one')
         posted,arrival,reply = event
-        check(p['ask'] and natural(posted) and natural(arrival) and prev <= posted <= arrival < tick
+        check(p['ask'] and natural(posted) and natural(arrival) and prev < posted <= arrival < tick
               and posted < begin+AGE, 'query order')
         prev = arrival
         if mode=='missing_check':
