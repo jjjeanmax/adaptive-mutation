@@ -275,7 +275,9 @@ jobs:
       - name: Check AWS and Azure event overlap from aggregates only
         run: |
           cd ../outside_outcomes/cloud30
-          python -B -S -m unittest test_cloud_check test_prefix test_azure
+          python -B -S -m unittest test_cloud_check test_prefix test_azure test_role_limit
+          python -B -S role_limit.py
+          python -B -S past_role.py
           python -B -S cloud_check.py
           python -B -S prefix.py
           python -B -S azure.py
