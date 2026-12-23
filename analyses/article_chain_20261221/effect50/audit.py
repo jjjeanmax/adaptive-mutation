@@ -4,6 +4,11 @@ from pathlib import Path
 import sys
 
 import launch50
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'closed_loop'))
+try:
+    from sender.source_history import at_78d75fd
+finally:
+    sys.path.pop(0)
 from common45 import digest
 from design50 import cells, destination
 from workflow_phase_review.task_effect import estimate, stamp, LIMIT, METHODS
@@ -24,7 +29,7 @@ def verify(folder):
     require(set(index) == set(launch50.OUTPUT) | {'code.json', 'prepared.json'}, 'files')
     for name, value in index.items():
         require(digest((folder/name).read_bytes()) == value, 'digest '+name)
-    contents = {name: digest(raw) for name, raw in launch50.pins().items()}
+    contents = {name: digest(raw) for name, raw in at_78d75fd(launch50.pins()).items()}
     require(contents == json.loads((folder/'code.json').read_bytes()), 'frozen dependencies')
     require({'mode':'full', 'grid':index['grid.json']} ==
             json.loads((folder/'prepared.json').read_bytes()), 'prepared plan')

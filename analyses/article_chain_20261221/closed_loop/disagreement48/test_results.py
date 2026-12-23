@@ -16,7 +16,8 @@ class Archive(TestCase):
                              (160,1600,22400,6400))
             pins = json.loads((folder/'public.json').read_bytes())
             self.assertEqual(pins['pin'],summary['pin'])
-            self.assertEqual(pins['code'],engine.run.pins() if engine is audit else engine.pins())
+            current = engine.run.pins() if engine is audit else engine.pins()
+            self.assertEqual(pins['code'],audit.before_zone_digests(current))
             with self.assertRaises(ValueError):
                 engine.load(folder, summary['pin'], '0'*64)
 

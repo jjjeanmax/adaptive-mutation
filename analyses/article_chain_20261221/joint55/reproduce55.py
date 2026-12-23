@@ -39,11 +39,28 @@ def install(target):
         raise ValueError('unexpected dependency set')
     # runtime v2 checks this dependency loaded via exec_module, outside the static imports.
     pins[RUNTIME] = '352003f9d95ec8892dfd84f369a93ed4c42a1928dcf5cd724d5e7dc605d58214'
+    # The task observer, its history reader and the ledger audit changed
+    # after registration. Rebuild only into the isolated frozen directory.
+    sys.path.insert(0, str(ROOT/SENDER.rsplit('/',1)[0]))
+    try:
+        import source_history
+    finally:
+        sys.path.pop(0)
+    changes = json.loads((HERE/'pinned'/'changes_78d75fd.json').read_bytes())
+    changes.update({'experiments/article2-attack-state-lab-v02/'+k:v
+                    for k,v in source_history.ZONES.items()})
     for name, digest in pins.items():
         src = HERE/'pinned'/Path(name).name if name == SENDER else ROOT/name
         dst = target/name
         dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_bytes(checked(src, digest))
+        if name in changes:
+            raw = src.read_bytes().replace(b'\r\n', b'\n')
+            raw = source_history._rewind(changes, name, raw)
+            if sha256(raw).hexdigest() != digest:
+                raise ValueError(f'not the frozen file: {name}')
+            dst.write_bytes(raw)
+        else:
+            dst.write_bytes(checked(src, digest))
     job = target/HERE.relative_to(ROOT)
     job.mkdir()
     for name, value in files.items():

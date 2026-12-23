@@ -9,6 +9,7 @@ from contrast26 import audit as previous
 from contrast26.run import isolated
 from ledger48 import layout, observer, run, score
 from reservation.sink import check
+from sender.source_history import before_zone_digests
 
 OBS = run.BASE/'observed'
 digest = run.old.digest
@@ -76,7 +77,7 @@ def load(folder, pin, index):
         elif name.endswith('.json'):
             data[key]=json.loads(raw)
     public = data['public']
-    check(public['plan']==run.PLAN and public['code']==run.pins())
+    check(public['plan']==run.PLAN and public['code']==before_zone_digests(run.pins()))
     check(public['pin']==files['truth.jsonl']==pin and data['source'][0]==dict(plan=pin))
     check(public['inventory']==data['recorder'].pop(0)==dict(
         stock=files['allocation.json'], snapshot=files['initial.sqlite']))

@@ -5,6 +5,11 @@ from pathlib import Path
 import sys
 
 import launch54
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'closed_loop'))
+try:
+    from sender.source_history import at_78d75fd
+finally:
+    sys.path.pop(0)
 import driver54 as live
 import second54
 from verify53 import (logical, second, require, stamp, LIMIT, digest, stock, timing, delivery,
@@ -85,7 +90,7 @@ def archive(root):
         else:
             require(digest((root/name).read_bytes()) == pin, 'modified '+name)
     require(json.loads((root/'code.json').read_bytes()) ==
-            {k:digest(v) for k,v in launch54.pins().items()}, 'observer version')
+            {k:digest(v) for k,v in at_78d75fd(launch54.pins()).items()}, 'observer version')
     require(json.loads((root/'prepared.json').read_bytes()) ==
             {'mode':'full', 'grid':hashes['grid.json']}, 'committed grid')
     grid = json.loads((root/'grid.json').read_bytes())

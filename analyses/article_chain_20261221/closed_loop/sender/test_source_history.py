@@ -7,6 +7,20 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_zone_delta_preserves_exact_sources_and_checks_both_ends(self):
+        name, = h.ZONES
+        raw = (h.LAB/name).read_bytes().replace(b'\r\n',b'\n')
+        original = h.at_78d75fd({name:raw})[name]
+        self.assertEqual(sha256(original).hexdigest(), h.CALLS[name]['current'])
+        self.assertNotEqual(original, raw)
+        with patch.dict(h.ZONES[name], edits=[]), self.assertRaises(ValueError):
+            h.at_78d75fd({name:raw})
+        with self.assertRaises(ValueError):
+            h.at_78d75fd({name:raw+b' '})
+        for values in ({}, {'task_service.py':'0'*64}):
+            with self.assertRaises(ValueError):
+                h.before_zone_digests(values)
+
     def test_scoped_calls_preserve_both_posting_manifests(self):
         source = {name:(h.LAB/name).read_bytes().replace(b'\r\n',b'\n') for name in h.CALLS}
         self.assertEqual(set(source),{'workflow_phase_review/task_service.py',
