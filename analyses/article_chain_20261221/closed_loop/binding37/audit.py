@@ -27,9 +27,9 @@ def digest(x):
     return sha256(x).hexdigest()
 
 
-def read(node):
-    root = BASE/node
-    schedule_sha, manifest_sha = SEALS[node]
+def read(node, *, base=BASE, seals=SEALS, sources_for_run=pins, modes=CONDITIONS):
+    root = base/node
+    schedule_sha, manifest_sha = seals[node]
     manifest = (root/'index.json').read_bytes()
     check(digest(manifest)==manifest_sha, 'manifest')
     index = json.loads(manifest)
@@ -37,12 +37,12 @@ def read(node):
     for f,sha in index.items():
         check(digest((root/f).read_bytes())==sha, f)
     sources = json.loads((root/'code.json').read_bytes())
-    current = pins()
+    current = sources_for_run()
     for f,sha in sources.items():
         check(f in current and digest(current[f])==sha, 'producer '+f)
     schedule = json.loads((root/'schedule.json').read_bytes())
-    check(len(schedule)==100*len(CONDITIONS), 'design')
-    for mode in CONDITIONS:
+    check(len(schedule)==100*len(modes), 'design')
+    for mode in modes:
         for i in (0,1):
             check(sorted(tuple(s[i]) for s in schedule if s[2]==mode)==levels(), 'plan')
     with closing(sqlite3.connect((root/'result.sqlite').as_uri()+'?mode=ro', uri=True)) as db:
@@ -52,9 +52,9 @@ def read(node):
             by_id = {k:v for k,*v in rows}
             check(len(rows)==len(by_id)==count, 'table count')
             return by_id
-        orders = table('SELECT id,doc FROM orders', 4000)
-        offers = table('SELECT ticket,tx,op,sender,redeemed FROM offers', 8000)
-        products = table('SELECT cell,raw,stamp FROM product', 8000)
+        orders = table('SELECT id,doc FROM orders', 4*len(schedule))
+        offers = table('SELECT ticket,tx,op,sender,redeemed FROM offers', 8*len(schedule))
+        products = table('SELECT cell,raw,stamp FROM product', 8*len(schedule))
     logs = [[json.loads(r) for r in (root/(f+'.jsonl')).read_bytes().splitlines()]
             for f in ('issued','reference','received')]
     return list(zip(schedule,*logs,strict=True)), (orders, offers, products)
@@ -83,7 +83,7 @@ def projections(records, frame, mode, flip):
         check(sorted(map(wire,sent))==sorted(map(wire,expected)), 'projection')
 
 
-def validate_version(tables, seen, plan, v, issu, ref, ack):
+def validate_version(tables, seen, plan, v, issu, ref, ack, observer, consumer, projection):
     orders, offers, products = tables
     begin,tick,issued = issu['begin'],issu['tick'],issu['issued']
     frame = issu['frame']
@@ -91,7 +91,7 @@ def validate_version(tables, seen, plan, v, issu, ref, ack):
     check(begin < tick <= issued <= received <= checked <= applied,'clock')
     packet = {k:issu[k] for k in ('tick','results','issued')}
     check(digest(wire(packet))==ack['sha'], 'delivery')
-    check(wire(decide(frame,begin,tick))==wire(packet['results']), 'observer')
+    check(wire(observer(frame,begin,tick))==wire(packet['results']), 'observer')
     check(len(frame['rows'])==len(ack['answers'])==2, 'two tasks')
     replies = {r['ticket']:r for r in ref['replies']}
     check(len(replies)==len(ref['replies'])==4, 'four commands')
@@ -114,7 +114,7 @@ def validate_version(tables, seen, plan, v, issu, ref, ack):
         unique(seen,cells)
         flip[cells[0]],flip[cells[1]] = cells[::-1]
         assigned = grant['assigned']
-        projected = flip[assigned] if plan[2]=='wrong_order' else assigned
+        projected = flip[assigned] if projection(plan[2])=='wrong_order' else assigned
         check(wire(order)==wire(dict(grant,assigned=projected,seen=order['seen'])) and
               begin < grant['signed'] <= order['seen'] < service['started'] <= service['seen'] < tick,
               'owner projection')
@@ -151,18 +151,18 @@ def validate_version(tables, seen, plan, v, issu, ref, ack):
         truth = 'q'+str(op) if other else 'q0'
         check(op==plan[pos][v] and int(other)==plan[pos][2+v], 'design replay')
         alt, = set(destinations)-{selected}
-        check(apply(packet,key,begin,checked)==ack['answers'][pos], 'consumer')
+        check(consumer(packet,key,begin,checked)==ack['answers'][pos], 'consumer')
         output = packet['results'][pos]
         check(output['key']==key,'readdressed answer')
         results.append(dict(key=key,mode=plan[2],q=truth,op=op,same=offers[alt][1]==op,
                             issue=issued-begin,receipt=received-begin,age=applied-begin,
-                            sent=output['answers'], received=apply(packet,key,begin,received),
-                            applied=apply(packet,key,begin,applied)))
-    projections(records,frame,plan[2],flip)
+                            sent=output['answers'], received=consumer(packet,key,begin,received),
+                            applied=consumer(packet,key,begin,applied)))
+    projections(records,frame,projection(plan[2]),flip)
     return results, max(stamps)
 
 
-def audit(sessions, tables):
+def audit(sessions, tables, *, observer=decide, consumer=apply, projection=lambda mode:mode):
     rows = []
     seen = set()
     last = 0
@@ -174,7 +174,7 @@ def audit(sessions, tables):
             check(last < msg['begin'], 'serial versions')
             keys = [r['key'][:3] for r in msg['frame']['rows']]
             check(keys==[left[:3],left[:2]+[right[2]]], 'session continuity')
-            pair,last = validate_version(tables,seen,plan,v,msg,ref,ack)
+            pair,last = validate_version(tables,seen,plan,v,msg,ref,ack,observer,consumer,projection)
             rows.extend(pair)
     return rows
 
@@ -195,8 +195,9 @@ def metrics(rows, rule, stage='applied'):
             c[1] += wrong
             c[2] += remaining
     passed = {g for g,(c,e,u) in groups.items() if 5*c>=4*(c+e+u) and 20*e<=c+e+u}
+    modes = sorted({r['mode'] for r in rows})
     return dict(counts=groups,passed_phases=sorted(passed.intersection(PHASES)),
-                passed_modes=[m for m in CONDITIONS if all(m+'_'+q in passed for q in PHASES)])
+                passed_modes=[m for m in modes if all(m+'_'+q in passed for q in PHASES)])
 
 
 def transitions(rows,rule):

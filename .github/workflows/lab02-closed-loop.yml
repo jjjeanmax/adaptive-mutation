@@ -181,6 +181,12 @@ jobs:
           cd binding37
           python -B -S -m unittest test_audit
           python -B -S audit.py
+          (
+            cd direct
+            python -B -S -m unittest test_live test_verify
+            python -B -S verify.py
+            python -B -S bounds.py
+          )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
       - name: Verify the recorded public event and recipient controls offline
