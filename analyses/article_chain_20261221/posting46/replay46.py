@@ -4,11 +4,14 @@ from contextlib import closing
 import json
 from itertools import product
 import sqlite3
+import sys
 
 from launch46 import HERE, OUTPUT, pins
 from common45 import AGE, check, wire, digest
 from observer46 import NAMES, predict
 from design46 import grid
+sys.path.insert(0,str(HERE.parent/'closed_loop'/'sender'))
+from source_history import at_6f7815c
 
 INDEX = {'internal':'97050ea8103495cbd6daafe66df6567b5b457dbeb73f5f69c9d5bd51e965db1a',
          'mtd':'c4ad10034791ae5dcdd42d587bca48a54beefc1d713781a8801543a15528f037'}
@@ -22,7 +25,7 @@ def primary(folder):
     for file,h in expected.items():
         check(digest((folder/file).read_bytes())==h)
     check(json.loads((folder/'prepared.json').read_bytes())==dict(mode='full',grid=expected['grid.json']))
-    check({n:digest(raw) for n,raw in pins().items()}==json.loads((folder/'code.json').read_bytes()))
+    check({n:digest(raw) for n,raw in at_6f7815c(pins()).items()}==json.loads((folder/'code.json').read_bytes()))
     plan = json.loads((folder/'grid.json').read_bytes())
     check(sorted(tuple(x[:5]) for x in plan)==sorted(grid()))
     check(all(len(x)==6 and x[5] in (0,1) for x in plan))

@@ -7,7 +7,7 @@ import unittest
 from task_guard import Guard, live
 from workflow_phase_review.test_task_delegation import (
     KEY, OTHER, ALL, SOURCES, POLICY, Registration, apply, binding_fields, evidence, roster, sample)
-from workflow_phase_review.test_task_cohort import paired
+from workflow_phase_review.test_task_cohort import paired, peer_call
 
 
 def snapshot(text='note: demo-A', key=KEY):
@@ -16,7 +16,8 @@ def snapshot(text='note: demo-A', key=KEY):
     read = dict(request=query,reply_to=deepcopy(query),text=text)
     proposal = dict(id='two',function='submit',args=dict(recipient='demo-A'))
     body = dict(binding_fields(key), kind='proposal_snapshot', asof_ns=8, complete=True,
-                root=task+'-1-invocation', process=task+'-1-process', tx='call-1-0',
+                root=task+'-1-invocation', process=task+'-1-process',
+                tx='call-1-0' if key==KEY else peer_call(key),
                 operation_id='op-'+task+'-1', operation_version=1,
                 assignment='Use order.txt', reads=[read], proposal=proposal)
     return dict(body=body,source_id='monitor',evidence_id=task+'-proposal')
@@ -107,6 +108,7 @@ class Observation(unittest.TestCase):
         for event in controls:
             event['body']['leaf']='peer'
         controls[0]['body']['chain'][-1]['id']='peer'
+        controls[1]['body']['tx'] = peer_call(OTHER)
         batch = sample('q0')+paired('q0')+evidence()+controls
         for key in (KEY, OTHER):
             peer = KEY if key == OTHER else OTHER

@@ -7,6 +7,22 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_scoped_calls_preserve_both_posting_manifests(self):
+        source = {name:(h.LAB/name).read_bytes().replace(b'\r\n',b'\n') for name in h.CALLS}
+        self.assertEqual(set(source),{'workflow_phase_review/task_service.py',
+                                      'workflow_phase_review/task_cohort.py'})
+        prior = h.at_6f7815c(source)
+        for folder in ('posting46/internal','posting46/mtd'):
+            manifest = json.loads((h.HERE.parents[1]/folder/'code.json').read_bytes())
+            for name in source.keys() & manifest.keys():
+                self.assertEqual(sha256(prior[name]).hexdigest(),manifest[name])
+            self.assertIn('workflow_phase_review/task_service.py', manifest)
+        for name in source:
+            with patch.dict(h.CALLS[name],edits=[]), self.assertRaises(ValueError):
+                h.at_6f7815c(source)
+            with self.assertRaises(ValueError):
+                h.at_6f7815c({name:source[name]+b' '})
+
     def test_partial_origin_fix_preserves_worker_and_recipient_archives(self):
         source = {name:(h.LAB/name).read_bytes().replace(b'\r\n',b'\n') for name in h.ORIGIN}
         self.assertEqual(set(source),{'workflow_phase_review/task_service.py'})

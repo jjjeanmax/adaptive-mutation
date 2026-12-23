@@ -19,11 +19,15 @@ OTHER = (*KEY[:5], 'other')
 ALL = list(PHASES)
 
 
+def peer_call(key, tx='call-1-0'):
+    return key[-1] + '-' + tx
+
+
 def paired(phase, key=OTHER):
     batch = linked(flow.stream(phase, key=key))
     for source in ('client','service','returned','sink','audit'):
         for entry in find(batch,source)['items']:
-            entry['id'] = key[-1] + '-' + entry['id']
+            entry['id'] = peer_call(key,entry['id'])
     return batch
 
 

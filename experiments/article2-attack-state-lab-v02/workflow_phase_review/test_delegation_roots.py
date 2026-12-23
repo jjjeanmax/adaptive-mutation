@@ -4,7 +4,7 @@ import json
 import unittest
 
 from . import task_delegation as d
-from .test_task_cohort import ALL, KEY, OTHER, SOURCES, paired, sample
+from .test_task_cohort import ALL, KEY, OTHER, SOURCES, paired, peer_call, sample
 from .test_task_command import capture, create
 from .test_task_delegation import POLICY, apply, controller, evidence
 
@@ -14,6 +14,7 @@ def peer_records(key=OTHER):
     # Keep both the operation and its single-use permission distinct.
     grant['body']['leaf'] = use['body']['leaf'] = 'peer-leaf'
     grant['body']['chain'][-1]['id'] = 'peer-leaf'
+    use['body']['tx'] = peer_call(key)
     return grant, use
 
 

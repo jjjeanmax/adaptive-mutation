@@ -15,6 +15,7 @@ DELTAS = json.loads((HERE/'source_4ec7204.json').read_bytes())
 INTERMEDIATE = json.loads((HERE/'source_49f0589.json').read_bytes())
 SCOPE = json.loads((HERE/'source_30e51bf.json').read_bytes())
 ORIGIN = json.loads((HERE/'source_97fc36a.json').read_bytes())
+CALLS = json.loads((HERE/'source_6f7815c.json').read_bytes())
 
 
 def _rewind(deltas, name, raw):
@@ -32,9 +33,14 @@ def _rewind(deltas, name, raw):
     return source
 
 
+def at_6f7815c(files):
+    """Source bytes for posting46 before cross-task service-call validation."""
+    return {name:_rewind(CALLS,name,raw) for name,raw in files.items()}
+
+
 def at_97fc36a(files):
     """Hashes of the shared worker and byte trials before the partial-origin fix."""
-    return {name:_rewind(ORIGIN,name,raw) for name,raw in files.items()}
+    return {name:_rewind(ORIGIN,name,raw) for name,raw in at_6f7815c(files).items()}
 
 
 def at_30e51bf(files):
@@ -48,6 +54,7 @@ def at_49f0589(files):
 
 
 def original(name, raw):
+    raw = _rewind(CALLS,name,raw)
     raw = _rewind(ORIGIN,name,raw)
     return _rewind(DELTAS,name,_rewind(INTERMEDIATE,name,_rewind(SCOPE,name,raw)))
 
@@ -59,7 +66,7 @@ def collected_sources(files):
 def collected_digests(digests):
     """Early manifests use basenames and already computed SHA-256 values."""
     result = dict(digests)
-    for name in DELTAS.keys() | INTERMEDIATE.keys() | SCOPE.keys() | ORIGIN.keys():
+    for name in DELTAS.keys() | INTERMEDIATE.keys() | SCOPE.keys() | ORIGIN.keys() | CALLS.keys():
         base = Path(name).name
         if base not in result:
             continue
