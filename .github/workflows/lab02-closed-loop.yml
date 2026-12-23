@@ -4,6 +4,7 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/write45/**"
       - "analyses/article_chain_20261221/pool45/**"
       - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
@@ -43,6 +44,7 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/write45/**"
       - "analyses/article_chain_20261221/pool45/**"
       - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
@@ -220,6 +222,11 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Verify the five byte positions for both shared file trials
+        run: |
+          cd ../write45
+          python -B -S replay.py
+          python -B -S -m unittest test_bytes test_witness
       - name: Replay the concurrent service and both EVE archives
         run: |
           cd ../pool45
