@@ -1,0 +1,121 @@
+{
+ "evidence_kind": "проверка программ на 127.0.0.1 (не опыт)",
+ "all_reproduced": true,
+ "checks": [
+  {
+   "block": "C1",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "additional outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "norm of block",
+   "expected": "violated",
+   "got": "violated",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "pair outcome",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "third part after the fourth attempt",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "third part at or before the deadline",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "violating requests = injected delays",
+   "expected": [
+    "ctl-20261223T120531Z-e62e40/C1/additional/005"
+   ],
+   "got": [
+    "ctl-20261223T120531Z-e62e40/C1/additional/005"
+   ],
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "each violation carries its task id",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "additional outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "pair outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "additional parts recorded before the loss",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "additional observation covers deadline",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "regular completed before the loss",
+   "expected": true,
+   "got": true,
+   "ok": true
+  }
+ ]
+}

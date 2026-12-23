@@ -1,0 +1,48 @@
+{
+ "scenario_id": "stand-controls-v1",
+ "operation": "deliver-3-parts",
+ "tick_ms": 100,
+ "deadline_ms": 3000,
+ "block_ms": 3300,
+ "meter_period_ms": 100,
+ "blocks": [
+  {
+   "block": "C1",
+   "note": "third part of the additional task at tick 5, after the fourth attempt (tick 4), well before the 3 s deadline; one background answer delayed 150 ms",
+   "delays": [{"side": "additional", "req_seq": 5, "delay_ms": 150}],
+   "kill_recipient_after_ms": null,
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "stale", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "renew"},
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2},
+     {"tick": 5, "action": "attempt", "part": 3}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "delivered", "pair": "not_successful", "norm_block": "violated"}
+  },
+  {
+   "block": "C2",
+   "note": "regular task completes before the loss; the recipient is killed about 1.0 s after the block opened while the additional task has two parts; its third part (tick 15) finds no recipient",
+   "delays": [],
+   "kill_recipient_after_ms": 1000,
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "stale", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "renew"},
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2},
+     {"tick": 15, "action": "attempt", "part": 3}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "unknown", "pair": "unknown", "norm_block": "held"}
+  }
+ ]
+}

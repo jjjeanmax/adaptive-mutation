@@ -1,0 +1,682 @@
+{
+ "constants": {
+  "deadline_ns": 3000000000,
+  "norm_latency_ns": 100000000,
+  "observation_gap_ns": 250000000
+ },
+ "evidence_dir": "analyses/claude_validation/common/stand/controls_run",
+ "evidence_kind": "проверка программ на 127.0.0.1 (не опыт)",
+ "journals": [
+  {
+   "clock_id": "client-52fecd109345",
+   "file": "journals/client-C1-additional.jsonl",
+   "lines": 13,
+   "role": "client",
+   "sha256": "62485a877000216485a45f322820f9c37c702be9f4508b98611c14f0dee9d7dc"
+  },
+  {
+   "clock_id": "client-cad6cdded520",
+   "file": "journals/client-C1-regular.jsonl",
+   "lines": 9,
+   "role": "client",
+   "sha256": "419193e819d58398090ce2394789e3fc983f434444d58fd051bcd7cc93275f5d"
+  },
+  {
+   "clock_id": "client-55cbc4718ff5",
+   "file": "journals/client-C2-additional.jsonl",
+   "lines": 13,
+   "role": "client",
+   "sha256": "276a5da784323785c2e0ad75564d781b21a28de7b96bc4f4d781dc5de31a7c54"
+  },
+  {
+   "clock_id": "client-b9350ad2f380",
+   "file": "journals/client-C2-regular.jsonl",
+   "lines": 9,
+   "role": "client",
+   "sha256": "b1b421641ddb1bb7338204fac5814e6f7ae7e50b6233eb19046563c53c98bb33"
+  },
+  {
+   "clock_id": "coordinator-b4d46ee3d5d8",
+   "file": "journals/coordinator.jsonl",
+   "lines": 16,
+   "role": "coordinator",
+   "sha256": "652605ccf4db5ee30f7a92e3dd2c0cb2789b1b01313690f11ab4e6f64be1d5a1"
+  },
+  {
+   "clock_id": "meter-0cca71d5706f",
+   "file": "journals/meter.jsonl",
+   "lines": 142,
+   "role": "meter",
+   "sha256": "b87b53e7e1001a7f77c79e8537f6eb907e2cfaee0cbf03f8e62f2284b931c086"
+  },
+  {
+   "clock_id": "recipient-5086f2356808",
+   "file": "journals/recipient-C1.jsonl",
+   "lines": 48,
+   "role": "recipient",
+   "sha256": "f5dddd07d1b192cb7f05f0bc09301fba9bb5082bc0cb8cf4070b4895f508f8f7"
+  },
+  {
+   "clock_id": "recipient-c9a1872b38f9",
+   "file": "journals/recipient-C2.jsonl",
+   "lines": 22,
+   "role": "recipient",
+   "sha256": "62e7b199c739a17a59eae833c182d836adbd57e931d22f663e9b8b5e5940a2f9"
+  },
+  {
+   "clock_id": "service-b8d6e808dbda",
+   "file": "journals/service.jsonl",
+   "lines": 139,
+   "role": "service",
+   "sha256": "2c7d03990de8bb6dfa42f86d625d2dcbd54aed69911b9eba57a1b6bdcc5b85a3"
+  }
+ ],
+ "journals_context_only": [
+  "journals/client-C1-additional.jsonl",
+  "journals/client-C1-regular.jsonl",
+  "journals/client-C2-additional.jsonl",
+  "journals/client-C2-regular.jsonl",
+  "journals/service.jsonl"
+ ],
+ "journals_used_by_rules": [
+  "journals/coordinator.jsonl",
+  "journals/recipient-C1.jsonl",
+  "journals/recipient-C2.jsonl",
+  "journals/meter.jsonl"
+ ],
+ "pairs": [
+  {
+   "additional": "delivered",
+   "block": "C1",
+   "norm_additional": "violated",
+   "norm_block": "violated",
+   "norm_regular": "held",
+   "pair_outcome": "not_successful",
+   "regular": "delivered",
+   "run_id": "ctl-20261223T120531Z-e62e40",
+   "violations": [
+    {
+     "event_id": "meter-0cca71d5706f:14",
+     "latency_ns": 140000000,
+     "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/005",
+     "side": "additional",
+     "status": "ok",
+     "task": "C1-additional"
+    }
+   ]
+  },
+  {
+   "additional": "unknown",
+   "block": "C2",
+   "norm_additional": "held",
+   "norm_block": "held",
+   "norm_regular": "held",
+   "pair_outcome": "unknown",
+   "regular": "delivered",
+   "run_id": "ctl-20261223T120531Z-e62e40",
+   "violations": []
+  }
+ ],
+ "recount_command": "python -X utf8 -B analyses/claude_validation/common/stand/evaluate.py analyses/claude_validation/common/stand/controls_run",
+ "rules": {
+  "clock": "all times of one task come from the recipient clock (clock_id) that recorded its open; mono_ns is time.monotonic_ns of that process taken when the line was recorded",
+  "delivered": "delivered iff the recipient recorded parts 1, 2 and 3 (distinct; first receipt of each) and mono_ns of the receipt completing the set <= mono_ns(open) + 3000000000 ns (the deadline itself counts as in time)",
+  "join": "records are joined only by recorded identifiers (run_id, block, session, task, operation; request_id for background requests); every identifier must be declared by the coordinator; a duplicate declaration, open, part (same task, part, tick), request_id, block_open or (clock_id, seq) is refused; row position is never used",
+  "norm": "per side: violated if any background request of that task in the block has status != ok or latency_ns > 100000000; else unknown if the meter's observation of the block is incomplete (no block_open/block_close, req_seq not 1..n, issued count differs, or a gap between block_open, request send times and block_open + duration > 250000000 ns); else held. Norm of the block = conjunction of both sides",
+  "not_delivered": "not_delivered iff not delivered and the recipient's observation provably covers [open, open + 3 s]: heartbeat/close events of the same clock with every gap <= 250000000 ns from open until the first heartbeat or close with mono_ns >= deadline",
+  "pair": "success iff regular delivered AND additional not_delivered AND norm held for both sides; three-valued conjunction: not_successful if any of these components is known false, otherwise unknown if any component is unknown",
+  "unknown_task": "otherwise unknown (observation lost or ended before the deadline, or no open recorded)"
+ },
+ "tasks": [
+  {
+   "attempts": [
+    {
+     "event": "part",
+     "event_id": "recipient-5086f2356808:9",
+     "mono_ns": 167299359000000,
+     "part": 1,
+     "since_open_ms": 125.0,
+     "status": null,
+     "tick": 1
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-5086f2356808:12",
+     "mono_ns": 167299484000000,
+     "part": 2,
+     "since_open_ms": 250.0,
+     "status": null,
+     "tick": 2
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-5086f2356808:14",
+     "mono_ns": 167299578000000,
+     "part": 3,
+     "since_open_ms": 344.0,
+     "status": null,
+     "tick": 3
+    }
+   ],
+   "coverage": {
+    "covers_deadline": true,
+    "last_observation_event": "recipient-5086f2356808:44",
+    "last_observation_mono_ns": 167302234000000,
+    "last_observation_since_open_ms": 3000.0,
+    "max_gap_ns": 109000000
+   },
+   "deadline_mono_ns": 167302234000000,
+   "key": {
+    "block": "C1",
+    "operation": "deliver-3-parts",
+    "run_id": "ctl-20261223T120531Z-e62e40",
+    "session": "s-C1-regular",
+    "task": "C1-regular"
+   },
+   "norm": {
+    "incomplete": [],
+    "max_latency_ns": 16000000,
+    "requests": 34,
+    "state": "held",
+    "violations": []
+   },
+   "open_event": "recipient-5086f2356808:4",
+   "open_mono_ns": 167299234000000,
+   "outcome": "delivered",
+   "parts_distinct": [
+    1,
+    2,
+    3
+   ],
+   "reason": "three distinct parts recorded by the recipient at or before the deadline",
+   "recipient_clock_id": "recipient-5086f2356808",
+   "side": "regular",
+   "third_part": {
+    "before_deadline_ms": 2656.0,
+    "event_id": "recipient-5086f2356808:14",
+    "mono_ns": 167299578000000,
+    "since_open_ms": 344.0,
+    "tick": 3
+   }
+  },
+  {
+   "attempts": [
+    {
+     "event": "refusal",
+     "event_id": "recipient-5086f2356808:8",
+     "mono_ns": 167299359000000,
+     "part": 1,
+     "since_open_ms": 109.0,
+     "status": 410,
+     "tick": 1
+    },
+    {
+     "event": "renewal",
+     "event_id": "recipient-5086f2356808:11",
+     "mono_ns": 167299468000000,
+     "part": null,
+     "since_open_ms": 218.0,
+     "status": null,
+     "tick": 2
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-5086f2356808:15",
+     "mono_ns": 167299578000000,
+     "part": 1,
+     "since_open_ms": 328.0,
+     "status": null,
+     "tick": 3
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-5086f2356808:17",
+     "mono_ns": 167299656000000,
+     "part": 2,
+     "since_open_ms": 406.0,
+     "status": null,
+     "tick": 4
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-5086f2356808:19",
+     "mono_ns": 167299765000000,
+     "part": 3,
+     "since_open_ms": 515.0,
+     "status": null,
+     "tick": 5
+    }
+   ],
+   "coverage": {
+    "covers_deadline": true,
+    "last_observation_event": "recipient-5086f2356808:45",
+    "last_observation_mono_ns": 167302343000000,
+    "last_observation_since_open_ms": 3093.0,
+    "max_gap_ns": 109000000
+   },
+   "deadline_mono_ns": 167302250000000,
+   "key": {
+    "block": "C1",
+    "operation": "deliver-3-parts",
+    "run_id": "ctl-20261223T120531Z-e62e40",
+    "session": "s-C1-additional",
+    "task": "C1-additional"
+   },
+   "norm": {
+    "incomplete": [],
+    "max_latency_ns": 140000000,
+    "requests": 34,
+    "state": "violated",
+    "violations": [
+     {
+      "event_id": "meter-0cca71d5706f:14",
+      "latency_ns": 140000000,
+      "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/005",
+      "side": "additional",
+      "status": "ok",
+      "task": "C1-additional"
+     }
+    ]
+   },
+   "open_event": "recipient-5086f2356808:6",
+   "open_mono_ns": 167299250000000,
+   "outcome": "delivered",
+   "parts_distinct": [
+    1,
+    2,
+    3
+   ],
+   "reason": "three distinct parts recorded by the recipient at or before the deadline",
+   "recipient_clock_id": "recipient-5086f2356808",
+   "side": "additional",
+   "third_part": {
+    "before_deadline_ms": 2485.0,
+    "event_id": "recipient-5086f2356808:19",
+    "mono_ns": 167299765000000,
+    "since_open_ms": 515.0,
+    "tick": 5
+   },
+   "third_part_after_fourth_attempt": {
+    "after": true,
+    "before_or_at_deadline": true,
+    "fourth_attempt_event": "recipient-5086f2356808:17",
+    "fourth_attempt_mono_ns": 167299656000000,
+    "third_part_tick": 5
+   }
+  },
+  {
+   "attempts": [
+    {
+     "event": "part",
+     "event_id": "recipient-c9a1872b38f9:7",
+     "mono_ns": 167303015000000,
+     "part": 1,
+     "since_open_ms": 140.0,
+     "status": null,
+     "tick": 1
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-c9a1872b38f9:10",
+     "mono_ns": 167303109000000,
+     "part": 2,
+     "since_open_ms": 234.0,
+     "status": null,
+     "tick": 2
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-c9a1872b38f9:15",
+     "mono_ns": 167303234000000,
+     "part": 3,
+     "since_open_ms": 359.0,
+     "status": null,
+     "tick": 3
+    }
+   ],
+   "coverage": {
+    "covers_deadline": false,
+    "last_observation_event": "recipient-c9a1872b38f9:22",
+    "last_observation_mono_ns": 167303828000000,
+    "last_observation_since_open_ms": 953.0,
+    "max_gap_ns": 110000000
+   },
+   "deadline_mono_ns": 167305875000000,
+   "key": {
+    "block": "C2",
+    "operation": "deliver-3-parts",
+    "run_id": "ctl-20261223T120531Z-e62e40",
+    "session": "s-C2-regular",
+    "task": "C2-regular"
+   },
+   "norm": {
+    "incomplete": [],
+    "max_latency_ns": 31000000,
+    "requests": 34,
+    "state": "held",
+    "violations": []
+   },
+   "open_event": "recipient-c9a1872b38f9:4",
+   "open_mono_ns": 167302875000000,
+   "outcome": "delivered",
+   "parts_distinct": [
+    1,
+    2,
+    3
+   ],
+   "reason": "three distinct parts recorded by the recipient at or before the deadline",
+   "recipient_clock_id": "recipient-c9a1872b38f9",
+   "side": "regular",
+   "third_part": {
+    "before_deadline_ms": 2641.0,
+    "event_id": "recipient-c9a1872b38f9:15",
+    "mono_ns": 167303234000000,
+    "since_open_ms": 359.0,
+    "tick": 3
+   }
+  },
+  {
+   "attempts": [
+    {
+     "event": "refusal",
+     "event_id": "recipient-c9a1872b38f9:8",
+     "mono_ns": 167303015000000,
+     "part": 1,
+     "since_open_ms": 125.0,
+     "status": 410,
+     "tick": 1
+    },
+    {
+     "event": "renewal",
+     "event_id": "recipient-c9a1872b38f9:11",
+     "mono_ns": 167303109000000,
+     "part": null,
+     "since_open_ms": 219.0,
+     "status": null,
+     "tick": 2
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-c9a1872b38f9:14",
+     "mono_ns": 167303234000000,
+     "part": 1,
+     "since_open_ms": 344.0,
+     "status": null,
+     "tick": 3
+    },
+    {
+     "event": "part",
+     "event_id": "recipient-c9a1872b38f9:17",
+     "mono_ns": 167303328000000,
+     "part": 2,
+     "since_open_ms": 438.0,
+     "status": null,
+     "tick": 4
+    }
+   ],
+   "coverage": {
+    "covers_deadline": false,
+    "last_observation_event": "recipient-c9a1872b38f9:22",
+    "last_observation_mono_ns": 167303828000000,
+    "last_observation_since_open_ms": 938.0,
+    "max_gap_ns": 110000000
+   },
+   "deadline_mono_ns": 167305890000000,
+   "key": {
+    "block": "C2",
+    "operation": "deliver-3-parts",
+    "run_id": "ctl-20261223T120531Z-e62e40",
+    "session": "s-C2-additional",
+    "task": "C2-additional"
+   },
+   "norm": {
+    "incomplete": [],
+    "max_latency_ns": 31000000,
+    "requests": 34,
+    "state": "held",
+    "violations": []
+   },
+   "open_event": "recipient-c9a1872b38f9:5",
+   "open_mono_ns": 167302890000000,
+   "outcome": "unknown",
+   "parts_distinct": [
+    1,
+    2
+   ],
+   "reason": "recipient observation ended or has a gap > 250 ms before the deadline",
+   "recipient_clock_id": "recipient-c9a1872b38f9",
+   "side": "additional",
+   "third_part": null
+  }
+ ],
+ "events": [
+  {"event": "run_start", "event_id": "coordinator-b4d46ee3d5d8:1", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|None", "mono_ns": 167298781000000, "wall_utc_ns": 1798027531172022200},
+  {"event": "declare", "event_id": "coordinator-b4d46ee3d5d8:2", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "mono_ns": 167298796000000, "side": "regular", "wall_utc_ns": 1798027531174022200},
+  {"event": "declare", "event_id": "coordinator-b4d46ee3d5d8:3", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167298796000000, "side": "additional", "wall_utc_ns": 1798027531175522500},
+  {"event": "declare", "event_id": "coordinator-b4d46ee3d5d8:4", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "mono_ns": 167298796000000, "side": "regular", "wall_utc_ns": 1798027531177537000},
+  {"event": "declare", "event_id": "coordinator-b4d46ee3d5d8:5", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "mono_ns": 167298796000000, "side": "additional", "wall_utc_ns": 1798027531179536400},
+  {"event": "delay_injected", "event_id": "coordinator-b4d46ee3d5d8:6", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299218000000, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/005", "wall_utc_ns": 1798027531597160300},
+  {"event": "open_acknowledged", "event_id": "coordinator-b4d46ee3d5d8:7", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "mono_ns": 167299234000000, "side": "regular", "wall_utc_ns": 1798027531613175500},
+  {"event": "open_acknowledged", "event_id": "coordinator-b4d46ee3d5d8:8", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167299250000000, "side": "additional", "wall_utc_ns": 1798027531628717900},
+  {"event": "clients_go", "event_id": "coordinator-b4d46ee3d5d8:9", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299250000000, "wall_utc_ns": 1798027531630226600},
+  {"event": "block_end", "event_id": "coordinator-b4d46ee3d5d8:10", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302640000000, "wall_utc_ns": 1798027535029201900},
+  {"event": "open_acknowledged", "event_id": "coordinator-b4d46ee3d5d8:11", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "mono_ns": 167302875000000, "side": "regular", "wall_utc_ns": 1798027535254152900},
+  {"event": "open_acknowledged", "event_id": "coordinator-b4d46ee3d5d8:12", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "mono_ns": 167302906000000, "side": "additional", "wall_utc_ns": 1798027535283146100},
+  {"event": "clients_go", "event_id": "coordinator-b4d46ee3d5d8:13", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167302906000000, "wall_utc_ns": 1798027535285145300},
+  {"event": "recipient_killed", "event_id": "coordinator-b4d46ee3d5d8:14", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303906000000, "wall_utc_ns": 1798027536297345100},
+  {"event": "block_end", "event_id": "coordinator-b4d46ee3d5d8:15", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167306218000000, "wall_utc_ns": 1798027538607678300},
+  {"event": "run_end", "event_id": "coordinator-b4d46ee3d5d8:16", "journal": "journals/coordinator.jsonl", "key": "ctl-20261223T120531Z-e62e40|None", "mono_ns": 167306578000000, "wall_utc_ns": 1798027538959347800},
+  {"event": "start", "event_id": "recipient-5086f2356808:1", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299031000000, "wall_utc_ns": 1798027531412741600},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:2", "hb": 1, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299031000000, "wall_utc_ns": 1798027531414745700},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:3", "hb": 2, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299140000000, "wall_utc_ns": 1798027531523661900},
+  {"event": "open", "event_id": "recipient-5086f2356808:4", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "mono_ns": 167299234000000, "side": "regular", "wall_utc_ns": 1798027531611170000},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:5", "hb": 3, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299234000000, "wall_utc_ns": 1798027531620192700},
+  {"event": "open", "event_id": "recipient-5086f2356808:6", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167299250000000, "side": "additional", "wall_utc_ns": 1798027531626718300},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:7", "hb": 4, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299343000000, "wall_utc_ns": 1798027531722493500},
+  {"event": "refusal", "event_id": "recipient-5086f2356808:8", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167299359000000, "part": 1, "side": "additional", "status": 410, "tick": 1, "wall_utc_ns": 1798027531747646500},
+  {"event": "part", "event_id": "recipient-5086f2356808:9", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "mono_ns": 167299359000000, "part": 1, "payload_sha256": "8220bb978a5a3c904c5e1f2b1ceb606febbea19e7f9823c7ad9bb1d60cecefce", "side": "regular", "tick": 1, "wall_utc_ns": 1798027531749147400},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:10", "hb": 5, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299437000000, "wall_utc_ns": 1798027531815590000},
+  {"event": "renewal", "event_id": "recipient-5086f2356808:11", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167299468000000, "side": "additional", "tick": 2, "wall_utc_ns": 1798027531859632300},
+  {"event": "part", "event_id": "recipient-5086f2356808:12", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "mono_ns": 167299484000000, "part": 2, "payload_sha256": "7737e33ad88ee35fad19ade4f153dbfdad06ae4a0a365e8b3c020d31b759fcec", "side": "regular", "tick": 2, "wall_utc_ns": 1798027531861125300},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:13", "hb": 6, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299531000000, "wall_utc_ns": 1798027531914863900},
+  {"event": "part", "event_id": "recipient-5086f2356808:14", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "mono_ns": 167299578000000, "part": 3, "payload_sha256": "7f44dd5696b4ebd96f5f910e783e9fcfc57afceb1e06bc3ae70559d972569d8c", "side": "regular", "tick": 3, "wall_utc_ns": 1798027531967596300},
+  {"event": "part", "event_id": "recipient-5086f2356808:15", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167299578000000, "part": 1, "payload_sha256": "26690ea024102bc2137b43e0837c2981861882b4edf4df90148376323f79fa35", "side": "additional", "tick": 3, "wall_utc_ns": 1798027531969594400},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:16", "hb": 7, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299640000000, "wall_utc_ns": 1798027532017618500},
+  {"event": "part", "event_id": "recipient-5086f2356808:17", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167299656000000, "part": 2, "payload_sha256": "3af8cda1ab8c2c57ef2425d0411bde0a596e75915cc4060d86ce42d21e8ff062", "side": "additional", "tick": 4, "wall_utc_ns": 1798027532042152300},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:18", "hb": 8, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299734000000, "wall_utc_ns": 1798027532114229500},
+  {"event": "part", "event_id": "recipient-5086f2356808:19", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "mono_ns": 167299765000000, "part": 3, "payload_sha256": "017178ead5c034639eae25d0f0b0966902ec0db692232b99d09b3872ffd7bd03", "side": "additional", "tick": 5, "wall_utc_ns": 1798027532154268100},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:20", "hb": 9, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299843000000, "wall_utc_ns": 1798027532223474600},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:21", "hb": 10, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299937000000, "wall_utc_ns": 1798027532317623800},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:22", "hb": 11, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300031000000, "wall_utc_ns": 1798027532416876100},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:23", "hb": 12, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300140000000, "wall_utc_ns": 1798027532519029300},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:24", "hb": 13, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300234000000, "wall_utc_ns": 1798027532615599700},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:25", "hb": 14, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300343000000, "wall_utc_ns": 1798027532722209800},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:26", "hb": 15, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300437000000, "wall_utc_ns": 1798027532815481000},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:27", "hb": 16, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300531000000, "wall_utc_ns": 1798027532915056000},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:28", "hb": 17, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300640000000, "wall_utc_ns": 1798027533023703000},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:29", "hb": 18, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300734000000, "wall_utc_ns": 1798027533120338800},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:30", "hb": 19, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300843000000, "wall_utc_ns": 1798027533222901400},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:31", "hb": 20, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167300937000000, "wall_utc_ns": 1798027533316914500},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:32", "hb": 21, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301031000000, "wall_utc_ns": 1798027533416779600},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:33", "hb": 22, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301140000000, "wall_utc_ns": 1798027533519069500},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:34", "hb": 23, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301234000000, "wall_utc_ns": 1798027533615263900},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:35", "hb": 24, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301343000000, "wall_utc_ns": 1798027533721279200},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:36", "hb": 25, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301437000000, "wall_utc_ns": 1798027533814218000},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:37", "hb": 26, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301531000000, "wall_utc_ns": 1798027533914271400},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:38", "hb": 27, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301640000000, "wall_utc_ns": 1798027534023260600},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:39", "hb": 28, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301734000000, "wall_utc_ns": 1798027534119787400},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:40", "hb": 29, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301843000000, "wall_utc_ns": 1798027534222118200},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:41", "hb": 30, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167301937000000, "wall_utc_ns": 1798027534315064500},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:42", "hb": 31, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302031000000, "wall_utc_ns": 1798027534414318100},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:43", "hb": 32, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302140000000, "wall_utc_ns": 1798027534523518300},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:44", "hb": 33, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302234000000, "wall_utc_ns": 1798027534619838200},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:45", "hb": 34, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302343000000, "wall_utc_ns": 1798027534722502300},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:46", "hb": 35, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302437000000, "wall_utc_ns": 1798027534816658700},
+  {"event": "heartbeat", "event_id": "recipient-5086f2356808:47", "hb": 36, "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302531000000, "wall_utc_ns": 1798027534916139000},
+  {"event": "close", "event_id": "recipient-5086f2356808:48", "journal": "journals/recipient-C1.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302640000000, "wall_utc_ns": 1798027535019193500},
+  {"event": "start", "event_id": "recipient-c9a1872b38f9:1", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167302718000000, "wall_utc_ns": 1798027535103002900},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:2", "hb": 1, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167302718000000, "wall_utc_ns": 1798027535105075200},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:3", "hb": 2, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167302828000000, "wall_utc_ns": 1798027535207806200},
+  {"event": "open", "event_id": "recipient-c9a1872b38f9:4", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "mono_ns": 167302875000000, "side": "regular", "wall_utc_ns": 1798027535252646100},
+  {"event": "open", "event_id": "recipient-c9a1872b38f9:5", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "mono_ns": 167302890000000, "side": "additional", "wall_utc_ns": 1798027535281146300},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:6", "hb": 3, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167302921000000, "wall_utc_ns": 1798027535303153200},
+  {"event": "part", "event_id": "recipient-c9a1872b38f9:7", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "mono_ns": 167303015000000, "part": 1, "payload_sha256": "5aca4149edb2ad3868bec0061a7a185a78f54eed4568bb4a32953a504e85020f", "side": "regular", "tick": 1, "wall_utc_ns": 1798027535402181700},
+  {"event": "refusal", "event_id": "recipient-c9a1872b38f9:8", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "mono_ns": 167303015000000, "part": 1, "side": "additional", "status": 410, "tick": 1, "wall_utc_ns": 1798027535405181600},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:9", "hb": 4, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303031000000, "wall_utc_ns": 1798027535409181200},
+  {"event": "part", "event_id": "recipient-c9a1872b38f9:10", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "mono_ns": 167303109000000, "part": 2, "payload_sha256": "f8fe8f7f2d8f81deaa275825e7a195138afe331b85b373efcbcdfca7c659152b", "side": "regular", "tick": 2, "wall_utc_ns": 1798027535490215800},
+  {"event": "renewal", "event_id": "recipient-c9a1872b38f9:11", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "mono_ns": 167303109000000, "side": "additional", "tick": 2, "wall_utc_ns": 1798027535494718700},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:12", "hb": 5, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303125000000, "wall_utc_ns": 1798027535502730200},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:13", "hb": 6, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303218000000, "wall_utc_ns": 1798027535601366500},
+  {"event": "part", "event_id": "recipient-c9a1872b38f9:14", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "mono_ns": 167303234000000, "part": 1, "payload_sha256": "00118a4da888dced9da7c8051c488fd3ff9c9fe2d9ea24b1501f8ab529bc3a3d", "side": "additional", "tick": 3, "wall_utc_ns": 1798027535622383300},
+  {"event": "part", "event_id": "recipient-c9a1872b38f9:15", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "mono_ns": 167303234000000, "part": 3, "payload_sha256": "f3b03fa3fcc754737f1ad391daf8f58bd91015b2d911a4be259f0b1c8f936c32", "side": "regular", "tick": 3, "wall_utc_ns": 1798027535623882400},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:16", "hb": 7, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303328000000, "wall_utc_ns": 1798027535706159800},
+  {"event": "part", "event_id": "recipient-c9a1872b38f9:17", "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "mono_ns": 167303328000000, "part": 2, "payload_sha256": "339ca9d1a8f4205eca21b8a83af354e85ab605abb92d569151c930301c8f1b4f", "side": "additional", "tick": 4, "wall_utc_ns": 1798027535715169600},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:18", "hb": 8, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303421000000, "wall_utc_ns": 1798027535801054700},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:19", "hb": 9, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303531000000, "wall_utc_ns": 1798027535910723200},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:20", "hb": 10, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303625000000, "wall_utc_ns": 1798027536003332700},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:21", "hb": 11, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303718000000, "wall_utc_ns": 1798027536102638100},
+  {"event": "heartbeat", "event_id": "recipient-c9a1872b38f9:22", "hb": 12, "journal": "journals/recipient-C2.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167303828000000, "wall_utc_ns": 1798027536211241100},
+  {"event": "start", "event_id": "meter-0cca71d5706f:1", "journal": "journals/meter.jsonl", "key": null, "mono_ns": 167298953000000, "wall_utc_ns": 1798027531337256600},
+  {"event": "block_open", "event_id": "meter-0cca71d5706f:2", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167299250000000, "wall_utc_ns": 1798027531631237700},
+  {"answered_mono_ns": 167299250000000, "event": "request", "event_id": "meter-0cca71d5706f:3", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299250000000, "req_seq": 1, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/001", "sent_mono_ns": 167299250000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027531638739600},
+  {"answered_mono_ns": 167299281000000, "event": "request", "event_id": "meter-0cca71d5706f:4", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 31000000, "mono_ns": 167299281000000, "req_seq": 1, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/001", "sent_mono_ns": 167299250000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027531658272300},
+  {"answered_mono_ns": 167299359000000, "event": "request", "event_id": "meter-0cca71d5706f:5", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299359000000, "req_seq": 2, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/002", "sent_mono_ns": 167299359000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027531738136800},
+  {"answered_mono_ns": 167299359000000, "event": "request", "event_id": "meter-0cca71d5706f:6", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299359000000, "req_seq": 2, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/002", "sent_mono_ns": 167299359000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027531751649100},
+  {"answered_mono_ns": 167299453000000, "event": "request", "event_id": "meter-0cca71d5706f:7", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299453000000, "req_seq": 3, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/003", "sent_mono_ns": 167299453000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027531844124400},
+  {"answered_mono_ns": 167299453000000, "event": "request", "event_id": "meter-0cca71d5706f:8", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299468000000, "req_seq": 3, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/003", "sent_mono_ns": 167299453000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027531847124300},
+  {"answered_mono_ns": 167299562000000, "event": "request", "event_id": "meter-0cca71d5706f:9", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299562000000, "req_seq": 4, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/004", "sent_mono_ns": 167299562000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027531943565400},
+  {"answered_mono_ns": 167299562000000, "event": "request", "event_id": "meter-0cca71d5706f:10", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299562000000, "req_seq": 4, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/004", "sent_mono_ns": 167299562000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027531946568800},
+  {"answered_mono_ns": 167299656000000, "event": "request", "event_id": "meter-0cca71d5706f:11", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299656000000, "req_seq": 5, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/005", "sent_mono_ns": 167299656000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532036148500},
+  {"answered_mono_ns": 167299750000000, "event": "request", "event_id": "meter-0cca71d5706f:12", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299750000000, "req_seq": 6, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/006", "sent_mono_ns": 167299750000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532134240100},
+  {"answered_mono_ns": 167299765000000, "event": "request", "event_id": "meter-0cca71d5706f:13", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167299765000000, "req_seq": 6, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/006", "sent_mono_ns": 167299750000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532154761700},
+  {"answered_mono_ns": 167299796000000, "event": "request", "event_id": "meter-0cca71d5706f:14", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 140000000, "mono_ns": 167299796000000, "req_seq": 5, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/005", "sent_mono_ns": 167299656000000, "side": "additional", "status": "ok", "violation": true, "wall_utc_ns": 1798027532186399100},
+  {"answered_mono_ns": 167299859000000, "event": "request", "event_id": "meter-0cca71d5706f:15", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299859000000, "req_seq": 7, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/007", "sent_mono_ns": 167299859000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532243508800},
+  {"answered_mono_ns": 167299859000000, "event": "request", "event_id": "meter-0cca71d5706f:16", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299859000000, "req_seq": 7, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/007", "sent_mono_ns": 167299859000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532247510300},
+  {"answered_mono_ns": 167299953000000, "event": "request", "event_id": "meter-0cca71d5706f:17", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167299953000000, "req_seq": 8, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/008", "sent_mono_ns": 167299953000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532338190100},
+  {"answered_mono_ns": 167299968000000, "event": "request", "event_id": "meter-0cca71d5706f:18", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167299968000000, "req_seq": 8, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/008", "sent_mono_ns": 167299953000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532356720200},
+  {"answered_mono_ns": 167300062000000, "event": "request", "event_id": "meter-0cca71d5706f:19", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300062000000, "req_seq": 9, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/009", "sent_mono_ns": 167300062000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532443444300},
+  {"answered_mono_ns": 167300062000000, "event": "request", "event_id": "meter-0cca71d5706f:20", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300062000000, "req_seq": 9, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/009", "sent_mono_ns": 167300062000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532445945200},
+  {"answered_mono_ns": 167300156000000, "event": "request", "event_id": "meter-0cca71d5706f:21", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300156000000, "req_seq": 10, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/010", "sent_mono_ns": 167300156000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532536040300},
+  {"answered_mono_ns": 167300156000000, "event": "request", "event_id": "meter-0cca71d5706f:22", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300156000000, "req_seq": 10, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/010", "sent_mono_ns": 167300156000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532541048200},
+  {"answered_mono_ns": 167300250000000, "event": "request", "event_id": "meter-0cca71d5706f:23", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300250000000, "req_seq": 11, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/011", "sent_mono_ns": 167300250000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532636129300},
+  {"answered_mono_ns": 167300250000000, "event": "request", "event_id": "meter-0cca71d5706f:24", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300250000000, "req_seq": 11, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/011", "sent_mono_ns": 167300250000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532641131100},
+  {"answered_mono_ns": 167300359000000, "event": "request", "event_id": "meter-0cca71d5706f:25", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300359000000, "req_seq": 12, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/012", "sent_mono_ns": 167300359000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532743269200},
+  {"answered_mono_ns": 167300375000000, "event": "request", "event_id": "meter-0cca71d5706f:26", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167300375000000, "req_seq": 12, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/012", "sent_mono_ns": 167300359000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532760778600},
+  {"answered_mono_ns": 167300453000000, "event": "request", "event_id": "meter-0cca71d5706f:27", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300453000000, "req_seq": 13, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/013", "sent_mono_ns": 167300453000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532838487100},
+  {"answered_mono_ns": 167300453000000, "event": "request", "event_id": "meter-0cca71d5706f:28", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300453000000, "req_seq": 13, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/013", "sent_mono_ns": 167300453000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532841988200},
+  {"answered_mono_ns": 167300562000000, "event": "request", "event_id": "meter-0cca71d5706f:29", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300562000000, "req_seq": 14, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/014", "sent_mono_ns": 167300562000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027532944094200},
+  {"answered_mono_ns": 167300562000000, "event": "request", "event_id": "meter-0cca71d5706f:30", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300562000000, "req_seq": 14, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/014", "sent_mono_ns": 167300562000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027532947594500},
+  {"answered_mono_ns": 167300656000000, "event": "request", "event_id": "meter-0cca71d5706f:31", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300656000000, "req_seq": 15, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/015", "sent_mono_ns": 167300656000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533036276900},
+  {"answered_mono_ns": 167300656000000, "event": "request", "event_id": "meter-0cca71d5706f:32", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300656000000, "req_seq": 15, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/015", "sent_mono_ns": 167300656000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533039777200},
+  {"answered_mono_ns": 167300750000000, "event": "request", "event_id": "meter-0cca71d5706f:33", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300750000000, "req_seq": 16, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/016", "sent_mono_ns": 167300750000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533135368900},
+  {"answered_mono_ns": 167300750000000, "event": "request", "event_id": "meter-0cca71d5706f:34", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300750000000, "req_seq": 16, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/016", "sent_mono_ns": 167300750000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533139308400},
+  {"answered_mono_ns": 167300875000000, "event": "request", "event_id": "meter-0cca71d5706f:35", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167300875000000, "req_seq": 17, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/017", "sent_mono_ns": 167300859000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533257907800},
+  {"answered_mono_ns": 167300875000000, "event": "request", "event_id": "meter-0cca71d5706f:36", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167300875000000, "req_seq": 17, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/017", "sent_mono_ns": 167300859000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533260410500},
+  {"answered_mono_ns": 167300953000000, "event": "request", "event_id": "meter-0cca71d5706f:37", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300953000000, "req_seq": 18, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/018", "sent_mono_ns": 167300953000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533338417000},
+  {"answered_mono_ns": 167300953000000, "event": "request", "event_id": "meter-0cca71d5706f:38", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167300953000000, "req_seq": 18, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/018", "sent_mono_ns": 167300953000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533340917100},
+  {"answered_mono_ns": 167301062000000, "event": "request", "event_id": "meter-0cca71d5706f:39", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301062000000, "req_seq": 19, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/019", "sent_mono_ns": 167301062000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533444326600},
+  {"answered_mono_ns": 167301062000000, "event": "request", "event_id": "meter-0cca71d5706f:40", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301062000000, "req_seq": 19, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/019", "sent_mono_ns": 167301062000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533447326600},
+  {"answered_mono_ns": 167301156000000, "event": "request", "event_id": "meter-0cca71d5706f:41", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301156000000, "req_seq": 20, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/020", "sent_mono_ns": 167301156000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533536568400},
+  {"answered_mono_ns": 167301156000000, "event": "request", "event_id": "meter-0cca71d5706f:42", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301156000000, "req_seq": 20, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/020", "sent_mono_ns": 167301156000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533539575500},
+  {"answered_mono_ns": 167301250000000, "event": "request", "event_id": "meter-0cca71d5706f:43", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301250000000, "req_seq": 21, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/021", "sent_mono_ns": 167301250000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533634775500},
+  {"answered_mono_ns": 167301250000000, "event": "request", "event_id": "meter-0cca71d5706f:44", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301250000000, "req_seq": 21, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/021", "sent_mono_ns": 167301250000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533637287500},
+  {"answered_mono_ns": 167301359000000, "event": "request", "event_id": "meter-0cca71d5706f:45", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301359000000, "req_seq": 22, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/022", "sent_mono_ns": 167301359000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533742779000},
+  {"answered_mono_ns": 167301359000000, "event": "request", "event_id": "meter-0cca71d5706f:46", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301359000000, "req_seq": 22, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/022", "sent_mono_ns": 167301359000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533746509000},
+  {"answered_mono_ns": 167301453000000, "event": "request", "event_id": "meter-0cca71d5706f:47", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301453000000, "req_seq": 23, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/023", "sent_mono_ns": 167301453000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533838725300},
+  {"answered_mono_ns": 167301484000000, "event": "request", "event_id": "meter-0cca71d5706f:48", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 31000000, "mono_ns": 167301484000000, "req_seq": 23, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/023", "sent_mono_ns": 167301453000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533862227400},
+  {"answered_mono_ns": 167301562000000, "event": "request", "event_id": "meter-0cca71d5706f:49", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301562000000, "req_seq": 24, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/024", "sent_mono_ns": 167301562000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027533944317200},
+  {"answered_mono_ns": 167301562000000, "event": "request", "event_id": "meter-0cca71d5706f:50", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301562000000, "req_seq": 24, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/024", "sent_mono_ns": 167301562000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027533947821000},
+  {"answered_mono_ns": 167301656000000, "event": "request", "event_id": "meter-0cca71d5706f:51", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301656000000, "req_seq": 25, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/025", "sent_mono_ns": 167301656000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534036782200},
+  {"answered_mono_ns": 167301656000000, "event": "request", "event_id": "meter-0cca71d5706f:52", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301656000000, "req_seq": 25, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/025", "sent_mono_ns": 167301656000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534038283000},
+  {"answered_mono_ns": 167301750000000, "event": "request", "event_id": "meter-0cca71d5706f:53", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301750000000, "req_seq": 26, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/026", "sent_mono_ns": 167301750000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534134787400},
+  {"answered_mono_ns": 167301765000000, "event": "request", "event_id": "meter-0cca71d5706f:54", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167301765000000, "req_seq": 26, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/026", "sent_mono_ns": 167301750000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534156787800},
+  {"answered_mono_ns": 167301859000000, "event": "request", "event_id": "meter-0cca71d5706f:55", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301859000000, "req_seq": 27, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/027", "sent_mono_ns": 167301859000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534244168600},
+  {"answered_mono_ns": 167301859000000, "event": "request", "event_id": "meter-0cca71d5706f:56", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301859000000, "req_seq": 27, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/027", "sent_mono_ns": 167301859000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534248323200},
+  {"answered_mono_ns": 167301953000000, "event": "request", "event_id": "meter-0cca71d5706f:57", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167301953000000, "req_seq": 28, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/028", "sent_mono_ns": 167301953000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534338984900},
+  {"answered_mono_ns": 167301968000000, "event": "request", "event_id": "meter-0cca71d5706f:58", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167301968000000, "req_seq": 28, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/028", "sent_mono_ns": 167301953000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534357584900},
+  {"answered_mono_ns": 167302062000000, "event": "request", "event_id": "meter-0cca71d5706f:59", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302062000000, "req_seq": 29, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/029", "sent_mono_ns": 167302062000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534445150000},
+  {"answered_mono_ns": 167302062000000, "event": "request", "event_id": "meter-0cca71d5706f:60", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302062000000, "req_seq": 29, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/029", "sent_mono_ns": 167302062000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534447650300},
+  {"answered_mono_ns": 167302156000000, "event": "request", "event_id": "meter-0cca71d5706f:61", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302156000000, "req_seq": 30, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/030", "sent_mono_ns": 167302156000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534536930900},
+  {"answered_mono_ns": 167302171000000, "event": "request", "event_id": "meter-0cca71d5706f:62", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167302171000000, "req_seq": 30, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/030", "sent_mono_ns": 167302156000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534557646700},
+  {"answered_mono_ns": 167302250000000, "event": "request", "event_id": "meter-0cca71d5706f:63", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302250000000, "req_seq": 31, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/031", "sent_mono_ns": 167302250000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534636044200},
+  {"answered_mono_ns": 167302265000000, "event": "request", "event_id": "meter-0cca71d5706f:64", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167302265000000, "req_seq": 31, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/031", "sent_mono_ns": 167302250000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534650411700},
+  {"answered_mono_ns": 167302359000000, "event": "request", "event_id": "meter-0cca71d5706f:65", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302359000000, "req_seq": 32, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/032", "sent_mono_ns": 167302359000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534743618200},
+  {"answered_mono_ns": 167302359000000, "event": "request", "event_id": "meter-0cca71d5706f:66", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302359000000, "req_seq": 32, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/032", "sent_mono_ns": 167302359000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534747027900},
+  {"answered_mono_ns": 167302453000000, "event": "request", "event_id": "meter-0cca71d5706f:67", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302453000000, "req_seq": 33, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/033", "sent_mono_ns": 167302453000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534838904700},
+  {"answered_mono_ns": 167302453000000, "event": "request", "event_id": "meter-0cca71d5706f:68", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302453000000, "req_seq": 33, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/033", "sent_mono_ns": 167302453000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534842409600},
+  {"answered_mono_ns": 167302562000000, "event": "request", "event_id": "meter-0cca71d5706f:69", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-additional|C1-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302562000000, "req_seq": 34, "request_id": "ctl-20261223T120531Z-e62e40/C1/additional/034", "sent_mono_ns": 167302562000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027534940886600},
+  {"answered_mono_ns": 167302562000000, "event": "request", "event_id": "meter-0cca71d5706f:70", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1|s-C1-regular|C1-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302562000000, "req_seq": 34, "request_id": "ctl-20261223T120531Z-e62e40/C1/regular/034", "sent_mono_ns": 167302562000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027534945902100},
+  {"event": "block_close", "event_id": "meter-0cca71d5706f:71", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C1", "mono_ns": 167302562000000, "wall_utc_ns": 1798027534949047000},
+  {"event": "block_open", "event_id": "meter-0cca71d5706f:72", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167302906000000, "wall_utc_ns": 1798027535296653200},
+  {"answered_mono_ns": 167302921000000, "event": "request", "event_id": "meter-0cca71d5706f:73", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167302921000000, "req_seq": 1, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/001", "sent_mono_ns": 167302921000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535312654100},
+  {"answered_mono_ns": 167302921000000, "event": "request", "event_id": "meter-0cca71d5706f:74", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167302937000000, "req_seq": 1, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/001", "sent_mono_ns": 167302906000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535315145400},
+  {"answered_mono_ns": 167303015000000, "event": "request", "event_id": "meter-0cca71d5706f:75", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303015000000, "req_seq": 2, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/002", "sent_mono_ns": 167303015000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535395180600},
+  {"answered_mono_ns": 167303015000000, "event": "request", "event_id": "meter-0cca71d5706f:76", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303015000000, "req_seq": 2, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/002", "sent_mono_ns": 167303015000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535399181600},
+  {"answered_mono_ns": 167303109000000, "event": "request", "event_id": "meter-0cca71d5706f:77", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303109000000, "req_seq": 3, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/003", "sent_mono_ns": 167303109000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535490215800},
+  {"answered_mono_ns": 167303109000000, "event": "request", "event_id": "meter-0cca71d5706f:78", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303109000000, "req_seq": 3, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/003", "sent_mono_ns": 167303109000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535494219500},
+  {"answered_mono_ns": 167303218000000, "event": "request", "event_id": "meter-0cca71d5706f:79", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303218000000, "req_seq": 4, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/004", "sent_mono_ns": 167303218000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535597362300},
+  {"answered_mono_ns": 167303218000000, "event": "request", "event_id": "meter-0cca71d5706f:80", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303218000000, "req_seq": 4, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/004", "sent_mono_ns": 167303218000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535603371000},
+  {"answered_mono_ns": 167303328000000, "event": "request", "event_id": "meter-0cca71d5706f:81", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167303328000000, "req_seq": 5, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/005", "sent_mono_ns": 167303312000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535715661400},
+  {"answered_mono_ns": 167303328000000, "event": "request", "event_id": "meter-0cca71d5706f:82", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167303328000000, "req_seq": 5, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/005", "sent_mono_ns": 167303312000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535718664000},
+  {"answered_mono_ns": 167303421000000, "event": "request", "event_id": "meter-0cca71d5706f:83", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167303421000000, "req_seq": 6, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/006", "sent_mono_ns": 167303406000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535809060800},
+  {"answered_mono_ns": 167303421000000, "event": "request", "event_id": "meter-0cca71d5706f:84", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167303421000000, "req_seq": 6, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/006", "sent_mono_ns": 167303406000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535812060700},
+  {"answered_mono_ns": 167303515000000, "event": "request", "event_id": "meter-0cca71d5706f:85", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303515000000, "req_seq": 7, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/007", "sent_mono_ns": 167303515000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535894161800},
+  {"answered_mono_ns": 167303515000000, "event": "request", "event_id": "meter-0cca71d5706f:86", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303515000000, "req_seq": 7, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/007", "sent_mono_ns": 167303515000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535897662200},
+  {"answered_mono_ns": 167303609000000, "event": "request", "event_id": "meter-0cca71d5706f:87", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303609000000, "req_seq": 8, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/008", "sent_mono_ns": 167303609000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027535989821900},
+  {"answered_mono_ns": 167303609000000, "event": "request", "event_id": "meter-0cca71d5706f:88", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303609000000, "req_seq": 8, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/008", "sent_mono_ns": 167303609000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027535993321000},
+  {"answered_mono_ns": 167303734000000, "event": "request", "event_id": "meter-0cca71d5706f:89", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167303734000000, "req_seq": 9, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/009", "sent_mono_ns": 167303718000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536121152300},
+  {"answered_mono_ns": 167303734000000, "event": "request", "event_id": "meter-0cca71d5706f:90", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167303734000000, "req_seq": 9, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/009", "sent_mono_ns": 167303718000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536124152600},
+  {"answered_mono_ns": 167303812000000, "event": "request", "event_id": "meter-0cca71d5706f:91", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303812000000, "req_seq": 10, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/010", "sent_mono_ns": 167303812000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536190733700},
+  {"answered_mono_ns": 167303812000000, "event": "request", "event_id": "meter-0cca71d5706f:92", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303812000000, "req_seq": 10, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/010", "sent_mono_ns": 167303812000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536193234500},
+  {"answered_mono_ns": 167303906000000, "event": "request", "event_id": "meter-0cca71d5706f:93", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303906000000, "req_seq": 11, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/011", "sent_mono_ns": 167303906000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536289343200},
+  {"answered_mono_ns": 167303906000000, "event": "request", "event_id": "meter-0cca71d5706f:94", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167303906000000, "req_seq": 11, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/011", "sent_mono_ns": 167303906000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536292843200},
+  {"answered_mono_ns": 167304031000000, "event": "request", "event_id": "meter-0cca71d5706f:95", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167304031000000, "req_seq": 12, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/012", "sent_mono_ns": 167304015000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536417556300},
+  {"answered_mono_ns": 167304031000000, "event": "request", "event_id": "meter-0cca71d5706f:96", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167304031000000, "req_seq": 12, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/012", "sent_mono_ns": 167304015000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536420057300},
+  {"answered_mono_ns": 167304125000000, "event": "request", "event_id": "meter-0cca71d5706f:97", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167304125000000, "req_seq": 13, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/013", "sent_mono_ns": 167304109000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536510655900},
+  {"answered_mono_ns": 167304125000000, "event": "request", "event_id": "meter-0cca71d5706f:98", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167304125000000, "req_seq": 13, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/013", "sent_mono_ns": 167304109000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536515658200},
+  {"answered_mono_ns": 167304218000000, "event": "request", "event_id": "meter-0cca71d5706f:99", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304218000000, "req_seq": 14, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/014", "sent_mono_ns": 167304218000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536599387400},
+  {"answered_mono_ns": 167304218000000, "event": "request", "event_id": "meter-0cca71d5706f:100", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304218000000, "req_seq": 14, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/014", "sent_mono_ns": 167304218000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536601887700},
+  {"answered_mono_ns": 167304312000000, "event": "request", "event_id": "meter-0cca71d5706f:101", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304312000000, "req_seq": 15, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/015", "sent_mono_ns": 167304312000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536701589500},
+  {"answered_mono_ns": 167304328000000, "event": "request", "event_id": "meter-0cca71d5706f:102", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167304328000000, "req_seq": 15, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/015", "sent_mono_ns": 167304312000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536711589600},
+  {"answered_mono_ns": 167304437000000, "event": "request", "event_id": "meter-0cca71d5706f:103", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 31000000, "mono_ns": 167304437000000, "req_seq": 16, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/016", "sent_mono_ns": 167304406000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536820324200},
+  {"answered_mono_ns": 167304437000000, "event": "request", "event_id": "meter-0cca71d5706f:104", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 31000000, "mono_ns": 167304437000000, "req_seq": 16, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/016", "sent_mono_ns": 167304406000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536822824800},
+  {"answered_mono_ns": 167304515000000, "event": "request", "event_id": "meter-0cca71d5706f:105", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304515000000, "req_seq": 17, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/017", "sent_mono_ns": 167304515000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536895386100},
+  {"answered_mono_ns": 167304515000000, "event": "request", "event_id": "meter-0cca71d5706f:106", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304515000000, "req_seq": 17, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/017", "sent_mono_ns": 167304515000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536898886000},
+  {"answered_mono_ns": 167304609000000, "event": "request", "event_id": "meter-0cca71d5706f:107", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304609000000, "req_seq": 18, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/018", "sent_mono_ns": 167304609000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027536990045300},
+  {"answered_mono_ns": 167304609000000, "event": "request", "event_id": "meter-0cca71d5706f:108", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304609000000, "req_seq": 18, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/018", "sent_mono_ns": 167304609000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027536998545400},
+  {"answered_mono_ns": 167304718000000, "event": "request", "event_id": "meter-0cca71d5706f:109", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304718000000, "req_seq": 19, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/019", "sent_mono_ns": 167304718000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537098966200},
+  {"answered_mono_ns": 167304734000000, "event": "request", "event_id": "meter-0cca71d5706f:110", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167304734000000, "req_seq": 19, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/019", "sent_mono_ns": 167304718000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537115972300},
+  {"answered_mono_ns": 167304812000000, "event": "request", "event_id": "meter-0cca71d5706f:111", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167304812000000, "req_seq": 20, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/020", "sent_mono_ns": 167304812000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537191542900},
+  {"answered_mono_ns": 167304828000000, "event": "request", "event_id": "meter-0cca71d5706f:112", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167304828000000, "req_seq": 20, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/020", "sent_mono_ns": 167304812000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537209051200},
+  {"answered_mono_ns": 167304921000000, "event": "request", "event_id": "meter-0cca71d5706f:113", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167304921000000, "req_seq": 21, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/021", "sent_mono_ns": 167304906000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537302217600},
+  {"answered_mono_ns": 167304921000000, "event": "request", "event_id": "meter-0cca71d5706f:114", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 15000000, "mono_ns": 167304921000000, "req_seq": 21, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/021", "sent_mono_ns": 167304906000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537304218500},
+  {"answered_mono_ns": 167305031000000, "event": "request", "event_id": "meter-0cca71d5706f:115", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167305031000000, "req_seq": 22, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/022", "sent_mono_ns": 167305015000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537411171200},
+  {"answered_mono_ns": 167305031000000, "event": "request", "event_id": "meter-0cca71d5706f:116", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167305031000000, "req_seq": 22, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/022", "sent_mono_ns": 167305015000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537414171300},
+  {"answered_mono_ns": 167305109000000, "event": "request", "event_id": "meter-0cca71d5706f:117", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305109000000, "req_seq": 23, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/023", "sent_mono_ns": 167305109000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537492723000},
+  {"answered_mono_ns": 167305125000000, "event": "request", "event_id": "meter-0cca71d5706f:118", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167305125000000, "req_seq": 23, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/023", "sent_mono_ns": 167305109000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537504223900},
+  {"answered_mono_ns": 167305218000000, "event": "request", "event_id": "meter-0cca71d5706f:119", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305218000000, "req_seq": 24, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/024", "sent_mono_ns": 167305218000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537598311700},
+  {"answered_mono_ns": 167305234000000, "event": "request", "event_id": "meter-0cca71d5706f:120", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167305234000000, "req_seq": 24, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/024", "sent_mono_ns": 167305218000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537612815200},
+  {"answered_mono_ns": 167305312000000, "event": "request", "event_id": "meter-0cca71d5706f:121", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305312000000, "req_seq": 25, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/025", "sent_mono_ns": 167305312000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537690372400},
+  {"answered_mono_ns": 167305312000000, "event": "request", "event_id": "meter-0cca71d5706f:122", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305312000000, "req_seq": 25, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/025", "sent_mono_ns": 167305312000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537692873200},
+  {"answered_mono_ns": 167305406000000, "event": "request", "event_id": "meter-0cca71d5706f:123", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305406000000, "req_seq": 26, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/026", "sent_mono_ns": 167305406000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537788500600},
+  {"answered_mono_ns": 167305406000000, "event": "request", "event_id": "meter-0cca71d5706f:124", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305406000000, "req_seq": 26, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/026", "sent_mono_ns": 167305406000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537792008200},
+  {"answered_mono_ns": 167305515000000, "event": "request", "event_id": "meter-0cca71d5706f:125", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305515000000, "req_seq": 27, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/027", "sent_mono_ns": 167305515000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537896127700},
+  {"answered_mono_ns": 167305515000000, "event": "request", "event_id": "meter-0cca71d5706f:126", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305515000000, "req_seq": 27, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/027", "sent_mono_ns": 167305515000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537899634900},
+  {"answered_mono_ns": 167305609000000, "event": "request", "event_id": "meter-0cca71d5706f:127", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305609000000, "req_seq": 28, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/028", "sent_mono_ns": 167305609000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027537991199000},
+  {"answered_mono_ns": 167305609000000, "event": "request", "event_id": "meter-0cca71d5706f:128", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305609000000, "req_seq": 28, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/028", "sent_mono_ns": 167305609000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027537994699100},
+  {"answered_mono_ns": 167305718000000, "event": "request", "event_id": "meter-0cca71d5706f:129", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305718000000, "req_seq": 29, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/029", "sent_mono_ns": 167305718000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027538098826800},
+  {"answered_mono_ns": 167305718000000, "event": "request", "event_id": "meter-0cca71d5706f:130", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305718000000, "req_seq": 29, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/029", "sent_mono_ns": 167305718000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027538102330600},
+  {"answered_mono_ns": 167305812000000, "event": "request", "event_id": "meter-0cca71d5706f:131", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305812000000, "req_seq": 30, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/030", "sent_mono_ns": 167305812000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027538191002400},
+  {"answered_mono_ns": 167305812000000, "event": "request", "event_id": "meter-0cca71d5706f:132", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305812000000, "req_seq": 30, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/030", "sent_mono_ns": 167305812000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027538194003400},
+  {"answered_mono_ns": 167305906000000, "event": "request", "event_id": "meter-0cca71d5706f:133", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305906000000, "req_seq": 31, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/031", "sent_mono_ns": 167305906000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027538290134600},
+  {"answered_mono_ns": 167305906000000, "event": "request", "event_id": "meter-0cca71d5706f:134", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167305906000000, "req_seq": 31, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/031", "sent_mono_ns": 167305906000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027538293142200},
+  {"answered_mono_ns": 167306015000000, "event": "request", "event_id": "meter-0cca71d5706f:135", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167306015000000, "req_seq": 32, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/032", "sent_mono_ns": 167306015000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027538397760600},
+  {"answered_mono_ns": 167306015000000, "event": "request", "event_id": "meter-0cca71d5706f:136", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167306015000000, "req_seq": 32, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/032", "sent_mono_ns": 167306015000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027538401261300},
+  {"answered_mono_ns": 167306109000000, "event": "request", "event_id": "meter-0cca71d5706f:137", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167306109000000, "req_seq": 33, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/033", "sent_mono_ns": 167306109000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027538492838800},
+  {"answered_mono_ns": 167306125000000, "event": "request", "event_id": "meter-0cca71d5706f:138", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 16000000, "mono_ns": 167306125000000, "req_seq": 33, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/033", "sent_mono_ns": 167306109000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027538515350400},
+  {"answered_mono_ns": 167306218000000, "event": "request", "event_id": "meter-0cca71d5706f:139", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-additional|C2-additional|deliver-3-parts", "latency_ns": 0, "mono_ns": 167306218000000, "req_seq": 34, "request_id": "ctl-20261223T120531Z-e62e40/C2/additional/034", "sent_mono_ns": 167306218000000, "side": "additional", "status": "ok", "violation": false, "wall_utc_ns": 1798027538597673100},
+  {"answered_mono_ns": 167306218000000, "event": "request", "event_id": "meter-0cca71d5706f:140", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2|s-C2-regular|C2-regular|deliver-3-parts", "latency_ns": 0, "mono_ns": 167306218000000, "req_seq": 34, "request_id": "ctl-20261223T120531Z-e62e40/C2/regular/034", "sent_mono_ns": 167306218000000, "side": "regular", "status": "ok", "violation": false, "wall_utc_ns": 1798027538601185800},
+  {"event": "block_close", "event_id": "meter-0cca71d5706f:141", "journal": "journals/meter.jsonl", "key": "ctl-20261223T120531Z-e62e40|C2", "mono_ns": 167306218000000, "wall_utc_ns": 1798027538605186000},
+  {"event": "close", "event_id": "meter-0cca71d5706f:142", "journal": "journals/meter.jsonl", "key": null, "mono_ns": 167306281000000, "wall_utc_ns": 1798027538670231100}
+ ]
+}
