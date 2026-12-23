@@ -1,5 +1,14 @@
 # Offline validation of a defensive phase observer
 
+Keep one organization per registration, local archive and evaluation. Local job
+and session IDs can repeat elsewhere. For live diagnostic inputs, use one
+`task_organization.OrganizationObserver` per trusted organization and clock.
+Bind the enrollment and transport independently before accepting event bytes.
+Do not derive the transport organization from the event or discard the enclosing
+organization ID when joining results. The [scope checks](workflow_phase_review/COHORT_VALIDATION.md)
+detect disagreement, not a common error upstream. Run
+`python -B -S -m unittest workflow_phase_review.test_task_organization` in the extracted kit.
+
 For concurrent tasks on one clock, use the [shared observer](workflow_phase_review/COHORT_VALIDATION.md)
 to check other tasks at decision time. A single-task replay cannot see its peers.
 The [archive and receipt checks](workflow_phase_review/OPERATION_VALIDATION.md)
