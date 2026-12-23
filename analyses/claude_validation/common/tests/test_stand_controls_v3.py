@@ -1532,6 +1532,94 @@ class StoredV32(unittest.TestCase):
         self.assertEqual(add["outcome"], "unknown")
 
 
+class Registration35(unittest.TestCase):
+    """Codex message 35: a service confirms the requests of a block only if the coordinator registered it before the
+    block started; earlier blocks never depend on a later new source; the archive-wide rule of message 32 is kept
+    apart (service_confirmation.archive_rule). Also: a late role_hello never localises a break in a 3.1 journal."""
+
+    W1 = STAND / "controls_run_v3" / "wire56-3300"
+    C35 = STAND / "controls_run_v32" / "controls-3500"
+    C31 = STAND / "controls_run_v3" / "controls-3500"
+
+    def setUp(self):
+        for d in (self.W1, self.C35, self.C31):
+            if not (d / "evaluation.json").is_file():
+                self.skipTest(f"{d.name} is not present")
+
+    @staticmethod
+    def move_after(co, record, anchor):
+        """Move a coordinator record right after `anchor`, keeping the time order of the journal."""
+        co.remove(record)
+        i = co.index(anchor)
+        record.update(perf_ns=anchor["perf_ns"] + 1, mono_ns=anchor["mono_ns"], wall_utc_ns=anchor["wall_utc_ns"] + 1)
+        co.insert(i + 1, record)
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+
+    def test_registration_after_the_block_confirms_nothing(self):
+        logs, _ = E.load_dir(self.W1)
+        co = logs["coordinator.jsonl"]
+        hello = next(r for r in co if r["event"] == "role_hello" and r["node_role"] == "service")
+        self.move_after(co, hello, next(r for r in co if r["event"] == "block_end"))
+        res = E.evaluate_journals(logs)
+        sc_ = res["service_confirmation"]
+        self.assertEqual(kinds(res), ["service_answer"])
+        self.assertEqual((sc_["ok_requests_confirmed_once"], sc_["archive_rule"]["ok_requests_confirmed_once"],
+                          sc_["archive_rule"]["status"], len(sc_["blocks_without_a_service_registered_before_start"]),
+                          len(sc_["ok_requests_answered_only_by_services_registered_after_the_block_started"])),
+                         (0, 68, "each_ok_request_confirmed_once", 1, 68))
+        self.assertEqual((pair(res)["pair_outcome"], pair(res)["success_unverified"]), ("unknown", True))
+
+    def test_late_new_source_does_not_touch_earlier_blocks(self):
+        logs, _ = E.load_dir(self.C35)
+        before = {p["control"]: p["pair_outcome"] for p in E.evaluate_journals(json.loads(json.dumps(logs)))["pairs"]}
+        co = logs["coordinator.jsonl"]
+        block_of = {r["control"]: r["block"] for r in co if r["event"] == "declare_block"}
+        (mname,) = [k for k in logs if k.startswith("meter-")]
+        c1_ok = [r["request_id"] for r in logs[mname] if r["event"] == "request" and r["status"] == "ok"
+                 and r["block"] == block_of["C1"]]
+        (sname,) = [k for k in logs if k.startswith("service-")]
+        svc = logs[sname]
+        new_clock = "service-0000000000aa"
+        start = json.loads(json.dumps(svc[0]))
+        answers = [json.loads(json.dumps(r)) for r in svc if r["event"] == "answer" and r["request_id"] in c1_ok]
+        close = json.loads(json.dumps(svc[-1]))
+        foreign = [start] + answers + [close]
+        for n, r in enumerate(foreign, 1):
+            r["clock_id"], r["seq"] = new_clock, n
+        logs[new_clock + ".jsonl"] = foreign
+        hello = json.loads(json.dumps(next(r for r in co if r["event"] == "role_hello" and r["node_role"] == "service")))
+        hello["node_clock_id"] = new_clock
+        anchor = next(r for r in co if r["event"] == "block_start" and r["block"] == block_of["C3"])
+        co.insert(co.index(anchor) + 1, hello)
+        self.move_after(co, hello, anchor)
+        res = E.evaluate_journals(logs)
+        sc_ = res["service_confirmation"]
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"][:3])
+        self.assertEqual({p["control"]: p["pair_outcome"] for p in res["pairs"]}, before)
+        self.assertEqual((sc_["answers_from_services_registered_after_the_block_started"], sc_["archive_rule"]["status"]),
+                         (len(c1_ok), "answers_missing_or_repeated"))
+        self.assertGreater(len(c1_ok), 0)
+
+    def test_late_role_hello_in_a_31_journal_does_not_localise(self):
+        logs, _ = E.load_dir(self.C31)
+        co = logs["coordinator.jsonl"]
+        res0 = E.evaluate_journals(json.loads(json.dumps(logs)))
+        (brk,) = [b for b in res0["recipient_clock_breaks"] if b["reason_code"] == "unexplained_successor"]
+        early = json.loads(json.dumps(next(r for r in co if r["event"] == "role_hello"
+                                           and r["node_clock_id"] == brk["clock_id"])))
+        alive = [r for r in co if r["event"] == "recipient_alive"][-1]
+        i = co.index(alive)
+        early.update(perf_ns=alive["perf_ns"], mono_ns=alive["mono_ns"], wall_utc_ns=alive["wall_utc_ns"])
+        co[i] = early                                   # the last liveness reply replaced by a repeated early hello
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+        res = E.evaluate_journals(logs)
+        self.assertEqual(res["journal_format"], "stand-v3.1")
+        self.assertEqual([t["break_localised"] for t in res["tasks"] if t.get("break_localised") is not None],
+                         [False] * brk["tasks_on_clock"])
+
+
 class Rule4V31(unittest.TestCase):
     """Message 28 item 4: four planned requests per side, both sides required, a missing record never proves
     success; the full background and the sends outside the window are reported separately."""
