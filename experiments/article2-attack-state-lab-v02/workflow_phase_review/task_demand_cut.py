@@ -28,6 +28,7 @@ def _matrix(x):
 def _batch(keys, units):
     return (_pair(keys) and all(type(k) is list and len(k) == 7 and all(map(text, k)) for k in keys)
             and keys[0][:3] == keys[1][:3] and keys[0][3] != keys[1][3]
+            and keys[0][4] == keys[1][4] and keys[0][6] == keys[1][6]
             and _pair(units) and all(map(text, units)) and units[0] != units[1])
 
 

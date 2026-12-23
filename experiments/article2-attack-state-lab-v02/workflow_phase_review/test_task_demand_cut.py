@@ -72,6 +72,13 @@ class Demand(unittest.TestCase):
         for lane in (-1, 2, 0., False, None):
             self.assertIsNone(self.read(lane).unit)
 
+    def test_mixed_resource_or_generation_even_if_both_feeds_agree(self):
+        for field in (4, 6):
+            old = self.keys[1][field]
+            self.keys[1][field] = self.frame['attempts'][1][field] = 'other'
+            self.assertEqual(self.read().status, 'unbound')
+            self.keys[1][field] = self.frame['attempts'][1][field] = old
+
     def test_phase_support_uses_only_registered_candidate_set(self):
         def read(dest, hypotheses, tick=11):
             return exercise_phases(self.keys, self.units, 0, self.frame, dest, hypotheses, tick=tick)
