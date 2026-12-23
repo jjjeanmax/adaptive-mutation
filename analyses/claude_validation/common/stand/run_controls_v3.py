@@ -1,15 +1,24 @@
-"""Coordinator of the version-3 controls; recount with evaluate_v3.py.
+"""Coordinator of the version-3.1 controls; recount with evaluate_v3.py.
 
     python -X utf8 -B run_controls_v3.py <new evidence dir> --mode controls-3500 [--only C1,C3]
+    python -X utf8 -B run_controls_v3.py <new evidence dir> --mode controls-3500 --scenario scenario_sends_v3.json
     python -X utf8 -B run_controls_v3.py <new evidence dir> --mode wire56-3300 --wire56-messages FILE
     ... --remote   (node addresses from --recipient/--meter/--service HOST:PORT or from the
-                    environment variables STAND_RECIPIENT_ADDR, STAND_METER_ADDR, STAND_SERVICE_ADDR)
+                    environment variables STAND_RECIPIENT_ADDR, STAND_METER_ADDR, STAND_SERVICE_ADDR;
+                    placement from --placement or STAND_PLACEMENT, required:
+                    coordinator=LABEL,recipient=LABEL,meter=LABEL,service=LABEL)
 
-Mode controls-3500 runs the controls C1-C7 (scenario_controls_v3.json, load window 3500 ms);
-mode wire56-3300 runs one block W1 built from the three lines printed by Codex's wire56.py
-(scenario_wire56_v3.json, window 3300 ms): the block line is sent to the meter byte for byte and
+Mode controls-3500 runs the controls C1-C7 (scenario_controls_v3.json, load window 3500 ms) or
+the delayed-send controls S1-S2 (scenario_sends_v3.json); mode wire56-3300 runs one block W1
+built from the three lines printed by Codex's wire56.py (scenario_wire56_v3.json, window
+3300 ms, the settings of the joint series): the block line is sent to the meter byte for byte and
 the two open lines to the recipient byte for byte.  One run serves one mode; the nodes must have
 been started in the same mode.
+
+Placement (version 3.1): a local run starts every process on this computer with the host label
+'loopback'; a remote run declares the host label of every role at launch and refuses to measure
+if a node's 'hello' reports another label.  run_start records the placement; the recount builds
+the evidence kind from it and from the mode.
 
 Before any measurement the coordinator journal (coordinator.jsonl, the closed table) records
 declare_mode (window, deadline, period, planned slot map), every block (control name, order, the
@@ -23,8 +32,11 @@ Sequence of one block: clients READY -> 'block' to the meter -> readiness reply 
 -> the two opens (open_sent, open_confirmed with the five coordinates, clock_id, open_mono_ns)
 -> GO -> await_coverage per task (coverage_confirmed or coverage_unconfirmed) -> session_check to
 the meter (is its window still open, after both confirmations?) -> await_block_end
-(meter_session_end).  The recount judges the overlap of load and task only from this causal
-order; no reading of one host's clock is compared with another host's.
+(meter_session_end).  After the session check the coordinator asks the recipient for 'hello'
+(recipient_alive): a reply from the same recipient clock shows that this recipient process
+served beyond the coverage of both deadlines (used to localise a later break of that clock).
+The recount judges the overlap of load and task only from this causal order; no reading of one
+host's clock is compared with another host's.
 
 Local mode (default) starts the three nodes (node_v3.py) as separate processes on 127.0.0.1 with
 ephemeral ports.  Remote mode uses nodes already started elsewhere and receives their journals
@@ -58,6 +70,7 @@ import stand_common_v3 as sc  # noqa: E402
 PY = [sys.executable, "-X", "utf8", "-B"]
 SIDES = ("regular", "additional")
 SCENARIOS = {"controls-3500": "scenario_controls_v3.json", "wire56-3300": "scenario_wire56_v3.json"}
+SENDS_SCENARIO = "scenario_sends_v3.json"   # delayed-send controls S1-S2, mode controls-3500
 RNG = random.SystemRandom()
 
 
@@ -75,9 +88,9 @@ def _read_ready(p, what, timeout=20):
 
 
 def _start_node(role, jdir, mode, extra=()):
-    env = {k: v for k, v in os.environ.items() if k not in ("STAND_BIND", "STAND_SERVICE_ADDR")}
+    env = {k: v for k, v in os.environ.items() if k not in ("STAND_BIND", "STAND_SERVICE_ADDR", "STAND_HOST_LABEL")}
     p = subprocess.Popen(PY + [str(HERE / "node_v3.py"), "--role", role, "--mode", mode, "--journal-dir", str(jdir),
-                               *extra],
+                               "--host-label", sc.LOOPBACK_LABEL, *extra],
                          stdout=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8",
                          cwd=str(HERE), env=env)
     port = _read_ready(p, role)
@@ -204,7 +217,8 @@ def check_expectations(ev: dict, scen: dict) -> list[dict]:
         add(c, "overlap of load window and tasks", exp["overlap"], p["overlap"]["state"])
         add(c, "pair outcome", exp["pair"], p["pair_outcome"])
         add(c, "meter ready before both opens", True, p["overlap"]["ready_before_opens"])
-        add(c, "sends outside the window kept apart (one per task)", 2, len(p["outside_window_records"]))
+        add(c, "sends outside the window kept apart", exp.get("outside_window_records", 2),
+            len(p["outside_window_records"]))
         add_t, reg_t = tasks[(c, "additional")], tasks[(c, "regular")]
         for name in exp.get("additional_failed_include", []):
             add(c, f"additional: condition '{name}' failed", True, name in add_t["failed_conditions"])
@@ -217,6 +231,8 @@ def check_expectations(ev: dict, scen: dict) -> list[dict]:
         if "additional_parts_matching" in exp:
             add(c, "additional: matching parts", exp["additional_parts_matching"], add_t["parts_matching"])
         for d in b.get("service_delays", []):
+            if not d.get("exceeds_norm", True):
+                continue
             want = request_id_of_from_ev(ev, c, d["side"], d["slot"])
             add(c, f"background violation = injected delay ({d['side']} slot {d['slot']})", [want],
                 [v["request_id"] for v in p["background_violations"] if v["side"] == d["side"]])
@@ -232,6 +248,31 @@ def check_expectations(ev: dict, scen: dict) -> list[dict]:
             want = [request_id_of_from_ev(ev, c, s, slot) for s, slot in exp["planned_missing"]]
             got = add_t["norm"]["planned"]["missing"] + reg_t["norm"]["planned"]["missing"]
             add(c, "missing planned requests (request ids)", want, got)
+        if "planned_scheduled_in_window_sent_outside" in exp:
+            want = [request_id_of_from_ev(ev, c, s, slot) for s, slot in exp["planned_scheduled_in_window_sent_outside"]]
+            got = [v["request_id"] for v in p["outside_window_records"] if v["planned"] and v["scheduled_inside"]]
+            add(c, "planned in window, sent outside window (request ids)", want, got)
+            add(c, "these planned requests are missing from the window totals", True,
+                all(r not in [x["request_id"] for s in SIDES for x in tasks[(c, s)]["norm"]["planned"]["recorded"]]
+                    for r in want))
+        for s, slot in exp.get("fast_answer_outside_window", []):
+            rid = request_id_of_from_ev(ev, c, s, slot)
+            rec = next((v for v in p["outside_window_records"] if v["request_id"] == rid), {})
+            add(c, f"fast answer outside the window ({s} slot {slot}) is within the norm", "within", rec.get("class"))
+        for s, slot in exp.get("answered_after_window_end", []):
+            rid = request_id_of_from_ev(ev, c, s, slot)
+            rec = next((x for x in tasks[(c, s)]["norm"]["planned"]["recorded"] if x["request_id"] == rid), {})
+            add(c, f"sent inside the window, answered after its end ({s} slot {slot}): counted in the window",
+                [True, True, "within"], [rec.get("sent_since_window_start_ns", -1) < ev["declared_mode"]["window_ns"],
+                                         rec.get("answered_after_window_end_ns", -1) > 0, rec.get("class")])
+            add(c, f"block_close written after that answer ({s} slot {slot})", True,
+                rid in tasks[(c, s)]["norm"]["background"]["answered_after_window_end"])
+        for d in b.get("meter_send_delays", []):
+            rid = request_id_of_from_ev(ev, c, d["side"], d["slot"])
+            rec = next((v for s in SIDES for v in tasks[(c, s)]["norm"]["planned"]["recorded"] + p["outside_window_records"]
+                        if v["request_id"] == rid), {})
+            add(c, f"injected send delay visible in the marks ({d['side']} slot {d['slot']}): "
+                   "sent - scheduled >= delay", True, rec.get("sent_after_scheduled_ns", -1) >= d["delay_ms"] * 1_000_000)
         if exp.get("foreign_part_of") is not None:
             src = tasks[(c, exp["foreign_part_of"][0])]["key"]
             got = [(f["part"], f["content_of"]["task"], f["content_of"]["part"]) for f in add_t["foreign_parts"]]
@@ -250,17 +291,21 @@ def request_id_of_from_ev(ev: dict, control: str, side: str, slot: int) -> str:
 # ------------------------------------------------------------------ run
 
 class Coordinator:
-    def __init__(self, out: Path, scen: dict, raw: bytes, remote: bool, addrs: dict, only, run_id, wire_raw):
+    def __init__(self, out: Path, scen: dict, raw: bytes, remote: bool, addrs: dict, only, run_id, wire_raw,
+                 placement: dict):
         self.out, self.scen, self.remote, self.only = out, scen, remote, only
+        self.placement = placement
         self.mode = scen["mode"]
         self.window_ms = sc.MODES[self.mode]
         self.jdir = out / "journals"
         self.run_id = run_id
-        self.j = sc.Journal(self.jdir / "coordinator.jsonl", "coordinator", self.mode)
+        self.j = sc.Journal(self.jdir / "coordinator.jsonl", "coordinator", self.mode,
+                            host_label=placement["hosts"]["coordinator"])
         self.j.write("run_start", run_id=self.run_id, scenario_id=scen["scenario_id"],
                      scenario_sha256=hashlib.sha256(raw).hexdigest(), deployment="remote" if remote else "local",
                      only=sorted(only) if only else None,
-                     wire56_sha256=hashlib.sha256(wire_raw).hexdigest() if wire_raw is not None else None)
+                     wire56_sha256=hashlib.sha256(wire_raw).hexdigest() if wire_raw is not None else None,
+                     placement=placement)
         self.addrs = addrs
         self.procs, self.pids = [], {}
 
@@ -273,10 +318,13 @@ class Coordinator:
             raise RuntimeError(f"{role} did not answer hello")
         if r.get("mode") != self.mode or r.get("format") != sc.FORMAT:
             raise RuntimeError(f"{role} runs mode {r.get('mode')} / format {r.get('format')}, not {self.mode} / {sc.FORMAT}")
+        if r.get("host_label") != self.placement["hosts"][role]:
+            raise RuntimeError(f"{role} reports host label {r.get('host_label')!r}, placement declares "
+                               f"{self.placement['hosts'][role]!r}")
         self.pids.setdefault(role, []).append(r["pid"])
         self.j.write("role_hello", node_role=role, node_clock_id=r["clock_id"], python=r["python"], node_mode=r["mode"],
                      perf_resolution_ns=r["clocks"]["perf_counter"]["resolution_ns"],
-                     monotonic_resolution_ns=r["clocks"]["monotonic"]["resolution_ns"])
+                     monotonic_resolution_ns=r["clocks"]["monotonic"]["resolution_ns"], host_label=r["host_label"])
         return r["clock_id"]
 
     def wait_successor(self, old_clock, timeout_s=30.0):
@@ -348,6 +396,13 @@ class Coordinator:
             self.call("service", {"type": "delay", "request_id": rid, "delay_ms": d["delay_ms"]})
             self.j.write("fault_injected", run_id=rid0, block=name, kind="service_delay", request_id=rid,
                          delay_ms=d["delay_ms"])
+        for d in spec.get("meter_send_delays", []):
+            rid = request_id_of(pb, d["side"], d["slot"])
+            r = self.call("meter", {"type": "delay_send", "request_id": rid, "delay_ms": d["delay_ms"]})
+            if not r or r.get("status") != "ok":
+                raise RuntimeError(f"meter refused the send delay: {r}")
+            self.j.write("fault_injected", run_id=rid0, block=name, kind="meter_send_delay", request_id=rid,
+                         delay_ms=d["delay_ms"])
         for d in spec.get("meter_suppress", []):
             rid = request_id_of(pb, d["side"], d["slot"])
             self.call("meter", {"type": "suppress", "request_id": rid})
@@ -358,7 +413,8 @@ class Coordinator:
             task_spec = next(x for x in spec["tasks"] if x["side"] == side)
             c_lease = t["lease"] if task_spec["initial_lease"] == "current" else uid()
             p = subprocess.Popen(PY + [str(HERE / "client_v3.py"), "--mode", self.mode, "--journal",
-                                       str(self.jdir / f"client-{t['ids']['task']}.jsonl")],
+                                       str(self.jdir / f"client-{t['ids']['task']}.jsonl"),
+                                       "--host-label", self.placement["hosts"]["coordinator"]],
                                  stdout=subprocess.PIPE, stdin=subprocess.PIPE, text=True, encoding="utf-8",
                                  cwd=str(HERE))
             self.procs.append(p)
@@ -410,6 +466,13 @@ class Coordinator:
         self.j.write("session_check_reply", reply_status=(r or {}).get("status"), run_id=rid0, block=name,
                      meter_clock_id=(r or {}).get("clock_id"), check_seq=(r or {}).get("check_seq"),
                      in_window=(r or {}).get("in_window"))
+        # 4. is the recipient that confirmed the coverage still the serving process?
+        try:
+            r = self.call("recipient", {"type": "hello"}, timeout=2.0)
+            alive = {"reply_status": (r or {}).get("status"), "recipient_clock_id": (r or {}).get("clock_id")}
+        except OSError as exc:
+            alive = {"reply_status": f"connection:{type(exc).__name__}", "recipient_clock_id": None}
+        self.j.write("recipient_alive", run_id=rid0, block=name, **alive)
         for p in clients:
             p.wait(timeout=60)
         r = self.call("meter", {"type": "await_block_end", "run_id": rid0, "block": name,
@@ -475,6 +538,8 @@ def main(argv=None) -> int:
     ap.add_argument("--recipient")
     ap.add_argument("--meter")
     ap.add_argument("--service")
+    ap.add_argument("--placement", help="remote mode: coordinator=LABEL,recipient=LABEL,meter=LABEL,service=LABEL "
+                                        "(or STAND_PLACEMENT); host labels, never addresses")
     a = ap.parse_args(argv)
     out = Path(a.evidence_dir)
     if out.exists():
@@ -500,9 +565,20 @@ def main(argv=None) -> int:
         return 2
     addrs = {}
     if a.remote:
+        try:
+            hosts = sc.parse_placement(a.placement or os.environ.get("STAND_PLACEMENT"))
+        except SystemExit as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 2
+        placement = {"deployment": "remote", "hosts": hosts}
         addrs = {"recipient": sc.addr_from(a.recipient, "STAND_RECIPIENT_ADDR"),
                  "meter": sc.addr_from(a.meter, "STAND_METER_ADDR"),
                  "service": sc.addr_from(a.service, "STAND_SERVICE_ADDR")}
+    else:
+        if a.placement:
+            print("REFUSED: --placement belongs to --remote (a local run is placed on loopback)", file=sys.stderr)
+            return 2
+        placement = {"deployment": "local-loopback", "hosts": {r: sc.LOOPBACK_LABEL for r in sc.PLACEMENT_ROLES}}
     only = set(a.only.split(",")) if a.only else None
     if only and not only <= {b["control"] for b in scen["blocks"]}:
         print("REFUSED: unknown control in --only", file=sys.stderr)
@@ -513,7 +589,7 @@ def main(argv=None) -> int:
     if wire_raw is not None:
         (out / "wire56_messages.jsonl").write_bytes(wire_raw)
     run_id, plan = build_plan(scen, uid(), only, wire)
-    co = Coordinator(out, scen, raw, a.remote, addrs, only, run_id, wire_raw)
+    co = Coordinator(out, scen, raw, a.remote, addrs, only, run_id, wire_raw, placement)
     ok_run = False
     try:
         co.declare(plan)                      # closed table and the window of the mode before any measurement

@@ -1,13 +1,15 @@
-"""Test service answering the background requests of the load meter, version 3.
+"""Test service answering the background requests of the load meter, version 3.1.
 
     python -X utf8 -B node_v3.py --role service --mode MODE --journal-dir DIR [--bind HOST:PORT]
-    (bind address also from STAND_BIND)
+        [--host-label LABEL]
+    (bind address also from STAND_BIND, host label from STAND_HOST_LABEL)
 
 Request {"type": "bg", "request_id", <task identifiers>} -> {"status": "ok", "request_id"}.
 Control {"type": "delay", "request_id", "delay_ms"} makes the answer to that one request wait
 delay_ms (a test fault).  The answer is sent first and recorded afterwards, so the fsync of this
-journal is not part of the latency measured by the meter.  This journal is context only: the
-recount reports how many of its answers match the meter's request_ids and uses it for no rule.
+journal is not part of the latency measured by the meter.  The recount uses this journal only to
+confirm that every request the meter recorded as answered 'ok' was answered by the service (no
+reading of this clock is compared with the meter's).
 """
 from __future__ import annotations
 
@@ -27,8 +29,10 @@ def main(argv=None) -> int:
     ap.add_argument("--journal-dir", required=True)
     ap.add_argument("--mode", required=True)
     ap.add_argument("--bind")
+    ap.add_argument("--host-label")
     args = ap.parse_args(argv)
     mode = sc.check_mode(args.mode)
+    label = sc.host_label_from(args.host_label)
     jdir = Path(args.journal_dir)
     if not jdir.is_dir():
         raise SystemExit("journal directory does not exist")
@@ -42,7 +46,7 @@ def main(argv=None) -> int:
         j = box["j"]
         kind = msg.get("type")
         if kind == "hello":
-            return sc.hello(j, ROLE)
+            return sc.hello(j, ROLE, label)
         if kind == "journals":
             return {"status": 200, "journals": sc.role_journals(jdir, ROLE)}
         if kind == "stop":
@@ -79,7 +83,7 @@ def main(argv=None) -> int:
 
     def on_ready(port):
         clock_id = sc.new_clock_id(ROLE)
-        box["j"] = sc.Journal(jdir / f"{clock_id}.jsonl", ROLE, mode, clock_id=clock_id)
+        box["j"] = sc.Journal(jdir / f"{clock_id}.jsonl", ROLE, mode, clock_id=clock_id, host_label=label)
 
     server = sc.serve(bind, handle, on_ready=on_ready)
     try:

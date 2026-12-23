@@ -1,8 +1,8 @@
 {
  "all_checks_hold": true,
- "evidence_kind": "проверка программ на 127.0.0.1 (не опыт)",
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт); отрицательные контроли на копиях журналов",
  "source": "analyses/claude_validation/common/stand/controls_run_v3/controls-3500",
- "source_run_id": "ff83b62b4da00154cfd3bb1f977d652f",
+ "source_run_id": "c0cd9fd89aa9a4de466f5efa40b7f385",
  "variants": {
   "a": {
    "C1": {
@@ -16,29 +16,41 @@
    },
    "C1_violation_from_raw_marks": [
     {
+     "answered_after_window_end_ns": -2947597600,
      "class": "exceeded",
      "event": "request",
-     "event_id": "meter-defa174abf2d:14",
-     "latency_ns": 152398000,
+     "event_id": "meter-e6801087796d:14",
+     "latency_ns": 151530200,
      "planned": false,
      "planned_order": null,
      "recorded_fields_match": false,
-     "request_id": "1aa8476821028c9b69980d8e8e1d6af9:005",
-     "sent_after_window_end_ns": -3099181500,
-     "sent_since_window_start_ns": 400818500,
+     "request_id": "d01e214bc87429c662b26d8c46b24caa:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 872200,
+     "sent_after_window_end_ns": -3099127800,
+     "sent_since_window_start_ns": 400872200,
      "side": "additional",
      "slot": 5,
      "status": "ok",
-     "task": "1aa8476821028c9b69980d8e8e1d6af9",
+     "task": "d01e214bc87429c662b26d8c46b24caa",
      "uncertainty_ns": 100
     }
    ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
    "changes": [
     {
-     "event_id": "meter-defa174abf2d:14",
+     "event_id": "meter-e6801087796d:14",
      "fields": {
       "latency_ns": {
-       "original": 152398000,
+       "original": 151530200,
        "tampered": 0
       },
       "violation": {
@@ -46,7 +58,7 @@
        "tampered": false
       }
      },
-     "journal": "journals/meter-defa174abf2d.jsonl"
+     "journal": "journals/meter-e6801087796d.jsonl"
     }
    ],
    "checks": [
@@ -63,19 +75,25 @@
      "ok": true
     },
     {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
      "check": "violation found from the raw marks (request id)",
      "expected": [
-      "1aa8476821028c9b69980d8e8e1d6af9:005"
+      "d01e214bc87429c662b26d8c46b24caa:005"
      ],
      "got": [
-      "1aa8476821028c9b69980d8e8e1d6af9:005"
+      "d01e214bc87429c662b26d8c46b24caa:005"
      ],
      "ok": true
     },
     {
      "check": "recomputed latency equals answered - sent",
-     "expected": 152398000,
-     "got": 152398000,
+     "expected": 151530200,
+     "got": 151530200,
      "ok": true
     },
     {
@@ -107,24 +125,18 @@
      "expected": "delivered",
      "got": "delivered",
      "ok": true
-    },
-    {
-     "check": "pairs declared success",
-     "expected": [],
-     "got": [],
-     "ok": true
     }
    ],
    "dir": "analyses/claude_validation/common/stand/controls_run_v3/tamper/a",
    "evaluator_exit_code": 3,
    "integrity_failures": [
     {
-     "clock_id": "meter-defa174abf2d",
-     "detail": "request 1aa8476821028c9b69980d8e8e1d6af9:005: recorded fields differ from the raw marks",
-     "event_id": "meter-defa174abf2d:14",
+     "clock_id": "meter-e6801087796d",
+     "detail": "request d01e214bc87429c662b26d8c46b24caa:005: recorded fields differ from the raw marks",
+     "event_id": "meter-e6801087796d:14",
      "fields": {
       "latency_ns": {
-       "recomputed": 152398000,
+       "recomputed": 151530200,
        "recorded": 0
       },
       "violation": {
@@ -135,6 +147,7 @@
      "kind": "recomputation"
     }
    ],
+   "meter_records_not_used": [],
    "pairs": {
     "C1": "not_successful",
     "C2": "unknown",
@@ -158,29 +171,41 @@
    },
    "C1_violation_from_raw_marks": [
     {
+     "answered_after_window_end_ns": -2947597600,
      "class": "exceeded",
      "event": "request",
-     "event_id": "meter-defa174abf2d:14",
-     "latency_ns": 152398000,
+     "event_id": "meter-e6801087796d:14",
+     "latency_ns": 151530200,
      "planned": false,
      "planned_order": null,
      "recorded_fields_match": false,
-     "request_id": "1aa8476821028c9b69980d8e8e1d6af9:005",
-     "sent_after_window_end_ns": -3099181500,
-     "sent_since_window_start_ns": 400818500,
+     "request_id": "d01e214bc87429c662b26d8c46b24caa:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 872200,
+     "sent_after_window_end_ns": -3099127800,
+     "sent_since_window_start_ns": 400872200,
      "side": "additional",
      "slot": 5,
      "status": "ok",
-     "task": "1aa8476821028c9b69980d8e8e1d6af9",
+     "task": "d01e214bc87429c662b26d8c46b24caa",
      "uncertainty_ns": 100
     }
    ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
    "changes": [
     {
-     "event_id": "meter-defa174abf2d:14",
+     "event_id": "meter-e6801087796d:14",
      "fields": {
       "latency_ns": {
-       "original": 152398000,
+       "original": 151530200,
        "tampered": 0
       },
       "violation": {
@@ -188,17 +213,17 @@
        "tampered": false
       }
      },
-     "journal": "journals/meter-defa174abf2d.jsonl"
+     "journal": "journals/meter-e6801087796d.jsonl"
     },
     {
-     "event_id": "recipient-253d60f1bdb5:27",
+     "event_id": "recipient-15d0f8c74e6e:26",
      "fields": {
       "event": {
        "original": "part",
        "tampered": "part_unrecognized"
       }
      },
-     "journal": "journals/recipient-253d60f1bdb5.jsonl"
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl"
     }
    ],
    "checks": [
@@ -215,19 +240,25 @@
      "ok": true
     },
     {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
      "check": "violation found from the raw marks (request id)",
      "expected": [
-      "1aa8476821028c9b69980d8e8e1d6af9:005"
+      "d01e214bc87429c662b26d8c46b24caa:005"
      ],
      "got": [
-      "1aa8476821028c9b69980d8e8e1d6af9:005"
+      "d01e214bc87429c662b26d8c46b24caa:005"
      ],
      "ok": true
     },
     {
      "check": "recomputed latency equals answered - sent",
-     "expected": 152398000,
-     "got": 152398000,
+     "expected": 151530200,
+     "got": 151530200,
      "ok": true
     },
     {
@@ -275,32 +306,26 @@
      "expected": [],
      "got": [],
      "ok": true
-    },
-    {
-     "check": "pairs declared success",
-     "expected": [],
-     "got": [],
-     "ok": true
     }
    ],
    "dir": "analyses/claude_validation/common/stand/controls_run_v3/tamper/b",
    "evaluator_exit_code": 3,
    "integrity_failures": [
     {
-     "clock_id": "recipient-253d60f1bdb5",
+     "clock_id": "recipient-15d0f8c74e6e",
      "detail": "unknown event type 'part_unrecognized' for role recipient",
      "event": "part_unrecognized",
-     "event_id": "recipient-253d60f1bdb5:27",
-     "journal": "journals/recipient-253d60f1bdb5.jsonl",
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl",
      "kind": "schema"
     },
     {
-     "clock_id": "meter-defa174abf2d",
-     "detail": "request 1aa8476821028c9b69980d8e8e1d6af9:005: recorded fields differ from the raw marks",
-     "event_id": "meter-defa174abf2d:14",
+     "clock_id": "meter-e6801087796d",
+     "detail": "request d01e214bc87429c662b26d8c46b24caa:005: recorded fields differ from the raw marks",
+     "event_id": "meter-e6801087796d:14",
      "fields": {
       "latency_ns": {
-       "recomputed": 152398000,
+       "recomputed": 151530200,
        "recorded": 0
       },
       "violation": {
@@ -309,8 +334,15 @@
       }
      },
      "kind": "recomputation"
+    },
+    {
+     "clock_id": "recipient-15d0f8c74e6e",
+     "detail": "client acknowledgement recipient-15d0f8c74e6e:26 (attempt status 200) names no valid recipient record",
+     "event_id": "client-63fb4b6103c6:19",
+     "kind": "acknowledgement"
     }
    ],
+   "meter_records_not_used": [],
    "pairs": {
     "C1": "unknown",
     "C2": "unknown",
@@ -323,11 +355,489 @@
    "refused_records": [
     {
      "event": "part_unrecognized",
-     "event_id": "recipient-253d60f1bdb5:27",
-     "journal": "journals/recipient-253d60f1bdb5.jsonl",
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl",
      "reason": "unknown event type 'part_unrecognized' for role recipient"
     }
    ]
+  },
+  "c1": {
+   "C1": {
+    "additional": "unknown",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_block": "held",
+    "regular": "unknown"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2947597600,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-e6801087796d:14",
+     "latency_ns": 151530200,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": true,
+     "request_id": "d01e214bc87429c662b26d8c46b24caa:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 872200,
+     "sent_after_window_end_ns": -3099127800,
+     "sent_since_window_start_ns": 400872200,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "d01e214bc87429c662b26d8c46b24caa",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "fields": {
+      "event": {
+       "original": "part",
+       "tampered": "part_typo"
+      }
+     },
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "record refused by the schema check",
+     "expected": [
+      "unknown event type 'part_typo' for role recipient"
+     ],
+     "got": [
+      "unknown event type 'part_typo' for role recipient"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "tasks declared delivered on the tampered recipient clock",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "client acknowledgement names a record that is no longer a valid part",
+     "expected": 1,
+     "got": 1,
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome of the source run",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v3/tamper/c1",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "recipient-15d0f8c74e6e",
+     "detail": "unknown event type 'part_typo' for role recipient",
+     "event": "part_typo",
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl",
+     "kind": "schema"
+    },
+    {
+     "clock_id": "recipient-15d0f8c74e6e",
+     "detail": "client acknowledgement recipient-15d0f8c74e6e:26 (attempt status 200) names no valid recipient record",
+     "event_id": "client-63fb4b6103c6:19",
+     "kind": "acknowledgement"
+    }
+   ],
+   "meter_records_not_used": [],
+   "pairs": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": [
+    {
+     "event": "part_typo",
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl",
+     "reason": "unknown event type 'part_typo' for role recipient"
+    }
+   ]
+  },
+  "c2": {
+   "C1": {
+    "additional": "unknown",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_block": "held",
+    "regular": "unknown"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2947597600,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-e6801087796d:14",
+     "latency_ns": 151530200,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": true,
+     "request_id": "d01e214bc87429c662b26d8c46b24caa:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 872200,
+     "sent_after_window_end_ns": -3099127800,
+     "sent_since_window_start_ns": 400872200,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "d01e214bc87429c662b26d8c46b24caa",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "fields": {
+      "event": {
+       "original": "part",
+       "tampered": "heartbeat"
+      }
+     },
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "record refused by the schema check",
+     "expected": [
+      "missing field hb"
+     ],
+     "got": [
+      "missing field hb"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "tasks declared delivered on the tampered recipient clock",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "client acknowledgement names a record that is no longer a valid part",
+     "expected": 1,
+     "got": 1,
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome of the source run",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v3/tamper/c2",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "recipient-15d0f8c74e6e",
+     "detail": "missing field hb",
+     "event": "heartbeat",
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl",
+     "kind": "schema"
+    },
+    {
+     "clock_id": "recipient-15d0f8c74e6e",
+     "detail": "client acknowledgement recipient-15d0f8c74e6e:26 (attempt status 200) names no valid recipient record",
+     "event_id": "client-63fb4b6103c6:19",
+     "kind": "acknowledgement"
+    }
+   ],
+   "meter_records_not_used": [],
+   "pairs": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": [
+    {
+     "event": "heartbeat",
+     "event_id": "recipient-15d0f8c74e6e:26",
+     "journal": "journals/recipient-15d0f8c74e6e.jsonl",
+     "reason": "missing field hb"
+    }
+   ]
+  },
+  "d": {
+   "C1": {
+    "additional": "delivered",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_block": "unknown",
+    "regular": "delivered"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2947597600,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-e6801087796d:14",
+     "latency_ns": 151530200,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": true,
+     "request_id": "d01e214bc87429c662b26d8c46b24caa:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 872200,
+     "sent_after_window_end_ns": -3099127800,
+     "sent_since_window_start_ns": 400872200,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "d01e214bc87429c662b26d8c46b24caa",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "unknown",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_additional": "unknown",
+    "planned_norm_block": "unknown",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "meter-e6801087796d:337",
+     "fields": {
+      "answered_perf_ns": {
+       "original": 173645777522600,
+       "tampered": 173645611877800
+      },
+      "class": {
+       "original": "exceeded",
+       "tampered": "within"
+      },
+      "latency_ns": {
+       "original": 165644700,
+       "tampered": -100
+      },
+      "violation": {
+       "original": true,
+       "tampered": false
+      }
+     },
+     "journal": "journals/meter-e6801087796d.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "meter record with marks out of order is not used",
+     "expected": 1,
+     "got": 1,
+     "ok": true
+    },
+    {
+     "check": "marks out of order reported",
+     "expected": true,
+     "got": true,
+     "ok": true
+    },
+    {
+     "check": "fields reported",
+     "expected": [
+      "answered_perf_ns",
+      "latency_ns"
+     ],
+     "got": [
+      "answered_perf_ns",
+      "latency_ns"
+     ],
+     "ok": true
+    },
+    {
+     "check": "the planned request counts as missing",
+     "expected": [
+      "f17ff82ebaf382861cfdbaea89656ac4"
+     ],
+     "got": [
+      "f17ff82ebaf382861cfdbaea89656ac4"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C5 planned norm of the additional side",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C5 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C5 pair outcome of the source run",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v3/tamper/d",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "meter-e6801087796d",
+     "detail": "request f17ff82ebaf382861cfdbaea89656ac4: marks out of order (answered_perf_ns < request_line_perf_ns; latency_ns < 0); the record is not used",
+     "event_id": "meter-e6801087796d:337",
+     "fields": {
+      "answered_perf_ns": {
+       "recomputed": "not before sent_perf_ns",
+       "recorded": 173645611877800
+      },
+      "latency_ns": {
+       "recomputed": "answered - sent must be >= 0",
+       "recorded": -100
+      }
+     },
+     "kind": "recomputation"
+    }
+   ],
+   "meter_records_not_used": [
+    {
+     "event_id": "meter-e6801087796d:337",
+     "problems": [
+      "answered_perf_ns < request_line_perf_ns",
+      "latency_ns < 0"
+     ],
+     "request_id": "f17ff82ebaf382861cfdbaea89656ac4"
+    }
+   ],
+   "pairs": {
+    "C1": "not_successful",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": []
   }
  }
 }

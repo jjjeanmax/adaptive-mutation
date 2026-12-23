@@ -1,4 +1,4 @@
-"""Shared helpers of the stand programs, version 3 (standard library only).
+"""Shared helpers of the stand programs, version 3.1 (standard library only).
 
 Modes
 * A node, a client and the coordinator serve exactly one measurement mode, given at launch.
@@ -25,6 +25,14 @@ Journal
 Network
 * Line-JSON over TCP (UTF-8, LF): one request line, one reply line per connection.  Addresses are
   given at launch (command line or environment); nothing about addresses is written to any journal.
+
+Placement (version 3.1)
+* Every node is started with a host label (--host-label or STAND_HOST_LABEL): a short name of
+  the host such as INTERNAL or DMZ, never an address.  The label is written in the node's start
+  record and returned by 'hello'.  A local run on one computer uses the label 'loopback' for all
+  processes; a remote run declares the label of every role at launch (--placement or
+  STAND_PLACEMENT) and the coordinator refuses to measure if a node reports another label.  The
+  evidence kind of the recount is built from the mode and this declaration.
 """
 from __future__ import annotations
 
@@ -33,6 +41,7 @@ import json
 import math
 import os
 import platform
+import re
 import secrets
 import socket
 import socketserver
@@ -42,8 +51,15 @@ import time
 from pathlib import Path
 
 LOCAL_HOST = "127.0.0.1"
-FORMAT = "stand-v3"
+FORMAT = "stand-v3.1"
 MODES = {"controls-3500": 3500, "wire56-3300": 3300}
+# controls-3500: rehearsal of the controls; wire56-3300: the settings fixed for the joint series
+# (message 28): load window 3300 ms from block_open of the meter, deadline 3000 ms from the open of
+# each task on the recipient.
+MODE_PURPOSE = {"controls-3500": "rehearsal", "wire56-3300": "joint-series"}
+PLACEMENT_ROLES = ("coordinator", "recipient", "meter", "service")
+LOOPBACK_LABEL = "loopback"
+_LABEL = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")
 DEADLINE_MS = 3000
 PERIOD_MS = 100
 PLANNED_SLOTS = (3, 10, 17, 24)   # internal adapter: planned order 1..4 -> meter slots
@@ -56,6 +72,37 @@ def check_mode(mode: str) -> str:
     if mode not in MODES:
         raise SystemExit(f"unknown mode {mode!r}; one of {', '.join(MODES)}")
     return mode
+
+
+def check_label(label) -> str:
+    """A host label: a letter, then letters, digits, '_' or '-', at most 40 characters (so never an
+    IP address, a host:port pair or a domain name)."""
+    if type(label) is not str or _LABEL.fullmatch(label) is None:
+        raise SystemExit(f"invalid host label {label!r}: a letter, then letters, digits, '_' or '-' (at most 40)")
+    return label
+
+
+def host_label_from(arg: str | None) -> str | None:
+    """The host label of this process from the command line or STAND_HOST_LABEL (None if absent)."""
+    text = arg or os.environ.get("STAND_HOST_LABEL")
+    return check_label(text) if text else None
+
+
+def parse_placement(text: str | None) -> dict:
+    """'coordinator=CTRL,recipient=INTERNAL,meter=MTD-CONTROLLER,service=DMZ' -> role -> label.
+    Every role of PLACEMENT_ROLES exactly once."""
+    if not text:
+        raise SystemExit("remote mode needs the placement: --placement or STAND_PLACEMENT "
+                         "(coordinator=LABEL,recipient=LABEL,meter=LABEL,service=LABEL)")
+    out = {}
+    for item in text.split(","):
+        role, sep, label = item.strip().partition("=")
+        if not sep or role not in PLACEMENT_ROLES or role in out:
+            raise SystemExit(f"placement: unknown or repeated role in {item!r}")
+        out[role] = check_label(label)
+    if set(out) != set(PLACEMENT_ROLES):
+        raise SystemExit(f"placement must name every role: {', '.join(PLACEMENT_ROLES)}")
+    return {r: out[r] for r in PLACEMENT_ROLES}
 
 
 def clock_info() -> dict:
@@ -269,7 +316,7 @@ def require_fresh_dir(directory: Path, role: str) -> None:
         raise SystemExit(f"journal directory already holds {role} journals; use a new directory for each run")
 
 
-def hello(journal: Journal, role: str) -> dict:
+def hello(journal: Journal, role: str, host_label: str | None = None) -> dict:
     return {"status": 200, "role": role, "clock_id": journal.clock_id, "pid": os.getpid(),
             "python": sys.version.split()[0], "clocks": journal.clocks, "format": FORMAT,
-            "mode": journal.mode, "window_ms": MODES[journal.mode]}
+            "mode": journal.mode, "window_ms": MODES[journal.mode], "host_label": host_label}

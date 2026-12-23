@@ -1,0 +1,234 @@
+{
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)",
+ "mode": "controls-3500",
+ "all_reproduced": true,
+ "checks": [
+  {
+   "block": "run",
+   "check": "integrity accepted (no integrity failure)",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "mode",
+   "expected": "controls-3500",
+   "got": "controls-3500",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "additional outcome",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "planned norm of block",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "background norm of block (window)",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "pair outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "sends outside the window kept apart",
+   "expected": 3,
+   "got": 3,
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "additional: every condition of a negative outcome holds",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "planned in window, sent outside window (request ids)",
+   "expected": [
+    "636597839fb853d7c99f2463c7eec1a0"
+   ],
+   "got": [
+    "636597839fb853d7c99f2463c7eec1a0"
+   ],
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "these planned requests are missing from the window totals",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "fast answer outside the window (additional slot 24) is within the norm",
+   "expected": "within",
+   "got": "within",
+   "ok": true
+  },
+  {
+   "block": "S1",
+   "check": "injected send delay visible in the marks (additional slot 24): sent - scheduled >= delay",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "additional outcome",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "planned norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "background norm of block (window)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "pair outcome",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "sends outside the window kept apart",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "additional: every condition of a negative outcome holds",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "sent inside the window, answered after its end (additional slot 24): counted in the window",
+   "expected": [
+    true,
+    true,
+    "within"
+   ],
+   "got": [
+    true,
+    true,
+    "within"
+   ],
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "block_close written after that answer (additional slot 24)",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S2",
+   "check": "injected send delay visible in the marks (additional slot 24): sent - scheduled >= delay",
+   "expected": true,
+   "got": true,
+   "ok": true
+  }
+ ]
+}

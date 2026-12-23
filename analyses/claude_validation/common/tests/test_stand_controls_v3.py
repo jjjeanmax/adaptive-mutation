@@ -1,17 +1,18 @@
-"""stand/ version 3: wire format (Codex's wire56), rules of evaluate_v3.py on invented journals,
-the stored run controls_run_v3 (controls-3500, wire56-3300, negative controls on copies) and live
-runs.
+"""stand/ version 3.1: wire format (Codex's wire56), rules of evaluate_v3.py on invented journals,
+the stored run controls_run_v3 (controls-3500, sends-3500, wire56-3300, negative controls on
+copies) and live runs.
 
 Run from analyses/claude_validation/common:
 
     python -X utf8 -B -m unittest tests.test_stand_controls_v3 -v
 
 Classes Wire, Baseline, Schema, Recompute, Binding, OpenConfirmation, Window, Readiness, Gap, Modes,
-Deliver, Negative and Pair build messages or journals in memory (no processes, no network).  Class
-StoredV3 re-evaluates stand/controls_run_v3 and compares with the stored files.  Class
-ProcessesV3 starts the programs as separate processes on 127.0.0.1 only; it is skipped with a
-message when 127.0.0.1 cannot be bound, and a skip is not a pass.
-Evidence kind: проверка программ на 127.0.0.1 (не опыт).
+Deliver, Negative and Pair (version 3) and Marks31, Boundary31, Restart31, Rule4V31, DelayedSend31,
+Placement31 and JointSeries31 (version 3.1) build messages or journals in memory (no processes, no
+network).  Classes StoredV3 and StoredV31 re-evaluate stand/controls_run_v3 and compare with the
+stored files.  Classes ProcessesV3 and ProcessesV31 start the programs as separate processes on
+127.0.0.1 only; they are skipped with a message when 127.0.0.1 cannot be bound, and a skip is not a
+pass.  Evidence kind: проверка программ на 127.0.0.1 (не опыт).
 """
 import copy
 import hashlib
@@ -27,6 +28,7 @@ import unittest
 import uuid
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 STAND = Path(__file__).resolve().parents[1] / "stand"
@@ -92,7 +94,7 @@ def numbered(role, clock, items, start_fields, u_perf=100, u_mono=100, mode=MODE
     items = sorted(items, key=lambda x: x[0])
     t0 = (items[0][0] if items else 1) - 1
     base = {"clocks": clocks(u_perf, u_mono), "python": "3.12.3", "implementation": "cpython", "platform": "linux",
-            "machine": "x86_64", "journal_format": SC.FORMAT}
+            "machine": "x86_64", "journal_format": SC.FORMAT, "host_label": SC.LOOPBACK_LABEL}
     out = [{"event": "start", "role": role, "clock_id": clock, "seq": 1, "perf_ns": t0, "mono_ns": t0,
             "wall_utc_ns": 1_800_000_000_000_000_000 + t0, "mode": mode, **base, **start_fields}]
     for n, (t, ev, f) in enumerate(items, 2):
@@ -167,22 +169,28 @@ def build(reg=REG, add=TWO_ADD, hb=None, u_r=100, u_m=100, lat=None, status=None
     met = [(M0, "block_open", {"run_id": RUN, "block": BLK, "tasks": json.loads(block_line(window_ms))["tasks"],
                                "duration_ns": window_ms * MS, "period_ns": 100 * MS, "window_slots": w,
                                "outside_slots": [w + 1], "planned_slots": list(SC.PLANNED_SLOTS), "norm_ns": E.NORM_NS,
-                               "latency_uncertainty_ns": u_m, "message_sha256": SC.sha256_text(block_line(window_ms))})]
+                               "latency_uncertainty_ns": u_m, "answer_timeout_ns": 1000 * MS,
+                               "message_sha256": SC.sha256_text(block_line(window_ms))})]
     for s in E.SIDES:
         for slot in range(1, w + 2):
             if (s, slot) in drop_req:
                 continue
             order = SC.PLANNED_SLOTS.index(slot) + 1 if slot in SC.PLANNED_SLOTS else None
             rid = RQ[s][order - 1] if order else AD.unplanned_key(IDS[s]["task"], slot)
-            sent = M0 + (slot - 1) * 100 * MS + 10_000 + sent_shift.get((s, slot), 0)
-            ev = "request"
+            sched = M0 + (slot - 1) * 100 * MS
+            sent = sched + 10_000 + sent_shift.get((s, slot), 0)
+            # version 3.1: the record type follows the actual send; the tail slot keeps its type even when a
+            # test moves its send into the window (a meter naming by schedule, found by the recount)
+            ev = "request" if M0 <= sent < M0 + window_ms * MS else "request_outside_window"
             if slot == w + 1:
                 ev, sent = "request_outside_window", M0 + window_ms * MS + tail_shift
             la = lat.get((s, slot), 1 * MS)
             st = status.get((s, slot), "ok")
             cls = classify(la, u_m, st)
             met.append((sent + la, ev, {"request_id": rid, "planned": order is not None, "planned_order": order,
-                                        **IDS[s], "req_seq": slot, "sent_perf_ns": sent, "answered_perf_ns": sent + la,
+                                        **IDS[s], "req_seq": slot, "scheduled_in_window": slot <= w,
+                                        "scheduled_perf_ns": sched, "thread_perf_ns": sent, "sent_perf_ns": sent,
+                                        "request_line_perf_ns": sent, "answered_perf_ns": sent + la,
                                         "latency_ns": la, "latency_uncertainty_ns": u_m, "status": st, "class": cls,
                                         "violation": {"exceeded": True, "within": False, "indeterminate": None}[cls]}))
     met.append((M0 + session_at, "session_check", {"run_id": RUN, "block": BLK,
@@ -191,7 +199,8 @@ def build(reg=REG, add=TWO_ADD, hb=None, u_r=100, u_m=100, lat=None, status=None
                                                                "scheduled": {IDS[s]["task"]: w for s in E.SIDES},
                                                                "outside_scheduled": {IDS[s]["task"]: 1 for s in E.SIDES}}))
     mj = numbered("meter", "meter-m", met, {"window_ns": window_ms * MS, "period_ns": 100 * MS,
-                                            "norm_ns": E.NORM_NS, "planned_slots": list(SC.PLANNED_SLOTS)}, u_perf=u_m,
+                                            "norm_ns": E.NORM_NS, "planned_slots": list(SC.PLANNED_SLOTS),
+                                            "answer_timeout_ns": 1000 * MS}, u_perf=u_m,
                   mode=mode)
     bo = next(r for r in mj if r["event"] == "block_open")
     chk = next(r for r in mj if r["event"] == "session_check")
@@ -199,7 +208,9 @@ def build(reg=REG, add=TWO_ADD, hb=None, u_r=100, u_m=100, lat=None, status=None
     ropen = {s: next(r for r in rj if r["event"] == "open" and r["task"] == IDS[s]["task"]) for s in E.SIDES}
     # coordinator (closed table and the causal order of messages)
     co = [("run_start", {"run_id": RUN, "scenario_id": "t", "scenario_sha256": "0" * 64, "deployment": "local",
-                         "only": None, "wire56_sha256": None}),
+                         "only": None, "wire56_sha256": None,
+                         "placement": {"deployment": "local-loopback",
+                                       "hosts": {r: SC.LOOPBACK_LABEL for r in SC.PLACEMENT_ROLES}}}),
           ("declare_mode", {"window_ns": window_ms * MS, "deadline_ns": DL, "period_ns": 100 * MS, "window_slots": w,
                             "planned_slots": list(SC.PLANNED_SLOTS), "norm_ns": E.NORM_NS, "gap_ns": E.GAP_NS}),
           ("declare_block", {"run_id": RUN, "block": BLK, "control": "C9", "order": 1,
@@ -211,7 +222,8 @@ def build(reg=REG, add=TWO_ADD, hb=None, u_r=100, u_m=100, lat=None, status=None
                                "request_ids": RQ[s], "open_message_sha256": SC.sha256_text(open_line(s))}))
     for role, clock in (("service", "service-s"), ("meter", "meter-m"), ("recipient", "recipient-r")):
         co.append(("role_hello", {"node_role": role, "node_clock_id": clock, "python": "3.12.3", "node_mode": mode,
-                                  "perf_resolution_ns": 1, "monotonic_resolution_ns": 1}))
+                                  "perf_resolution_ns": 1, "monotonic_resolution_ns": 1,
+                                  "host_label": SC.LOOPBACK_LABEL}))
     co.append(("block_start", {"run_id": RUN, "block": BLK}))
     co.append(("block_sent", {"run_id": RUN, "block": BLK, "message_sha256": SC.sha256_text(block_line(window_ms))}))
     ready = ("meter_ready", {"reply_status": "ready", "run_id": RUN, "block": BLK, "meter_clock_id": "meter-m",
@@ -1033,15 +1045,20 @@ class ProcessesV3(unittest.TestCase):
             wfile = Path(d) / "wire56.jsonl"
             write_wire56(wfile)
             procs = []
+            # version 3.1: a remote run needs the placement (host labels given at launch; here all on 127.0.0.1)
+            labels = {"service": "TEST-DMZ", "meter": "TEST-CTRL", "recipient": "TEST-INTERNAL"}
             try:
-                ps, sa = start_node("service", dirs["service"], "wire56-3300")
+                ps, sa = start_node("service", dirs["service"], "wire56-3300", {"STAND_HOST_LABEL": labels["service"]})
                 procs.append(ps)
-                pm, ma = start_node("meter", dirs["meter"], "wire56-3300", {"STAND_SERVICE_ADDR": sa})
+                pm, ma = start_node("meter", dirs["meter"], "wire56-3300", {"STAND_SERVICE_ADDR": sa,
+                                                                             "STAND_HOST_LABEL": labels["meter"]})
                 procs.append(pm)
-                pr, ra = start_node("recipient", dirs["recipient"], "wire56-3300")
+                pr, ra = start_node("recipient", dirs["recipient"], "wire56-3300",
+                                    {"STAND_HOST_LABEL": labels["recipient"]})
                 procs.append(pr)
                 env = {k: v for k, v in os.environ.items() if not k.startswith("STAND_")}
-                env.update({"STAND_RECIPIENT_ADDR": ra, "STAND_METER_ADDR": ma, "STAND_SERVICE_ADDR": sa})
+                env.update({"STAND_RECIPIENT_ADDR": ra, "STAND_METER_ADDR": ma, "STAND_SERVICE_ADDR": sa,
+                            "STAND_PLACEMENT": "coordinator=TEST-COORD," + ",".join(f"{k}={v}" for k, v in labels.items())})
                 out = Path(d) / "run"
                 r = subprocess.run(PY + [str(STAND / "run_controls_v3.py"), str(out), "--mode", "wire56-3300",
                                          "--remote", "--wire56-messages", str(wfile)],
@@ -1060,6 +1077,629 @@ class ProcessesV3(unittest.TestCase):
                     self.assertEqual(f.read_bytes(), (out / "journals" / f.name).read_bytes(), f.name)
             for f in (out / "journals").glob("*.jsonl"):
                 self.assertNotRegex(f.read_text(encoding="utf-8"), r"127\.0\.0\.1:\d+")
+
+
+# ------------------------------------------------------------------ version 3.1 (messages 28 and 29)
+
+def meter_req(j, side, slot):
+    return find(j, "meter-m.jsonl", lambda r: r.get("req_seq") == slot and r.get("task") == IDS[side]["task"])
+
+
+def coord_insert(j, after, event, fields):
+    """Insert a coordinator record right after the first record of event 'after'; renumber."""
+    c = j["coordinator.jsonl"]
+    i = next(n for n, r in enumerate(c) if r["event"] == after)
+    c.insert(i + 1, {"event": event, "role": "coordinator", "clock_id": "coordinator-c", "seq": 0, "perf_ns": 0,
+                     "mono_ns": 0, "wall_utc_ns": 1_800_000_000_000_000_000, "mode": c[0]["mode"], **fields})
+    renumber(j, "coordinator.jsonl")
+
+
+def add_client(j, side="additional"):
+    """A client journal of one task whose answers acknowledge the recipient's part records."""
+    parts = [r for r in j["recipient-r.jsonl"] if r["event"] == "part" and r["task"] == IDS[side]["task"]]
+    items = []
+    for n, r in enumerate(parts):
+        items.append((C0 + 2 * n * MS, "send", {**IDS[side], "tick": r["tick"], "action": "attempt", "part": r["part"],
+                                                "payload_sha256": r["payload_sha256"]}))
+        items.append((C0 + (2 * n + 1) * MS, "answer", {**IDS[side], "tick": r["tick"], "action": "attempt",
+                                                        "part": r["part"], "status": 200, "ack_seq": r["seq"],
+                                                        "recipient_clock_id": "recipient-r", "send_seq": 2 * n + 2}))
+    j["client-x.jsonl"] = numbered("client", "client-x", items, {})
+
+
+def add_service(j, skip=()):
+    rids = [r["request_id"] for r in j["meter-m.jsonl"] if r["event"] in ("request", "request_outside_window")
+            and r["request_id"] not in skip]
+    j["service-s.jsonl"] = numbered("service", "service-s", [(i + 1, "answer", {"request_id": x, "delay_ms": 0,
+                                                                                "held_ns": 1000})
+                                                             for i, x in enumerate(rids)], {})
+
+
+class Marks31(unittest.TestCase):
+    """Message 28: complete lists of events and fields, non-negative integer marks, order of marks, matching
+    acknowledgements; the two negative controls of message 28 on invented journals."""
+
+    def test_part_typo_refused_where_skipping_it_would_give_success(self):
+        j = build(add=C1_ADD)
+        self.assertEqual(pair(ev(j))["pair_outcome"], "not_successful")
+        lenient = copy.deepcopy(j)            # what a program that skips the record would see
+        third = find(lenient, "recipient-r.jsonl", lambda r: r["event"] == "part" and r["part"] == 3
+                     and r["task"] == IDS["additional"]["task"])
+        lenient["recipient-r.jsonl"].remove(third)
+        self.assertEqual(task(ev(lenient), "additional")["parts_matching"], [1, 2])
+        for new_type in ("part_typo", "heartbeat"):
+            with self.subTest(new_type=new_type):
+                t = copy.deepcopy(j)
+                find(t, "recipient-r.jsonl", lambda r: r["event"] == "part" and r["part"] == 3
+                     and r["task"] == IDS["additional"]["task"])["event"] = new_type
+                res = ev(t)
+                want = "missing field hb" if new_type == "heartbeat" else "unknown event type 'part_typo' for role recipient"
+                self.assertEqual([x["reason"] for x in res["integrity"]["refused_records"]], [want])
+                self.assertEqual(task(res, "additional")["outcome"], "unknown")
+                self.assertEqual(task(res, "regular")["outcome"], "unknown")
+                self.assertEqual(pair(res)["pair_outcome"], "unknown")
+
+    def test_heartbeat_carrying_part_fields_refused(self):
+        j = build()
+        r = find(j, "recipient-r.jsonl", lambda r: r["event"] == "part" and r["task"] == IDS["additional"]["task"])
+        r.update({"event": "heartbeat", "hb": 99, "scope": [[RUN, BLK]]})
+        res = ev(j)
+        self.assertEqual([x["reason"] for x in res["integrity"]["refused_records"]], ["additional field run_id"])
+        self.assertNotEqual(pair(res)["pair_outcome"], "success")
+
+    def test_negative_latency_with_class_within_is_not_used(self):
+        j = build(lat={("additional", 17): 150 * MS})
+        self.assertEqual(pair(ev(j))["pair_outcome"], "not_successful")
+        r = meter_req(j, "additional", 17)
+        r.update({"answered_perf_ns": r["sent_perf_ns"] - 100, "latency_ns": -100, "class": "within",
+                  "violation": False})
+        res = ev(j)
+        f = [x for x in res["integrity"]["failures"] if x["kind"] == "recomputation"]
+        self.assertEqual(sorted(f[0]["fields"]), ["answered_perf_ns", "latency_ns"])
+        self.assertEqual([u["event_id"] for u in res["integrity"]["meter_records_not_used"]], [f"meter-m:{r['seq']}"])
+        self.assertIn("latency_ns < 0", res["integrity"]["meter_records_not_used"][0]["problems"])
+        self.assertEqual(task(res, "additional")["norm"]["planned"]["missing"], [RQ["additional"][2]])
+        p = pair(res)
+        self.assertEqual((p["planned_norm_additional"], p["pair_outcome"]), ("unknown", "unknown"))
+
+    def test_marks_are_non_negative_integers(self):
+        cases = [("recipient-r.jsonl", "heartbeat", "perf_ns", -1, "common field perf_ns has a wrong type"),
+                 ("recipient-r.jsonl", "heartbeat", "seq", 2.5, "common field seq has a wrong type"),
+                 ("recipient-r.jsonl", "part", "tick", -1, "field tick has a wrong type"),
+                 ("recipient-r.jsonl", "part", "part", 4, "field part has a wrong type"),
+                 ("meter-m.jsonl", "request", "sent_perf_ns", 1.5, "field sent_perf_ns has a wrong type"),
+                 ("meter-m.jsonl", "request", "answered_perf_ns", True, "field answered_perf_ns has a wrong type"),
+                 ("meter-m.jsonl", "request", "class", "fine", "field class has a wrong type"),
+                 ("meter-m.jsonl", "request", "status", "OK", "field status has a wrong type"),
+                 ("meter-m.jsonl", "request", "planned_order", 5, "field planned_order has a wrong type"),
+                 ("recipient-r.jsonl", "heartbeat", "scope", [["x", "y"]], "field scope has a wrong type"),
+                 ("recipient-r.jsonl", "deadline_covered", "since_open_mono_ns", -5,
+                  "field since_open_mono_ns has a wrong type")]
+        for name, event, field, value, reason in cases:
+            with self.subTest(field=field, value=value):
+                j = build()
+                find(j, name, lambda r: r["event"] == event)[field] = value
+                res = ev(j)
+                self.assertIn(reason, [x["reason"] for x in res["integrity"]["refused_records"]])
+                self.assertFalse(res["integrity"]["accepted"])
+        j = build()
+        find(j, "recipient-r.jsonl", lambda r: r["event"] == "heartbeat")["seq"] = 0     # seq starts at 1
+        with self.assertRaises(E.JoinError):
+            ev(j)
+
+    def test_order_send_answer_record(self):
+        for field, problem in (("answered_perf_ns", "perf_ns < answered_perf_ns"),
+                               ("request_line_perf_ns", "request_line_perf_ns < sent_perf_ns"),
+                               ("thread_perf_ns", "sent_perf_ns < thread_perf_ns")):
+            with self.subTest(field=field):
+                j = build()
+                r = meter_req(j, "regular", 3)
+                if field == "answered_perf_ns":
+                    r["answered_perf_ns"] = r["perf_ns"] + 5
+                    r["latency_ns"] = r["answered_perf_ns"] - r["sent_perf_ns"]
+                elif field == "request_line_perf_ns":
+                    r[field] -= 5
+                else:
+                    r[field] += 5
+                res = ev(j)
+                self.assertEqual(res["integrity"]["meter_records_not_used"][0]["problems"], [problem])
+                self.assertEqual(pair(res)["planned_missing"], [RQ["regular"][0]])
+                self.assertEqual(pair(res)["pair_outcome"], "unknown")
+
+    def test_ok_without_request_line_not_used(self):
+        j = build()
+        meter_req(j, "regular", 10)["request_line_perf_ns"] = None
+        res = ev(j)
+        self.assertEqual(res["integrity"]["meter_records_not_used"][0]["problems"],
+                         ["status ok without request_line_perf_ns"])
+
+    def test_complete_event_lists(self):
+        self.assertEqual(set(E.SCHEMA["recipient"]), {"start", "open", "refusal", "renewal", "part", "probe", "reject",
+                                                      "heartbeat", "deadline_covered", "close"})
+        self.assertEqual(set(E.SCHEMA["meter"]), {"start", "block_open", "request", "request_outside_window",
+                                                  "send_delay_set", "session_check", "block_close", "reject", "close"})
+        self.assertEqual(set(E.SCHEMA["service"]), {"start", "delay_set", "answer", "close"})
+        self.assertEqual(set(E.SCHEMA["client"]), {"start", "ready", "go", "abort", "send", "answer", "done"})
+        self.assertEqual(set(E.SCHEMA), {"recipient", "meter", "service", "client", "coordinator"})
+
+    def test_client_acknowledgement_must_name_the_record(self):
+        j = build()
+        add_client(j)
+        res = ev(j)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        self.assertEqual(res["context"]["client_acknowledgements_checked"], 2)
+        hb = find(j, "recipient-r.jsonl", lambda r: r["event"] == "heartbeat")
+        find(j, "client-x.jsonl", lambda r: r["event"] == "answer")["ack_seq"] = hb["seq"]
+        res = ev(j)
+        self.assertEqual(kinds(res), ["acknowledgement"])
+        self.assertIn("names a 'heartbeat' record, expected 'part'", res["integrity"]["failures"][0]["detail"])
+        self.assertEqual(task(res, "additional")["outcome"], "unknown")
+
+    def test_client_answer_must_name_its_own_send(self):
+        j = build()
+        add_client(j)
+        find(j, "client-x.jsonl", lambda r: r["event"] == "answer")["send_seq"] = 99
+        self.assertEqual(kinds(ev(j)), ["acknowledgement"])
+
+    def test_service_must_have_answered_every_ok_request(self):
+        j = build()
+        add_service(j)
+        self.assertTrue(ev(j)["integrity"]["accepted"])
+        add_service(j, skip={RQ["regular"][1]})
+        res = ev(j)
+        self.assertEqual(kinds(res), ["acknowledgement"])
+        self.assertEqual(pair(res)["planned_norm_block"], "unknown")
+
+
+class Boundary31(unittest.TestCase):
+    """Message 28 item 1: D + u <= L met, D - u > L violated, otherwise unknown; at L - u, L, L + u, L + u + 1 ns."""
+
+    def test_compare_limit(self):
+        for L in (DL, E.NORM_NS):
+            for u in (1, 100, 15_625_000):
+                self.assertEqual([E.compare_limit(d, u, L) for d in (L - u, L, L + u, L + u + 1)],
+                                 ["met", "unknown", "unknown", "violated"])
+
+    def test_deadline_3000_ms(self):
+        for u in (15_625_000, 100):
+            got = []
+            for d in (DL - u, DL, DL + u, DL + u + 1):
+                a = task(ev(build(add=((1, 3, 300 * MS), (2, 4, 400 * MS), (3, 29, d)), u_r=u)), "additional")
+                got.append((a["outcome"], a["third_part"]["deadline_class"]))
+            self.assertEqual(got, [("delivered", "in_time"), ("unknown", "indeterminate"),
+                                   ("unknown", "indeterminate"), ("not_delivered", "late")], u)
+
+    def test_norm_100_ms(self):
+        for u in (100, 1):
+            got = []
+            for lat in (E.NORM_NS - u, E.NORM_NS, E.NORM_NS + u, E.NORM_NS + u + 1):
+                res = ev(build(lat={("regular", 3): lat}, u_m=u))
+                got.append((pair(res)["planned_norm_regular"],
+                            task(res, "regular")["norm"]["planned"]["recorded"][0]["class"]))
+            self.assertEqual(got, [("held", "within"), ("unknown", "indeterminate"), ("unknown", "indeterminate"),
+                                   ("violated", "exceeded")], u)
+
+    def test_controller_decision_deadline_is_stated_not_exercised(self):
+        res = ev(build())
+        self.assertEqual(res["mode_settings"]["controller_decision_deadline"],
+                         "strictly under 250 ms; not exercised by this stand")
+        self.assertIn("not exercised by this stand", E.RULES["compare"])
+
+
+def add_successor(j, prev="recipient-r", clock="recipient-s"):
+    j[f"{clock}.jsonl"] = numbered("recipient", clock, [(O + 5000 * MS, "heartbeat", {"hb": 1, "scope": []})],
+                                   {"previous_clock_id": prev, "heartbeat_ns": 100 * MS, "deadline_ns": DL})
+
+
+HELLO_S = {"node_role": "recipient", "node_clock_id": "recipient-s", "python": "3.12.3", "node_mode": MODE,
+           "perf_resolution_ns": 1, "monotonic_resolution_ns": 1, "host_label": SC.LOOPBACK_LABEL}
+
+
+class Restart31(unittest.TestCase):
+    """Message 28 item 3: an unexplained successor makes negative outcomes on that clock unknown unless the break
+    is localised; separate reason code and number of affected tasks; other clocks are not affected."""
+
+    def test_unexplained_successor_reason_code_and_count(self):
+        j = build()
+        add_successor(j)
+        res = ev(j)
+        a = task(res, "additional")
+        self.assertEqual((a["outcome"], a["reason_code"], a["break_localised"]),
+                         ("unknown", "unexplained_successor", False))
+        self.assertEqual(task(res, "regular")["outcome"], "delivered")
+        self.assertEqual([(b["clock_id"], b["reason_code"], b["tasks_on_clock"], b["negative_outcomes_made_unknown"],
+                           b["affected_tasks"]) for b in res["recipient_clock_breaks"]],
+                         [("recipient-r", "unexplained_successor", 2, 1, ["C9/additional"])])
+
+    def test_break_localised_by_a_later_reply_of_the_same_clock(self):
+        j = build()
+        add_successor(j)
+        coord_insert(j, "session_check_reply", "recipient_alive",
+                     {"run_id": RUN, "block": BLK, "reply_status": 200, "recipient_clock_id": "recipient-r"})
+        res = ev(j)
+        a = task(res, "additional")
+        self.assertEqual((a["outcome"], a["break_localised"]), ("not_delivered", True))
+        self.assertEqual(res["recipient_clock_breaks"][0]["negative_outcomes_made_unknown"], 0)
+        self.assertEqual(res["recipient_clock_breaks"][0]["tasks_with_break_localised"], ["C9/regular", "C9/additional"])
+
+    def test_reply_of_the_successor_or_before_coverage_does_not_localise(self):
+        for after, clock in (("session_check_reply", "recipient-s"), ("clients_go", "recipient-r")):
+            with self.subTest(after=after, clock=clock):
+                j = build()
+                add_successor(j)
+                coord_insert(j, after, "recipient_alive",
+                             {"run_id": RUN, "block": BLK, "reply_status": 200, "recipient_clock_id": clock})
+                a = task(ev(j), "additional")
+                self.assertEqual((a["outcome"], a["reason_code"]), ("unknown", "unexplained_successor"))
+
+    def test_other_clocks_not_affected(self):
+        j = build()
+        j["recipient-q.jsonl"] = numbered("recipient", "recipient-q", [(O - 9000 * MS, "heartbeat", {"hb": 1, "scope": []})],
+                                          {"previous_clock_id": None, "heartbeat_ns": 100 * MS, "deadline_ns": DL})
+        add_successor(j, prev="recipient-q", clock="recipient-z")
+        res = ev(j)
+        self.assertEqual(task(res, "additional")["outcome"], "not_delivered")
+        self.assertEqual([(b["clock_id"], b["unexplained"], b["tasks_on_clock"], b["negative_outcomes_made_unknown"])
+                          for b in res["recipient_clock_breaks"]], [("recipient-q", True, 0, 0)])
+
+    def test_planned_restart_is_explained(self):
+        j = build()
+        add_successor(j)
+        coord_insert(j, "session_check_reply", "restart_planned",
+                     {"run_id": RUN, "block": BLK, "previous_clock_id": "recipient-r", "graceful": True})
+        coord_insert(j, "restart_planned", "role_hello", HELLO_S)
+        res = ev(j)
+        self.assertEqual(task(res, "additional")["outcome"], "not_delivered")
+        self.assertEqual(res["recipient_clock_breaks"][0]["reason_code"], "explained_restart")
+
+    def test_records_of_one_task_on_two_clocks_unknown_even_after_planned_restart(self):
+        j = build()
+        j["recipient-s.jsonl"] = numbered("recipient", "recipient-s", [
+            (O + 5000 * MS, "reject", {"kind": "attempt", "reason": "task not open", **IDS["additional"], "part": 3})],
+            {"previous_clock_id": "recipient-r", "heartbeat_ns": 100 * MS, "deadline_ns": DL})
+        coord_insert(j, "session_check_reply", "restart_planned",
+                     {"run_id": RUN, "block": BLK, "previous_clock_id": "recipient-r", "graceful": True})
+        coord_insert(j, "restart_planned", "role_hello", HELLO_S)
+        a = task(ev(j), "additional")
+        self.assertEqual((a["outcome"], a["failed_conditions"]), ("unknown", ["single_recipient_clock"]))
+
+
+class Rule4V31(unittest.TestCase):
+    """Message 28 item 4: four planned requests per side, both sides required, a missing record never proves
+    success; the full background and the sends outside the window are reported separately."""
+
+    def test_every_planned_request_of_both_sides_is_required(self):
+        for side in E.SIDES:
+            for order, slot in enumerate(SC.PLANNED_SLOTS, 1):
+                with self.subTest(side=side, order=order):
+                    p = pair(ev(build(drop_req={(side, slot)})))
+                    self.assertEqual(p[f"planned_norm_{side}"], "unknown")
+                    self.assertEqual(p["planned_missing"], [RQ[side][order - 1]])
+                    self.assertEqual(p["pair_outcome"], "unknown")
+
+    def test_background_and_outside_sends_reported_separately(self):
+        p = pair(ev(build(lat={("regular", 5): 150 * MS, ("additional", 36): 300 * MS})))
+        self.assertEqual((p["pair_outcome"], p["background_norm_block"]), ("success", "violated"))
+        self.assertEqual(len(p["outside_window_summary"]["scheduled_after_window"]), 2)
+        self.assertEqual(p["outside_window_summary"]["planned_in_window_sent_outside"], [])
+
+
+class DelayedSend31(unittest.TestCase):
+    """Message 29: inclusion judged by sent_perf_ns, schedule kept separately; the reverse case."""
+
+    def test_planned_slot_24_sent_at_window_end_with_fast_answer(self):
+        j = build(sent_shift={("additional", 24): 1200 * MS - 10_000})
+        r = meter_req(j, "additional", 24)
+        self.assertEqual((r["event"], r["sent_perf_ns"] - M0), ("request_outside_window", 3500 * MS))
+        res = ev(j)
+        p = pair(res)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        self.assertEqual(p["outside_window_summary"]["planned_in_window_sent_outside"], [RQ["additional"][3]])
+        v = next(x for x in p["outside_window_records"] if x["request_id"] == RQ["additional"][3])
+        self.assertEqual((v["class"], v["counted_outside_because"]), ("within", "planned in window, sent outside window"))
+        self.assertEqual((p["planned_norm_additional"], p["background_norm_additional"], p["pair_outcome"]),
+                         ("unknown", "unknown", "unknown"))
+
+    def test_slot_33_of_the_3300_window_sent_at_3300_or_3301_ms(self):
+        for shift, inside in ((100 * MS - 10_000, False), (101 * MS - 10_000, False), (100 * MS - 10_001, True)):
+            with self.subTest(shift=shift):
+                res = ev(build(window_ms=3300, mode="wire56-3300", session_at=3200 * MS,
+                               sent_shift={("regular", 33): shift}))
+                p = pair(res)
+                self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+                self.assertEqual(p["outside_window_summary"]["scheduled_in_window_sent_outside"],
+                                 [] if inside else [AD.unplanned_key(IDS["regular"]["task"], 33)])
+                self.assertEqual(p["background_norm_regular"], "held" if inside else "unknown")
+
+    def test_record_type_must_follow_the_actual_send(self):
+        j = build(sent_shift={("regular", 35): 150 * MS})
+        meter_req(j, "regular", 35)["event"] = "request"
+        res = ev(j)
+        self.assertEqual(kinds(res), ["window"])
+        self.assertEqual(pair(res)["background_norm_regular"], "unknown")
+
+    def test_answer_after_window_end_counts_in_the_window(self):
+        j = build(sent_shift={("additional", 24): 1170 * MS}, lat={("additional", 24): 45 * MS})
+        res = ev(j)
+        rec = task(res, "additional")["norm"]["planned"]["recorded"][3]
+        self.assertEqual(rec["request_id"], RQ["additional"][3])
+        self.assertLess(rec["sent_since_window_start_ns"], 3500 * MS)
+        self.assertGreater(rec["answered_after_window_end_ns"], 0)
+        p = pair(res)
+        self.assertEqual(p["outside_window_summary"]["sent_inside_answered_after_window_end"], [RQ["additional"][3]])
+        self.assertEqual((p["planned_norm_additional"], p["background_norm_additional"], p["pair_outcome"]),
+                         ("held", "held", "success"))
+
+    def test_request_recorded_after_block_close_is_an_integrity_failure(self):
+        j = build(sent_shift={("additional", 24): 1170 * MS}, lat={("additional", 24): 45 * MS})
+        m = j["meter-m.jsonl"]
+        bc = next(r for r in m if r["event"] == "block_close")
+        r = meter_req(j, "additional", 24)
+        m.remove(bc)
+        m.insert(m.index(r), bc)
+        bc["perf_ns"] = bc["mono_ns"] = r["perf_ns"] - 1
+        for i, x in enumerate(m, 1):
+            x["seq"] = i
+        res = ev(j)
+        self.assertIn("join", kinds(res))
+        self.assertEqual(pair(res)["planned_missing"], [RQ["additional"][3]])
+        self.assertNotEqual(pair(res)["pair_outcome"], "success")
+
+    def test_schedule_marks_checked(self):
+        j = build()
+        meter_req(j, "regular", 4)["scheduled_perf_ns"] += 1
+        self.assertEqual(sorted(ev(j)["integrity"]["failures"][0]["fields"]), ["scheduled_perf_ns"])
+        j = build()
+        meter_req(j, "regular", 4)["scheduled_in_window"] = False
+        self.assertEqual(sorted(ev(j)["integrity"]["failures"][0]["fields"]), ["scheduled_in_window"])
+        j = build()
+        r = meter_req(j, "regular", 4)
+        r["scheduled_perf_ns"] = r["thread_perf_ns"] + 1
+        self.assertIn("window", kinds(ev(j)))
+
+
+class Placement31(unittest.TestCase):
+    """Message 28: the evidence kind is built from the mode and the placement declared at launch."""
+
+    LABELS = {"coordinator": "CTRL", "recipient": "INTERNAL", "meter": "MTD-CONTROLLER", "service": "DMZ"}
+
+    def remote(self, j, labels, node_labels=None):
+        rs = find(j, "coordinator.jsonl", lambda r: r["event"] == "run_start")
+        rs["deployment"] = "remote"
+        rs["placement"] = {"deployment": "remote", "hosts": labels}
+        node_labels = node_labels or labels
+        j["coordinator.jsonl"][0]["host_label"] = labels["coordinator"]
+        for name, role in (("recipient-r.jsonl", "recipient"), ("meter-m.jsonl", "meter")):
+            j[name][0]["host_label"] = node_labels[role]
+        for r in j["coordinator.jsonl"]:
+            if r["event"] == "role_hello":
+                r["host_label"] = labels[r["node_role"]]
+
+    def test_local_loopback(self):
+        res = ev(build())
+        self.assertEqual(res["evidence_kind"], "проверка программ на одном компьютере через петлевой интерфейс "
+                                               "127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)")
+
+    def test_remote_kind_from_labels_never_loopback_text(self):
+        j = build(window_ms=3300, mode="wire56-3300", session_at=3200 * MS)
+        self.remote(j, self.LABELS)
+        res = ev(j)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        self.assertEqual(res["evidence_kind"],
+                         "проверка программ на узлах с метками, заданными при запуске (получатель — INTERNAL, "
+                         "измеритель — MTD-CONTROLLER, тестовая служба — DMZ, координатор и клиенты — CTRL); "
+                         "режим wire56-3300 (настройки совместной серии, окно 3300 мс) (не опыт)")
+        self.assertNotIn("127.0.0.1", res["evidence_kind"])
+
+    def test_node_label_differs_from_placement(self):
+        j = build()
+        self.remote(j, self.LABELS, {**self.LABELS, "meter": "DMZ"})
+        res = ev(j)
+        self.assertEqual(kinds(res), ["placement"])
+        self.assertEqual(pair(res)["planned_norm_block"], "unknown")
+
+    def test_malformed_placement_refuses_the_recount(self):
+        for hosts, deployment in (({**self.LABELS, "meter": "10.0.0.1"}, "remote"),
+                                  ({**self.LABELS, "meter": "host:22"}, "remote"),
+                                  ({k: v for k, v in self.LABELS.items() if k != "service"}, "remote"),
+                                  (self.LABELS, "local-loopback")):
+            with self.subTest(hosts=hosts, deployment=deployment):
+                j = build()
+                self.remote(j, self.LABELS)
+                find(j, "coordinator.jsonl", lambda r: r["event"] == "run_start")["placement"] = {
+                    "deployment": deployment, "hosts": hosts}
+                with self.assertRaises(E.JoinError):
+                    ev(j)
+
+    def test_parse_placement_and_labels(self):
+        self.assertEqual(SC.parse_placement("meter=M,service=S,recipient=R,coordinator=C"),
+                         {"coordinator": "C", "recipient": "R", "meter": "M", "service": "S"})
+        for bad in ("meter=M,service=S,recipient=R", "meter=10.1.1.1,service=S,recipient=R,coordinator=C",
+                    "meter=M,meter=N,service=S,recipient=R,coordinator=C", None):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                SC.parse_placement(bad)
+
+    def test_runner_refuses_remote_without_placement_and_local_with_it(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("STAND_")}
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env, clear=True):
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(RC.main([str(Path(d) / "x"), "--mode", MODE, "--remote"]), 2)
+                self.assertEqual(RC.main([str(Path(d) / "y"), "--mode", MODE, "--placement",
+                                          "coordinator=A,recipient=B,meter=C,service=D"]), 2)
+            self.assertEqual(os.listdir(d), [])
+
+
+class JointSeries31(unittest.TestCase):
+    """Message 28: settings of the joint series (mode wire56-3300) kept apart from the 3500 ms rehearsals."""
+
+    def w(self, **kw):
+        return build(window_ms=3300, mode="wire56-3300", **{"session_at": 3200 * MS, **kw})
+
+    def test_mode_settings(self):
+        res = ev(self.w())
+        self.assertEqual({k: res["mode_settings"][k] for k in ("purpose", "window_ms", "deadline_ms")},
+                         {"purpose": "joint-series", "window_ms": 3300, "deadline_ms": 3000})
+        self.assertEqual(res["declared_mode"]["window_ns"], 3300 * MS)
+        self.assertEqual(ev(build())["mode_settings"]["purpose"], "rehearsal")
+
+    def test_meter_must_still_work_when_supervision_ends(self):
+        self.assertEqual(pair(ev(self.w(session_at=3300 * MS - 1)))["overlap"]["state"], "confirmed")
+        p = pair(ev(self.w(session_at=3300 * MS)))
+        self.assertEqual((p["overlap"]["state"], p["pair_outcome"]), ("gap", "unknown"))
+
+    def test_ready_before_both_opens_and_both_coverages_before_the_check(self):
+        self.assertEqual(pair(ev(self.w(ready_first=False)))["overlap"]["state"], "gap")
+        self.assertEqual(pair(ev(self.w(confirm=("regular",))))["overlap"]["state"], "gap")
+        self.assertEqual(pair(ev(self.w()))["pair_outcome"], "success")
+
+
+SUBRUNS31 = (("controls-3500", 0), ("sends-3500", 0), ("wire56-3300", 0), ("tamper/a", 3), ("tamper/b", 3),
+             ("tamper/c1", 3), ("tamper/c2", 3), ("tamper/d", 3))
+
+
+class StoredV31(unittest.TestCase):
+    def setUp(self):
+        if not (RUN_DIR / "sends-3500" / "evaluation.json").is_file():
+            self.skipTest("stand/controls_run_v3/sends-3500 is not present")
+
+    def test_recount_command_reproduces_every_stored_evaluation(self):
+        for sub, code in SUBRUNS31:
+            with self.subTest(sub=sub), tempfile.TemporaryDirectory() as t:
+                out = Path(t) / "ev.json"
+                r = subprocess.run(PY + [str(STAND / "evaluate_v3.py"), str(RUN_DIR / sub), "--out", str(out)],
+                                   capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(r.returncode, code, r.stderr)
+                self.assertEqual(out.read_bytes(), (RUN_DIR / sub / "evaluation.json").read_bytes())
+
+    def test_stored_journals_are_version_3_1(self):
+        for sub in ("controls-3500", "sends-3500", "wire56-3300"):
+            for p in (RUN_DIR / sub / "journals").glob("*.jsonl"):
+                first = json.loads(p.read_text(encoding="utf-8").splitlines()[0])
+                self.assertEqual((first["journal_format"], first["mode"], first["host_label"]),
+                                 ("stand-v3.1", "wire56-3300" if sub == "wire56-3300" else "controls-3500", "loopback"))
+
+    def test_sends_expected_results_and_marks(self):
+        d = RUN_DIR / "sends-3500"
+        ev_ = json.loads((d / "evaluation.json").read_text(encoding="utf-8"))
+        scen = json.loads((d / "scenario.json").read_text(encoding="utf-8"))
+        self.assertEqual((d / "scenario.json").read_bytes(), (STAND / "scenario_sends_v3.json").read_bytes())
+        checks = RC.check_expectations(ev_, scen)
+        self.assertTrue(checks and all(c["ok"] for c in checks), [c for c in checks if not c["ok"]])
+        self.assertEqual(json.loads((d / "expectations.json").read_text(encoding="utf-8"))["checks"],
+                         json.loads(json.dumps(checks)))
+        p = {x["control"]: x for x in ev_["pairs"]}
+        self.assertEqual(sorted(p), ["S1", "S2"])
+        s1 = next(v for v in p["S1"]["outside_window_records"] if v["planned"])
+        self.assertGreaterEqual(s1["sent_after_window_end_ns"], 0)
+        self.assertGreaterEqual(s1["sent_after_scheduled_ns"], 1200 * MS)
+        recs = [json.loads(x) for f in (d / "journals").glob("meter-*.jsonl")
+                for x in f.read_text(encoding="utf-8").splitlines()]
+        r = next(x for x in recs if x["event"].startswith("request") and x["request_id"] == s1["request_id"])
+        self.assertLess(r["thread_perf_ns"] - r["scheduled_perf_ns"], 100 * MS)         # the thread started on time,
+        self.assertGreaterEqual(r["sent_perf_ns"] - r["scheduled_perf_ns"], 1200 * MS)   # the send is the real one
+        self.assertEqual(len(p["S2"]["outside_window_summary"]["sent_inside_answered_after_window_end"]), 1)
+        for x in ("controls-3500", "sends-3500", "wire56-3300"):
+            ev_x = json.loads((RUN_DIR / x / "evaluation.json").read_text(encoding="utf-8"))
+            self.assertIn("через петлевой интерфейс 127.0.0.1", ev_x["evidence_kind"])
+            self.assertTrue(ev_x["integrity"]["accepted"])
+            self.assertEqual(ev_x["context"]["meter_ids_without_service_answer"], 0)
+
+    def test_c7_break_reason_code_and_count(self):
+        ev_ = json.loads((RUN_DIR / "controls-3500" / "evaluation.json").read_text(encoding="utf-8"))
+        br = [b for b in ev_["recipient_clock_breaks"] if b["unexplained"]]
+        self.assertEqual([(b["reason_code"], b["tasks_on_clock"], b["negative_outcomes_made_unknown"],
+                           b["affected_tasks"]) for b in br], [("unexplained_successor", 2, 1, ["C7/additional"])])
+        a7 = next(t for t in ev_["tasks"] if t["control"] == "C7" and t["side"] == "additional")
+        self.assertEqual(a7["reason_code"], "unexplained_successor")
+
+    def test_all_tamper_variants_hold_and_differ_only_in_named_records(self):
+        rep = json.loads((RUN_DIR / "tamper" / "tamper_results.json").read_text(encoding="utf-8"))
+        self.assertTrue(rep["all_checks_hold"])
+        self.assertEqual(sorted(rep["variants"]), ["a", "b", "c1", "c2", "d"])
+        src = RUN_DIR / "controls-3500" / "journals"
+        for name, v in rep["variants"].items():
+            self.assertTrue(all(c["ok"] for c in v["checks"]), name)
+            self.assertEqual(v["pairs"].get("C3"), "unknown", name)     # success elsewhere is withdrawn
+            changed = {c["event_id"] for c in v["changes"]}
+            diff = set()
+            for p in src.glob("*.jsonl"):
+                a = p.read_text(encoding="utf-8").splitlines()
+                b = (RUN_DIR / "tamper" / name / "journals" / p.name).read_text(encoding="utf-8").splitlines()
+                self.assertEqual(len(a), len(b))
+                diff |= {f"{json.loads(x)['clock_id']}:{json.loads(x)['seq']}" for x, y in zip(a, b) if x != y}
+            self.assertEqual(diff, changed, name)
+        self.assertEqual(rep["variants"]["c1"]["changes"][0]["fields"],
+                         {"event": {"original": "part", "tampered": "part_typo"}})
+        self.assertEqual(rep["variants"]["c2"]["changes"][0]["fields"],
+                         {"event": {"original": "part", "tampered": "heartbeat"}})
+        d = rep["variants"]["d"]["changes"][0]["fields"]
+        self.assertEqual(d["latency_ns"]["tampered"], -100)
+        self.assertEqual(d["answered_perf_ns"]["original"] - d["answered_perf_ns"]["tampered"] - 100,
+                         d["latency_ns"]["original"])
+        self.assertEqual((d["class"], d["violation"]), ({"original": "exceeded", "tampered": "within"},
+                                                         {"original": True, "tampered": False}))
+
+    def test_sends_journals_carry_no_side_or_control(self):
+        for p in (RUN_DIR / "sends-3500" / "journals").glob("*.jsonl"):
+            if p.name.split("-")[0] in ("recipient", "meter", "service", "client"):
+                text = p.read_text(encoding="utf-8")
+                for word in ("regular", "additional", '"side"', '"control"', '"S1"', '"S2"'):
+                    self.assertNotIn(word, text, p.name)
+
+
+class ProcessesV31(unittest.TestCase):
+    def setUp(self):
+        if not can_bind():
+            self.skipTest("cannot bind 127.0.0.1 here; live runs not executed")
+
+    def test_live_meter_records_the_real_send_of_delayed_requests(self):
+        """Astra's example (message 29) on a live meter, window 3300 ms: planned order 4 (slot 24, 2300 ms) delayed
+        1000 ms and the unplanned slot 33 (3200 ms) delayed 100 ms are both sent at or after the window end."""
+        with tempfile.TemporaryDirectory() as d:
+            ps, sa = start_node("service", d, "wire56-3300")
+            pm, ma = start_node("meter", d, "wire56-3300", {"STAND_SERVICE_ADDR": sa})
+            try:
+                block, _ = wire56_pair()
+                m = SC.parse_addr(ma)
+                t = block["tasks"][0]
+                late = {t["request_ids"][3]: 1000, AD.unplanned_key(t["task"], 33): 100}
+                for rid, ms in late.items():
+                    self.assertEqual(SC.call(m, {"type": "delay_send", "request_id": rid, "delay_ms": ms})["status"], "ok")
+                self.assertEqual(SC.call(m, block)["status"], "ready")
+                done = SC.call(m, {"type": "await_block_end", "run_id": block["run_id"], "block": block["block"],
+                                   "timeout_ms": 10000}, timeout=15)
+                self.assertEqual(done["status"], "done")
+                for a in (m, SC.parse_addr(sa)):
+                    SC.call(a, {"type": "stop"})
+                for p in (pm, ps):
+                    p.wait(timeout=15)
+            finally:
+                for p in (pm, ps):
+                    end(p)
+            recs = [json.loads(x) for f in Path(d).glob("meter-*.jsonl") for x in f.read_text(encoding="utf-8").splitlines()]
+            bo = next(r for r in recs if r["event"] == "block_open")
+            close = next(r for r in recs if r["event"] == "block_close")
+            for rid, ms in late.items():
+                r = next(x for x in recs if x["event"].startswith("request") and x["request_id"] == rid)
+                self.assertTrue(any(x["event"] == "send_delay_set" and x["request_id"] == rid for x in recs))
+                self.assertEqual((r["event"], r["scheduled_in_window"]), ("request_outside_window", True))
+                self.assertGreaterEqual(r["sent_perf_ns"] - r["scheduled_perf_ns"], ms * MS)
+                self.assertGreaterEqual(r["sent_perf_ns"], bo["perf_ns"] + bo["duration_ns"])
+                self.assertLess(r["seq"], close["seq"])
+            others = [r for r in recs if r["event"] == "request"]
+            self.assertTrue(all(bo["perf_ns"] <= r["sent_perf_ns"] < bo["perf_ns"] + bo["duration_ns"] for r in others))
+            self.assertEqual(len(others), 2 * 33 - 2)
+
+    def test_live_delayed_send_controls(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "run"
+            r = subprocess.run(PY + [str(STAND / "run_controls_v3.py"), str(out), "--mode", MODE,
+                                     "--scenario", str(STAND / "scenario_sends_v3.json")],
+                               capture_output=True, text=True, encoding="utf-8", timeout=200)
+            self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
+            ev_ = json.loads((out / "evaluation.json").read_text(encoding="utf-8"))
+            self.assertEqual({p["control"]: (p["planned_norm_block"], p["pair_outcome"]) for p in ev_["pairs"]},
+                             {"S1": ("unknown", "unknown"), "S2": ("held", "success")})
 
 
 if __name__ == "__main__":

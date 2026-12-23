@@ -1,6 +1,6 @@
-"""Scheduled client of one task, version 3: sends its messages directly to the recipient.
+"""Scheduled client of one task, version 3.1: sends its messages directly to the recipient.
 
-    python -X utf8 -B client_v3.py --journal FILE --mode MODE
+    python -X utf8 -B client_v3.py --journal FILE --mode MODE [--host-label LABEL]
 
 Reads one JSON line from stdin (task specification from the coordinator):
   {"recipient": "HOST:PORT", "ids": {run_id, block, session, task, operation}, "lease",
@@ -8,7 +8,8 @@ Reads one JSON line from stdin (task specification from the coordinator):
 prints 'READY', waits for the line 'GO'; tick k is at GO + k * tick_ms on this process's
 perf_counter.  Items of one tick are sent in the listed order.  The journal records what was sent
 and the recipient's acknowledgement; it is context only: every outcome is taken from the
-recipient's journal.  No address is recorded.
+recipient's journal; the recount checks that every acknowledgement (ack_seq on recipient_clock_id)
+names a recipient record of the same task and kind.  No address is recorded.
 """
 from __future__ import annotations
 
@@ -30,14 +31,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--journal", required=True)
     ap.add_argument("--mode", required=True)
+    ap.add_argument("--host-label")
     args = ap.parse_args(argv)
+    label = sc.host_label_from(args.host_label)
     line = sys.stdin.readline()
     spec = json.loads(line)
     ids = spec["ids"]
     recipient = sc.parse_addr(spec["recipient"])
     lease = spec["lease"]
     tick_ns = int(spec["tick_ms"]) * 1_000_000
-    j = sc.Journal(args.journal, "client", args.mode)
+    j = sc.Journal(args.journal, "client", args.mode, host_label=label)
     spec_wo_addr = {k: v for k, v in spec.items() if k != "recipient"}
     j.write("ready", **ids, spec_sha256=hashlib.sha256(
         json.dumps(spec_wo_addr, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest())

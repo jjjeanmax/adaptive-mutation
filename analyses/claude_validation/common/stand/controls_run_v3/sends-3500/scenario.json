@@ -1,0 +1,49 @@
+{
+ "scenario_id": "stand-sends-v3.1",
+ "mode": "controls-3500",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "probe_late_tick": 32,
+ "note": "delayed-send controls of message 29 (version 3.1); task schedules as C3; the meter's sending thread of one planned request waits until scheduled_perf_ns + delay before it sends",
+ "blocks": [
+  {
+   "control": "S1",
+   "note": "planned order 4 (slot 24, scheduled 2300 ms after block_open) of the additional side is sent no earlier than 2300 + 1200 = 3500 ms, i.e. at or after the window end; its answer is fast; it must be recorded as planned in window, sent outside window, and must not count as norm success in the window",
+   "meter_send_delays": [{"side": "additional", "slot": 24, "delay_ms": 1200}],
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "unknown",
+                "background_norm": "unknown", "overlap": "confirmed", "pair": "unknown",
+                "additional_parts_matching": [1, 2], "additional_all_conditions_hold": true,
+                "outside_window_records": 3,
+                "planned_scheduled_in_window_sent_outside": [["additional", 24]],
+                "fast_answer_outside_window": [["additional", 24]]}
+  },
+  {
+   "control": "S2",
+   "note": "planned order 4 (slot 24) of the additional side is sent no earlier than 2300 + 1170 = 3470 ms, inside the window; the service holds its answer 45 ms, so the answer arrives at 3515 ms or later, after the window end, but within 100 ms; the meter observes it to the end and the request counts in the window",
+   "meter_send_delays": [{"side": "additional", "slot": 24, "delay_ms": 1170}],
+   "service_delays": [{"side": "additional", "slot": 24, "delay_ms": 45, "exceeds_norm": false}],
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "held",
+                "background_norm": "held", "overlap": "confirmed", "pair": "success",
+                "additional_parts_matching": [1, 2], "additional_all_conditions_hold": true,
+                "answered_after_window_end": [["additional", 24]]}
+  }
+ ]
+}

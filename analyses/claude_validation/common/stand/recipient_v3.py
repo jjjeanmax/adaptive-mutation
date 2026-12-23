@@ -1,13 +1,15 @@
-"""Final recipient of task parts, version 3 (one process serves a whole run in one mode).
+"""Final recipient of task parts, version 3.1 (one process serves a whole run in one mode).
 
     python -X utf8 -B node_v3.py --role recipient --mode MODE --journal-dir DIR [--bind HOST:PORT]
-    (bind address also from STAND_BIND; default 127.0.0.1 with an ephemeral port)
+        [--host-label LABEL]
+    (bind address also from STAND_BIND, default 127.0.0.1 with an ephemeral port; host label also
+     from STAND_HOST_LABEL)
 
 Records only what it receives itself, on its own clocks (stand_common_v3).  The task time is
 measured on the monotonic clock of this process from the open record (open_mono_ns); the deadline
 is 3000 ms.  Journal <clock_id>.jsonl in DIR.  Events:
   start            clock information; previous_clock_id (chain of restarts, file recipient.boot);
-                   deadline_ns, heartbeat_ns
+                   deadline_ns, heartbeat_ns, host_label
   open             a task registered by an 'open' message (adapter_v3): five coordinates,
                    operation_type and the SHA-256 of the received line; the reply carries status,
                    the five coordinates, clock_id and open_mono_ns (= mono_ns of this record)
@@ -85,8 +87,10 @@ def main(argv=None) -> int:
     ap.add_argument("--bind")
     ap.add_argument("--heartbeat-ms", type=int, default=100)
     ap.add_argument("--start-delay-ms", type=int, default=0)
+    ap.add_argument("--host-label")
     args = ap.parse_args(argv)
     mode = sc.check_mode(args.mode)
+    label = sc.host_label_from(args.host_label)
     jdir = Path(args.journal_dir)
     if not jdir.is_dir():
         raise SystemExit("journal directory does not exist")
@@ -150,7 +154,7 @@ def main(argv=None) -> int:
         j = box["j"]
         kind = msg.get("type")
         if kind == "hello":
-            return sc.hello(j, ROLE)
+            return sc.hello(j, ROLE, label)
         if kind == "journals":
             return {"status": 200, "journals": sc.role_journals(jdir, ROLE)}
         if kind == "stop":
@@ -248,7 +252,7 @@ def main(argv=None) -> int:
         previous = _read_previous(jdir)
         box["j"] = sc.Journal(jdir / f"{clock_id}.jsonl", ROLE, mode, clock_id=clock_id,
                               previous_clock_id=previous, heartbeat_ns=args.heartbeat_ms * 1_000_000,
-                              deadline_ns=deadline_ns)
+                              deadline_ns=deadline_ns, host_label=label)
         _write_boot(jdir, clock_id)
 
     server = sc.serve(bind, handle, on_ready=on_ready, retry_s=15.0)

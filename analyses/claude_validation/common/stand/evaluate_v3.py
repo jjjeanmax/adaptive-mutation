@@ -1,28 +1,36 @@
-"""Recount of the version-3 stand from the stored journals.
+"""Recount of the version-3.1 stand from the stored journals.
 
     python -X utf8 -B evaluate_v3.py <evidence dir> [--out FILE]
 
 Reads <evidence dir>/journals/*.jsonl of ONE mode.  Rules use the coordinator's closed table
 (coordinator.jsonl), the final recipient (one journal per recipient start) and the load meter;
-client and service journals are schema-checked and listed as context.  Nothing is measured here.
+client and service journals are schema-checked and used only to confirm acknowledgements (a
+client's ack names a recipient record of the same task and kind; a meter request answered 'ok'
+has an answer of the service).  Nothing is measured here.
 
 Three levels of findings:
 * REFUSED (exit 2, no output): no journals; a journal without records, with two clocks or roles,
   without a start record, of another version or of another mode than the coordinator declared;
   one clock in two journals; any fault in the coordinator journal (schema, sequence, closed
   table: undeclared or repeated identifiers, identifiers that are not opaque, a task declared
-  after its block started, a window that differs from the mode).
+  after its block started, a window that differs from the mode, a malformed placement).
 * INTEGRITY FAILURE (exit 3, the evaluation is written with integrity.accepted = false): a record
-  of another journal refused by the schema check (unknown event type, missing or additional
-  field, wrong type), a recorded latency, class or violation flag that disagrees with the
-  recomputation from the raw marks, a recorded in_window that disagrees with the readings, a reply
-  recorded by the coordinator (readiness, open confirmation, coverage confirmation, session check,
-  session end) that disagrees with the record it names, a deadline_covered record the recount does
-  not confirm, a meter block_open that differs from the declaration, a record with undeclared or
-  repeated identifiers.  Every journal with such a failure loses journal_integrity: no task on
-  that recipient clock is 'delivered' or 'not_delivered', and a norm measured by that meter is
-  never 'held' (an exceedance recomputed from the raw marks stays 'violated').  A pair is never
-  'success' while integrity is not accepted.
+  of another journal refused by the schema check (event type not in the complete list of its role,
+  missing or additional field, wrong type or value, a negative or non-integer mark), meter marks
+  out of order (thread <= sent <= request line <= answered <= record), a send before its
+  scheduled moment, a recorded
+  latency, class or violation flag that disagrees with the recomputation from the raw marks, a
+  record type that disagrees with the actual send (request iff sent inside the window), a
+  recorded in_window that disagrees with the readings, a reply recorded by the coordinator
+  (readiness, open confirmation, coverage confirmation, session check, session end) or an
+  acknowledgement recorded by a client that disagrees with the record it names, a meter request
+  answered 'ok' without an answer of the service, a deadline_covered record the recount does not
+  confirm, a meter block_open that differs from the declaration, a host label that differs from
+  the declared placement, a record with undeclared or repeated identifiers.  Every journal with
+  such a failure loses journal_integrity: no task on that recipient clock is 'delivered' or
+  'not_delivered', and a norm measured by that meter is never 'held' (an exceedance recomputed
+  from the raw marks stays 'violated').  A meter request whose marks are out of order is not used
+  at all (as if missing).  A pair is never 'success' while integrity is not accepted.
 * Outcomes (exit 0 when integrity is accepted).
 """
 from __future__ import annotations
@@ -51,8 +59,22 @@ CONTEXT_ROLES = ("client", "service")
 NEG_CONDITIONS = ("journal_integrity", "open_confirmation", "coverage_to_deadline", "marks_bound",
                   "continuity_250ms", "write_channel", "no_unexplained_restart", "single_recipient_clock",
                   "content_integrity")
-EVIDENCE_KIND = "проверка программ на 127.0.0.1 (не опыт)"
-VERSION = "stand-v3"
+VERSION = "stand-v3.1"
+ROLE_RU = {"recipient": "получатель", "meter": "измеритель", "service": "тестовая служба",
+           "coordinator": "координатор и клиенты"}
+
+
+def evidence_kind(mode: str, placement) -> str:
+    """Evidence kind from the mode and the placement declared at launch (run_start)."""
+    purpose = {"rehearsal": "репетиция контролей", "joint-series": "настройки совместной серии"}[sc.MODE_PURPOSE[mode]]
+    head = f"режим {mode} ({purpose}, окно {sc.MODES[mode]} мс)"
+    if placement is None:
+        return f"проверка программ, размещение не объявлено; {head} (не опыт)"
+    if placement["deployment"] == "local-loopback":
+        return f"проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; {head} (не опыт)"
+    hosts = placement["hosts"]
+    where = ", ".join(f"{ROLE_RU[r]} — {hosts[r]}" for r in ("recipient", "meter", "service", "coordinator"))
+    return f"проверка программ на узлах с метками, заданными при запуске ({where}); {head} (не опыт)"
 REPO_ROOT = Path(__file__).resolve().parents[4]
 HEX32 = re.compile(r"[0-9a-f]{32}")
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -68,17 +90,46 @@ RULES = {
               "different processes are never subtracted or compared. Task time: monotonic readings of the "
               "recipient (mono_ns; origin open_mono_ns), u = monotonic resolution of that recipient process. "
               "Latency and load window: perf_counter readings of the meter, u = perf_counter resolution of the meter",
-    "compare": "a measured interval D is certainly <= L iff D + u <= L, certainly > L iff D - u > L, certainly "
-               ">= L iff D - u >= L; otherwise the comparison is indeterminate",
+    "compare": "agreed rule D +/- u (message 28, item 1): a limit L is met iff D + u <= L, violated iff D - u > L, "
+               "otherwise unknown (the interval [D - u, D + u] crosses L); supervision reached L inclusive iff "
+               "D - u >= L. Used for the 3000 ms deadline (D on the recipient's monotonic clock) and the 100 ms norm "
+               "(D = latency on the meter's perf_counter). u is the resolution of the clock, a parameter of this "
+               "rounding model: it bounds the step of the readings, not the total error of a measurement. The "
+               "controller's decision deadline (strictly under 250 ms) is not exercised by this stand",
+    "marks": "every mark (perf_ns, mono_ns, wall_utc_ns and every *_ns reading) is a non-negative integer and seq a "
+             "positive integer; within one meter request record thread_perf_ns <= sent_perf_ns <= "
+             "request_line_perf_ns (null only if the connection was not opened, then status is not ok) <= "
+             "answered_perf_ns <= perf_ns of the record (send <= answer <= record write); a request record whose "
+             "marks are out of order is an integrity failure and is not used (it counts as missing). Against the "
+             "schedule: scheduled_perf_ns = block_open.perf_ns + (slot-1) * period_ns and scheduled_perf_ns <= "
+             "thread_perf_ns, otherwise integrity failure",
+    "events": "the list of event types of each role and the exact field set of each event type are complete "
+              "(SCHEMA); anything else is refused, e.g. a record of type 'part_typo', or a 'heartbeat' carrying part "
+              "fields",
+    "acknowledgements": "a client answer with ack_seq must name a valid recipient record on recipient_clock_id of the "
+                        "same task: attempt 200 -> part (same part), attempt 410 -> refusal (same part), renew 200 -> "
+                        "renewal, probe 200 -> probe (same part), status 400/404/409 -> reject; a client answer must "
+                        "name its own earlier send record (send_seq); a meter request answered 'ok' must have a "
+                        "service answer with the same request_id (when service journals are present). A failure "
+                        "taints the journal whose record disagrees (recipient, meter or client)",
+    "placement": "run_start declares the placement: local-loopback (every process on one computer, label 'loopback') "
+                 "or remote with the host label of coordinator, recipient, meter and service given at launch; every "
+                 "role_hello and every node start record must carry the declared label of its role. The evidence kind "
+                 "is built from the mode and this declaration",
     "recompute": "latency = answered_perf_ns - sent_perf_ns; class = exceeded if status != ok or latency - u > "
                  "100 ms, within if latency + u <= 100 ms, else indeterminate; violation = true/false/null for these "
                  "classes. The recount always uses the recomputed values; a recorded latency_ns, class, violation or "
                  "latency_uncertainty_ns that differs is an integrity failure",
     "window": "a background send belongs to the load window of its block iff block_open.perf_ns <= sent_perf_ns < "
-              "block_open.perf_ns + duration_ns (meter readings; the window is defined on them). Records of the "
-              "slot after the window (request_outside_window) and any send outside the interval are kept as "
-              "additional records and never enter the window totals; a planned request sent outside the window "
-              "makes the planned norm unknown",
+              "block_open.perf_ns + duration_ns, judged on the actual send (meter readings; the window is defined "
+              "on them). The schedule is checked separately (scheduled_in_window = slot <= window_slots). The record "
+              "type must follow the actual send (request iff inside); otherwise integrity failure and the record is "
+              "kept apart. Sends outside the interval are kept as additional records and never enter the window "
+              "totals: scheduled after the window (the tail slot) and 'planned in window, sent outside window' are "
+              "listed separately; a planned request sent outside the window makes the planned norm unknown even if "
+              "its answer was fast. A request sent inside the window counts in the window also if its answer "
+              "arrives after the window end (the meter observes it until the answer or answer_timeout_ns and "
+              "writes block_close after it; a request record after block_close is an integrity failure)",
     "readiness": "the coordinator records the meter's readiness reply (meter_ready: status, run_id, block, clock_id, "
                  "ready_ns) before it records open_sent of either task; ready_ns must equal block_open.perf_ns of "
                  "that meter clock",
@@ -108,6 +159,20 @@ RULES = {
                "meter's session_check record named in the reply lies inside [block_open.perf_ns, + duration_ns) "
                "and before block_close. Only this causal chain of messages is used. Otherwise the state is gap "
                "(the measurement session may have ended before the deadline was covered)",
+    "restarts": "a successor start of a recipient clock (previous_clock_id) is explained iff the coordinator recorded "
+                "restart_planned for that clock before its first role_hello of the successor. For an unexplained "
+                "successor, negative outcomes (not_delivered) of tasks opened on that clock become unknown (reason "
+                "code unexplained_successor) unless the break is localised for the task: the coordinator received, "
+                "after its matched coverage_confirmed of the task, a reply from the same recipient clock "
+                "(recipient_alive or role_hello) and no record of the task lies on another recipient clock. Records "
+                "of one task on different recipient clocks give unknown (single_recipient_clock), also after a "
+                "planned restart. Tasks on other clocks are not affected; recipient_clock_breaks lists per clock the "
+                "successors, the tasks on the clock and the number of negative outcomes made unknown",
+    "joint_series": "mode wire56-3300 carries the settings fixed for the joint series (message 28): load window "
+                    "3300 ms from block_open of the meter (wire56.py), deadline 3000 ms from the open of each task on "
+                    "the recipient, readiness of the meter before both opens, coverage of both deadlines confirmed "
+                    "before the session check that shows the meter's window still open; an unproven overlap is a gap. "
+                    "Mode controls-3500 is a separate rehearsal mode",
     "planned_norm": "per side, over the four planned requests in planned order: violated if any recomputed planned "
                     "class is exceeded; else unknown if the meter journal lacks journal_integrity, its block_open "
                     "is invalid, any planned request is missing, sent outside the window or indeterminate; else held",
@@ -117,20 +182,31 @@ RULES = {
                        "exactly 1..window_slots, a slot scheduled inside the window but sent outside, a gap between "
                        "block_open, sends and window end with gap + u > 250 ms) or any request is indeterminate; "
                        "else held",
-    "pair": "success iff regular delivered AND additional not_delivered AND planned norm held for both sides AND "
+    "pair": "success iff regular delivered AND additional not_delivered AND planned norm held for both sides (four "
+            "planned requests per side, each recorded in the window; a missing record never proves success) AND "
             "overlap confirmed for the block AND integrity accepted; three-valued conjunction: not_successful if "
-            "any component is known false, otherwise unknown. The background norm is reported, not a component",
+            "any component is known false, otherwise unknown. The background norm of the full window and the sends "
+            "outside the window are reported separately, not as components",
 }
 
 # ------------------------------------------------------------------ schema
 
-ID, HEX, INT, NAT, STR, BOOL, LIST, DICT, ANY = "id", "hex64", "int", "nat", "str", "bool", "list", "dict", "any"
+ID, HEX, INT, NAT, POS, STR, BOOL, LIST, DICT, ANY = ("id", "hex64", "int", "nat", "pos", "str", "bool", "list",
+                                                      "dict", "any")
+SCOPE, PART, LABEL = "scope", "part", "label"
 NULL = None
+LABEL_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")
+
+
+def ENUM(*values):
+    return frozenset(values)
 
 
 def _type_ok(v, t) -> bool:
     if isinstance(t, tuple):
         return any(_type_ok(v, x) for x in t)
+    if isinstance(t, frozenset):
+        return type(v) in (str, int) and v in t
     if t is NULL:
         return v is None
     if t == ID:
@@ -141,100 +217,120 @@ def _type_ok(v, t) -> bool:
         return type(v) is int
     if t == NAT:
         return type(v) is int and v >= 0
+    if t == POS:
+        return type(v) is int and v >= 1
+    if t == PART:
+        return type(v) is int and v in (1, 2, 3)
     if t == STR:
         return type(v) is str and v != ""
+    if t == LABEL:
+        return type(v) is str and LABEL_RE.fullmatch(v) is not None
     if t == BOOL:
         return type(v) is bool
     if t == LIST:
         return type(v) is list
     if t == DICT:
         return type(v) is dict
+    if t == SCOPE:
+        return type(v) is list and all(type(x) is list and len(x) == 2 and all(_type_ok(y, ID) for y in x) for x in v)
     return t == ANY
 
 
-COMMON_TYPES = {"event": STR, "role": STR, "clock_id": STR, "seq": INT, "perf_ns": INT, "mono_ns": INT,
-                "wall_utc_ns": INT, "mode": STR}
+COMMON_TYPES = {"event": STR, "role": STR, "clock_id": STR, "seq": POS, "perf_ns": NAT, "mono_ns": NAT,
+                "wall_utc_ns": NAT, "mode": STR}
 IDS5 = {k: ID for k in KEY}
 START = {"clocks": DICT, "python": STR, "implementation": STR, "platform": STR, "machine": STR, "journal_format": STR}
+START_OPT = {"host_label": (LABEL, NULL)}
 CLOSE = ({}, {"reason": STR})
-REQ = {"request_id": STR, "planned": BOOL, "planned_order": (INT, NULL), **IDS5, "req_seq": INT,
-       "sent_perf_ns": INT, "answered_perf_ns": INT, "latency_ns": INT, "latency_uncertainty_ns": INT,
-       "status": STR, "class": STR, "violation": (BOOL, NULL)}
+STATUS = ENUM("ok", "bad_reply", "timeout", "error")
+CLASS = ENUM("within", "exceeded", "indeterminate")
+REQ = {"request_id": STR, "planned": BOOL, "planned_order": (ENUM(1, 2, 3, 4), NULL), **IDS5, "req_seq": POS,
+       "scheduled_in_window": BOOL, "scheduled_perf_ns": NAT, "thread_perf_ns": NAT, "sent_perf_ns": NAT,
+       "request_line_perf_ns": (NAT, NULL), "answered_perf_ns": NAT, "latency_ns": INT, "latency_uncertainty_ns": POS,
+       "status": STATUS, "class": CLASS, "violation": (BOOL, NULL)}
+# the order of the marks of one meter request; scheduled_perf_ns is checked against block_open and against
+# thread_perf_ns separately (a send before its scheduled moment is a schedule fault, not an impossible record)
+REQ_ORDER = ("thread_perf_ns", "sent_perf_ns", "request_line_perf_ns", "answered_perf_ns", "perf_ns")
 SCHEMA = {
     "recipient": {
-        "start": ({**START, "previous_clock_id": (STR, NULL), "heartbeat_ns": INT, "deadline_ns": INT}, {}),
+        "start": ({**START, "previous_clock_id": (STR, NULL), "heartbeat_ns": POS, "deadline_ns": POS}, START_OPT),
         "open": ({**IDS5, "operation_type": STR, "message_sha256": HEX}, {}),
-        "refusal": ({**IDS5, "tick": INT, "part": ANY, "status": INT}, {}),
-        "renewal": ({**IDS5, "tick": INT}, {}),
-        "part": ({**IDS5, "tick": INT, "part": INT, "payload_sha256": HEX, "payload_bytes": NAT}, {}),
-        "probe": ({**IDS5, "part": INT, "probe_id": STR}, {}),
+        "refusal": ({**IDS5, "tick": NAT, "part": PART, "status": ENUM(410)}, {}),
+        "renewal": ({**IDS5, "tick": NAT}, {}),
+        "part": ({**IDS5, "tick": NAT, "part": PART, "payload_sha256": HEX, "payload_bytes": NAT}, {}),
+        "probe": ({**IDS5, "part": PART, "probe_id": STR}, {}),
         "reject": ({"kind": STR, "reason": STR},
                    {"run_id": STR, "block": STR, "session": STR, "task": STR, "operation": STR, "part": ANY,
                     "tick": ANY, "payload_sha256": HEX}),
-        "heartbeat": ({"hb": INT, "scope": LIST}, {}),
-        "deadline_covered": ({**IDS5, "open_seq": INT, "covering_seq": INT, "since_open_mono_ns": INT}, {}),
+        "heartbeat": ({"hb": POS, "scope": SCOPE}, {}),
+        "deadline_covered": ({**IDS5, "open_seq": POS, "covering_seq": POS, "since_open_mono_ns": NAT}, {}),
         "close": CLOSE,
     },
     "meter": {
-        "start": ({**START, "window_ns": INT, "period_ns": INT, "norm_ns": INT, "planned_slots": LIST}, {}),
-        "block_open": ({"run_id": ID, "block": ID, "tasks": LIST, "duration_ns": INT, "period_ns": INT,
-                        "window_slots": INT, "outside_slots": LIST, "planned_slots": LIST, "norm_ns": INT,
-                        "latency_uncertainty_ns": INT, "message_sha256": HEX}, {}),
+        "start": ({**START, "window_ns": POS, "period_ns": POS, "norm_ns": POS, "planned_slots": LIST,
+                   "answer_timeout_ns": POS}, START_OPT),
+        "block_open": ({"run_id": ID, "block": ID, "tasks": LIST, "duration_ns": POS, "period_ns": POS,
+                        "window_slots": POS, "outside_slots": LIST, "planned_slots": LIST, "norm_ns": POS,
+                        "latency_uncertainty_ns": POS, "answer_timeout_ns": POS, "message_sha256": HEX}, {}),
         "request": (REQ, {}),
         "request_outside_window": (REQ, {}),
+        "send_delay_set": ({"request_id": STR, "delay_ms": POS}, {}),
         "session_check": ({"run_id": ID, "block": ID, "in_window": BOOL}, {}),
         "block_close": ({"run_id": ID, "block": ID, "scheduled": DICT, "outside_scheduled": DICT}, {}),
         "reject": ({"kind": STR, "reason": STR}, {"message_sha256": HEX}),
         "close": CLOSE,
     },
     "service": {
-        "start": (START, {}),
-        "delay_set": ({"request_id": STR, "delay_ms": INT}, {}),
-        "answer": ({"request_id": STR, "delay_ms": INT, "held_ns": INT}, {}),
+        "start": (START, START_OPT),
+        "delay_set": ({"request_id": STR, "delay_ms": NAT}, {}),
+        "answer": ({"request_id": STR, "delay_ms": NAT, "held_ns": NAT}, {}),
         "close": CLOSE,
     },
     "client": {
-        "start": (START, {}),
+        "start": (START, START_OPT),
         "ready": ({**IDS5, "spec_sha256": HEX}, {}),
         "go": (IDS5, {}),
         "abort": (IDS5, {}),
-        "send": ({**IDS5, "tick": INT, "action": STR, "part": (INT, NULL), "payload_sha256": (HEX, NULL)}, {}),
-        "answer": ({**IDS5, "tick": INT, "action": STR, "part": (INT, NULL), "status": (INT, STR),
-                    "ack_seq": (INT, NULL), "recipient_clock_id": (STR, NULL), "send_seq": INT}, {}),
+        "send": ({**IDS5, "tick": NAT, "action": ENUM("attempt", "renew", "probe"), "part": (PART, NULL),
+                  "payload_sha256": (HEX, NULL)}, {}),
+        "answer": ({**IDS5, "tick": NAT, "action": ENUM("attempt", "renew", "probe"), "part": (PART, NULL),
+                    "status": (INT, STR), "ack_seq": (POS, NULL), "recipient_clock_id": (STR, NULL),
+                    "send_seq": POS}, {}),
         "done": (IDS5, {}),
     },
     "coordinator": {
-        "start": (START, {}),
-        "run_start": ({"run_id": ID, "scenario_id": STR, "scenario_sha256": HEX, "deployment": STR,
-                       "only": (LIST, NULL), "wire56_sha256": (HEX, NULL)}, {}),
-        "declare_mode": ({"window_ns": INT, "deadline_ns": INT, "period_ns": INT, "window_slots": INT,
-                          "planned_slots": LIST, "norm_ns": INT, "gap_ns": INT}, {}),
-        "declare_block": ({"run_id": ID, "block": ID, "control": STR, "order": INT, "tasks_order": LIST,
+        "start": (START, START_OPT),
+        "run_start": ({"run_id": ID, "scenario_id": STR, "scenario_sha256": HEX, "deployment": ENUM("local", "remote"),
+                       "only": (LIST, NULL), "wire56_sha256": (HEX, NULL)}, {"placement": DICT}),
+        "declare_mode": ({"window_ns": POS, "deadline_ns": POS, "period_ns": POS, "window_slots": POS,
+                          "planned_slots": LIST, "norm_ns": POS, "gap_ns": POS}, {}),
+        "declare_block": ({"run_id": ID, "block": ID, "control": STR, "order": POS, "tasks_order": LIST,
                            "open_order": LIST, "block_message_sha256": HEX}, {}),
         "declare": ({**IDS5, "side": STR, "operation_type": STR, "parts": LIST, "request_ids": LIST,
                      "open_message_sha256": HEX}, {}),
         "role_hello": ({"node_role": STR, "node_clock_id": STR, "python": STR, "node_mode": STR,
-                        "perf_resolution_ns": INT, "monotonic_resolution_ns": INT}, {}),
+                        "perf_resolution_ns": POS, "monotonic_resolution_ns": POS}, {"host_label": (LABEL, NULL)}),
         "block_start": ({"run_id": ID, "block": ID}, {}),
         "restart_planned": ({"run_id": ID, "block": ID, "previous_clock_id": STR, "graceful": BOOL}, {}),
         "fault_injected": ({"run_id": ID, "block": ID, "kind": STR},
-                           {"request_id": STR, "delay_ms": INT, "previous_clock_id": STR, "successor_delay_ms": INT}),
+                           {"request_id": STR, "delay_ms": NAT, "previous_clock_id": STR, "successor_delay_ms": NAT}),
         "block_sent": ({"run_id": ID, "block": ID, "message_sha256": HEX}, {}),
         "meter_ready": ({"reply_status": ANY, "run_id": ID, "block": ID, "meter_clock_id": (STR, NULL),
-                         "ready_ns": (INT, NULL)}, {}),
+                         "ready_ns": (NAT, NULL)}, {}),
         "open_sent": ({**IDS5, "message_sha256": HEX}, {}),
         "open_confirmed": ({"reply_status": ANY, **{k: (STR, NULL) for k in KEY}, "recipient_clock_id": (STR, NULL),
-                            "open_mono_ns": (INT, NULL)}, {}),
+                            "open_mono_ns": (NAT, NULL)}, {}),
         "clients_go": ({"run_id": ID, "block": ID}, {}),
         "coverage_confirmed": ({**{k: (STR, NULL) for k in KEY}, "recipient_clock_id": (STR, NULL),
-                                "covered_seq": (INT, NULL), "covering_seq": (INT, NULL),
-                                "since_open_mono_ns": (INT, NULL)}, {}),
+                                "covered_seq": (POS, NULL), "covering_seq": (POS, NULL),
+                                "since_open_mono_ns": (NAT, NULL)}, {}),
         "coverage_unconfirmed": ({**IDS5, "reason": STR}, {}),
         "session_check_sent": ({"run_id": ID, "block": ID}, {}),
         "session_check_reply": ({"reply_status": ANY, "run_id": ID, "block": ID, "meter_clock_id": (STR, NULL),
-                                 "check_seq": (INT, NULL), "in_window": (BOOL, NULL)}, {}),
+                                 "check_seq": (POS, NULL), "in_window": (BOOL, NULL)}, {}),
+        "recipient_alive": ({"run_id": ID, "block": ID, "reply_status": ANY, "recipient_clock_id": (STR, NULL)}, {}),
         "meter_session_end": ({"reply_status": ANY, "run_id": ID, "block": ID, "meter_clock_id": (STR, NULL),
-                               "close_seq": (INT, NULL)}, {}),
+                               "close_seq": (POS, NULL)}, {}),
         "block_end": ({"run_id": ID, "block": ID}, {}),
         "journals_received": ({"node_role": STR, "files": LIST}, {}),
         "run_end": ({"run_id": ID, "completed": BOOL}, {}),
@@ -273,6 +369,21 @@ def schema_problem(r) -> str | None:
     return None
 
 
+def marks_out_of_order(r) -> list[str]:
+    """Meter request: the pairs of marks that violate thread <= sent <= request line <= answered <=
+    record, a request answered 'ok' without a request line, and a negative latency."""
+    out = []
+    seq = [(f, r[f]) for f in REQ_ORDER if r.get(f) is not None]
+    for (fa, a), (fb, b) in zip(seq, seq[1:]):
+        if b < a:
+            out.append(f"{fb} < {fa}")
+    if r.get("request_line_perf_ns") is None and r.get("status") == "ok":
+        out.append("status ok without request_line_perf_ns")
+    if r.get("latency_ns", 0) < 0:
+        out.append("latency_ns < 0")
+    return out
+
+
 # ------------------------------------------------------------------ helpers
 
 class JoinError(Exception):
@@ -287,20 +398,24 @@ def _key(r):
     return tuple(r.get(k) for k in KEY)
 
 
+def compare_limit(d: int, u: int, limit: int) -> str:
+    """Agreed rule D +/- u (message 28, item 1): 'met' iff D + u <= L, 'violated' iff D - u > L,
+    otherwise 'unknown' (the interval [D - u, D + u] crosses L)."""
+    if d + u <= limit:
+        return "met"
+    if d - u > limit:
+        return "violated"
+    return "unknown"
+
+
 def deadline_class(d, u):
-    if d + u <= DEADLINE_NS:
-        return "in_time"
-    if d - u > DEADLINE_NS:
-        return "late"
-    return "indeterminate"
+    return {"met": "in_time", "violated": "late", "unknown": "indeterminate"}[compare_limit(d, u, DEADLINE_NS)]
 
 
 def request_class(status, latency, u):
-    if status != "ok" or latency - u > NORM_NS:
+    if status != "ok":
         return "exceeded"
-    if latency + u <= NORM_NS:
-        return "within"
-    return "indeterminate"
+    return {"met": "within", "violated": "exceeded", "unknown": "indeterminate"}[compare_limit(latency, u, NORM_NS)]
 
 
 VIOLATION = {"exceeded": True, "within": False, "indeterminate": None}
@@ -433,7 +548,7 @@ def evaluate_journals(journals: dict) -> dict:
                          "python": start.get("python"), "platform": start.get("platform"),
                          "perf_uncertainty_ns": int(start["clocks"]["perf_counter"]["resolution_ns"]),
                          "mono_uncertainty_ns": int(start["clocks"]["monotonic"]["resolution_ns"]),
-                         "previous_clock_id": start.get("previous_clock_id"),
+                         "previous_clock_id": start.get("previous_clock_id"), "host_label": start.get("host_label"),
                          "sequence_integrity": not issues, "sequence_issues": issues,
                          "refused_records": len(refused)}
     if len(by_role.get("coordinator", [])) != 1:
@@ -455,6 +570,24 @@ def evaluate_journals(journals: dict) -> dict:
 
     run_start, dmode = one("run_start"), one("declare_mode")
     run_id = run_start["run_id"]
+    placement = run_start.get("placement")
+    if placement is not None:
+        hosts = placement.get("hosts")
+        if (set(placement) != {"deployment", "hosts"} or placement["deployment"] not in ("local-loopback", "remote")
+                or type(hosts) is not dict or set(hosts) != set(sc.PLACEMENT_ROLES)
+                or not all(_type_ok(v, LABEL) for v in hosts.values())):
+            raise JoinError(f"run_start {_eid(run_start)}: malformed placement")
+        if (placement["deployment"] == "local-loopback") != (run_start["deployment"] == "local"):
+            raise JoinError(f"run_start {_eid(run_start)}: placement differs from the deployment")
+        if placement["deployment"] == "local-loopback" and set(hosts.values()) != {sc.LOOPBACK_LABEL}:
+            raise JoinError(f"run_start {_eid(run_start)}: a local run is placed on '{sc.LOOPBACK_LABEL}' only")
+        if crecs[0].get("host_label") != hosts["coordinator"]:
+            raise JoinError("coordinator start record: host label differs from the declared placement")
+        for clock, info in clocks.items():
+            want = hosts["coordinator"] if info["role"] == "client" else hosts.get(info["role"])
+            if info["role"] != "coordinator" and info["host_label"] != want:
+                fnd.add(clock, "placement", f"{info['role']} start record carries host label {info['host_label']!r}, "
+                        f"placement declares {want!r}", f"{clock}:1")
     window_ns = sc.MODES[mode] * 1_000_000
     want_mode = {"window_ns": window_ns, "deadline_ns": DEADLINE_NS, "period_ns": sc.PERIOD_MS * 1_000_000,
                  "window_slots": -(-sc.MODES[mode] // sc.PERIOD_MS), "planned_slots": list(sc.PLANNED_SLOTS),
@@ -465,6 +598,7 @@ def evaluate_journals(journals: dict) -> dict:
     blocks, declared, by_block, digests = {}, {}, {}, {}
     planned_of = {}          # request_id -> (key, order)
     block_start, restart_planned, hellos = {}, {}, {}
+    replies_from = {}        # recipient clock_id -> coordinator seqs of replies from that clock (hello, alive)
     used = Counter()
     coord = {}               # (event, key or block) -> record
     for r in crecs:
@@ -518,13 +652,20 @@ def evaluate_journals(journals: dict) -> dict:
             if r["node_mode"] != mode:
                 raise JoinError(f"role_hello {_eid(r)}: node of another mode")
             hellos.setdefault(r["node_clock_id"], r)
+            if r["node_role"] == "recipient":
+                replies_from.setdefault(r["node_clock_id"], []).append(r["seq"])
+            if placement is not None and r.get("host_label") != placement["hosts"].get(r["node_role"]):
+                fnd.add(r["node_clock_id"], "placement", f"{r['node_role']} answered hello with host label "
+                        f"{r.get('host_label')!r}, placement declares {placement['hosts'].get(r['node_role'])!r}", _eid(r))
         elif ev in ("block_sent", "meter_ready", "session_check_sent", "session_check_reply", "meter_session_end",
-                    "clients_go", "block_end"):
+                    "clients_go", "block_end", "recipient_alive"):
             if r["block"] not in blocks or r["run_id"] != run_id:
                 raise JoinError(f"{ev} {_eid(r)} names an undeclared block")
             if (ev, r["block"]) in coord:
                 raise JoinError(f"repeated {ev} for block {r['block']}")
             coord[(ev, r["block"])] = r
+            if ev == "recipient_alive" and r["recipient_clock_id"] is not None and r["reply_status"] == 200:
+                replies_from.setdefault(r["recipient_clock_id"], []).append(r["seq"])
         elif ev in ("open_sent", "open_confirmed", "coverage_confirmed", "coverage_unconfirmed"):
             k = _key(r)
             if k not in declared:
@@ -625,10 +766,11 @@ def evaluate_journals(journals: dict) -> dict:
 
     # 3. meter journals
     bopen, bclose, window, outside, rids, mchecks = {}, {}, {}, {}, set(), {}
-    bopen_ok = {}
+    bopen_ok, ok_requests, unusable = {}, {}, []
     for name, recs in by_role.get("meter", []):
         mclock = recs[0]["clock_id"]
         u_m = clocks[mclock]["perf_uncertainty_ns"]
+        timeout_m = recs[0]["answer_timeout_ns"]
         if recs[0]["window_ns"] != window_ns or recs[0]["planned_slots"] != list(sc.PLANNED_SLOTS):
             fnd.add(mclock, "declaration", "meter window or planned slot map differs from declare_mode", _eid(recs[0]))
         for r in recs:
@@ -652,9 +794,9 @@ def evaluate_journals(journals: dict) -> dict:
                 if r["message_sha256"] != blocks[r["block"]]["block_message_sha256"]:
                     problems.append("block line differs from the declared block line")
                 if (r["duration_ns"], r["period_ns"], r["window_slots"], r["outside_slots"], r["planned_slots"],
-                        r["norm_ns"], r["latency_uncertainty_ns"]) != (window_ns, period_ns, w_slots, [w_slots + 1],
-                                                                       list(sc.PLANNED_SLOTS), NORM_NS, u_m):
-                    problems.append("window, schedule or uncertainty differs from the declaration")
+                        r["norm_ns"], r["latency_uncertainty_ns"], r["answer_timeout_ns"]) != (
+                        window_ns, period_ns, w_slots, [w_slots + 1], list(sc.PLANNED_SLOTS), NORM_NS, u_m, timeout_m):
+                    problems.append("window, schedule, uncertainty or answer timeout differs from the declaration")
                 if problems:
                     fnd.add(mclock, "declaration", "; ".join(problems), _eid(r))
                 bopen[b] = r
@@ -681,6 +823,9 @@ def evaluate_journals(journals: dict) -> dict:
                 if b not in bopen or bopen[b]["clock_id"] != mclock or bopen[b]["seq"] > r["seq"]:
                     fnd.add(mclock, "join", f"request {rid} outside its block_open", _eid(r))
                     continue
+                if b in bclose and bclose[b]["clock_id"] == mclock:
+                    fnd.add(mclock, "join", f"request {rid} recorded after block_close (observation ended first)", _eid(r))
+                    continue
                 # meaning of the key: planned order and slot, or the unplanned key of (task, slot)
                 if rid in planned_of:
                     pk, order = planned_of[rid]
@@ -689,15 +834,28 @@ def evaluate_journals(journals: dict) -> dict:
                 else:
                     meaning_ok = (r["planned"] is False and r["planned_order"] is None
                                   and rid == f"{k[3]}:{r['req_seq']:03d}" and r["req_seq"] not in sc.PLANNED_SLOTS)
-                if not meaning_ok:
+                if not meaning_ok or not 1 <= r["req_seq"] <= w_slots + 1:
                     fnd.add(mclock, "join", f"request {rid}: key, planned order or slot inconsistent", _eid(r))
+                    continue
+                t0, dur = bopen[b]["perf_ns"], bopen[b]["duration_ns"]
+                # order of the marks within this record: an impossible record is not used at all
+                order_problems = marks_out_of_order(r)
+                if order_problems:
+                    fields = {}
+                    if r["answered_perf_ns"] < r["sent_perf_ns"]:
+                        fields["answered_perf_ns"] = {"recorded": r["answered_perf_ns"],
+                                                      "recomputed": "not before sent_perf_ns"}
+                    if r["latency_ns"] != r["answered_perf_ns"] - r["sent_perf_ns"] or r["latency_ns"] < 0:
+                        fields["latency_ns"] = {"recorded": r["latency_ns"],
+                                                "recomputed": "answered - sent must be >= 0"}
+                    fnd.add(mclock, "recomputation", f"request {rid}: marks out of order ({'; '.join(order_problems)}); "
+                            "the record is not used", _eid(r), fields=fields)
+                    unusable.append({"event_id": _eid(r), "request_id": rid, "problems": order_problems})
                     continue
                 # recomputation from the raw marks
                 lat = r["answered_perf_ns"] - r["sent_perf_ns"]
                 cls = request_class(r["status"], lat, u_m)
                 tampered = {}
-                if lat < 0:
-                    tampered["answered_perf_ns"] = {"recorded": r["answered_perf_ns"], "recomputed": "not before sent"}
                 if r["latency_ns"] != lat:
                     tampered["latency_ns"] = {"recorded": r["latency_ns"], "recomputed": lat}
                 if r["latency_uncertainty_ns"] != u_m:
@@ -706,27 +864,83 @@ def evaluate_journals(journals: dict) -> dict:
                     tampered["class"] = {"recorded": r["class"], "recomputed": cls}
                 if r["violation"] is not VIOLATION[cls]:
                     tampered["violation"] = {"recorded": r["violation"], "recomputed": VIOLATION[cls]}
+                sched = t0 + (r["req_seq"] - 1) * period_ns
+                if r["scheduled_perf_ns"] != sched:
+                    tampered["scheduled_perf_ns"] = {"recorded": r["scheduled_perf_ns"], "recomputed": sched}
+                if r["scheduled_perf_ns"] > r["thread_perf_ns"]:
+                    fnd.add(mclock, "window", f"request {rid}: sending thread started before its scheduled moment",
+                            _eid(r))
+                if r["scheduled_in_window"] is not (r["req_seq"] <= w_slots):
+                    tampered["scheduled_in_window"] = {"recorded": r["scheduled_in_window"],
+                                                       "recomputed": r["req_seq"] <= w_slots}
                 if tampered:
                     fnd.add(mclock, "recomputation", f"request {rid}: recorded fields differ from the raw marks",
                             _eid(r), fields=tampered)
-                t0 = bopen[b]["perf_ns"]
-                inside = t0 <= r["sent_perf_ns"] < t0 + bopen[b]["duration_ns"]
+                if r["status"] == "ok":
+                    ok_requests[rid] = (mclock, _eid(r))
+                inside = t0 <= r["sent_perf_ns"] < t0 + dur
+                sched_inside = r["req_seq"] <= w_slots
                 view = {"request_id": rid, "task": k[3], "side": side_of[k], "slot": r["req_seq"],
                         "planned": r["planned"], "planned_order": r["planned_order"], "status": r["status"],
                         "latency_ns": lat, "uncertainty_ns": u_m, "class": cls, "event_id": _eid(r),
-                        "event": ev, "sent_since_window_start_ns": r["sent_perf_ns"] - t0,
-                        "sent_after_window_end_ns": r["sent_perf_ns"] - (t0 + bopen[b]["duration_ns"]),
+                        "event": ev, "scheduled_inside": sched_inside,
+                        "sent_since_window_start_ns": r["sent_perf_ns"] - t0,
+                        "sent_after_window_end_ns": r["sent_perf_ns"] - (t0 + dur),
+                        "sent_after_scheduled_ns": r["sent_perf_ns"] - sched,
+                        "answered_after_window_end_ns": r["answered_perf_ns"] - (t0 + dur),
                         "recorded_fields_match": not tampered}
-                if ev == "request_outside_window":
-                    if r["req_seq"] != w_slots + 1:
-                        fnd.add(mclock, "join", f"request {rid}: additional record of a slot inside the window", _eid(r))
-                    if inside:
-                        fnd.add(mclock, "window", f"request {rid}: scheduled after the window but sent inside it", _eid(r))
-                    outside.setdefault(k, []).append({**view, "scheduled_inside": False})
-                elif inside:
+                named_ok = (ev == "request") == inside
+                if not named_ok:
+                    fnd.add(mclock, "window", f"request {rid}: record type {ev!r} disagrees with the actual send "
+                            f"({'inside' if inside else 'outside'} the window)", _eid(r))
+                if inside and named_ok:
                     window.setdefault(k, []).append(view)
                 else:
-                    outside.setdefault(k, []).append({**view, "scheduled_inside": True})
+                    outside.setdefault(k, []).append({**view, "counted_outside_because": (
+                        "record type disagrees with the actual send" if not named_ok else
+                        "scheduled after the window" if not sched_inside else
+                        "planned in window, sent outside window")})
+
+    # 3b. confirmations by other processes: service answers and client acknowledgements
+    service_answers = {r["request_id"] for _, recs in by_role.get("service", []) for r in recs if r["event"] == "answer"}
+    if by_role.get("service"):
+        for rid, (mclock, eid) in sorted(ok_requests.items()):
+            if rid not in service_answers:
+                fnd.add(mclock, "acknowledgement", f"request {rid} recorded as answered 'ok' without a service answer", eid)
+    rec_by_seq = {c: {r["seq"]: r for r in recs} for c, recs in rclocks.items()}
+    ack_event = {("attempt", 200): "part", ("attempt", 410): "refusal", ("renew", 200): "renewal",
+                 ("probe", 200): "probe"}
+    acks_checked = 0
+    for name, recs in by_role.get("client", []):
+        cclock = recs[0]["clock_id"]
+        sends = {r["seq"]: r for r in recs if r["event"] == "send"}
+        for r in recs:
+            if r["event"] != "answer":
+                continue
+            s_ = sends.get(r["send_seq"])
+            if s_ is None or s_["seq"] > r["seq"] or (s_["tick"], s_["action"], s_["part"], _key(s_)) != (
+                    r["tick"], r["action"], r["part"], _key(r)):
+                fnd.add(cclock, "acknowledgement", "client answer does not name its own earlier send", _eid(r))
+            want = "reject" if r["status"] in (400, 404, 409) else ack_event.get((r["action"], r["status"]))
+            if want is None:
+                continue
+            acks_checked += 1
+            target = rec_by_seq.get(r["recipient_clock_id"], {}).get(r["ack_seq"]) if r["ack_seq"] is not None else None
+            problem = None
+            if target is None:
+                problem = "names no valid recipient record"
+            elif target["event"] != want:
+                problem = f"names a {target['event']!r} record, expected {want!r}"
+            elif want != "reject" and _key(target) != _key(r):
+                problem = "names a record of another task"
+            elif want == "reject" and any(target.get(f) not in (None, r[f]) for f in KEY):
+                problem = "names a refusal of another task"
+            elif want in ("part", "refusal", "probe") and target["part"] != r["part"]:
+                problem = "names a record of another part"
+            if problem:
+                fnd.add(r["recipient_clock_id"] if r["recipient_clock_id"] in rclocks else cclock, "acknowledgement",
+                        f"client acknowledgement {r['recipient_clock_id']}:{r['ack_seq']} ({r['action']} "
+                        f"status {r['status']}) {problem}", _eid(r))
 
     # 3a. recipient deadline_covered records against the recount
     def bound(r, k):
@@ -754,6 +968,16 @@ def evaluate_journals(journals: dict) -> dict:
             else:
                 covered_rec[k] = r
 
+    def break_localised(k, clock):
+        """A break of a recipient clock is localised for task k iff the coordinator received, after its
+        matched coverage confirmation of k, a reply from the same clock, and k has no record elsewhere."""
+        conf, rec = coord.get(("coverage_confirmed", k)), covered_rec.get(k)
+        if conf is None or rec is None or conf["recipient_clock_id"] != clock or conf["covered_seq"] != rec["seq"]:
+            return False
+        if foreign_clock.get(k):
+            return False
+        return any(x > conf["seq"] for x in replies_from.get(clock, []))
+
     # 4. outcomes
     tasks, pairs = [], []
     for b in sorted(blocks, key=lambda x: blocks[x]["order"]):
@@ -761,7 +985,8 @@ def evaluate_journals(journals: dict) -> dict:
         for side in SIDES:
             k = by_block[b][side]
             t = _task(k, declared[k], opens.get(k), task_recs.get(k, []), foreign_clock.get(k, []),
-                      rclocks, clocks, digests, successors, restart_explained, fnd, open_ok[k], bound)
+                      rclocks, clocks, digests, successors, restart_explained, fnd, open_ok[k], bound,
+                      break_localised)
             t["norm"] = _norm(k, declared[k], bopen.get(k[:2]), bclose.get(k[:2]), bopen_ok.get(k[:2], False),
                               window.get(k, []), outside.get(k, []), clocks, fnd, w_slots)
             t = {"control": blocks[b]["control"], "side": side, "key": dict(zip(KEY, k)),
@@ -793,7 +1018,31 @@ def evaluate_journals(journals: dict) -> dict:
                       "planned_missing": [m for s in SIDES for m in res[s]["norm"]["planned"]["missing"]],
                       "background_violations": [v for s in SIDES for v in res[s]["norm"]["background"]["violations"]],
                       "outside_window_records": sorted((v for s in SIDES for v in res[s]["norm"]["outside_window"]),
-                                                       key=lambda v: v["event_id"])})
+                                                       key=lambda v: v["event_id"]),
+                      "outside_window_summary": {
+                          "scheduled_after_window": sorted(v["request_id"] for s in SIDES
+                                                           for v in res[s]["norm"]["outside_window"]
+                                                           if not v["scheduled_inside"]),
+                          "planned_in_window_sent_outside": sorted(
+                              v["request_id"] for s in SIDES for v in res[s]["norm"]["outside_window"]
+                              if v["scheduled_inside"] and v["planned"]),
+                          "scheduled_in_window_sent_outside": sorted(
+                              v["request_id"] for s in SIDES for v in res[s]["norm"]["outside_window"]
+                              if v["scheduled_inside"]),
+                          "sent_inside_answered_after_window_end": sorted(
+                              x for s in SIDES for x in res[s]["norm"]["background"]["answered_after_window_end"])}})
+    breaks = []
+    for clock in sorted(successors):
+        on = [t for t in tasks if t.get("recipient_clock_id") == clock]
+        succ = [{"clock_id": x, "explained": restart_explained(clock, x)} for x in sorted(successors[clock])]
+        unexplained = any(not x["explained"] for x in succ)
+        affected = [f"{t['control']}/{t['side']}" for t in on
+                    if unexplained and t["outcome"] == "unknown" and "no_unexplained_restart" in t["failed_conditions"]]
+        breaks.append({"clock_id": clock, "successors": succ, "unexplained": unexplained,
+                       "reason_code": "unexplained_successor" if unexplained else "explained_restart",
+                       "tasks_on_clock": len(on),
+                       "tasks_with_break_localised": [f"{t['control']}/{t['side']}" for t in on if t.get("break_localised")],
+                       "negative_outcomes_made_unknown": len(affected), "affected_tasks": affected})
     accepted = not fnd.items
     for p in pairs:
         p["pair_outcome"] = p["pair_outcome_before_integrity"]
@@ -802,7 +1051,7 @@ def evaluate_journals(journals: dict) -> dict:
 
     # 5. context: service answers against meter request ids
     answers = [r["request_id"] for _, recs in by_role.get("service", []) for r in recs if r["event"] == "answer"]
-    context = {"service_answers": len(answers), "meter_request_ids": len(rids),
+    context = {"service_answers": len(answers), "meter_request_ids": len(rids), "client_acknowledgements_checked": acks_checked,
                "service_answers_matching_meter_ids": len(set(answers) & rids),
                "meter_ids_without_service_answer": len(rids - set(answers))}
 
@@ -816,7 +1065,9 @@ def evaluate_journals(journals: dict) -> dict:
                      "key": "|".join(str(x) for x in _key(r)) if r.get("task") is not None else
                             ("|".join((str(r.get("run_id")), str(r.get("block")))) if r.get("block") else None)}
                 for f in ("side", "control", "order", "tick", "part", "status", "hb", "scope", "request_id", "req_seq",
-                          "planned", "planned_order", "sent_perf_ns", "answered_perf_ns", "latency_ns",
+                          "planned", "planned_order", "scheduled_in_window", "scheduled_perf_ns", "thread_perf_ns",
+                          "sent_perf_ns", "request_line_perf_ns", "answered_perf_ns", "latency_ns", "host_label",
+                          "delay_ms",
                           "latency_uncertainty_ns", "class", "violation", "payload_sha256", "reason", "kind",
                           "previous_clock_id", "recipient_clock_id", "meter_clock_id", "open_mono_ns", "ready_ns",
                           "covered_seq", "covering_seq", "since_open_mono_ns", "open_seq", "check_seq", "in_window",
@@ -826,9 +1077,15 @@ def evaluate_journals(journals: dict) -> dict:
                         e[f] = r[f]
                 events.append(e)
     return {"version": VERSION, "mode": mode, "run_id": run_id,
+            "evidence_kind": evidence_kind(mode, placement), "placement": placement,
+            "mode_settings": {"purpose": sc.MODE_PURPOSE[mode], "window_ms": sc.MODES[mode],
+                              "window_origin": "block_open.perf_ns of the meter",
+                              "deadline_ms": sc.DEADLINE_MS, "deadline_origin": "open.mono_ns of each task on the recipient",
+                              "controller_decision_deadline": "strictly under 250 ms; not exercised by this stand"},
             "declared_mode": {k: dmode[k] for k in want_mode},
             "integrity": {"accepted": accepted, "failures": fnd.items, "refused_records": refused_all,
-                          "journals_without_integrity": sorted(fnd.tainted)},
+                          "meter_records_not_used": unusable, "journals_without_integrity": sorted(fnd.tainted)},
+            "recipient_clock_breaks": breaks,
             "tasks": tasks, "pairs": pairs, "clocks": clocks, "context": context,
             "stray_records": strays, "events": events,
             "journals_used_by_rules": [f"journals/{n}" for role in RULE_ROLES for n, _ in by_role.get(role, [])],
@@ -836,9 +1093,9 @@ def evaluate_journals(journals: dict) -> dict:
 
 
 def _task(k, decl, open_rec, recs, foreign, rclocks, clocks, digests, successors, restart_explained, fnd,
-          open_ok, bound):
+          open_ok, bound, break_localised):
     if open_rec is None:
-        return {"outcome": "unknown", "reason": "no open recorded by any recipient",
+        return {"outcome": "unknown", "reason": "no open recorded by any recipient", "reason_code": "no_open",
                 "failed_conditions": ["open recorded"], "conditions": {}}
     clock = open_rec["clock_id"]
     u = clocks[clock]["mono_uncertainty_ns"]
@@ -892,6 +1149,8 @@ def _task(k, decl, open_rec, recs, foreign, rclocks, clocks, digests, successors
                            "late_probe_since_open_ms": None if late is None else _ms(d(late)),
                            "ok": early is not None and late is not None}
     succ = [{"clock_id": s, "explained": restart_explained(clock, s)} for s in successors.get(clock, [])]
+    unexplained = [s["clock_id"] for s in succ if not s["explained"]]
+    localised = break_localised(k, clock) if unexplained else None
     integrity = clock not in fnd.tainted
     conditions = {
         "journal_integrity": integrity,
@@ -900,27 +1159,34 @@ def _task(k, decl, open_rec, recs, foreign, rclocks, clocks, digests, successors
         "marks_bound": not unbound,
         "continuity_250ms": continuity,
         "write_channel": all(c["ok"] for c in channel.values()),
-        "no_unexplained_restart": all(s["explained"] for s in succ),
+        "no_unexplained_restart": not unexplained or localised,
         "single_recipient_clock": not foreign,
         "content_integrity": not (foreign_parts or unexpected or invalid),
     }
     failed = [c for c in NEG_CONDITIONS if not conditions[c]]
     if not integrity:
-        outcome, reason = "unknown", "recipient journal lacks journal_integrity (sequence, schema or recount agreement)"
+        outcome, code = "unknown", "journal_integrity"
+        reason = "recipient journal lacks journal_integrity (sequence, schema or recount agreement)"
     elif not open_ok:
-        outcome, reason = "unknown", "open confirmation does not match the recipient's open record"
+        outcome, code = "unknown", "open_confirmation"
+        reason = "open confirmation does not match the recipient's open record"
     elif third is not None and third_class == "in_time":
-        outcome, reason = "delivered", "matching parts 1, 2, 3 recorded by the recipient at or before the deadline"
+        outcome, code = "delivered", "delivered"
+        reason = "matching parts 1, 2, 3 recorded by the recipient at or before the deadline"
     elif third is not None and third_class == "indeterminate":
-        outcome, reason = "unknown", "third matching part within the clock uncertainty of the deadline"
+        outcome, code = "unknown", "deadline_within_uncertainty"
+        reason = "third matching part within the clock uncertainty of the deadline"
     elif not failed:
-        outcome = "not_delivered"
+        outcome, code = "not_delivered", "not_delivered"
         reason = ("fewer than three matching parts by the deadline; every condition of a negative outcome holds"
                   if third is None else "third matching part after the deadline; every condition holds")
     else:
-        outcome, reason = "unknown", "negative outcome not established: " + ", ".join(failed)
+        outcome = "unknown"
+        code = "unexplained_successor" if "no_unexplained_restart" in failed else "negative_conditions_not_met"
+        reason = "negative outcome not established: " + ", ".join(failed)
     res = {
-        "outcome": outcome, "reason": reason, "failed_conditions": failed, "conditions": conditions,
+        "outcome": outcome, "reason": reason, "reason_code": code, "failed_conditions": failed,
+        "conditions": conditions, "break_localised": localised,
         "recipient_clock_id": clock, "task_clock": "monotonic", "uncertainty_ns": u, "open_event": _eid(open_rec),
         "open_mono_ns": o, "deadline_mono_ns": o + DEADLINE_NS,
         "records": [{"event_id": _eid(r), "event": r["event"], "tick": r.get("tick"), "part": r.get("part"),
@@ -986,6 +1252,8 @@ def _norm(k, decl, bo, bc, bo_ok, reqs, outside, clocks, fnd, w_slots):
         problems.append(f"window slots are not exactly 1..{w_slots} ({len(slots)} recorded)")
     if any(r["scheduled_inside"] for r in outside):
         problems.append("a slot scheduled inside the window was sent outside it")
+    if any(r["counted_outside_because"] == "record type disagrees with the actual send" for r in outside):
+        problems.append("a record type disagrees with the actual send")
     if bo is not None:
         u = clocks[mclock]["perf_uncertainty_ns"]
         edges = [0] + sorted(r["sent_since_window_start_ns"] for r in reqs) + [bo["duration_ns"]]
@@ -1008,7 +1276,9 @@ def _norm(k, decl, bo, bc, bo_ok, reqs, outside, clocks, fnd, w_slots):
                     "violations": p_exc, "indeterminate": p_ind},
         "background": {"state": b_state, "window_requests": len(reqs), "incomplete": problems,
                        "violations": sorted(b_exc, key=lambda r: r["slot"]), "indeterminate": b_ind,
-                       "max_latency_ns": max((r["latency_ns"] for r in reqs), default=None)},
+                       "max_latency_ns": max((r["latency_ns"] for r in reqs), default=None),
+                       "answered_after_window_end": sorted(r["request_id"] for r in reqs
+                                                           if r["answered_after_window_end_ns"] > 0)},
         "outside_window": sorted(outside, key=lambda r: r["slot"]),
     }
 
@@ -1109,7 +1379,7 @@ def evaluate_dir(evdir) -> dict:
     for m in meta:
         recs = journals[Path(m["file"]).name]
         m["role"], m["clock_id"] = recs[0].get("role"), recs[0].get("clock_id")
-    return {"evidence_kind": EVIDENCE_KIND, "evidence_dir": rel,
+    return {"evidence_dir": rel,
             "recount_command": f"python -X utf8 -B analyses/claude_validation/common/stand/evaluate_v3.py {rel}",
             "constants": {"deadline_ns": DEADLINE_NS, "observation_gap_ns": GAP_NS, "norm_latency_ns": NORM_NS,
                           "modes_window_ms": sc.MODES, "planned_slots_of_order_1_4": list(sc.PLANNED_SLOTS)},

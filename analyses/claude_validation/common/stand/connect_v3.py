@@ -1,20 +1,22 @@
-"""Connectivity check between the version-3 programs, run on the coordinator's host first.
+"""Connectivity check between the version-3.1 programs, run on the coordinator's host first.
 
     python3 -X utf8 -B connect_v3.py --mode MODE
     (addresses from STAND_RECIPIENT_ADDR, STAND_METER_ADDR, STAND_SERVICE_ADDR or from
-     --recipient/--meter/--service HOST:PORT)
+     --recipient/--meter/--service HOST:PORT; placement from --placement or STAND_PLACEMENT, optional)
 
 Checks, without writing any journal record: the coordinator reaches the recipient, the meter and
 the service ('hello'; role and mode as expected); the meter reaches the service ('ping_service'
 sent to the running meter, which calls the service's 'hello' itself).  Clients run on the
 coordinator's host and use the same path to the recipient as the coordinator's 'hello'.  Prints
 one JSON line (roles, clock_id, Python version, clock resolutions, round trip on this host's
-perf_counter; no address) and exits 0 only if every check passed.
+perf_counter, host label; no address) and exits 0 only if every check passed.  If a placement is
+given, every node must report the host label the placement declares for its role.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -34,8 +36,11 @@ def main(argv=None) -> int:
     ap.add_argument("--mode", required=True, choices=sorted(sc.MODES))
     for r in ENV:
         ap.add_argument(f"--{r}")
+    ap.add_argument("--placement")
     a = ap.parse_args(argv)
-    out = {"mode": a.mode, "python": sys.version.split()[0], "nodes": {}, "ok": True}
+    text = a.placement or os.environ.get("STAND_PLACEMENT")
+    placement = sc.parse_placement(text) if text else None
+    out = {"mode": a.mode, "python": sys.version.split()[0], "nodes": {}, "ok": True, "placement": placement}
     addrs = {}
     for role, env in ENV.items():
         item = {"ok": False}
@@ -49,8 +54,10 @@ def main(argv=None) -> int:
                              "python": r.get("python"), "format": r.get("format"),
                              "perf_resolution_ns": r["clocks"]["perf_counter"]["resolution_ns"],
                              "monotonic_resolution_ns": r["clocks"]["monotonic"]["resolution_ns"],
-                             "monotonic_implementation": r["clocks"]["monotonic"]["implementation"]})
-                item["ok"] = r.get("role") == role and r.get("mode") == a.mode and r.get("format") == sc.FORMAT
+                             "monotonic_implementation": r["clocks"]["monotonic"]["implementation"],
+                             "host_label": r.get("host_label")})
+                item["ok"] = (r.get("role") == role and r.get("mode") == a.mode and r.get("format") == sc.FORMAT
+                              and (placement is None or r.get("host_label") == placement[role]))
         except (SystemExit, OSError, ValueError, KeyError) as exc:
             item["error"] = type(exc).__name__
         out["nodes"][role] = item

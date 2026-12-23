@@ -1,4 +1,4 @@
-"""One stand node (version 3): recipient, load meter or test service, started on its own host.
+"""One stand node (version 3.1): recipient, load meter or test service, started on its own host.
 
     python3 -X utf8 -B node_v3.py --role recipient --mode MODE --journal-dir <new dir>
     python3 -X utf8 -B node_v3.py --role meter     --mode MODE --journal-dir <new dir>
@@ -9,10 +9,12 @@ Addresses are never stored in the repository.  They are given at launch:
   STAND_BIND          address this node listens on, HOST:PORT (default 127.0.0.1 with an
                       ephemeral port); or --bind HOST:PORT
   STAND_SERVICE_ADDR  meter only: address of the test service; or --service HOST:PORT
+  STAND_HOST_LABEL    label of this host as declared in the coordinator's placement (for example
+                      INTERNAL, MTD-CONTROLLER, DMZ; never an address); or --host-label LABEL
 --check prints the Python version, the clock information of this host and the mode as one JSON
 line and, for the meter, whether the service answers 'hello' in the same mode; it starts no server
 and writes no journal.  On start the node prints 'READY <port>' and writes the start record of its
-journal (clock information, Python version, platform, mode; no address).
+journal (clock information, Python version, platform, mode, host label; no address).
 """
 from __future__ import annotations
 
@@ -32,9 +34,9 @@ import stand_common_v3 as sc  # noqa: E402
 ROLES = ("recipient", "meter", "service")
 
 
-def check(role: str, mode: str) -> int:
+def check(role: str, mode: str, label) -> int:
     out = {"role": role, "mode": mode, "window_ms": sc.MODES[mode], "python": sys.version.split()[0],
-           "platform": sys.platform, "clocks": sc.clock_info(), "format": sc.FORMAT}
+           "platform": sys.platform, "clocks": sc.clock_info(), "format": sc.FORMAT, "host_label": label}
     ok = True
     if role == "meter":
         try:
@@ -42,6 +44,7 @@ def check(role: str, mode: str) -> int:
             reply = sc.call(addr, {"type": "hello"}, timeout=3.0)
             good = bool(reply and reply.get("role") == "service" and reply.get("mode") == mode)
             out["service_hello"] = {"ok": good, "service_mode": reply.get("mode") if reply else None,
+                                    "service_host_label": reply.get("host_label") if reply else None,
                                     "service_clocks": reply.get("clocks") if reply else None}
         except (SystemExit, OSError) as exc:
             good = False
@@ -60,7 +63,9 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true")
     a, rest = ap.parse_known_args(argv)
     if a.check:
-        return check(a.role, a.mode)
+        lab = argparse.ArgumentParser(add_help=False)
+        lab.add_argument("--host-label")
+        return check(a.role, a.mode, sc.host_label_from(lab.parse_known_args(rest)[0].host_label))
     if a.role == "recipient":
         import recipient_v3 as m
     elif a.role == "meter":
