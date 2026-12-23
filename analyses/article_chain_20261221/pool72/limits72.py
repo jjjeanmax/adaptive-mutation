@@ -72,8 +72,7 @@ def load(mode):
              None if not note else note['reverse'],p['size'],v['size'],
              None if not pool else (pool['revision'],pool['attempts']==[x['attempt'] for x in h['input']],
                                    pool['delta'][dest],pool['delta'][1-dest]))
-        short=(bits,p['queue'][0]==p['destination'],receipt==p['destination'],
-               None if change is None else change==p['destination'])
+        short=sig[:-1]
         phases={a:obj['phases'] for a,obj in u['answers'].items()}
         yield dict(id=h['index'], label=truth, sig=sig, short=short, early=early, pre=before,
                    answers=phases, cond=entry[-1], size=entry[2], fixed=p['fixed'],
@@ -129,9 +128,18 @@ def totals(mode):
             continue
         out[name]=dict(observations=collisions(rows),technical=collisions(rows,tech=True),
                        on_time=collisions([r for r in rows if r['early']]),
-                       without_delta=collisions(rows,'short'))
+                       without_delta=collisions(rows,'short'),
+                       technical_ontime=collisions([r for r in rows if r['early']],tech=True))
     return out
 
 
 if __name__=='__main__':
-    print(json.dumps(totals('full'),indent=2))
+    import sys
+    data=totals('full')
+    dst=ROOT/'limits.json'
+    if sys.argv[1:]==['--record']:
+        with dst.open('x',encoding='utf8',newline='\n') as f:
+            json.dump(data,f,indent=2,sort_keys=True)
+            f.write('\n')
+    ensure(data==json.loads(dst.read_bytes()))
+    print(data['all']['observations'])
