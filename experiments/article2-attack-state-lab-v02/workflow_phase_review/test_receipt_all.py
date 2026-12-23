@@ -8,20 +8,83 @@ from .receipt_work import _at_receipt, _origin
 
 
 class AllPhaseReceiptTests(unittest.TestCase):
+    def test_return_and_use_must_describe_the_same_field_in_causal_order(self):
+        for phase in ('q0', 'q3', 'q5'):
+            for bad in ('digest','time','another'):
+                initial,fresh = cuts.cuts(phase,extend=True)
+                field = 'body_digest' if phase=='q5' else 'key_digest'
+                if bad=='digest':
+                    v.find(fresh,'returned')['items'][1][field] = '9'*64
+                elif bad=='time':
+                    v.find(fresh,'sink')['items'][1]['used_ns'] = 8
+                else:
+                    v.find(fresh,'sink')['items'][1][
+                        'query_digest' if phase=='q5' else 'stored_digest'] = '9'*64
+                subset = [e for e in fresh if e['source_id'] in ('returned','sink','audit')]
+                with self.subTest(phase=phase, bad=bad):
+                    r = cuts.audit_report(initial,subset,check_service_conflicts=True)
+                    self.assertEqual(r['observed_disagreements'], 1)
+
+    def test_noncontent_call_incompatible_with_secondary_use(self):
+        for phase in ('q1','q2','q4'):
+            initial,fresh = cuts.cuts(phase)
+            for src,field,at in (('returned','returned_ns',8), ('sink','used_ns',9),
+                                 ('audit','observed_ns',10)):
+                entry = v.find(cuts.cuts('q3')[1],src)['items'][0]
+                entry[field] = at
+                v.find(fresh,src)['items'] = [entry]
+            subset = [e for e in fresh if e['source_id'] in ('returned','sink','audit')]
+            r = cuts.audit_report(initial,subset,check_service_conflicts=True)
+            self.assertEqual(r['observed_disagreements'], 1)
+
+    def test_immutable_call_binding_across_cuts_without_map(self):
+        from .test_service_prefix import extra_call
+        for phase in v.PHASES:
+            initial,fresh = cuts.cuts(phase)
+            extra_call(fresh,'q1')
+            v.find(fresh,'client')['items'][1]['dst'] = 'inside'
+            v.find(fresh,'client')['asof_ns'] = 10
+            subset = [e for e in fresh if e['source_id'] in ('client','service')]
+            with self.subTest(phase=phase):
+                r = cuts.audit_report(initial,subset,check_service_conflicts=True)
+                self.assertEqual(r['observed_disagreements'], 1)
+
+    def test_partial_use_disagreement_includes_routine_and_respects_receipt(self):
+        for phase in ('q0','q3','q5'):
+            initial, fresh = cuts.cuts(phase, extend=True)
+            v.find(fresh,'audit')['items'][1]['input_digest'] = 'f'*64
+            audit = [e for e in fresh if e['source_id']=='audit']
+            others = [e for e in fresh if e['source_id'] in ('returned','sink')]
+            for batch, late, expected in ((audit+others, [], 1), (others+audit, [], 1),
+                                           (audit, others, 0), (others, audit, 0)):
+                with self.subTest(phase=phase, sources=[e['source_id'] for e in batch]):
+                    r = cuts.audit_report(initial, batch, [(late,13)], check_service_conflicts=True)
+                    self.assertEqual(r['observed_disagreements'], expected)
+
     def test_partial_refresh_cannot_hide_a_second_positive_mechanism(self):
         from .test_service_prefix import extra_call
 
-        for phase, other in (('q3','q5'), ('q5','q3'), ('q1','q2'), ('q2','q4'), ('q4','q1')):
+        for phase, other in (('q3','q5'), ('q5','q3'), ('q1','q2'), ('q2','q4'), ('q4','q1'),
+                             ('q3','q1'), ('q3','q2'), ('q3','q4'),
+                             ('q5','q1'), ('q5','q2'), ('q5','q4')):
             file_use = phase in ('q3', 'q5')
-            initial, fresh = cuts.cuts(phase, extend=file_use)
+            additional_use = other in ('q3', 'q5')
+            initial, fresh = cuts.cuts(phase, extend=additional_use)
             original = deepcopy(fresh)
-            if file_use:
+            if additional_use:
                 different = cuts.cuts(other, extend=True)[1]
                 for src in ('sink', 'audit'):
                     v.find(fresh,src)['items'][1] = v.find(different,src)['items'][1]
                 channels = ('returned','sink','audit')
             else:
                 extra_call(fresh,other)
+                if file_use and other=='q4':
+                    # Preserve the old zone map. The added peer has a distinct
+                    # origin, since an in-zone channel is not a q4 operation.
+                    v.find(fresh,'map')['items'].append(
+                        dict(endpoint='peer', zone='separate', external=False))
+                    for src in ('client','service'):
+                        v.find(fresh,src)['items'][1]['src'] = 'peer'
                 channels = ('client','service','map')
             partial = deepcopy(next(e for e in fresh if e['source_id']=='queue'))
             partial['evidence_id'] = 'latest-partial'

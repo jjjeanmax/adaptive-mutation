@@ -171,8 +171,6 @@ def _other_mechanism(state, row, phase):
     No label, future archive record or comparison with a different task.
     An ordered task can legitimately use more than one mechanism.
     """
-    if phase == 'q0':
-        return False
     claim = row['operation_binding']
     version = claim['operation_version']
     origin = row['service_cut_ns']
@@ -183,32 +181,37 @@ def _other_mechanism(state, row, phase):
             return dict(stored[0][1].rows)
         return {}
 
-    if phase in WORK_PHASES:
-        # A complete, independently confirmed use history can arrive across
-        # several partial updates. Keys and positive rows are immutable here.
-        def prefix(kind):
-            cuts = state.registers.get((version, kind), {})
-            return {k:v for rows,_,_ in cuts.values() for k,v in rows.items()}
+    def prefix(kind):
+        cuts = state.registers.get((version, kind), {})
+        return {k:v for rows,_,_ in cuts.values() for k,v in rows.items()}
 
-        pages = prefix(RETURN_FIELDS)
-        results = prefix(SECONDARY_RESULTS)
-        audit = prefix(lineage.AUDIT)
-        calls = frame(REQUEST, origin)
-        # A union of positive observations is never a complete fresh cut.
-        evidence = {kind:SimpleNamespace(frame=Frame(False, tuple(rows.items())))
-                    for kind, rows in ((lineage.AUDIT, audit), (SECONDARY_RESULTS, results))}
-        if len(calls) != 1 or not lineage.corroborated(evidence):
-            return False
-        tx, (_, dst, _, _) = next(iter(calls.items()))
-        asset = frame(RESOURCE, origin).get(dst)
-        if not asset:
-            return False
-        uses = mechanism(pages, results, tx, claim['asof_ns'], len(pages), *asset[1:])
-        return any(q != phase for q in uses)
-
-    # Topology can change. Never join a new call to an old zone map.
+    # Conflicting positive records of the same use also invalidate a routine
+    # claim. An unpaired observation says nothing about agreement.
+    results = prefix(SECONDARY_RESULTS)
+    audit = prefix(lineage.AUDIT)
+    common = results.keys() & audit.keys()
+    if common:
+        paired = {kind:SimpleNamespace(frame=Frame(False, tuple((k, rows[k]) for k in common)))
+                  for kind, rows in ((lineage.AUDIT, audit), (SECONDARY_RESULTS, results))}
+        if not lineage.corroborated(paired):
+            return True
+    # Endpoints and the channel of a particular invocation are immutable.
+    # Their match does not require the topology, which can change.
+    clients, services = {}, {}
     for key in state.observed:
-        if key[:2] != ('cut', REQUEST) or key[2] <= origin:
+        if key[:2] == ('cut', REQUEST):
+            clients.update(frame(REQUEST, key[2]))
+        elif key[:2] == ('cut', RESULT):
+            services.update(frame(RESULT, key[2]))
+    if any(clients[k][:3] != services[k][:3] for k in clients.keys() & services.keys()):
+        return True
+    pages = prefix(RETURN_FIELDS)
+    keys = common & pages.keys()
+    if any(tx in clients and clients[tx][3] != ('content',) for tx, _ in keys):
+        return True
+    # Never join a new call to an old zone map to infer a mechanism.
+    for key in state.observed:
+        if phase=='q0' or key[:2] != ('cut', REQUEST) or key[2] <= origin:
             continue
         stamp = key[2]
         calls, replies, zones = (frame(kind, stamp) for kind in (REQUEST, RESULT, MAP))
@@ -216,6 +219,28 @@ def _other_mechanism(state, row, phase):
             found = match({ref:calls[ref]}, {ref:replies[ref]}, zones)
             if found and found != [phase]:
                 return True
+
+    if phase not in WORK_PHASES and 'secondary_code' not in row:
+        return False
+    # A confirmed prefix can arrive across partial cuts. A later unmatched
+    # use cannot erase a previous corroborated contradiction.
+    calls = frame(REQUEST, origin)
+    if len(calls) != 1:
+        return False
+    tx, (_, dst, _, _) = next(iter(calls.items()))
+    asset = frame(RESOURCE, origin).get(dst)
+    if not asset:
+        return False
+    # Check every contiguous, triply witnessed prefix. Missing rows, a
+    # different invocation or an unsupported page count are not a conflict.
+    for done in (1, 2):
+        wanted = {(tx, i) for i in range(1, done+1)}
+        if not wanted <= keys:
+            break
+        uses = mechanism({k:pages[k] for k in wanted}, {k:results[k] for k in wanted},
+                         tx, claim['asof_ns'], done, *asset[1:])
+        if not uses or (phase!='q0' and uses != [phase]):
+            return True
     return False
 
 

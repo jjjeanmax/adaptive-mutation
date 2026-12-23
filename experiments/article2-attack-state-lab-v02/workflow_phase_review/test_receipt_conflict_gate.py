@@ -6,24 +6,24 @@ from .test_service_prefix import extra_call
 
 
 class ReceiptConflictGateTests(TestCase):
-    def report(self, *, available=20, partial=True, additional=True):
+    def report(self, *, available=20, partial=True, additional=True, phase='q4', extra='q1'):
         trial = g.test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)
         case = trial.cohort()
         case.sources = v.SOURCES
 
         def enroll():
-            g._enroll(case, 'first', 'left', ('q1', 'q2', 'q3'))
-            g._enroll(case, 'second', 'right', ('q5', 'q4'))
-            # The last decision and its receipt both fall in the labelled q4 interval.
+            g._enroll(case, 'first', 'left', ('q1', 'q2', 'q5' if phase=='q3' else 'q3'))
+            g._enroll(case, 'second', 'right', ('q5' if phase=='q4' else 'q4', phase))
+            # The last decision and its receipt both fall in the last labelled interval.
             case.roster[-1]['end_ns'] = case.intervals[-1]['end_ns'] = 24
             for kind in case.assertions:
                 case.assertions[kind][kind + '-second-2']['end_ns'] = 24
             case.receipts[-1]['received_ns'] = 22
             key = (*case.roster[-1]['binding'], 'second')
-            stream = v.linked(v.flow.stream('q4', 2, context=v.flow.INCIDENT, key=key))
+            stream = v.linked(v.flow.stream(phase, 2, context=v.flow.INCIDENT, key=key))
             if additional:
-                extra_call(stream, 'q1')
+                extra_call(stream, extra)
             # A complete joint cut at 20 cannot alter the decision at 20.
             # Its two service calls contradict a singleton by receipt at 22.
             for event in stream:
@@ -53,6 +53,20 @@ class ReceiptConflictGateTests(TestCase):
         trial.owner = trial.read('cohort_attestation.json')
         trial.index['plan_sha256'] = trial.owner['plan_sha256']
         return trial.score()
+
+    def test_file_claim_cannot_mask_a_second_kind_of_service_call(self):
+        for phase in ('q3', 'q5'):
+            for extra in ('q1', 'q2'):
+                with self.subTest(phase=phase, other=extra):
+                    options = dict(phase=phase, extra=extra)
+                    baseline = self.report(partial=False, **options)
+                    result = self.report(**options)
+                    self.assertEqual(result['per_phase'], baseline['per_phase'])
+                    self.assertEqual(result['missing'], ['operations:work_changed_before_receipt'])
+                    self.assertEqual(result['status'], 'not_evaluable')
+                    self.assertEqual(result['operation_validation']['work_disagreements'], 1)
+                    self.assertEqual(self.report(available=22, **options)['status'],
+                                     'observed_cohort_meets_criteria')
 
     def test_partial_map_cannot_erase_a_prior_complete_conflict(self):
         baseline = self.report(partial=False)
