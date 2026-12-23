@@ -1,0 +1,44 @@
+name: lab02-incident-aggregates
+on:
+  push:
+    paths:
+      - "analyses/article_chain_20261221/outside_outcomes/soc65/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real65/**"
+      - "analyses/article_chain_20261221/frontier64.py"
+      - "analyses/article_chain_20261221/test_frontier64.py"
+      - "analyses/article_chain_20261221/bound64.py"
+      - "analyses/article_chain_20261221/columns64/**"
+      - ".github/workflows/lab02-incident-aggregates.yml"
+  pull_request:
+    paths:
+      - "analyses/article_chain_20261221/outside_outcomes/soc65/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real65/**"
+      - "analyses/article_chain_20261221/frontier64.py"
+      - "analyses/article_chain_20261221/test_frontier64.py"
+      - "analyses/article_chain_20261221/bound64.py"
+      - "analyses/article_chain_20261221/columns64/**"
+      - ".github/workflows/lab02-incident-aggregates.yml"
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: analyses/article_chain_20261221
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check examples and published counts without external data
+        run: |
+          python -B -S -m unittest discover -s outside_outcomes/soc65
+          python -B -S outside_outcomes/real65/verify.py
+      - name: Verify the separate controlled experiment and its bounds
+        run: |
+          python -B -S -m unittest test_frontier64
+          python -B -S frontier64.py

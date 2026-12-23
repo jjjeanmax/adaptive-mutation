@@ -6,6 +6,7 @@ from datetime import datetime
 from fractions import Fraction
 from hashlib import file_digest
 import json
+from math import fsum
 from pathlib import Path
 from statistics import median
 
@@ -135,20 +136,21 @@ def count_local(cases, width):
     return counts
 
 def summary(scored):
-    bins = [dict(n=0, tp=0, sum_p=0.0) for _ in range(10)]
-    risk, outcomes, confident = defaultdict(float), Counter(), Counter()
+    bins = [dict(n=0, tp=0, terms=[]) for _ in range(10)]
+    losses, outcomes, confident = defaultdict(list), Counter(), Counter()
     total = unsupported = 0
     for org, yes, no, pos, size, fallback in scored:
         check(0 <= pos <= size and size > 0, 'need another organization with both classes pooled')
-        p = pos / size
         n = yes + no
         total += n
         unsupported += fallback * n
-        risk[org] += yes * (1-p)**2 + no * p**2
+        # Form integer numerators before division. Pool terms without
+        # accumulating order-dependent drift when a cell is subdivided.
+        losses[org].append((yes * (size-pos)**2 + no * pos**2) / size**2)
         cell = bins[min(9, (10*pos)//size)]
         cell['n'] += n
         cell['tp'] += yes
-        cell['sum_p'] += n * p
+        cell['terms'].append(n * pos / size)
         one = 2*pos >= size
         outcomes['true_positive' if one else 'false_negative'] += yes
         outcomes['false_positive' if one else 'true_negative'] += no
@@ -156,8 +158,11 @@ def summary(scored):
         confident['tp_as_'+signal] += yes
         confident['bp_as_'+signal] += no
     check(total and sum(outcomes.values()) == sum(confident.values()) == total, 'scoring denominator')
-    ece = sum(abs(c['sum_p'] - c['tp']) for c in bins)/total
-    brier = sum(risk.values())/total
+    risk = {org: fsum(terms) for org, terms in losses.items()}
+    for cell in bins:
+        cell['sum_p'] = fsum(cell.pop('terms'))
+    ece = fsum(abs(c['sum_p'] - c['tp']) for c in bins)/total
+    brier = fsum(risk.values())/total
     for cell in bins:
         cell['sum_p'] = round(cell['sum_p'], 9)
     return dict(n=total, organizations=len(risk), fallback_n=unsupported,
@@ -188,7 +193,7 @@ def validate(local):
     ns = {o:company[o][TP] + company[o][BP] for o in base}
     check(base.keys() == score.keys(), 'organization sets differ')
     for data, values in ((plain, base), (result, score)):
-        data['macro_brier'] = round(sum(value/ns[o] for o,value in values.items())/len(ns), 12)
+        data['macro_brier'] = round(fsum(value/ns[o] for o,value in values.items())/len(ns), 12)
     changes = [round((score[o] - base[o])/ns[o], 12) for o in base]
     compare = dict(better=sum(x<0 for x in changes), worse=sum(x>0 for x in changes),
                    tied=changes.count(0), median=round(median(changes),12))
