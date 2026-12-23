@@ -2,6 +2,10 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/gain64.py"
+      - "analyses/article_chain_20261221/bound64.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_columns.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_continuation.py"
       - "analyses/article_chain_20261221/columns64/**"
       - "analyses/article_chain_20261221/continuation63/**"
       - "analyses/article_chain_20261221/outside_outcomes/real63/**"
@@ -88,6 +92,10 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/gain64.py"
+      - "analyses/article_chain_20261221/bound64.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_columns.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_continuation.py"
       - "analyses/article_chain_20261221/columns64/**"
       - "analyses/article_chain_20261221/continuation63/**"
       - "analyses/article_chain_20261221/outside_outcomes/real63/**"
@@ -229,6 +237,8 @@ jobs:
           (cd ../mandate60 && python -B -S -m unittest discover && python -B -S audit60.py)
           (cd ../attempt62 && python -B -S -m unittest discover && python -B -S audit62.py && python -B -S ../bound62.py)
           (cd ../columns64 && python -B -S -m unittest discover && python -B -S audit64.py)
+          python -B -S ../gain64.py
+          python -B -S ../bound64.py
           (cd ../continuation63 && python -B -S -m unittest discover && python -B -S recount63.py)
           (cd ../outside_outcomes/real63 && python -B -S verify.py)
           (cd ../outside_outcomes/events62 && python -B -S verify.py)
