@@ -30,8 +30,9 @@ def recount(z):
         check(sha256(z.read('main/' + name)).hexdigest() == digest)
     plan = json.loads(z.read('main/plan.json'))
     check(len(plan) == len({row['run_id'] for row in plan}) == 240)
-    contrast_cells, legit, refresh = {}, Counter(), Counter()
+    contrast_cells, legitimate_cells, legit, refresh = {}, {}, Counter(), Counter()
     long_calls, linked, gateway, margin = Counter(), Counter(), Counter(), []
+    starts, durations, gateway_offsets, each = [], [], [], Counter()
     timings = {'from_switch_end': [], 'from_attempt_start': [], 'from_attempt_end': []}
     for row in plan:
         method, block, mode = row['strategy'], row['block'], row['mode']
@@ -57,6 +58,7 @@ def recount(z):
         key = block, method, mode
         check(key not in contrast_cells)
         contrast_cells[key] = len(missed)
+        legitimate_cells[key] = len(lost)
         calls = list(rows('gateway.slice'))
         slow = [g for g in calls if g['latency_ms'] >= 1000]
         check(len(slow) <= 1 and not any(50 <= g['latency_ms'] < 1000 for g in calls))
@@ -67,6 +69,14 @@ def recount(z):
         commands = run['intervention']['commands']
         a, b = commands[0]['start_mono_ns'], commands[-1]['end_mono_ns']
         check(a < b)
+        starts.append(a - run['intervention']['requested_mono_ns'])
+        durations.append(b - a)
+        if method == EACH:
+            hit_resolver = any(a <= e['start_mono_ns'] < b for e in rows('probe_resolver'))
+            each[hit_resolver, bool(missed)] += 1
+        for s in lost + (missed if method == GATEWAY else []):
+            start = s['start_mono_ns'] if s['admitted'] else s['scheduled_mono_ns']
+            gateway_offsets.append(start - b)
         # Count runs with a client beginning an actual gateway action in [a,b).
         # A separate sensitivity check infers gateway start from its end stamp
         # and rounded latency, using both wall-to-monotonic clock calibrations.
@@ -109,6 +119,16 @@ def recount(z):
     check(legit == Counter({('deadline_exceeded', 'read'): 47, ('skipped_busy', None): 61}))
     check(gateway['calls'] == 17917 and [gateway[m] for m in METHODS] == [23, 14, 34, 37])
     check(refresh == Counter({20: 27, 21: 3}))
+    check(len(starts) == 120 and min(starts) >= 0 and max(starts) == 235018)
+    check((min(durations), sorted(durations)[59], max(durations)) ==
+          (86702394, 103818129, 751675471))
+    check(sum(d > 200_000_000 for d in durations) == 19)
+    check(max(gateway_offsets) == 3414961593 and len(gateway_offsets) == 108 + 38)
+    check(each == Counter({(True, True): 8, (True, False): 1, (False, False): 21}))
+    print('start max, switch rank 60, last gateway loss onset (ns):',
+          max(starts), sorted(durations)[59], max(gateway_offsets))
+    print('resolve each: losses by in-switch resolver start (yes/no):',
+          each[True, True], '/', sum(each[True, s] for s in (True,False)), each[False, True], '/', each[False, False])
 
     def delta(i, m):
         return contrast_cells[i, m, 'switch'] - contrast_cells[i, m, 'static']
@@ -127,10 +147,23 @@ def recount(z):
     print('contrast and nearest-rank block bootstrap CI, denominator 1200:', sum(diff), draws[124], draws[4874])
     for name, sample in timings.items():
         print('refresh ns min, nearest-rank p50, max:', name, min(sample), sorted(sample)[14], max(sample))
+    expected = json.loads(z.read('main/metrics.json'))['bootstrap']['quantities']
+    figure = []
+    rng = random.Random(2026110101)
+    samples = [[rng.choice(blocks) for _ in blocks] for _ in range(5000)]
+    for label, cells in (('D_', contrast_cells), ('D_legit_with_probe_', legitimate_cells)):
+        for method in METHODS:
+            differences = {i:cells[i,method,'switch']-cells[i,method,'static'] for i in blocks}
+            values = sorted(sum(differences[i] for i in sample) for sample in samples)
+            numbers = sum(differences.values()), values[124], values[4874]
+            row = expected[label+method]
+            check([n/1200 for n in numbers] == [row['mean'],*row['ci95']])
+            figure.append(numbers)
+    return figure
 
 
 if __name__ == '__main__':
     data = subprocess.check_output(['git', 'show', SOURCE], cwd=Path(__file__).parent)
     check(sha256(data).hexdigest() == PIN)
     with ZipFile(BytesIO(data)) as archive:
-        recount(archive)
+        print('figure 4 numerator, lower, upper / 1200:', recount(archive))
