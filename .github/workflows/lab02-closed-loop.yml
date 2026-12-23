@@ -187,9 +187,10 @@ jobs:
           python -B -S audit.py
           (
             cd direct
-            python -B -S -m unittest test_live test_verify
+            python -B -S -m unittest test_live test_verify test_check_need
             python -B -S verify.py
             python -B -S bounds.py
+            python -B -S check_need.py
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
