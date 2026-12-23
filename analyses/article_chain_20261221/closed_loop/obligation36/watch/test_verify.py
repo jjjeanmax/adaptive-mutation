@@ -43,3 +43,14 @@ class FileAudit(TestCase):
         _,frames,_,acks = deepcopy(self.session)
         acks[0]['applied'] = frames[0]['begin'] + 250_000_000
         self.assertEqual(deadline_stage(frames[0],acks[0]), 'consumer')
+
+    def test_isolated_and_common_relabelling(self):
+        from sensitivity import sensitivity
+        for node,n in [('observed',600),('observed_mtd',590)]:
+            data = sensitivity(node)
+            for name in ('event','size'):
+                self.assertEqual(data[name]['both']['open'],n)
+            self.assertEqual(data['size']['size']['excluded'],n)
+            self.assertEqual(data['event']['size']['right'],n)
+            self.assertEqual(data['shared']['both']['excluded'],n)
+            self.assertEqual(data['shared']['both']['late'],600-n)
