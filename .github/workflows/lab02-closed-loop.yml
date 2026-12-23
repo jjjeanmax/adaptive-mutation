@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/mandate60/**"
       - "analyses/article_chain_20261221/local59/**"
       - "analyses/article_chain_20261221/quota58/**"
       - "analyses/article_chain_20261221/outside_outcomes/real58/**"
@@ -80,6 +81,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/mandate60/**"
       - "analyses/article_chain_20261221/local59/**"
       - "analyses/article_chain_20261221/quota58/**"
       - "analyses/article_chain_20261221/outside_outcomes/real58/**"
@@ -210,6 +212,7 @@ jobs:
           (cd ../release57 && python -B -S -m unittest discover && python -B -S audit57.py && python -B -S twins57.py)
           (cd ../quota58 && python -B -S -m unittest discover && python -B -S audit58.py)
           (cd ../local59 && python -B -S -m unittest discover && python -B -S audit59.py)
+          (cd ../mandate60 && python -B -S -m unittest discover && python -B -S -c 'import run60; run60.manifest()')
           (cd ../outside_outcomes/real58 && python -B -S -m unittest discover && python -B -S audit58.py)
           (cd ../recipient_controls55 && python -B -S -m unittest discover)
           (cd ../stand57 && python -B -S -m unittest discover && python -B -S check.py)
