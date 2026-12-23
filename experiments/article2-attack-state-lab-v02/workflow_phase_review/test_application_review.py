@@ -127,7 +127,12 @@ class ApplicationTests(unittest.TestCase):
     def test_sealed_extension_changes_singleton_before_use(self):
         self.check_sealed_change(extension=True)
 
-    def check_sealed_change(self, prior=None, change=None, *, extension=False):
+    def test_sealed_ledger_with_other_version_cannot_keep_same_operation_supported(self):
+        for ref, phase in (('control-2-orders','q0'), ('second-2-anchors','q5')):
+            with self.subTest(source=ref):
+                self.check_sealed_change(ref, version=3, phase=phase)
+
+    def check_sealed_change(self, prior=None, change=None, *, extension=False, version=None, phase='q5'):
         # Generate a separate sealed software fixture. Never amend the shared
         # archive or pass a post-decision fact to the original observer.
         a = self.archive = fixtures.AutonomyTests()
@@ -145,6 +150,8 @@ class ApplicationTests(unittest.TestCase):
             entry = inputs['online_evidence'][prior]
             body = a.read(entry['observation_file'])
             body.update(complete=change is None, asof_ns=19)
+            if version is not None:
+                body['operation_version'] = version
             if change is None:
                 body['items'] = []
             else:
@@ -172,8 +179,10 @@ class ApplicationTests(unittest.TestCase):
         cell = result['application']['all']
         self.assertEqual((cell['ticks'], cell['timely_correct'], cell['unsupported_used']), (7, 6, 1))
         self.assertEqual((cell['prediction_exclusions'], cell['late']), (0, 0))
-        phase = 'q1' if extension else 'q5'
-        self.assertEqual(result['application']['first_tick_per_operation_phase'][phase]['timely_correct'], 0)
+        phase = 'q1' if extension else phase
+        group = result['application']['first_tick_per_operation_phase'][phase]
+        self.assertEqual((group['ticks'],group['timely_correct']), (2,1) if phase=='q0' else (1,0))
+        self.assertEqual(group['unsupported_used'], 1)
         self.assertEqual((a.root / 'predictions.jsonl').read_bytes(), forecast)
 
     def loss(self, *changes):
@@ -310,6 +319,27 @@ class ApplicationTests(unittest.TestCase):
             absent = dict(original, asof_ns=19, items=[])
             self.assertEqual(self.loss((ref,20,dict(absent, complete=False))), set())
             self.assertEqual(self.loss((ref,20,absent)), {(task,20)})
+
+    def test_conflicting_version_on_same_token_checks_all_phases_at_use_cut(self):
+        for task, count in (('first',3), ('second',2), ('control',2)):
+            for version in range(1,count+1):
+                tick = 10*version
+                ref = f'{task}-{version}-' + ('orders' if task=='control' else 'anchors')
+                original = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+                # Attribution is tied to both coordinates. The other version
+                # might belong to an earlier operation or not be registered.
+                for other in (version+1, 1 if version>1 else 9):
+                    with self.subTest(task=task,version=version,other=other):
+                        bad = dict(original, asof_ns=tick-1,operation_version=other,items=[])
+                        amended = ref,tick,bad
+                        good = ref,tick,dict(original,asof_ns=tick)
+                        # The timestamp also precedes use of a later registered
+                        # version, but cannot undo the use of an earlier one.
+                        later = {(task,10*other)} if version < other <= count else set()
+                        self.assertEqual(self.loss(amended,good), later | {(task,tick)})
+                        self.assertEqual(self.loss(good,amended), later | {(task,tick)})
+                        self.assertEqual(self.loss((ref,tick+1,bad)), later)
+                        self.assertEqual(self.loss((ref,tick,dict(bad,operation_id='other',operation_version=9))), set())
 
     def test_queue_exit_belongs_to_source_version_and_survives_a_later_partial(self):
         for task, version in (('control',1), ('control',2), ('first',3), ('second',2)):

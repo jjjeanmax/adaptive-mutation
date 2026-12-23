@@ -209,6 +209,10 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
             identity = slot[0], claim['operation_version'], claim['operation_id']
             checks[identity][now].append(slot)
     last = {identity: max(cutoffs) for identity, cutoffs in checks.items()}
+    # Each coordinate is unique in the registered task. An inconsistent pair
+    # can invalidate either operation, even if the other version is unknown.
+    by_token = {(key,token): (key,version,token) for key,version,token in checks}
+    by_version = {(key,version): (key,version,token) for key,version,token in checks}
     events = defaultdict(list)
     streams = defaultdict(list)
     extensions = defaultdict(lambda: defaultdict(list))
@@ -229,20 +233,18 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
             version = bisect_right(timeline[key], body['asof_ns'])
             if not version or body['asof_ns'] >= versions[key, version]['end']:
                 continue
-            identity = key, version, versions[key, version]['token']
+            targets = {by_version.get((key, version))}
         elif body['kind'] in CHANNELS | SECONDARY_INPUTS | SERVICE | {RESOURCE}:
-            version = body['operation_version']
-            if (key, version) not in versions:
-                continue
-            # Keep conflicting IDs on the same registered version. Grouping
-            # by the reported ID would silently discard the conflicting edge.
-            identity = key, version, versions[key, version]['token']
+            targets = {by_token.get((key, body['operation_id'])),
+                       by_version.get((key, body['operation_version']))}
         else:
             continue
-        if identity in checks and stamp < last[identity]:
-            fact = read_observation(identity[0], inputs['sources'], True, ref, entry['source_id'],
+        targets = {identity for identity in targets if identity is not None and stamp < last[identity]}
+        if targets:
+            fact = read_observation(key, inputs['sources'], True, ref, entry['source_id'],
                                     body, stamp, measured_work=True)
-            events[identity].append((stamp, fact))
+            for identity in targets:
+                events[identity].append((stamp, fact))
 
     lost = set()
     for identity, cutoffs in checks.items():
@@ -261,7 +263,7 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
         queue = TaskWorkSnapshots()
         key, version, token = identity
         start = predictions[first]['operation_binding']['asof_ns']
-        token_changed = False
+        binding_changed = False
         # A partial cut can establish a new call or page. Its later omission
         # cannot conceal it. Compare each use with its own original support.
         received = {}
@@ -273,8 +275,8 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
                     if fact.census.complete or fact.census.items:
                         queue.receive(fact)
                     continue
-                if fact.work_token != token:
-                    token_changed = True
+                if fact.work_token != token or fact.execution_version != version:
+                    binding_changed = True
                     continue
                 if fact.kind in (ORDERS, ANCHORS):
                     rows = tuple(r for r in fact.frame.rows if r[0] == invocation)
@@ -284,7 +286,7 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
                 if fact.kind in CALL_FRAMES:
                     observed[fact.kind].update(ref for ref, _ in fact.frame.rows)
                 history.receive(fact)
-            if (token_changed or history.conflicts or version in history.uncertain_versions
+            if (binding_changed or history.conflicts or version in history.uncertain_versions
                     or queue.conflict_ids or token in queue.retired):
                 lost.update(cutoffs[now])
                 continue
