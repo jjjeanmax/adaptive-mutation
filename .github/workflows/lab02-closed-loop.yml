@@ -4,6 +4,9 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/posting46/**"
+      - "analyses/article_chain_20261221/outside_outcomes/recipient46/**"
+      - "analyses/article_chain_20261221/outside_outcomes/offer46/**"
       - "analyses/article_chain_20261221/write45/**"
       - "analyses/article_chain_20261221/pool45/**"
       - "analyses/article_chain_20261221/handoff44/**"
@@ -44,6 +47,9 @@ on:
     paths:
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
       - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
+      - "analyses/article_chain_20261221/posting46/**"
+      - "analyses/article_chain_20261221/outside_outcomes/recipient46/**"
+      - "analyses/article_chain_20261221/outside_outcomes/offer46/**"
       - "analyses/article_chain_20261221/write45/**"
       - "analyses/article_chain_20261221/pool45/**"
       - "analyses/article_chain_20261221/handoff44/**"
@@ -222,6 +228,17 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Compare original obligations with reservations and committed outcomes
+        run: |
+          cd ../posting46
+          python -B -S -m unittest test_independent test_observer46
+          python -B -S replay46.py
+          cd ../outside_outcomes/recipient46
+          python -B -S -m unittest discover
+          python -B -S recipient46.py
+          cd ../offer46
+          python -B -S -m unittest discover
+          python -B -S offer.py
       - name: Verify the five byte positions for both shared file trials
         run: |
           cd ../write45
