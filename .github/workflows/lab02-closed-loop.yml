@@ -2,6 +2,11 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/mandate52/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real52/**"
+      - "analyses/article_chain_20261221/history_admission51.py"
+      - "analyses/article_chain_20261221/four_steps51.py"
+      - "analyses/article_chain_20261221/*authority_limit51.py"
       - "analyses/article_chain_20261221/authority51/**"
       - "analyses/article_chain_20261221/paired_actions50.py"
       - "analyses/article_chain_20261221/outside_outcomes/real51/**"
@@ -59,6 +64,11 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/mandate52/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real52/**"
+      - "analyses/article_chain_20261221/history_admission51.py"
+      - "analyses/article_chain_20261221/four_steps51.py"
+      - "analyses/article_chain_20261221/*authority_limit51.py"
       - "analyses/article_chain_20261221/authority51/**"
       - "analyses/article_chain_20261221/paired_actions50.py"
       - "analyses/article_chain_20261221/outside_outcomes/real51/**"
@@ -160,6 +170,11 @@ jobs:
           python -B -S compare.py
       - name: Verify the authority and receiver reads before issue and at use
         run: |
+          python -B -S ../four_steps51.py
+          python -B -S ../history_admission51.py
+          (cd .. && python -B -S authority_limit51.py && python -B -S -m unittest test_authority_limit51)
+          (cd ../mandate52 && python -B -S verify52.py && python -B -S -m unittest discover)
+          (cd ../outside_outcomes/real52 && python -B -S audit52.py && python -B -S -m unittest discover)
           python -B -S ../paired_actions50.py
           cd ../authority51
           python -B -S audit.py
