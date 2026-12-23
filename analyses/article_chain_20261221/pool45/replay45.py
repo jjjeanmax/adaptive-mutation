@@ -1,5 +1,6 @@
 """Read the owner and service outcomes only after the two observation streams are closed."""
 from collections import Counter
+import sys
 from contextlib import closing
 import json
 from pathlib import Path
@@ -7,6 +8,8 @@ import sqlite3
 
 from launch45 import pins
 from common45 import AGE, HERE, check, grid, digest, pool, wire
+sys.path.insert(0,str(HERE.parent/'closed_loop'/'sender'))
+from source_history import at_97fc36a
 
 PHASES = list(pool.PHASES)
 
@@ -20,7 +23,7 @@ def dataset(folder, smoke=False):
     def data(name):
         return json.loads((folder/name).read_bytes())
     check(data('prepared.json')=={'mode':'smoke' if smoke else 'full','grid':index['grid.json']})
-    check(data('code.json')=={name:digest(raw) for name,raw in pins().items()})
+    check(data('code.json')=={name:digest(raw) for name,raw in at_97fc36a(pins()).items()})
     design = data('grid.json')
     def key(spec):
         return spec['j'],spec['fault'],tuple(spec['mismatch']),tuple(spec['reuse'])

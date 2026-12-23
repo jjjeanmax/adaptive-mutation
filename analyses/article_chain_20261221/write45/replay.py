@@ -8,6 +8,8 @@ from common45 import AGE
 sys.path.insert(0,str(HERE))
 from design import grid
 from witness import marker, observe, NAMES
+sys.path.insert(0,str(HERE.parent/'closed_loop'/'sender'))
+from source_history import at_97fc36a
 
 
 def replay(folder):
@@ -17,7 +19,7 @@ def replay(folder):
     index = json.loads(raw('index.json'))
     check(set(index)==set(OUTPUT)|{'prepared.json','code.json'})
     check(all(digest(raw(name))==pin for name,pin in index.items()))
-    check(json.loads(raw('code.json'))=={n:digest(r) for n,r in pins().items()})
+    check(json.loads(raw('code.json'))=={n:digest(r) for n,r in at_97fc36a(pins()).items()})
     check(json.loads(raw('prepared.json'))==dict(mode='full',grid=index['grid.json']))
     design = json.loads(raw('grid.json'))
     check(Counter(map(tuple,design))==Counter(map(tuple,grid())))

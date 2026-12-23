@@ -73,7 +73,7 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
 
 class OperationGateTests(unittest.TestCase):
     def trial(self, profile, *, repeat=1, demand=1, wrong=False, missing_first=False, in_transit=False,
-              shared=None, last_exit=None):
+              shared=None, last_exit=None, last_edge=None):
         trial = test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)
         case = trial.cohort()
@@ -95,7 +95,13 @@ class OperationGateTests(unittest.TestCase):
                 obs = v.TaskPhaseObserver((*binding, 'second'), case.sources, measured_work=True)
                 body = dict(binding=binding, task_id='second', source_id='queue',
                             kind='task_queue_snapshot', asof_ns=19, complete=True, items=[])
-                _record(case, obs, 'last-exit', 'queue', body, available=last_exit)
+                if last_edge:
+                    stream = v.linked(v.flow.stream('q5', 2, key=(*binding, 'second')))
+                    body = dict(v.find(stream,last_edge),asof_ns=19,complete=False)
+                    extra = (dict(job='other-job',sent_ns=18,exclusive=False) if last_edge=='dispatch'
+                             else dict(process='other-process',started_ns=18,isolated=False))
+                    body['items'][0].update(root='other-root',**extra)
+                _record(case, obs, 'last-exit', last_edge or 'queue', body, available=last_exit)
             # One ordinary lookup and two ordinary storage operations.
             _enroll(case, 'control', 'normal', ('q3', 'q5', 'q5'), repeat, wrong)
             case.attach_digests()
@@ -112,6 +118,17 @@ class OperationGateTests(unittest.TestCase):
         trial.owner = trial.read('cohort_attestation.json')
         trial.index['plan_sha256'] = trial.owner['plan_sha256']
         return trial
+
+    def test_partial_origin_conflict_before_last_receipt(self):
+        for src in ('dispatch','process'):
+            for at in (20,21,22):
+                with self.subTest(source=src, available_ns=at):
+                    result = self.trial(gate.OPERATION_PROFILE,last_exit=at,last_edge=src).score()
+                    self.assertEqual(result['receipt_work']['per_phase']['q5']['outcomes'],
+                                     {'changed_support' if at<21 else 'outside_capture':1})
+                    self.assertEqual(result['status'],'not_evaluable' if at<21 else
+                                     'observed_cohort_meets_criteria')
+                    self.assertEqual(result['operation_validation']['work_disagreements'],int(at<21))
 
     def test_final_receipt_checks_strict_prefix_even_outside_capture(self):
         for at in (20, 21, 22):

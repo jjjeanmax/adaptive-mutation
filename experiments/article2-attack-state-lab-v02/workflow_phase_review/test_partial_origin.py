@@ -19,6 +19,28 @@ def partial(batch, source):
 
 
 class PartialOriginTests(unittest.TestCase):
+    def test_later_positive_edge_must_fit_the_same_version_in_either_arrival_order(self):
+        for (src, ident), phase, reverse in product(EDGES,PHASES,(False,True)):
+            batch = sample(phase)
+            extra = partial(batch,src)
+            body = extra['body']
+            body['asof_ns'] = 8
+            field = 'sent_ns' if src=='dispatch' else 'started_ns'
+            body['items'][0].update({ident:'second-instance','root':'second-root',field:8})
+            later = deepcopy(extra)
+            later['evidence_id'] += '-empty'
+            later['body'].update(asof_ns=9,items=[])
+            with self.subTest(phase=phase,source=src,reverse=reverse):
+                obs = TaskPhaseObserver(KEY,SOURCES,measured_work=True)
+                feed(obs,[extra]+batch if reverse else batch+[extra],9)
+                feed(obs,[later],9)
+                result = obs.decide(10)
+                self.assertEqual(result['reason'],'conflicting_service_scope')
+                self.assertEqual(result['phases'],list(PHASES))
+                self.assertIn(extra['evidence_id'],result['evidence_ids'])
+                self.assertIn(next(r['evidence_id'] for r in batch if r['source_id']==src),
+                              result['evidence_ids'])
+
     def check_reuse(self, identity):
         for (src, ident), phase, delayed in product(EDGES, PHASES, (False, True)):
             field = 'root' if identity == 'root' else ident

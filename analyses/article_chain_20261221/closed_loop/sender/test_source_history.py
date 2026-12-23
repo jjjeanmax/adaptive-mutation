@@ -7,6 +7,20 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_partial_origin_fix_preserves_worker_and_recipient_archives(self):
+        source = {name:(h.LAB/name).read_bytes().replace(b'\r\n',b'\n') for name in h.ORIGIN}
+        self.assertEqual(set(source),{'workflow_phase_review/task_service.py'})
+        name, = source
+        prior = h.at_97fc36a(source)[name]
+        self.assertNotEqual(prior,source[name])
+        for folder in ('pool45/observed','pool45/observed_mtd','write45/internal','write45/mtd'):
+            manifest = json.loads((h.HERE.parents[1]/folder/'code.json').read_bytes())
+            self.assertEqual(sha256(prior).hexdigest(),manifest[name])
+        with patch.dict(h.ORIGIN[name],edits=[]), self.assertRaises(ValueError):
+            h.at_97fc36a(source)
+        with self.assertRaises(ValueError):
+            h.at_97fc36a({name:source[name]+b' '})
+
     def test_scoped_operation_checks_preserve_producer_bytes(self):
         source = {name:(h.LAB/name).read_bytes().replace(b'\r\n',b'\n') for name in h.SCOPE}
         self.assertEqual(len(source),4)

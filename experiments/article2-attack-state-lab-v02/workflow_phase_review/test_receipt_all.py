@@ -8,6 +8,33 @@ from .receipt_work import _at_receipt, _origin
 
 
 class AllPhaseReceiptTests(unittest.TestCase):
+    def test_partial_second_origin_disproves_exclusivity_in_each_phase(self):
+        from .test_task_cohort import paired
+        for phase in v.PHASES:
+            for src in ('dispatch','process'):
+                for mode in ('empty','same','different','withdrawn'):
+                    initial,refresh = cuts.cuts(phase)
+                    edge = v.find(refresh,src)
+                    edge['complete'] = False
+                    if mode=='empty':
+                        edge['items'].clear()
+                    if mode in ('different','withdrawn'):
+                        change = (dict(job='other-job',sent_ns=10,exclusive=False) if src=='dispatch'
+                                  else dict(process='other-process',started_ns=10,isolated=False))
+                        if mode=='withdrawn':
+                            change.pop('job' if src=='dispatch' else 'process')
+                        else:
+                            change['root'] = 'another-invocation'
+                        edge['items'][0].update(change)
+                    with self.subTest(phase=phase, source=src, variant=mode):
+                        result = cuts.audit_report(initial,refresh,[(paired('q0'),9)],
+                                                   check_service_conflicts=True)
+                        disputed = mode in ('different','withdrawn')
+                        reason = 'changed_support' if disputed else 'unverified_snapshot'
+                        self.assertEqual(result['outcomes'],{reason:1})
+                        self.assertEqual(result['observed_disagreements'],int(disputed))
+                        self.assertEqual(result['supported_at_tick'],1)
+
     def test_page_and_queue_both_arriving_after_the_decision(self):
         for phase in ('q0','q3','q5'):
             initial,fresh = cuts.cuts(phase,extend=True)

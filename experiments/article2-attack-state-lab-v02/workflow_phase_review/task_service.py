@@ -336,10 +336,16 @@ class ServiceFrames:
             rows = dict(item.frame.rows)
             cuts = self.registers.setdefault((version,item.kind), {})
             timestamp = 1 if item.kind in lineage.PARENTS else 0
+            # The dispatch and process instance of a single version are fixed.
+            # A partial cut may omit them but cannot add a second invocation
+            # even if it reports an edge that started after the complete cut.
+            fixed = item.kind in (lineage.DISPATCH, lineage.RUNTIME)
             for other, (history, complete, ref) in cuts.items():
-                if ((complete and any(v[timestamp] <= other and history.get(k) != v for k,v in rows.items()))
+                if ((complete and any((fixed or v[timestamp] <= other) and history.get(k) != v
+                                      for k,v in rows.items()))
                         or (item.frame.complete and any(
-                            v[timestamp] <= stamp and rows.get(k) != v for k,v in history.items()))):
+                            (fixed or v[timestamp] <= stamp) and rows.get(k) != v
+                            for k,v in history.items()))):
                     self.conflicts.update((ref, item.evidence_id))
             cuts[stamp] = rows, item.frame.complete, item.evidence_id
         if item.kind in SECONDARY_INPUTS or item.kind == lineage.AUDIT:
