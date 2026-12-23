@@ -2,6 +2,7 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/allowed68/**"
       - "analyses/article_chain_20261221/outside_outcomes/reuse68/**"
       - "analyses/article_chain_20261221/commitment68/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_reservation.py"
@@ -28,6 +29,10 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/allowed68/**"
+      - "analyses/article_chain_20261221/commitment68/**"
+      - "analyses/article_chain_20261221/outside_outcomes/reuse68/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_reservation.py"
       - "analyses/article_chain_20261221/prepared67/**"
       - "analyses/article_chain_20261221/PREPARATION67.md"
       - "analyses/article_chain_20261221/outside_outcomes/soc67/**"
@@ -77,6 +82,8 @@ jobs:
         run: |
           python -B -S -m unittest discover -s commitment68
           python -B -S commitment68/audit68.py
+          python -B -S -m unittest discover -s allowed68
+          python -B -S allowed68/verify68.py
           python -B -S -m unittest discover -s response67
           python -B -S response67/audit67.py
           python -B -S recount67.py --mode smoke
