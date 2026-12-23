@@ -285,7 +285,16 @@ class AllPhaseReceiptTests(unittest.TestCase):
                 new = self.report(phase)
                 self.assertEqual(new['status'], 'not_evaluable')
                 self.assertEqual(new['missing'], ['operations:work_changed_before_receipt'])
-                self.assertEqual(new['per_phase'], old['per_phase'])
+                for other in v.PHASES:
+                    prior = old['per_phase'][other]
+                    actual = new['per_phase'][other]
+                    if other != phase:
+                        self.assertEqual(actual, prior)
+                        continue
+                    for arm in ('context','combined'):
+                        changed = {k for k in prior[arm] if prior[arm][k] != actual[arm][k]}
+                        expected = {'current_correct_count_bounds','current_correct_fraction_bounds'}
+                        self.assertEqual(changed, expected if phase=='q0' or arm=='combined' else set())
                 self.assertEqual(new['receipt_work'], old['receipt_work'])
                 audit = new['operation_validation']
                 self.assertEqual(audit['work_disagreements'], 1)

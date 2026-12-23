@@ -26,8 +26,11 @@ class OperationAudit:
     All units are fixed from the registration history and grid *before* seeing
     the outcomes. A missing first prediction cannot promote a later receipt.
     """
-    def __init__(self, controls, roster, annotated, membership, groups):
+    def __init__(self, controls, roster, annotated, membership, groups, *, withheld=()):
         self.missing, self.failed, self.unresolved = set(), set(), set()
+        # A sealed /10 receiver has at most one paired envelope per task/tick.
+        # Singletons in both branches therefore share the same receipt check.
+        self.withheld = frozenset(withheld)
         self.pending = {}
         self.timeline = {}
         self.membership = membership
@@ -99,7 +102,11 @@ class OperationAudit:
                                             claim['context_sha256']):
             return 'unverified'
         expiry = starts[i+1] if i+1 < len(starts) else end
-        return 'expired' if any(t is not None and t >= expiry for t in (tick, issued, received)) else 'active'
+        if any(t is not None and t >= expiry for t in (tick, issued, received)):
+            return 'expired'
+        if (key, tick) in self.withheld:
+            return 'unverified'
+        return 'active'
 
     def current(self, key, tick, row, issued, received):
         return self._status(key, tick, row, issued, received) == 'active'

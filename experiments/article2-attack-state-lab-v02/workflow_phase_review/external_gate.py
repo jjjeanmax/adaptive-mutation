@@ -451,7 +451,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             all(k in ('autonomous_incident', 'ordinary_control', 'unverified') for k in groups.values()),
             'group provenance does not cover the original enrollment')
     archive = load_archive(folder, manifest_sha, verify_document_index=sealed)
-    _, raw_roster, records, truth, _ = archive
+    _, raw_roster, records, truth, timing = archive
     roster = roster_index(raw_roster, task_bound=True)
     membership = {binding(row, task_bound=True): row['group_id'] for row in policy['groups']}
     represented_incidents, controls = set(), set()
@@ -530,7 +530,17 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
             (row['start_ns'], row['end_ns'], row['context'], row['phase'], row.get('onset_confirmed', False)))
     # Only the sealed scorer may consult registrations that arrived after a prediction.
     # Share a single operation timeline across tick, group, contrast and transition scores.
-    audit = (OperationAudit(controls_audit, roster, annotated, membership, groups)
+    receiver = (parse(pinned(anchored(folder, 'receiver.json'), receiver_sha))
+                if strict_incidents and receiver_sha else None)
+    # Check receipt-time evidence before any current-correct counter is
+    # incremented. The prediction and raw timing endpoints remain unchanged.
+    withheld = set()
+    if with_lineage and replayed and controls_audit is not None:
+        delivery_endpoint.policy_settings(policy, roster, task_bound=True)
+        extra['receipt_work'] = receipt_work_report(
+            folder, roster, sources, events, records, receiver, policy, truth, timing,
+            check_service_conflicts=plan['profile'] == OPERATION_PROFILE, withheld=withheld)
+    audit = (OperationAudit(controls_audit, roster, annotated, membership, groups, withheld=withheld)
              if replayed and plan['profile'] == OPERATION_PROFILE else None)
     endpoint = delivery_endpoint.score_loaded(folder, manifest_sha, plan['policy_sha256'], receiver_sha,
                                               predictions_sha, archive, operations=audit,
@@ -567,11 +577,7 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     if not transitions:
         missing.append('no_grid_supported_within_task_phase_transition')
     if plan['profile'] in TRANSITION_PROFILES:
-        receiver = parse(pinned(anchored(folder, 'receiver.json'), receiver_sha)) if receiver_sha else None
         if with_lineage and extra.get('control_matching') is not None:
-            extra['receipt_work'] = receipt_work_report(
-                folder, roster, sources, events, records, receiver, policy, truth, endpoint['timing_mode'],
-                check_service_conflicts=audit is not None)
             joint = plan['profile'] in JOINT_PROFILES
             extra['matched_risk'] = audit_matched_controls(
                 controls_audit, annotated, roster, membership, groups, records, truth, policy,

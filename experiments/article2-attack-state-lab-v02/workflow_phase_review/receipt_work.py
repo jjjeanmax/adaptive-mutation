@@ -27,6 +27,10 @@ from .task_support import support_blocks
 
 DISAGREEMENTS = {'task_closed', 'operation_absent', 'operation_changed',
                  'conflicting_work', 'changed_support'}
+# A corrupt prefix or indeterminate owner prevents certification but is
+# not a positive observation of changed work. Keep those counts distinct.
+UNSUPPORTED = {'invalid_input', 'ambiguous_owner', 'ambiguous_root',
+               'ambiguous_instance', 'unsupported_tick'}
 
 
 def _linked_cut(row, facts, token):
@@ -402,12 +406,13 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
 
 
 def receipt_work_report(folder, roster, sources, observations, records, receiver, policy, truth, timing,
-                        *, check_service_conflicts=False):
+                        *, check_service_conflicts=False, withheld=None):
     """Audit issued q3/q5 singletons and, for /10, the other service phases.
 
     The denominator is by prediction, never by label. The original observation
     capture ends strictly before the final scheduled tick. For /10, additional
     sealed observations can refute a delivery beyond that cut, never renew it.
+    The optional /10 set is local to the scorer. Do not export task keys.
     """
     rows = {(binding(row, task_bound=True), row['tick_ns']): row for row in records}
     arrivals = receiver_index(receiver, policy, rows, truth, timing, task_bound=True, strict_stream=True)
@@ -460,11 +465,18 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
     counts = {phase: Counter() for phase in phases}
     outcomes = {phase: Counter() for phase in phases}
     checks = defaultdict(dict)
+
+    def account(key, row, phase, result):
+        outcomes[phase][result] += 1
+        if (check_service_conflicts and withheld is not None
+                and (result in DISAGREEMENTS or result in UNSUPPORTED)):
+            withheld.add((key, row['tick_ns']))
+
     for (key, tick), row in rows.items():
         if len(row['phases']) != 1 or row['phases'][0] not in counts:
             continue
         phase = row['phases'][0]
-        stats, reasons = counts[phase], outcomes[phase]
+        stats = counts[phase]
         stats['issued'] += 1
         received = arrivals.get((key, tick, 'combined'))
         stats['received'] += int(received is not None)
@@ -511,26 +523,28 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
                                          all(t is None or t >= tick for t in invalidators))
         origin, period, count, end = roster[key]
         if received is None:
-            reasons['missing_receipt'] += 1
+            result = 'missing_receipt'
         elif token is None:
-            reasons['unsupported_tick'] += 1
+            result = 'unsupported_tick'
         elif (received > tick + policy['deadline_ns']
               or received >= min(tick + period, end, row['valid_until_ns'])):
-            reasons['expired_delivery'] += 1
+            result = 'expired_delivery'
         elif not check_service_conflicts and received > origin + period * count:
-            reasons['outside_capture'] += 1
+            result = 'outside_capture'
         elif conflict is not None and conflict < received:
-            reasons['ambiguous_root'] += 1
+            result = 'ambiguous_root'
         elif instance_conflict is not None and instance_conflict < received:
-            reasons['ambiguous_instance'] += 1
+            result = 'ambiguous_instance'
         elif owner_conflict is not None and owner_conflict < received:
             # Unknown ordering across clocks cannot demonstrate unique ownership.
-            reasons['ambiguous_owner'] += 1
+            result = 'ambiguous_owner'
         elif ledger_conflict is not None and ledger_conflict < received:
-            reasons['changed_support'] += 1
+            result = 'changed_support'
         else:
             # A timely receipt is strictly before the next tick, hence unique.
             checks[key][received] = (row, phase, token)
+            continue
+        account(key, row, phase, result)
 
     for key, pending in checks.items():
         observer = TaskPhaseObserver(key, sources, measured_work=True)
@@ -545,7 +559,7 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
             invalid = check_service_conflicts and result == 'invalid_input'
             if view['tick_ns'] > origin + period * count and result not in DISAGREEMENTS and not invalid:
                 result = 'outside_capture'
-            outcomes[phase][result] += 1
+            account(key, row, phase, result)
 
     report = {}
     for phase, stats in counts.items():

@@ -168,6 +168,8 @@ class OperationGateTests(unittest.TestCase):
                 receipt = result['receipt_work']['per_phase']['q5']
                 self.assertEqual(receipt['outcomes'], {'invalid_input': 1})
                 self.assertEqual(receipt['supported_at_tick'], 1)
+                self.assertEqual(result['per_phase']['q5']['combined']['current_correct_count_bounds'], [0, 0])
+                self.assertEqual(result['per_phase']['q5']['combined']['timely_correct_count_bounds'], [1, 1])
         previous = self.trial(gate.INCIDENT_PROFILE, last_exit=20, damaged=20).score()
         self.assertEqual(previous['status'], 'observed_cohort_meets_criteria')
         self.assertEqual(previous['receipt_work']['per_phase']['q5']['outcomes'], {'outside_capture': 1})
@@ -364,7 +366,11 @@ class OperationGateTests(unittest.TestCase):
         new = trial.score()
         self.assertEqual(new['status'], 'not_evaluable')
         self.assertIn('operations:work_changed_before_receipt', new['missing'])
-        self.assertEqual(new['per_phase'], old['per_phase'])
+        self.assertEqual(new['per_phase']['q5']['combined']['current_correct_count_bounds'], [0, 0])
+        self.assertEqual(new['per_phase']['q5']['combined']['timely_correct_count_bounds'], [1, 1])
+        for phase in v.PHASES:
+            if phase != 'q5':
+                self.assertEqual(new['per_phase'][phase], old['per_phase'][phase])
         self.assertEqual(new['receipt_work'], old['receipt_work'])
         row = next(r for r in trial.case.rows if r['task_id'] == 'second' and r['tick_ns'] == 10)
         self.assertEqual(row['phases'], ['q5'])
