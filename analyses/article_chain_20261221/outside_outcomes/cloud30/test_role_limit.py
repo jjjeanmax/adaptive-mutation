@@ -75,12 +75,23 @@ class Past(unittest.TestCase):
         changed = past_role.freeze(start + [event(2, 'a', 'attacker')]
                                    + [event(3, 'a', 'attacker')]*3)
         self.assertEqual(changed['patterns'][0][:-2], data['patterns'][1][:-2])
+        self.assertIsNone(changed['after_scoring']['min_gap_seconds'])
+        mixed = past_role.freeze(start + future + [event(5, 'a', 'attacker')])
+        self.assertEqual(mixed['after_scoring']['min_gap_seconds'], 2*86400)
+        self.assertEqual(mixed['after_scoring']['mixed_both_periods'], 1)
 
     def test_aggregate(self):
         raw = json.loads(past_role.SNAPSHOT.read_text(encoding="utf-8"))
         table = past_role.evaluate(raw)
         self.assertEqual(raw['train'], [3714, 261])
         self.assertEqual(table['all']['totals'], [51, 630])
+        check = raw['after_scoring']
+        self.assertEqual((check['test_groups'], check['previously_mixed'],
+                          check['mixed_in_test'], check['mixed_both_periods']), (77, 6, 1, 0))
+        self.assertEqual(check['min_gap_seconds'], 76515)
+        self.assertEqual(set(check['mixed_test_scores']), set(past_role.RULES))
+        for scores in check['mixed_test_scores'].values():
+            self.assertEqual(scores, [[3, 0, 0], [0, 3, 0]])
         self.assertEqual(table['shared_in_past']['totals'], [7, 79])
         self.assertEqual(table['all']['scores']['history'][1], [108, 228, 294])
         for batch in table.values():

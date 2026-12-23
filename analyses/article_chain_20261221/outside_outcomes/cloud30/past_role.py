@@ -26,6 +26,22 @@ def answers(counts):
     return [predict(key) for key in counts] + [predict(key, True) for key in counts[1:]]
 
 
+def support(groups):
+    """Post hoc diagnostic. Never use follow-up labels for table lookup or fitting."""
+    earlier = {key for key, rows in groups.items() if rows[0][0]}
+    mixed = {key for key, rows in groups.items() if len({r[2] for r in rows}) == 2}
+    scores = {rule: [[0]*3 for _ in ROLES] for rule in RULES}
+    gaps = []
+    for key in mixed:
+        for _, pred, y, t in groups[key]:
+            for rule, p in zip(RULES, pred):
+                scores[rule][y][BOTH if p == BOTH else int(p != y)] += 1
+            gaps.append(min(abs(t-u) for _, _, role, u in groups[key] if role != y))
+    return dict(test_groups=len(groups), previously_mixed=len(earlier),
+                mixed_in_test=len(mixed), mixed_both_periods=len(earlier & mixed),
+                min_gap_seconds=min(gaps, default=None), mixed_test_scores=scores)
+
+
 def freeze(records):
     tables = [defaultdict(lambda: [0, 0]) for _ in range(3)]
     def day(item):
@@ -33,6 +49,7 @@ def freeze(records):
     days = 0
     cut = None
     patterns = Counter()
+    diagnostics = defaultdict(list)
     for current, daily in groupby(records, day):
         days += 1
         for stamp, keys, role in daily:
@@ -47,12 +64,14 @@ def freeze(records):
                 overlap = int(all(counts[1]))
                 status = [int(sum(pair) == 0) for pair in counts[1:]]
                 patterns[(overlap, *status, *choices, ROLES.index(role))] += 1
+                diagnostics[keys[1]].append((overlap, choices, ROLES.index(role), stamp))
         if cut is None and min(tables[0][()]) >= 20:
             cut = days
     require(cut is not None and patterns, 'insufficient follow-up')
     return dict(train_days_with_records=cut, test_days_with_records=days-cut,
                 train=list(tables[0][()]),
                 overlap_groups=sum(all(pair) for pair in tables[1].values()),
+                after_scoring=support(diagnostics),
                 patterns=[[*key, n] for key, n in sorted(patterns.items())])
 
 
@@ -100,3 +119,4 @@ if __name__ == '__main__':
     if cli.parse_args().online:
         require(raw == freeze(stream(read(aws.URL, aws.SIZE, aws.SHA256))), 'replay changed')
     print(json.dumps(evaluate(raw)))
+    print(json.dumps(raw['after_scoring']))
