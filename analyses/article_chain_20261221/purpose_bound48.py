@@ -97,6 +97,29 @@ def transfer(first,second,augmented):
     return dict(result)
 
 
+def paired_completion():
+    """Split the 16 changed outcomes by joint completion, independently of the observer."""
+    data=receiver_check.raw(run.BASE)
+    def cells(first,second):
+        counts=Counter()
+        for i,c,extra in data[first]:
+            if extra:
+                continue
+            labels=[]
+            for arm in (first,second):
+                ordinary,additional=[data[arm][i,c,e] for e in (False,True)]
+                previous.a.check(ordinary[1] and additional[1])
+                labels.append(str(int(ordinary[0]))+str(int(additional[0])))
+            counts['->'.join(labels)]+=1
+        return dict(counts)
+    phases=cells('phase','ledger_phase')
+    direct=cells('observable','ledger_direct')
+    previous.a.check(phases==direct and sum(phases.values())==160)
+    previous.a.check(phases=={'11->11':120,'00->11':3,'01->11':6,
+                              '01->01':5,'10->10':22,'10->11':4})
+    return phases
+
+
 def report():
     first=extract(audit.OBS,audit)
     second=extract(compare.OBS,run)
@@ -108,6 +131,7 @@ def report():
             first_to_second=transfer(first,second,mode))
     previous.a.check(out['base']['first']['with_limit']==out['base']['second']['with_limit']==109)
     previous.a.check([out['ledger'][k]['with_limit'] for k in ('first','second','both')]==[215,234,403])
+    out['second_joint_completion']=paired_completion()
     return out
 
 
