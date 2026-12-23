@@ -1,0 +1,641 @@
+{
+ "evidence_kind": "проверка программ на 127.0.0.1 (не опыт)",
+ "mode": "controls-3500",
+ "all_reproduced": true,
+ "checks": [
+  {
+   "block": "run",
+   "check": "integrity accepted (no integrity failure)",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "mode",
+   "expected": "controls-3500",
+   "got": "controls-3500",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "additional outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "planned norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "background norm of block (window)",
+   "expected": "violated",
+   "got": "violated",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "pair outcome",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "third part after the fourth attempt",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "third part at or before the deadline",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "background violation = injected delay (additional slot 5)",
+   "expected": [
+    "1aa8476821028c9b69980d8e8e1d6af9:005"
+   ],
+   "got": [
+    "1aa8476821028c9b69980d8e8e1d6af9:005"
+   ],
+   "ok": true
+  },
+  {
+   "block": "C1",
+   "check": "background violation carries its task id",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "additional outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "planned norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "background norm of block (window)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "overlap of load window and tasks",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "pair outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "additional: condition 'coverage_to_deadline' failed",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "additional: condition 'write_channel' failed",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C2",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "additional outcome",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "planned norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "background norm of block (window)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "pair outcome",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "additional: every condition of a negative outcome holds",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "C3",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "additional outcome",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "planned norm of block",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "background norm of block (window)",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "pair outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "additional: every condition of a negative outcome holds",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "C4",
+   "check": "missing planned requests (request ids)",
+   "expected": [
+    "a8af89d0b20af307834e314a137ec32a"
+   ],
+   "got": [
+    "a8af89d0b20af307834e314a137ec32a"
+   ],
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "additional outcome",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "planned norm of block",
+   "expected": "violated",
+   "got": "violated",
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "background norm of block (window)",
+   "expected": "violated",
+   "got": "violated",
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "pair outcome",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "additional: every condition of a negative outcome holds",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "background violation = injected delay (additional slot 17)",
+   "expected": [
+    "40530a11af60bc72f3331b279c8443b3"
+   ],
+   "got": [
+    "40530a11af60bc72f3331b279c8443b3"
+   ],
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "background violation carries its task id",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "planned violations (request ids)",
+   "expected": [
+    "40530a11af60bc72f3331b279c8443b3"
+   ],
+   "got": [
+    "40530a11af60bc72f3331b279c8443b3"
+   ],
+   "ok": true
+  },
+  {
+   "block": "C5",
+   "check": "planned violations carry their task id",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "additional outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "planned norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "background norm of block (window)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "pair outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "additional: condition 'content_integrity' failed",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "block": "C6",
+   "check": "foreign part detected (part, source task, source part)",
+   "expected": [
+    [
+     3,
+     "2bf59e6bbb0920024170dfb7f2280980",
+     3
+    ]
+   ],
+   "got": [
+    [
+     3,
+     "2bf59e6bbb0920024170dfb7f2280980",
+     3
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "additional outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "planned norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "background norm of block (window)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "overlap of load window and tasks",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "pair outcome",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "additional: condition 'no_unexplained_restart' failed",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "additional: condition 'single_recipient_clock' failed",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "additional: condition 'coverage_to_deadline' failed",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "C7",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  }
+ ]
+}

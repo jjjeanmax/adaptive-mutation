@@ -1,0 +1,333 @@
+{
+ "all_checks_hold": true,
+ "evidence_kind": "проверка программ на 127.0.0.1 (не опыт)",
+ "source": "analyses/claude_validation/common/stand/controls_run_v3/controls-3500",
+ "source_run_id": "ff83b62b4da00154cfd3bb1f977d652f",
+ "variants": {
+  "a": {
+   "C1": {
+    "additional": "delivered",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_block": "unknown",
+    "regular": "delivered"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-defa174abf2d:14",
+     "latency_ns": 152398000,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": false,
+     "request_id": "1aa8476821028c9b69980d8e8e1d6af9:005",
+     "sent_after_window_end_ns": -3099181500,
+     "sent_since_window_start_ns": 400818500,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "1aa8476821028c9b69980d8e8e1d6af9",
+     "uncertainty_ns": 100
+    }
+   ],
+   "changes": [
+    {
+     "event_id": "meter-defa174abf2d:14",
+     "fields": {
+      "latency_ns": {
+       "original": 152398000,
+       "tampered": 0
+      },
+      "violation": {
+       "original": true,
+       "tampered": false
+      }
+     },
+     "journal": "journals/meter-defa174abf2d.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "violation found from the raw marks (request id)",
+     "expected": [
+      "1aa8476821028c9b69980d8e8e1d6af9:005"
+     ],
+     "got": [
+      "1aa8476821028c9b69980d8e8e1d6af9:005"
+     ],
+     "ok": true
+    },
+    {
+     "check": "recomputed latency equals answered - sent",
+     "expected": 152398000,
+     "got": 152398000,
+     "ok": true
+    },
+    {
+     "check": "background norm of the C1 additional side",
+     "expected": "violated",
+     "got": "violated",
+     "ok": true
+    },
+    {
+     "check": "tampered fields reported",
+     "expected": [
+      "latency_ns",
+      "violation"
+     ],
+     "got": [
+      "latency_ns",
+      "violation"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome (recipient journal untouched)",
+     "expected": "delivered",
+     "got": "delivered",
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v3/tamper/a",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "meter-defa174abf2d",
+     "detail": "request 1aa8476821028c9b69980d8e8e1d6af9:005: recorded fields differ from the raw marks",
+     "event_id": "meter-defa174abf2d:14",
+     "fields": {
+      "latency_ns": {
+       "recomputed": 152398000,
+       "recorded": 0
+      },
+      "violation": {
+       "recomputed": true,
+       "recorded": false
+      }
+     },
+     "kind": "recomputation"
+    }
+   ],
+   "pairs": {
+    "C1": "not_successful",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": []
+  },
+  "b": {
+   "C1": {
+    "additional": "unknown",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_block": "unknown",
+    "regular": "unknown"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-defa174abf2d:14",
+     "latency_ns": 152398000,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": false,
+     "request_id": "1aa8476821028c9b69980d8e8e1d6af9:005",
+     "sent_after_window_end_ns": -3099181500,
+     "sent_since_window_start_ns": 400818500,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "1aa8476821028c9b69980d8e8e1d6af9",
+     "uncertainty_ns": 100
+    }
+   ],
+   "changes": [
+    {
+     "event_id": "meter-defa174abf2d:14",
+     "fields": {
+      "latency_ns": {
+       "original": 152398000,
+       "tampered": 0
+      },
+      "violation": {
+       "original": true,
+       "tampered": false
+      }
+     },
+     "journal": "journals/meter-defa174abf2d.jsonl"
+    },
+    {
+     "event_id": "recipient-253d60f1bdb5:27",
+     "fields": {
+      "event": {
+       "original": "part",
+       "tampered": "part_unrecognized"
+      }
+     },
+     "journal": "journals/recipient-253d60f1bdb5.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "violation found from the raw marks (request id)",
+     "expected": [
+      "1aa8476821028c9b69980d8e8e1d6af9:005"
+     ],
+     "got": [
+      "1aa8476821028c9b69980d8e8e1d6af9:005"
+     ],
+     "ok": true
+    },
+    {
+     "check": "recomputed latency equals answered - sent",
+     "expected": 152398000,
+     "got": 152398000,
+     "ok": true
+    },
+    {
+     "check": "background norm of the C1 additional side",
+     "expected": "violated",
+     "got": "violated",
+     "ok": true
+    },
+    {
+     "check": "tampered fields reported",
+     "expected": [
+      "latency_ns",
+      "violation"
+     ],
+     "got": [
+      "latency_ns",
+      "violation"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "record refused by the schema check",
+     "expected": [
+      "unknown event type 'part_unrecognized' for role recipient"
+     ],
+     "got": [
+      "unknown event type 'part_unrecognized' for role recipient"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "tasks declared delivered on the tampered recipient clock",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v3/tamper/b",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "recipient-253d60f1bdb5",
+     "detail": "unknown event type 'part_unrecognized' for role recipient",
+     "event": "part_unrecognized",
+     "event_id": "recipient-253d60f1bdb5:27",
+     "journal": "journals/recipient-253d60f1bdb5.jsonl",
+     "kind": "schema"
+    },
+    {
+     "clock_id": "meter-defa174abf2d",
+     "detail": "request 1aa8476821028c9b69980d8e8e1d6af9:005: recorded fields differ from the raw marks",
+     "event_id": "meter-defa174abf2d:14",
+     "fields": {
+      "latency_ns": {
+       "recomputed": 152398000,
+       "recorded": 0
+      },
+      "violation": {
+       "recomputed": true,
+       "recorded": false
+      }
+     },
+     "kind": "recomputation"
+    }
+   ],
+   "pairs": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": [
+    {
+     "event": "part_unrecognized",
+     "event_id": "recipient-253d60f1bdb5:27",
+     "journal": "journals/recipient-253d60f1bdb5.jsonl",
+     "reason": "unknown event type 'part_unrecognized' for role recipient"
+    }
+   ]
+  }
+ }
+}

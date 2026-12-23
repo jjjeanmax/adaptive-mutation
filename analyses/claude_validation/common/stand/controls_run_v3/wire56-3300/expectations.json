@@ -1,0 +1,97 @@
+{
+ "evidence_kind": "проверка программ на 127.0.0.1 (не опыт)",
+ "mode": "wire56-3300",
+ "all_reproduced": true,
+ "checks": [
+  {
+   "block": "run",
+   "check": "integrity accepted (no integrity failure)",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "mode",
+   "expected": "wire56-3300",
+   "got": "wire56-3300",
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "regular outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "additional outcome",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "planned norm of block",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "background norm of block (window)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "overlap of load window and tasks",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "pair outcome",
+   "expected": "success",
+   "got": "success",
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "meter ready before both opens",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "sends outside the window kept apart (one per task)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "additional: every condition of a negative outcome holds",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "W1",
+   "check": "additional: matching parts",
+   "expected": [
+    1,
+    2
+   ],
+   "got": [
+    1,
+    2
+   ],
+   "ok": true
+  }
+ ]
+}

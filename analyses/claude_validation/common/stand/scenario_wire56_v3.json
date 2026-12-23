@@ -1,0 +1,26 @@
+{
+ "scenario_id": "stand-wire56-v3",
+ "mode": "wire56-3300",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "probe_late_tick": 32,
+ "note": "one block built from the three lines printed by Codex's wire56.py (given with --wire56-messages); the coordinator assigns the two tasks of the block message to the sides at random and sends the two open lines in an order drawn independently; both are recorded only in its own journal",
+ "blocks": [
+  {
+   "control": "W1",
+   "note": "the regular task sends three parts, the additional task two; the leases of the open lines are current",
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "held",
+                "background_norm": "held", "overlap": "confirmed", "pair": "success",
+                "additional_parts_matching": [1, 2], "additional_all_conditions_hold": true}
+  }
+ ]
+}
