@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
       - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
       - "analyses/article_chain_20261221/outside_outcomes/actor43/**"
@@ -37,6 +38,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
       - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
       - "analyses/article_chain_20261221/outside_outcomes/actor43/**"
@@ -212,6 +214,11 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Verify the single-use worker and the silent completion loss archive
+        run: |
+          cd ../handoff44
+          python -B -S -m unittest test_lease test_archive
+          python -B -S check.py
       - name: Check external event ordering and paired observation limits offline
         run: |
           cd ../outside_outcomes/dispatch44
