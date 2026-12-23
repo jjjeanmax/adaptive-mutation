@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/screen41/**"
       - "analyses/article_chain_20261221/outside_outcomes/screen40/**"
       - "analyses/article_chain_20261221/outside_outcomes/review39/**"
       - "analyses/article_chain_20261221/outside_outcomes/real38/**"
@@ -29,6 +30,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/screen41/**"
       - "analyses/article_chain_20261221/outside_outcomes/screen40/**"
       - "analyses/article_chain_20261221/outside_outcomes/review39/**"
       - "analyses/article_chain_20261221/outside_outcomes/real38/**"
@@ -196,6 +198,15 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Replay independent recipient calculations against supplier and consumed input
+        run: |
+          cd demand41
+          python -B -S -m unittest test_metrics41 test_demand41 test_archive41
+          python -B -S verify41.py
+          python -B -S effects41.py
+          cd ../../outside_outcomes/screen41
+          python -B -S -m unittest test_screen41
+          python -B -S screen41.py
       - name: Replay independent request measurements and paired controls offline
         run: |
           cd request40
