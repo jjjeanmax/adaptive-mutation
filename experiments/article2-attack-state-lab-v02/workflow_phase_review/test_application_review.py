@@ -108,6 +108,11 @@ class ApplicationTests(unittest.TestCase):
     def test_sealed_withdrawal_between_delivery_and_use(self):
         self.check_sealed_change('second-2-dispatch', {'exclusive': False})
 
+    def test_sealed_loss_of_endpoint_map_at_use(self):
+        for task, phase in [('first', 'q2'), ('second', 'q5'), ('control', 'q0')]:
+            with self.subTest(task=task):
+                self.check_sealed_change(f'{task}-map-2', phase=phase)
+
     def test_sealed_service_change_between_delivery_and_use(self):
         for channel, change in [('client', {'dst':'another'}),
                                 ('service', {'items':['another']}),
@@ -382,6 +387,23 @@ class ApplicationTests(unittest.TestCase):
                     expected = {(task,tick)} if endpoint=='store' else set()
                     self.assertEqual(self.loss((ref,tick,update)), expected)
                     self.assertEqual(self.loss((ref,tick+1,update)), set())
+
+    def test_map_withdrawal_depends_on_cut_endpoint_and_use_time(self):
+        for (key,tick), row in self.rows.items():
+            ref = row['service_evidence']['task_endpoint_boundaries']
+            prior = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            for endpoint in ('store','inside','rim'):
+                with self.subTest(task=key[-1], tick=tick, endpoint=endpoint):
+                    remaining = [e for e in prior['items'] if e['endpoint'] != endpoint]
+                    cut = dict(prior, asof_ns=tick-1, items=remaining)
+                    used = {'store','rim' if row['phases']==['q1'] else 'inside'}
+                    expected = {(key[-1], tick)} if endpoint in used else set()
+                    restore = ref, tick, dict(prior, asof_ns=tick)
+                    self.assertEqual(self.loss((ref,tick,cut), restore), expected)
+                    self.assertEqual(self.loss(restore, (ref,tick,cut)), expected)
+                    self.assertEqual(self.loss((ref,tick,dict(cut,complete=False))),set())
+                    self.assertEqual(self.loss((ref,tick,dict(cut,asof_ns=prior['asof_ns']-1))),set())
+                    self.assertEqual(self.loss((ref,tick+1,cut)),set())
 
     def test_partial_change_for_an_unrelated_ledger_root(self):
         for ref, field in [('second-2-orders', 'ticket'), ('control-2-anchors', 'case_ref')]:
