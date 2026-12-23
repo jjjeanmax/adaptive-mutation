@@ -18,7 +18,7 @@ class OrganizationObserver:
     The line repeats the organization for detection of accidental misrouting.
     Never derive the transport argument from a payload or select a peer by it.
     """
-    def __init__(self, organization, enrollment, clock):
+    def __init__(self, organization, enrollment, clock, *, commitment_policy=None):
         require(type(organization) is str and re.fullmatch('[a-z0-9][a-z0-9_-]{0,62}', organization),
                 'expected canonical organization pseudonym')
         require(type(enrollment) is dict and enrollment.keys() == {'organization_id', 'roster', 'sources'}
@@ -28,7 +28,13 @@ class OrganizationObserver:
         self._sources = deepcopy(enrollment['sources'])
         self._grids = roster_index(enrollment['roster'], task_bound=True)
         require(all(k[4] == clock.domain for k in self._grids), 'foreign clock')
-        self._cohort = task_cohort.Cohort(self._grids, self._sources)
+        if commitment_policy is None:
+            self._cohort = task_cohort.Cohort(self._grids, self._sources)
+            self._decode_events = None
+        else:
+            from .task_commitment import Commitments
+            self._cohort = Commitments(self._grids, self._sources, commitment_policy)
+            self._decode_events = self._cohort.events
         self._registration = Registration(clock)
         self._started = False
 
@@ -48,7 +54,10 @@ class OrganizationObserver:
                     'unbound organization')
             # Decode through the unmodified single-organization input contract.
             line = json.dumps(outer['event'], allow_nan=False)
-            yield from task_cohort.events([(arrived, line)], self._sources)
+            if self._decode_events is None:
+                yield from task_cohort.events([(arrived, line)], self._sources)
+            else:
+                yield from self._decode_events([(arrived, line)])
 
     def observe(self):
         require(not self._started, 'only one consumer per registration')

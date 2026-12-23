@@ -25,6 +25,11 @@ do not certify the cohort. Competing owners of one ID invalidate /10 scoring.
 For the optional consistency check against separate requester and receiver
 records see [Original scope](workflow_phase_review/INTAKE.md). Report it separately.
 
+When a separate beneficiary maintains attempt-specific reservation lines,
+pre-enroll the [receiver commitment check](workflow_phase_review/COMMITMENT.md).
+Test with `python -B -S -m unittest workflow_phase_review.test_task_commitment`.
+This is a diagnostic comparison. Keep the original /10 scores separate.
+
 For conclusions about autonomous incidents, run the separate
 [blind task-interval check](workflow_phase_review/AUTONOMY_REVIEW.md)
 on top of profile /10. This requires evidence from a distinct origin and

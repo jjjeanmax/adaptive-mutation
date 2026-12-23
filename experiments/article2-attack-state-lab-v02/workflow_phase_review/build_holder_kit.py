@@ -26,6 +26,7 @@ task_intake test_task_intake test_intake_peers test_side_records
 task_handoff test_task_handoff test_delegation_roots
 task_enrollment task_checkpoint task_live_object task_pool test_task_pool
 task_organization test_task_organization
+task_reservation task_commitment test_task_commitment
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
@@ -38,6 +39,7 @@ INCIDENT_VALIDATION OPERATION_VALIDATION COHORT_VALIDATION DELEGATION COMMAND
 AUTONOMY_REVIEW
 APPLICATION_REVIEW
 INTAKE
+COMMITMENT
 HANDOFF
 POOL
 """.split()
