@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/transfer42/**"
       - "analyses/article_chain_20261221/outside_outcomes/clock42/**"
       - "analyses/article_chain_20261221/outside_outcomes/paired42/**"
       - "analyses/article_chain_20261221/outside_outcomes/screen41/**"
@@ -32,6 +33,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/transfer42/**"
       - "analyses/article_chain_20261221/outside_outcomes/clock42/**"
       - "analyses/article_chain_20261221/outside_outcomes/paired42/**"
       - "analyses/article_chain_20261221/outside_outcomes/screen41/**"
@@ -281,3 +283,6 @@ jobs:
           python -B -S cloud_check.py
           python -B -S prefix.py
           python -B -S azure.py
+          cd ../transfer42
+          python -B -S -m unittest test_replay
+          python -B -S replay.py
