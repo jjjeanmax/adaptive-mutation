@@ -28,12 +28,29 @@ def restore(dest):
             f.write(value.encode('utf8'))
 
 
+def check_order(folder):
+    # Restricted to this seven-block rehearsal. Reject new event types,
+    # malformed heartbeat rows and impossible durations before scoring.
+    for path in folder.glob('*.jsonl'):
+        for r in map(json.loads,path.read_bytes().splitlines()):
+            if r['role']=='recipient':
+                require(r['event'] in {'start','open','close','heartbeat','probe','part',
+                                       'refusal','renewal','reject'})
+                if r['event']=='heartbeat':
+                    require('hb' in r and 'part' not in r and 'payload_sha256' not in r)
+            if r['role']=='meter' and r['event']=='request':
+                times=[r[k] for k in ('sent_perf_ns','answered_perf_ns','perf_ns')]
+                require(all(type(t) is int and t>=0 for t in times)
+                        and times[0]<=times[1]<=times[2])
+
+
 def check(dest):
     roles=json.loads((dest/'checks.json').read_bytes())
     require(set(roles)=={'recipient','meter','service'} and
             all(r['platform']=='linux' and r['python']=='3.12.3' for r in roles.values())
             and roles['meter']['service_hello']['ok'] is True)
     folder=dest/'controls-remote'
+    check_order(folder/'journals')
     result=recount(folder/'journals',JOURNALS)
     require(set(result)=={f'C{i}' for i in range(1,8)})
     require(sum(v['planned'] for v in result.values())==55 and result['C4']['missing']==1)
