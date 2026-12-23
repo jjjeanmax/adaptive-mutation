@@ -2,6 +2,11 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/stress71/**"
+      - "analyses/article_chain_20261221/outside_outcomes/review71/**"
+      - "analyses/article_chain_20261221/outside_outcomes/soc71/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_prior_activity.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_prior_activity.py"
       - "analyses/article_chain_20261221/scope70.py"
       - "analyses/article_chain_20261221/recount70.*"
       - "analyses/article_chain_20261221/timing70/**"
@@ -40,6 +45,11 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/stress71/**"
+      - "analyses/article_chain_20261221/outside_outcomes/review71/**"
+      - "analyses/article_chain_20261221/outside_outcomes/soc71/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_prior_activity.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_prior_activity.py"
       - "analyses/article_chain_20261221/scope70.py"
       - "analyses/article_chain_20261221/recount70.*"
       - "analyses/article_chain_20261221/timing70/**"
@@ -109,6 +119,10 @@ jobs:
           python -B -S accept70/audit70.py
           python -B -S recount70.py
           python -B -S scope70.py
+          python -B -S stress71/stress.py
+          python -B -S outside_outcomes/review71/window71.py
+          python -B -S -m unittest discover -s outside_outcomes/soc71
+          (cd ../../experiments/article2-attack-state-lab-v02 && python -B -S -m unittest workflow_phase_review.test_task_prior_activity)
           python -B -S timing70/partition.py
           python -B -S timing70/compare70.py
           python -B -S horizon69/check.py
