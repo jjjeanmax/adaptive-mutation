@@ -441,6 +441,7 @@
    },
    "pair_outcome": "success",
    "pair_outcome_before_integrity": "success",
+   "pair_outcome_without_service_checks": "success",
    "planned_missing": [],
    "planned_norm_additional": "held",
    "planned_norm_block": "held",
@@ -448,6 +449,7 @@
    "planned_violations": [],
    "regular": "delivered",
    "run_id": "b0365ae1917a4adf80c6dc9430b444a8",
+   "success_unverified": false,
    "tasks_order": [
     "additional",
     "regular"
@@ -466,7 +468,7 @@
  "recipient_clock_breaks": [],
  "recount_command": "python -X utf8 -B analyses/claude_validation/common/stand/evaluate_v3.py analyses/claude_validation/common/stand/controls_run_v3/wire56-3300",
  "rules": {
-  "acknowledgements": "a client answer with ack_seq must name a valid recipient record on recipient_clock_id of the same task: attempt 200 -> part (same part), attempt 410 -> refusal (same part), renew 200 -> renewal, probe 200 -> probe (same part), status 400/404/409 -> reject; a client answer must name its own earlier send record (send_seq); a meter request answered 'ok' must have a service answer with the same request_id (when service journals are present). A failure taints the journal whose record disagrees (recipient, meter or client)",
+  "acknowledgements": "a client answer with ack_seq must name a valid recipient record on recipient_clock_id of the same task: attempt 200 -> part (same part), attempt 410 -> refusal (same part), renew 200 -> renewal, probe 200 -> probe (same part), status 400/404/409 -> reject; a client answer must name its own earlier send record (send_seq). A failure taints the journal whose record disagrees (recipient, meter or client)",
   "background_norm": "per side, over the window records of the task (planned included): violated if any recomputed class is exceeded; else unknown if journal_integrity fails, the block_open is invalid, the observation is incomplete (no block_open or block_close, window slots not exactly 1..window_slots, a slot scheduled inside the window but sent outside, a gap between block_open, sends and window end with gap + u > 250 ms) or any request is indeterminate; else held",
   "binding": "continuity marks of a task are records on its open's clock after the open that are bound to its run and block: heartbeats whose scope lists [run_id, block], and part, refusal, renewal, probe, open and deadline_covered records of that run and block. marks_bound fails if a heartbeat between the open and the covering mark does not list the task's [run_id, block]",
   "clocks": "intervals are differences of two readings of one clock of one process (one clock_id); readings of different processes are never subtracted or compared. Task time: monotonic readings of the recipient (mono_ns; origin open_mono_ns), u = monotonic resolution of that recipient process. Latency and load window: perf_counter readings of the meter, u = perf_counter resolution of the meter",
@@ -487,9 +489,25 @@
   "recompute": "latency = answered_perf_ns - sent_perf_ns; class = exceeded if status != ok or latency - u > 100 ms, within if latency + u <= 100 ms, else indeterminate; violation = true/false/null for these classes. The recount always uses the recomputed values; a recorded latency_ns, class, violation or latency_uncertainty_ns that differs is an integrity failure",
   "restarts": "a successor start of a recipient clock (previous_clock_id) is explained iff the coordinator recorded restart_planned for that clock before its first role_hello of the successor. For an unexplained successor, negative outcomes (not_delivered) of tasks opened on that clock become unknown (reason code unexplained_successor) unless the break is localised for the task: the coordinator received, after its matched coverage_confirmed of the task, a reply from the same recipient clock (recipient_alive or role_hello) and no record of the task lies on another recipient clock. Records of one task on different recipient clocks give unknown (single_recipient_clock), also after a planned restart. Tasks on other clocks are not affected; recipient_clock_breaks lists per clock the successors, the tasks on the clock and the number of negative outcomes made unknown",
   "schema": "every record of every journal is checked against SCHEMA (common fields, event type known for its role, exact field set, field types); a refused record is never used by any rule and is an integrity failure (in the coordinator journal: the recount is refused)",
+  "service_confirmation": "a meter request answered 'ok' must have exactly one service answer with the same request_id (none or more than one: failure 'service_answer'); with no service journal, or without the journal of a service the coordinator met (role_hello), the meter's 'ok' answers are unconfirmed (failure 'service_journal_missing'). Both taint the meter journal. A pair that is a success only when these two checks are left out has success_unverified = true; its pair_outcome is the outcome with every check",
   "window": "a background send belongs to the load window of its block iff block_open.perf_ns <= sent_perf_ns < block_open.perf_ns + duration_ns, judged on the actual send (meter readings; the window is defined on them). The schedule is checked separately (scheduled_in_window = slot <= window_slots). The record type must follow the actual send (request iff inside); otherwise integrity failure and the record is kept apart. Sends outside the interval are kept as additional records and never enter the window totals: scheduled after the window (the tail slot) and 'planned in window, sent outside window' are listed separately; a planned request sent outside the window makes the planned norm unknown even if its answer was fast. A request sent inside the window counts in the window also if its answer arrives after the window end (the meter observes it until the answer or answer_timeout_ns and writes block_close after it; a request record after block_close is an integrity failure)"
  },
  "run_id": "b0365ae1917a4adf80c6dc9430b444a8",
+ "service_confirmation": {
+  "ok_requests": 68,
+  "ok_requests_confirmed_once": 68,
+  "ok_requests_with_repeated_service_answer": [],
+  "ok_requests_without_service_answer": [],
+  "request_ids_answered_more_than_once": [],
+  "service_journals_met_by_coordinator": [
+   "service-3db9a9b3f21d"
+  ],
+  "service_journals_missing": [],
+  "service_journals_present": [
+   "service-3db9a9b3f21d"
+  ],
+  "status": "each_ok_request_confirmed_once"
+ },
  "stray_records": [],
  "tasks": [
   {

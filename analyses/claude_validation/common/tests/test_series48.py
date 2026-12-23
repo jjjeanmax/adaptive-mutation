@@ -217,5 +217,36 @@ class AlteredCopies(unittest.TestCase):
         self.assertFalse(M.integrity(loaded, before, before)["head_stock_equals_sha256_allocation_json"])
 
 
+class Message01Text(unittest.TestCase):
+    """Message 01 is read from any later Astra.MD whose preamble and message-01 block are unchanged."""
+
+    def setUp(self):
+        self.original = M.message01_file()
+        if self.original is None:
+            self.skipTest("Astra.MD with message 01 is not available (set CV_MAIN_ROOT to a main copy)")
+
+    def _with(self, text):
+        import os
+        from unittest import mock
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        (Path(tmp.name) / "Astra.MD").write_bytes(text.encode("utf-8"))
+        with mock.patch.dict(os.environ, {"CV_MAIN_ROOT": tmp.name}), \
+                mock.patch.object(M.paths, "REPO_ROOT", Path(tmp.name) / "absent"):
+            return M.message01_file()
+
+    def test_later_file_with_messages_on_top(self):
+        head = self.original.index("\n### ") + 1
+        later = (self.original[:head] + "### 24 декабря 2026 года · Claude → Codex · 99\n\nновое сообщение\n\n"
+                 + self.original[head:])
+        self.assertEqual(self._with(later), self.original)
+
+    def test_changed_message_01_is_not_accepted(self):
+        head = self.original.index("\n### ") + 1
+        changed = self.original[:-2] + ("x" if self.original[-2] != "x" else "y") + self.original[-1:]
+        later = changed[:head] + "### 24 декабря 2026 года · Claude → Codex · 99\n\nновое\n\n" + changed[head:]
+        self.assertIsNone(self._with(later))
+
+
 if __name__ == "__main__":
     unittest.main()

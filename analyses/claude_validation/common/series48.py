@@ -969,12 +969,30 @@ def cross_series(loaded: dict) -> dict:
 
 
 # ---------------------------------------------------------------- message 01
-def message01_file() -> Path | None:
+MESSAGE01_HEADER = "### 23 декабря 2026 года · Claude → Codex · 01"
+
+
+def message01_file() -> str | None:
+    """Text of Astra.MD as it was at 9e14daa (sha256 MESSAGE01_SHA256), or None.
+
+    Later messages are added on top of Astra.MD and earlier ones are kept unchanged, so in a later
+    Astra.MD the original is the preamble (text before the first '### ' header) followed by the block
+    from the message-01 header to the end of the file. The reconstruction is accepted only if its
+    bytes have the same sha256 as the original file; the recount then sees the same lines."""
     env = os.environ.get("CV_MAIN_ROOT")
     for root in ([Path(env)] if env else []) + [paths.REPO_ROOT]:
         path = root / "Astra.MD"
-        if path.is_file() and sha256_bytes(path.read_bytes()) == MESSAGE01_SHA256:
-            return path
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if sha256_bytes(data) == MESSAGE01_SHA256:
+            return data.decode("utf-8")
+        head = data.find(b"\n### ")
+        block = data.find(b"\n" + MESSAGE01_HEADER.encode("utf-8") + b"\n")
+        if head >= 0 and block >= 0:
+            original = data[:head + 1] + data[block + 1:]
+            if sha256_bytes(original) == MESSAGE01_SHA256:
+                return original.decode("utf-8")
     return None
 
 
@@ -989,7 +1007,7 @@ def _get(out: dict, path: str):
     return value
 
 
-def message01_entries(out: dict, path: Path | None) -> dict:
+def message01_entries(out: dict, text: str | None) -> dict:
     """Every universal negative sentence of message 01 with its status for ledger48 and disagreement48.
 
     The status is computed from the recount where the sentence is about records; where it rests on
@@ -1354,8 +1372,8 @@ def message01_entries(out: dict, path: Path | None) -> dict:
             affected=False)
 
     found = None
-    if path is not None:
-        lines = path.read_text(encoding="utf-8").split("\n")
+    if text is not None:
+        lines = text.split("\n")
         found = 0
         for entry in entries:
             entry["quote_on_line"] = entry["quote"] in lines[entry["line"] - 1]
@@ -1366,7 +1384,7 @@ def message01_entries(out: dict, path: Path | None) -> dict:
     entries.sort(key=lambda e: (e["line"], e["quote"]))
     return dict(
         file="Astra.MD (revision 9e14daa; byte-identical at c10df67)", sha256=MESSAGE01_SHA256,
-        available=path is not None, evidence_kind=KIND_DOC + " + " + KIND_LOGS,
+        available=text is not None, evidence_kind=KIND_DOC + " + " + KIND_LOGS,
         scope_line=11,
         scope_note="line 11 limits every 'in no series' of message 01 to the 24 series analysed at revision 3e873fd; "
                    "the statuses say what holds when the scope is extended to ledger48 and disagreement48 (c10df67)",
@@ -1403,8 +1421,8 @@ def build() -> dict:
         cross_series=cross_series(loaded),
     )
     out["comparison_json"] = comparison_json_section(results)
-    path = message01_file()
-    out["message01"] = message01_entries(out, path)
+    text = message01_file()
+    out["message01"] = message01_entries(out, text)
     out["astra_numbers"] = dict(
         checked=sum(r["astra"]["compared"] for r in results.values()) + out["comparison_json"]["compared"],
         reproduced=sum(r["astra"]["equal"] for r in results.values()) + out["comparison_json"]["equal"])

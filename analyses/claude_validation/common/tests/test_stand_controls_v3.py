@@ -126,8 +126,11 @@ def classify(lat, u, status="ok"):
 def build(reg=REG, add=TWO_ADD, hb=None, u_r=100, u_m=100, lat=None, status=None, drop_req=(), probes=None,
           close_at=None, scope=None, extra_recipient=(), session_at=3200 * MS, ready_first=True,
           confirm=("regular", "additional"), sent_shift=None, tail_shift=500_000, window_ms=3500,
-          coverage_record=True, mode=MODE):
-    """One block, journals of coordinator, recipient and meter as dict name -> records."""
+          coverage_record=True, mode=MODE, service=True):
+    """One block, journals of coordinator, recipient, meter and (by default) service as dict name -> records.
+
+    The coordinator meets a service (role_hello of service-s), so since the message-30 rule its journal must be
+    present; service=False leaves it out on purpose."""
     lat, status, sent_shift = lat or {}, status or {}, sent_shift or {}
     # recipient
     rec = [(O, "open", {**IDS[s], "operation_type": OPTYPE,
@@ -254,7 +257,10 @@ def build(reg=REG, add=TWO_ADD, hb=None, u_r=100, u_m=100, lat=None, status=None
     co.append(("run_end", {"run_id": RUN, "completed": True}))
     cj = numbered("coordinator", "coordinator-c", [(C0 + i * MS, ev, f) for i, (ev, f) in enumerate(co, 1)], {},
                   mode=mode)
-    return {"coordinator.jsonl": cj, "recipient-r.jsonl": rj, "meter-m.jsonl": mj}
+    j = {"coordinator.jsonl": cj, "recipient-r.jsonl": rj, "meter-m.jsonl": mj}
+    if service:
+        add_service(j)
+    return j
 
 
 def ev(j):
@@ -1110,9 +1116,10 @@ def add_client(j, side="additional"):
 def add_service(j, skip=()):
     rids = [r["request_id"] for r in j["meter-m.jsonl"] if r["event"] in ("request", "request_outside_window")
             and r["request_id"] not in skip]
+    mode = j["meter-m.jsonl"][0].get("mode", MODE)          # the service runs in the mode of the meter
     j["service-s.jsonl"] = numbered("service", "service-s", [(i + 1, "answer", {"request_id": x, "delay_ms": 0,
                                                                                 "held_ns": 1000})
-                                                             for i, x in enumerate(rids)], {})
+                                                             for i, x in enumerate(rids)], {}, mode=mode)
 
 
 class Marks31(unittest.TestCase):
@@ -1247,7 +1254,7 @@ class Marks31(unittest.TestCase):
         self.assertTrue(ev(j)["integrity"]["accepted"])
         add_service(j, skip={RQ["regular"][1]})
         res = ev(j)
-        self.assertEqual(kinds(res), ["acknowledgement"])
+        self.assertEqual(kinds(res), ["service_answer"])
         self.assertEqual(pair(res)["planned_norm_block"], "unknown")
 
 
@@ -1469,8 +1476,10 @@ class Placement31(unittest.TestCase):
         rs["placement"] = {"deployment": "remote", "hosts": labels}
         node_labels = node_labels or labels
         j["coordinator.jsonl"][0]["host_label"] = labels["coordinator"]
-        for name, role in (("recipient-r.jsonl", "recipient"), ("meter-m.jsonl", "meter")):
-            j[name][0]["host_label"] = node_labels[role]
+        for name, role in (("recipient-r.jsonl", "recipient"), ("meter-m.jsonl", "meter"),
+                           ("service-s.jsonl", "service")):
+            if name in j:
+                j[name][0]["host_label"] = node_labels[role]
         for r in j["coordinator.jsonl"]:
             if r["event"] == "role_hello":
                 r["host_label"] = labels[r["node_role"]]
@@ -1700,6 +1709,224 @@ class ProcessesV31(unittest.TestCase):
             ev_ = json.loads((out / "evaluation.json").read_text(encoding="utf-8"))
             self.assertEqual({p["control"]: (p["planned_norm_block"], p["pair_outcome"]) for p in ev_["pairs"]},
                              {"S1": ("unknown", "unknown"), "S2": ("held", "success")})
+
+
+class Message30(unittest.TestCase):
+    """Codex message 30: three changes to a copy of the stored W1 journals must not keep a success."""
+
+    W1 = STAND / "controls_run_v3" / "wire56-3300"
+
+    def setUp(self):
+        if not (self.W1 / "evaluation.json").is_file():
+            self.skipTest("stand/controls_run_v3/wire56-3300 is not present")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.copy = Path(self.tmp.name) / "w1"
+        (self.copy / "journals").mkdir(parents=True)
+        for f in (self.W1 / "journals").iterdir():
+            (self.copy / "journals" / f.name).write_bytes(f.read_bytes())
+        for name in ("scenario.json", "wire56_messages.jsonl", "expectations.json"):
+            if (self.W1 / name).is_file():
+                (self.copy / name).write_bytes((self.W1 / name).read_bytes())
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _edit_seq_49(self, change):
+        """The record Codex changed in his copy of W1 (meter seq=49, slot 24) has the same place in this W1:
+        meter seq 49, req_seq 24, planned_order 4."""
+        meter = next((self.copy / "journals").glob("meter-*.jsonl"))
+        rows = [json.loads(x) for x in meter.read_text(encoding="utf-8").splitlines()]
+        hit = [r for r in rows if r["seq"] == 49]
+        self.assertEqual([(r["event"], r["req_seq"], r["planned_order"]) for r in hit], [("request", 24, 4)])
+        change(hit[0])
+        meter.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+                                 for r in rows), encoding="utf-8", newline="\n")
+
+    def _evaluate(self):
+        out = Path(self.tmp.name) / "ev.json"
+        r = subprocess.run(PY + [str(STAND / "evaluate_v3.py"), str(self.copy), "--out", str(out)],
+                           capture_output=True, text=True, encoding="utf-8")
+        return r.returncode, json.loads(out.read_text(encoding="utf-8"))
+
+    def test_baseline_copy_is_a_success(self):
+        code, res = self._evaluate()
+        self.assertEqual((code, res["integrity"]["accepted"]), (0, True))
+        self.assertEqual([p["pair_outcome"] for p in res["pairs"]], ["success"])
+
+    def test_answer_after_the_record_write(self):
+        def change(r):
+            r["answered_perf_ns"] = r["perf_ns"] + 1
+            r["latency_ns"] = r["answered_perf_ns"] - r["sent_perf_ns"]
+        self._edit_seq_49(change)
+        code, res = self._evaluate()
+        self.assertEqual((code, res["integrity"]["accepted"]), (3, False))
+        self.assertNotIn("success", [p["pair_outcome"] for p in res["pairs"]])
+
+    def test_negative_wall_clock_mark(self):
+        self._edit_seq_49(lambda r: r.__setitem__("wall_utc_ns", -1))
+        code, res = self._evaluate()
+        self.assertEqual((code, res["integrity"]["accepted"]), (3, False))
+        self.assertNotIn("success", [p["pair_outcome"] for p in res["pairs"]])
+
+    def test_missing_service_journal(self):
+        for f in (self.copy / "journals").glob("service-*.jsonl"):
+            f.unlink()
+        code, res = self._evaluate()
+        self.assertEqual((code, res["integrity"]["accepted"]), (3, False))
+        self.assertEqual([(f["kind"], f["detail"]) for f in res["integrity"]["failures"]],
+                         [("service_journal_missing", "no service journal: 0 of 68 requests recorded as answered 'ok' "
+                                                      "are confirmed by a service")])
+        self.assertEqual([(p["pair_outcome"], p["pair_outcome_without_service_checks"], p["success_unverified"])
+                          for p in res["pairs"]], [("unknown", "success", True)])
+        sc_ = res["service_confirmation"]
+        self.assertEqual((sc_["status"], sc_["ok_requests"], sc_["ok_requests_confirmed_once"],
+                          len(sc_["ok_requests_without_service_answer"])), ("service_journal_missing", 68, 0, 68))
+
+
+class Message30Synthetic(unittest.TestCase):
+    """Message 30, case 3 on built journals: 'ok' answers of the meter need a service journal."""
+
+    def test_no_service_journal_at_all(self):
+        res = ev(build(service=False))
+        self.assertEqual(kinds(res), ["service_journal_missing"])
+        self.assertEqual(res["service_confirmation"]["status"], "service_journal_missing")
+        self.assertFalse(res["integrity"]["accepted"])
+        self.assertNotEqual(pair(res)["planned_norm_block"], "held")
+        self.assertNotEqual(pair(res)["pair_outcome"], "success")
+
+    def test_journal_of_a_service_the_coordinator_met_is_missing(self):
+        j = build()
+        hello_t = {**HELLO_S, "node_role": "service", "node_clock_id": "service-t"}
+        coord_insert(j, "role_hello", "role_hello", hello_t)
+        res = ev(j)
+        self.assertEqual(kinds(res), ["service_journal_missing"])
+        self.assertTrue(any("service journal of service-t is missing" in f["detail"]
+                            for f in res["integrity"]["failures"]))
+        self.assertNotEqual(pair(res)["pair_outcome"], "success")
+
+    def test_service_journal_present_keeps_the_success(self):
+        res = ev(build())
+        self.assertTrue(res["integrity"]["accepted"])
+        self.assertEqual(pair(res)["pair_outcome"], "success")
+        self.assertEqual((pair(res)["pair_outcome_without_service_checks"], pair(res)["success_unverified"]),
+                         ("success", False))
+        sc_ = res["service_confirmation"]
+        self.assertEqual(sc_["status"], "each_ok_request_confirmed_once")
+        self.assertEqual(sc_["ok_requests_confirmed_once"], sc_["ok_requests"])
+
+
+class Message31(unittest.TestCase):
+    """Codex message 31: the loss of one service record and the loss of the whole service journal are told apart;
+    every request answered 'ok' has exactly one meter record and exactly one service answer with its request_id."""
+
+    W1 = STAND / "controls_run_v3" / "wire56-3300"
+
+    def setUp(self):
+        if not (self.W1 / "evaluation.json").is_file():
+            self.skipTest("stand/controls_run_v3/wire56-3300 is not present")
+        self.logs, _ = E.load_dir(self.W1)
+
+    def copy(self):
+        return json.loads(json.dumps(self.logs))
+
+    @staticmethod
+    def service(logs):
+        (name,) = [k for k in logs if k.startswith("service-")]
+        return logs[name]
+
+    def test_stored_w1_each_ok_request_confirmed_once(self):
+        res = E.evaluate_journals(self.copy())
+        sc_ = res["service_confirmation"]
+        self.assertEqual((sc_["status"], sc_["ok_requests"], sc_["ok_requests_confirmed_once"]),
+                         ("each_ok_request_confirmed_once", 68, 68))
+        self.assertEqual(sc_["request_ids_answered_more_than_once"], [])
+
+    def test_one_service_answer_lost_is_not_a_lost_journal(self):
+        logs = self.copy()
+        svc = self.service(logs)
+        i = next(n for n, r in enumerate(svc) if r["event"] == "answer")
+        rid = svc[i]["request_id"]
+        del svc[i]
+        for n, r in enumerate(svc, 1):
+            r["seq"] = n
+        res = E.evaluate_journals(logs)
+        self.assertEqual(kinds(res), ["service_answer"])
+        sc_ = res["service_confirmation"]
+        self.assertEqual((sc_["status"], sc_["ok_requests_without_service_answer"], sc_["ok_requests_confirmed_once"]),
+                         ("answers_missing_or_repeated", [rid], 67))
+        self.assertEqual((pair(res)["pair_outcome"], pair(res)["success_unverified"]), ("unknown", True))
+
+    def test_repeated_service_answer_with_its_own_seq(self):
+        logs = self.copy()
+        svc = self.service(logs)
+        dup = json.loads(json.dumps(next(r for r in svc if r["event"] == "answer")))
+        dup.update(seq=svc[-1]["seq"] + 1, perf_ns=svc[-1]["perf_ns"] + 1000, mono_ns=svc[-1]["mono_ns"],
+                   wall_utc_ns=svc[-1]["wall_utc_ns"])
+        svc.append(dup)
+        res = E.evaluate_journals(logs)
+        self.assertEqual(kinds(res), ["service_answer"])
+        sc_ = res["service_confirmation"]
+        self.assertEqual((sc_["status"], sc_["ok_requests_with_repeated_service_answer"],
+                          sc_["request_ids_answered_more_than_once"]),
+                         ("answers_missing_or_repeated", [dup["request_id"]], [dup["request_id"]]))
+        self.assertEqual(pair(res)["pair_outcome"], "unknown")
+
+    def test_codex_duplicate_copy_with_the_same_seq(self):
+        logs = self.copy()
+        svc = self.service(logs)
+        svc.append(json.loads(json.dumps(next(r for r in svc if r["event"] == "answer"))))
+        res = E.evaluate_journals(logs)
+        self.assertEqual(kinds(res), ["sequence", "service_answer"])
+        self.assertEqual(pair(res)["pair_outcome"], "unknown")
+        # the same-seq copy also breaks the service journal's sequence, so the success is not merely unverified
+        self.assertFalse(pair(res)["success_unverified"])
+
+    def test_repeated_meter_record_of_one_request(self):
+        logs = self.copy()
+        (mname,) = [k for k in logs if k.startswith("meter-")]
+        m = logs[mname]
+        i = next(n for n, r in enumerate(m) if r["seq"] == 49)
+        dup = json.loads(json.dumps(m[i]))
+        m.insert(i + 1, dup)
+        for n, r in enumerate(m, 1):
+            r["seq"] = n
+        res = E.evaluate_journals(logs)
+        self.assertIn("join", kinds(res))
+        self.assertTrue(any(f["detail"] == f"repeated request_id {dup['request_id']}"
+                            for f in res["integrity"]["failures"]))
+        self.assertEqual((pair(res)["pair_outcome"], pair(res)["success_unverified"]), ("unknown", False))
+
+    def test_whole_journal_lost(self):
+        logs = self.copy()
+        del logs[next(k for k in logs if k.startswith("service-"))]
+        res = E.evaluate_journals(logs)
+        self.assertEqual(kinds(res), ["service_journal_missing"])
+        self.assertEqual(res["service_confirmation"]["ok_requests_confirmed_once"], 0)
+        self.assertEqual((pair(res)["pair_outcome"], pair(res)["pair_outcome_without_service_checks"],
+                          pair(res)["success_unverified"]), ("unknown", "success", True))
+
+    def test_replay_program_on_this_revision(self):
+        r = subprocess.run(PY + [str(STAND / "replay_faults_w1.py"), str(STAND)], capture_output=True, text=True,
+                           encoding="utf-8", timeout=300)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        rows = {d["case"]: d for d in map(json.loads, r.stdout.splitlines())}
+        self.assertEqual(sorted(rows), sorted(("none", "answer_after_record", "wall_utc_minus_1",
+                                               "service_journal_removed", "one_service_answer_removed",
+                                               "service_answer_repeated_own_seq", "service_answer_repeated_same_seq",
+                                               "meter_record_repeated")))
+        self.assertEqual(rows["none"]["pairs"], ["success"])
+        self.assertEqual({c: d["pairs"] for c, d in rows.items() if c != "none"},
+                         {c: ["unknown"] for c in rows if c != "none"})
+        self.assertEqual(sorted(c for c, d in rows.items() if d["success_unverified"] == [True]),
+                         ["one_service_answer_removed", "service_answer_repeated_own_seq", "service_journal_removed"])
+
+    def test_synthetic_one_answer_skipped(self):
+        j = build(service=False)
+        ok = sorted(r["request_id"] for r in j["meter-m.jsonl"] if r["event"] == "request" and r["status"] == "ok")
+        add_service(j, skip=(ok[0],))
+        res = ev(j)
+        self.assertEqual(kinds(res), ["service_answer"])
+        self.assertEqual(res["service_confirmation"]["ok_requests_without_service_answer"], [ok[0]])
 
 
 if __name__ == "__main__":

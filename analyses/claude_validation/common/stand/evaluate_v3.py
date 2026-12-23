@@ -24,13 +24,17 @@ Three levels of findings:
   recorded in_window that disagrees with the readings, a reply recorded by the coordinator
   (readiness, open confirmation, coverage confirmation, session check, session end) or an
   acknowledgement recorded by a client that disagrees with the record it names, a meter request
-  answered 'ok' without an answer of the service, a deadline_covered record the recount does not
+  answered 'ok' without exactly one answer of the service (none or repeated; kind service_answer),
+  the loss of a whole service journal (none present, or the journal of a service the coordinator
+  met is missing; kind service_journal_missing), a deadline_covered record the recount does not
   confirm, a meter block_open that differs from the declaration, a host label that differs from
   the declared placement, a record with undeclared or repeated identifiers.  Every journal with
   such a failure loses journal_integrity: no task on that recipient clock is 'delivered' or
   'not_delivered', and a norm measured by that meter is never 'held' (an exceedance recomputed
   from the raw marks stays 'violated').  A meter request whose marks are out of order is not used
-  at all (as if missing).  A pair is never 'success' while integrity is not accepted.
+  at all (as if missing).  A pair is never 'success' while integrity is not accepted.  A pair
+  that would be a 'success' if only the two service checks were left out is marked
+  success_unverified (a second recount of a copy; never an outcome).
 * Outcomes (exit 0 when integrity is accepted).
 """
 from __future__ import annotations
@@ -109,9 +113,14 @@ RULES = {
     "acknowledgements": "a client answer with ack_seq must name a valid recipient record on recipient_clock_id of the "
                         "same task: attempt 200 -> part (same part), attempt 410 -> refusal (same part), renew 200 -> "
                         "renewal, probe 200 -> probe (same part), status 400/404/409 -> reject; a client answer must "
-                        "name its own earlier send record (send_seq); a meter request answered 'ok' must have a "
-                        "service answer with the same request_id (when service journals are present). A failure "
-                        "taints the journal whose record disagrees (recipient, meter or client)",
+                        "name its own earlier send record (send_seq). A failure taints the journal whose record "
+                        "disagrees (recipient, meter or client)",
+    "service_confirmation": "a meter request answered 'ok' must have exactly one service answer with the same "
+                            "request_id (none or more than one: failure 'service_answer'); with no service journal, "
+                            "or without the journal of a service the coordinator met (role_hello), the meter's 'ok' "
+                            "answers are unconfirmed (failure 'service_journal_missing'). Both taint the meter "
+                            "journal. A pair that is a success only when these two checks are left out has "
+                            "success_unverified = true; its pair_outcome is the outcome with every check",
     "placement": "run_start declares the placement: local-loopback (every process on one computer, label 'loopback') "
                  "or remote with the host label of coordinator, recipient, meter and service given at launch; every "
                  "role_hello and every node start record must carry the declared label of its role. The evidence kind "
@@ -530,7 +539,26 @@ def check_journal(name, recs, fnd: Findings):
 
 # ------------------------------------------------------------------ evaluation
 
+SERVICE_KINDS = ("service_answer", "service_journal_missing")
+
+
 def evaluate_journals(journals: dict) -> dict:
+    """Recount with every check. If a service check failed, recount a copy once more without the service
+    checks: a pair that is a success only then has success_unverified = true (Codex message 31). Its
+    pair_outcome stays as recounted with every check; the second recount is never an outcome."""
+    pristine = json.loads(json.dumps(journals))
+    res = _evaluate(journals, service_checks=True)
+    if any(f["kind"] in SERVICE_KINDS for f in res["integrity"]["failures"]):
+        alt = {p["block"]: p["pair_outcome"] for p in _evaluate(pristine, service_checks=False)["pairs"]}
+    else:
+        alt = {p["block"]: p["pair_outcome"] for p in res["pairs"]}
+    for p in res["pairs"]:
+        p["pair_outcome_without_service_checks"] = alt.get(p["block"])
+        p["success_unverified"] = p["pair_outcome"] != "success" and alt.get(p["block"]) == "success"
+    return res
+
+
+def _evaluate(journals: dict, service_checks: bool = True) -> dict:
     fnd = Findings()
     by_role, seen_clock, clocks = {}, set(), {}
     refused_all = []
@@ -902,11 +930,52 @@ def evaluate_journals(journals: dict) -> dict:
                         "planned in window, sent outside window")})
 
     # 3b. confirmations by other processes: service answers and client acknowledgements
-    service_answers = {r["request_id"] for _, recs in by_role.get("service", []) for r in recs if r["event"] == "answer"}
-    if by_role.get("service"):
+    # Every 'ok' answer of a meter needs exactly one service answer with its request_id (Codex messages 30
+    # and 31). The loss of a whole service journal (none present, or the journal of a service the
+    # coordinator met in role_hello is missing) is its own kind, 'service_journal_missing'; one missing or
+    # repeated answer is a 'service_answer' failure. Either way the meter journal loses journal_integrity,
+    # its norm is never 'held', and no pair is a success; evaluate_journals marks a pair that is a success
+    # only without these checks as success_unverified. A repeated meter record of one request_id is a
+    # 'join' failure (part 3).
+    answer_count = Counter(r["request_id"] for _, recs in by_role.get("service", []) for r in recs
+                           if r["event"] == "answer")
+    declared_services = {r.get("node_clock_id") for _, recs in by_role.get("coordinator", []) for r in recs
+                         if r["event"] == "role_hello" and r.get("node_role") == "service"}
+    present_services = {recs[0]["clock_id"] for _, recs in by_role.get("service", []) if recs}
+    missing_services = sorted(c for c in declared_services - present_services if c)
+    journal_lost = bool(ok_requests) and (not present_services or bool(missing_services))
+    if journal_lost and service_checks:
+        rid, (mclock, eid) = sorted(ok_requests.items())[0]
+        if not present_services:
+            detail = (f"no service journal: 0 of {len(ok_requests)} requests recorded as answered 'ok' are "
+                      f"confirmed by a service")
+        else:
+            detail = (f"service journal of {', '.join(missing_services)} is missing: the {len(ok_requests)} "
+                      f"requests recorded as answered 'ok' cannot all be confirmed by the services the "
+                      f"coordinator met")
+        fnd.add(mclock, "service_journal_missing", detail, eid)
+    if present_services and service_checks:
         for rid, (mclock, eid) in sorted(ok_requests.items()):
-            if rid not in service_answers:
-                fnd.add(mclock, "acknowledgement", f"request {rid} recorded as answered 'ok' without a service answer", eid)
+            n = answer_count.get(rid, 0)
+            if n == 0:
+                fnd.add(mclock, "service_answer", f"request {rid} recorded as answered 'ok' without a service answer",
+                        eid)
+            elif n > 1:
+                fnd.add(mclock, "service_answer", f"request {rid} recorded as answered 'ok' has {n} service answers "
+                        "with its request_id (exactly one is required)", eid)
+    service_confirmation = {
+        "status": ("no_ok_requests" if not ok_requests else
+                   "service_journal_missing" if journal_lost else
+                   "answers_missing_or_repeated" if any(answer_count.get(x, 0) != 1 for x in ok_requests) else
+                   "each_ok_request_confirmed_once"),
+        "ok_requests": len(ok_requests),
+        "ok_requests_confirmed_once": sum(1 for x in ok_requests if answer_count.get(x, 0) == 1),
+        "ok_requests_without_service_answer": sorted(x for x in ok_requests if answer_count.get(x, 0) == 0),
+        "ok_requests_with_repeated_service_answer": sorted(x for x in ok_requests if answer_count.get(x, 0) > 1),
+        "service_journals_present": sorted(present_services),
+        "service_journals_met_by_coordinator": sorted(c for c in declared_services if c),
+        "service_journals_missing": missing_services,
+        "request_ids_answered_more_than_once": sorted(x for x, n in answer_count.items() if n > 1)}
     rec_by_seq = {c: {r["seq"]: r for r in recs} for c, recs in rclocks.items()}
     ack_event = {("attempt", 200): "part", ("attempt", 410): "refusal", ("renew", 200): "renewal",
                  ("probe", 200): "probe"}
@@ -1087,6 +1156,7 @@ def evaluate_journals(journals: dict) -> dict:
                           "meter_records_not_used": unusable, "journals_without_integrity": sorted(fnd.tainted)},
             "recipient_clock_breaks": breaks,
             "tasks": tasks, "pairs": pairs, "clocks": clocks, "context": context,
+            "service_confirmation": service_confirmation,
             "stray_records": strays, "events": events,
             "journals_used_by_rules": [f"journals/{n}" for role in RULE_ROLES for n, _ in by_role.get(role, [])],
             "journals_context_only": [f"journals/{n}" for role in CONTEXT_ROLES for n, _ in by_role.get(role, [])]}
@@ -1417,7 +1487,8 @@ def main(argv=None) -> int:
     for p in result["pairs"]:
         print(f"{p['control']}: regular={p['regular']} additional={p['additional']} "
               f"planned_norm={p['planned_norm_block']} background_norm={p['background_norm_block']} "
-              f"overlap={p['overlap']['state']} pair={p['pair_outcome']}")
+              f"overlap={p['overlap']['state']} pair={p['pair_outcome']}"
+              + (" (success unverified: service confirmation missing)" if p["success_unverified"] else ""))
     integ = result["integrity"]
     if not integ["accepted"]:
         print(f"INTEGRITY FAILURES: {len(integ['failures'])} (refused records: {len(integ['refused_records'])})")
