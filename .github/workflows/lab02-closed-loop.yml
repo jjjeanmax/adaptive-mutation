@@ -2,6 +2,9 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/authority51/**"
+      - "analyses/article_chain_20261221/paired_actions50.py"
+      - "analyses/article_chain_20261221/outside_outcomes/real51/**"
       - "analyses/article_chain_20261221/effect50/**"
       - "analyses/article_chain_20261221/prefix50/**"
       - "analyses/article_chain_20261221/outside_outcomes/soleur50/**"
@@ -56,6 +59,9 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/authority51/**"
+      - "analyses/article_chain_20261221/paired_actions50.py"
+      - "analyses/article_chain_20261221/outside_outcomes/real51/**"
       - "analyses/article_chain_20261221/effect50/**"
       - "analyses/article_chain_20261221/prefix50/**"
       - "analyses/article_chain_20261221/outside_outcomes/soleur50/**"
@@ -152,6 +158,15 @@ jobs:
           cd ../controls49
           python -B -S -m unittest discover
           python -B -S compare.py
+      - name: Verify the authority and receiver reads before issue and at use
+        run: |
+          python -B -S ../paired_actions50.py
+          cd ../authority51
+          python -B -S audit.py
+          python -B -S -m unittest discover
+          cd ../outside_outcomes/real51
+          python -B -S check.py
+          python -B -S -m unittest discover
       - name: Check both effects against the original orders, postings and delivery times
         run: |
           python -B -S ../purpose_bound49.py
