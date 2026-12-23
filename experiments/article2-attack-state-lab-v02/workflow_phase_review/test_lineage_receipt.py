@@ -78,6 +78,28 @@ def audit_report(initial, latest, extra=(), *, check_service_conflicts=False):
 
 
 class LineageReceiptTests(TestCase):
+    def test_map_continuity_at_receipt(self):
+        for phase in fixture.PHASES:
+            initial, latest = cuts(phase)
+            call = fixture.find(initial,'client')['items'][0]
+            for field in ('src','dst','unrelated'):
+                gap = deepcopy(next(e for e in latest if e['source_id']=='map'))
+                gap['evidence_id'] += '-gap'
+                body = gap['body']
+                body['asof_ns'] = 10
+                used = {call['src'],call['dst']}
+                remove = call.get(field)
+                body['items'] = [r for r in body['items'] if
+                                 (r['endpoint'] in used if remove is None else r['endpoint']!=remove)]
+                for arrival, cut, full in ((11,10,True), (12,10,True), (13,10,True),
+                                           (11,10,False), (11,6,True)):
+                    with self.subTest(phase=phase,field=field,stamp=arrival,cut=cut,complete=full):
+                        body.update(asof_ns=cut,complete=full)
+                        stats = audit_report(initial,latest,[([gap],arrival)],check_service_conflicts=True)
+                        lost = remove is not None and arrival<13 and full and cut>7
+                        self.assertEqual(stats['supported_at_tick'],1)
+                        self.assertEqual(stats['outcomes'],{'changed_support' if lost else 'renewed':1})
+
     def sealed_trial(self, transform):
         helper = fixture.flow.SecondaryFlowTests()
         self.addCleanup(helper.doCleanups)

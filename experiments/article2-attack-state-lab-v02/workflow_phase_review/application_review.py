@@ -11,13 +11,13 @@ from . import autonomy_review as base, external_gate, primary_records, task_assi
 from .evaluate import (PHASES, anchored, binding, load_archive, natural, parse,
                        pinned, require, roster_index)
 from .primary_records import normalize
-from .receipt_work import _batches
+from .receipt_work import _batches, _lost_endpoint
 from .task_changes import continuous_labels
 from .task_receiver import decision_digest
 from .task_lineage import ANCHORS, AUDIT, CHANNELS, DISPATCH, ORDERS
 from .task_replay import COMPLETION, QUEUE, TaskPhaseObserver, TaskWorkSnapshots, read_observation
 from .task_secondary import RETURN_FIELDS, SECONDARY_INPUTS, SECONDARY_RESULTS
-from .task_service import (CALL_FRAMES, MAP, REQUEST, RESOURCE, RESULT, SERVICE, ServiceFrames,
+from .task_service import (CALL_FRAMES, REQUEST, RESOURCE, RESULT, SERVICE, ServiceFrames,
                            invocation_conflicts, return_conflicts)
 from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
@@ -268,7 +268,6 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
         # cannot conceal it. Compare each use with its own original support.
         received = {}
         observed = defaultdict(set)
-        complete_maps = []
         for now, batch, _ in _batches(events[identity], cutoffs):
             for _, fact in batch:
                 received[fact.evidence_id] = fact
@@ -286,8 +285,6 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
                     continue
                 if fact.kind in CALL_FRAMES:
                     observed[fact.kind].update(ref for ref, _ in fact.frame.rows)
-                if fact.kind == MAP and fact.frame.complete:
-                    complete_maps.append((fact.start_ns, set(dict(fact.frame.rows))))
                 history.receive(fact)
             if (binding_changed or history.conflicts or version in history.uncertain_versions
                     or queue.conflict_ids or token in queue.retired):
@@ -309,13 +306,7 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
                         or row['service_queue_id'] not in received):
                     lost.add(slot)
                     continue
-                # The original call requires both endpoints. A complete later
-                # map which omits one breaks continuity even if another cut
-                # restores it. A delayed older map says nothing about the gap.
-                calls = received[evidence[REQUEST]].frame.rows
-                endpoints = {endpoint for _, details in calls for endpoint in details[:2]}
-                if any(cut > row['service_cut_ns'] and not endpoints <= present
-                       for cut, present in complete_maps):
+                if _lost_endpoint(history, row):
                     lost.add(slot)
                     continue
                 changed = any(ids - {ref for ref, _ in received[evidence[kind]].frame.rows}

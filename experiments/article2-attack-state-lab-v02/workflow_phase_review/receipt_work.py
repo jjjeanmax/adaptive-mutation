@@ -164,6 +164,28 @@ def _batches(events, arrivals):
         yield cutoff, batch, None
 
 
+def _lost_endpoint(state, row):
+    """Test continuity from this decision's cut using only already consumed maps.
+
+    An endpoint missing from a complete intervening map breaks the old
+    attribution. A later restoration can support a new decision, not renew
+    the old one. Partial maps assert presence only.
+    """
+    origin = row['service_cut_ns']
+    version = row['operation_binding']['operation_version']
+    original = state.observed.get(('cut', REQUEST, origin))
+    if original is None or original[0][0] != version:
+        return True
+    endpoints = {endpoint for _, details in original[0][1].rows for endpoint in details[:2]}
+    for key, (value, _) in state.observed.items():
+        if key[:2] != ('cut', MAP) or key[2] <= origin:
+            continue
+        v, frame = value
+        if v == version and frame.complete and not endpoints <= dict(frame.rows).keys():
+            return True
+    return False
+
+
 def _other_mechanism(state, row, phase):
     """Positive evidence can refute a singleton without renewing a census.
 
@@ -267,7 +289,7 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
         # retirement or a conflicting observation of this same token.
         if invocation_conflicts(queue,token,row['operation_binding']['asof_ns'],file_use=file_use):
             return 'changed_support'
-        if _other_mechanism(observer.services, row, phase):
+        if _lost_endpoint(observer.services, row) or _other_mechanism(observer.services, row, phase):
             return 'changed_support'
         if file_use:
             # Only observations actually consumed before receipt are here.
