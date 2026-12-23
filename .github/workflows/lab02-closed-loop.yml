@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/quota58/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real58/**"
       - "analyses/article_chain_20261221/stand57/**"
       - "analyses/article_chain_20261221/release57/**"
       - "analyses/article_chain_20261221/transfer56/**"
@@ -77,6 +79,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/quota58/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real58/**"
       - "analyses/article_chain_20261221/stand57/**"
       - "analyses/article_chain_20261221/release57/**"
       - "analyses/article_chain_20261221/transfer56/**"
@@ -202,6 +206,8 @@ jobs:
           (cd ../obligation54 && python -B -S -m unittest discover && python -B -S verify54.py)
           (cd ../transfer56 && python -B -S -m unittest discover && python -B -S audit56.py && python -B -S history56.py)
           (cd ../release57 && python -B -S -m unittest discover && python -B -S audit57.py && python -B -S twins57.py)
+          (cd ../quota58 && python -B -S -m unittest discover && python -B -S audit58.py)
+          (cd ../outside_outcomes/real58 && python -B -S -m unittest discover && python -B -S audit58.py)
           (cd ../recipient_controls55 && python -B -S -m unittest discover)
           (cd ../stand57 && python -B -S -m unittest discover && python -B -S check.py)
           (cd ../joint55 && python -B -S -m unittest test_horizon55 && python -B -S horizon55.py && python -B -S reproduce55.py)
