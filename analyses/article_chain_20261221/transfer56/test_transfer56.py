@@ -2,6 +2,7 @@
 from copy import deepcopy
 from unittest import TestCase
 from run56 import distort, grid, observe, manifest, wire
+from archive56 import as_recorded
 
 
 def example():
@@ -15,6 +16,19 @@ def example():
 
 
 class TransferTest(TestCase):
+    def test_archive_verifies_both_versions_and_preserves_live_manifest(self):
+        key = 'workflow_phase_review/task_service.py'
+        live = manifest()
+        stored = as_recorded(live, 56)
+        self.assertEqual(live, manifest())
+        self.assertEqual(stored[key], 'e33d2a6a044043c02c7da5060224675bc66ef8c7338824f7efbb82fb12c2e7e6')
+        self.assertNotEqual(stored[key], live[key])
+        for value in (stored[key], '0'*64):
+            with self.assertRaises(ValueError):
+                as_recorded(dict(live, **{key:value}), 56)
+        with self.assertRaises(ValueError):
+            as_recorded(live, 99)
+
     def test_grid(self):
         self.assertEqual(len(set(map(wire,grid()))),600)
         self.assertIn('workflow_phase_review/task_transfer.py',manifest())

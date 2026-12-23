@@ -8,6 +8,7 @@ import sys
 
 import run56 as trial
 from reference56 import truth, _effect
+from archive56 import as_recorded
 from run56 import check,digest,wire,observe
 from workflow_phase_review.task_transfer import METHODS, ALL
 
@@ -24,7 +25,7 @@ def records(mode):
     base = HERE/mode
     raw = {name:gzip.decompress((base/(name+'.gz')).read_bytes()) for name in FILES}
     head,end = [json.loads(raw[k+'.json']) for k in ('plan','finish')]
-    check(digest(raw['plan.json'])==PINS[mode] and head['code']==trial.manifest())
+    check(digest(raw['plan.json'])==PINS[mode] and head['code']==as_recorded(trial.manifest(), 56))
     check(head['mode']==mode and head['utc_ns']<end['utc_ns'])
     check(end['observed']==digest(raw['observed.jsonl']))
     check(all(info['role']==k and info['resolution']>0 for k,info in head['guests'].items())

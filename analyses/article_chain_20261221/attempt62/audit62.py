@@ -8,6 +8,7 @@ import sys
 from run62 import (HERE, ROLES, DELAYS, FAULTS, ARMS, ALL, check, grid, digest,
                    wire, manifest, intent, envelope, tags, instructions, messages)
 from reference56 import _effect
+from archive56 import as_recorded
 
 LIMIT=250_000_000
 
@@ -36,7 +37,7 @@ def replay(mode):
     head,end=[json.loads(raw[k+'.json']) for k in ('plan','finish')]
     pins=json.loads((HERE/'hashes.json').read_bytes())[mode]
     check({k:digest(v) for k,v in raw.items()}==pins)
-    check(end['observed']==pins['observed.jsonl'] and head['code']==manifest())
+    check(end['observed']==pins['observed.jsonl'] and head['code']==as_recorded(manifest(), 62))
     check(head['mode']==mode and head['utc_ns']<end['utc_ns'])
     check(set(head['guests'])==set(ROLES) and all(v['role']==k and v['resolution']>0
                                                 for k,v in head['guests'].items()))

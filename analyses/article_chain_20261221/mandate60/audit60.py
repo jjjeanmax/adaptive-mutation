@@ -8,6 +8,7 @@ import sys
 from run60 import (HERE, ROLES, DELAYS, FAULTS, ARMS, ALL, check, grid, digest,
                    wire, manifest, envelope_for, evaluate_at_pickup, intent, issue, observed, amend)
 from audit58 import role, assess, in_time, correct, LIMIT
+from archive56 import as_recorded
 
 
 
@@ -18,7 +19,7 @@ def replay(mode):
     pins=json.loads((HERE/'hashes.json').read_bytes())[mode]
     check({k:digest(v) for k,v in raw.items()}==pins)
     check((digest(raw['plan.json']),digest(raw['observed.jsonl']))==(pins['plan.json'],pins['observed.jsonl']))
-    check(end['observed']==pins['observed.jsonl'] and head['code']==manifest())
+    check(end['observed']==pins['observed.jsonl'] and head['code']==as_recorded(manifest(), 60))
     check(head['mode']==mode and head['utc_ns']<end['utc_ns'])
     check(set(head['guests'])==set(ROLES) and all(v['role']==k and v['resolution']>0
                                                 for k,v in head['guests'].items()))

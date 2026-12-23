@@ -9,6 +9,7 @@ import sys
 from run58 import (HERE, ROLES, DELAYS, FAULTS, ARMS, ALL, check, grid, digest,
                    wire, manifest, estimate, intent, distort)
 from reference56 import _effect
+from archive56 import as_recorded
 
 HASHES = {
     'smoke': ('3aae71a85dadeca1b84c8465b0aac12720bc70c88723cabc58a106e54bb01ea2',
@@ -44,7 +45,7 @@ def replay(mode):
     raw={p.name[:-3]:gzip.decompress(p.read_bytes()) for p in base.glob('*.gz')}
     head,end=[json.loads(raw[k+'.json']) for k in ('plan','finish')]
     check((digest(raw['plan.json']),digest(raw['observed.jsonl']))==HASHES[mode])
-    check(end['observed']==HASHES[mode][1] and head['code']==manifest())
+    check(end['observed']==HASHES[mode][1] and head['code']==as_recorded(manifest(), 58))
     check(head['mode']==mode and head['utc_ns']<end['utc_ns'])
     check(set(head['guests'])==set(ROLES) and all(v['role']==k and v['resolution']>0
                                                 for k,v in head['guests'].items()))

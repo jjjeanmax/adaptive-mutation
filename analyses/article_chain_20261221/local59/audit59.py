@@ -9,6 +9,7 @@ import run59 as trial
 from run59 import (HERE, ROLES, DELAYS, FAULTS, ARMS, ALL, check, grid, digest,
                    wire, manifest, estimate_local, intent, issue, observed, amend)
 from audit58 import role, assess, in_time, correct, LIMIT
+from archive56 import as_recorded
 
 HASHES = {
     'smoke': ('26c73d4d7d53bce6bd70b68f71e39a3135facb2996b37ebd8fa46c69941d1bb9',
@@ -23,7 +24,7 @@ def replay(mode):
     raw={p.name[:-3]:gzip.decompress(p.read_bytes()) for p in base.glob('*.gz')}
     head,end=[json.loads(raw[k+'.json']) for k in ('plan','finish')]
     check((digest(raw['plan.json']),digest(raw['observed.jsonl']))==HASHES[mode])
-    check(end['observed']==HASHES[mode][1] and head['code']==manifest())
+    check(end['observed']==HASHES[mode][1] and head['code']==as_recorded(manifest(), 59))
     check(head['mode']==mode and head['utc_ns']<end['utc_ns'])
     check(set(head['guests'])==set(ROLES) and all(v['role']==k and v['resolution']>0
                                                 for k,v in head['guests'].items()))
