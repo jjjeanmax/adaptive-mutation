@@ -2,6 +2,12 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/claim74/**"
+      - "analyses/article_chain_20261221/counter76/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_demand_cut.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_demand_cut.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_capacity.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_capacity.py"
       - "analyses/article_chain_20261221/timing72/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_source_agreement.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_source_agreement.py"
@@ -52,6 +58,12 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/claim74/**"
+      - "analyses/article_chain_20261221/counter76/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_demand_cut.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_demand_cut.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_capacity.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_capacity.py"
       - "analyses/article_chain_20261221/timing72/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_source_agreement.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_source_agreement.py"
@@ -116,6 +128,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check task assignments, response windows and the two-queue counter experiment
+        run: |
+          python -B -S -I claim74/bounds76.py
+          python -B -S -I counter76/trial.py --verify
+          cd ../../experiments/article2-attack-state-lab-v02
+          python -B -S -m unittest workflow_phase_review.test_task_capacity workflow_phase_review.test_task_demand_cut
       - name: Check examples and published counts without external data
         run: |
           python -B -S -m unittest discover -s outside_outcomes/reuse68
