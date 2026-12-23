@@ -180,7 +180,12 @@ jobs:
           python -B -S -m unittest test_audit
           python -B -S audit.py
           python -B -S bounds.py
-          (cd watch && python -B -S -m unittest test_watchdog test_verify && python -B -S verify.py)
+          (
+            cd watch
+            python -B -S -m unittest test_watchdog test_verify test_compare
+            python -B -S verify.py
+            python -B -S compare.py
+          )
           cd ../../outside_outcomes/pokegent36
           python -B -S -m unittest test_pokegent
           python -B -S pokegent.py
