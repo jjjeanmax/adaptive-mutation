@@ -49,10 +49,8 @@ def parse_item(kind, item, cut):
     return item['root'], (item[ident], item[timestamp])
 
 
-def corroborated(frames):
+def corroborated_rows(observed, reported):
     """Match the whole returned prefix to a second store-side activity channel."""
-    observed = dict(frames[AUDIT].frame.rows)
-    reported = dict(frames[SECONDARY_RESULTS].frame.rows)
     if observed.keys()!=reported.keys():
         return False
     for part, (stamp, digest, hits, oid) in observed.items():
@@ -60,6 +58,11 @@ def corroborated(frames):
         if (stamp < used or digest != (query or stored) or hits!=found or oid!=target):
             return False
     return True
+
+
+def corroborated(frames):
+    return corroborated_rows(dict(frames[AUDIT].frame.rows),
+                             dict(frames[SECONDARY_RESULTS].frame.rows))
 
 
 def resolve(frames, start):

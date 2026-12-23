@@ -8,6 +8,43 @@ from .receipt_work import _at_receipt, _origin
 
 
 class AllPhaseReceiptTests(unittest.TestCase):
+    def test_partial_refresh_cannot_hide_a_second_positive_mechanism(self):
+        from .test_service_prefix import extra_call
+
+        for phase, other in (('q3','q5'), ('q5','q3'), ('q1','q2'), ('q2','q4'), ('q4','q1')):
+            file_use = phase in ('q3', 'q5')
+            initial, fresh = cuts.cuts(phase, extend=file_use)
+            original = deepcopy(fresh)
+            if file_use:
+                different = cuts.cuts(other, extend=True)[1]
+                for src in ('sink', 'audit'):
+                    v.find(fresh,src)['items'][1] = v.find(different,src)['items'][1]
+                channels = ('returned','sink','audit')
+            else:
+                extra_call(fresh,other)
+                channels = ('client','service','map')
+            partial = deepcopy(next(e for e in fresh if e['source_id']=='queue'))
+            partial['evidence_id'] = 'latest-partial'
+            partial['body'].update(asof_ns=12,complete=False,items=[])
+            subset = [e for e in fresh if e['source_id'] in channels]
+            self.assertEqual(len(subset),3)
+            for batch in (fresh, fresh+[partial], [partial]+fresh, subset, subset[::-1]):
+                with self.subTest(phase=phase, other=other, count=len(batch)):
+                    audit = cuts.audit_report(initial,batch,check_service_conflicts=True)
+                    self.assertEqual(audit['outcomes'],{'changed_support':1})
+                    self.assertEqual(audit['observed_disagreements'],1)
+            for missing in channels:
+                early = [e for e in subset if e['source_id']!=missing]
+                late = [e for e in subset if e['source_id']==missing]
+                audit = cuts.audit_report(initial,early,[(late,13)],check_service_conflicts=True)
+                self.assertEqual(audit['observed_disagreements'],0)
+            for batch in (original+[partial], [partial], []):
+                audit = cuts.audit_report(initial,batch,check_service_conflicts=True)
+                self.assertEqual(audit['observed_disagreements'],0)
+            if file_use:
+                historical = cuts.audit_report(initial,fresh+[partial],check_service_conflicts=False)
+                self.assertEqual(historical['observed_disagreements'],0)
+
     def test_invalid_queue_prefix_with_withdrawal_in_each_phase(self):
         for phase in v.PHASES:
             for src, flag in (('dispatch', 'exclusive'), ('process', 'isolated')):

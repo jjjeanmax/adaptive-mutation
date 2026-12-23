@@ -16,8 +16,10 @@ from . import task_lineage as lineage
 from .task_assignment import EXECUTION, OPERATION, unclassified_digest
 from .task_replay import (QUEUE, PairedWorkSnapshots, QueueCensus, TaskPhaseObserver,
                           read_observation, source_alias)
-from .task_secondary import RETURN_FIELDS, SECONDARY_INPUTS, SECONDARY_REASON
-from .task_service import invocation_conflicts, return_conflicts
+from .task_secondary import (RETURN_FIELDS, SECONDARY_RESULTS, SECONDARY_INPUTS,
+                             SECONDARY_REASON, mechanism)
+from .task_service import (MAP, REQUEST, RESOURCE, RESULT, invocation_conflicts,
+                           match, return_conflicts)
 from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
 
@@ -161,6 +163,58 @@ def _batches(events, arrivals):
         yield cutoff, batch, None
 
 
+def _other_mechanism(state, row, phase):
+    """Positive evidence can refute a singleton without renewing a census.
+
+    Only consumed service records of the original execution are visible here.
+    No label, future archive record or comparison with a different task.
+    An ordered task can legitimately use more than one mechanism.
+    """
+    if phase == 'q0':
+        return False
+    claim = row['operation_binding']
+    version = claim['operation_version']
+    origin = row['service_cut_ns']
+
+    def frame(kind, stamp):
+        stored = state.observed.get(('cut', kind, stamp))
+        if stored and stored[0][0] == version:
+            return dict(stored[0][1].rows)
+        return {}
+
+    if phase in WORK_PHASES:
+        # A complete, independently confirmed use history can arrive across
+        # several partial updates. Keys and positive rows are immutable here.
+        def prefix(kind):
+            cuts = state.registers.get((version, kind), {})
+            return {k:v for rows,_,_ in cuts.values() for k,v in rows.items()}
+
+        pages = prefix(RETURN_FIELDS)
+        results = prefix(SECONDARY_RESULTS)
+        audit = prefix(lineage.AUDIT)
+        calls = frame(REQUEST, origin)
+        if len(calls) != 1 or not lineage.corroborated_rows(audit, results):
+            return False
+        tx, (_, dst, _, _) = next(iter(calls.items()))
+        asset = frame(RESOURCE, origin).get(dst)
+        if not asset:
+            return False
+        uses = mechanism(pages, results, tx, claim['asof_ns'], len(pages), *asset[1:])
+        return any(q != phase for q in uses)
+
+    # Topology can change. Never join a new call to an old zone map.
+    for key in state.observed:
+        if key[:2] != ('cut', REQUEST) or key[2] <= origin:
+            continue
+        stamp = key[2]
+        calls, replies, zones = (frame(kind, stamp) for kind in (REQUEST, RESULT, MAP))
+        for ref in calls.keys() & replies.keys():
+            found = match({ref:calls[ref]}, {ref:replies[ref]}, zones)
+            if found and found != [phase]:
+                return True
+    return False
+
+
 def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_conflicts=False):
     if observer.completion:
         return 'task_closed'
@@ -183,6 +237,8 @@ def _at_receipt(observer, view, row, phase, token, facts=None, *, check_service_
         # A later partial or empty census must not clear earlier proof of
         # retirement or a conflicting observation of this same token.
         if invocation_conflicts(queue,token,row['operation_binding']['asof_ns'],file_use=file_use):
+            return 'changed_support'
+        if _other_mechanism(observer.services, row, phase):
             return 'changed_support'
         if file_use:
             # Only observations actually consumed before receipt are here.
