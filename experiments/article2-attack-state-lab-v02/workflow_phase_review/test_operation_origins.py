@@ -1,5 +1,6 @@
 """Synthetic seals test provenance rules, not accuracy on corporate incidents."""
 from copy import deepcopy
+import json
 import unittest
 
 from . import external_gate as gate, primary_records, test_incident_gate, test_task_lineage
@@ -91,3 +92,77 @@ class OperationOriginTests(unittest.TestCase):
         doc['source_id'] = 'returned'
         row.update(source_id='other',file='rewrapped',sha256=trial.case.put('rewrapped',dict(event=doc)))
         trial.case.assert_ineligible(trial.score(),'shared_primary_origin')
+
+    def test_primary_observation_swap_is_not_hidden_by_unchanged_channel(self):
+        trial = self.archive()
+        baseline = trial.score()
+        self.assertEqual(baseline['status'], 'observed_cohort_meets_criteria')
+        # Reseal the index after rotating just the underlying files. All
+        # claimed task bindings, observed inputs, decisions and labels stay put.
+        for source in ('sink','client','service','history','map','returned','queue','exec','owner'):
+            with self.subTest(source=source):
+                index = deepcopy(trial.index)
+                rows = index['records']
+                if source == 'owner':
+                    left, right = (next(m for m in rows.values()
+                                         if m['source_id']=='owner' and m['task_id']==task)
+                                   for task in ('first','second'))
+                else:
+                    left, right = (rows[f'raw-{task}-{source}-1'] for task in ('first','second'))
+                for field in ('file','sha256'):
+                    left[field], right[field] = right[field], left[field]
+                result = trial.score(index=index)
+                trial.case.assert_ineligible(result,'foreign_observation_event')
+                self.assertEqual(baseline['per_phase'],result['per_phase'])
+                self.assertEqual(baseline['primary_records']['attribution'],
+                                 result['primary_records']['attribution'])
+
+    def test_primary_observation_title_or_wrapper_cannot_replace_binding(self):
+        trial = self.archive()
+        rows = trial.index['records']
+        record = rows['raw-first-sink-1']
+        original = record['file']
+        for target in ('first-sink-1','second-sink-1','first-sink-2'):
+            with self.subTest(target=target):
+                name = original if target=='first-sink-1' else rows['raw-'+target]['file']
+                doc = dict(trial.read(name), source_id='native-use-journal')
+                record.update(file='wrapper',sha256=trial.case.put('wrapper',dict(events=[doc])))
+                result = trial.score()
+                if target=='first-sink-1':
+                    self.assertEqual(result['status'],'observed_cohort_meets_criteria')
+                else:
+                    trial.case.assert_ineligible(result,'foreign_observation_event')
+
+    def test_multi_task_journal_uses_explicit_record_ids_not_line_positions(self):
+        trial = self.archive()
+        rows = trial.index['records']
+        packets = [dict(profile='Lab02-normalized-observation-record/1',record_id=rid,
+                        source_id='queue',observation=trial.read(rows[rid]['file']))
+                   for rid in ('raw-first-queue-1','raw-second-queue-1')]
+        def verify(entries):
+            pin = trial.case.put('shared.jsonl',b'\n'.join(json.dumps(x).encode() for x in entries))
+            for record in packets:
+                rows[record['record_id']].update(file='shared.jsonl',sha256=pin)
+            return trial.score()
+
+        self.assertEqual(verify(reversed(packets))['status'],'observed_cohort_meets_criteria')
+        left, right = packets
+        swapped = [dict(left,observation=right['observation']),dict(right,observation=left['observation'])]
+        for suffix in ([],[left['observation'],right['observation']],packets):
+            with self.subTest(extra=len(suffix),addressed=suffix is packets):
+                trial.case.assert_ineligible(verify(swapped+suffix),'foreign_observation_event')
+        # A malformed address must not suppress a reserved producer check
+        # when parsing the rest of the same JSON Lines entry.
+        bad = dict(left,record_id=[],observation=dict(left['observation'],source_id='receiver'))
+        result = verify([bad,right])
+        trial.case.assert_ineligible(result,'foreign_observation_event')
+        self.assertIn('shared_primary_origin',result['primary_records']['conflicts'])
+
+    def test_previous_profile_does_not_acquire_operation_link_rules(self):
+        fixture = test_incident_gate.IncidentGateTests()
+        self.addCleanup(fixture.doCleanups)
+        trial = fixture.archive(test_task_lineage.linked,profile=gate.INCIDENT_PROFILE)
+        left, right = (trial.index['records'][f'raw-{task}-queue-1'] for task in ('first','second'))
+        for field in ('file','sha256'):
+            left[field], right[field] = right[field], left[field]
+        self.assertEqual(trial.score()['status'],'observed_cohort_meets_criteria')

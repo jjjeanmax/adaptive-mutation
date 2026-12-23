@@ -272,9 +272,16 @@ class AutonomyTests(unittest.TestCase):
                 left[field], right[field] = right[field], left[field]
         self.reseal(index)
         original = a.holder_report.check(self.root, '1' * 40, self.seals)
-        self.assertEqual(original['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(original['status'], 'not_evaluable')
+        self.assertIn('foreign_observation_event', gate.score(self.root,*self.seals)['missing'])
+        result = self.score()
+        self.assertEqual(result['status'], 'not_evaluable')
+        self.assertEqual(result['autonomy_review'], 'ineligible_archive')
+        # Exercise the separate normalized-material check as well, even
+        # though /10 now terminates the public path before this stage.
+        truth = a.load_archive(self.root, self.seals[1], verify_document_index=True)[3]
         with self.assertRaisesRegex(ValueError, 'observation'):
-            self.score()
+            a._verify_materials(self.root,truth,index)
 
     def test_normalized_journals_can_span_tasks_and_must_address_each_row(self):
         self.prepare()

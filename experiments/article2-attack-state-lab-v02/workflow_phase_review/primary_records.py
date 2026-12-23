@@ -69,7 +69,7 @@ def _event_digest(event):
     return _json_digest({k:v for k,v in event.items() if k != 'source_id'})
 
 
-def _content_digests(raw, events=None, producers=None):
+def _content_digests(raw, events=None, producers=None, observations=None):
     """Compare whole files and complete event objects inside envelopes and lists.
 
     For fragments, ignore individual values, arrays and one-field objects.
@@ -87,19 +87,29 @@ def _content_digests(raw, events=None, producers=None):
                 if not line.strip():
                     continue
                 try:
-                    yield from _objects(parse(line), events=events, producers=producers)
+                    yield from _objects(parse(line), events=events, producers=producers,
+                                        observations=observations)
                 except (ValueError, UnicodeError, RecursionError):
                     continue
     else:
         yield whole
-        yield from _objects(data, skip_root=True, events=events, producers=producers)
+        yield from _objects(data, skip_root=True, events=events, producers=producers,
+                            observations=observations)
 
 
-def _objects(data, *, skip_root=False, events=None, producers=None):
-    pending = [data]
+def _objects(data, *, skip_root=False, events=None, producers=None, observations=None):
+    pending = [(data,None)]
     while pending:
-        value = pending.pop()
+        value,address = pending.pop()
         if isinstance(value, dict):
+            # A normalized journal can contain several tasks. A match on a
+            # different record_id cannot establish the indicated row's link.
+            if observations is not None and value.get('profile')=='Lab02-normalized-observation-record/1':
+                address = value.get('record_id')
+                if not names([address]):
+                    # Preserve the byte and producer checks even on malformed
+                    # journal rows. No valid primary id can match this key.
+                    address = ''
             if events is not None and {'binding','task_id','asof_ns','kind'} <= value.keys():
                 # Check the payload even if a copy changes the adapter's source name.
                 fingerprint = _event_digest(value)
@@ -110,11 +120,13 @@ def _objects(data, *, skip_root=False, events=None, producers=None):
                     sources = events.setdefault(fingerprint, set())
                     if 'source_id' in value:
                         sources.add(normalize(value['source_id']))
+                elif observations is not None:
+                    observations[address].add(fingerprint)
             if not (skip_root and value is data) and len(value) > 1 and not METADATA.issuperset(value):
                 yield _json_digest(value)
-            pending.extend(value.values())
+            pending.extend((child,address) for child in value.values())
         elif isinstance(value, list):
-            pending.extend(value)
+            pending.extend((child,address) for child in value)
 
 
 def canonical_digest(raw):
@@ -174,12 +186,13 @@ def verify(root,truth,owner,receiver):
             by_adapter[normalize(alias)] = role
             origin_roles[normalize(alias)].add(role)
 
-    def remember(data, roles, events=None, producers=None):
-        for fingerprint in _content_digests(data, events, producers):
+    def remember(data, roles, events=None, producers=None, observations=None):
+        for fingerprint in _content_digests(data, events, producers, observations):
             raw_roles[fingerprint].update(roles)
 
     # Read the sealed observations themselves. A holder's primary index cannot
     # reclassify activity evidence as proof of assignment or of incident linkage.
+    sealed_events = {}
     for ref, entry in observed.items():
         data = pinned(anchored(root,entry['observation_file']),entry['observation_sha256'])
         event = parse(data) if strict else None
@@ -188,12 +201,16 @@ def verify(root,truth,owner,receiver):
         channels[ref] = by_adapter.get(adapter,channel)
         if channel != 'online':
             attribution[ref] = _event_digest(event)
+        elif by_adapter and isinstance(event,dict):
+            sealed_events[ref] = _event_digest(event)
         origin_roles[adapter].add(channels[ref])
         remember(data, (channels[ref],), {} if strict else None)
         remember(pinned(anchored(root,entry['file']),entry['sha256']), (channels[ref],))
 
     usage = defaultdict(set)
     assigned = defaultdict(set)
+    expected = defaultdict(set)
+    known = set(sealed_events.values())
     for ref,ids_for_ref in links.items():
         require(names(ids_for_ref) and ids_for_ref and set(ids_for_ref)<=records.keys(),
                 'missing or unknown primary record link')
@@ -208,6 +225,9 @@ def verify(root,truth,owner,receiver):
             usage[rid].add(role)
             if ref in attribution:
                 assigned[rid].add(ref)
+            elif ref in sealed_events:
+                # Multiple receipts can legitimately name the same event.
+                expected[rid].add(sealed_events[ref])
     require(usage.keys()==records.keys(),'unlinked primary record')
     for origin in truth['online_source_ids']:
         if not origin_roles[normalize(origin)]:
@@ -237,7 +257,22 @@ def verify(root,truth,owner,receiver):
         # opaque native records are allowed but cannot establish a match.
         events = {} if strict else None
         producers = set() if by_adapter else None
-        remember(data, roles, events, producers)
+        observations = defaultdict(set) if rid in expected else None
+        remember(data, roles, events, producers, observations)
+        if observations:
+            # Reject positive evidence of a swap within a channel, including
+            # a different operation of the same task. Opaque native files do
+            # not establish content equivalence. The separate autonomy review
+            # requires a positive normalized match on every link.
+            if any(addr is not None for addr in observations):
+                # Another row, or an unaddressed copy appended to the file,
+                # cannot cancel a contradiction at the declared record_id.
+                mismatch = observations.get(rid) != expected[rid]
+            else:
+                visible = observations[None] & known
+                mismatch = bool(visible) and not expected[rid] <= visible
+            if mismatch:
+                errors.add('foreign_observation_event')
         for source in producers or ():
             origin_roles[source].update(roles)
         if rid in assigned:
