@@ -1,6 +1,7 @@
 """Oracle ceiling on observed categorical relations, on active calls only."""
 from collections import Counter, defaultdict
 from fractions import Fraction
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -29,11 +30,16 @@ def signature(row):
 
 
 def groups(folder):
+    index = json.loads((folder/'index.json').read_bytes())
+    for name in ('owner.jsonl','issued.jsonl','applied.jsonl','left.bin','right.bin'):
+        if sha256((folder/name).read_bytes()).hexdigest()!=index[name]:
+            raise ValueError('input digest mismatch')
     def records(name):
         return list(map(json.loads,(folder/(name+'.jsonl')).read_bytes().splitlines()))
     files = [(folder/(n+'.bin')).read_bytes() for n in ('left','right')]
     result = defaultdict(Counter)
-    for i,(row,owner) in enumerate(zip(records('issued'),records('owner'),strict=True)):
+    rows = zip(records('issued'),records('owner'),records('applied'),strict=True)
+    for i,(row,owner,applied) in enumerate(rows):
         sig = signature(row)
         values = [b[512*i:512*i+512] for b in files]
         occupied, = [k for k,block in enumerate(values) if block!=bytes(512)]
@@ -41,7 +47,10 @@ def groups(folder):
         order_id = json.loads(block[:384].rstrip(b'\0'))['key']
         if not (order_id==owner['key']==row['obs']['key']):
             raise ValueError('unbound order')
-        if block[400:480]!=bytes(80):
+        swapped = block[400:480]!=bytes(80)
+        if swapped!=(order_id!=applied['current']):
+            raise ValueError('change not corroborated')
+        if swapped:
             continue
         result[sig][int(occupied!=owner['target'])] += 1
     return result

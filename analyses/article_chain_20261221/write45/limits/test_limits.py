@@ -77,6 +77,58 @@ class Bound(unittest.TestCase):
                         grant=dict(object=c,key=[a]),output=dict(object=c))
         self.assertEqual(signature(sample('1','2','3')),signature(sample('4','1','5')))
 
+    def test_minimum_ideal_queries(self):
+        # 0 = q0, j = qj, ? = keep both, Q = perfect on-time query.
+        # Pure cells can be resolved without error or queries on this archive.
+        for node in ('internal','mtd'):
+            table = groups(HERE.parent/node)
+            options = []
+            for j in range(1,6):
+                counts = [table[k] for k in sorted(table) if k[0]==j]
+                mixed = [(v[0],v[1]) for v in counts if min(v[0],v[1])]
+                self.assertEqual(mixed,[(5,10),(5,5),(5,5),(10,5)])
+                feasible = {}
+                for code in product('0j?Q',repeat=len(mixed)):
+                    good0 = goodj = 15
+                    bad0 = badj = cost = 0
+                    for (a,b),symbol in zip(mixed,code):
+                        if symbol in '0Q':
+                            good0 += a
+                        if symbol in 'jQ':
+                            goodj += b
+                        if symbol=='0':
+                            badj += b
+                        if symbol=='j':
+                            bad0 += a
+                        if symbol=='Q':
+                            cost += a+b
+                    if badj<=2 and goodj>=32 and bad0<=10:
+                        self.assertEqual(badj,0)
+                        feasible[''.join(code)] = (good0,bad0,cost)
+                options.append(feasible)
+            for cap,lower,codes in [(10,165,['j?QQ']*2+['Q?QQ']*2+['QQQ?']),
+                                    (0,185,['Q?QQ']*2+['QQQ?']*3)]:
+                # Combine five disjoint groups subject to one shared q0 budget.
+                states = {(0,0):0}
+                for rows in options:
+                    new = {}
+                    for (good,bad),cost in states.items():
+                        for a,b,n in set(rows.values()):
+                            key = (good+a,bad+b)
+                            if key[1]<=cap:
+                                new[key] = min(new.get(key,401),cost+n)
+                    states = new
+                self.assertEqual(min(c for (g,b),c in states.items() if g>=160),lower)
+                self.assertEqual([sum(vals) for vals in zip(*(o[s] for o,s in zip(options,codes)))],
+                                 [160,cap,lower])
+                uniform = {}
+                for code in set.intersection(*(set(o) for o in options)):
+                    g,b,c = (sum(vals) for vals in zip(*(o[code] for o in options)))
+                    if g>=160 and b<=cap:
+                        uniform[code] = c
+                self.assertEqual(min(uniform.values()),200)
+                self.assertEqual(uniform['Q?QQ'],200)
+
     def test_stored(self):
         import json
         self.assertEqual(evaluate(),json.loads((HERE/'result.json').read_bytes()))
