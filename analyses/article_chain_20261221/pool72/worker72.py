@@ -58,7 +58,7 @@ def evaluate(pair,i,actual,copy,tick):
     pool=support('relations',actual['values'])
     if (copy and copy['at']<tick and copy['attempt']==p['attempt'] and copy['version']==2
             and copy['page']==actual['page'] and copy['base']==actual['value']):
-        pool &= COMPARISONS[tuple(copy['bits'])]
+        pool.intersection_update(COMPARISONS[tuple(copy['bits'])])
     check(bool(pool))
     limits=dict(at=tick,max_age=g.MAX_AGE)
     accepted=g.qualify(p['attempt'],p['eligible'],p['receipts'],**limits).unit
