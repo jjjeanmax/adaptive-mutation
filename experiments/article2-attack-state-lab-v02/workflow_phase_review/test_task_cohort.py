@@ -20,7 +20,11 @@ ALL = list(PHASES)
 
 
 def paired(phase, key=OTHER):
-    return linked(flow.stream(phase, key=key))
+    batch = linked(flow.stream(phase, key=key))
+    for source in ('client','service','returned','sink','audit'):
+        for entry in find(batch,source)['items']:
+            entry['id'] = key[-1] + '-' + entry['id']
+    return batch
 
 
 def peer_claim(src, *, key=OTHER, phase='q0', field='root'):
@@ -120,6 +124,62 @@ class TokenTests(unittest.TestCase):
 
 
 class CohortTests(unittest.TestCase):
+    def test_reused_call_under_distinct_jobs_and_different_orders(self):
+        keys = [KEY,OTHER]
+        for phase, reverse in product(('q3','q5'),(False,True)):
+            a = sample(phase)
+            b = linked(flow.stream(phase, key=OTHER, context=flow.ORDINARY))
+            groups = (b,a) if reverse else (a,b)
+            rows = cut(joint.Cohort(keys,SOURCES),10,*groups,due=keys)
+            self.assertEqual([r['conflicts'] for r in rows],[['shared_service_call']]*2)
+            for row in rows:
+                self.assertEqual(row['phases'],ALL)
+                self.assertIsNone(row['valid_until_ns'])
+                self.assertFalse(row['automatic_defender_action_authorized'])
+
+    def test_any_partial_service_claim_vetoes_only_current_owner(self):
+        for p,src,slot in product(PHASES,('client','service','returned','sink','audit'),range(4)):
+            with self.subTest(phase=p,source=src,slot=slot):
+                key = list(OTHER)
+                key[slot] += '-new'
+                key = tuple(key)
+                b = linked(flow.stream('q3',key=key))
+                event = next(e for e in b if e['source_id']==src)
+                event['body']['complete'] = False
+                observer = joint.Cohort([KEY,key],SOURCES)
+                original, = cut(observer,10,sample(p))
+                later, = cut(observer,11,[event])
+                self.assertEqual(original['phases'],[p])
+                self.assertNotIn(event['evidence_id'],original['evidence_ids'])
+                self.assertEqual(later['phases'],ALL if slot==3 else [p])
+                if slot==3:
+                    self.assertIn(event['evidence_id'],later['evidence_ids'])
+                    self.assertEqual(later['conflicts'],['shared_service_call'])
+                self.assertEqual(cut(observer,12)[0]['phases'],later['phases'])
+                self.assertEqual(cut(observer,20,sample(p,2))[0]['phases'],[p])
+
+    def test_reassigned_audit_at_tick_in_live_and_archived_streams(self):
+        for ns in (9,10,11,20):
+            event = next(e for e in linked(flow.stream('q5',key=OTHER)) if e['source_id']=='audit')
+            records = [(9,e) for e in sample('q5')]+[(ns,event)]
+            registration = Registration(SimpleNamespace(domain=KEY[4],now_ns=lambda:32))
+            registration.pending.extend((n,json.dumps(e)) for n,e in records)
+            live = list(joint.live(roster(),SOURCES,registration))
+            with TemporaryDirectory() as d:
+                folder = Path(d)
+                pin = archive(folder,list(reversed(records)))
+                replay = list(joint.replay(folder,pin))
+                self.assertEqual([dict(r,issued_ns=None) for r in live],replay)
+                self.assertEqual([r['phases'] for r in replay if r['task_id']==KEY[5]],
+                                 [ALL if ns<t else ['q5'] for t in (10,20)])
+                index = json.loads((folder/'observations.json').read_bytes())['online_evidence']
+                entries = {ref:dict(json.loads((folder/e['file']).read_bytes()),
+                                    observation_file=e['observation_file'])
+                           for ref,e in index.items()}
+                self.assertIsNone(external_gate.invocation_conflict(folder,SOURCES,entries,check_ledgers=True))
+                self.assertEqual(external_gate.invocation_conflict(folder,SOURCES,entries,check_calls=True),
+                                 'ambiguous_service_call')
+
     def test_sealed_archive_and_joint_cut_agree_on_instance_scope(self):
         with TemporaryDirectory() as d:
             folder = Path(d)

@@ -6,6 +6,13 @@ The [archive and receipt checks](workflow_phase_review/OPERATION_VALIDATION.md)
 have different cutoffs. Pin the method before collecting results. Only declare
 a client snapshot complete if it covers all calls through its timestamp.
 
+For /10 and the shared observer, first verify that the same service call ID
+is carried across client, service, returned fields, downstream use and store
+audit, and is unique within entity, session and epoch. Preserve that scope
+when pseudonymising. Task-local counters or IDs created by appending task
+names cannot establish independent calls. If this prerequisite is unknown,
+do not certify the cohort. Competing owners of one ID invalidate /10 scoring.
+
 For the optional consistency check against separate requester and receiver
 records see [Original scope](workflow_phase_review/INTAKE.md). Report it separately.
 

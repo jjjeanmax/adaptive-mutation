@@ -19,6 +19,21 @@ SERVICE = frozenset((REQUEST, RESULT, MAP))
 RESOURCE = 'task_asset_history'
 FILE_CODES = {'q3':'A', 'q5':'B'}
 CONTEXTS = {'incident_exclusive_task', 'benign_exclusive_task', 'session_incident_notice'}
+CALL_FRAMES = frozenset((REQUEST, RESULT, lineage.AUDIT)) | SECONDARY_INPUTS
+
+
+def call_claims(key, item):
+    """IDs name source calls across all five roles within entity/session/epoch.
+
+    Partial frames can prove presence. Different cuts, pages and sources are
+    witnesses of the same call, not additional independent operations.
+    """
+    if item.kind not in CALL_FRAMES:
+        return
+    owner = key, item.work_token, item.execution_version
+    for ref, _ in item.frame.rows:
+        tx = ref if item.kind in (REQUEST, RESULT) else ref[0]
+        yield (key[:3], tx), owner
 
 
 def validate_registry(sources, queue_kind):

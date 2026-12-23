@@ -13,6 +13,7 @@ from .joint_controls import compare_joint
 from .task_changes import continuous_labels
 from .task_replay import WORK_INPUT, TaskPhaseObserver, read_observation, source_alias, validate_sources
 from .task_secondary import SECONDARY_INPUTS
+from .task_service import CALL_FRAMES, call_claims
 from .task_lineage import CHANNELS, DISPATCH, RUNTIME, ORDERS, ANCHORS, PROFILE as LINEAGE_USE_PROFILE
 from .task_lineage import execution_instance
 from .task_stream import WORK_VERSION, decisions
@@ -299,8 +300,8 @@ def registered_sources(raw, online_ids=None, *, profile=None):
     return sources
 
 
-def invocation_conflict(folder, sources, observations, *, check_ledgers=False):
-    """Audit exclusive invocations and, for /9, their ledgers across the sealed cohort.
+def invocation_conflict(folder, sources, observations, *, check_ledgers=False, check_calls=False):
+    """Audit exclusive invocations, their ledgers (/9+) and service calls (/10).
 
     This is selection of eligible archives, never a feature of an earlier
     prediction. Only execution edges bind roots. Shared ledgers may legitimately
@@ -310,6 +311,10 @@ def invocation_conflict(folder, sources, observations, *, check_ledgers=False):
     instances = {}
     claims = defaultdict(set)
     kinds = {DISPATCH, RUNTIME}
+    calls = {}
+    shared = False
+    if check_calls:
+        kinds.update(CALL_FRAMES)
     if check_ledgers:
         kinds.update((ORDERS, ANCHORS))
     edge_sources = {name for name,policy in sources.items() if kinds & set(policy['kinds'])}
@@ -324,6 +329,11 @@ def invocation_conflict(folder, sources, observations, *, check_ledgers=False):
                                     measured_work=True)
         except ValueError:
             return 'invalid_invocation_edge'
+        if edge.kind in CALL_FRAMES:
+            for call, owner in call_claims(key, edge):
+                if calls.setdefault(call, owner) != owner:
+                    shared = True
+            continue
         if edge.kind in (ORDERS, ANCHORS):
             for root, value in edge.frame.rows:
                 claims[root].add((edge.kind, value))
@@ -338,6 +348,8 @@ def invocation_conflict(folder, sources, observations, *, check_ledgers=False):
     # No time ordering across observers or domains is inferred here.
     if any(len(claims[root]) > 1 for root in owners):
         return 'inconsistent_invocation_ledger'
+    if shared:
+        return 'ambiguous_service_call'
     return None
 
 
@@ -492,7 +504,9 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
         else:
             events = truth['online_evidence']
         if plan['profile'] in INVOCATION_PROFILES:
-            conflict = invocation_conflict(folder,sources,events, check_ledgers=plan['profile'] in INCIDENT_PROFILES)
+            conflict = invocation_conflict(folder,sources,events,
+                                           check_ledgers=plan['profile'] in INCIDENT_PROFILES,
+                                           check_calls=plan['profile'] == OPERATION_PROFILE)
             if conflict:
                 # With no defensible task assignment, withhold phase counts
                 # instead of reporting an apparent score for the wrong cohort.

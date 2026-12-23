@@ -16,7 +16,7 @@ def _record(case, observer, ref, source, body, *, available=None):
     observer.receive(ref, source, body, stamp)
 
 
-def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, shared=None):
+def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, shared=None, *, ordinary=False):
     key = ('host', sid, 'epoch', 'resource', 'clock', task)
     identity = dict(binding=list(key[:5]), task_id=task)
     count = len(actions) + repeat - 1
@@ -40,7 +40,7 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
                     changes.reverse()
             for ref,body in changes:
                 _record(case, observer, ref, 'queue', body, available=10)
-        ordered = task == 'control' and not (wrong and version == 2)
+        ordered = (ordinary or task == 'control') and not (wrong and version == 2)
         context_source = v.flow.ORDINARY if ordered else v.flow.INCIDENT
         stream = v.flow.stream(action, version, context=context_source, key=key)
         for event in v.linked(stream):
@@ -59,7 +59,7 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
             arrival = 11 if in_transit and tick == 10 else tick
             case.receipts.append(dict(identity, tick_ns=tick, received_ns=arrival,
                                       receiver_clock_domain='clock', observed_phase_sets=observed))
-        context, phase = ('benign', 'q0') if task == 'control' else ('incident', action)
+        context, phase = ('benign', 'q0') if ordinary or task == 'control' else ('incident', action)
         interval = dict(identity, start_ns=first - 9, end_ns=last + 1)
         if in_transit:
             interval['end_ns' if version == 1 else 'start_ns'] = 12

@@ -64,7 +64,65 @@ def batch_for(key, version, phase, pattern, group, *, mistaken, shared):
     return batch
 
 
+def same_call(trial, phase, copies):
+    # Two distinct lookup or storage operations to match, one or two controls.
+    case = trial.cohort()
+    case.sources = {k:dict(value,max_age_ns=400) for k,value in v.SOURCES.items()}
+    old_put = case.put
+    def put(name, value):
+        if name == 'delivery_policy.json':
+            for item in value['groups']:
+                if item['task_id'] == 'copy':
+                    item['group_id'] = 'control'
+        return old_put(name, value)
+    case.put = put
+    def enroll():
+        other = 'q3' if phase == 'q5' else 'q5'
+        g._enroll(case, 'first', 'left', (phase,))
+        g._enroll(case, 'second', 'right', ('q1','q2','q4',other,phase))
+        g._enroll(case, 'control', 'normal', (phase,other))
+        if copies:
+            original = v.linked
+            def duplicate(series):
+                batch = original(series)
+                if copies == 'distinct':
+                    for source in ('client','service','returned','sink','audit'):
+                        for entry in v.find(batch,source)['items']:
+                            entry['id'] = 'independent-call'
+                return batch
+            # The ordinary copy has its own token, job, process and assignment.
+            with patch.object(v, 'linked', duplicate):
+                g._enroll(case, 'copy', 'normal', (phase,), ordinary=True)
+        case.attach_digests()
+    trial.cohort = lambda:case
+    case.matched_sample = enroll
+    trial.prepare()
+    case.score_cohort(profile=gate.OPERATION_PROFILE,delay=9)
+    trial.owner = trial.read('cohort_attestation.json')
+    trial.index['plan_sha256'] = trial.owner['plan_sha256']
+    return trial.score()
+
+
 class IncidentUseTests(unittest.TestCase):
+    def test_two_wrappers_cannot_supply_a_missing_independent_control(self):
+        for phase in ('q3','q5'):
+            for mode in (None,'repeat','distinct'):
+                with self.subTest(phase=phase, mode=mode):
+                    trial = test_primary_records.PrimaryRecordTests()
+                    self.addCleanup(trial.doCleanups)
+                    result = same_call(trial,phase,mode)
+                    if mode == 'repeat':
+                        self.assertEqual(result,dict(status='not_evaluable',
+                                         missing=['ambiguous_service_call'],
+                                         known_phase_ticks=None,unknown_phase_ticks=None))
+                    elif mode is None:
+                        self.assertIn(phase+':incomplete_same_use_matching',result['missing'])
+                        self.assertEqual(result['status'],'not_evaluable')
+                        self.assertEqual(result['known_phase_ticks'],8)
+                    else:
+                        self.assertEqual(result['status'],'observed_cohort_meets_criteria')
+                        self.assertEqual(result['known_phase_ticks'],9)
+
     def score(self, *, error=True, shared=False, small='a', large='b', n=19):
         # The two incident groups have one and n lookups respectively.
         # A separate storage control covers q5. Only the first lookup

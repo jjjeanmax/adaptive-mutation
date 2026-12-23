@@ -15,6 +15,7 @@ from .evaluate import binding, binding_fields, natural, require, roster_index
 from .relation import PHASES
 from .task_lineage import DISPATCH, RUNTIME, ORDERS, ANCHORS, execution_instance
 from .task_replay import TaskPhaseObserver, observation_archive, read_observation
+from .task_service import call_claims
 from .task_stream import MAX_OBSERVATIONS, envelope
 
 
@@ -33,6 +34,15 @@ class Invocations:
         self.operations = defaultdict(dict)
         self.by_version = defaultdict(dict)
         self.by_token = defaultdict(dict)
+        self.call_owners = defaultdict(dict)
+        self.calls_by_owner = defaultdict(set)
+
+    def shared_calls(self, key, registration):
+        owner = key, registration['operation_id'], registration['operation_version']
+        for call in self.calls_by_owner.get(owner, ()):
+            witnesses = self.call_owners[call]
+            if len(witnesses) > 1:
+                yield from witnesses.values()
 
     def claim(self, key, token, item):
         claims = self.operations[key[:3], token]
@@ -67,6 +77,11 @@ class Invocations:
             tokens.append(item.registration.token)
         for token in tokens:
             self.claim(key, token, item)
+        for call, owner in call_claims(key, item):
+            witnesses = self.call_owners[call]
+            stamp = item.available_ns, item.evidence_id
+            witnesses[owner] = min(witnesses.get(owner, stamp), stamp)
+            self.calls_by_owner[owner].add(call)
         if item.kind not in EDGES | {ORDERS, ANCHORS}:
             return
         ref = item.evidence_id
@@ -158,6 +173,9 @@ class Cohort:
             if len(claims) > 1:
                 conflicts.add('shared_operation_token')
                 refs.update(ref for _, ref in claims.values())
+            for _, ref in self.ledger.shared_calls(key, row['operation_binding']):
+                conflicts.add('shared_service_call')
+                refs.add(ref)
             for code, witnesses in self.ledger.conflicts(root):
                 conflicts.add(code)
                 refs.update(witnesses)
