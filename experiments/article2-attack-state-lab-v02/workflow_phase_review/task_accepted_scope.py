@@ -53,6 +53,9 @@ class AcceptedScope(cm.Commitments):
         self.feeds = dict(zip(ids, TYPES))
         self.enrolled.update(ids)
         self.transfers = defaultdict(dict)
+        # A booking can be missing on one lane. Its other authenticated
+        # messages still signal that the same line is claimed elsewhere.
+        self.line_claims = defaultdict(dict)
         self.receipts = defaultdict(list)
 
     def events(self, batch):
@@ -103,6 +106,7 @@ class AcceptedScope(cm.Commitments):
         self.counts[key] += 1
         self.ledger.supplement(key, item)
         op = (*key, b['operation_id'], str(b['operation_version']))
+        self.line_claims[b['line']].setdefault(op, ref)
         self.transfers[b['transfer']].setdefault(op, ref)
         self.receipts[op].append(item)
         for field in ('root','job','process','tx'):
@@ -127,6 +131,13 @@ class AcceptedScope(cm.Commitments):
 
         def unknown(reason):
             return joint.decision(key, tick, reason, ('q0',ACTIONS[reservation['action']]), refs=refs)
+
+        # Book.at already checked reservations and withdrawals on this line.
+        # Check the other three feeds even for neighbours without a due tick.
+        owners = self.line_claims.get(reservation['line'], {})
+        if set(owners) - {op}:
+            refs.update(owners.values())
+            return unknown('shared_receipt_line')
 
         if self.profile == BOUND_PROFILE:
             owners = self.transfers[reservation['transfer']]

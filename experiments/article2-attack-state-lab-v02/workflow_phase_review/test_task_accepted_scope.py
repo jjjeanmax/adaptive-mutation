@@ -58,6 +58,35 @@ def strict(rows):
 
 
 class BoundScope(unittest.TestCase):
+    def test_foreign_line_before_cut_and_at_consumer(self):
+        for mode, decide, factory in ((bound, strict, enrolled), (deepcopy, cut, new)):
+            for index in (-3, -2, -1):
+                other = mode(events(cm.OTHER, token='neighbor', line='separate'))
+                if mode is bound:
+                    other[0][1]['body']['transfer'] = 'neighbor'
+                collision = other.pop(index)[1]
+                collision['body']['line'] = 'portion'
+                for neighbours in ([], other):
+                    base = mode(events()) + neighbours
+                    self.assertEqual(decide(base)['phases'], ['q0'])
+                    row = decide(base + [(9, collision)])
+                    self.assertEqual(row['reason'], 'shared_receipt_line')
+                    self.assertEqual(row['phases'], ['q0','q3'])
+                    self.assertIn(collision['evidence_id'], row['evidence_ids'])
+                    self.assertIsNone(row['valid_until_ns'])
+                    delivered = cm.hand.read(base + [(11, collision)], factory=factory)[0]
+                    self.assertEqual(delivered['issued_phases'], ['q0'])
+                    self.assertEqual(delivered['reason'], 'support_changed')
+                    self.assertEqual(delivered['receipt_reason'], 'shared_receipt_line')
+                    self.assertEqual(delivered['phases'], list(cm.PHASES))
+
+    def test_expired_peer_cannot_release_line_or_override_incident(self):
+        peer = events(cm.OTHER, token='neighbor')[-2][1]
+        peer['body'].update(active=False, end_ns=5)
+        self.assertEqual(strict(bound(events())+[(9,peer)])['reason'], 'shared_receipt_line')
+        for phase in cm.PHASES[1:]:
+            self.assertEqual(strict(bound(events(phase=phase))+[(9,peer)])['phases'], [phase])
+
     def test_equal_error_in_three_reports(self):
         for phase in cm.PHASES[1:]:
             # Keep each service action, replace only independent provenance.
