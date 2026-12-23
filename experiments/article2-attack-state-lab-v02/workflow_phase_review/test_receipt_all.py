@@ -8,6 +8,24 @@ from .receipt_work import _at_receipt, _origin
 
 
 class AllPhaseReceiptTests(unittest.TestCase):
+    def test_invalid_queue_prefix_with_withdrawal_in_each_phase(self):
+        for phase in v.PHASES:
+            for src, flag in (('dispatch', 'exclusive'), ('process', 'isolated')):
+                initial, refresh = cuts.cuts(phase)
+                edge = next(e for e in refresh if e['source_id'] == src)
+                edge['body']['complete'] = False
+                edge['body']['items'][0][flag] = False
+                broken = next(e for e in refresh if e['source_id'] == 'queue')
+                broken['body']['items'] = [{}]
+                for order in ([edge, broken], [broken, edge]):
+                    with self.subTest(phase=phase, source=src, first=order[0]['source_id']):
+                        result = cuts.audit_report(initial, order, check_service_conflicts=True)
+                        self.assertEqual(result['outcomes'], {'invalid_input': 1})
+                        self.assertEqual(result['supported_at_tick'], 1)
+                        self.assertEqual(result['observed_disagreements'], 0)
+                result = cuts.audit_report(initial, [edge], [([broken], 13)], check_service_conflicts=True)
+                self.assertEqual(result['outcomes'], {'changed_support': 1})
+
     def test_partial_second_origin_disproves_exclusivity_in_each_phase(self):
         from .test_task_cohort import paired
         for phase in v.PHASES:

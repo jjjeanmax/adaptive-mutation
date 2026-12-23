@@ -408,7 +408,11 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
             row, phase, token = pending[view['tick_ns']]
             result = _at_receipt(observer, view, row, phase, token, facts[key],
                                  check_service_conflicts=check_service_conflicts)
-            if view['tick_ns'] > origin + period * count and result not in DISAGREEMENTS:
+            # /10 also checks the prefix between the final tick and receipt.
+            # A damaged stream can mask a withdrawal or a queue exit. It
+            # cannot prove either event, but must not become mere silence.
+            invalid = check_service_conflicts and result == 'invalid_input'
+            if view['tick_ns'] > origin + period * count and result not in DISAGREEMENTS and not invalid:
                 result = 'outside_capture'
             outcomes[phase][result] += 1
 

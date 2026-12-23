@@ -153,6 +153,11 @@ class OperationAudit:
         conflicts = sum(x['observed_disagreements'] for x in receipt['per_phase'].values())
         if conflicts:
             self.missing.add('operations:work_changed_before_receipt')
+        # A broken receipt prefix may have suppressed valid observations.
+        # Report it separately from both a positive contradiction and the
+        # absence of a refresh. This check is confined to the /10 scorer.
+        if any(x['outcomes'].get('invalid_input', 0) for x in receipt['per_phase'].values()):
+            self.missing.add('operations:invalid_receipt_prefix')
         if self.during_delivery:
             self.missing.add('operations:expired_version_at_delivery')
         if any(x['outcomes'].get(label,0) for x in receipt['per_phase'].values()

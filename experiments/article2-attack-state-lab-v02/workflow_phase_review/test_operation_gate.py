@@ -13,7 +13,8 @@ def _record(case, observer, ref, source, body, *, available=None):
                    observation_sha256=case.put(name, body))
     case.online[ref] = dict(file=ref, observation_file=name, source_id=source,
                             sha256=case.put(ref, receipt))
-    observer.receive(ref, source, body, stamp)
+    if observer is not None:
+        observer.receive(ref, source, body, stamp)
 
 
 def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, shared=None, *, ordinary=False):
@@ -73,7 +74,7 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
 
 class OperationGateTests(unittest.TestCase):
     def trial(self, profile, *, repeat=1, demand=1, wrong=False, missing_first=False, in_transit=False,
-              shared=None, last_exit=None, last_edge=None):
+              shared=None, last_exit=None, last_edge=None, damaged=None):
         trial = test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)
         case = trial.cohort()
@@ -102,6 +103,12 @@ class OperationGateTests(unittest.TestCase):
                              else dict(process='other-process',started_ns=18,isolated=False))
                     body['items'][0].update(root='other-root',**extra)
                 _record(case, obs, 'last-exit', last_edge or 'queue', body, available=last_exit)
+                if damaged is not None:
+                    # Sealed after the final prediction. Only the receipt
+                    # audit can see this malformed queue observation.
+                    bad = dict(binding=binding, task_id='second', source_id='queue',
+                               kind='task_queue_snapshot', asof_ns=19, complete=True, items=[{}])
+                    _record(case, None, 'damaged', 'queue', bad, available=damaged)
             # One ordinary lookup and two ordinary storage operations.
             _enroll(case, 'control', 'normal', ('q3', 'q5', 'q5'), repeat, wrong)
             case.attach_digests()
@@ -118,6 +125,32 @@ class OperationGateTests(unittest.TestCase):
         trial.owner = trial.read('cohort_attestation.json')
         trial.index['plan_sha256'] = trial.owner['plan_sha256']
         return trial
+
+    def test_invalid_last_prefix_cannot_mask_an_exit_or_change_of_executor(self):
+        for src in (None, 'dispatch', 'process'):
+            with self.subTest(source=src):
+                result = self.trial(gate.OPERATION_PROFILE, last_exit=20, last_edge=src, damaged=20).score()
+                self.assertEqual(result['status'], 'not_evaluable')
+                self.assertIn('operations:invalid_receipt_prefix', result['missing'])
+                self.assertEqual(result['operation_validation']['work_disagreements'], 0)
+                receipt = result['receipt_work']['per_phase']['q5']
+                self.assertEqual(receipt['outcomes'], {'invalid_input': 1})
+                self.assertEqual(receipt['supported_at_tick'], 1)
+        previous = self.trial(gate.INCIDENT_PROFILE, last_exit=20, damaged=20).score()
+        self.assertEqual(previous['status'], 'observed_cohort_meets_criteria')
+        self.assertEqual(previous['receipt_work']['per_phase']['q5']['outcomes'], {'outside_capture': 1})
+
+    def test_invalid_prefix_does_not_count_observations_at_or_after_delivery(self):
+        for at in (20, 21, 22):
+            with self.subTest(available_ns=at):
+                result = self.trial(gate.OPERATION_PROFILE, last_exit=21, damaged=at).score()
+                expected = 'not_evaluable' if at < 21 else 'observed_cohort_meets_criteria'
+                self.assertEqual(result['status'], expected)
+                self.assertEqual(result['receipt_work']['per_phase']['q5']['outcomes'],
+                                 {'invalid_input' if at < 21 else 'outside_capture': 1})
+        result = self.trial(gate.OPERATION_PROFILE, last_exit=20, last_edge='dispatch', damaged=21).score()
+        self.assertEqual(result['receipt_work']['per_phase']['q5']['outcomes'], {'changed_support': 1})
+        self.assertIn('operations:work_changed_before_receipt', result['missing'])
 
     def test_partial_origin_conflict_before_last_receipt(self):
         for src in ('dispatch','process'):
