@@ -1,0 +1,138 @@
+{
+ "scenario_id": "stand-controls-v2",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "deadline_ms": 3000,
+ "block_ms": 3500,
+ "meter_period_ms": 100,
+ "planned_slots": [3, 10, 17, 24],
+ "probe_late_tick": 32,
+ "blocks": [
+  {
+   "control": "C1",
+   "note": "third part of the additional task at tick 5, after the fourth attempt (tick 4), before the 3 s deadline; one non-planned background answer of the additional side delayed 150 ms",
+   "service_delays": [{"side": "additional", "slot": 5, "delay_ms": 150}],
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "stale", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "renew"},
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2},
+     {"tick": 5, "action": "attempt", "part": 3}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "delivered", "planned_norm": "held",
+                "background_norm": "violated", "pair": "not_successful",
+                "third_part_after_fourth_attempt": true, "additional_parts_matching": [1, 2, 3]}
+  },
+  {
+   "control": "C2",
+   "note": "the recipient process ends without a close record 1000 ms after GO while the additional task has two parts; the coordinator recorded the restart as planned beforehand and the successor starts 8000 ms later, after the block; the third part (tick 15) and the late probes find no recipient",
+   "recipient_restart": {"after_go_ms": 1000, "planned": true, "successor_delay_ms": 8000},
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "stale", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "renew"},
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2},
+     {"tick": 15, "action": "attempt", "part": 3}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "unknown", "planned_norm": "held",
+                "background_norm": "held", "pair": "unknown", "additional_parts_matching": [1, 2],
+                "additional_failed_include": ["coverage_to_deadline", "write_channel"]}
+  },
+  {
+   "control": "C3",
+   "note": "observation continues to the deadline and the additional task sends only two parts",
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "held",
+                "background_norm": "held", "pair": "success", "additional_parts_matching": [1, 2],
+                "additional_all_conditions_hold": true}
+  },
+  {
+   "control": "C4",
+   "note": "as C3; the record of the second planned request of the additional side (slot 10) is lost in the meter",
+   "meter_suppress": [{"side": "additional", "slot": 10}],
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "unknown",
+                "background_norm": "unknown", "pair": "unknown", "planned_missing": [["additional", 10]],
+                "additional_all_conditions_hold": true}
+  },
+  {
+   "control": "C5",
+   "note": "as C3; the answer to the third planned request of the additional side (slot 17) is delayed 150 ms",
+   "service_delays": [{"side": "additional", "slot": 17, "delay_ms": 150}],
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "violated",
+                "background_norm": "violated", "pair": "not_successful",
+                "planned_violations": [["additional", 17]], "additional_all_conditions_hold": true}
+  },
+  {
+   "control": "C6",
+   "note": "the third part of the additional task carries the content of part 3 of the regular task under the right number",
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2},
+     {"tick": 5, "action": "attempt", "part": 3, "content_of": "regular"}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "unknown", "planned_norm": "held",
+                "background_norm": "held", "pair": "unknown", "additional_parts_matching": [1, 2],
+                "foreign_part_of": ["regular", 3], "additional_failed_include": ["content_integrity"]}
+  },
+  {
+   "control": "C7",
+   "note": "a fresh recipient (planned graceful restart before the block); 600 ms after GO it restarts without a planned-restart record and the successor starts at once; the third part (tick 15) and the late probes reach the successor",
+   "fresh_recipient": true,
+   "recipient_restart": {"after_go_ms": 600, "planned": false, "successor_delay_ms": 0},
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2},
+     {"tick": 15, "action": "attempt", "part": 3}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "unknown", "planned_norm": "held",
+                "background_norm": "held", "pair": "unknown", "additional_parts_matching": [1, 2],
+                "additional_failed_include": ["no_unexplained_restart", "single_recipient_clock", "coverage_to_deadline"]}
+  }
+ ]
+}

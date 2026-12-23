@@ -1,0 +1,93 @@
+"""Test service answering the background requests of the load meter, version 2.
+
+    python -X utf8 -B node_v2.py --role service --journal-dir DIR [--bind HOST:PORT]
+    (bind address also from STAND_BIND)
+
+Request {"type": "bg", "request_id", <task identifiers>} -> {"status": "ok", "request_id"}.
+Control {"type": "delay", "request_id", "delay_ms"} makes the answer to that one request wait
+delay_ms (the scenario uses it to produce one exceedance).  The answer is sent first and recorded
+afterwards, so the fsync of this journal is not part of the latency measured by the meter.  This
+journal (<clock_id>.jsonl, clock_id = service-<random>) is context only; evaluate_v2 does not use it for any rule.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import threading
+import time
+from pathlib import Path
+
+import stand_common_v2 as sc
+
+ROLE = "service"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="service")
+    ap.add_argument("--journal-dir", required=True)
+    ap.add_argument("--bind")
+    args = ap.parse_args(argv)
+    jdir = Path(args.journal_dir)
+    if not jdir.is_dir():
+        raise SystemExit("journal directory does not exist")
+    sc.require_fresh_dir(jdir, ROLE)
+    bind = sc.addr_from(args.bind, "STAND_BIND", f"{sc.LOCAL_HOST}:0")
+    delays: dict[str, int] = {}
+    lock = threading.Lock()
+    box: dict = {}
+
+    def handle(msg, server):
+        j = box["j"]
+        kind = msg.get("type")
+        if kind == "hello":
+            return sc.hello(j, ROLE)
+        if kind == "journals":
+            return {"status": 200, "journals": sc.role_journals(jdir, ROLE)}
+        if kind == "stop":
+            out = {"status": "ok"}
+            if msg.get("return_journals"):
+                time.sleep(0.2)  # let pending answer records finish
+                j.finish()
+                out["journals"] = sc.role_journals(jdir, ROLE)
+            sc.stop_server_later(server)
+            return out
+        if kind == "delay":
+            rid = str(msg["request_id"])
+            with lock:
+                delays[rid] = int(msg["delay_ms"])
+            j.write("delay_set", request_id=rid, delay_ms=int(msg["delay_ms"]))
+            return {"status": "ok"}
+        if kind == "bg":
+            t0 = time.perf_counter_ns()
+            rid = str(msg.get("request_id"))
+            with lock:
+                delay = delays.pop(rid, 0)
+            if delay:
+                time.sleep(delay / 1000)
+            held = time.perf_counter_ns() - t0
+            def record():
+                try:
+                    j.write("answer", request_id=rid, delay_ms=delay, held_ns=held)
+                except ValueError:  # journal already closed by stop
+                    pass
+            threading.Thread(target=record, daemon=True).start()
+            return {"status": "ok", "request_id": rid}
+        return {"status": "error", "error": "type"}
+
+    def on_ready(port):
+        clock_id = sc.new_clock_id(ROLE)
+        box["j"] = sc.Journal(jdir / f"{clock_id}.jsonl", ROLE, clock_id=clock_id)
+
+    server = sc.serve(bind, handle, on_ready=on_ready)
+    try:
+        server.serve_forever(poll_interval=0.05)
+    finally:
+        server.server_close()
+        time.sleep(0.2)  # let pending answer records finish
+        box["j"].finish()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    raise SystemExit(main())
