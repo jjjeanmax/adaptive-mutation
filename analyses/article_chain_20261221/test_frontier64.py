@@ -4,7 +4,7 @@ from itertools import product
 from random import Random
 import unittest
 
-from frontier64 import PHASES, maximum, certificate
+from frontier64 import PHASES, maximum, certificate, joint
 
 
 def exhaustive(groups, target):
@@ -19,6 +19,15 @@ def exhaustive(groups, target):
 
 
 class Frontier(unittest.TestCase):
+    def test_joint_rule_cannot_reuse_a_group_or_relax_a_limit(self):
+        x = (1, 0, 1, 0, 0, 0)
+        groups = {i: Counter(dict(zip(PHASES, x))) for i in range(20)}
+        weights = [2, 0, 2, 0, 0, 0]
+        self.assertEqual(joint(groups, weights, [(x, 'q0', 1), (x, 'q2', 1)])[0], 2)
+        for choices in ([(x, 'q0', 2)], [(x, 'q0', 1)], [(x, 'q0', 10), (x, 'q2', 11)]):
+            with self.assertRaises(ValueError):
+                joint(groups, weights, choices)
+
     def test_compare_to_exhaustive_subsets(self):
         random = Random(50164)
         for _ in range(12):

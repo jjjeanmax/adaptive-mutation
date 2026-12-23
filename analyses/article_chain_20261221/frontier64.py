@@ -55,9 +55,56 @@ def certificate(groups, q, weights, expected):
     return delta, cost // 20
 
 
+def joint(groups, weights, picks):
+    """Prove a common upper bound and exhibit a single matching rule.
+
+    All coefficients are doubled to keep the arithmetic integral.
+    Only cell sizes are used for this *retrospective* exercise.
+    """
+    hist = Counter(tuple(c[q] for q in PHASES) for c in groups.values())
+    totals = [sum(c[q] for c in groups.values()) for q in PHASES]
+    if len(weights) != 6 or any(type(w) is not int or w < 0 for w in weights):
+        raise ValueError('bad multipliers')
+    cap = [n // 20 for n in totals]
+    upper = sum(w * b for w, b in zip(weights, cap))
+    for cell, count in hist.items():
+        cost = sum(w * n for w, n in zip(weights, cell))
+        residual = max([0] + [(2 + w) * n - cost for w, n in zip(weights, cell)])
+        upper += count * residual
+    successes, exclusions = [0] * 6, [0] * 6
+    for cell, label, count in picks:
+        if label not in PHASES or type(count) is not int or not 0 <= count <= hist[cell]:
+            raise ValueError('impossible group allocation')
+        hist[cell] -= count
+        for i, n in enumerate(cell):
+            if PHASES[i] == label:
+                successes[i] += n * count
+            else:
+                exclusions[i] += n * count
+    if 2 * sum(successes) != upper or any(e > b for e, b in zip(exclusions, cap)):
+        raise ValueError('lower and upper bounds do not certify optimality')
+    return sum(successes), successes, exclusions
+
+
+def joint_checks(pre, after):
+    early = joint(pre, [0, 6, 6, 6, 6, 6], [
+        ((30, 2, 2, 2, 2, 2), 'q0', 6),
+    ])
+    late = joint(after, [2, 2, 2, 2, 7, 7], [
+        ((10, 0, 0, 0, 0, 0), 'q0', 15),
+        ((0, 0, 4, 0, 0, 0), 'q2', 15),
+        ((4, 2, 0, 2, 0, 0), 'q0', 6),
+        ((14, 0, 0, 0, 2, 2), 'q0', 6),
+        ((2, 0, 2, 0, 0, 0), 'q0', 6),
+        ((2, 0, 2, 0, 0, 0), 'q2', 15),
+    ])
+    return early, late
+
+
 if __name__ == '__main__':
     from bound64 import examine, audit64
     pre, after = examine(audit64.replay('full'))
+    print('Joint (maximum, hits, exclusions) before and after', joint_checks(pre, after))
     weights = dict(q0=dict(q1=2, q2=1, q4=7), q1=dict(q3=1),
                    q2=dict(q0=1, q1=1), q3=dict(q1=1),
                    q4=dict(q5=1), q5=dict(q4=1))
