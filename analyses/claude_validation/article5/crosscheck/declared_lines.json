@@ -1,0 +1,355 @@
+{
+ "branch": {
+  "CORE_CONTRACT.md": {
+   "control_keeps_registry_catalogue_slot": {
+    "lines": [
+     149
+    ],
+    "phrase": "единственный слот, но пропускает финальную проверку",
+    "text_of_first": "каталог и единственный слот, но пропускает финальную проверку зависимостей,"
+   },
+   "control_method_only_for_comparison": {
+    "lines": [
+     147
+    ],
+    "phrase": "`_legacy_commit_for_control` предназначен только для сравнения",
+    "text_of_first": "Закрытый метод `_legacy_commit_for_control` предназначен только для сравнения"
+   },
+   "lines_in_file": 160,
+   "same_value_write_raises_revision": {
+    "lines": [
+     67
+    ],
+    "phrase": "Публикация даже прежнего значения повышает ревизию",
+    "text_of_first": "Публикация даже прежнего значения повышает ревизию. В `Ticket.read_versions`"
+   },
+   "unselected_competitor_can_cancel": {
+    "lines": [
+     70
+    ],
+    "phrase": "также может отменить подготовленное решение",
+    "text_of_first": "невыбранного конкурента также может отменить подготовленное решение."
+   }
+  },
+  "README.md": {
+   "both_protocols_share_slot": {
+    "lines": [
+     41
+    ],
+    "phrase": "Both protocols share preparation, identity checks, the execution slot",
+    "text_of_first": "Both protocols share preparation, identity checks, the execution slot, the local actuator and physical probes. The diagnostic `precheck_control` deliberately omits final dependency, time, semantic and current-budget validation. The `atomic_revalidation` path performs it. A correctly rejected action leaves the service binding unchanged; that is a measured decision outcome, not a technical failure."
+   },
+   "lines_in_file": 45
+  },
+  "admission.py": {
+   "control_docstring": {
+    "lines": [
+     664
+    ],
+    "phrase": "Uses the SAME prepared decision, identity check, catalogue and one-scope",
+    "text_of_first": "Uses the SAME prepared decision, identity check, catalogue and one-scope"
+   },
+   "lines_in_file": 811,
+   "one_lock": {
+    "lines": [
+     402
+    ],
+    "phrase": "self.lock = threading.RLock()",
+    "text_of_first": "self.lock = threading.RLock()"
+   },
+   "set_fact_docstring": {
+    "lines": [
+     446
+    ],
+    "phrase": "even a same-value write gets a new revision",
+    "text_of_first": "\"\"\"An authoritative write; even a same-value write gets a new revision.\"\"\""
+   },
+   "slot_in_both_variants": {
+    "lines": [
+     691
+    ],
+    "phrase": "A common execution slot is retained in BOTH experimental variants",
+    "text_of_first": "# A common execution slot is retained in BOTH experimental variants."
+   },
+   "time_passes_under_the_lock": {
+    "lines": [
+     336,
+     756
+    ],
+    "phrase": "time_boundary_crossed_after_validation",
+    "text_of_first": "time_boundary_crossed_after_validation: bool = False"
+   },
+   "versions_compared": {
+    "lines": [
+     701
+    ],
+    "phrase": "reasons.append(\"read_versions_changed\")",
+    "text_of_first": "reasons.append(\"read_versions_changed\")"
+   }
+  },
+  "benign_service.py": {
+   "http_service_in_the_same_process": {
+    "lines": [
+     150
+    ],
+    "phrase": "self.server = ThreadingHTTPServer(",
+    "text_of_first": "self.server = ThreadingHTTPServer((\"127.0.0.1\", 0), Handler)"
+   },
+   "lines_in_file": 246
+  },
+  "run_trial.py": {
+   "change_completed": {
+    "lines": [
+     206
+    ],
+    "phrase": "intervention[\"completed_ns\"] = time.monotonic_ns()",
+    "text_of_first": "intervention[\"completed_ns\"] = time.monotonic_ns()"
+   },
+   "client_is_a_thread": {
+    "lines": [
+     182
+    ],
+    "phrase": "client_thread = threading.Thread(",
+    "text_of_first": "client_thread = threading.Thread(target=workload, kwargs={"
+   },
+   "commit_called": {
+    "lines": [
+     215
+    ],
+    "phrase": "receipt = coordinator.commit(prepared.ticket)",
+    "text_of_first": "receipt = coordinator.commit(prepared.ticket)"
+   },
+   "control_called": {
+    "lines": [
+     217
+    ],
+    "phrase": "receipt = coordinator._legacy_commit_for_control(prepared.ticket)",
+    "text_of_first": "receipt = coordinator._legacy_commit_for_control(prepared.ticket)"
+   },
+   "episode_file_written": {
+    "lines": [
+     300
+    ],
+    "phrase": "path.write_text(",
+    "text_of_first": "path.write_text(json.dumps(plain(record),ensure_ascii=False,indent=2,allow_nan=False)+\"\\n\")"
+   },
+   "lines_in_file": 310,
+   "reference_read": {
+    "lines": [
+     211
+    ],
+    "phrase": "record[\"reference_before_apply_ns\"] = time.monotonic_ns()",
+    "text_of_first": "record[\"reference_before_apply_ns\"] = time.monotonic_ns()"
+   },
+   "runner_takes_lock": {
+    "lines": [
+     173,
+     210
+    ],
+    "phrase": "with coordinator.lock:",
+    "text_of_first": "with coordinator.lock:"
+   }
+  }
+ },
+ "branch_commit": "b27419b",
+ "branch_folder": "experiments/article5-coordination-lab-v05",
+ "branch_lines_with_words_whose_absence_is_claimed": {
+  "admission.py": {
+   "fsync": 0,
+   "import os": 0,
+   "open(": 0,
+   "pathlib": 0,
+   "socket": 0,
+   "sqlite": 0,
+   "subprocess": 0
+  },
+  "benign_service.py": {
+   "subprocess": 0
+  },
+  "run_trial.py": {
+   "subprocess": 0
+  }
+ },
+ "closed_loop": {
+  "admission.py": {
+   "age_limit": {
+    "lines": [
+     15
+    ],
+    "phrase": "MAX_AGE_NS = 250_000_000",
+    "text_of_first": "MAX_AGE_NS = 250_000_000"
+   },
+   "coordinator_reason_version_changed": {
+    "lines": [
+     56
+    ],
+    "phrase": "reason='version_changed'",
+    "text_of_first": "return dict(action='a0', reason='version_changed')"
+   },
+   "lines_in_file": 59
+  },
+  "collect.py": {
+   "arrived": {
+    "lines": [
+     92
+    ],
+    "phrase": "arrived=now()",
+    "text_of_first": "r=dict(sent=sent,arrived=now(),peer=peer,ticket=msg['ticket'],reply=response,inputs=args)"
+   },
+   "clock": {
+    "lines": [
+     7
+    ],
+    "phrase": "from time import perf_counter_ns as now",
+    "text_of_first": "from time import perf_counter_ns as now"
+   },
+   "lines_in_file": 153,
+   "sent": {
+    "lines": [
+     90
+    ],
+    "phrase": "sent=now()",
+    "text_of_first": "sent=now()"
+   }
+  },
+  "estimate.py": {
+   "coordinator_age": {
+    "lines": [
+     101
+    ],
+    "phrase": "age_ns=when-initial['sent']",
+    "text_of_first": "version=row['version'],spent=0,remaining=1,age_ns=when-initial['sent'])"
+   },
+   "lines_in_file": 102
+  },
+  "fixture.py": {
+   "lines_in_file": 190,
+   "planned_change_flag": {
+    "lines": [
+     110
+    ],
+    "phrase": "if self.job['change']:",
+    "text_of_first": "if self.job['change']:"
+   },
+   "service_age": {
+    "lines": [
+     112
+    ],
+    "phrase": "age = now()-self.started",
+    "text_of_first": "age = now()-self.started"
+   },
+   "service_age_starts": {
+    "lines": [
+     87
+    ],
+    "phrase": "self.started = now()",
+    "text_of_first": "self.started = now()"
+   },
+   "service_compares": {
+    "lines": [
+     113
+    ],
+    "phrase": "if version!=self.version or age>=250_000_000:",
+    "text_of_first": "if version!=self.version or age>=250_000_000:"
+   },
+   "version_raised": {
+    "lines": [
+     111
+    ],
+    "phrase": "self.version += 1",
+    "text_of_first": "self.version += 1"
+   }
+  },
+  "guest.py": {
+   "clock": {
+    "lines": [
+     8
+    ],
+    "phrase": "from time import perf_counter_ns as now",
+    "text_of_first": "from time import perf_counter_ns as now"
+   },
+   "lines_in_file": 113,
+   "stamp": {
+    "lines": [
+     95
+    ],
+    "phrase": "stamp=now()",
+    "text_of_first": "send(dict(identity=scope,ticket=ticket,kind=kind,stamp=now(),answer=ans))"
+   }
+  }
+ },
+ "closed_loop_folder": "analyses/article_chain_20261221/closed_loop",
+ "closed_loop_py_files_with_the_string_version_changed": [
+  "admission.py",
+  "test_admission.py"
+ ],
+ "evidence_kind": "reading_of_documents_and_code",
+ "order": [
+  {
+   "file": "branch:run_trial.py",
+   "holds": true,
+   "lines": [
+    206,
+    210,
+    211,
+    215,
+    217
+   ],
+   "phrases_in_order": [
+    "change_completed",
+    "runner_takes_lock",
+    "reference_read",
+    "commit_called",
+    "control_called"
+   ]
+  },
+  {
+   "file": "branch:admission.py",
+   "holds": true,
+   "lines": [
+    664,
+    691,
+    701
+   ],
+   "phrases_in_order": [
+    "control_docstring",
+    "slot_in_both_variants",
+    "versions_compared"
+   ]
+  },
+  {
+   "file": "closed_loop:fixture.py",
+   "holds": true,
+   "lines": [
+    110,
+    111,
+    112,
+    113
+   ],
+   "phrases_in_order": [
+    "planned_change_flag",
+    "version_raised",
+    "service_age",
+    "service_compares"
+   ]
+  },
+  {
+   "file": "closed_loop:collect.py",
+   "holds": true,
+   "lines": [
+    90,
+    92
+   ],
+   "phrases_in_order": [
+    "sent",
+    "arrived"
+   ]
+  }
+ ],
+ "order_chains": 4,
+ "order_chains_that_hold": 4,
+ "phrases_found": 32,
+ "phrases_looked_up": 32,
+ "phrases_not_found": [],
+ "schema": "claude_validation.article5.declared_lines/1"
+}

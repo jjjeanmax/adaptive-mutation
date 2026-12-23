@@ -1,0 +1,749 @@
+{
+ "agreements": 15,
+ "branch_commit": "b27419b",
+ "by_real_call": {
+  "commit_vs_model_c": {
+   "compared": 8,
+   "outcome_agrees": 8,
+   "outcome_agrees_and_no_refusal_by_the_slot": 6,
+   "refused_by_the_slot_absent_from_the_model": [
+    "parallel",
+    "reorder"
+   ]
+  },
+  "control_vs_model_a": {
+   "compared": 11,
+   "disagreements": [
+    "duplicate",
+    "duplicate (with confirmation)",
+    "parallel",
+    "reorder"
+   ],
+   "outcome_agrees": 7
+  }
+ },
+ "code_only_checks": [
+  {
+   "check": "confirmation never arrives, a new decision is requested",
+   "meaning": "the execution slot stays busy; every later decision is held until observe_postcondition(True) or reconcile_scope; the model has no such slot",
+   "observed": {
+    "candidate_reasons": [
+     "execution_scope_busy"
+    ],
+    "second_prepare_status": "hold"
+   }
+  },
+  {
+   "check": "observation is unknown, then explicit reconciliation",
+   "meaning": "the code has an explicit unknown state for a missing confirmation",
+   "observed": {
+    "next_prepare_status": "prepared",
+    "receipt_status": "unknown",
+    "slot_after_reconcile": null,
+    "slot_after_unknown": "D1"
+   }
+  },
+  {
+   "check": "one ordinary error is counted between preparation and commit; budget still sufficient",
+   "meaning": "the old ticket is refused because a version counter moved, although the action is still admissible: the conservative rule declared in CORE_CONTRACT.md of the branch",
+   "observed": {
+    "allowed_errors": 5,
+    "changed_versions": [
+     "@budget"
+    ],
+    "forecast_error_bound": 1,
+    "reasons": [
+     "read_versions_changed"
+    ],
+    "receipt_status": "rejected",
+    "remaining": 4
+   }
+  },
+  {
+   "check": "after the refusal on the counter alone, a new decision is prepared and committed",
+   "meaning": "the action stayed admissible; the price of the conservative rule is one more preparation; how often this happens in operation has not been measured",
+   "observed": {
+    "applications": 1,
+    "changed_versions": [],
+    "new_config": 2,
+    "new_prepare_status": "prepared",
+    "reasons": [],
+    "receipt_status": "applied_pending_observation"
+   }
+  },
+  {
+   "check": "a fact from the read set is rewritten with the same value",
+   "meaning": "declared rule of the branch: a write of the same value raises the revision",
+   "observed": {
+    "changed_versions": [
+     "task.t1.open"
+    ],
+    "new_config": null,
+    "reasons": [
+     "read_versions_changed"
+    ],
+    "receipt_status": "rejected"
+   }
+  },
+  {
+   "check": "a fact outside the read set is rewritten with the same value",
+   "meaning": "only the versions that the decision has read are compared",
+   "observed": {
+    "changed_versions": [],
+    "new_config": 2,
+    "reasons": [],
+    "receipt_status": "applied_pending_observation"
+   }
+  },
+  {
+   "check": "control variant, one ordinary error counted between preparation and commit",
+   "meaning": "the control variant omits the comparison of versions",
+   "observed": {
+    "changed_versions": [],
+    "new_config": 2,
+    "reasons": [],
+    "receipt_status": "applied_pending_observation"
+   }
+  },
+  {
+   "check": "real commit, D2 prepared before D1 is applied, D1 not confirmed, then a new decision D3",
+   "meaning": "without the confirmation the slot refuses D2 and holds every new decision",
+   "observed": {
+    "D1": {
+     "changed_versions": [],
+     "new_config": 2,
+     "reasons": [],
+     "receipt_status": "applied_pending_observation"
+    },
+    "D2": {
+     "changed_versions": [],
+     "new_config": null,
+     "reasons": [
+      "execution_scope_busy"
+     ],
+     "receipt_status": "rejected"
+    },
+    "D3": null,
+    "D3_candidate_reasons": [
+     "execution_scope_busy"
+    ],
+    "D3_prepare_status": "hold",
+    "applications": 1
+   }
+  },
+  {
+   "check": "real commit, D2 prepared before D1 is applied, D1 confirmed, then a new decision D3",
+   "meaning": "a decision prepared before another one is applied is refused even after the first is confirmed; a new decision is then prepared and applied",
+   "observed": {
+    "D1": {
+     "changed_versions": [],
+     "new_config": 2,
+     "reasons": [],
+     "receipt_status": "applied_pending_observation"
+    },
+    "D2": {
+     "changed_versions": [
+      "@busy",
+      "config.binding"
+     ],
+     "new_config": null,
+     "reasons": [
+      "read_versions_changed"
+     ],
+     "receipt_status": "rejected"
+    },
+    "D3": {
+     "changed_versions": [],
+     "new_config": 3,
+     "reasons": [],
+     "receipt_status": "applied_pending_observation"
+    },
+    "D3_candidate_reasons": [],
+    "D3_prepare_status": "prepared",
+    "applications": 2
+   }
+  },
+  {
+   "check": "deadline boundary: exactly at the deadline",
+   "meaning": "the deadline is inclusive on the coordinator's single clock; the model has one expired/not expired bit and no clock offset between nodes",
+   "observed": {
+    "reasons": [],
+    "receipt_status": "applied_pending_observation"
+   }
+  },
+  {
+   "check": "deadline boundary: one tick after the deadline",
+   "meaning": "the deadline is inclusive on the coordinator's single clock; the model has one expired/not expired bit and no clock offset between nodes",
+   "observed": {
+    "reasons": [
+     "ticket_expired"
+    ],
+    "receipt_status": "rejected"
+   }
+  },
+  {
+   "check": "durable journal or network in admission.py",
+   "meaning": "receipts and the register of decisions live in process memory; a process stop loses them, so 'applied but not recorded' cannot be exercised on this code",
+   "observed": {
+    "lines": 811,
+    "matching_words": []
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": []
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "none"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": []
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "none"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 0,
+    "decisions": {
+     "D1": "rejected"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 0,
+    "decisions": {
+     "D1": "rejected"
+    },
+    "reasons": {
+     "D1": [
+      "read_versions_changed",
+      "selection_or_conditions_changed",
+      "selected_action_not_currently_admissible"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [
+    "comparison of versions (in the model)"
+   ],
+   "real_refusal_reasons": [
+    "read_versions_changed"
+   ],
+   "scenario": "task_change"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": true
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": []
+    },
+    "stale_application": true
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "task_change"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 0,
+    "decisions": {
+     "D1": "rejected"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 0,
+    "decisions": {
+     "D1": "rejected"
+    },
+    "reasons": {
+     "D1": [
+      "read_versions_changed"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [
+    "comparison of versions (in the model)"
+   ],
+   "real_refusal_reasons": [
+    "read_versions_changed"
+   ],
+   "scenario": "touch"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": []
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "touch"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": []
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "other_task_change"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": []
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "other_task_change"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": [],
+     "D1 second delivery": [
+      "idempotent_replay=True",
+      "applied_pending_observation"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "duplicate"
+  },
+  {
+   "agree": false,
+   "model": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": [],
+     "D1 second delivery": [
+      "idempotent_replay=True",
+      "applied_pending_observation"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "duplicate"
+  },
+  {
+   "agree": false,
+   "model": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": [],
+     "D1 second delivery": [
+      "idempotent_replay=True",
+      "confirmed"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control with confirmation between calls",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "duplicate"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 0,
+    "decisions": {
+     "D1": "rejected"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 0,
+    "decisions": {
+     "D1": "rejected"
+    },
+    "reasons": {
+     "D1": [
+      "ticket_expired"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [
+    "deadline (in the model)"
+   ],
+   "real_refusal_reasons": [
+    "ticket_expired"
+   ],
+   "scenario": "expiry"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "stale_application": true
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied"
+    },
+    "reasons": {
+     "D1": []
+    },
+    "stale_application": true
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "expiry"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied",
+     "D2": "rejected"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied",
+     "D2": "rejected"
+    },
+    "reasons": {
+     "D1": [],
+     "D2": [
+      "execution_scope_busy"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [
+    "execution slot (not in the model)"
+   ],
+   "real_refusal_reasons": [
+    "execution_scope_busy"
+   ],
+   "scenario": "parallel"
+  },
+  {
+   "agree": false,
+   "model": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied",
+     "D2": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "applied",
+     "D2": "rejected"
+    },
+    "reasons": {
+     "D1": [],
+     "D2": [
+      "execution_scope_busy"
+     ]
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [
+    "execution slot (not in the model)"
+   ],
+   "real_refusal_reasons": [
+    "execution_scope_busy"
+   ],
+   "scenario": "parallel"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied",
+     "D2": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied",
+     "D2": "applied"
+    },
+    "reasons": {
+     "D1": [],
+     "D2": []
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control with confirmation between calls",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "parallel"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 1,
+    "decisions": {
+     "D1": "rejected",
+     "D2": "applied"
+    },
+    "stale_application": false
+   },
+   "model_variant": "c",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "rejected",
+     "D2": "applied"
+    },
+    "reasons": {
+     "D1": [
+      "execution_scope_busy"
+     ],
+     "D2": []
+    },
+    "stale_application": false
+   },
+   "real_call": "commit",
+   "real_refusal_mechanisms": [
+    "execution slot (not in the model)"
+   ],
+   "real_refusal_reasons": [
+    "execution_scope_busy"
+   ],
+   "scenario": "reorder"
+  },
+  {
+   "agree": false,
+   "model": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied",
+     "D2": "applied"
+    },
+    "stale_application": true
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 1,
+    "decisions": {
+     "D1": "rejected",
+     "D2": "applied"
+    },
+    "reasons": {
+     "D1": [
+      "execution_scope_busy"
+     ],
+     "D2": []
+    },
+    "stale_application": false
+   },
+   "real_call": "_legacy_commit_for_control",
+   "real_refusal_mechanisms": [
+    "execution slot (not in the model)"
+   ],
+   "real_refusal_reasons": [
+    "execution_scope_busy"
+   ],
+   "scenario": "reorder"
+  },
+  {
+   "agree": true,
+   "model": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied",
+     "D2": "applied"
+    },
+    "stale_application": true
+   },
+   "model_variant": "a",
+   "real": {
+    "applications": 2,
+    "decisions": {
+     "D1": "applied",
+     "D2": "applied"
+    },
+    "reasons": {
+     "D1": [],
+     "D2": []
+    },
+    "stale_application": true
+   },
+   "real_call": "_legacy_commit_for_control with confirmation between calls",
+   "real_refusal_mechanisms": [],
+   "real_refusal_reasons": [],
+   "scenario": "reorder"
+  }
+ ],
+ "comparisons_total": 19,
+ "evidence_kind": "code_reading_confirmed_by_execution",
+ "real_module": "article5-coordination-lab-v05/admission.py",
+ "real_module_sha256": "d619f552d7e5fb0d12fca88d3c734f560a8848e01d40f945605139d029da8efc",
+ "schema": "claude_validation.article5.model_vs_code/2"
+}

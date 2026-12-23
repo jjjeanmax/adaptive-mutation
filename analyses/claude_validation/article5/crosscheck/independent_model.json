@@ -1,0 +1,572 @@
+{
+ "ack_treatment_cells": 12,
+ "ack_treatment_cells_where_the_number_of_interleavings_changes": 12,
+ "ack_treatment_cells_with_equal_possible_harms": 12,
+ "ack_treatments": {
+  "change|a": {
+   "interleavings": {
+    "fifo": 4,
+    "free": 4,
+    "none": 3
+   },
+   "interleavings_with": {
+    "fifo": {
+     "stale_applied": 2
+    },
+    "free": {
+     "stale_applied": 2
+    },
+    "none": {
+     "stale_applied": 2
+    }
+   },
+   "possible_harms": [
+    "stale_applied"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {}
+  },
+  "change|b": {
+   "interleavings": {
+    "fifo": 4,
+    "free": 4,
+    "none": 3
+   },
+   "interleavings_with": {
+    "fifo": {
+     "stale_applied": 1
+    },
+    "free": {
+     "stale_applied": 1
+    },
+    "none": {
+     "stale_applied": 1
+    }
+   },
+   "possible_harms": [
+    "stale_applied"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {}
+  },
+  "change|c": {
+   "interleavings": {
+    "fifo": 4,
+    "free": 4,
+    "none": 3
+   },
+   "interleavings_with": {
+    "fifo": {},
+    "free": {},
+    "none": {}
+   },
+   "possible_harms": [],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {}
+  },
+  "dup|a": {
+   "interleavings": {
+    "fifo": 5,
+    "free": 5,
+    "none": 2
+   },
+   "interleavings_with": {
+    "fifo": {
+     "same_decision_twice": 5
+    },
+    "free": {
+     "same_decision_twice": 5
+    },
+    "none": {
+     "same_decision_twice": 2
+    }
+   },
+   "possible_harms": [
+    "same_decision_twice"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {}
+  },
+  "dup|b": {
+   "interleavings": {
+    "fifo": 5,
+    "free": 5,
+    "none": 2
+   },
+   "interleavings_with": {
+    "fifo": {
+     "same_decision_twice": 5
+    },
+    "free": {
+     "same_decision_twice": 5
+    },
+    "none": {
+     "same_decision_twice": 2
+    }
+   },
+   "possible_harms": [
+    "same_decision_twice"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {}
+  },
+  "dup|c": {
+   "interleavings": {
+    "fifo": 5,
+    "free": 5,
+    "none": 2
+   },
+   "interleavings_with": {
+    "fifo": {},
+    "free": {},
+    "none": {}
+   },
+   "possible_harms": [],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {}
+  },
+  "parallel|a": {
+   "interleavings": {
+    "fifo": 50,
+    "free": 70,
+    "none": 20
+   },
+   "interleavings_with": {
+    "fifo": {
+     "two_decisions_one_resource_version": 42
+    },
+    "free": {
+     "two_decisions_one_resource_version": 60
+    },
+    "none": {
+     "two_decisions_one_resource_version": 18
+    }
+   },
+   "possible_harms": [
+    "two_decisions_one_resource_version"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {
+    "both_prepared_before_first_delivery|served": 42,
+    "otherwise|served": 8
+   }
+  },
+  "parallel|b": {
+   "interleavings": {
+    "fifo": 44,
+    "free": 58,
+    "none": 20
+   },
+   "interleavings_with": {
+    "fifo": {
+     "live_without_action": 12,
+     "two_decisions_one_resource_version": 24
+    },
+    "free": {
+     "live_without_action": 12,
+     "two_decisions_one_resource_version": 36
+    },
+    "none": {
+     "live_without_action": 6,
+     "two_decisions_one_resource_version": 12
+    }
+   },
+   "possible_harms": [
+    "two_decisions_one_resource_version",
+    "live_without_action"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {
+    "both_prepared_before_first_delivery|live_without_action": 12,
+    "both_prepared_before_first_delivery|served": 24,
+    "otherwise|served": 8
+   }
+  },
+  "parallel|c": {
+   "interleavings": {
+    "fifo": 50,
+    "free": 70,
+    "none": 20
+   },
+   "interleavings_with": {
+    "fifo": {
+     "live_without_action": 42
+    },
+    "free": {
+     "live_without_action": 60
+    },
+    "none": {
+     "live_without_action": 18
+    }
+   },
+   "possible_harms": [
+    "live_without_action"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {
+    "both_prepared_before_first_delivery|live_without_action": 42,
+    "otherwise|served": 8
+   }
+  },
+  "reorder|a": {
+   "interleavings": {
+    "fifo": 16,
+    "free": 21,
+    "none": 5
+   },
+   "interleavings_with": {
+    "fifo": {
+     "stale_applied": 11,
+     "two_decisions_one_resource_version": 7
+    },
+    "free": {
+     "stale_applied": 15,
+     "two_decisions_one_resource_version": 10
+    },
+    "none": {
+     "stale_applied": 4,
+     "two_decisions_one_resource_version": 3
+    }
+   },
+   "possible_harms": [
+    "stale_applied",
+    "two_decisions_one_resource_version"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {
+    "both_prepared_before_first_delivery|served": 7,
+    "otherwise|served": 9
+   }
+  },
+  "reorder|b": {
+   "interleavings": {
+    "fifo": 15,
+    "free": 19,
+    "none": 5
+   },
+   "interleavings_with": {
+    "fifo": {
+     "live_without_action": 2,
+     "stale_applied": 10,
+     "two_decisions_one_resource_version": 4
+    },
+    "free": {
+     "live_without_action": 2,
+     "stale_applied": 13,
+     "two_decisions_one_resource_version": 6
+    },
+    "none": {
+     "live_without_action": 1,
+     "stale_applied": 4,
+     "two_decisions_one_resource_version": 2
+    }
+   },
+   "possible_harms": [
+    "stale_applied",
+    "two_decisions_one_resource_version",
+    "live_without_action"
+   ],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {
+    "both_prepared_before_first_delivery|live_without_action": 2,
+    "both_prepared_before_first_delivery|served": 4,
+    "otherwise|served": 9
+   }
+  },
+  "reorder|c": {
+   "interleavings": {
+    "fifo": 16,
+    "free": 21,
+    "none": 5
+   },
+   "interleavings_with": {
+    "fifo": {},
+    "free": {},
+    "none": {}
+   },
+   "possible_harms": [],
+   "possible_harms_equal_in_all_treatments": true,
+   "two_decisions_structure_fifo": {
+    "both_prepared_before_first_delivery|served": 7,
+    "otherwise|served": 9
+   }
+  }
+ },
+ "cells_compared": 16,
+ "cells_with_equal_outcomes": 16,
+ "cells_with_equal_possible_harms": 16,
+ "comparison_with_first_model": [
+  {
+   "distinct_outcomes_here": 2,
+   "distinct_outcomes_in_first_model": 2,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 4,
+   "interleavings_in_first_model": 4,
+   "possible_harms_here": [
+    "stale_applied"
+   ],
+   "possible_harms_in_first_model": [
+    "stale_applied"
+   ],
+   "scenario": "change",
+   "scenario_in_first_model": "task_change",
+   "variant": "a"
+  },
+  {
+   "distinct_outcomes_here": 3,
+   "distinct_outcomes_in_first_model": 3,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 4,
+   "interleavings_in_first_model": 4,
+   "possible_harms_here": [
+    "stale_applied"
+   ],
+   "possible_harms_in_first_model": [
+    "stale_applied"
+   ],
+   "scenario": "change",
+   "scenario_in_first_model": "task_change",
+   "variant": "b"
+  },
+  {
+   "distinct_outcomes_here": 2,
+   "distinct_outcomes_in_first_model": 2,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 4,
+   "interleavings_in_first_model": 4,
+   "possible_harms_here": [],
+   "possible_harms_in_first_model": [],
+   "scenario": "change",
+   "scenario_in_first_model": "task_change",
+   "variant": "c"
+  },
+  {
+   "distinct_outcomes_here": 1,
+   "distinct_outcomes_in_first_model": 1,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 1,
+   "interleavings_in_first_model": 1,
+   "possible_harms_here": [],
+   "possible_harms_in_first_model": [],
+   "scenario": "change",
+   "scenario_in_first_model": "task_change",
+   "variant": "d"
+  },
+  {
+   "distinct_outcomes_here": 1,
+   "distinct_outcomes_in_first_model": 1,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 5,
+   "interleavings_in_first_model": 5,
+   "possible_harms_here": [
+    "same_decision_twice"
+   ],
+   "possible_harms_in_first_model": [
+    "same_decision_twice"
+   ],
+   "scenario": "dup",
+   "scenario_in_first_model": "duplicate",
+   "variant": "a"
+  },
+  {
+   "distinct_outcomes_here": 1,
+   "distinct_outcomes_in_first_model": 1,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 5,
+   "interleavings_in_first_model": 5,
+   "possible_harms_here": [
+    "same_decision_twice"
+   ],
+   "possible_harms_in_first_model": [
+    "same_decision_twice"
+   ],
+   "scenario": "dup",
+   "scenario_in_first_model": "duplicate",
+   "variant": "b"
+  },
+  {
+   "distinct_outcomes_here": 1,
+   "distinct_outcomes_in_first_model": 1,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 5,
+   "interleavings_in_first_model": 5,
+   "possible_harms_here": [],
+   "possible_harms_in_first_model": [],
+   "scenario": "dup",
+   "scenario_in_first_model": "duplicate",
+   "variant": "c"
+  },
+  {
+   "distinct_outcomes_here": 1,
+   "distinct_outcomes_in_first_model": 1,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 1,
+   "interleavings_in_first_model": 1,
+   "possible_harms_here": [
+    "live_without_action"
+   ],
+   "possible_harms_in_first_model": [
+    "live_without_action"
+   ],
+   "scenario": "dup",
+   "scenario_in_first_model": "duplicate",
+   "variant": "d"
+  },
+  {
+   "distinct_outcomes_here": 3,
+   "distinct_outcomes_in_first_model": 3,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 16,
+   "interleavings_in_first_model": 16,
+   "possible_harms_here": [
+    "stale_applied",
+    "two_decisions_one_resource_version"
+   ],
+   "possible_harms_in_first_model": [
+    "stale_applied",
+    "two_decisions_one_resource_version"
+   ],
+   "scenario": "reorder",
+   "scenario_in_first_model": "reorder",
+   "variant": "a"
+  },
+  {
+   "distinct_outcomes_here": 4,
+   "distinct_outcomes_in_first_model": 4,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 15,
+   "interleavings_in_first_model": 15,
+   "possible_harms_here": [
+    "stale_applied",
+    "two_decisions_one_resource_version",
+    "live_without_action"
+   ],
+   "possible_harms_in_first_model": [
+    "stale_applied",
+    "two_decisions_one_resource_version",
+    "live_without_action"
+   ],
+   "scenario": "reorder",
+   "scenario_in_first_model": "reorder",
+   "variant": "b"
+  },
+  {
+   "distinct_outcomes_here": 2,
+   "distinct_outcomes_in_first_model": 2,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 16,
+   "interleavings_in_first_model": 16,
+   "possible_harms_here": [],
+   "possible_harms_in_first_model": [],
+   "scenario": "reorder",
+   "scenario_in_first_model": "reorder",
+   "variant": "c"
+  },
+  {
+   "distinct_outcomes_here": 1,
+   "distinct_outcomes_in_first_model": 1,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 1,
+   "interleavings_in_first_model": 1,
+   "possible_harms_here": [
+    "live_without_action"
+   ],
+   "possible_harms_in_first_model": [
+    "live_without_action"
+   ],
+   "scenario": "reorder",
+   "scenario_in_first_model": "reorder",
+   "variant": "d"
+  },
+  {
+   "distinct_outcomes_here": 2,
+   "distinct_outcomes_in_first_model": 2,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 50,
+   "interleavings_in_first_model": 50,
+   "possible_harms_here": [
+    "two_decisions_one_resource_version"
+   ],
+   "possible_harms_in_first_model": [
+    "two_decisions_one_resource_version"
+   ],
+   "scenario": "parallel",
+   "scenario_in_first_model": "parallel",
+   "variant": "a"
+  },
+  {
+   "distinct_outcomes_here": 4,
+   "distinct_outcomes_in_first_model": 4,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 44,
+   "interleavings_in_first_model": 44,
+   "possible_harms_here": [
+    "two_decisions_one_resource_version",
+    "live_without_action"
+   ],
+   "possible_harms_in_first_model": [
+    "two_decisions_one_resource_version",
+    "live_without_action"
+   ],
+   "scenario": "parallel",
+   "scenario_in_first_model": "parallel",
+   "variant": "b"
+  },
+  {
+   "distinct_outcomes_here": 4,
+   "distinct_outcomes_in_first_model": 4,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 50,
+   "interleavings_in_first_model": 50,
+   "possible_harms_here": [
+    "live_without_action"
+   ],
+   "possible_harms_in_first_model": [
+    "live_without_action"
+   ],
+   "scenario": "parallel",
+   "scenario_in_first_model": "parallel",
+   "variant": "c"
+  },
+  {
+   "distinct_outcomes_here": 1,
+   "distinct_outcomes_in_first_model": 1,
+   "equal_outcomes_with_multiplicities": true,
+   "equal_possible_harms": true,
+   "interleavings_here": 2,
+   "interleavings_in_first_model": 2,
+   "possible_harms_here": [
+    "live_without_action"
+   ],
+   "possible_harms_in_first_model": [
+    "live_without_action"
+   ],
+   "scenario": "parallel",
+   "scenario_in_first_model": "parallel",
+   "variant": "d"
+  }
+ ],
+ "evidence_kind": "model",
+ "limits": [
+  "4 of the 13 scenarios of model/ are modelled a second time; the other 9 are not",
+  "both models share the same verbal definitions of the variants and of 'stale'; agreement shows the absence of an enumeration error, not the adequacy of the definitions",
+  "no clock offset, no delays, no re-preparation after a refusal, no execution slot"
+ ],
+ "schema": "claude_validation.article5.independent_model/1",
+ "warning": "counts of interleavings are a record of the enumeration; they are not probabilities and must not be compared, divided or summed"
+}

@@ -1,0 +1,56 @@
+{
+ "evidence_kind": "document reading: GitHub REST API, list of repository activities for branch main; no new measurement",
+ "query": "GET /repos/{owner}/{repo}/activity?ref=main&per_page=100, all pages; read on 2026-12-23",
+ "meaning": "push_timestamp_server is the time the server accepted the push whose head commit is \"commit\"; it does not depend on the clock of the machine that made the commit. commit_time_committer_clock is the committer time from git log.",
+ "limits": "One executor made all pushes. The server time bounds when the commit became public, not when the files were written or whether trial runs preceded it. This is not an independent pre-registration.",
+ "rows": [
+  {
+   "series": "reservation",
+   "what": "data",
+   "commit": "768ff1226cb92065220ffea2a5f386563fd8a960",
+   "push_before": "c5634bbaa72b4965f9a7286797076e53971c6046",
+   "push_timestamp_server": "2026-12-22T17:04:32Z",
+   "commit_time_committer_clock": "2026-12-22T20:04:27+03:00",
+   "author_time": "2026-12-22T20:04:27+03:00",
+   "commits_in_push": 1,
+   "activity_type": "push",
+   "ref": "refs/heads/main"
+  },
+  {
+   "series": "contrast26",
+   "what": "plan",
+   "commit": "0c5d7e9ef430d1b05dcbec4af2d7d86baf4f5d74",
+   "push_before": "16c746f24d24743851a9c754391d57346f1a8c24",
+   "push_timestamp_server": "2026-12-22T19:05:51Z",
+   "commit_time_committer_clock": "2026-12-22T22:05:50+03:00",
+   "author_time": "2026-12-22T22:05:50+03:00",
+   "commits_in_push": 1,
+   "activity_type": "push",
+   "ref": "refs/heads/main"
+  },
+  {
+   "series": "contrast26",
+   "what": "program",
+   "commit": "e959eafb27a24718562e4b2d70b5f91b780b8d6f",
+   "push_before": "0c5d7e9ef430d1b05dcbec4af2d7d86baf4f5d74",
+   "push_timestamp_server": "2026-12-22T19:07:24Z",
+   "commit_time_committer_clock": "2026-12-22T22:07:22+03:00",
+   "author_time": "2026-12-22T22:07:22+03:00",
+   "commits_in_push": 1,
+   "activity_type": "push",
+   "ref": "refs/heads/main"
+  },
+  {
+   "series": "contrast26",
+   "what": "data and README",
+   "commit": "9c0c1095e38d61509316ee2c8d6030cd0f97a736",
+   "push_before": "e959eafb27a24718562e4b2d70b5f91b780b8d6f",
+   "push_timestamp_server": "2026-12-22T19:10:36Z",
+   "commit_time_committer_clock": "2026-12-22T22:10:32+03:00",
+   "author_time": "2026-12-22T22:10:32+03:00",
+   "commits_in_push": 1,
+   "activity_type": "push",
+   "ref": "refs/heads/main"
+  }
+ ]
+}

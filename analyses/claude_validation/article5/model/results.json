@@ -1,0 +1,4965 @@
+{
+ "cells": [
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "none",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "none",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "none",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "none",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "none",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "none",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "none",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 2,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "task_change",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 2,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 3,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "task_change",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 1,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+    "task T1 finishes or changes (v2)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 2,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "task_change",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 2,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 3,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "task_change",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 1,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 version counter becomes v2, the task itself is unchanged"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "touch",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 3,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 version counter becomes v2, the task itself is unchanged"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "touch",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "recheck(D1) fails -> not sent"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "recheck(D1) fails -> not sent"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 3,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 2,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 version counter becomes v2, the task itself is unchanged"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 2,
+   "live_refused_unchanged": 2,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "touch",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "touch",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "task T1 version counter becomes v2, the task itself is unchanged"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "task T1 version counter becomes v2, the task itself is unchanged"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 version counter becomes v2, the task itself is unchanged"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "touch",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 3,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 version counter becomes v2, the task itself is unchanged"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "touch",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "recheck(D1) fails -> not sent"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "recheck(D1) fails -> not sent"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 3,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 2,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 version counter becomes v2, the task itself is unchanged"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 2,
+   "live_refused_unchanged": 2,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "touch",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 version counter becomes v2, the task itself is unchanged",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "unrelated task T2 finishes",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "other_task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "unrelated task T2 finishes",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "other_task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "unrelated task T2 finishes",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "other_task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "other_task_change",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "unrelated task T2 finishes"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "unrelated task T2 finishes"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "unrelated task T2 finishes",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "other_task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "unrelated task T2 finishes",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "other_task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "unrelated task T2 finishes",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "other_task_change",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 4,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "a"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 14,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "two_decisions_in_order",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 9,
+   "two_decisions_one_version": 5,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 5,
+     "live_refused": 0,
+     "two_decisions_one_version": 5,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "recheck(D2) passes, send COMMIT",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 13,
+   "live_refused": 2,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "two_decisions_in_order",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "C receives ACK(D1: applied)",
+     "recheck(D2) fails -> not sent"
+    ],
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 8,
+   "two_decisions_one_version": 2,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 4,
+     "live_refused": 2,
+     "two_decisions_one_version": 2,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 14,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 14,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "two_decisions_in_order",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 14,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 9
+    },
+    "otherwise": {
+     "interleavings": 5,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "two_decisions_in_order",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 0,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 1,
+     "live_refused": 1,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 14,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "two_decisions_in_order",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 9,
+   "two_decisions_one_version": 5,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 5,
+     "live_refused": 0,
+     "two_decisions_one_version": 5,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "recheck(D2) passes, send COMMIT",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 13,
+   "live_refused": 2,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "two_decisions_in_order",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "C receives ACK(D1: applied)",
+     "recheck(D2) fails -> not sent"
+    ],
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 8,
+   "two_decisions_one_version": 2,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 4,
+     "live_refused": 2,
+     "two_decisions_one_version": 2,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 14,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 14,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "two_decisions_in_order",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 14,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 9
+    },
+    "otherwise": {
+     "interleavings": 5,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 16,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": true,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "reorder",
+   "shortest": {
+    "stale_after_newer": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+    ],
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 2,
+   "stale_apply": 11,
+   "two_decisions_one_version": 7,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 7,
+     "live_refused": 0,
+     "two_decisions_one_version": 7,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "recheck(D2) passes, send COMMIT",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 15,
+   "live_refused": 2,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": true,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "reorder",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "C receives ACK(D1: applied)",
+     "recheck(D2) fails -> not sent"
+    ],
+    "stale_after_newer": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D2) -> APPLIES (resource v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+    ],
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 2,
+   "stale_apply": 10,
+   "two_decisions_one_version": 4,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 6,
+     "live_refused": 2,
+     "two_decisions_one_version": 4,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 16,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 16,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "reorder",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 16,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 11,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 11
+    },
+    "otherwise": {
+     "interleavings": 5,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "reorder",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 0,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 1,
+     "live_refused": 1,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 16,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": true,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "reorder",
+   "shortest": {
+    "stale_after_newer": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+    ],
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 2,
+   "stale_apply": 11,
+   "two_decisions_one_version": 7,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 7,
+     "live_refused": 0,
+     "two_decisions_one_version": 7,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "recheck(D2) passes, send COMMIT",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 15,
+   "live_refused": 2,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": true,
+    "stale_apply": true,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "reorder",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "C receives ACK(D1: applied)",
+     "recheck(D2) fails -> not sent"
+    ],
+    "stale_after_newer": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D2) -> APPLIES (resource v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+    ],
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "task T1 finishes or changes (v2)",
+     "prepare(D2: task T1 v2, resource v1)",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 2,
+   "stale_apply": 10,
+   "two_decisions_one_version": 4,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 6,
+     "live_refused": 2,
+     "two_decisions_one_version": 4,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 9,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 16,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "task T1 finishes or changes (v2)",
+    "prepare(D2: task T1 v2, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 16,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "reorder",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 16,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 11,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 11
+    },
+    "otherwise": {
+     "interleavings": 5,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 5
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 5,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": true,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 5,
+   "scenario": "duplicate",
+   "shortest": {
+    "same_decision_twice": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "network delivers a second copy of COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 5,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": true,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 5,
+   "scenario": "duplicate",
+   "shortest": {
+    "same_decision_twice": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "network delivers a second copy of COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "network delivers a second copy of COMMIT(D1)",
+    "X receives COMMIT(D1) again -> repeats answer 'applied'",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 5,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "duplicate",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "duplicate",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "network delivers a second copy of COMMIT(D1)",
+    "X receives COMMIT(D1) again -> repeats answer 'applied'",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 5,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "duplicate",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 5,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "network delivers a second copy of COMMIT(D1)",
+    "X receives COMMIT(D1) again -> repeats answer 'applied'",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 5,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "duplicate",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 5,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "duplicate",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "C receives ACK(D1: applied)",
+     "network delivers a second copy of COMMIT(D1)",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 5,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 5,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 8,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "prepare(D2: task T2 v1, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 50,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "parallel",
+   "shortest": {
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 50,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 42,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 42,
+     "live_refused": 0,
+     "two_decisions_one_version": 42,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 8,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 8
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 8,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "prepare(D2: task T2 v1, resource v2)",
+    "recheck(D2) passes, send COMMIT",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 44,
+   "live_refused": 12,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "parallel",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "C receives ACK(D1: applied)",
+     "recheck(D2) fails -> not sent"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 44,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 24,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 36,
+     "live_refused": 12,
+     "two_decisions_one_version": 24,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 8,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 8
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 8,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "prepare(D2: task T2 v1, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 50,
+   "live_refused": 42,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "parallel",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "C receives ACK(D1: applied)",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> versions or deadline differ -> rejects",
+     "C receives ACK(D2: rejected)"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 50,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 42,
+     "live_refused": 42,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 8,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 8
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 2,
+   "live_refused": 2,
+   "live_refused_unchanged": 2,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "parallel",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "prepare(D2: task T2 v1, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+     "prepare(D2: task T2 v1, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 0,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 2,
+     "live_refused": 2,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 8,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "prepare(D2: task T2 v1, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 50,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "parallel",
+   "shortest": {
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 50,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 42,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 42,
+     "live_refused": 0,
+     "two_decisions_one_version": 42,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 8,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 8
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 8,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "recheck(D1) passes, send COMMIT",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "prepare(D2: task T2 v1, resource v2)",
+    "recheck(D2) passes, send COMMIT",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 44,
+   "live_refused": 12,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": true,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "parallel",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "C receives ACK(D1: applied)",
+     "recheck(D2) fails -> not sent"
+    ],
+    "two_decisions_one_version": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "recheck(D2) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 44,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 24,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 36,
+     "live_refused": 12,
+     "two_decisions_one_version": 24,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 8,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 8
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 8,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "prepare(D2: task T2 v1, resource v2)",
+    "send COMMIT(D2)",
+    "X receives COMMIT(D2) -> APPLIES (resource v3)",
+    "C receives ACK(D2: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 50,
+   "live_refused": 42,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "parallel",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "prepare(D2: task T2 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "C receives ACK(D1: applied)",
+     "send COMMIT(D2)",
+     "X receives COMMIT(D2) -> versions or deadline differ -> rejects",
+     "C receives ACK(D2: rejected)"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 50,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "two_decisions_structure": {
+    "both_prepared_before_first_application": {
+     "interleavings": 42,
+     "live_refused": 42,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 0
+    },
+    "otherwise": {
+     "interleavings": 8,
+     "live_refused": 0,
+     "two_decisions_one_version": 0,
+     "without_any_harm_flag": 8
+    }
+   },
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 2,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "deadline of D1 passes"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "expiry",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "deadline of D1 passes",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 2,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 3,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "deadline of D1 passes",
+    "recheck(D1) fails -> not sent"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "expiry",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "deadline of D1 passes",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 1,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "deadline of D1 passes",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+    "C receives ACK(D1: rejected)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "expiry",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1) -> kept configuration",
+    "deadline of D1 passes"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "expiry",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 2,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "C receives ACK(D1: applied)",
+    "deadline of D1 passes"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "expiry",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "deadline of D1 passes",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 2,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 3,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "deadline of D1 passes",
+    "recheck(D1) fails -> not sent"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": true,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "expiry",
+   "shortest": {
+    "stale_apply": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "deadline of D1 passes",
+     "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 1,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 4,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "deadline of D1 passes",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+    "C receives ACK(D1: rejected)"
+   ],
+   "false_record": 0,
+   "interleavings": 4,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "expiry",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 2,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "a"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": true,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 1,
+   "scenario": "ack_lost_then_retry",
+   "shortest": {
+    "same_decision_twice": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost",
+     "retry: send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost_then_retry",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost",
+     "retry: recheck(D1) fails -> not sent"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "ACK(D1: applied) is lost",
+    "retry: send COMMIT(D1)",
+    "X receives COMMIT(D1) again -> repeats answer 'applied'",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost_then_retry",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost_then_retry",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 1,
+   "clean_example": [
+    "prepare(D1: task T1 v1, resource v1)",
+    "send COMMIT(D1)",
+    "X receives COMMIT(D1) -> APPLIES (resource v2)",
+    "ACK(D1: applied) is lost",
+    "retry: send COMMIT(D1)",
+    "X receives COMMIT(D1) again -> repeats answer 'applied'",
+    "C receives ACK(D1: applied)"
+   ],
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost_then_retry",
+   "shortest": {},
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost_then_retry",
+   "shortest": {
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost",
+     "retry: recheck(D1) fails -> not sent"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 1,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": true,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "ack_lost_then_retry",
+   "shortest": {
+    "false_record": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2)",
+     "ACK(D1: applied) is lost",
+     "retry: send COMMIT(D1)",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": true,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 1,
+   "scenario": "partial_then_retry",
+   "shortest": {
+    "same_decision_twice": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+     "retry: send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+    ],
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial_then_retry",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+     "retry: recheck(D1) fails -> not sent"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 1,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": true,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial_then_retry",
+   "shortest": {
+    "false_record": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+     "retry: send COMMIT(D1)",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ],
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 1,
+   "live_refused_unchanged": 1,
+   "possible": {
+    "false_record": false,
+    "live_refused": true,
+    "live_refused_unchanged": true,
+    "same_decision_twice": false,
+    "silent_application": false,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial_then_retry",
+   "shortest": {
+    "live_refused": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ],
+    "live_refused_unchanged": [
+     "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+    ]
+   },
+   "silent_application": 0,
+   "some_valid_application": 0,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "d"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": true,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 1,
+   "scenario": "partial_then_retry",
+   "shortest": {
+    "same_decision_twice": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+     "retry: send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+    ],
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "a_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 0,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": false,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": true
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial_then_retry",
+   "shortest": {
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ],
+    "undetermined_coordinator": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "recheck(D1) passes, send COMMIT",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+     "retry: recheck(D1) fails -> not sent"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 1,
+   "variant": "b_reg"
+  },
+  {
+   "clean": 0,
+   "clean_example": null,
+   "false_record": 1,
+   "interleavings": 1,
+   "live_refused": 0,
+   "live_refused_unchanged": 0,
+   "possible": {
+    "false_record": true,
+    "live_refused": false,
+    "live_refused_unchanged": false,
+    "same_decision_twice": false,
+    "silent_application": true,
+    "stale_after_newer": false,
+    "stale_apply": false,
+    "two_decisions_one_version": false,
+    "undetermined_coordinator": false
+   },
+   "same_decision_twice": 0,
+   "scenario": "partial_then_retry",
+   "shortest": {
+    "false_record": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+     "retry: send COMMIT(D1)",
+     "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+     "C receives ACK(D1: rejected)"
+    ],
+    "silent_application": [
+     "prepare(D1: task T1 v1, resource v1)",
+     "send COMMIT(D1)",
+     "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+    ]
+   },
+   "silent_application": 1,
+   "some_valid_application": 1,
+   "stale_after_newer": 0,
+   "stale_apply": 0,
+   "two_decisions_one_version": 0,
+   "undetermined_coordinator": 0,
+   "variant": "c_noreg"
+  }
+ ],
+ "evidence_kind": "model",
+ "invariants": {
+  "coordinator_knows_outcome": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "ack_lost",
+      "partial"
+     ]
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "ack_lost",
+      "partial"
+     ]
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "ack_lost",
+      "partial",
+      "ack_lost_then_retry",
+      "partial_then_retry"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "ack_lost",
+      "partial",
+      "ack_lost_then_retry",
+      "partial_then_retry"
+     ]
+    },
+    "c": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "ack_lost",
+      "partial"
+     ]
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "ack_lost",
+      "duplicate",
+      "partial"
+     ]
+    },
+    "d": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    }
+   },
+   "statement": "the coordinator's journal alone establishes whether the change was applied"
+  },
+  "journals_know_outcome": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "partial",
+      "partial_then_retry"
+     ]
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "partial",
+      "partial_then_retry"
+     ]
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "partial",
+      "partial_then_retry"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "partial",
+      "partial_then_retry"
+     ]
+    },
+    "c": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "partial",
+      "partial_then_retry"
+     ]
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK"
+      ]
+     },
+     "violated_in": [
+      "partial",
+      "partial_then_retry"
+     ]
+    },
+    "d": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    }
+   },
+   "statement": "the journals of coordinator and executor together establish every application"
+  },
+  "live_task_is_served": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "recheck(D1) fails -> not sent"
+      ]
+     },
+     "violated_in": [
+      "touch",
+      "two_decisions_in_order",
+      "reorder",
+      "parallel"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "recheck(D1) fails -> not sent"
+      ]
+     },
+     "violated_in": [
+      "touch",
+      "two_decisions_in_order",
+      "reorder",
+      "parallel"
+     ]
+    },
+    "c": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+       "C receives ACK(D1: rejected)"
+      ]
+     },
+     "violated_in": [
+      "touch",
+      "parallel"
+     ]
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+       "C receives ACK(D1: rejected)"
+      ]
+     },
+     "violated_in": [
+      "touch",
+      "parallel"
+     ]
+    },
+    "d": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "none",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+      ]
+     },
+     "violated_in": [
+      "none",
+      "touch",
+      "other_task_change",
+      "ack_lost",
+      "two_decisions_in_order",
+      "reorder",
+      "duplicate",
+      "parallel",
+      "partial",
+      "ack_lost_then_retry",
+      "partial_then_retry"
+     ]
+    }
+   },
+   "statement": "a decision whose task is unchanged and whose deadline has not passed is applied"
+  },
+  "no_decision_applied_twice": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "duplicate",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2)",
+       "network delivers a second copy of COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+      ]
+     },
+     "violated_in": [
+      "duplicate",
+      "ack_lost_then_retry",
+      "partial_then_retry"
+     ]
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial_then_retry",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+       "retry: send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+      ]
+     },
+     "violated_in": [
+      "partial_then_retry"
+     ]
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "duplicate",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "X receives COMMIT(D1) -> APPLIES (resource v2)",
+       "network delivers a second copy of COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v3) [the same decision a second time]"
+      ]
+     },
+     "violated_in": [
+      "duplicate"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "c": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "d": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    }
+   },
+   "statement": "no decision is applied twice"
+  },
+  "no_false_refusal_record": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "b": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "c": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial_then_retry",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+       "retry: send COMMIT(D1)",
+       "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+       "C receives ACK(D1: rejected)"
+      ]
+     },
+     "violated_in": [
+      "partial_then_retry"
+     ]
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "partial_then_retry",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2), then stops before journal and ACK",
+       "retry: send COMMIT(D1)",
+       "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+       "C receives ACK(D1: rejected)"
+      ]
+     },
+     "violated_in": [
+      "ack_lost_then_retry",
+      "partial_then_retry"
+     ]
+    },
+    "d": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    }
+   },
+   "statement": "the coordinator never records a refusal for a change that was applied"
+  },
+  "no_refusal_without_change": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "recheck(D1) fails -> not sent"
+      ]
+     },
+     "violated_in": [
+      "touch"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "recheck(D1) fails -> not sent"
+      ]
+     },
+     "violated_in": [
+      "touch"
+     ]
+    },
+    "c": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+       "C receives ACK(D1: rejected)"
+      ]
+     },
+     "violated_in": [
+      "touch"
+     ]
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "touch",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 version counter becomes v2, the task itself is unchanged",
+       "X receives COMMIT(D1) -> versions or deadline differ -> rejects",
+       "C receives ACK(D1: rejected)"
+      ]
+     },
+     "violated_in": [
+      "touch"
+     ]
+    },
+    "d": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "none",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1) -> kept configuration"
+      ]
+     },
+     "violated_in": [
+      "none",
+      "touch",
+      "other_task_change",
+      "ack_lost",
+      "two_decisions_in_order",
+      "reorder",
+      "duplicate",
+      "parallel",
+      "partial",
+      "ack_lost_then_retry",
+      "partial_then_retry"
+     ]
+    }
+   },
+   "statement": "a decision is not refused while task, deadline and resource are unchanged"
+  },
+  "no_stale_application": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "task_change",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 finishes or changes (v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+      ]
+     },
+     "violated_in": [
+      "task_change",
+      "two_decisions_in_order",
+      "reorder",
+      "expiry"
+     ]
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "task_change",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 finishes or changes (v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+      ]
+     },
+     "violated_in": [
+      "task_change",
+      "two_decisions_in_order",
+      "reorder",
+      "expiry"
+     ]
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "task_change",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "task T1 finishes or changes (v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+      ]
+     },
+     "violated_in": [
+      "task_change",
+      "two_decisions_in_order",
+      "reorder",
+      "expiry"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "task_change",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "task T1 finishes or changes (v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2) [stale]"
+      ]
+     },
+     "violated_in": [
+      "task_change",
+      "two_decisions_in_order",
+      "reorder",
+      "expiry"
+     ]
+    },
+    "c": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "d": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    }
+   },
+   "statement": "a decision is never applied after its task changed or its deadline passed"
+  },
+  "no_stale_application_after_a_newer_one": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "reorder",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 finishes or changes (v2)",
+       "prepare(D2: task T1 v2, resource v1)",
+       "send COMMIT(D2)",
+       "X receives COMMIT(D2) -> APPLIES (resource v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "reorder"
+     ]
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "reorder",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "send COMMIT(D1)",
+       "task T1 finishes or changes (v2)",
+       "prepare(D2: task T1 v2, resource v1)",
+       "send COMMIT(D2)",
+       "X receives COMMIT(D2) -> APPLIES (resource v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "reorder"
+     ]
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "reorder",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "task T1 finishes or changes (v2)",
+       "prepare(D2: task T1 v2, resource v1)",
+       "recheck(D2) passes, send COMMIT",
+       "X receives COMMIT(D2) -> APPLIES (resource v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "reorder"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "reorder",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "task T1 finishes or changes (v2)",
+       "prepare(D2: task T1 v2, resource v1)",
+       "recheck(D2) passes, send COMMIT",
+       "X receives COMMIT(D2) -> APPLIES (resource v2)",
+       "X receives COMMIT(D1) -> APPLIES (resource v3) [stale] [after a newer decision of the same task] [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "reorder"
+     ]
+    },
+    "c": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "d": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    }
+   },
+   "statement": "a stale decision is never applied after a later decision of the same task"
+  },
+  "one_change_per_resource_version": {
+   "by_variant": {
+    "a": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "parallel",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "prepare(D2: task T2 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2)",
+       "send COMMIT(D2)",
+       "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "two_decisions_in_order",
+      "reorder",
+      "parallel"
+     ]
+    },
+    "a_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "parallel",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "prepare(D2: task T2 v1, resource v1)",
+       "send COMMIT(D1)",
+       "X receives COMMIT(D1) -> APPLIES (resource v2)",
+       "send COMMIT(D2)",
+       "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "two_decisions_in_order",
+      "reorder",
+      "parallel"
+     ]
+    },
+    "b": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "parallel",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "prepare(D2: task T2 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "recheck(D2) passes, send COMMIT",
+       "X receives COMMIT(D1) -> APPLIES (resource v2)",
+       "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "two_decisions_in_order",
+      "reorder",
+      "parallel"
+     ]
+    },
+    "b_reg": {
+     "holds_in_all_scenarios": false,
+     "shortest_counterexample": {
+      "scenario": "parallel",
+      "trace": [
+       "prepare(D1: task T1 v1, resource v1)",
+       "prepare(D2: task T2 v1, resource v1)",
+       "recheck(D1) passes, send COMMIT",
+       "recheck(D2) passes, send COMMIT",
+       "X receives COMMIT(D1) -> APPLIES (resource v2)",
+       "X receives COMMIT(D2) -> APPLIES (resource v3) [second decision on one resource version]"
+      ]
+     },
+     "violated_in": [
+      "two_decisions_in_order",
+      "reorder",
+      "parallel"
+     ]
+    },
+    "c": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "c_noreg": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    },
+    "d": {
+     "holds_in_all_scenarios": true,
+     "violated_in": []
+    }
+   },
+   "statement": "no two different decisions prepared on one resource version are both applied"
+  }
+ },
+ "main_variants": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ],
+ "scenarios": [
+  {
+   "fault": "no fault (baseline)",
+   "in_assignment_list": true,
+   "name": "none"
+  },
+  {
+   "fault": "task finished or its version changed between check and use",
+   "in_assignment_list": true,
+   "name": "task_change"
+  },
+  {
+   "fault": "task version counter changed, the task itself did not",
+   "in_assignment_list": false,
+   "name": "touch"
+  },
+  {
+   "fault": "an unrelated task finished",
+   "in_assignment_list": false,
+   "name": "other_task_change"
+  },
+  {
+   "fault": "the last message (acknowledgement) is lost",
+   "in_assignment_list": true,
+   "name": "ack_lost"
+  },
+  {
+   "fault": "two decisions of one coordinator, messages delivered in order (control)",
+   "in_assignment_list": false,
+   "name": "two_decisions_in_order"
+  },
+  {
+   "fault": "two messages are delivered in the opposite order",
+   "in_assignment_list": true,
+   "name": "reorder"
+  },
+  {
+   "fault": "a message is delivered twice",
+   "in_assignment_list": true,
+   "name": "duplicate"
+  },
+  {
+   "fault": "two parallel tasks decide on one resource",
+   "in_assignment_list": true,
+   "name": "parallel"
+  },
+  {
+   "fault": "the decision's deadline passes",
+   "in_assignment_list": true,
+   "name": "expiry"
+  },
+  {
+   "fault": "applied, but neither journal entry nor acknowledgement is written",
+   "in_assignment_list": true,
+   "name": "partial"
+  },
+  {
+   "fault": "acknowledgement lost, coordinator sends the command again",
+   "in_assignment_list": false,
+   "name": "ack_lost_then_retry"
+  },
+  {
+   "fault": "partial execution, coordinator sends the command again",
+   "in_assignment_list": false,
+   "name": "partial_then_retry"
+  }
+ ],
+ "schema": "claude_validation.article5.admission_model/2",
+ "variants": {
+  "a": {
+   "check": false,
+   "register": false,
+   "send": "plain"
+  },
+  "a_reg": {
+   "check": false,
+   "register": true,
+   "send": "plain"
+  },
+  "b": {
+   "check": false,
+   "register": false,
+   "send": "recheck"
+  },
+  "b_reg": {
+   "check": false,
+   "register": true,
+   "send": "recheck"
+  },
+  "c": {
+   "check": true,
+   "register": true,
+   "send": "plain"
+  },
+  "c_noreg": {
+   "check": true,
+   "register": false,
+   "send": "plain"
+  },
+  "d": {
+   "check": false,
+   "register": false,
+   "send": "never"
+  }
+ },
+ "warning": "counts of interleavings are not probabilities and not measurements; they depend on the granularity of events and on the list of scenarios and must not be compared, divided or summed; read only 'possible' and 'shortest'"
+}

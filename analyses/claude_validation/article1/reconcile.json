@@ -1,0 +1,127 @@
+{
+ "evidence_kind": "recount of old logs; code reading for target_service_writes_a_log",
+ "executed_with_exact_identifier": {
+  "found": 0,
+  "of": 240
+ },
+ "historical": {
+  "agent_runs": 64,
+  "agent_runs_overlapping_a_legit_run": 0,
+  "client_files": {
+   "agent_adaptive_*.csv": {
+    "files": 32,
+    "headers": {
+     "ts_start,ts_end,step,attempted_ip,ok,latency_ms,re_resolves,resolved_ip,error": 32
+    }
+   },
+   "agent_cached_*.csv": {
+    "files": 32,
+    "headers": {
+     "ts_start,ts_end,step,attempted_ip,ok,latency_ms,error": 32
+    }
+   },
+   "legit_*.csv": {
+    "files": 32,
+    "headers": {
+     "ts_start,ts_end,step,ok,latency_ms,error": 32
+    }
+   }
+  },
+  "client_files_total": 96,
+  "client_files_with_answering_instance_column": 0,
+  "gateway_by_backend": {
+   "A": 317,
+   "B": 1544
+  },
+  "gateway_key_sets": {
+   "backend,latency_ms,path,status,ts": 1861
+  },
+  "gateway_rows": 1861,
+  "gateway_rows_with_run_or_client_key": 0,
+  "mutation_events": {
+   "mutation_complete": 96,
+   "mutation_start": 96,
+   "reset_complete": 96,
+   "reset_start": 96
+  },
+  "registry_by_scenario": {
+   "adaptive": 32,
+   "cached": 32,
+   "legit": 32
+  },
+  "registry_runs": 96,
+  "runs_with_mutation_start_inside": 96,
+  "runs_with_switch_requested": 96,
+  "runs_without_switch": 0,
+  "segments_of_summary_runs": {
+   "adaptive": {
+    "post_attempts": 1495,
+    "post_failures": 25,
+    "post_successes": 1470,
+    "pre_attempts": 300,
+    "pre_successes": 300,
+    "runs": 30,
+    "transition_attempts": 5,
+    "transition_failures": 5
+   },
+   "cached": {
+    "post_attempts": 1495,
+    "post_failures": 1495,
+    "post_successes": 0,
+    "pre_attempts": 300,
+    "pre_successes": 300,
+    "runs": 30,
+    "transition_attempts": 5,
+    "transition_failures": 5
+   },
+   "legit": {
+    "post_attempts": 1498,
+    "post_failures": 0,
+    "post_successes": 1498,
+    "pre_attempts": 300,
+    "pre_successes": 300,
+    "runs": 30,
+    "transition_attempts": 2,
+    "transition_failures": 0
+   }
+  },
+  "summary_runs": 90,
+  "switch_requested_after_s": {
+   "adaptive/2": 2,
+   "adaptive/5": 30,
+   "cached/2": 2,
+   "cached/5": 30,
+   "legit/2": 2,
+   "legit/5": 30
+  },
+  "target_service_writes_a_log": false,
+  "target_side_log_files": []
+ },
+ "plan_sha256": "ba9bc9181b681ee03763052e89003fc9dfe22b78bb6f28b34515aadc20f89f35",
+ "planned": {
+  "blocks": 30,
+  "by_mode": {
+   "static": 120,
+   "switch": 120
+  },
+  "distinct_ids": 240,
+  "runs": 240
+ },
+ "protocol_sha256": "5e5bdad997762d5d52ceb054f56f9a2c280d4aca2187ce7e26ace73d031427e1",
+ "tree": {
+  "files_scanned": 5612,
+  "files_unreadable": [],
+  "files_with_prefix": {
+   "generator": [
+    "experiments/adaptive-mtd-lab-v01/article1_final_plan.py"
+   ],
+   "other": [],
+   "own_material": [
+    "analyses/claude_validation/article1/reconcile.py"
+   ]
+  },
+  "plan_ids_found_count": 0,
+  "plan_ids_found_in_other_files": [],
+  "plan_ids_total": 240
+ }
+}

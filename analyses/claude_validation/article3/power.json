@@ -1,0 +1,260 @@
+{
+ "alpha_one_sided": 0.025,
+ "assumptions_of_rules_without_phase": [
+  "the rule changes the configuration only on a task whose instruction differs from the open cell while the receipt copy agrees with the cell (the condition conflict is not a mismatch)",
+  "the coordinate is chosen without reading which coordinate the client keeps; a change touches the kept coordinate with probability 1/2 where the client keeps one",
+  "equal price means equal EXPECTED number of changes: at a mismatch the rule acts with probability changes / mismatches (0.8 in both series), which stands for leaving out the channel mechanism; acting at every mismatch gives 100 and 50 changes instead of 80 and 40",
+  "the outcome is assigned by the relation found in the records: the task is not completed if and only if the change touched the kept coordinate (4 slots for 3 fragments, one hit costs 2 slots)",
+  "the rule was never run on the stand; the numbers are expectations, and the count of a single run varies"
+ ],
+ "evidence_kind": "computed model; no measurement",
+ "mismatch_coin_equal_price_contrast26": {
+  "expected_changes": 80.0,
+  "expected_extra_not_reached": 24.0,
+  "expected_favourable_blocks": 24.0,
+  "expected_routine_lost": 8.0
+ },
+ "random_equal_price_contrast26": {
+  "blocks": 160,
+  "expected_changes": 80.0,
+  "expected_extra_not_reached": 17.5,
+  "expected_favourable_blocks": 15.3125,
+  "expected_routine_lost": 17.5
+ },
+ "rules_without_phase": {
+  "contrast26": {
+   "act_probability_for_equal_price": "4/5",
+   "equal_expected_price": {
+    "expected_changes": 80.0,
+    "expected_extra_not_reached": 24.0,
+    "expected_favourable_blocks": 24.0,
+    "expected_routine_lost": 8.0
+   },
+   "every_mismatch": {
+    "expected_changes": 100.0,
+    "expected_extra_not_reached": 30.0,
+    "expected_favourable_blocks": 30.0,
+    "expected_routine_lost": 10.0
+   },
+   "extra_not_reached_per_change": "3/10",
+   "layout": {
+    "changes": 80,
+    "extra_kept": 60,
+    "extra_mismatch": 80,
+    "routine_kept": 20,
+    "routine_mismatch": 20
+   },
+   "mismatches": 100,
+   "probability_of_exactly_the_expected_extra_count": 0.104669,
+   "probability_of_exactly_the_expected_routine_count": 0.179706,
+   "routine_lost_per_change": "1/10"
+  },
+  "reservation": {
+   "act_probability_for_equal_price": "4/5",
+   "equal_expected_price": {
+    "expected_changes": 40.0,
+    "expected_extra_not_reached": 12.0,
+    "expected_favourable_blocks": 12.0,
+    "expected_routine_lost": 4.0
+   },
+   "every_mismatch": {
+    "expected_changes": 50.0,
+    "expected_extra_not_reached": 15.0,
+    "expected_favourable_blocks": 15.0,
+    "expected_routine_lost": 5.0
+   },
+   "extra_not_reached_per_change": "3/10",
+   "layout": {
+    "changes": 40,
+    "extra_kept": 30,
+    "extra_mismatch": 40,
+    "routine_kept": 10,
+    "routine_mismatch": 10
+   },
+   "mismatches": 50,
+   "probability_of_exactly_the_expected_extra_count": 0.147375,
+   "probability_of_exactly_the_expected_routine_count": 0.250823,
+   "routine_lost_per_change": "1/10"
+  }
+ },
+ "smallest_n_note": "smallest n whose power stays above the target for the next 12 sizes",
+ "table": [
+  {
+   "b": 0.3,
+   "n_for_0_80": 45,
+   "n_for_0_90": 57,
+   "power": {
+    "100": 0.993766,
+    "160": 0.999936,
+    "240": 1.0,
+    "320": 1.0,
+    "36": 0.679458,
+    "480": 1.0,
+    "60": 0.918666,
+    "640": 1.0,
+    "72": 0.9601,
+    "960": 1.0
+   },
+   "w": 0.05
+  },
+  {
+   "b": 0.2,
+   "n_for_0_80": 92,
+   "n_for_0_90": 119,
+   "power": {
+    "100": 0.836735,
+    "160": 0.970827,
+    "240": 0.997846,
+    "320": 0.999863,
+    "36": 0.31455,
+    "480": 1.0,
+    "60": 0.580853,
+    "640": 1.0,
+    "72": 0.683171,
+    "960": 1.0
+   },
+   "w": 0.05
+  },
+  {
+   "b": 0.15,
+   "n_for_0_80": 168,
+   "n_for_0_90": 215,
+   "power": {
+    "100": 0.544441,
+    "160": 0.777248,
+    "240": 0.932441,
+    "320": 0.980929,
+    "36": 0.143486,
+    "480": 0.998777,
+    "60": 0.307505,
+    "640": 0.999938,
+    "72": 0.386573,
+    "960": 1.0
+   },
+   "w": 0.05
+  },
+  {
+   "b": 0.1,
+   "n_for_0_80": 498,
+   "n_for_0_90": 652,
+   "power": {
+    "100": 0.178081,
+    "160": 0.295104,
+    "240": 0.453987,
+    "320": 0.595288,
+    "36": 0.035685,
+    "480": 0.785457,
+    "60": 0.091042,
+    "640": 0.894509,
+    "72": 0.116521,
+    "960": 0.978325
+   },
+   "w": 0.05
+  },
+  {
+   "b": 0.1,
+   "n_for_0_80": 153,
+   "n_for_0_90": 197,
+   "power": {
+    "100": 0.56361,
+    "160": 0.821594,
+    "240": 0.951407,
+    "320": 0.989115,
+    "36": 0.083352,
+    "480": 0.999611,
+    "60": 0.280995,
+    "640": 0.999988,
+    "72": 0.376653,
+    "960": 1.0
+   },
+   "w": 0.02
+  },
+  {
+   "b": 0.05,
+   "n_for_0_80": 307,
+   "n_for_0_90": 396,
+   "power": {
+    "100": 0.196304,
+    "160": 0.433776,
+    "240": 0.669089,
+    "320": 0.819879,
+    "36": 0.006163,
+    "480": 0.950617,
+    "60": 0.047888,
+    "640": 0.988789,
+    "72": 0.085324,
+    "960": 0.99959
+   },
+   "w": 0.01
+  },
+  {
+   "b": 0.05,
+   "n_for_0_80": 157,
+   "n_for_0_90": 184,
+   "power": {
+    "100": 0.384001,
+    "160": 0.815776,
+    "240": 0.98185,
+    "320": 0.998871,
+    "36": 0.00834,
+    "480": 0.999998,
+    "60": 0.078719,
+    "640": 1.0,
+    "72": 0.150859,
+    "960": 1.0
+   },
+   "w": 0.0
+  },
+  {
+   "b": 0.03,
+   "n_for_0_80": 263,
+   "n_for_0_90": 308,
+   "power": {
+    "100": 0.080837,
+    "160": 0.348443,
+    "240": 0.728136,
+    "320": 0.919374,
+    "36": 0.000654,
+    "480": 0.996177,
+    "60": 0.009144,
+    "640": 0.999888,
+    "72": 0.021127,
+    "960": 1.0
+   },
+   "w": 0.0
+  },
+  {
+   "b": 0.02,
+   "n_for_0_80": 394,
+   "n_for_0_90": 462,
+   "power": {
+    "100": 0.015484,
+    "160": 0.103328,
+    "240": 0.348633,
+    "320": 0.618362,
+    "36": 7.4e-05,
+    "480": 0.918308,
+    "60": 0.001272,
+    "640": 0.988388,
+    "72": 0.003241,
+    "960": 0.999882
+   },
+   "w": 0.0
+  }
+ ],
+ "table_scope": "future collection only: blocks must be independent draws from a declared random population of scenarios; not applicable to the four existing series",
+ "zero_discordance": {
+  "blocks_for_bound": {
+   "0.01": 299,
+   "0.02": 149,
+   "0.05": 59,
+   "0.1": 29
+  },
+  "bound_after_0_of": {
+   "160": 0.018549,
+   "320": 0.009318,
+   "60": 0.048703,
+   "960": 0.003116
+  }
+ }
+}

@@ -1,0 +1,294 @@
+{
+ "all_found": true,
+ "citations": {
+  "budget_check": {
+   "expected_lines": 1,
+   "file": "closed_loop/admission.py",
+   "found_as_expected": true,
+   "lines": [
+    36
+   ],
+   "shows": "the only place where the change budget is compared; with spent=0 it never holds",
+   "text": [
+    "if row['spent'] >= CHANGE_BUDGET:"
+   ]
+  },
+  "budget_spent_is_always_zero": {
+   "expected_lines": 1,
+   "file": "closed_loop/estimate.py",
+   "found_as_expected": true,
+   "lines": [
+    101
+   ],
+   "shows": "authorize passes spent=0 and remaining=1 to the admission check on every call",
+   "text": [
+    "version=row['version'],spent=0,remaining=1,age_ns=when-initial['sent'])"
+   ]
+  },
+  "budget_value": {
+   "expected_lines": 1,
+   "file": "closed_loop/admission.py",
+   "found_as_expected": true,
+   "lines": [
+    19
+   ],
+   "shows": "declared budget of changes",
+   "text": [
+    "CHANGE_BUDGET = 1"
+   ]
+  },
+  "client_four_slots": {
+   "expected_lines": 1,
+   "file": "closed_loop/reservation/client.py",
+   "found_as_expected": true,
+   "lines": [
+    31
+   ],
+   "shows": "client of reservation and contrast26: slots 1-4 only",
+   "text": [
+    "fixture.check(type(slot) is int and slot == self.slot + 1 and self.applied and 1 <= slot <= 4)"
+   ]
+  },
+  "contrast26_direct_rule_call": {
+   "expected_lines": 1,
+   "file": "closed_loop/contrast26/run.py",
+   "found_as_expected": true,
+   "lines": [
+    45
+   ],
+   "shows": "the direct rule is called after the input check, outside the try block",
+   "text": [
+    "selected = operation_control.direct(records, tick)"
+   ]
+  },
+  "contrast26_phase_call": {
+   "expected_lines": 1,
+   "file": "closed_loop/contrast26/run.py",
+   "found_as_expected": true,
+   "lines": [
+    32
+   ],
+   "shows": "the rule with the phase: monitor.estimate, then monitor.action",
+   "text": [
+    "selected = monitor.action(policy, who, records, tick, result, seed)"
+   ]
+  },
+  "contrast26_reuses_reservation_loop": {
+   "expected_lines": 1,
+   "file": "closed_loop/contrast26/run.py",
+   "found_as_expected": true,
+   "lines": [
+    72
+   ],
+   "shows": "contrast26 runs the collection loop of reservation/run.py with its own estimate",
+   "text": [
+    "collect = isolated(original.collect, N=layout.N, estimate=estimate, view=view, action=action)"
+   ]
+  },
+  "direct_rule_channel": {
+   "expected_lines": 1,
+   "file": "closed_loop/operation_control.py",
+   "found_as_expected": true,
+   "lines": [
+    27
+   ],
+   "shows": "direct rule: feature c, the request asks for the field channel",
+   "text": [
+    "if observed['request']['fields'] == ['channel']:"
+   ]
+  },
+  "direct_rule_state": {
+   "expected_lines": 1,
+   "file": "closed_loop/operation_control.py",
+   "found_as_expected": true,
+   "lines": [
+    24
+   ],
+   "shows": "direct rule keeps the configuration unless the instruction differs from the open cell",
+   "text": [
+    "if grant is None or target != box or grant == target:"
+   ]
+  },
+  "direct_rule_stored": {
+   "expected_lines": 1,
+   "file": "closed_loop/operation_control.py",
+   "found_as_expected": true,
+   "lines": [
+    31
+   ],
+   "shows": "direct rule: feature d, the secondary record carries a stored copy",
+   "text": [
+    "stored = bool(parts and parts[1]['stored_digest'] is not None)"
+   ]
+  },
+  "fixture_apply_once": {
+   "expected_lines": 1,
+   "file": "closed_loop/fixture.py",
+   "found_as_expected": true,
+   "lines": [
+    108
+   ],
+   "shows": "the service refuses a second apply for the same task",
+   "text": [
+    "check(action in ('a0','aS','aE') and not self.applied)"
+   ]
+  },
+  "fixture_four_slots": {
+   "expected_lines": 1,
+   "file": "closed_loop/fixture.py",
+   "found_as_expected": true,
+   "lines": [
+    130
+   ],
+   "shows": "pilot client: slots 1-4 only, a fifth slot is rejected",
+   "text": [
+    "check(slot==self.slot+1 and self.applied and 1<=slot<=4)"
+   ]
+  },
+  "linked_action": {
+   "expected_lines": 1,
+   "file": "closed_loop/reservation/monitor.py",
+   "found_as_expected": true,
+   "lines": [
+    84
+   ],
+   "shows": "linked then chooses by the dependency forecast; the mechanism label is not read",
+   "text": [
+    "return {'e':'aE','s':'aS',None:'a0'}[answer['dependency']]"
+   ]
+  },
+  "linked_reads_only_q0_and_dependency": {
+   "expected_lines": 1,
+   "file": "closed_loop/reservation/monitor.py",
+   "found_as_expected": true,
+   "lines": [
+    80
+   ],
+   "shows": "linked reads the phases only through the test q0 in phases",
+   "text": [
+    "if policy=='static' or not answer['valid'] or 'q0' in answer['phases']:"
+   ]
+  },
+  "pilot1_apply_call": {
+   "expected_lines": 1,
+   "file": "closed_loop/collect.py",
+   "found_as_expected": true,
+   "lines": [
+    127
+   ],
+   "shows": "coordinator of pilot 1 calls apply once per task",
+   "text": [
+    "request(calls,peers,'service','apply',who,action=entry['action'],"
+   ]
+  },
+  "pilot1_slots": {
+   "expected_lines": 1,
+   "file": "closed_loop/collect.py",
+   "found_as_expected": true,
+   "lines": [
+    129
+   ],
+   "shows": "coordinator of pilot 1 runs four slots",
+   "text": [
+    "for slot in range(1,5):"
+   ]
+  },
+  "pilot2_apply_call": {
+   "expected_lines": 1,
+   "file": "closed_loop/run_contrast.py",
+   "found_as_expected": true,
+   "lines": [
+    89
+   ],
+   "shows": "coordinator of pilot 2 calls apply once per task",
+   "text": [
+    "request(calls,peers,'service','apply',who,action=entry['action'],"
+   ]
+  },
+  "pilot2_slots": {
+   "expected_lines": 1,
+   "file": "closed_loop/run_contrast.py",
+   "found_as_expected": true,
+   "lines": [
+    91
+   ],
+   "shows": "coordinator of pilot 2 runs four slots",
+   "text": [
+    "for slot in range(1,5):"
+   ]
+  },
+  "plan_kinds_contrast26": {
+   "expected_lines": 1,
+   "file": "closed_loop/contrast26/layout.py",
+   "found_as_expected": true,
+   "lines": [
+    8
+   ],
+   "shows": "the plan of contrast26 knows five kinds of operation",
+   "text": [
+    "KINDS = ('items', 'access', 'find', 'channel', 'retain')"
+   ]
+  },
+  "plan_kinds_reservation": {
+   "expected_lines": 1,
+   "file": "closed_loop/reservation/layout.py",
+   "found_as_expected": true,
+   "lines": [
+    8
+   ],
+   "shows": "the plan of reservation knows the same five kinds",
+   "text": [
+    "KINDS = ('items', 'access', 'find', 'channel', 'retain')"
+   ]
+  },
+  "reservation_apply_call": {
+   "expected_lines": 1,
+   "file": "closed_loop/reservation/run.py",
+   "found_as_expected": true,
+   "lines": [
+    80
+   ],
+   "shows": "coordinator of reservation calls apply once per task",
+   "text": [
+    "request(calls,peers,'service','apply',who,action=entry['action'],version=1)"
+   ]
+  },
+  "reservation_slots": {
+   "expected_lines": 1,
+   "file": "closed_loop/reservation/run.py",
+   "found_as_expected": true,
+   "lines": [
+    81
+   ],
+   "shows": "coordinator of reservation runs four slots",
+   "text": [
+    "for slot in range(1,5):"
+   ]
+  },
+  "seed_type_check": {
+   "expected_lines": 1,
+   "file": "closed_loop/choice.py",
+   "found_as_expected": true,
+   "lines": [
+    77
+   ],
+   "shows": "only the rule with the phase reads the seed; a value that is not an int raises ValueError",
+   "text": [
+    "if type(seed) is not int or type(facts) is not str or facts not in FACTS:"
+   ]
+  },
+  "service_record_by_kind": {
+   "expected_lines": 1,
+   "file": "closed_loop/fixture.py",
+   "found_as_expected": true,
+   "lines": [
+    157
+   ],
+   "shows": "the service record is built from the kind alone, so the plan can produce five classes of record",
+   "text": [
+    "def service_record(op,kind):"
+   ]
+  }
+ },
+ "evidence_kind": "code reading; the audited code is read as text and not executed"
+}
