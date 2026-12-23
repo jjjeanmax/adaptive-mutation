@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/delegation53/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real53/**"
       - "analyses/article_chain_20261221/mandate52/**"
       - "analyses/article_chain_20261221/*quantity52.*"
       - "analyses/article_chain_20261221/outside_outcomes/real52/**"
@@ -65,6 +67,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/delegation53/**"
+      - "analyses/article_chain_20261221/outside_outcomes/real53/**"
       - "analyses/article_chain_20261221/mandate52/**"
       - "analyses/article_chain_20261221/*quantity52.*"
       - "analyses/article_chain_20261221/outside_outcomes/real52/**"
@@ -131,7 +135,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 16
     defaults:
       run:
         working-directory: analyses/article_chain_20261221/closed_loop
@@ -175,6 +179,8 @@ jobs:
           python -B -S ../four_steps51.py
           python -B -S ../history_admission51.py
           (cd .. && python -B -S authority_limit51.py && python -B -S -m unittest test_authority_limit51)
+          (cd ../delegation53 && python -B -S -m unittest discover && python -B -S verify53.py)
+          (cd ../outside_outcomes/real53 && python -B -S audit53.py && python -B -S -m unittest discover)
           (cd ../mandate52 && python -B -S verify52.py && python -B -S -m unittest discover)
           (cd .. && python -B -S -m unittest test_quantity52 && python -B -S quantity52.py)
           (cd ../outside_outcomes/real52 && python -B -S audit52.py && python -B -S -m unittest discover)
