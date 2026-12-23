@@ -80,6 +80,35 @@ class Scope(unittest.TestCase):
         rows[-2][1]['body']['asof_ns']=0
         self.assertEqual(cut(rows)['reason'],'reversed_acceptance')
 
+    def test_equal_arrival_is_not_ordered_by_ids_or_input(self):
+        for earlier_id in ('a', 'z'):
+            for reversed_input in (False, True):
+                for active in (True, False):
+                    rows=events()
+                    extra=deepcopy(rows[-1][1])
+                    extra['evidence_id']=earlier_id
+                    extra['body'].update(asof_ns=7,active=active)
+                    rows.insert(len(rows)-int(reversed_input),(8,extra))
+                    with self.subTest(tag=earlier_id,rev=reversed_input,active=active):
+                        r=cut(rows)
+                        self.assertEqual(r['phases'],['q0','q3'])
+                        self.assertEqual(r['reason'],'simultaneous_receiver_reads')
+                        self.assertIn(earlier_id,r['evidence_ids'])
+                        self.assertIsNone(r['valid_until_ns'])
+                        self.assertFalse(r['automatic_defender_action_authorized'])
+
+    def test_tied_later_refresh_cannot_preserve_a_stale_singleton(self):
+        rows=events()
+        for stamp in (10,11):
+            extra=deepcopy(rows[-1][1])
+            extra['body'].update(asof_ns=stamp)
+            extra['evidence_id']='extra-'+str(stamp)
+            rows.append((12,extra))
+        record=cm.hand.read(rows,factory=new)[0]
+        self.assertEqual(record['issued_phases'],['q0'])
+        self.assertEqual(record['phases'],list(cm.PHASES))
+        self.assertEqual(record['reason'],'support_changed')
+
     def test_conflicting_neighbour_without_own_tick(self):
         other=events(cm.OTHER,line='new')
         self.assertEqual(cut(events()+[other[-3]])['reason'],'shared_transfer')

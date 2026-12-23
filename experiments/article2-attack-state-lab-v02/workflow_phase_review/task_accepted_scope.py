@@ -107,6 +107,11 @@ class AcceptedScope(cm.Commitments):
         expires = result['valid_until_ns']
         latest = None
         issued = {}
+        # Equal registration stamps do not imply a causal order. Never let
+        # the lexical order of evidence IDs select the usable refresh.
+        read_times = [item.available_ns for item in events if item.body['kind'] == LOOKUP]
+        if len(set(read_times)) != len(read_times):
+            return unknown('simultaneous_receiver_reads')
         for item in events:
             b = item.body
             claims = self.transfers[b['transfer']]
