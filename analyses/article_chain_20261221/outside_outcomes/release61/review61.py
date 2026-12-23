@@ -209,6 +209,7 @@ def main():
     first=json.loads((HERE/'evidence.json').read_bytes())
     second=json.loads((HERE/'preceding.json').read_bytes())
     check(pin(first)=='37de31aefda549562cdaf530ee04db1d145ceb7ec47142b196eee160d2eda2c6')
+    check(pin(second)=='a719cd23fa8e66459478ed21820ec8fcf475d64f522ac0dcaa099cb688c5fb43')
     data=evaluate(first,second,HERE/'outcomes.json')
     path=HERE/'result.json'
     if sys.argv[1:]==['--record']:
