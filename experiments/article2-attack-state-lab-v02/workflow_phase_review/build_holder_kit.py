@@ -27,6 +27,8 @@ task_handoff test_task_handoff test_delegation_roots
 task_enrollment task_checkpoint task_live_object task_pool test_task_pool
 task_organization test_task_organization
 task_reservation task_commitment test_task_commitment
+task_pool_async test_task_pool_async
+task_acceptance test_task_acceptance task_accepted_scope test_task_accepted_scope
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
@@ -40,6 +42,8 @@ AUTONOMY_REVIEW
 APPLICATION_REVIEW
 INTAKE
 COMMITMENT
+ACCEPTANCE
+POOL_ASYNC
 HANDOFF
 POOL
 """.split()

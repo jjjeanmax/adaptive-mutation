@@ -30,6 +30,13 @@ pre-enroll the [receiver commitment check](workflow_phase_review/COMMITMENT.md).
 Test with `python -B -S -m unittest workflow_phase_review.test_task_commitment`.
 This is a diagnostic comparison. Keep the original /10 scores separate.
 
+For a versioned dispatch, receipt and fresh receiver read, see the optional
+[acceptance check](workflow_phase_review/ACCEPTANCE.md). An agreement cannot
+establish intent. Test with `python -B -S -m unittest workflow_phase_review.test_task_acceptance workflow_phase_review.test_task_accepted_scope`.
+For one local Python 3.11+ asyncio pool with one task per invocation, the separate
+[task identity check](workflow_phase_review/POOL_ASYNC.md) expires stale pairs.
+Run `python -B -S -m unittest workflow_phase_review.test_task_pool_async`.
+
 For conclusions about autonomous incidents, run the separate
 [blind task-interval check](workflow_phase_review/AUTONOMY_REVIEW.md)
 on top of profile /10. This requires evidence from a distinct origin and

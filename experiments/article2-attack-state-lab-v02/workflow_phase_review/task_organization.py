@@ -18,7 +18,7 @@ class OrganizationObserver:
     The line repeats the organization for detection of accidental misrouting.
     Never derive the transport argument from a payload or select a peer by it.
     """
-    def __init__(self, organization, enrollment, clock, *, commitment_policy=None):
+    def __init__(self, organization, enrollment, clock, *, commitment_policy=None, acceptance_policy=None):
         require(type(organization) is str and re.fullmatch('[a-z0-9][a-z0-9_-]{0,62}', organization),
                 'expected canonical organization pseudonym')
         require(type(enrollment) is dict and enrollment.keys() == {'organization_id', 'roster', 'sources'}
@@ -28,7 +28,12 @@ class OrganizationObserver:
         self._sources = deepcopy(enrollment['sources'])
         self._grids = roster_index(enrollment['roster'], task_bound=True)
         require(all(k[4] == clock.domain for k in self._grids), 'foreign clock')
-        if commitment_policy is None:
+        if acceptance_policy is not None:
+            require(commitment_policy is None, 'use only one scope policy')
+            from .task_accepted_scope import AcceptedScope
+            self._cohort = AcceptedScope(self._grids, self._sources, acceptance_policy)
+            self._decode_events = self._cohort.events
+        elif commitment_policy is None:
             self._cohort = task_cohort.Cohort(self._grids, self._sources)
             self._decode_events = None
         else:
