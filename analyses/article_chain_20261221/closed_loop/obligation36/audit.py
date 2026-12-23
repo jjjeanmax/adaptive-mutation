@@ -26,9 +26,9 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
-def archives(name):
-    path = BASE/name
-    schedule_sha, index_sha = SEALS[name]
+def archives(name, *, base=BASE, seals=SEALS, sources=pins):
+    path = base/name
+    schedule_sha, index_sha = seals[name]
     raw = (path/'index.json').read_bytes()
     check(digest(raw) == index_sha, 'collection manifest')
     index = json.loads(raw)
@@ -36,7 +36,7 @@ def archives(name):
     for file, value in index.items():
         check(digest((path/file).read_bytes()) == value, file)
     code = json.loads((path/'code.json').read_bytes())
-    actual = pins()
+    actual = sources()
     for file, value in code.items():
         check(file in actual and digest(actual[file]) == value, 'producer ' + file)
     schedule = json.loads((path/'schedule.json').read_bytes())
@@ -75,7 +75,7 @@ def signature(row, op):
             None if use is None else roster[use['sender']] == anchor)
 
 
-def reconcile(tables, seen, plan, mode, v, frame, ref, ack, i):
+def reconcile(tables, seen, plan, mode, v, frame, ref, ack, i, consumer):
     orders, offers, products = tables
     row, job = frame['rows'][i], ref['jobs'][i]
     service = row['service']
@@ -126,14 +126,14 @@ def reconcile(tables, seen, plan, mode, v, frame, ref, ack, i):
         stamps.append(stamp)
     check(wire(row['use']) == wire(None if mode == 'missing' else ref['reports'][i]), 'input receipt')
     packet = dict(key=key, tick=frame['tick'], issued=frame['issued'], answers=frame['answers'][i])
-    check(usable(packet, key, frame['begin'], ack['checked']) == ack['answers'][i], 'check')
-    answers = usable(packet, key, frame['begin'], ack['applied'])
+    check(consumer(packet, key, frame['begin'], ack['checked']) == ack['answers'][i], 'check')
+    answers = consumer(packet, key, frame['begin'], ack['applied'])
     return dict(key=key, labels=labels, mode=mode, answers=answers, stamps=stamps,
                 projection=signature(row, op), issue=frame['issued']-frame['begin'],
                 age=ack['applied']-frame['begin'])
 
 
-def replay(sessions, tables):
+def replay(sessions, tables, *, observer=decide, consumer=usable):
     seen = set()
     rows = []
     last = 0
@@ -152,18 +152,18 @@ def replay(sessions, tables):
                   frame['bindings'] == [dict(key=k) for k in keys], 'continuity')
             packet = {k:frame[k] for k in ('bindings','tick','issued','answers')}
             check(digest(wire(packet)) == ack['sha'], 'delivery')
-            check(wire(decide(frame['rows'], begin, frame['tick'])) == wire(frame['answers']), 'replay')
+            check(wire(observer(frame['rows'], begin, frame['tick'])) == wire(frame['answers']), 'replay')
             for i in (0, 1):
-                rows.append(reconcile(tables, seen, spec[i], spec[2], v, frame, ref, ack, i))
+                rows.append(reconcile(tables, seen, spec[i], spec[2], v, frame, ref, ack, i, consumer))
             stamps = [s for row in rows[-2:] for s in row['stamps']]
             check(max(e['seen'] for e in ref['final']) < min(stamps), 'settlement')
             last = max(stamps)
     return rows
 
 
-def scores(rows, step):
+def scores(rows, step, rules=RULES):
     summary = {}
-    for rule in RULES:
+    for rule in rules:
         def tally(group):
             correct = excluded = n = 0
             for r in group:
@@ -190,8 +190,8 @@ def scores(rows, step):
     return summary
 
 
-def report(rows):
-    result = dict(current=scores(rows, 0), final=scores(rows, 1))
+def report(rows, rules=RULES):
+    result = dict(current=scores(rows, 0, rules), final=scores(rows, 1, rules))
     result['timing_ns'] = {field:[median(r[field] for r in rows), max(r[field] for r in rows)]
                            for field in ('issue','age')}
     result['late'] = sum(r['age'] >= AGE for r in rows)
