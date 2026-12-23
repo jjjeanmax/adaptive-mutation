@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from . import task_lineage as link, test_task_lineage as fixture
-from .receipt_work import _origin, _at_receipt, receipt_work_report
+from .receipt_work import _origin, _at_receipt, _lost_endpoint, receipt_work_report
 from .task_receiver import decision_digest
 from .task_replay import TaskPhaseObserver, read_observation
 from .task_stream import WORK_VERSION
@@ -99,6 +99,56 @@ class LineageReceiptTests(TestCase):
                         lost = remove is not None and arrival<13 and full and cut>7
                         self.assertEqual(stats['supported_at_tick'],1)
                         self.assertEqual(stats['outcomes'],{'changed_support' if lost else 'renewed':1})
+
+    def test_used_zone_must_have_one_external_flag_until_receipt(self):
+        for phase in fixture.PHASES:
+            initial, latest = cuts(phase)
+            call = fixture.find(initial, 'client')['items'][0]
+            zones = {r['endpoint']:r for r in fixture.find(initial, 'map')['items']}
+            # A local call can have both endpoints in the same zone.
+            used_zones = {zones[call[k]]['zone']:zones[call[k]] for k in ('src', 'dst')}
+            for name, used in used_zones.items():
+                conflict = dict(used, endpoint='extra', external=not used['external'])
+                # The same positive records also prevent a fresh singleton.
+                inconsistent = deepcopy(initial)
+                fixture.find(inconsistent, 'map')['items'].append(conflict)
+                self.assertEqual(fixture.decide(inconsistent)['phases'], list(fixture.PHASES))
+                gap = deepcopy(next(e for e in latest if e['source_id']=='map'))
+                gap['evidence_id'] += '-gap'
+                for item, full, cut, arrival, lost in (
+                        (conflict, True, 10, 11, True),
+                        (conflict, False, 10, 11, True),
+                        (conflict, False, 10, 13, False),
+                        (conflict, False, 6, 11, False),
+                        (dict(conflict, zone='other'), True, 10, 11, False),
+                        (dict(conflict, external=used['external']), True, 10, 11, False)):
+                    with self.subTest(phase=phase, zone=name, item=item,
+                                      full=full, cut=cut, arrival=arrival):
+                        gap['body'].update(asof_ns=cut, complete=full,
+                                           items=[*zones.values(), item] if full else [item])
+                        stats = audit_report(initial, latest, [([gap], arrival)],
+                                             check_service_conflicts=True)
+                        self.assertEqual(stats['supported_at_tick'], 1)
+                        self.assertEqual(stats['outcomes'], {'changed_support' if lost else 'renewed':1})
+
+    def test_zone_checks_are_scoped_to_the_version_and_profile(self):
+        for phase in ('q3', 'q5'):
+            initial, latest = cuts(phase)
+            gap = deepcopy(next(e for e in latest if e['source_id']=='map'))
+            gap['evidence_id'] += '-gap'
+            body = gap['body']
+            body.update(asof_ns=10, complete=False, items=[dict(endpoint='extra', zone='data', external=True)])
+            # The older two-phase diagnostic does not use /10 continuity.
+            legacy = audit_report(initial, latest, [([gap],11)])
+            self.assertEqual(legacy['outcomes'], {'renewed':1})
+            row, _, observer, _ = stream(initial, latest)
+            # An unrelated version may have a different topology. Check
+            # the map rule in isolation from the operation lifecycle.
+            body.update(operation_version=2, operation_id='other-operation')
+            other = read_observation(KEY, SOURCES, True, gap['evidence_id'], 'map', body,
+                                     12, measured_work=True)
+            observer.services.receive(other)
+            self.assertFalse(_lost_endpoint(observer.services, row))
 
     def sealed_trial(self, transform):
         helper = fixture.flow.SecondaryFlowTests()

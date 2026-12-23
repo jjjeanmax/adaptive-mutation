@@ -113,6 +113,11 @@ class ApplicationTests(unittest.TestCase):
             with self.subTest(task=task):
                 self.check_sealed_change(f'{task}-map-2', phase=phase)
 
+    def test_sealed_conflicting_zone_at_use(self):
+        for task, phase in [('first', 'q2'), ('second', 'q5'), ('control', 'q0')]:
+            with self.subTest(task=task):
+                self.check_sealed_change(f'{task}-map-2', phase=phase, conflicting_zone=True)
+
     def test_sealed_service_change_between_delivery_and_use(self):
         for channel, change in [('client', {'dst':'another'}),
                                 ('service', {'items':['another']}),
@@ -137,7 +142,8 @@ class ApplicationTests(unittest.TestCase):
             with self.subTest(source=ref):
                 self.check_sealed_change(ref, version=3, phase=phase)
 
-    def check_sealed_change(self, prior=None, change=None, *, extension=False, version=None, phase='q5'):
+    def check_sealed_change(self, prior=None, change=None, *, extension=False, version=None,
+                            phase='q5', conflicting_zone=False):
         # Generate a separate sealed software fixture. Never amend the shared
         # archive or pass a post-decision fact to the original observer.
         a = self.archive = fixtures.AutonomyTests()
@@ -157,7 +163,13 @@ class ApplicationTests(unittest.TestCase):
             body.update(complete=change is None, asof_ns=19)
             if version is not None:
                 body['operation_version'] = version
-            if change is None:
+            if conflicting_zone:
+                # The actual endpoints are untouched. A third entry now
+                # contradicts the destination zone's internal status.
+                zones = {r['endpoint']:r for r in body['items']}
+                zones['rim']['zone'] = zones['store']['zone']
+                self.assertNotEqual(zones['rim']['external'], zones['store']['external'])
+            elif change is None:
                 body['items'] = []
             else:
                 body['items'][-1].update(change)
@@ -387,6 +399,19 @@ class ApplicationTests(unittest.TestCase):
                     expected = {(task,tick)} if endpoint=='store' else set()
                     self.assertEqual(self.loss((ref,tick,update)), expected)
                     self.assertEqual(self.loss((ref,tick+1,update)), set())
+
+    def test_zone_evidence_is_scoped_to_the_original_use(self):
+        for (key,tick), row in self.rows.items():
+            ref = row['service_evidence']['task_endpoint_boundaries']
+            prior = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            target = next(item for item in prior['items'] if item['endpoint']=='store')
+            extra = dict(target, endpoint='extra', external=not target['external'])
+            partial = dict(prior, asof_ns=tick-1, complete=False, items=[extra])
+            with self.subTest(task=key[-1], tick=tick):
+                self.assertEqual(self.loss((ref,tick,partial)), {(key[-1],tick)})
+                self.assertEqual(self.loss((ref,tick+1,partial)), set())
+                unrelated = dict(partial, items=[dict(extra,zone='other')])
+                self.assertEqual(self.loss((ref,tick,unrelated)), set())
 
     def test_map_withdrawal_depends_on_cut_endpoint_and_use_time(self):
         for (key,tick), row in self.rows.items():

@@ -169,19 +169,33 @@ def _lost_endpoint(state, row):
 
     An endpoint missing from a complete intervening map breaks the old
     attribution. A later restoration can support a new decision, not renew
-    the old one. Partial maps assert presence only.
+    the old one. A partial map cannot prove absence, but can contradict the
+    original internal/external status of a zone used by this call.
     """
     origin = row['service_cut_ns']
     version = row['operation_binding']['operation_version']
     original = state.observed.get(('cut', REQUEST, origin))
-    if original is None or original[0][0] != version:
+    boundary = state.observed.get(('cut', MAP, origin))
+    if (original is None or original[0][0] != version
+            or boundary is None or boundary[0][0] != version):
         return True
     endpoints = {endpoint for _, details in original[0][1].rows for endpoint in details[:2]}
+    # task_service.match requires a single external flag per zone. Scope
+    # continuity to the zones of this decision, not every zone in the map.
+    initial = dict(boundary[0][1].rows)
+    if not endpoints <= initial.keys():
+        return True
+    used_zones = dict(initial[endpoint] for endpoint in endpoints)
     for key, (value, _) in state.observed.items():
         if key[:2] != ('cut', MAP) or key[2] <= origin:
             continue
         v, frame = value
-        if v == version and frame.complete and not endpoints <= dict(frame.rows).keys():
+        if v != version:
+            continue
+        if frame.complete and not endpoints <= dict(frame.rows).keys():
+            return True
+        if any(zone in used_zones and used_zones[zone] != external
+               for _, (zone, external) in frame.rows):
             return True
     return False
 
