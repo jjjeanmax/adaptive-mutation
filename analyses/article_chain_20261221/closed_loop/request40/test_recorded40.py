@@ -1,8 +1,10 @@
 from copy import deepcopy
+from itertools import product
 from unittest import TestCase
 
 from controls40 import collisions, conservative, cost, substitutions
 from policy40 import PHASES
+from peer40 import PAIRS, bounds, min_errors
 from verify40 import (HERE40, SEALS, digest, read, recorded_sources, replay, verify_exchange,
                       wire, witness)
 
@@ -39,6 +41,23 @@ class Recorded(TestCase):
                 for x in pair:
                     self.assertEqual(conservative(op,code,[x]),pair)
                 self.assertEqual(conservative(op,code,list(PHASES)),list(PHASES))
+
+    def test_peer_bounds_even_for_perfect_second_versions(self):
+        for pair,expected in zip(PAIRS,((14,11),(14,20),(18,17)),strict=True):
+            report = bounds(self.rows,pair)
+            self.assertEqual(tuple(report[m]['cost'] for m in pair),expected)
+            # Future versions cannot improve or alter this first-version bound.
+            hidden = [v if i%4<2 else None for i,v in enumerate(self.rows)]
+            self.assertEqual(bounds(hidden,pair),report)
+
+    def test_minimum_cost_vs_all_choices(self):
+        for cells in product(((1,0),(2,1),(3,2),(1,4)),repeat=4):
+            options = [(sum(h*z for (h,e),z in zip(cells,choice)),
+                        sum(e*z for (h,e),z in zip(cells,choice)))
+                       for choice in product((0,1),repeat=4)]
+            for needed in range(14):
+                self.assertEqual(min_errors(cells,needed),
+                                 min((e for h,e in options if h>=needed),default=None))
 
     def test_witness_time_and_writer(self):
         for field in ('written','writer'):
