@@ -255,6 +255,8 @@ def main(argv=None) -> int:
                 return {"status": "pending", "run_id": b[0], "block": b[1], "clock_id": j.clock_id}
             return {"status": "done", "run_id": b[0], "block": b[1], "clock_id": j.clock_id,
                     "close_seq": st["close_seq"]}
+        if kind == "cut":       # version 3.3: boundary of this journal for one block (Codex message 38)
+            return sc.cut(j, msg)
         return {"status": "error", "error": "type"}
 
     def on_ready(port):

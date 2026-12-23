@@ -443,12 +443,14 @@
    "pair_outcome": "success",
    "pair_outcome_archive_rule": "success",
    "pair_outcome_before_integrity": "success",
+   "pair_outcome_prefix": "unknown",
    "pair_outcome_without_service_checks": "success",
    "planned_missing": [],
    "planned_norm_additional": "held",
    "planned_norm_block": "held",
    "planned_norm_regular": "held",
    "planned_violations": [],
+   "prefix_status": "boundary_not_confirmed",
    "regular": "delivered",
    "run_id": "b0365ae1917a4adf80c6dc9430b444a8",
    "success_unverified": false,
@@ -466,6 +468,22 @@
    "recipient": "loopback",
    "service": "loopback"
   }
+ },
+ "prefix": {
+  "blocks": [
+   {
+    "block": "b2bba701576d496c90bfcee53c696e5f",
+    "control": "W1",
+    "label": "предварительно",
+    "pair_outcome_prefix": "unknown",
+    "reasons": [
+     "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
+    ],
+    "status": "boundary_not_confirmed"
+   }
+  ],
+  "label": "предварительно",
+  "rule": "Preliminary outcome of block b (Codex messages 37 and 38), never an outcome of the series: the coordinator journal up to block_end(b); every other journal up to the last boundary that its own clock confirmed to the coordinator in that prefix (cut_ack naming the node's own 'cut' record of the same block and cut_id, restart_ack naming the 'close' record of a planned graceful restart, client_cut naming the client's 'done' or 'abort' record); a journal without a confirmed boundary is left out. Every source the coordinator names in block b (meter and recipient clocks of its replies, a restarted recipient clock), every service registered before block_start(b) and the clients of both tasks of b must have confirmed a boundary for b itself; otherwise the boundary is not confirmed and the preliminary outcome is unknown. Inside the cut journals the recount applies every check of the series (membership, complete sequence, identifiers, registration), except the block-specific checks of earlier blocks whose own boundary was not confirmed: their evidence is incomplete in the prefix, they are listed as earlier_blocks_not_checked, and only the strict recount of the series judges them."
  },
  "recipient_clock_breaks": [],
  "recount_command": "python -X utf8 -B analyses/claude_validation/common/stand/evaluate_v3.py analyses/claude_validation/common/stand/controls_run_v3/wire56-3300",
@@ -513,6 +531,12 @@
   "ok_requests_confirmed_once": 68,
   "ok_requests_with_repeated_service_answer": [],
   "ok_requests_without_service_answer": [],
+  "per_block": {
+   "b2bba701576d496c90bfcee53c696e5f": {
+    "confirmed_once": 68,
+    "ok_requests": 68
+   }
+  },
   "request_ids_answered_more_than_once": [],
   "service_journals_met_by_coordinator": [
    "service-3db9a9b3f21d"
@@ -1229,7 +1253,7 @@
    }
   }
  ],
- "version": "stand-v3.2",
+ "version": "stand-v3.3",
  "events": [
   {"event": "start", "event_id": "coordinator-5e24bf0fb678:1", "host_label": "loopback", "journal": "journals/coordinator.jsonl", "key": null, "mode": "wire56-3300", "mono_ns": 173665437000000, "perf_ns": 173665634245200, "wall_utc_ns": 1798033897825890500},
   {"event": "run_start", "event_id": "coordinator-5e24bf0fb678:2", "journal": "journals/coordinator.jsonl", "key": null, "mode": "wire56-3300", "mono_ns": 173665437000000, "perf_ns": 173665636291400, "wall_utc_ns": 1798033897827897100},

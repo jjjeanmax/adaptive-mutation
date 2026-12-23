@@ -33,6 +33,14 @@ Placement (version 3.1)
   processes; a remote run declares the label of every role at launch (--placement or
   STAND_PLACEMENT) and the coordinator refuses to measure if a node reports another label.  The
   evidence kind of the recount is built from the mode and this declaration.
+
+Boundaries (version 3.3, Codex message 38)
+* Before block_end the coordinator asks the recipient, the meter and the test service for the
+  boundary of their journal in that block ('cut' with run_id, block and a fresh cut_id).  The node
+  writes one 'cut' record on its own clock and answers with that record's seq.  The coordinator
+  records the answer ('cut_ack'); a client reports the seq of its last record when it ends
+  ('client_cut').  Only what lies at or below such a confirmed seq counts as known at block_end
+  for the preliminary per-block outcome of the recount.
 """
 from __future__ import annotations
 
@@ -51,7 +59,8 @@ import time
 from pathlib import Path
 
 LOCAL_HOST = "127.0.0.1"
-FORMAT = "stand-v3.2"
+FORMAT = "stand-v3.3"
+_ID = re.compile(r"[0-9a-f]{32}")
 MODES = {"controls-3500": 3500, "wire56-3300": 3300}
 # controls-3500: rehearsal of the controls; wire56-3300: the settings fixed for the joint series
 # (message 28): load window 3300 ms from block_open of the meter, deadline 3000 ms from the open of
@@ -170,14 +179,33 @@ class Journal:
             if not self._fh.closed:
                 self._fh.close()
 
-    def finish(self, **fields) -> None:
-        """Write the single 'close' record and close the file; later calls do nothing."""
+    def finish(self, **fields) -> dict | None:
+        """Write the single 'close' record and close the file; later calls do nothing.  Returns the
+        close record (None on a later call)."""
         with self._lock:
             if self._finished:
-                return
+                return None
             self._finished = True
-        self.write("close", **fields)
+        rec = self.write("close", **fields)
         self.close()
+        return rec
+
+
+def cut(j: Journal, msg: dict, settle=None) -> dict:
+    """The boundary of this journal for one block (version 3.3, Codex message 38): one 'cut' record on
+    this process's clock; the reply names its seq.  settle() -> bool waits until records this process
+    still owes (written after their answer) are in the journal; if it returns False the reply is
+    'busy' and nothing is written, so the coordinator records the boundary as unconfirmed."""
+    run_id, block, cut_id = msg.get("run_id"), msg.get("block"), msg.get("cut_id")
+    if not all(type(x) is str and _ID.fullmatch(x) for x in (run_id, block, cut_id)):
+        return {"status": "error", "error": "cut needs run_id, block and cut_id (32 lowercase hex)"}
+    if settle is not None and not settle():
+        return {"status": "busy", "clock_id": j.clock_id, "cut_id": cut_id}
+    try:
+        rec = j.write("cut", run_id=run_id, block=block, cut_id=cut_id)
+    except ValueError:            # journal closed (stop or planned restart)
+        return {"status": "closed", "clock_id": j.clock_id, "cut_id": cut_id}
+    return {"status": "cut", "clock_id": j.clock_id, "cut_id": cut_id, "cut_seq": rec["seq"]}
 
 
 # ---------------------------------------------------------------- addresses

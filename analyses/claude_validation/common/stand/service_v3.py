@@ -7,7 +7,9 @@
 Request {"type": "bg", "request_id", <task identifiers>} -> {"status": "ok", "request_id"}.
 Control {"type": "delay", "request_id", "delay_ms"} makes the answer to that one request wait
 delay_ms (a test fault).  The answer is sent first and recorded afterwards, so the fsync of this
-journal is not part of the latency measured by the meter.  The recount uses this journal only to
+journal is not part of the latency measured by the meter.  Version 3.3: {"type": "cut", "run_id",
+"block", "cut_id"} waits until every answer already sent is recorded, writes one 'cut' record and
+answers with its seq (the boundary of this journal for that block).  The recount uses this journal only to
 confirm that every request the meter recorded as answered 'ok' was answered by the service (no
 reading of this clock is compared with the meter's).
 """
@@ -41,6 +43,12 @@ def main(argv=None) -> int:
     delays: dict[str, int] = {}
     lock = threading.Lock()
     box: dict = {}
+    owed = threading.Condition()     # answer records not yet written (an answer is sent before its record)
+    pending = [0]
+
+    def settle() -> bool:
+        with owed:
+            return owed.wait_for(lambda: pending[0] == 0, timeout=2.0)
 
     def handle(msg, raw, server):
         j = box["j"]
@@ -77,8 +85,16 @@ def main(argv=None) -> int:
                     j.write("answer", request_id=rid, delay_ms=delay, held_ns=held)
                 except ValueError:  # journal already closed by stop
                     pass
+                finally:
+                    with owed:
+                        pending[0] -= 1
+                        owed.notify_all()
+            with owed:
+                pending[0] += 1
             threading.Thread(target=record, daemon=True).start()
             return {"status": "ok", "request_id": rid}
+        if kind == "cut":       # version 3.3: boundary of this journal for one block (Codex message 38)
+            return sc.cut(j, msg, settle=settle)
         return {"status": "error", "error": "type"}
 
     def on_ready(port):

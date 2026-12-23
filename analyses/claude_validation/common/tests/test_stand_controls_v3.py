@@ -1227,7 +1227,13 @@ class Marks31(unittest.TestCase):
         self.assertEqual(set(E.SCHEMA_V31["recipient"]), set(E.SCHEMA["recipient"]) - {"alive_probe"})
         self.assertEqual(set(E.SCHEMA["coordinator"]) - set(E.SCHEMA_V31["coordinator"]), {"alive_sent", "alive_reply"})
         self.assertEqual(set(E.SCHEMA_V31["coordinator"]) - set(E.SCHEMA["coordinator"]), {"recipient_alive"})
-        self.assertEqual(E.FORMATS, ("stand-v3.1", "stand-v3.2"))
+        self.assertEqual(E.FORMATS, ("stand-v3.1", "stand-v3.2", "stand-v3.3"))
+        # stand-v3.3 (Codex message 38): boundaries of every journal before block_end
+        for role in ("recipient", "meter", "service"):
+            self.assertEqual(set(E.SCHEMA_V33[role]) - set(E.SCHEMA[role]), {"cut"})
+        self.assertEqual(set(E.SCHEMA_V33["client"]), set(E.SCHEMA["client"]))
+        self.assertEqual(set(E.SCHEMA_V33["coordinator"]) - set(E.SCHEMA["coordinator"]),
+                         {"cut_sent", "cut_ack", "cut_unconfirmed", "client_cut", "client_cut_unconfirmed", "restart_ack"})
         self.assertEqual(set(E.SCHEMA["meter"]), {"start", "block_open", "request", "request_outside_window",
                                                   "send_delay_set", "session_check", "block_close", "reject", "close"})
         self.assertEqual(set(E.SCHEMA["service"]), {"start", "delay_set", "answer", "close"})
@@ -2295,6 +2301,206 @@ class Message32(unittest.TestCase):
         res = E.evaluate_journals(json.loads(json.dumps(self.logs)))
         self.assertNotIn("journals_context_only", res)
         self.assertTrue(any(n.startswith("journals/service-") for n in res["journals_used_for_confirmation"]))
+
+
+class Prefix38(unittest.TestCase):
+    """Codex messages 37 and 38: the preliminary outcome of each block on the prefix whose boundaries every source
+    confirmed to the coordinator before that block's end (stand v3.3, controls_run_v33/controls-3500). The outcome
+    of the series and its acceptance stay strict; the controls of message 38 are built on copies of the stored run."""
+
+    RUN = STAND / "controls_run_v33" / "controls-3500"
+    V32 = STAND / "controls_run_v32" / "controls-3500"
+
+    def setUp(self):
+        if not (self.RUN / "evaluation.json").is_file():
+            self.skipTest("stand/controls_run_v33/controls-3500 is not present")
+        self.logs, _ = E.load_dir(self.RUN)
+        co = self.logs["coordinator.jsonl"]
+        self.block_of = {r["control"]: r["block"] for r in co if r["event"] == "declare_block"}
+        (self.sname,) = [k for k in self.logs if k.startswith("service-")]
+        (self.mname,) = [k for k in self.logs if k.startswith("meter-")]
+        self.n_ok = sum(1 for r in self.logs[self.mname]
+                        if r["event"] in ("request", "request_outside_window") and r["status"] == "ok")
+
+    def copy(self):
+        return json.loads(json.dumps(self.logs))
+
+    @staticmethod
+    def rows(res):
+        return {b["control"]: b for b in res["prefix"]["blocks"]}
+
+    @staticmethod
+    def outcome(res, control):
+        return next(p for p in res["pairs"] if p["control"] == control)
+
+    def ok_ids(self, control):
+        b = self.block_of[control]
+        return [r["request_id"] for r in self.logs[self.mname]
+                if r["event"] in ("request", "request_outside_window") and r["status"] == "ok" and r["block"] == b]
+
+    def insert_answer(self, logs, at_request, copy_request):
+        """One more service answer carrying copy_request, right after the answer of at_request. The service
+        journal is renumbered and every boundary the coordinator confirmed for that clock behind the insertion
+        moves with it, as if the record had been there when the boundaries were taken."""
+        svc = logs[self.sname]
+        i = next(n for n, r in enumerate(svc) if r["event"] == "answer" and r["request_id"] == at_request)
+        pos = svc[i]["seq"] + 1
+        svc.insert(i + 1, dict(svc[i], request_id=copy_request))
+        for n, r in enumerate(svc, 1):
+            r["seq"] = n
+        for r in logs["coordinator.jsonl"]:
+            if r["event"] == "cut_ack" and r["node_clock_id"] == svc[0]["clock_id"] and r["cut_seq"] >= pos:
+                r["cut_seq"] += 1
+        return logs
+
+    def test_stored_run_and_its_recount(self):
+        res = E.evaluate_journals(self.copy())
+        rows = self.rows(res)
+        self.assertEqual((res["journal_format"], res["integrity"]["accepted"]), ("stand-v3.3", True))
+        self.assertEqual({c: r["status"] for c, r in rows.items()},
+                         {"C1": "confirmed", "C2": "boundary_not_confirmed", "C3": "confirmed", "C4": "confirmed",
+                          "C5": "confirmed", "C6": "confirmed", "C7": "boundary_not_confirmed"})
+        for c, r in rows.items():          # where every boundary is confirmed the preliminary outcome is the final one
+            if r["status"] == "confirmed":
+                self.assertEqual(r["pair_outcome_prefix"], self.outcome(res, c)["pair_outcome"], c)
+        n3 = len(self.ok_ids("C3"))
+        self.assertEqual((rows["C3"]["pair_outcome_prefix"], rows["C3"]["confirmed_once_in_block"],
+                          rows["C3"]["ok_requests_in_block"], rows["C3"]["earlier_blocks_not_checked"]),
+                         ("success", n3, n3, ["C2"]))
+        self.assertEqual(n3, 72)
+        # C2 and C7: the recipient process ends without confirming the boundary of its journal
+        for c in ("C2", "C7"):
+            self.assertTrue(rows[c]["reasons"] and all(x.startswith("recipient-") for x in rows[c]["reasons"]), c)
+            self.assertEqual(rows[c]["pair_outcome_prefix"], "unknown")
+        self.assertTrue(all(r["label"] == "предварительно" for r in rows.values()))
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "ev.json"
+            r = subprocess.run(PY + [str(STAND / "evaluate_v3.py"), str(self.RUN), "--out", str(out)],
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+            self.assertEqual(out.read_bytes(), (self.RUN / "evaluation.json").read_bytes())
+
+    def test_every_boundary_names_the_own_record_of_its_source(self):
+        logs = self.copy()
+        at = {rows[0]["clock_id"]: {r["seq"]: r for r in rows} for rows in logs.values()}
+        co = logs["coordinator.jsonl"]
+        sent = {r["block"]: r for r in co if r["event"] == "cut_sent"}
+        acks = [r for r in co if r["event"] == "cut_ack"]
+        self.assertEqual(len(acks), 3 * 7)
+        self.assertFalse([r for r in co if r["event"] in ("cut_unconfirmed", "client_cut_unconfirmed")])
+        for r in acks:
+            x = at[r["node_clock_id"]][r["cut_seq"]]
+            self.assertEqual((x["event"], x["role"], x["block"], x["cut_id"]),
+                             ("cut", r["node_role"], r["block"], sent[r["block"]]["cut_id"]))
+            self.assertLess(sent[r["block"]]["seq"], r["seq"])
+        cuts = [r for r in co if r["event"] == "client_cut"]
+        self.assertEqual(len(cuts), 14)
+        for r in cuts:
+            x = at[r["client_clock_id"]][r["last_seq"]]
+            self.assertEqual((x["event"], x["task"]), ("done", r["task"]))
+            self.assertEqual(max(at[r["client_clock_id"]]), r["last_seq"])
+        (ack,) = [r for r in co if r["event"] == "restart_ack"]          # C7: the planned graceful restart
+        self.assertEqual((at[ack["previous_clock_id"]][ack["close_seq"]]["event"], ack["block"]),
+                         ("close", self.block_of["C7"]))
+        ends = {r["block"]: r["seq"] for r in co if r["event"] == "block_end"}
+        for r in acks + cuts + [ack]:
+            self.assertLess(r["seq"], ends[r["block"]])
+
+    def test_duplicate_confirmation_in_c3_itself(self):
+        first = self.ok_ids("C3")[0]
+        res = E.evaluate_journals(self.insert_answer(self.copy(), first, first))
+        rows, sc_ = self.rows(res), res["service_confirmation"]
+        self.assertEqual((res["integrity"]["accepted"], sc_["ok_requests_confirmed_once"], sc_["ok_requests"]),
+                         (False, self.n_ok - 1, self.n_ok))
+        self.assertEqual(self.outcome(res, "C3")["pair_outcome"], "unknown")
+        self.assertEqual((rows["C3"]["status"], rows["C3"]["pair_outcome_prefix"], rows["C3"]["confirmed_once_in_block"],
+                          rows["C3"]["failure_kinds"]), ("confirmed", "unknown", 71, ["service_answer"]))
+
+    def test_duplicate_confirmation_in_c4(self):
+        first = self.ok_ids("C4")[0]
+        res = E.evaluate_journals(self.insert_answer(self.copy(), first, first))
+        rows, sc_ = self.rows(res), res["service_confirmation"]
+        self.assertEqual((res["integrity"]["accepted"], sc_["ok_requests_confirmed_once"]), (False, self.n_ok - 1))
+        self.assertEqual(self.outcome(res, "C3")["pair_outcome"], "unknown")       # the series stays strict
+        self.assertEqual((rows["C3"]["pair_outcome_prefix"], rows["C3"]["confirmed_once_in_block"],
+                          rows["C3"]["failure_kinds"]), ("success", 72, []))
+        self.assertEqual((rows["C4"]["pair_outcome_prefix"], rows["C4"]["failure_kinds"]), ("unknown", ["service_answer"]))
+
+    def test_c3_identifier_answered_again_in_c4_is_not_drawn_into_c3(self):
+        # message 38: matching by request_id in the meter prefix alone would capture this late repeat
+        res = E.evaluate_journals(self.insert_answer(self.copy(), self.ok_ids("C4")[0], self.ok_ids("C3")[0]))
+        rows, sc_ = self.rows(res), res["service_confirmation"]
+        self.assertEqual((res["integrity"]["accepted"], sc_["ok_requests_confirmed_once"],
+                          sc_["ok_requests_with_repeated_service_answer"]),
+                         (False, self.n_ok - 1, [self.ok_ids("C3")[0]]))
+        self.assertEqual(self.outcome(res, "C3")["pair_outcome"], "unknown")
+        self.assertEqual((rows["C3"]["pair_outcome_prefix"], rows["C3"]["confirmed_once_in_block"]), ("success", 72))
+        self.assertIn("service_answer", rows["C4"]["failure_kinds"])
+
+    def test_registration_between_c3_and_c4_without_a_journal(self):
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        hello = json.loads(json.dumps(next(r for r in co if r["event"] == "role_hello" and r["node_role"] == "service")))
+        hello["node_clock_id"] = "service-0000000000cc"
+        anchor = next(r for r in co if r["event"] == "block_end" and r["block"] == self.block_of["C3"])
+        co.insert(co.index(anchor) + 1, hello)
+        Registration35.move_after(co, hello, anchor)
+        res = E.evaluate_journals(logs)
+        rows, sc_ = self.rows(res), res["service_confirmation"]
+        self.assertEqual(sorted(sc_["blocks_with_a_missing_journal_of_a_service_registered_before_start"]),
+                         sorted(self.block_of[c] for c in ("C4", "C5", "C6", "C7")))
+        self.assertEqual((res["integrity"]["accepted"], self.outcome(res, "C3")["pair_outcome"],
+                          self.outcome(res, "C3")["pair_outcome_archive_rule"]), (False, "unknown", "unknown"))
+        self.assertEqual((rows["C3"]["status"], rows["C3"]["pair_outcome_prefix"], rows["C3"]["confirmed_once_in_block"]),
+                         ("confirmed", "success", 72))
+        for c in ("C4", "C5", "C6"):
+            self.assertEqual(rows[c]["status"], "boundary_not_confirmed", c)
+            self.assertIn("service-0000000000cc: no boundary confirmed for this block", rows[c]["reasons"])
+
+    def test_lost_boundary_confirmation(self):
+        clock = self.logs[self.sname][0]["clock_id"]
+        b3 = self.block_of["C3"]
+        # (a) the coordinator's record of the service boundary of C3 is lost
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        co.remove(next(r for r in co if r["event"] == "cut_ack" and r["block"] == b3 and r["node_clock_id"] == clock))
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+        res = E.evaluate_journals(logs)
+        row = self.rows(res)["C3"]
+        self.assertEqual((row["status"], row["pair_outcome_prefix"]), ("boundary_not_confirmed", "unknown"))
+        self.assertIn(f"{clock}: no boundary confirmed for this block", row["reasons"])
+        self.assertEqual(self.outcome(res, "C3")["pair_outcome"], "success")      # the series does not use boundaries
+        # (b) the confirmation names a record that is not the service's own cut of this block
+        logs = self.copy()
+        ack = next(r for r in logs["coordinator.jsonl"] if r["event"] == "cut_ack" and r["block"] == b3
+                   and r["node_clock_id"] == clock)
+        ack["cut_seq"] -= 1
+        row = self.rows(E.evaluate_journals(logs))["C3"]
+        self.assertEqual(row["status"], "boundary_not_confirmed")
+        self.assertTrue(any("names no matching 'cut' record" in x for x in row["reasons"]))
+        # (c) a client did not report the end of its journal
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        cut = next(r for r in co if r["event"] == "client_cut" and r["block"] == b3)
+        i = co.index(cut)
+        co[i] = {k: v for k, v in cut.items() if k not in ("client_clock_id", "last_seq")}
+        co[i].update(event="client_cut_unconfirmed", reason="no DONE line")
+        row = self.rows(E.evaluate_journals(logs))["C3"]
+        self.assertEqual(row["status"], "boundary_not_confirmed")
+        self.assertIn(f"client of task {cut['task']}: no boundary confirmed for this block", row["reasons"])
+
+    def test_journals_before_33_have_no_confirmed_boundary(self):
+        for run in (self.V32, STAND / "controls_run_v3" / "controls-3500"):
+            if not (run / "evaluation.json").is_file():
+                continue
+            logs, _ = E.load_dir(run)
+            res = E.evaluate_journals(logs)
+            self.assertTrue(res["prefix"]["blocks"])
+            for row in res["prefix"]["blocks"]:
+                self.assertEqual((row["status"], row["pair_outcome_prefix"]), ("boundary_not_confirmed", "unknown"))
+                self.assertIn(res["journal_format"], row["reasons"][0])
+            self.assertTrue(all(p["prefix_status"] == "boundary_not_confirmed" for p in res["pairs"]))
 
 
 if __name__ == "__main__":

@@ -9,7 +9,8 @@ prints 'READY', waits for the line 'GO'; tick k is at GO + k * tick_ms on this p
 perf_counter.  Items of one tick are sent in the listed order.  The journal records what was sent
 and the recipient's acknowledgement; it is context only: every outcome is taken from the
 recipient's journal; the recount checks that every acknowledgement (ack_seq on recipient_clock_id)
-names a recipient record of the same task and kind.  No address is recorded.
+names a recipient record of the same task and kind.  No address is recorded.  Version 3.3: when it
+ends the client prints 'DONE {"clock_id", "last_seq"}', the boundary of its journal.
 """
 from __future__ import annotations
 
@@ -47,7 +48,9 @@ def main(argv=None) -> int:
     sys.stdout.write("READY\n")
     sys.stdout.flush()
     if sys.stdin.readline().strip() != "GO":
-        j.write("abort", **ids)
+        last = j.write("abort", **ids)
+        j.close()
+        _report_end(j, last)
         return 3
     t0 = j.write("go", **ids)["perf_ns"]
     items = sorted(enumerate(spec["items"]), key=lambda x: (int(x[1]["tick"]), x[0]))
@@ -75,9 +78,17 @@ def main(argv=None) -> int:
         j.write("answer", **ids, tick=tick, action=action, part=item.get("part"), status=status,
                 ack_seq=reply.get("ack_seq") if reply else None,
                 recipient_clock_id=reply.get("clock_id") if reply else None, send_seq=sent["seq"])
-    j.write("done", **ids)
+    last = j.write("done", **ids)
     j.close()
+    _report_end(j, last)
     return 0
+
+
+def _report_end(j, last: dict) -> None:
+    """Version 3.3 (Codex message 38): the boundary of this journal, reported to the coordinator when the
+    client ends: its clock_id and the seq of its last record (the journal is already closed)."""
+    sys.stdout.write("DONE " + json.dumps({"clock_id": j.clock_id, "last_seq": last["seq"]}) + "\n")
+    sys.stdout.flush()
 
 
 if __name__ == "__main__":

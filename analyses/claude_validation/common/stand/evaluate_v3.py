@@ -69,7 +69,7 @@ CONFIRMATION_ROLES = ("client", "service")
 NEG_CONDITIONS = ("journal_integrity", "open_confirmation", "coverage_to_deadline", "marks_bound",
                   "continuity_250ms", "write_channel", "no_unexplained_restart", "single_recipient_clock",
                   "content_integrity")
-VERSION = "stand-v3.2"
+VERSION = "stand-v3.3"
 ROLE_RU = {"recipient": "получатель", "meter": "измеритель", "service": "тестовая служба",
            "coordinator": "координатор и клиенты"}
 
@@ -374,14 +374,32 @@ SCHEMA = {
 # recipient_alive by alive_sent / alive_reply with a fresh probe_id and adds the recipient's alive_probe
 # record. stand-v3.1 journals are still recounted; they carry no fresh probe, so no break in them is
 # ever localised (a conservative reading). One run must use one format.
-FORMATS = ("stand-v3.1", "stand-v3.2")
+FORMATS = ("stand-v3.1", "stand-v3.2", "stand-v3.3")
 SCHEMA_V31 = {role: dict(events) for role, events in SCHEMA.items()}
 for _ev in ("alive_sent", "alive_reply"):
     del SCHEMA_V31["coordinator"][_ev]
 SCHEMA_V31["coordinator"]["recipient_alive"] = ({"run_id": ID, "block": ID, "reply_status": ANY,
                                                  "recipient_clock_id": (STR, NULL)}, {})
 del SCHEMA_V31["recipient"]["alive_probe"]
-SCHEMAS = {"stand-v3.1": SCHEMA_V31, "stand-v3.2": SCHEMA}
+# stand-v3.3 (Codex message 38): confirmed boundaries of every journal before block_end. The nodes write a 'cut'
+# record on the coordinator's request; the coordinator records the reply (cut_ack) or its absence
+# (cut_unconfirmed), the client's report of its last record (client_cut) and the close record of a planned
+# graceful restart (restart_ack). These records bound the preliminary per-block outcome (prefix_outcomes); the
+# outcome of the series does not use them.
+NODE_ROLES = ENUM("recipient", "meter", "service")
+SCHEMA_V33 = {role: dict(events) for role, events in SCHEMA.items()}
+for _role in ("recipient", "meter", "service"):
+    SCHEMA_V33[_role]["cut"] = ({"run_id": ID, "block": ID, "cut_id": ID}, {})
+SCHEMA_V33["coordinator"].update({
+    "cut_sent": ({"run_id": ID, "block": ID, "cut_id": ID}, {}),
+    "cut_ack": ({"run_id": ID, "block": ID, "cut_id": ID, "node_role": NODE_ROLES, "node_clock_id": STR,
+                 "cut_seq": POS}, {}),
+    "cut_unconfirmed": ({"run_id": ID, "block": ID, "cut_id": ID, "node_role": NODE_ROLES, "reason": STR}, {}),
+    "client_cut": ({"run_id": ID, "block": ID, "task": ID, "client_clock_id": STR, "last_seq": POS}, {}),
+    "client_cut_unconfirmed": ({"run_id": ID, "block": ID, "task": ID, "reason": STR}, {}),
+    "restart_ack": ({"run_id": ID, "block": ID, "previous_clock_id": STR, "close_seq": POS}, {}),
+})
+SCHEMAS = {"stand-v3.1": SCHEMA_V31, "stand-v3.2": SCHEMA, "stand-v3.3": SCHEMA_V33}
 
 
 def schema_problem(r, schema=None) -> str | None:
@@ -602,10 +620,187 @@ def evaluate_journals(journals: dict) -> dict:
         p["pair_outcome_archive_rule"] = arch_outcome.get(p["block"])
         p["pair_outcome_without_service_checks"] = alt.get(p["block"])
         p["success_unverified"] = p["pair_outcome"] != "success" and alt.get(p["block"]) == "success"
+    # the preliminary outcome of each block from what was confirmed by its block_end (Codex messages 37 and 38);
+    # never an outcome of the series
+    res["prefix"] = prefix_outcomes(json.loads(json.dumps(pristine)))
+    by_b = {x["block"]: x for x in res["prefix"]["blocks"]}
+    for p in res["pairs"]:
+        x = by_b.get(p["block"], {})
+        p["pair_outcome_prefix"] = x.get("pair_outcome_prefix", "unknown")
+        p["prefix_status"] = x.get("status", "block_not_closed")
     return res
 
 
-def _evaluate(journals: dict, service_checks: bool = True, registration: str = "block") -> dict:
+PREFIX_RULE = ("Preliminary outcome of block b (Codex messages 37 and 38), never an outcome of the series: the "
+               "coordinator journal up to block_end(b); every other journal up to the last boundary that its own "
+               "clock confirmed to the coordinator in that prefix (cut_ack naming the node's own 'cut' record of "
+               "the same block and cut_id, restart_ack naming the 'close' record of a planned graceful restart, "
+               "client_cut naming the client's 'done' or 'abort' record); a journal without a confirmed boundary "
+               "is left out. Every source the coordinator names in block b (meter and recipient clocks of its "
+               "replies, a restarted recipient clock), every service registered before block_start(b) and the "
+               "clients of both tasks of b must have confirmed a boundary for b itself; otherwise the boundary is "
+               "not confirmed and the preliminary outcome is unknown. Inside the cut journals the recount applies "
+               "every check of the series (membership, complete sequence, identifiers, registration), except the "
+               "block-specific checks of earlier blocks whose own boundary was not confirmed: their evidence is "
+               "incomplete in the prefix, they are listed as earlier_blocks_not_checked, and only the strict recount "
+               "of the series judges them.")
+
+
+def prefix_outcomes(journals: dict) -> dict:
+    """Per block: the preliminary outcome on the confirmed prefix of the archive (see PREFIX_RULE)."""
+    recs_of, clock_of = {}, {}
+    for name, recs in journals.items():
+        good = sorted((r for r in recs if isinstance(r, dict) and type(r.get("seq")) is int),
+                      key=lambda r: r["seq"])
+        recs_of[name] = good
+        cl = {r.get("clock_id") for r in good}
+        clock_of[name] = cl.pop() if len(cl) == 1 else None
+    cname = next((n for n, rs in recs_of.items() if rs and rs[0].get("role") == "coordinator"), None)
+    out = {"rule": PREFIX_RULE, "label": "предварительно", "blocks": []}
+    if cname is None:
+        return out
+    crecs = recs_of[cname]
+    fmt = crecs[0].get("journal_format") if crecs and crecs[0].get("event") == "start" else None
+    run_id = next((r.get("run_id") for r in crecs if r.get("event") == "run_start"), None)
+    blocks = [r for r in crecs if r.get("event") == "declare_block" and r.get("run_id") == run_id]
+    blocks.sort(key=lambda r: r.get("order", 0))
+    tasks_of = {}
+    for r in crecs:
+        if r.get("event") == "declare" and r.get("run_id") == run_id:
+            tasks_of.setdefault(r.get("block"), []).append(r.get("task"))
+    rec_at = {clock_of[n]: {r["seq"]: r for r in recs_of[n]} for n in recs_of if clock_of[n] is not None}
+    control_of = {d["block"]: d.get("control") for d in blocks}
+    not_confirmed = []                      # earlier blocks whose own boundary was not confirmed
+
+    for decl in blocks:
+        b = decl["block"]
+        row = {"block": b, "control": decl.get("control"), "label": "предварительно",
+               "status": None, "pair_outcome_prefix": "unknown", "reasons": []}
+        out["blocks"].append(row)
+        earlier = frozenset(not_confirmed)
+        not_confirmed.append(b)             # removed again below if this block's boundary is confirmed
+        end = next((r for r in crecs if r.get("event") == "block_end" and r.get("block") == b), None)
+        start = next((r for r in crecs if r.get("event") == "block_start" and r.get("block") == b), None)
+        if fmt != "stand-v3.3":
+            row["status"] = "boundary_not_confirmed"
+            row["reasons"].append(f"journal format {fmt} has no confirmed boundaries (they exist from stand-v3.3)")
+            continue
+        if end is None or start is None:
+            row["status"] = "block_not_closed"
+            row["reasons"].append("no block_start or block_end of this block in the coordinator journal")
+            continue
+        pref = [r for r in crecs if r["seq"] <= end["seq"]]
+        row["block_duration_coordinator_ns"] = end.get("perf_ns", 0) - start.get("perf_ns", 0)
+        cut_sent = {}
+        for r in pref:
+            if r.get("event") == "cut_sent" and r.get("run_id") == run_id:
+                cut_sent.setdefault(r["block"], r)
+
+        def valid_node_cut(r):
+            """A cut_ack of the prefix that names the node's own cut record of the same block and cut_id."""
+            s = cut_sent.get(r.get("block"))
+            if s is None or s["seq"] > r["seq"] or r.get("cut_id") != s.get("cut_id"):
+                return False
+            x = rec_at.get(r.get("node_clock_id"), {}).get(r.get("cut_seq"))
+            return (x is not None and x.get("event") == "cut" and x.get("role") == r.get("node_role")
+                    and (x.get("run_id"), x.get("block"), x.get("cut_id")) == (run_id, r["block"], r["cut_id"]))
+
+        bound, conf_b, client_b, problems = {}, set(), {}, []
+        for r in pref:
+            ev = r.get("event")
+            if ev == "cut_ack":
+                if valid_node_cut(r):
+                    bound[r["node_clock_id"]] = r["cut_seq"]
+                    if r["block"] == b:
+                        conf_b.add(r["node_clock_id"])
+                elif r.get("block") == b:
+                    problems.append(f"{r.get('node_role')} {r.get('node_clock_id')}: cut_ack {_eid(r)} names no "
+                                    "matching 'cut' record of this block")
+            elif ev == "restart_ack":
+                x = rec_at.get(r.get("previous_clock_id"), {}).get(r.get("close_seq"))
+                if x is not None and x.get("event") == "close" and x.get("role") == "recipient":
+                    bound[r["previous_clock_id"]] = r["close_seq"]
+                    if r.get("block") == b:
+                        conf_b.add(r["previous_clock_id"])
+                elif r.get("block") == b:
+                    problems.append(f"recipient {r.get('previous_clock_id')}: restart_ack {_eid(r)} names no close "
+                                    "record")
+            elif ev == "client_cut":
+                c = r.get("client_clock_id")
+                x = rec_at.get(c, {}).get(r.get("last_seq"))
+                if (x is not None and x.get("role") == "client" and x.get("event") in ("done", "abort")
+                        and (x.get("run_id"), x.get("block"), x.get("task")) == (run_id, r.get("block"), r.get("task"))):
+                    bound[c] = r["last_seq"]
+                    if r.get("block") == b:
+                        client_b[r["task"]] = c
+                elif r.get("block") == b:
+                    problems.append(f"client of task {r.get('task')}: client_cut {_eid(r)} names no own 'done' "
+                                    "record of this task")
+            elif ev in ("cut_unconfirmed", "client_cut_unconfirmed") and r.get("block") == b:
+                who = r.get("node_role") or f"client of task {r.get('task')}"
+                problems.append(f"{who}: {ev} ({r.get('reason')})")
+        # sources the coordinator names in block b, services registered before block_start(b), both clients
+        need = set()
+        for r in pref:
+            if r.get("block") != b or r.get("run_id") != run_id:
+                continue
+            for f in ("meter_clock_id", "recipient_clock_id"):
+                if r.get("event") != "cut_ack" and type(r.get(f)) is str:
+                    need.add(r[f])
+            if r.get("event") in ("restart_planned", "fault_injected") and type(r.get("previous_clock_id")) is str:
+                need.add(r["previous_clock_id"])
+        need |= {r.get("node_clock_id") for r in pref if r.get("event") == "role_hello"
+                 and r.get("node_role") == "service" and r["seq"] < start["seq"] and r.get("node_clock_id")}
+        for c in sorted(need - conf_b):
+            problems.append(f"{c}: no boundary confirmed for this block")
+        for t in tasks_of.get(b, []):
+            if t not in client_b:
+                problems.append(f"client of task {t}: no boundary confirmed for this block")
+        cs = cut_sent.get(b)
+        acks = [r for r in pref if r.get("event") in ("cut_ack", "cut_unconfirmed") and r.get("block") == b]
+        if cs is not None and acks:
+            row["cut_round_coordinator_ns"] = max(r.get("perf_ns", 0) for r in acks) - cs.get("perf_ns", 0)
+        row["boundaries"] = {c: s for c, s in sorted(bound.items())}
+        if problems:
+            row["status"] = "boundary_not_confirmed"
+            row["reasons"] = sorted(set(problems))
+            continue
+        cut = {}
+        for name, rs in recs_of.items():
+            if name == cname:
+                cut[name] = [r for r in journals[name] if isinstance(r, dict) and type(r.get("seq")) is int
+                             and r["seq"] <= end["seq"]]
+                continue
+            c = clock_of[name]
+            if c in bound:
+                cut[name] = [r for r in journals[name] if isinstance(r, dict) and type(r.get("seq")) is int
+                             and r["seq"] <= bound[c]]
+        row["journals_in_prefix"] = sorted(cut)
+        row["journals_left_out"] = sorted(set(journals) - set(cut))
+        row["earlier_blocks_not_checked"] = [control_of[x] for x in not_confirmed if x in earlier]
+        try:
+            pres = _evaluate(cut, service_checks=True, registration="block", ignore_blocks=earlier)
+        except JoinError as exc:
+            row["status"] = "join_refused"
+            row["reasons"] = [str(exc)]
+            continue
+        pair = next(p for p in pres["pairs"] if p["block"] == b)
+        not_confirmed.remove(b)
+        row["status"] = "confirmed"
+        row["pair_outcome_prefix"] = pair["pair_outcome"]
+        row["integrity_accepted"] = pres["integrity"]["accepted"]
+        row["failure_kinds"] = sorted({f["kind"] for f in pres["integrity"]["failures"]})
+        pb = pres["service_confirmation"]["per_block"].get(b, {"ok_requests": 0, "confirmed_once": 0})
+        row["ok_requests_in_block"] = pb["ok_requests"]
+        row["confirmed_once_in_block"] = pb["confirmed_once"]
+    return out
+
+
+def _evaluate(journals: dict, service_checks: bool = True, registration: str = "block",
+              ignore_blocks: frozenset = frozenset()) -> dict:
+    """ignore_blocks is used only by prefix_outcomes: earlier blocks whose own boundary was not confirmed; their
+    evidence is incomplete in a later prefix, so their block-specific checks and pairs are left out there (the
+    strict recount of the series never passes it)."""
     fnd = Findings()
     by_role, seen_clock, clocks = {}, set(), {}
     refused_all = []
@@ -753,6 +948,15 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
             if (ev, k) in coord:
                 raise JoinError(f"repeated {ev} for {k}")
             coord[(ev, k)] = r
+        elif ev in ("cut_sent", "cut_ack", "cut_unconfirmed", "client_cut", "client_cut_unconfirmed", "restart_ack"):
+            # v3.3 boundaries (Codex message 38); they bound only the preliminary per-block outcome (prefix_outcomes)
+            if r["block"] not in blocks or r["run_id"] != run_id:
+                raise JoinError(f"{ev} {_eid(r)} names an undeclared block")
+            if ev == "cut_sent":
+                if ("cut_sent", r["block"]) in coord:
+                    raise JoinError(f"repeated cut_sent for block {r['block']}")
+                coord[("cut_sent", r["block"])] = r
+                used[("cut_id", r["cut_id"])] += 1
     for b in blocks:
         if set(by_block.get(b, {})) != set(SIDES):
             raise JoinError(f"block {b} must declare one regular and one additional task")
@@ -806,6 +1010,8 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                         continue
                     fnd.add(clock, "join", f"{ev} of an undeclared task", _eid(r))
                     continue
+                if k[1] in ignore_blocks:
+                    continue
                 o = opens.get(k)
                 if o is not None and o["clock_id"] == clock and o["seq"] < r["seq"]:
                     task_recs.setdefault(k, []).append(r)
@@ -823,6 +1029,9 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
     # 2a. open confirmations
     open_ok = {}
     for k in declared:
+        if k[1] in ignore_blocks:
+            open_ok[k] = False
+            continue
         o, sent, conf = opens.get(k), coord.get(("open_sent", k)), coord.get(("open_confirmed", k))
         problems = []
         if sent is None or conf is None:
@@ -1037,7 +1246,7 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
         in_time = {rid: count_from(rid, registered_for(ok_block[rid])) for rid in ok_requests}
         late = {rid: count_from(rid, registered - registered_for(ok_block[rid])) for rid in ok_requests}
         lost_blocks = {}
-        for b in sorted({ok_block[x] for x in ok_requests}):
+        for b in sorted({ok_block[x] for x in ok_requests} - ignore_blocks):
             m = sorted(declared_before(b) - present_services)
             if m:
                 lost_blocks[b] = m
@@ -1065,7 +1274,7 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                         f"{b} recorded as answered 'ok' cannot all be confirmed", eid)
     if registered and service_checks:
         for rid, (mclock, eid) in sorted(ok_requests.items()):
-            if ok_block[rid] in lost_blocks:
+            if ok_block[rid] in lost_blocks or ok_block[rid] in ignore_blocks:
                 continue
             n = in_time[rid]
             if n == 0:
@@ -1110,6 +1319,9 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
         "ok_requests_answered_only_by_services_registered_after_the_block_started": sorted(
             x for x in ok_requests if in_time[x] == 0 and late[x] > 0),
         "request_ids_answered_more_than_once": sorted(x for x, n in answer_count.items() if n > 1),
+        "per_block": {b: {"ok_requests": sum(1 for x in ok_requests if ok_block[x] == b),
+                          "confirmed_once": sum(1 for x in ok_requests if ok_block[x] == b and in_time[x] == 1)}
+                      for b in sorted({ok_block[x] for x in ok_requests})},
         "archive_rule": {"rule": "Codex message 32: a service the coordinator registered at any time in the run "
                                  "confirms, and a missing journal of any registered service leaves every 'ok' "
                                  "unconfirmed (integrity of the archive as a whole; kept apart, never used for "
@@ -1121,7 +1333,7 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
     # 3c. the liveness reply (v3.2, Codex message 34) must name the recipient's own alive_probe record of the same
     # block with the probe_id the coordinator sent in that block, and must follow that alive_sent.
     for b, reply in sorted(alive_reply.items()):
-        if reply["reply_status"] != 200:
+        if reply["reply_status"] != 200 or b in ignore_blocks:
             continue
         sent, clock = alive_sent.get(b), reply["recipient_clock_id"]
         probe = rec_by_seq.get(clock, {}).get(reply["alive_seq"])
@@ -1144,7 +1356,7 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
         cclock = recs[0]["clock_id"]
         sends = {r["seq"]: r for r in recs if r["event"] == "send"}
         for r in recs:
-            if r["event"] != "answer":
+            if r["event"] != "answer" or r.get("block") in ignore_blocks:
                 continue
             s_ = sends.get(r["send_seq"])
             if s_ is None or s_["seq"] > r["seq"] or (s_["tick"], s_["action"], s_["part"], _key(s_)) != (
@@ -1221,6 +1433,8 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
     # 4. outcomes
     tasks, pairs = [], []
     for b in sorted(blocks, key=lambda x: blocks[x]["order"]):
+        if b in ignore_blocks:
+            continue
         res = {}
         for side in SIDES:
             k = by_block[b][side]
@@ -1302,7 +1516,7 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
             for r in recs:
                 e = {"journal": f"journals/{name}", "event_id": _eid(r), "event": r["event"], "mode": r["mode"],
                      "perf_ns": r["perf_ns"], "mono_ns": r["mono_ns"], "wall_utc_ns": r["wall_utc_ns"],
-                     "key": "|".join(str(x) for x in _key(r)) if r.get("task") is not None else
+                     "key": "|".join(str(x) for x in _key(r)) if all(r.get(f) is not None for f in KEY) else
                             ("|".join((str(r.get("run_id")), str(r.get("block")))) if r.get("block") else None)}
                 for f in ("side", "control", "order", "tick", "part", "status", "hb", "scope", "request_id", "req_seq",
                           "planned", "planned_order", "scheduled_in_window", "scheduled_perf_ns", "thread_perf_ns",
@@ -1312,7 +1526,8 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                           "previous_clock_id", "recipient_clock_id", "meter_clock_id", "open_mono_ns", "ready_ns",
                           "covered_seq", "covering_seq", "since_open_mono_ns", "open_seq", "check_seq", "in_window",
                           "close_seq", "reply_status", "probe_id", "node_role", "node_clock_id", "open_order",
-                          "tasks_order", "message_sha256", "alive_seq"):
+                          "tasks_order", "message_sha256", "alive_seq", "cut_id", "cut_seq", "client_clock_id",
+                          "last_seq"):
                     if f in r and r[f] is not None:
                         e[f] = r[f]
                 events.append(e)

@@ -37,6 +37,12 @@ with a fresh probe_id (alive_sent, alive_reply; v3.2, Codex message 34): only a 
 recipient clock with that probe_id, matching the recipient's own alive_probe record written after
 its deadline_covered record, shows that this process served beyond the coverage of both deadlines
 (used to localise a later break of that clock).
+Version 3.3 (Codex message 38): when a client ends it reports the seq of its last record
+(client_cut); after meter_session_end, and before block_end, the coordinator asks the recipient,
+the meter and the service for the boundary of their journals in this block (cut_sent; each node
+writes one 'cut' record on its own clock; cut_ack names its seq, cut_unconfirmed records a missing
+or wrong reply); a planned graceful restart confirms the close record of the previous recipient
+(restart_ack).  Only these confirmed boundaries bound the preliminary per-block recount.
 The recount judges the overlap of load and task only from this causal order; no reading of one
 host's clock is compared with another host's.
 
@@ -392,7 +398,11 @@ class Coordinator:
         self.j.write("block_start", run_id=rid0, block=name)
         if spec.get("fresh_recipient"):
             self.j.write("restart_planned", run_id=rid0, block=name, previous_clock_id=recipient_clock, graceful=True)
-            self.call("recipient", {"type": "restart", "graceful": True, "successor_delay_ms": 0})
+            r = self.call("recipient", {"type": "restart", "graceful": True, "successor_delay_ms": 0})
+            if r and r.get("clock_id") == recipient_clock and type(r.get("close_seq")) is int:
+                # v3.3: the boundary of the previous recipient journal (its close record), confirmed before block_end
+                self.j.write("restart_ack", run_id=rid0, block=name, previous_clock_id=recipient_clock,
+                             close_seq=r["close_seq"])
             recipient_clock = self.wait_successor(recipient_clock)
         for d in spec.get("service_delays", []):
             rid = request_id_of(pb, d["side"], d["slot"])
@@ -483,8 +493,9 @@ class Coordinator:
             alive = {"reply_status": f"connection:{type(exc).__name__}", "recipient_clock_id": None,
                      "probe_id": None, "alive_seq": None}
         self.j.write("alive_reply", run_id=rid0, block=name, **alive)
-        for p in clients:
+        for side, p in zip(SIDES, clients):
             p.wait(timeout=60)
+            self.client_cut(rid0, name, pb["tasks"][side]["ids"]["task"], p)
         r = self.call("meter", {"type": "await_block_end", "run_id": rid0, "block": name,
                                 "timeout_ms": self.window_ms + 10_000}, timeout=self.window_ms / 1000 + 15)
         if not r or r.get("status") != "done":
@@ -493,8 +504,47 @@ class Coordinator:
                      meter_clock_id=r.get("clock_id"), close_seq=r.get("close_seq"))
         if rr:
             recipient_clock = self.wait_successor(recipient_clock)
+        self.cut_round(rid0, name)
         self.j.write("block_end", run_id=rid0, block=name)
         return recipient_clock
+
+    def client_cut(self, run_id, block, task, p):
+        """v3.3 (Codex message 38): the client's own report of its last record, read after it ended."""
+        try:
+            tail = p.stdout.read() if p.stdout else ""
+        except (OSError, ValueError):
+            tail = ""
+        done = [x for x in tail.splitlines() if x.startswith("DONE ")]
+        try:
+            rep = json.loads(done[-1][5:]) if done else None
+        except ValueError:
+            rep = None
+        if (type(rep) is dict and type(rep.get("clock_id")) is str and type(rep.get("last_seq")) is int
+                and rep["last_seq"] >= 1):
+            self.j.write("client_cut", run_id=run_id, block=block, task=task, client_clock_id=rep["clock_id"],
+                         last_seq=rep["last_seq"])
+        else:
+            self.j.write("client_cut_unconfirmed", run_id=run_id, block=block, task=task,
+                         reason="no DONE line" if not done else "malformed DONE line")
+
+    def cut_round(self, run_id, block):
+        """v3.3 (Codex message 38): before block_end every node names the boundary of its journal for this
+        block on its own clock: one 'cut' record, whose seq the coordinator records in cut_ack."""
+        cut_id = uuid.uuid4().hex
+        self.j.write("cut_sent", run_id=run_id, block=block, cut_id=cut_id)
+        for role in ("recipient", "meter", "service"):
+            reason = None
+            try:
+                r = self.call(role, {"type": "cut", "run_id": run_id, "block": block, "cut_id": cut_id}, timeout=5.0)
+            except OSError as exc:
+                r, reason = None, f"connection:{type(exc).__name__}"
+            if (r and r.get("status") == "cut" and r.get("cut_id") == cut_id and type(r.get("cut_seq")) is int
+                    and type(r.get("clock_id")) is str):
+                self.j.write("cut_ack", run_id=run_id, block=block, cut_id=cut_id, node_role=role,
+                             node_clock_id=r["clock_id"], cut_seq=r["cut_seq"])
+            else:
+                self.j.write("cut_unconfirmed", run_id=run_id, block=block, cut_id=cut_id, node_role=role,
+                             reason=reason or f"reply:{(r or {}).get('status')}")
 
     def stop_nodes(self):
         for role in ("meter", "service", "recipient"):

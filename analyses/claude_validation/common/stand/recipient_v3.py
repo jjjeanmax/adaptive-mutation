@@ -26,7 +26,10 @@ is 3000 ms.  Journal <clock_id>.jsonl in DIR.  Events:
                    resolution): supervision reached the deadline inclusive; the task leaves the
                    supervision.  covering_seq = that heartbeat, since_open_mono_ns = D
   close            graceful stop
-Requests that are not recorded: hello, journals, stop, restart (test fault, as in version 2) and
+  cut              version 3.3: the boundary of this journal for one block (run_id, block, cut_id),
+                   written on the coordinator's request; the reply names its seq (Codex message 38)
+Requests that are not recorded: hello, journals, stop, restart (test fault, as in version 2; a
+graceful restart writes its close record first and its reply carries close_seq) and
 await_coverage (waits until the deadline_covered record of a task exists and replies with it).
 """
 from __future__ import annotations
@@ -166,9 +169,20 @@ def main(argv=None) -> int:
             sc.stop_server_later(server)
             return out
         if kind == "restart":
-            threading.Thread(target=do_restart, args=(bool(msg.get("graceful")), int(msg.get("successor_delay_ms", 0))),
+            graceful = bool(msg.get("graceful"))
+            out = {"status": 200, "clock_id": j.clock_id}
+            if graceful:
+                # version 3.3: a planned graceful restart writes its close record before the reply, and the
+                # reply names that record: the boundary of this journal, confirmed to the coordinator
+                stop.set()
+                rec = j.finish(reason="planned restart")
+                if rec is not None:
+                    out["close_seq"] = rec["seq"]
+            threading.Thread(target=do_restart, args=(graceful, int(msg.get("successor_delay_ms", 0))),
                              daemon=True).start()
-            return {"status": 200}
+            return out
+        if kind == "cut":       # version 3.3: boundary of this journal for one block (Codex message 38)
+            return sc.cut(j, msg)
         if kind == "await_coverage":
             return await_coverage(msg)
         if kind == "alive":
