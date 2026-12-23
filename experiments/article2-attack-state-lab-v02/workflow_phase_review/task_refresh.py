@@ -72,6 +72,8 @@ class TaskRefresh:
         self._last_inspection = None
         self._challenges = set()
         self._ended_version = None
+        self._progress = None
+        self._readback_conflict = False
         self._operation_owners = operation_owners
         self._token = self._confirmation = None
 
@@ -100,6 +102,8 @@ class TaskRefresh:
             self._assignment = None
             self._executions.clear()
             self._execution_conflict = False
+            self._progress = None
+            self._readback_conflict = False
             self._refs = frozenset(ids)
             self._used.update(ids)
             self._start = start
@@ -324,13 +328,19 @@ class TaskRefresh:
             retry = readback is not None and readback[3]
             if readback is not None and not retry and data is not None:
                 challenge = readback[1]
-                if not names([challenge]) or challenge in self._challenges:
+                if not names([challenge]) or challenge in self._used or challenge in self._challenges:
                     return dict(result, status='readback_stale_or_reused')
                 self._challenges.add(challenge)
                 self._last_inspection = (data['decision_sha256'], self._version, readback[0])
-            if blocked and not (blocked == 'operation_conflict' and retry):
+            conflict = blocked == 'operation_conflict' and readback is not None and data is not None
+            if blocked and not (conflict and retry):
                 if not self._legacy and not self._mandate:
                     result['unbound_owner_phase'] = None
+                # The registry conflict vetoes use, not a fully bound fact about
+                # this specific task. Preserve completion through a later retry.
+                if (conflict and self._retired_tick is None and self._ended_version != self._version
+                        and not self._readback_conflict):
+                    self._observe_readback(readback, data, previous, now)
                 return dict(result, status=blocked)
             if data is None:
                 return dict(result, status='no_delivery')
@@ -338,39 +348,12 @@ class TaskRefresh:
                 return dict(result, status='retired', terminal_tick_ns=self._retired_tick)
             if self._ended_version == self._version:
                 return dict(result, status='readback_ended')
+            if self._readback_conflict:
+                return dict(result, status='readback_conflict')
             if readback is not None:
-                resource, nonce, record, _ = readback
-                if self._operation_owners is None or self._token is None or self._legacy:
-                    return dict(result, status='missing_operation_registry')
-                if not self._service or not self._issuer or self._execution_conflict:
-                    return dict(result, status='unverified_execution')
-                if not isinstance(resource, str) or resource not in ('directory','file'):
-                    return dict(result, status='invalid_resource')
-                if self._closed:
-                    return dict(result, status='finished')
-                check = Readback(self.key, self._token, self._version, resource)
-                expected = PHASE_REQUIREMENTS.get(data['phase'],(None,None))[1]
-                if (expected and CODES[resource] != expected
-                        or data['mandate_code'] and CODES[resource] != data['mandate_code']
-                        or data['observed_resources'] and resource not in data['observed_resources']):
-                    return dict(result, status='resource_conflict')
-                if retry:
-                    prior = self._last_inspection
-                    if prior != (data['decision_sha256'], self._version, resource) or previous < data['available_ns']:
-                        return dict(result, status='no_prior_check')
-                    if not names([nonce]) or nonce in self._used or nonce in self._challenges:
-                        return dict(result, status='readback_stale_or_reused')
-                    self._challenges.add(nonce)
-                state = check.validate('inspect', nonce, record,
-                                       after_ns=previous if retry else data['available_ns'], before_ns=now)
-                if state == 'ended':
-                    self._ended_version = self._version
-                if state != 'running':
-                    return dict(result, status='readback_' + state)
-                if ((not retry and nonce in self._used)
-                        or now >= record['sent_ns'] + self._roster['sources'][self._service]['max_age_ns']):
-                    return dict(result, status='readback_stale_or_reused')
-                self._used.add(nonce)
+                status = self._observe_readback(readback, data, previous, now)
+                if status is not None:
+                    return dict(result, status=status)
             if self._service and self._execution_conflict:
                 return dict(result, status='unverified_execution')
             if not self._legacy and not self._mandate:
@@ -422,3 +405,50 @@ class TaskRefresh:
                     or not self._refs.issuperset(data['evidence_ids'])):
                 return dict(result, status='operation_changed')
             return dict(result, status='current', owner_phase=data['phase'])
+
+    def _observe_readback(self, readback, data, previous, now):
+        """Under the task lock, validate and remember progress without authorizing use."""
+        resource, nonce, record, retry = readback
+        if self._operation_owners is None or self._token is None or self._legacy:
+            return 'missing_operation_registry'
+        if not self._service or not self._issuer or self._execution_conflict:
+            return 'unverified_execution'
+        if not isinstance(resource, str) or resource not in ('directory','file'):
+            return 'invalid_resource'
+        if self._closed:
+            return 'finished'
+        check = Readback(self.key, self._token, self._version, resource)
+        expected = PHASE_REQUIREMENTS.get(data['phase'],(None,None))[1]
+        if (expected and CODES[resource] != expected
+                or data['mandate_code'] and CODES[resource] != data['mandate_code']
+                or data['observed_resources'] and resource not in data['observed_resources']):
+            return 'resource_conflict'
+        if retry:
+            prior = self._last_inspection
+            if prior != (data['decision_sha256'], self._version, resource) or previous < data['available_ns']:
+                return 'no_prior_check'
+            if not names([nonce]) or nonce in self._used or nonce in self._challenges:
+                return 'readback_stale_or_reused'
+            self._challenges.add(nonce)
+        state = check.validate('inspect', nonce, record,
+                               after_ns=previous if retry else data['available_ns'], before_ns=now)
+        # A terminal observation cannot expire into a positive one. Its
+        # binding and receipt window were checked for this version above.
+        if state == 'ended':
+            self._ended_version = self._version
+        if state != 'running':
+            return 'readback_' + state
+        if now >= record['sent_ns'] + self._roster['sources'][self._service]['max_age_ns']:
+            return 'readback_stale_or_reused'
+        self._used.add(nonce)
+        reply = record['reply']
+        seq, stamp, parts = reply['seq'], reply['local_ns'], reply['parts']
+        if self._progress is not None:
+            # Compare only within this service and operation. Other tasks may
+            # consume sequence numbers and monotonic clock readings can tie.
+            old_seq, old_stamp, old_parts = self._progress
+            if seq <= old_seq or stamp < old_stamp or parts < old_parts:
+                self._readback_conflict = True
+                return 'readback_conflict'
+        self._progress = seq, stamp, parts
+        return None
