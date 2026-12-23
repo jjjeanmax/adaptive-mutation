@@ -106,6 +106,25 @@ class ApplicationTests(unittest.TestCase):
             self.assertNotIn(private, json.dumps(result))
 
     def test_sealed_withdrawal_between_delivery_and_use(self):
+        self.check_sealed_change('second-2-dispatch', {'exclusive': False})
+
+    def test_sealed_service_change_between_delivery_and_use(self):
+        for channel, change in [('client', {'dst':'another'}),
+                                ('service', {'items':['another']}),
+                                ('map', {'zone':'another'}),
+                                ('history', None), ('queue', None)]:
+            with self.subTest(channel=channel):
+                self.check_sealed_change('second-'+channel+'-2', change)
+
+    def test_conflicting_token_on_a_known_version_cannot_be_ignored(self):
+        ref = 'second-map-2'
+        original = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+        changed = dict(original, asof_ns=19, operation_id='other-id')
+        self.assertEqual(self.loss((ref,20,changed)), {('second',20)})
+        self.assertEqual(self.loss((ref,21,changed)), set())
+        self.assertEqual(self.loss((ref,20,changed),(ref,20,dict(original,asof_ns=20))), {('second',20)})
+
+    def check_sealed_change(self, prior, change):
         # Generate a separate sealed software fixture. Never amend the shared
         # archive or pass a post-decision fact to the original observer.
         a = self.archive = fixtures.AutonomyTests()
@@ -117,12 +136,14 @@ class ApplicationTests(unittest.TestCase):
         forecast = (a.root / 'predictions.jsonl').read_bytes()
         truth, inputs = a.read('truth.json'), a.read('observations.json')
         index = a.read('primary_records.json')
-        prior = 'second-2-dispatch'
         ref = 'withdrawn-at-delivery'
         entry = inputs['online_evidence'][prior]
         body = a.read(entry['observation_file'])
-        body.update(complete=False, asof_ns=19)
-        body['items'][0]['exclusive'] = False
+        body.update(complete=change is None, asof_ns=19)
+        if change is None:
+            body['items'] = []
+        else:
+            body['items'][-1].update(change)
         digest = a.put(ref+'.json', body)
         receipt = dict(a.read(entry['file']), evidence_id=ref, available_ns=20, observation_sha256=digest)
         event = dict(entry, file=ref, observation_file=ref+'.json', sha256=a.put(ref, receipt))
@@ -153,7 +174,7 @@ class ApplicationTests(unittest.TestCase):
             inputs['online_evidence'][name] = {}
             events[name] = dict(events[prior], observation_file=name, available_ns=stamp,
                                 observation_sha256=self.archive.put(name, body))
-        lost = app._lost_support(self.archive.root, inputs, events, self.rows, uses)
+        lost = app._lost_support(self.archive.root, inputs, events, self.rows, uses, self.timeline, self.versions)
         return {(key[-1], tick) for key, tick in lost}
 
     def test_withdrawal_prefix_is_strict_and_bound_to_one_task_and_version(self):
@@ -194,6 +215,48 @@ class ApplicationTests(unittest.TestCase):
             self.assertEqual(self.loss((ref,20,dict(absent, complete=False))), set())
             self.assertEqual(self.loss((ref,20,absent)), {(task,20)})
 
+    def test_queue_exit_belongs_to_source_version_and_survives_a_later_partial(self):
+        for task, version in (('control',1), ('control',2), ('first',3), ('second',2)):
+            ref = f'{task}-queue-{version}'
+            tick = 10*version
+            previous = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            empty = dict(previous, asof_ns=tick-1, items=[])
+            incomplete = dict(empty, asof_ns=tick, complete=False)
+            exit_event = ref, tick, empty
+            partial = ref, tick, incomplete
+            with self.subTest(task=task, version=version):
+                self.assertEqual(self.loss(exit_event, partial), {(task,tick)})
+                self.assertEqual(self.loss(partial, exit_event), {(task,tick)})
+                self.assertEqual(self.loss(partial), set())
+                for late in (tick+1,tick+2,tick+10):
+                    self.assertEqual(self.loss((ref,late,empty)), set())
+
+    def test_an_active_nonfile_operation_cannot_gain_a_file_queue_item(self):
+        for task, version in (('first',1), ('first',2), ('second',1)):
+            ref = f'{task}-queue-{version}'
+            tick = 10*version
+            previous = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            item = dict(operation_id=f'op-{task}-{version}', resource_kind='file',
+                        admitted_units=3, remaining_units=1)
+            update = dict(previous, asof_ns=tick-1, complete=False, items=[item])
+            with self.subTest(task=task, version=version):
+                self.assertEqual(self.loss((ref,tick,update)), {(task,tick)})
+                self.assertEqual(self.loss((ref,tick+1,update)), set())
+
+    def test_only_used_endpoints_can_change_support_before_consumer_cut(self):
+        for task, version, other in (('first',1,'inside'), ('first',2,'rim'), ('first',3,'rim'),
+                                     ('second',1,'rim'), ('second',2,'rim'), ('control',1,'rim')):
+            ref = f'{task}-map-{version}'
+            tick = 10*version
+            previous = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            for endpoint in (other,'store'):
+                zone = next(record for record in previous['items'] if record['endpoint']==endpoint)
+                update = dict(previous, asof_ns=tick-1, complete=False, items=[dict(zone, zone='other')])
+                with self.subTest(task=task, version=version, endpoint=endpoint):
+                    expected = {(task,tick)} if endpoint=='store' else set()
+                    self.assertEqual(self.loss((ref,tick,update)), expected)
+                    self.assertEqual(self.loss((ref,tick+1,update)), set())
+
     def test_partial_change_for_an_unrelated_ledger_root(self):
         for ref, field in [('second-2-orders', 'ticket'), ('control-2-anchors', 'case_ref')]:
             body = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
@@ -224,7 +287,8 @@ class ApplicationTests(unittest.TestCase):
                 events[ref] = dict(entry, observation_file='changed-origin',
                                    observation_sha256=self.archive.put('changed-origin', body),
                                    available_ns=20 if variant == 'late' else entry['available_ns'])
-                lost = app._lost_support(self.archive.root, manifest, events, self.rows, uses)
+                lost = app._lost_support(self.archive.root, manifest, events, self.rows, uses,
+                                         self.timeline, self.versions)
                 self.assertEqual({(key[-1], tick) for key, tick in lost}, {('second',20)})
 
     def test_sealed_impossible_windows_do_not_rewrite_predictions(self):

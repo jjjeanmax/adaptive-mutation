@@ -15,9 +15,9 @@ from .receipt_work import _batches
 from .task_changes import continuous_labels
 from .task_receiver import decision_digest
 from .task_lineage import ANCHORS, AUDIT, CHANNELS, DISPATCH, ORDERS
-from .task_replay import COMPLETION, QUEUE, read_observation
+from .task_replay import COMPLETION, QUEUE, TaskWorkSnapshots, read_observation
 from .task_secondary import RETURN_FIELDS, SECONDARY_INPUTS, SECONDARY_RESULTS
-from .task_service import REQUEST, RESULT, ServiceFrames
+from .task_service import REQUEST, RESOURCE, RESULT, SERVICE, ServiceFrames, invocation_conflicts, return_conflicts
 from .task_support import support_blocks
 
 PLAN = 'Lab02-application-plan/1'
@@ -170,8 +170,8 @@ def _records(root, plan, index, versions, predictions, receipts, fingerprints):
     return uses, windows
 
 
-def _lost_support(root, inputs, observations, predictions, uses):
-    """Check execution and page evidence available strictly before actual use.
+def _lost_support(root, inputs, observations, predictions, uses, timeline, versions):
+    """Recheck execution, service and queue evidence strictly before actual use.
 
     /10 already verified ownership across tasks and the original predictions.
     Each version keeps its own history. A late withdrawal for version one
@@ -186,15 +186,29 @@ def _lost_support(root, inputs, observations, predictions, uses):
             claim = row['operation_binding']
             identity = slot[0], claim['operation_version'], claim['operation_id']
             checks[identity][now].append(slot)
+    last = {identity: max(cutoffs) for identity, cutoffs in checks.items()}
     events = defaultdict(list)
     for ref in inputs['online_evidence']:
         entry = observations[ref]
+        key, stamp = _task(entry), entry['available_ns']
         body = base._read(root, entry['observation_file'], entry['observation_sha256'])
-        if body['kind'] not in CHANNELS | SECONDARY_INPUTS:
+        if body['kind'] == QUEUE:
+            # A complete empty census carries no token or version. Bind it
+            # by the source time of this task, never by its arrival time.
+            version = bisect_right(timeline[key], body['asof_ns'])
+            if not version or body['asof_ns'] >= versions[key, version]['end']:
+                continue
+            identity = key, version, versions[key, version]['token']
+        elif body['kind'] in CHANNELS | SECONDARY_INPUTS | SERVICE | {RESOURCE}:
+            version = body['operation_version']
+            if (key, version) not in versions:
+                continue
+            # Keep conflicting IDs on the same registered version. Grouping
+            # by the reported ID would silently discard the conflicting edge.
+            identity = key, version, versions[key, version]['token']
+        else:
             continue
-        identity = _task(entry), body['operation_version'], body['operation_id']
-        if identity in checks:
-            stamp = entry['available_ns']
+        if identity in checks and stamp < last[identity]:
             fact = read_observation(identity[0], inputs['sources'], True, ref, entry['source_id'],
                                     body, stamp, measured_work=True)
             events[identity].append((stamp, fact))
@@ -213,16 +227,38 @@ def _lost_support(root, inputs, observations, predictions, uses):
             continue
         invocation = origin.frame.rows[0][0]
         history = ServiceFrames(with_files=True, secondary=True, linked=True)
+        queue = TaskWorkSnapshots()
+        _, version, token = identity
+        start = predictions[first]['operation_binding']['asof_ns']
+        token_changed = False
         for now, batch, _ in _batches(events[identity], cutoffs):
             for _, fact in batch:
+                if fact.kind == QUEUE:
+                    if fact.census.complete or fact.census.items:
+                        queue.receive(fact)
+                    continue
+                if fact.work_token != token:
+                    token_changed = True
+                    continue
                 if fact.kind in (ORDERS, ANCHORS):
                     rows = tuple(r for r in fact.frame.rows if r[0] == invocation)
                     fact = replace(fact, frame=replace(fact.frame, rows=rows))
                 if not fact.frame.complete and not fact.frame.rows:
                     continue
                 history.receive(fact)
-            if history.conflicts:
+            if (token_changed or history.conflicts or version in history.uncertain_versions
+                    or queue.conflict_ids or token in queue.retired):
                 lost.update(cutoffs[now])
+                continue
+            # An active non-file call cannot own a file queue entry. A
+            # returned page cannot still be queued at a later source time.
+            cuts = history.registers.get((version, RETURN_FIELDS), {})
+            returned = {k:v for rows, _, _ in cuts.values() for k,v in rows.items()}
+            for slot in cutoffs[now]:
+                file_use = 'secondary_code' in predictions[slot]
+                if (invocation_conflicts(queue, token, start, file_use=file_use)
+                        or (file_use and return_conflicts(queue, token, start, returned))):
+                    lost.add(slot)
     return lost
 
 
@@ -376,7 +412,7 @@ def check(root, method, seals, review_sha256, link_sha256,
     timeline, versions = _timelines(root, truth, grids)
     uses, windows = _records(root, plan, index['records'], versions, predictions, receipts, fingerprints)
     inputs = base._read(root, 'observations.json', owner['observations_sha256'])
-    lost = _lost_support(root, inputs, truth['online_evidence'], predictions, uses)
+    lost = _lost_support(root, inputs, truth['online_evidence'], predictions, uses, timeline, versions)
     summary, complete, meets = _measure(grids, truth, timeline, versions, membership, predictions,
                                         receipts, uses, windows, policy['deadline_ns'], lost_support=lost)
     require(summary['all']['ticks'] == previous['cohort_coverage']['jointly_labelled_ticks'],
