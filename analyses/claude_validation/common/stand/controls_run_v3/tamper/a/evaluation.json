@@ -1952,6 +1952,9 @@
     "control": "C1",
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
     "reasons": [
      "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
     ],
@@ -1962,6 +1965,9 @@
     "control": "C2",
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
     "reasons": [
      "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
     ],
@@ -1972,6 +1978,9 @@
     "control": "C3",
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
     "reasons": [
      "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
     ],
@@ -1982,6 +1991,9 @@
     "control": "C4",
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
     "reasons": [
      "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
     ],
@@ -1992,6 +2004,9 @@
     "control": "C5",
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
     "reasons": [
      "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
     ],
@@ -2002,6 +2017,9 @@
     "control": "C6",
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
     "reasons": [
      "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
     ],
@@ -2012,6 +2030,9 @@
     "control": "C7",
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
     "reasons": [
      "journal format stand-v3.1 has no confirmed boundaries (they exist from stand-v3.3)"
     ],
@@ -2019,7 +2040,7 @@
    }
   ],
   "label": "предварительно",
-  "rule": "Preliminary outcome of block b (Codex messages 37 and 38), never an outcome of the series: the coordinator journal up to block_end(b); every other journal up to the last boundary that its own clock confirmed to the coordinator in that prefix (cut_ack naming the node's own 'cut' record of the same block and cut_id, restart_ack naming the 'close' record of a planned graceful restart, client_cut naming the client's 'done' or 'abort' record); a journal without a confirmed boundary is left out. Every source the coordinator names in block b (meter and recipient clocks of its replies, a restarted recipient clock), every service registered before block_start(b) and the clients of both tasks of b must have confirmed a boundary for b itself; otherwise the boundary is not confirmed and the preliminary outcome is unknown. Inside the cut journals the recount applies every check of the series (membership, complete sequence, identifiers, registration), except the block-specific checks of earlier blocks whose own boundary was not confirmed: their evidence is incomplete in the prefix, they are listed as earlier_blocks_not_checked, and only the strict recount of the series judges them."
+  "rule": "Preliminary outcome of block b (Codex messages 37, 38 and 40), never an outcome of the series. Coordinator journal up to block_end(b) in file order. A boundary of a clock counts when the coordinator prefix holds, inside the segment of its own block, a cut_ack answering that block's cut_sent (same cut_id), a restart_ack after the planned graceful restart of that clock, or a client_cut of a task of that block. The other journal is cut in file order at the first record with the named seq, which must be its own 'cut' of that block and cut_id, its last record 'close', or its 'done'/'abort' of the task; if that record names another record the clock stays unknown (boundary_names_other_record); if the record is absent (journal missing or truncated) its journal is not used beyond an earlier counted boundary, links into the missing part are listed, and the loss itself is the failure confirmed_record_missing (a missing service journal: service_journal_missing). Required for b itself: every meter and recipient clock the coordinator names in b (including a restarted clock), every service registered before block_start(b), the clients of both tasks and every recipient clock these clients name in their answers; otherwise boundary_not_confirmed and no preliminary outcome, but every known link is still checked (known_links). Inside the cut journals every check of the series applies to every link whose records are known; a record about block a on clock c is known when a boundary of c in block a or later counts. A link is left unchecked only if its record is on a clock not known for that block and absent from the cut journals, or if it starts in a journal of a participant whose boundary is not known (listed as a whole); such links are listed in links_not_checked_without_boundary and never counted as failures. Reason codes: no_boundary, boundary_names_other_record, confirmation_failed, format_without_boundaries, block_not_closed; cut journals that cannot be joined are join_refused (status and code)."
  },
  "recipient_clock_breaks": [
   {

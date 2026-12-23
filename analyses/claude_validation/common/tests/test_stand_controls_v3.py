@@ -2303,10 +2303,8 @@ class Message32(unittest.TestCase):
         self.assertTrue(any(n.startswith("journals/service-") for n in res["journals_used_for_confirmation"]))
 
 
-class Prefix38(unittest.TestCase):
-    """Codex messages 37 and 38: the preliminary outcome of each block on the prefix whose boundaries every source
-    confirmed to the coordinator before that block's end (stand v3.3, controls_run_v33/controls-3500). The outcome
-    of the series and its acceptance stay strict; the controls of message 38 are built on copies of the stored run."""
+class _StoredV33(unittest.TestCase):
+    """Helpers on copies of the stored run of version 3.3 (no tests here)."""
 
     RUN = STAND / "controls_run_v33" / "controls-3500"
     V32 = STAND / "controls_run_v32" / "controls-3500"
@@ -2353,6 +2351,12 @@ class Prefix38(unittest.TestCase):
                 r["cut_seq"] += 1
         return logs
 
+
+class Prefix38(_StoredV33):
+    """Codex messages 37 and 38: the preliminary outcome of each block on the prefix whose boundaries every source
+    confirmed to the coordinator before that block's end (stand v3.3, controls_run_v33/controls-3500). The outcome
+    of the series and its acceptance stay strict; the controls of message 38 are built on copies of the stored run."""
+
     def test_stored_run_and_its_recount(self):
         res = E.evaluate_journals(self.copy())
         rows = self.rows(res)
@@ -2365,7 +2369,7 @@ class Prefix38(unittest.TestCase):
                 self.assertEqual(r["pair_outcome_prefix"], self.outcome(res, c)["pair_outcome"], c)
         n3 = len(self.ok_ids("C3"))
         self.assertEqual((rows["C3"]["pair_outcome_prefix"], rows["C3"]["confirmed_once_in_block"],
-                          rows["C3"]["ok_requests_in_block"], rows["C3"]["earlier_blocks_not_checked"]),
+                          rows["C3"]["ok_requests_in_block"], rows["C3"]["earlier_blocks_without_confirmed_boundary"]),
                          ("success", n3, n3, ["C2"]))
         self.assertEqual(n3, 72)
         # C2 and C7: the recipient process ends without confirming the boundary of its journal
@@ -2468,18 +2472,20 @@ class Prefix38(unittest.TestCase):
             r["seq"] = n
         res = E.evaluate_journals(logs)
         row = self.rows(res)["C3"]
-        self.assertEqual((row["status"], row["pair_outcome_prefix"]), ("boundary_not_confirmed", "unknown"))
-        self.assertIn(f"{clock}: no boundary confirmed for this block", row["reasons"])
+        self.assertEqual((row["status"], row["pair_outcome_prefix"], row["reason_codes"]),
+                         ("boundary_not_confirmed", "unknown", ["no_boundary"]))
+        self.assertEqual(row["reasons"], [f"{clock}: no boundary confirmed for this block"])
         self.assertEqual(self.outcome(res, "C3")["pair_outcome"], "success")      # the series does not use boundaries
-        # (b) the confirmation names a record that is not the service's own cut of this block
+        # (b) the confirmation names a record that is not the service's own cut of this block: one cause, one code
         logs = self.copy()
         ack = next(r for r in logs["coordinator.jsonl"] if r["event"] == "cut_ack" and r["block"] == b3
                    and r["node_clock_id"] == clock)
         ack["cut_seq"] -= 1
         row = self.rows(E.evaluate_journals(logs))["C3"]
-        self.assertEqual(row["status"], "boundary_not_confirmed")
-        self.assertTrue(any("names no matching 'cut' record" in x for x in row["reasons"]))
-        # (c) a client did not report the end of its journal
+        self.assertEqual((row["status"], row["reason_codes"]), ("boundary_not_confirmed", ["boundary_names_other_record"]))
+        self.assertEqual(len(row["reasons"]), 1)
+        self.assertIn("names no own record of this block", row["reasons"][0])
+        # (c) a client did not report the end of its journal: one cause, one code
         logs = self.copy()
         co = logs["coordinator.jsonl"]
         cut = next(r for r in co if r["event"] == "client_cut" and r["block"] == b3)
@@ -2487,8 +2493,8 @@ class Prefix38(unittest.TestCase):
         co[i] = {k: v for k, v in cut.items() if k not in ("client_clock_id", "last_seq")}
         co[i].update(event="client_cut_unconfirmed", reason="no DONE line")
         row = self.rows(E.evaluate_journals(logs))["C3"]
-        self.assertEqual(row["status"], "boundary_not_confirmed")
-        self.assertIn(f"client of task {cut['task']}: no boundary confirmed for this block", row["reasons"])
+        self.assertEqual((row["status"], row["reason_codes"]), ("boundary_not_confirmed", ["confirmation_failed"]))
+        self.assertEqual(row["reasons"], [f"client of task {cut['task']}: client_cut_unconfirmed (no DONE line)"])
 
     def test_journals_before_33_have_no_confirmed_boundary(self):
         for run in (self.V32, STAND / "controls_run_v3" / "controls-3500"):
@@ -2498,9 +2504,556 @@ class Prefix38(unittest.TestCase):
             res = E.evaluate_journals(logs)
             self.assertTrue(res["prefix"]["blocks"])
             for row in res["prefix"]["blocks"]:
-                self.assertEqual((row["status"], row["pair_outcome_prefix"]), ("boundary_not_confirmed", "unknown"))
+                self.assertEqual((row["status"], row["pair_outcome_prefix"], row["reason_codes"]),
+                                 ("boundary_not_confirmed", "unknown", ["format_without_boundaries"]))
                 self.assertIn(res["journal_format"], row["reasons"][0])
             self.assertTrue(all(p["prefix_status"] == "boundary_not_confirmed" for p in res["pairs"]))
+
+
+class Prefix40(_StoredV33):
+    """Codex message 40: in a prefix every link whose records are known is checked, also in earlier blocks whose own
+    boundary was not confirmed; only a link whose record lies on a clock that has not confirmed a boundary at or after
+    that block is left unchecked, and it is listed apart from failures. Copies of controls_run_v33/controls-3500."""
+
+    def c2_recipient(self):
+        """The recipient clock that took the opens of C2 and ended without confirming its boundary."""
+        co = self.logs["coordinator.jsonl"]
+        return next(r["recipient_clock_id"] for r in co if r["event"] == "open_confirmed"
+                    and r["block"] == self.block_of["C2"])
+
+    def test_stored_run_lists_only_links_into_the_crashed_recipient(self):
+        res = E.evaluate_journals(self.copy())
+        rows = self.rows(res)
+        r3 = rows["C3"]
+        self.assertEqual((r3["status"], r3["pair_outcome_prefix"], r3["confirmed_once_in_block"], r3["integrity_accepted"],
+                          r3["failure_kinds"]), ("confirmed", "success", 72, True, []))
+        nc = r3["links_not_checked_without_boundary"]
+        self.assertTrue(nc)
+        self.assertEqual({(x["block"], x["clock_id"]) for x in nc}, {(self.block_of["C2"], self.c2_recipient())})
+        self.assertEqual({x["kind"] for x in nc}, {"acknowledgement", "open_confirmation"})
+        self.assertEqual(r3["links_not_checked_by_block"], {"C2": len(nc)})
+        for c in ("C2", "C7"):
+            self.assertEqual(rows[c]["reason_codes"], ["no_boundary"], c)
+        for c in ("C1", "C3", "C4", "C5", "C6"):
+            self.assertEqual(rows[c]["reason_codes"], [], c)
+        self.assertEqual(rows["C1"]["links_not_checked_without_boundary"], [])
+
+    def test_c2_service_repeat_is_visible_in_the_c3_prefix(self):
+        # Codex 40: meter and service confirmed their boundaries in C2 itself; only the recipient did not
+        first = self.ok_ids("C2")[0]
+        res = E.evaluate_journals(self.insert_answer(self.copy(), first, first))
+        rows, sc_ = self.rows(res), res["service_confirmation"]
+        self.assertEqual((sc_["ok_requests_confirmed_once"], self.outcome(res, "C3")["pair_outcome"]),
+                         (self.n_ok - 1, "unknown"))
+        self.assertEqual((rows["C2"]["status"], rows["C2"]["pair_outcome_prefix"]), ("boundary_not_confirmed", "unknown"))
+        r3 = rows["C3"]
+        self.assertEqual((r3["status"], r3["confirmed_once_in_block"], r3["ok_requests_in_block"], r3["integrity_accepted"],
+                          r3["failure_kinds"], r3["pair_outcome_prefix"]),
+                         ("confirmed", 72, 72, False, ["service_answer"], "unknown"))
+        (f,) = r3["failures"]
+        self.assertIn(first, f["detail"])
+        # the original C3 keeps its success
+        self.assertEqual(self.rows(E.evaluate_journals(self.copy()))["C3"]["pair_outcome_prefix"], "success")
+
+    def test_client_answer_to_its_own_send_checked_without_the_recipient_boundary(self):
+        logs = self.copy()
+        b2 = self.block_of["C2"]
+        name = next(k for k in sorted(logs) if k.startswith("client-")
+                    and any(r["event"] == "answer" and r["block"] == b2 for r in logs[k]))
+        ans = next(r for r in logs[name] if r["event"] == "answer" and r["block"] == b2)
+        ans["send_seq"] = ans["seq"]                 # names itself, not its own earlier send
+        res = E.evaluate_journals(logs)
+        r3 = self.rows(res)["C3"]
+        self.assertEqual((r3["integrity_accepted"], r3["failure_kinds"], r3["confirmed_once_in_block"]),
+                         (False, ["acknowledgement"], 72))
+        self.assertEqual([f["detail"] for f in r3["failures"]], ["client answer does not name its own earlier send"])
+        # the acknowledgements naming records of the crashed recipient stay unchecked, not failed
+        self.assertTrue(any(x["kind"] == "acknowledgement" for x in r3["links_not_checked_without_boundary"]))
+
+    def test_known_link_of_a_confirmed_earlier_block_still_fails(self):
+        logs = self.copy()
+        conf = next(r for r in logs["coordinator.jsonl"] if r["event"] == "open_confirmed"
+                    and r["block"] == self.block_of["C1"])
+        conf["open_mono_ns"] += 1
+        r3 = self.rows(E.evaluate_journals(logs))["C3"]
+        self.assertEqual((r3["integrity_accepted"], r3["failure_kinds"], r3["pair_outcome_prefix"]),
+                         (False, ["open_confirmation"], "unknown"))
+
+    def test_join_refusal_is_kept_apart_from_a_missing_boundary(self):
+        # a record of another mode after the C3 boundary of the meter: no join for C4-C6, C1-C3 unaffected
+        logs = self.copy()
+        b4 = self.block_of["C4"]
+        rec = next(r for r in logs[self.mname] if r.get("block") == b4)
+        rec["mode"] = "wire56-3300"
+        out = E.prefix_outcomes(logs)
+        rows = {r["control"]: r for r in out["blocks"]}
+        self.assertEqual({c: (r["status"], r["reason_codes"]) for c, r in rows.items()},
+                         {"C1": ("confirmed", []), "C2": ("boundary_not_confirmed", ["no_boundary"]),
+                          "C3": ("confirmed", []), "C4": ("join_refused", ["join_refused"]),
+                          "C5": ("join_refused", ["join_refused"]), "C6": ("join_refused", ["join_refused"]),
+                          "C7": ("boundary_not_confirmed", ["no_boundary"])})
+        self.assertEqual(rows["C3"]["pair_outcome_prefix"], "success")
+        self.assertEqual((rows["C4"]["earlier_blocks_join_refused"], rows["C5"]["earlier_blocks_join_refused"]),
+                         ([], ["C4"]))
+        self.assertEqual(rows["C5"]["earlier_blocks_without_confirmed_boundary"], ["C2"])
+        with self.assertRaises(E.JoinError):        # the recount of the whole archive refuses it
+            E.evaluate_journals(self.copy() | {self.mname: logs[self.mname]})
+
+    # --- review of message 40 (adversarial and code review): controls that must stay closed ---
+
+    def client_answer(self, logs, control):
+        b = self.block_of[control]
+        name = next(k for k in sorted(logs) if k.startswith("client-")
+                    and any(r["event"] == "answer" and r["block"] == b and r["ack_seq"] for r in logs[k]))
+        return next(r for r in logs[name] if r["event"] == "answer" and r["block"] == b and r["ack_seq"])
+
+    def test_own_link_into_an_unconfirmed_clock_never_passes(self):
+        fake = "recipient-0123456789ab"
+        for target, seq in ((fake, 13), (self.c2_recipient(), 80)):
+            logs = self.copy()
+            ans = self.client_answer(logs, "C3")
+            ans.update(recipient_clock_id=target, ack_seq=seq)
+            res = E.evaluate_journals(logs)
+            self.assertFalse(res["integrity"]["accepted"])
+            r3 = self.rows(res)["C3"]
+            self.assertEqual((r3["status"], r3["pair_outcome_prefix"], r3["reason_codes"]),
+                             ("boundary_not_confirmed", "unknown", ["no_boundary"]), target)
+            self.assertIn(f"{target}: no boundary confirmed for this block", r3["reasons"])
+
+    def test_earlier_link_into_a_clock_never_met_is_listed_as_such(self):
+        logs = self.copy()
+        ans = self.client_answer(logs, "C1")
+        ans.update(recipient_clock_id="recipient-0123456789ab", ack_seq=13)
+        rows = self.rows(E.evaluate_journals(logs))
+        self.assertEqual((rows["C1"]["status"], rows["C1"]["reason_codes"]), ("boundary_not_confirmed", ["no_boundary"]))
+        r3 = rows["C3"]
+        self.assertEqual((r3["pair_outcome_prefix"], r3["links_not_checked_by_block"]), ("success", {"C1": 1, "C2": 15}))
+        (x,) = [x for x in r3["links_not_checked_without_boundary"] if x["control"] == "C1"]
+        self.assertEqual((x["kind"], x["clock_id"], x["clock_met_by_coordinator"]),
+                         ("acknowledgement", "recipient-0123456789ab", False))
+        self.assertTrue(all(x["clock_met_by_coordinator"] for x in r3["links_not_checked_without_boundary"]
+                            if x["control"] == "C2"))
+
+    def test_coordinator_only_open_checks_of_an_unconfirmed_block(self):
+        b2 = self.block_of["C2"]
+        for change in ("sha", "status", "remove"):
+            logs = self.copy()
+            co = logs["coordinator.jsonl"]
+            sent = next(r for r in co if r["event"] == "open_sent" and r["block"] == b2)
+            conf = next(r for r in co if r["event"] == "open_confirmed" and r["block"] == b2)
+            if change == "sha":
+                sent["message_sha256"] = "0" * 64
+            elif change == "status":
+                conf["reply_status"] = 500
+            else:
+                co.remove(sent)
+                for n, r in enumerate(co, 1):
+                    r["seq"] = n
+            r3 = self.rows(E.evaluate_journals(logs))["C3"]
+            self.assertEqual((r3["integrity_accepted"], r3["failure_kinds"], r3["pair_outcome_prefix"]),
+                             (False, ["open_confirmation"], "unknown"), change)
+
+    def coverage_copy(self, seq):
+        """C2: a coverage confirmation naming the crashed recipient's record at seq (C2 had none)."""
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        unc = next(r for r in co if r["event"] == "coverage_unconfirmed" and r["block"] == self.block_of["C2"])
+        i = co.index(unc)
+        co[i] = {**{k: v for k, v in unc.items() if k != "reason"}, "event": "coverage_confirmed",
+                 "recipient_clock_id": self.c2_recipient(), "covered_seq": seq, "covering_seq": seq - 1,
+                 "since_open_mono_ns": 3_000_000_000}
+        return logs
+
+    def test_coverage_named_record_known_or_beyond_the_boundary(self):
+        r1 = self.c2_recipient()
+        cut1 = self.rows(E.evaluate_journals(self.copy()))["C3"]["boundaries"][r1]
+        r3 = self.rows(E.evaluate_journals(self.coverage_copy(cut1 - 2)))["C3"]   # a record inside the cut: checked
+        self.assertEqual((r3["integrity_accepted"], r3["failure_kinds"]), (False, ["coverage"]))
+        r3 = self.rows(E.evaluate_journals(self.coverage_copy(cut1 + 14)))["C3"]  # beyond the cut: listed only
+        self.assertEqual((r3["integrity_accepted"], r3["pair_outcome_prefix"]), (True, "success"))
+        self.assertIn("coverage", {x["kind"] for x in r3["links_not_checked_without_boundary"]})
+
+    def test_liveness_record_known_or_beyond_the_boundary(self):
+        r1 = self.c2_recipient()
+        cut1 = self.rows(E.evaluate_journals(self.copy()))["C3"]["boundaries"][r1]
+        for seq, accepted in ((cut1 - 2, False), (cut1 + 20, True)):
+            logs = self.copy()
+            co = logs["coordinator.jsonl"]
+            rep = next(r for r in co if r["event"] == "alive_reply" and r["block"] == self.block_of["C2"])
+            sent = next(r for r in co if r["event"] == "alive_sent" and r["block"] == self.block_of["C2"])
+            rep.update(reply_status=200, recipient_clock_id=r1, probe_id=sent["probe_id"], alive_seq=seq)
+            r3 = self.rows(E.evaluate_journals(logs))["C3"]
+            self.assertEqual(r3["integrity_accepted"], accepted, seq)
+            if not accepted:
+                self.assertEqual(r3["failure_kinds"], ["liveness"])
+            else:
+                self.assertIn("liveness", {x["kind"] for x in r3["links_not_checked_without_boundary"]})
+
+    def test_journal_lost_although_its_boundary_was_confirmed(self):
+        logs = self.copy()
+        r1 = self.c2_recipient()
+        del logs[r1 + ".jsonl"]
+        res = E.evaluate_journals(logs)
+        self.assertFalse(res["integrity"]["accepted"])
+        rows = self.rows(res)
+        self.assertEqual(rows["C3"]["journals_confirmed_but_missing"], [r1])
+        self.assertEqual((rows["C1"]["status"], rows["C1"]["integrity_accepted"]), ("confirmed", False))
+        r3 = rows["C3"]
+        # the loss is the one failure (as in the strict recount); the links into the lost journal are listed with it
+        self.assertEqual((r3["integrity_accepted"], r3["pair_outcome_prefix"], r3["failure_kinds"]),
+                         (False, "unknown", ["confirmed_record_missing"]))
+        self.assertEqual(list(r3["links_not_checked_by_block"]), ["C1", "C2"])
+        self.assertTrue(all("confirmed boundary record of this clock is missing" in x["detail"]
+                            for x in r3["links_not_checked_without_boundary"] if x["control"] == "C1"))
+
+    def test_truncated_between_two_cuts_keeps_the_earlier_cut(self):
+        # review Y1/M25: the successor recipient ends between its C4 and C5 cut records
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        r2 = next(r["recipient_clock_id"] for r in co if r["event"] == "open_confirmed" and r["block"] == self.block_of["C3"])
+        c4 = next(r["cut_seq"] for r in co if r["event"] == "cut_ack" and r["block"] == self.block_of["C4"]
+                  and r["node_clock_id"] == r2)
+        c5 = next(r["cut_seq"] for r in co if r["event"] == "cut_ack" and r["block"] == self.block_of["C5"]
+                  and r["node_clock_id"] == r2)
+        logs[r2 + ".jsonl"] = [r for r in logs[r2 + ".jsonl"] if r["seq"] <= (c4 + c5) // 2]
+        res = E.evaluate_journals(logs)
+        self.assertIn("confirmed_record_missing", kinds(res))
+        r5 = self.rows(res)["C5"]
+        self.assertEqual((r5["boundaries"][r2], r5["journals_confirmed_but_truncated"]), (c4, [r2]))
+        self.assertEqual(r5["failure_kinds"], ["confirmed_record_missing"])
+        self.assertTrue(any(x["clock_id"] == r2 and "missing" in x["detail"]
+                            for x in r5["links_not_checked_without_boundary"]))
+        self.assertEqual(self.rows(res)["C4"]["pair_outcome_prefix"], self.rows(E.evaluate_journals(self.copy()))["C4"]["pair_outcome_prefix"])
+
+    def test_further_strict_refusals_and_repairs(self):
+        # review round 3, reviewer list items 1-3 and 6
+        b3, b4 = self.block_of["C3"], self.block_of["C4"]
+        logs = self.copy()                       # (1) a cut_ack answering another cut_id
+        next(r for r in logs["coordinator.jsonl"] if r["event"] == "cut_ack" and r["block"] == b3)["cut_id"] = "0" * 32
+        with self.assertRaisesRegex(E.JoinError, "answers no cut_sent"):
+            E.evaluate_journals(logs)
+        logs = self.copy()                       # (2) a client_cut written in C3 naming a task of C4
+        t4 = next(r["task"] for r in logs["coordinator.jsonl"] if r["event"] == "declare" and r["block"] == b4)
+        next(r for r in logs["coordinator.jsonl"] if r["event"] == "client_cut" and r["block"] == b3)["task"] = t4
+        with self.assertRaisesRegex(E.JoinError, "names a task of another block"):
+            E.evaluate_journals(logs)
+        logs = self.copy()                       # (3) a repeated seq 1 in a client journal: no crash, sequence
+        name = sorted(k for k in logs if k.startswith("client-"))[0]
+        next(r for r in logs[name] if r["event"] == "go")["seq"] = 1
+        self.assertEqual(kinds(E.evaluate_journals(logs)), ["sequence"])
+        logs = self.copy()                       # (6) a client journal holding only its start record: no claim
+        name = sorted(k for k in logs if k.startswith("client-"))[0]
+        logs["client-ffffffffffffffffffffffffffffffff.jsonl"] = [dict(logs[name][0], clock_id="client-0000000000ff")]
+        self.assertTrue(E.evaluate_journals(logs)["integrity"]["accepted"])
+
+    def test_answer_naming_the_other_client_of_the_block(self):
+        # review round 3 item 4: a C3 acknowledgement names the clock of the other C3 client (a confirmed source)
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        cuts = [r for r in co if r["event"] == "client_cut" and r["block"] == self.block_of["C3"]]
+        ans = self.client_answer(logs, "C3")
+        name = next(k for k in logs if k.startswith("client-") and ans in logs[k])
+        other = next(c["client_clock_id"] for c in cuts if c["client_clock_id"] != logs[name][0]["clock_id"])
+        ans.update(recipient_clock_id=other, ack_seq=2)
+        r3 = self.rows(E.evaluate_journals(logs))["C3"]
+        self.assertEqual((r3["status"], r3["integrity_accepted"]), ("confirmed", False))
+        self.assertIn("acknowledgement", r3["failure_kinds"])
+
+    def test_relabelled_send_in_a_journal_failing_join(self):
+        # review F-06c: a C2 send relabelled to C3; the C2 acknowledgements into the crashed recipient stay listed
+        logs = self.copy()
+        ans = self.client_answer(logs, "C2")
+        name = next(k for k in logs if k.startswith("client-") and ans in logs[k])
+        next(r for r in logs[name] if r["seq"] == ans["send_seq"])["block"] = self.block_of["C3"]
+        strict = E.evaluate_journals(logs)
+        r3 = self.rows(strict)["C3"]
+        self.assertEqual(set(r3["failure_kinds"]), {"join", "acknowledgement"})
+        n_strict = sum(1 for f in strict["integrity"]["failures"] if f["kind"] == "acknowledgement")
+        self.assertEqual(sum(1 for f in r3["failures"] if f["kind"] == "acknowledgement"), n_strict)
+
+    def test_listing_order_follows_the_blocks(self):
+        # review M14': links_not_checked_by_block in block order
+        logs = self.copy()
+        cut = next(r for r in logs["coordinator.jsonl"] if r["event"] == "client_cut" and r["block"] == self.block_of["C1"])
+        cut["last_seq"] -= 1
+        self.assertEqual(list(self.rows(E.evaluate_journals(logs))["C3"]["links_not_checked_by_block"]), ["C1", "C2"])
+
+    def test_repeated_boundary_confirmation_refused(self):
+        # a second confirmation of the same source in its own block, with non-decreasing marks: only the new check
+        # can refuse it (an insertion with older marks would be refused for a decreasing perf_ns instead)
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        ack = next(r for r in co if r["event"] == "cut_ack" and r["block"] == self.block_of["C2"])
+        co.insert(co.index(ack) + 1, dict(ack))
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+        with self.assertRaisesRegex(E.JoinError, "repeated node boundary record"):
+            E.evaluate_journals(logs)
+
+    def test_boundary_record_outside_its_block_refused(self):
+        # Codex message 40 review N-10: a confirmation written in another block would cut a journal by a future record
+        co0 = self.logs["coordinator.jsonl"]
+        end1 = next(r for r in co0 if r["event"] == "block_end" and r["block"] == self.block_of["C1"])
+        for event, control, why in (("restart_ack", "C7", "outside its own block"),
+                                    ("client_cut", "C3", "outside its own block")):
+            logs = self.copy()
+            co = logs["coordinator.jsonl"]
+            rec = next(r for r in co if r["event"] == event and r["block"] == self.block_of[control])
+            co.remove(rec)
+            i = next(n for n, r in enumerate(co) if r["seq"] == end1["seq"])
+            co.insert(i, dict(rec, perf_ns=co[i - 1]["perf_ns"], mono_ns=co[i - 1]["mono_ns"],
+                              wall_utc_ns=co[i - 1]["wall_utc_ns"]))
+            for n, r in enumerate(co, 1):
+                r["seq"] = n
+            with self.assertRaisesRegex(E.JoinError, why):
+                E.evaluate_journals(logs)
+        # a restart_ack in its own block but without a planned graceful restart of that clock
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        ack = next(r for r in co if r["event"] == "restart_ack")
+        for r in co:
+            if r["event"] == "restart_planned" and r["previous_clock_id"] == ack["previous_clock_id"]:
+                r["graceful"] = False
+        with self.assertRaisesRegex(E.JoinError, "without a planned graceful restart"):
+            E.evaluate_journals(logs)
+
+    def test_invalid_earlier_confirmation_makes_no_false_failure(self):
+        # review X1: the C1 confirmation of the recipient names one of its heartbeats instead of its cut record
+        logs = self.copy()
+        r1 = self.c2_recipient()
+        ack = next(r for r in logs["coordinator.jsonl"] if r["event"] == "cut_ack" and r["block"] == self.block_of["C1"]
+                   and r["node_clock_id"] == r1)
+        ack["cut_seq"] = next(r["seq"] for r in logs[r1 + ".jsonl"] if r["event"] == "heartbeat" and r["seq"] < ack["cut_seq"])
+        rows = self.rows(E.evaluate_journals(logs))
+        self.assertEqual((rows["C1"]["status"], rows["C1"]["reason_codes"]),
+                         ("boundary_not_confirmed", ["boundary_names_other_record"]))
+        r3 = rows["C3"]
+        self.assertEqual((r3["integrity_accepted"], r3["pair_outcome_prefix"]), (True, "success"))
+        c1 = [x for x in r3["links_not_checked_without_boundary"] if x["control"] == "C1"]
+        self.assertTrue(c1 and all(x["clock_id"] == r1 for x in c1))
+        # the recipient journal itself is left out and listed under the latest block that names its clock (C2)
+        self.assertIn(("journal_without_known_boundary", r1, "C2"),
+                      {(x["kind"], x["clock_id"], x["control"]) for x in r3["links_not_checked_without_boundary"]})
+
+    def test_journal_truncated_before_its_confirmed_record(self):
+        # review X7b: the recipient journal ends before the cut record its C1 confirmation names
+        logs = self.copy()
+        r1 = self.c2_recipient()
+        ack = next(r for r in logs["coordinator.jsonl"] if r["event"] == "cut_ack" and r["block"] == self.block_of["C1"]
+                   and r["node_clock_id"] == r1)
+        logs[r1 + ".jsonl"] = [r for r in logs[r1 + ".jsonl"] if r["seq"] < ack["cut_seq"] - 6]
+        res = E.evaluate_journals(logs)
+        self.assertIn("confirmed_record_missing", kinds(res))
+        r3 = self.rows(res)["C3"]
+        self.assertEqual(r3["journals_confirmed_but_truncated"], [r1])
+        self.assertEqual((r3["integrity_accepted"], r3["pair_outcome_prefix"]), (False, "unknown"))
+        self.assertIn("confirmed_record_missing", r3["failure_kinds"])
+
+    def test_client_journal_missing_or_misnamed(self):
+        # review N-02 (journal deleted) and N-12 (the client names another clock in DONE)
+        b3 = self.block_of["C3"]
+        for case in ("deleted", "misnamed"):
+            logs = self.copy()
+            cut = next(r for r in logs["coordinator.jsonl"] if r["event"] == "client_cut" and r["block"] == b3)
+            if case == "deleted":
+                del logs[next(k for k, v in logs.items() if v[0]["clock_id"] == cut["client_clock_id"])]
+            else:
+                cut["client_clock_id"] = "client-0123456789ab"
+            res = E.evaluate_journals(logs)
+            self.assertIn("confirmed_record_missing", kinds(res), case)
+            r3 = self.rows(res)["C3"]
+            self.assertEqual((r3["status"], r3["integrity_accepted"], r3["pair_outcome_prefix"]),
+                             ("confirmed", False, "unknown"), case)
+            self.assertIn("confirmed_record_missing", r3["failure_kinds"], case)
+
+    def test_client_record_relabelled_to_another_block(self):
+        # review N-03: a C3 answer and its send relabelled to C7: the link belongs to the declared task's block
+        logs = self.copy()
+        ans = self.client_answer(logs, "C3")
+        name = next(k for k in logs if k.startswith("client-") and ans in logs[k])
+        send = next(r for r in logs[name] if r["seq"] == ans["send_seq"])
+        for r in (ans, send):
+            r["block"] = self.block_of["C7"]
+        ans["ack_seq"] = 99999
+        res = E.evaluate_journals(logs)
+        self.assertIn("join", kinds(res))
+        r3 = self.rows(res)["C3"]
+        self.assertFalse(r3["integrity_accepted"])
+        self.assertIn("join", r3["failure_kinds"])
+
+    def test_left_out_client_journal_is_listed(self):
+        # review X2: the C1 client_cut names its last-but-one record; that journal stays out of later prefixes
+        logs = self.copy()
+        cut = next(r for r in logs["coordinator.jsonl"] if r["event"] == "client_cut" and r["block"] == self.block_of["C1"])
+        cut["last_seq"] -= 1
+        rows = self.rows(E.evaluate_journals(logs))
+        self.assertEqual((rows["C1"]["status"], rows["C1"]["reason_codes"]),
+                         ("boundary_not_confirmed", ["boundary_names_other_record"]))
+        r3 = rows["C3"]
+        (x,) = [x for x in r3["links_not_checked_without_boundary"] if x["kind"] == "journal_without_known_boundary"]
+        self.assertEqual((x["clock_id"], x["control"]), (cut["client_clock_id"], "C1"))
+
+    def test_present_ack_target_on_an_unknown_clock_is_checked(self):
+        # review M15/E6: a C2 acknowledgement naming a record of the crashed recipient that lies inside its C1 cut
+        r1 = self.c2_recipient()
+        cut1 = self.rows(E.evaluate_journals(self.copy()))["C3"]["boundaries"][r1]
+        logs = self.copy()
+        ans = self.client_answer(logs, "C2")
+        ans.update(recipient_clock_id=r1, ack_seq=cut1 - 2)
+        r3 = self.rows(E.evaluate_journals(logs))["C3"]
+        self.assertEqual((r3["integrity_accepted"], r3["failure_kinds"]), (False, ["acknowledgement"]))
+
+    def test_join_gate_lists_a_record_whose_open_is_unknown(self):
+        # review M2: a recipient record of C3 on the successor clock relabelled to a C2 task (opened on the crashed
+        # recipient): the open is not known in the prefix, so the link is listed, never a join failure
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        r2 = next(r["recipient_clock_id"] for r in co if r["event"] == "open_confirmed" and r["block"] == self.block_of["C3"])
+        k2 = next(r for r in co if r["event"] == "declare" and r["block"] == self.block_of["C2"])
+        rec = next(r for r in logs[r2 + ".jsonl"] if r["event"] == "probe" and r.get("block") == self.block_of["C3"])
+        rec.update({f: k2[f] for f in ("run_id", "block", "session", "task", "operation")})
+        r3 = self.rows(E.evaluate_journals(logs))["C3"]
+        self.assertIn(("join", self.c2_recipient(), "C2"), {(x["kind"], x["clock_id"], x["control"])
+                                                            for x in r3["links_not_checked_without_boundary"]})
+        self.assertNotIn("join", r3["failure_kinds"])
+
+    def test_role_level_reason_names_its_clocks(self):
+        # review X3: the recipient of C2 answers no cut request; the crashed recipient is named in the same reason
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        ack = next(r for r in co if r["event"] == "cut_ack" and r["block"] == self.block_of["C2"]
+                   and r["node_role"] == "recipient")
+        i = co.index(ack)
+        co[i] = {**{k: v for k, v in ack.items() if k not in ("node_clock_id", "cut_seq")},
+                 "event": "cut_unconfirmed", "reason": "connection:TimeoutError"}
+        row = self.rows(E.evaluate_journals(logs))["C2"]
+        self.assertEqual(row["reason_codes"], ["confirmation_failed"])
+        (text,) = row["reasons"]
+        self.assertIn(self.c2_recipient(), text)
+
+    def test_record_moved_in_file_order(self):
+        # review N-04: a record of the successor recipient moved to the end of its file
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        r2 = next(r["recipient_clock_id"] for r in co if r["event"] == "open_confirmed" and r["block"] == self.block_of["C3"])
+        j = logs[r2 + ".jsonl"]
+        j.append(j.pop(20))
+        res = E.evaluate_journals(logs)
+        self.assertIn("sequence", kinds(res))
+        self.assertIn("sequence", self.rows(res)["C3"]["failure_kinds"])
+
+    def test_client_journal_without_any_confirmation_is_listed(self):
+        # review F-04: the client_cut of a C2 client is gone, so the coordinator never names that clock
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        cut = next(r for r in co if r["event"] == "client_cut" and r["block"] == self.block_of["C2"])
+        co.remove(cut)
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+        rows = self.rows(E.evaluate_journals(logs))
+        self.assertEqual(rows["C2"]["status"], "boundary_not_confirmed")
+        r3 = rows["C3"]
+        self.assertIn(("journal_without_known_boundary", cut["client_clock_id"], "C2", False),
+                      {(x["kind"], x["clock_id"], x["control"], x["clock_met_by_coordinator"])
+                       for x in r3["links_not_checked_without_boundary"]})
+
+    def test_prefix_side_checks_of_boundary_records(self):
+        # review mutants M17-M19: checks that the strict recount refuses first are kept in prefix_outcomes too
+        b7, b3, b4 = self.block_of["C7"], self.block_of["C3"], self.block_of["C4"]
+        # (a) the restart_ack of C7 moved into C6: outside its own block
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        ack = next(r for r in co if r["event"] == "restart_ack")
+        co.remove(ack)
+        end6 = next(r for r in co if r["event"] == "block_end" and r["block"] == self.block_of["C6"])
+        co.insert(co.index(end6), dict(ack, perf_ns=end6["perf_ns"], mono_ns=end6["mono_ns"], wall_utc_ns=end6["wall_utc_ns"]))
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+        row = {r["control"]: r for r in E.prefix_outcomes(logs)["blocks"]}["C7"]
+        self.assertIn("confirmation_failed", row["reason_codes"])
+        self.assertTrue(any("outside its own block" in x for x in row["reasons"]))
+        # (b) the planned restart of that clock is no longer graceful
+        logs = self.copy()
+        for r in logs["coordinator.jsonl"]:
+            if r["event"] == "restart_planned" and r["block"] == b7:
+                r["graceful"] = False
+        row = {r["control"]: r for r in E.prefix_outcomes(logs)["blocks"]}["C7"]
+        self.assertTrue(any("without a planned graceful restart" in x for x in row["reasons"]))
+        # (c) a client_cut of C3 names a task of C4
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        t4 = next(r["task"] for r in co if r["event"] == "declare" and r["block"] == b4)
+        next(r for r in co if r["event"] == "client_cut" and r["block"] == b3)["task"] = t4
+        row = {r["control"]: r for r in E.prefix_outcomes(logs)["blocks"]}["C3"]
+        self.assertEqual(row["status"], "boundary_not_confirmed")
+        self.assertTrue(any("of another block" in x for x in row["reasons"]))
+
+    def test_service_without_a_c1_boundary_is_not_a_missing_journal(self):
+        # review Y4b: the service did not answer the C1 cut request; its journal is in the archive, only not known
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        ack = next(r for r in co if r["event"] == "cut_ack" and r["block"] == self.block_of["C1"]
+                   and r["node_role"] == "service")
+        i = co.index(ack)
+        co[i] = {**{k: v for k, v in ack.items() if k not in ("node_clock_id", "cut_seq")},
+                 "event": "cut_unconfirmed", "reason": "connection:TimeoutError"}
+        res = E.evaluate_journals(logs)
+        self.assertTrue(res["integrity"]["accepted"])
+        rows = self.rows(res)
+        c1 = rows["C1"]
+        self.assertEqual((c1["status"], c1["reason_codes"]), ("boundary_not_confirmed", ["confirmation_failed"]))
+        self.assertEqual((c1["known_links"]["integrity_accepted"], c1["known_links"]["failure_kinds"]), (True, []))
+        listed = {(x["kind"], x["control"]) for x in c1["known_links"]["links_not_checked_without_boundary"]}
+        self.assertIn(("service_journal_missing", "C1"), listed)
+        self.assertIn(("journal_without_known_boundary", "C1"), listed)
+        self.assertNotIn("None", c1["known_links"]["links_not_checked_by_block"])
+        self.assertEqual((rows["C3"]["status"], rows["C3"]["pair_outcome_prefix"]), ("confirmed", "success"))
+
+    def test_unconfirmed_last_block_reports_known_failures(self):
+        # review N-05: C7 never gets a boundary, yet a defect of its meter records (known) is reported in its row
+        logs = self.copy()
+        req = next(r for r in logs[self.mname] if r["event"] == "request" and r["block"] == self.block_of["C7"])
+        req["latency_ns"] += 1
+        res = E.evaluate_journals(logs)
+        row = self.rows(res)["C7"]
+        self.assertEqual(row["status"], "boundary_not_confirmed")
+        self.assertIn("recomputation", row["known_links"]["failure_kinds"])
+        self.assertIn("recomputation", kinds(res))
+
+    def test_lines_without_seq_inside_a_cut_are_seen(self):
+        logs = self.copy()
+        b2 = self.block_of["C2"]
+        name = next(k for k in sorted(logs) if k.startswith("client-") and any(r.get("block") == b2 for r in logs[k]))
+        logs[name].insert(2, {"_unparsable_line": 3})
+        res = E.evaluate_journals(logs)
+        self.assertFalse(res["integrity"]["accepted"])
+        r3 = self.rows(res)["C3"]
+        self.assertEqual((r3["integrity_accepted"], r3["failure_kinds"]), (False, ["schema", "sequence"]))
+
+    def test_a_later_record_does_not_change_earlier_prefixes(self):
+        before = {c: (r["status"], r.get("pair_outcome_prefix")) for c, r in
+                  self.rows(E.evaluate_journals(self.copy())).items()}
+        for change in ("clock", "duplicate"):
+            logs = self.copy()
+            meter = logs[self.mname]
+            if change == "clock":                    # another clock in a C4 record of the meter
+                rec = next(r for r in meter if r.get("block") == self.block_of["C4"])
+                rec["clock_id"] = "meter-0123456789ab"
+            else:                                    # a copy of the meter's C1 boundary record appended at the end
+                c1 = self.rows(E.evaluate_journals(self.copy()))["C1"]["boundaries"][meter[0]["clock_id"]]
+                meter.append(dict(next(r for r in meter if r["seq"] == c1), event="close"))
+            out = {r["control"]: (r["status"], r.get("pair_outcome_prefix")) for r in E.prefix_outcomes(logs)["blocks"]}
+            for c in ("C1", "C2", "C3"):
+                self.assertEqual(out[c], before[c], (change, c))
+
+    def test_block_without_its_end_is_not_closed(self):
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        co.remove(next(r for r in co if r["event"] == "block_end" and r["block"] == self.block_of["C7"]))
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+        row = {r["control"]: r for r in E.prefix_outcomes(logs)["blocks"]}["C7"]
+        self.assertEqual((row["status"], row["reason_codes"]), ("block_not_closed", ["block_not_closed"]))
 
 
 if __name__ == "__main__":

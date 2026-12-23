@@ -1941,9 +1941,13 @@
     "confirmed_once_in_block": 72,
     "control": "C1",
     "cut_round_coordinator_ns": 44629400,
-    "earlier_blocks_not_checked": [],
+    "earlier_blocks_join_refused": [],
+    "earlier_blocks_without_confirmed_boundary": [],
     "failure_kinds": [],
+    "failures": [],
     "integrity_accepted": true,
+    "journals_confirmed_but_missing": [],
+    "journals_confirmed_but_truncated": [],
     "journals_in_prefix": [
      "client-10afc63bf12d7075c5acf93b02429a0f.jsonl",
      "client-851ffcf0eae3c098f3c2ba4fd00049c1.jsonl",
@@ -1970,8 +1974,11 @@
      "recipient-d45c49ccc569.jsonl"
     ],
     "label": "предварительно",
+    "links_not_checked_by_block": {},
+    "links_not_checked_without_boundary": [],
     "ok_requests_in_block": 72,
     "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
     "reasons": [],
     "status": "confirmed"
    },
@@ -1990,8 +1997,185 @@
     },
     "control": "C2",
     "cut_round_coordinator_ns": 51551100,
+    "earlier_blocks_join_refused": [],
+    "earlier_blocks_without_confirmed_boundary": [],
+    "journals_confirmed_but_missing": [],
+    "journals_confirmed_but_truncated": [],
+    "journals_in_prefix": [
+     "client-10afc63bf12d7075c5acf93b02429a0f.jsonl",
+     "client-698c81b93dff032f20123a6fbc957ede.jsonl",
+     "client-7de477a802c78de40e34d66146e89a45.jsonl",
+     "client-851ffcf0eae3c098f3c2ba4fd00049c1.jsonl",
+     "coordinator.jsonl",
+     "meter-33ba8cf9eacc.jsonl",
+     "recipient-639a0fdf8488.jsonl",
+     "recipient-d45c49ccc569.jsonl",
+     "service-15e04425f81a.jsonl"
+    ],
+    "journals_left_out": [
+     "client-04cd1ff50ce04bb860b48605188924c4.jsonl",
+     "client-23af1eafca0e21952ef7cb2ba7792dbe.jsonl",
+     "client-4342772704058359744bd8d0ee0665c1.jsonl",
+     "client-51dd1034291f297f4336e06084592a73.jsonl",
+     "client-83c5f8861e9d788f518d6e8e12a7f81e.jsonl",
+     "client-9999255f0ce6d47db5fb8e7868e5944c.jsonl",
+     "client-a9511d2d8844671d0850b544c01dfc10.jsonl",
+     "client-be51fdeba8c14017a7f7a1be09905ba2.jsonl",
+     "client-d5a6a10f33b5855fb1db0dc6dfe7da9e.jsonl",
+     "client-fb4a554ed120830eb60d05578d15d3db.jsonl",
+     "recipient-010e09d98c2f.jsonl",
+     "recipient-72cb8793edf7.jsonl"
+    ],
+    "known_links": {
+     "failure_kinds": [],
+     "failures": [],
+     "integrity_accepted": true,
+     "links_not_checked_by_block": {
+      "C2": 15
+     },
+     "links_not_checked_without_boundary": [
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient open record",
+       "event_id": "coordinator-5843a63cf099:55",
+       "kind": "open_confirmation"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient open record",
+       "event_id": "coordinator-5843a63cf099:57",
+       "kind": "open_confirmation"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:73",
+       "event_id": "client-ba739de4981b:5",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:74",
+       "event_id": "client-ba739de4981b:7",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:76",
+       "event_id": "client-ba739de4981b:9",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:80",
+       "event_id": "client-ba739de4981b:11",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:84",
+       "event_id": "client-ba739de4981b:13",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:87",
+       "event_id": "client-ba739de4981b:15",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:75",
+       "event_id": "client-ea920c0bd38d:5",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:77",
+       "event_id": "client-ea920c0bd38d:7",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:78",
+       "event_id": "client-ea920c0bd38d:9",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:81",
+       "event_id": "client-ea920c0bd38d:11",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:83",
+       "event_id": "client-ea920c0bd38d:13",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:86",
+       "event_id": "client-ea920c0bd38d:15",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:89",
+       "event_id": "client-ea920c0bd38d:17",
+       "kind": "acknowledgement"
+      }
+     ]
+    },
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "no_boundary"
+    ],
     "reasons": [
      "recipient-639a0fdf8488: no boundary confirmed for this block"
     ],
@@ -2015,11 +2199,15 @@
     "confirmed_once_in_block": 72,
     "control": "C3",
     "cut_round_coordinator_ns": 47528100,
-    "earlier_blocks_not_checked": [
+    "earlier_blocks_join_refused": [],
+    "earlier_blocks_without_confirmed_boundary": [
      "C2"
     ],
     "failure_kinds": [],
+    "failures": [],
     "integrity_accepted": true,
+    "journals_confirmed_but_missing": [],
+    "journals_confirmed_but_truncated": [],
     "journals_in_prefix": [
      "client-10afc63bf12d7075c5acf93b02429a0f.jsonl",
      "client-23af1eafca0e21952ef7cb2ba7792dbe.jsonl",
@@ -2046,8 +2234,149 @@
      "recipient-72cb8793edf7.jsonl"
     ],
     "label": "предварительно",
+    "links_not_checked_by_block": {
+     "C2": 15
+    },
+    "links_not_checked_without_boundary": [
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:55",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:57",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:73",
+      "event_id": "client-ba739de4981b:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:74",
+      "event_id": "client-ba739de4981b:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:76",
+      "event_id": "client-ba739de4981b:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:80",
+      "event_id": "client-ba739de4981b:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:84",
+      "event_id": "client-ba739de4981b:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:87",
+      "event_id": "client-ba739de4981b:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:75",
+      "event_id": "client-ea920c0bd38d:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:77",
+      "event_id": "client-ea920c0bd38d:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:78",
+      "event_id": "client-ea920c0bd38d:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:81",
+      "event_id": "client-ea920c0bd38d:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:83",
+      "event_id": "client-ea920c0bd38d:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:86",
+      "event_id": "client-ea920c0bd38d:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:89",
+      "event_id": "client-ea920c0bd38d:17",
+      "kind": "acknowledgement"
+     }
+    ],
     "ok_requests_in_block": 72,
     "pair_outcome_prefix": "success",
+    "reason_codes": [],
     "reasons": [],
     "status": "confirmed"
    },
@@ -2071,11 +2400,15 @@
     "confirmed_once_in_block": 71,
     "control": "C4",
     "cut_round_coordinator_ns": 57450600,
-    "earlier_blocks_not_checked": [
+    "earlier_blocks_join_refused": [],
+    "earlier_blocks_without_confirmed_boundary": [
      "C2"
     ],
     "failure_kinds": [],
+    "failures": [],
     "integrity_accepted": true,
+    "journals_confirmed_but_missing": [],
+    "journals_confirmed_but_truncated": [],
     "journals_in_prefix": [
      "client-04cd1ff50ce04bb860b48605188924c4.jsonl",
      "client-10afc63bf12d7075c5acf93b02429a0f.jsonl",
@@ -2102,8 +2435,149 @@
      "recipient-72cb8793edf7.jsonl"
     ],
     "label": "предварительно",
+    "links_not_checked_by_block": {
+     "C2": 15
+    },
+    "links_not_checked_without_boundary": [
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:55",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:57",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:73",
+      "event_id": "client-ba739de4981b:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:74",
+      "event_id": "client-ba739de4981b:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:76",
+      "event_id": "client-ba739de4981b:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:80",
+      "event_id": "client-ba739de4981b:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:84",
+      "event_id": "client-ba739de4981b:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:87",
+      "event_id": "client-ba739de4981b:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:75",
+      "event_id": "client-ea920c0bd38d:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:77",
+      "event_id": "client-ea920c0bd38d:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:78",
+      "event_id": "client-ea920c0bd38d:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:81",
+      "event_id": "client-ea920c0bd38d:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:83",
+      "event_id": "client-ea920c0bd38d:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:86",
+      "event_id": "client-ea920c0bd38d:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:89",
+      "event_id": "client-ea920c0bd38d:17",
+      "kind": "acknowledgement"
+     }
+    ],
     "ok_requests_in_block": 71,
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [],
     "reasons": [],
     "status": "confirmed"
    },
@@ -2129,11 +2603,15 @@
     "confirmed_once_in_block": 72,
     "control": "C5",
     "cut_round_coordinator_ns": 59906800,
-    "earlier_blocks_not_checked": [
+    "earlier_blocks_join_refused": [],
+    "earlier_blocks_without_confirmed_boundary": [
      "C2"
     ],
     "failure_kinds": [],
+    "failures": [],
     "integrity_accepted": true,
+    "journals_confirmed_but_missing": [],
+    "journals_confirmed_but_truncated": [],
     "journals_in_prefix": [
      "client-04cd1ff50ce04bb860b48605188924c4.jsonl",
      "client-10afc63bf12d7075c5acf93b02429a0f.jsonl",
@@ -2160,8 +2638,149 @@
      "recipient-72cb8793edf7.jsonl"
     ],
     "label": "предварительно",
+    "links_not_checked_by_block": {
+     "C2": 15
+    },
+    "links_not_checked_without_boundary": [
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:55",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:57",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:73",
+      "event_id": "client-ba739de4981b:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:74",
+      "event_id": "client-ba739de4981b:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:76",
+      "event_id": "client-ba739de4981b:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:80",
+      "event_id": "client-ba739de4981b:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:84",
+      "event_id": "client-ba739de4981b:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:87",
+      "event_id": "client-ba739de4981b:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:75",
+      "event_id": "client-ea920c0bd38d:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:77",
+      "event_id": "client-ea920c0bd38d:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:78",
+      "event_id": "client-ea920c0bd38d:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:81",
+      "event_id": "client-ea920c0bd38d:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:83",
+      "event_id": "client-ea920c0bd38d:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:86",
+      "event_id": "client-ea920c0bd38d:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:89",
+      "event_id": "client-ea920c0bd38d:17",
+      "kind": "acknowledgement"
+     }
+    ],
     "ok_requests_in_block": 72,
     "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
     "reasons": [],
     "status": "confirmed"
    },
@@ -2189,11 +2808,15 @@
     "confirmed_once_in_block": 72,
     "control": "C6",
     "cut_round_coordinator_ns": 48746600,
-    "earlier_blocks_not_checked": [
+    "earlier_blocks_join_refused": [],
+    "earlier_blocks_without_confirmed_boundary": [
      "C2"
     ],
     "failure_kinds": [],
+    "failures": [],
     "integrity_accepted": true,
+    "journals_confirmed_but_missing": [],
+    "journals_confirmed_but_truncated": [],
     "journals_in_prefix": [
      "client-04cd1ff50ce04bb860b48605188924c4.jsonl",
      "client-10afc63bf12d7075c5acf93b02429a0f.jsonl",
@@ -2220,8 +2843,149 @@
      "recipient-72cb8793edf7.jsonl"
     ],
     "label": "предварительно",
+    "links_not_checked_by_block": {
+     "C2": 15
+    },
+    "links_not_checked_without_boundary": [
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:55",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient open record",
+      "event_id": "coordinator-5843a63cf099:57",
+      "kind": "open_confirmation"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:73",
+      "event_id": "client-ba739de4981b:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:74",
+      "event_id": "client-ba739de4981b:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:76",
+      "event_id": "client-ba739de4981b:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:80",
+      "event_id": "client-ba739de4981b:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:84",
+      "event_id": "client-ba739de4981b:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:87",
+      "event_id": "client-ba739de4981b:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:75",
+      "event_id": "client-ea920c0bd38d:5",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:77",
+      "event_id": "client-ea920c0bd38d:7",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:78",
+      "event_id": "client-ea920c0bd38d:9",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:81",
+      "event_id": "client-ea920c0bd38d:11",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:83",
+      "event_id": "client-ea920c0bd38d:13",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:86",
+      "event_id": "client-ea920c0bd38d:15",
+      "kind": "acknowledgement"
+     },
+     {
+      "block": "22fbab364d4d6cf36ac65cc619916807",
+      "clock_id": "recipient-639a0fdf8488",
+      "clock_met_by_coordinator": true,
+      "control": "C2",
+      "detail": "recipient record recipient-639a0fdf8488:89",
+      "event_id": "client-ea920c0bd38d:17",
+      "kind": "acknowledgement"
+     }
+    ],
     "ok_requests_in_block": 72,
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [],
     "reasons": [],
     "status": "confirmed"
    },
@@ -2251,8 +3015,314 @@
     },
     "control": "C7",
     "cut_round_coordinator_ns": 22091800,
+    "earlier_blocks_join_refused": [],
+    "earlier_blocks_without_confirmed_boundary": [
+     "C2"
+    ],
+    "journals_confirmed_but_missing": [],
+    "journals_confirmed_but_truncated": [],
+    "journals_in_prefix": [
+     "client-04cd1ff50ce04bb860b48605188924c4.jsonl",
+     "client-10afc63bf12d7075c5acf93b02429a0f.jsonl",
+     "client-23af1eafca0e21952ef7cb2ba7792dbe.jsonl",
+     "client-4342772704058359744bd8d0ee0665c1.jsonl",
+     "client-51dd1034291f297f4336e06084592a73.jsonl",
+     "client-698c81b93dff032f20123a6fbc957ede.jsonl",
+     "client-7de477a802c78de40e34d66146e89a45.jsonl",
+     "client-83c5f8861e9d788f518d6e8e12a7f81e.jsonl",
+     "client-851ffcf0eae3c098f3c2ba4fd00049c1.jsonl",
+     "client-9999255f0ce6d47db5fb8e7868e5944c.jsonl",
+     "client-a9511d2d8844671d0850b544c01dfc10.jsonl",
+     "client-be51fdeba8c14017a7f7a1be09905ba2.jsonl",
+     "client-d5a6a10f33b5855fb1db0dc6dfe7da9e.jsonl",
+     "client-fb4a554ed120830eb60d05578d15d3db.jsonl",
+     "coordinator.jsonl",
+     "meter-33ba8cf9eacc.jsonl",
+     "recipient-010e09d98c2f.jsonl",
+     "recipient-639a0fdf8488.jsonl",
+     "recipient-d45c49ccc569.jsonl",
+     "service-15e04425f81a.jsonl"
+    ],
+    "journals_left_out": [
+     "recipient-72cb8793edf7.jsonl"
+    ],
+    "known_links": {
+     "failure_kinds": [],
+     "failures": [],
+     "integrity_accepted": true,
+     "links_not_checked_by_block": {
+      "C2": 15,
+      "C7": 14
+     },
+     "links_not_checked_without_boundary": [
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient open record",
+       "event_id": "coordinator-5843a63cf099:55",
+       "kind": "open_confirmation"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient open record",
+       "event_id": "coordinator-5843a63cf099:57",
+       "kind": "open_confirmation"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient open record",
+       "event_id": "coordinator-5843a63cf099:173",
+       "kind": "open_confirmation"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient open record",
+       "event_id": "coordinator-5843a63cf099:175",
+       "kind": "open_confirmation"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:14",
+       "event_id": "client-b0e8bccbcfaf:5",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:16",
+       "event_id": "client-b0e8bccbcfaf:7",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:17",
+       "event_id": "client-b0e8bccbcfaf:9",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:24",
+       "event_id": "client-b0e8bccbcfaf:11",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:25",
+       "event_id": "client-b0e8bccbcfaf:13",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:73",
+       "event_id": "client-ba739de4981b:5",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:74",
+       "event_id": "client-ba739de4981b:7",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:76",
+       "event_id": "client-ba739de4981b:9",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:80",
+       "event_id": "client-ba739de4981b:11",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:84",
+       "event_id": "client-ba739de4981b:13",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:87",
+       "event_id": "client-ba739de4981b:15",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:75",
+       "event_id": "client-ea920c0bd38d:5",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:77",
+       "event_id": "client-ea920c0bd38d:7",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:78",
+       "event_id": "client-ea920c0bd38d:9",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:81",
+       "event_id": "client-ea920c0bd38d:11",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:83",
+       "event_id": "client-ea920c0bd38d:13",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:86",
+       "event_id": "client-ea920c0bd38d:15",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "22fbab364d4d6cf36ac65cc619916807",
+       "clock_id": "recipient-639a0fdf8488",
+       "clock_met_by_coordinator": true,
+       "control": "C2",
+       "detail": "recipient record recipient-639a0fdf8488:89",
+       "event_id": "client-ea920c0bd38d:17",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:11",
+       "event_id": "client-24b86189ddcb:5",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:13",
+       "event_id": "client-24b86189ddcb:7",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:15",
+       "event_id": "client-24b86189ddcb:9",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:19",
+       "event_id": "client-24b86189ddcb:11",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:20",
+       "event_id": "client-24b86189ddcb:13",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "recipient record recipient-72cb8793edf7:23",
+       "event_id": "client-24b86189ddcb:15",
+       "kind": "acknowledgement"
+      },
+      {
+       "block": "ca50061a112b4f00d5fcc3b1eb71a102",
+       "clock_id": "recipient-72cb8793edf7",
+       "clock_met_by_coordinator": true,
+       "control": "C7",
+       "detail": "journal recipient-72cb8793edf7.jsonl is left out: no confirmed boundary of its own clock",
+       "event_id": null,
+       "kind": "journal_without_known_boundary"
+      }
+     ]
+    },
     "label": "предварительно",
     "pair_outcome_prefix": "unknown",
+    "reason_codes": [
+     "no_boundary"
+    ],
     "reasons": [
      "recipient-72cb8793edf7: no boundary confirmed for this block"
     ],
@@ -2260,7 +3330,7 @@
    }
   ],
   "label": "предварительно",
-  "rule": "Preliminary outcome of block b (Codex messages 37 and 38), never an outcome of the series: the coordinator journal up to block_end(b); every other journal up to the last boundary that its own clock confirmed to the coordinator in that prefix (cut_ack naming the node's own 'cut' record of the same block and cut_id, restart_ack naming the 'close' record of a planned graceful restart, client_cut naming the client's 'done' or 'abort' record); a journal without a confirmed boundary is left out. Every source the coordinator names in block b (meter and recipient clocks of its replies, a restarted recipient clock), every service registered before block_start(b) and the clients of both tasks of b must have confirmed a boundary for b itself; otherwise the boundary is not confirmed and the preliminary outcome is unknown. Inside the cut journals the recount applies every check of the series (membership, complete sequence, identifiers, registration), except the block-specific checks of earlier blocks whose own boundary was not confirmed: their evidence is incomplete in the prefix, they are listed as earlier_blocks_not_checked, and only the strict recount of the series judges them."
+  "rule": "Preliminary outcome of block b (Codex messages 37, 38 and 40), never an outcome of the series. Coordinator journal up to block_end(b) in file order. A boundary of a clock counts when the coordinator prefix holds, inside the segment of its own block, a cut_ack answering that block's cut_sent (same cut_id), a restart_ack after the planned graceful restart of that clock, or a client_cut of a task of that block. The other journal is cut in file order at the first record with the named seq, which must be its own 'cut' of that block and cut_id, its last record 'close', or its 'done'/'abort' of the task; if that record names another record the clock stays unknown (boundary_names_other_record); if the record is absent (journal missing or truncated) its journal is not used beyond an earlier counted boundary, links into the missing part are listed, and the loss itself is the failure confirmed_record_missing (a missing service journal: service_journal_missing). Required for b itself: every meter and recipient clock the coordinator names in b (including a restarted clock), every service registered before block_start(b), the clients of both tasks and every recipient clock these clients name in their answers; otherwise boundary_not_confirmed and no preliminary outcome, but every known link is still checked (known_links). Inside the cut journals every check of the series applies to every link whose records are known; a record about block a on clock c is known when a boundary of c in block a or later counts. A link is left unchecked only if its record is on a clock not known for that block and absent from the cut journals, or if it starts in a journal of a participant whose boundary is not known (listed as a whole); such links are listed in links_not_checked_without_boundary and never counted as failures. Reason codes: no_boundary, boundary_names_other_record, confirmation_failed, format_without_boundaries, block_not_closed; cut journals that cannot be joined are join_refused (status and code)."
  },
  "recipient_clock_breaks": [
   {
