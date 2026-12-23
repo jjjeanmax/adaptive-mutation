@@ -126,7 +126,10 @@ RULES = {
                             "whose first role_hello in the coordinator journal precedes the block_start of the "
                             "request's block (Codex messages 32 and 35; none or more than one: failure "
                             "'service_answer'; the archive-wide rule of message 32 is reported apart in "
-                            "service_confirmation.archive_rule); answers in the journal of "
+                            "service_confirmation.archive_rule and pair_outcome_archive_rule, Codex message 36); a "
+                            "missing journal of a service registered before a block started leaves that block's "
+                            "'ok' answers unconfirmed ('service_journal_missing'), a late registration does not "
+                            "reach earlier blocks; answers in the journal of "
                             "an unregistered service clock confirm nothing and are counted separately; with no "
                             "service journal, or without the journal of a registered service, the 'ok' answers are "
                             "unconfirmed (failure 'service_journal_missing'); service journals none of which is "
@@ -585,17 +588,24 @@ def evaluate_journals(journals: dict) -> dict:
     pair_outcome stays as recounted with every check; the second recount is never an outcome."""
     pristine = json.loads(json.dumps(journals))
     res = _evaluate(journals, service_checks=True)
+    # the archive-wide rule of message 32 (registration at any time, a missing journal of any registered service
+    # taints the run), kept apart and never used for pair_outcome (Codex messages 35 and 36)
+    arch = _evaluate(json.loads(json.dumps(pristine)), service_checks=True, registration="archive")
+    arch_outcome = {p["block"]: p["pair_outcome"] for p in arch["pairs"]}
+    res["service_confirmation"]["archive_rule"]["integrity_accepted"] = arch["integrity"]["accepted"]
+    res["service_confirmation"]["archive_rule"]["failure_kinds"] = sorted({f["kind"] for f in arch["integrity"]["failures"]})
     if any(f["kind"] in SERVICE_KINDS for f in res["integrity"]["failures"]):
         alt = {p["block"]: p["pair_outcome"] for p in _evaluate(pristine, service_checks=False)["pairs"]}
     else:
         alt = {p["block"]: p["pair_outcome"] for p in res["pairs"]}
     for p in res["pairs"]:
+        p["pair_outcome_archive_rule"] = arch_outcome.get(p["block"])
         p["pair_outcome_without_service_checks"] = alt.get(p["block"])
         p["success_unverified"] = p["pair_outcome"] != "success" and alt.get(p["block"]) == "success"
     return res
 
 
-def _evaluate(journals: dict, service_checks: bool = True) -> dict:
+def _evaluate(journals: dict, service_checks: bool = True, registration: str = "block") -> dict:
     fnd = Findings()
     by_role, seen_clock, clocks = {}, set(), {}
     refused_all = []
@@ -1015,28 +1025,48 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
     def count_from(rid, clocks_):
         return sum(per_clock.get(c, Counter()).get(rid, 0) for c in clocks_)
 
-    in_time = {rid: count_from(rid, registered_for(ok_block[rid])) for rid in ok_requests}
-    late = {rid: count_from(rid, registered - registered_for(ok_block[rid])) for rid in ok_requests}
-    journal_lost = bool(ok_requests) and (not present_services or bool(missing_services))
+    def declared_before(block):
+        bs = block_start.get(block)
+        return {c for c in declared_services if c and bs is not None and hello_seq.get(c, float("inf")) < bs["seq"]}
+
+    if registration == "archive":          # message 32 rule: registered at any time, missing journal taints all
+        in_time = {rid: answer_count.get(rid, 0) for rid in ok_requests}
+        late = {rid: 0 for rid in ok_requests}
+        lost_blocks = {ok_block[x]: missing_services for x in ok_requests} if missing_services else {}
+    else:                                  # message 35/36 rule: evidence available before the block started
+        in_time = {rid: count_from(rid, registered_for(ok_block[rid])) for rid in ok_requests}
+        late = {rid: count_from(rid, registered - registered_for(ok_block[rid])) for rid in ok_requests}
+        lost_blocks = {}
+        for b in sorted({ok_block[x] for x in ok_requests}):
+            m = sorted(declared_before(b) - present_services)
+            if m:
+                lost_blocks[b] = m
+    journal_lost = bool(ok_requests) and (not present_services or bool(lost_blocks))
     none_registered = bool(ok_requests) and bool(present_services) and not registered and not missing_services
     if ok_requests and service_checks:
-        rid, (mclock, eid) = sorted(ok_requests.items())[0]
         if not present_services:
+            rid, (mclock, eid) = sorted(ok_requests.items())[0]
             fnd.add(mclock, "service_journal_missing",
                     f"no service journal: 0 of {len(ok_requests)} requests recorded as answered 'ok' are "
                     f"confirmed by a service", eid)
-        elif missing_services:
-            fnd.add(mclock, "service_journal_missing",
-                    f"service journal of {', '.join(missing_services)} is missing: the {len(ok_requests)} "
-                    f"requests recorded as answered 'ok' cannot all be confirmed by the services the "
-                    f"coordinator met", eid)
         elif none_registered:
+            rid, (mclock, eid) = sorted(ok_requests.items())[0]
             fnd.add(mclock, "service_unregistered",
                     f"the coordinator registered no service clock (role_hello) among {', '.join(unregistered)}: "
                     f"0 of {len(ok_requests)} requests recorded as answered 'ok' are confirmed by a registered "
                     f"service", eid)
+        else:
+            for b, m in sorted(lost_blocks.items()):
+                ids = sorted(x for x in ok_requests if ok_block[x] == b)
+                mclock, eid = ok_requests[ids[0]]
+                when = "the coordinator met" if registration == "archive" else "registered before the block started"
+                fnd.add(mclock, "service_journal_missing",
+                        f"service journal of {', '.join(m)} ({when}) is missing: the {len(ids)} requests of block "
+                        f"{b} recorded as answered 'ok' cannot all be confirmed", eid)
     if registered and service_checks:
         for rid, (mclock, eid) in sorted(ok_requests.items()):
+            if ok_block[rid] in lost_blocks:
+                continue
             n = in_time[rid]
             if n == 0:
                 elsewhere = (" (an answer exists only from a service registered after its block started)"
@@ -1049,9 +1079,10 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
                 fnd.add(mclock, "service_answer", f"request {rid} recorded as answered 'ok' has {n} answers of "
                         "services registered before its block started (exactly one is required)", eid)
 
-    def status_of(counts):
+    def status_of(counts, lost=None):
+        lost = journal_lost if lost is None else lost
         return ("no_ok_requests" if not ok_requests else
-                "service_journal_missing" if journal_lost else
+                "service_journal_missing" if lost else
                 "service_unregistered" if none_registered else
                 "answers_missing_or_repeated" if any(counts.get(x, 0) != 1 for x in ok_requests) else
                 "each_ok_request_confirmed_once")
@@ -1069,6 +1100,10 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
         "answers_in_unregistered_journals": sum(foreign_count.values()),
         "ok_requests_answered_only_in_unregistered_journals": sorted(
             x for x in ok_requests if answer_count.get(x, 0) == 0 and foreign_count.get(x, 0) > 0),
+        "blocks_with_a_missing_journal_of_a_service_registered_before_start": sorted(lost_blocks),
+        "service_journals_registered_after_every_block_started": sorted(
+            c for c in declared_services if c and all(not (hello_seq.get(c, float("inf")) < bs["seq"])
+                                                      for bs in block_start.values())),
         "blocks_without_a_service_registered_before_start": sorted(
             b for b in {ok_block[x] for x in ok_requests} if not registered_for(b)),
         "answers_from_services_registered_after_the_block_started": sum(late.values()),
@@ -1076,8 +1111,11 @@ def _evaluate(journals: dict, service_checks: bool = True) -> dict:
             x for x in ok_requests if in_time[x] == 0 and late[x] > 0),
         "request_ids_answered_more_than_once": sorted(x for x, n in answer_count.items() if n > 1),
         "archive_rule": {"rule": "Codex message 32: a service the coordinator registered at any time in the run "
-                                 "confirms (kept for comparison; not used for outcomes)",
-                         "status": status_of(answer_count),
+                                 "confirms, and a missing journal of any registered service leaves every 'ok' "
+                                 "unconfirmed (integrity of the archive as a whole; kept apart, never used for "
+                                 "pair_outcome; its pair outcomes are pair_outcome_archive_rule)",
+                         "status": status_of(answer_count, bool(ok_requests) and (not present_services
+                                                                                  or bool(missing_services))),
                          "ok_requests_confirmed_once": sum(1 for x in ok_requests if answer_count.get(x, 0) == 1)}}
     rec_by_seq = {c: {r["seq"]: r for r in recs} for c, recs in rclocks.items()}
     # 3c. the liveness reply (v3.2, Codex message 34) must name the recipient's own alive_probe record of the same

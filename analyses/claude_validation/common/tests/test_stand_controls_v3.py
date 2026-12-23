@@ -1601,6 +1601,45 @@ class Registration35(unittest.TestCase):
                          (len(c1_ok), "answers_missing_or_repeated"))
         self.assertGreater(len(c1_ok), 0)
 
+    def c35_with(self, change):
+        logs, _ = E.load_dir(self.C35)
+        co = logs["coordinator.jsonl"]
+        block_of = {r["control"]: r["block"] for r in co if r["event"] == "declare_block"}
+        change(logs, co, block_of)
+        return E.evaluate_journals(logs), block_of
+
+    def test_message36_registration_between_c3_and_c4(self):
+        def change(logs, co, block_of):
+            hello = next(r for r in co if r["event"] == "role_hello" and r["node_role"] == "service")
+            self.move_after(co, hello, next(r for r in co if r["event"] == "block_end" and r["block"] == block_of["C3"]))
+        res, block_of = self.c35_with(change)
+        sc_ = res["service_confirmation"]
+        p3 = next(p for p in res["pairs"] if p["control"] == "C3")
+        c3_ok = sum(1 for x in sc_["ok_requests_without_service_answer"])
+        self.assertEqual((sc_["ok_requests"], sc_["ok_requests_confirmed_once"], sc_["archive_rule"]["ok_requests_confirmed_once"]),
+                         (503, 287, 503))
+        self.assertEqual(sorted(sc_["blocks_without_a_service_registered_before_start"]),
+                         sorted(block_of[c] for c in ("C1", "C2", "C3")))
+        self.assertEqual((p3["pair_outcome"], p3["pair_outcome_archive_rule"], p3["success_unverified"]),
+                         ("unknown", "success", True))
+        self.assertEqual(c3_ok, 503 - 287)
+
+    def test_message36_late_registration_without_a_journal_after_all_blocks(self):
+        def change(logs, co, block_of):
+            hello = json.loads(json.dumps(next(r for r in co if r["event"] == "role_hello" and r["node_role"] == "service")))
+            hello["node_clock_id"] = "service-0000000000bb"
+            last_end = [r for r in co if r["event"] == "block_end"][-1]
+            co.insert(co.index(last_end) + 1, hello)
+            self.move_after(co, hello, last_end)
+        res, block_of = self.c35_with(change)
+        sc_ = res["service_confirmation"]
+        p3 = next(p for p in res["pairs"] if p["control"] == "C3")
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"][:2])
+        self.assertEqual((sc_["ok_requests_confirmed_once"], sc_["status"], sc_["archive_rule"]["status"],
+                          sc_["archive_rule"]["integrity_accepted"], sc_["service_journals_registered_after_every_block_started"]),
+                         (503, "each_ok_request_confirmed_once", "service_journal_missing", False, ["service-0000000000bb"]))
+        self.assertEqual((p3["pair_outcome"], p3["pair_outcome_archive_rule"]), ("success", "unknown"))
+
     def test_late_role_hello_in_a_31_journal_does_not_localise(self):
         logs, _ = E.load_dir(self.C31)
         co = logs["coordinator.jsonl"]
@@ -2049,8 +2088,8 @@ class Message30Synthetic(unittest.TestCase):
         coord_insert(j, "role_hello", "role_hello", hello_t)
         res = ev(j)
         self.assertEqual(kinds(res), ["service_journal_missing"])
-        self.assertTrue(any("service journal of service-t is missing" in f["detail"]
-                            for f in res["integrity"]["failures"]))
+        self.assertTrue(any("service journal of service-t (registered before the block started) is missing"
+                            in f["detail"] for f in res["integrity"]["failures"]))
         self.assertNotEqual(pair(res)["pair_outcome"], "success")
 
     def test_service_journal_present_keeps_the_success(self):
