@@ -34,6 +34,12 @@ class Policy(TestCase):
             e[2][field] = value
             self.assertEqual(resolve(self.plan,e,0,10,15),self.plan['blind'])
 
+    def test_write_must_precede_original_observation(self):
+        for t in (3,9,10,11,12,13):
+            self.event[2]['written'] = t
+            expected = ['q5'] if t < 10 else self.plan['blind']
+            self.assertEqual(resolve(self.plan,self.event,0,10,15),expected)
+
     def test_opposite_and_consistent_false_observation(self):
         self.event[2]['objects'].reverse()
         self.assertEqual(resolve(self.plan,self.event,0,10,15),['q0'])

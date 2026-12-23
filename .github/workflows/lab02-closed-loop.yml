@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/screen40/**"
       - "analyses/article_chain_20261221/outside_outcomes/review39/**"
       - "analyses/article_chain_20261221/outside_outcomes/real38/**"
       - "analyses/article_chain_20261221/outside_outcomes/real37/**"
@@ -28,6 +29,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/screen40/**"
       - "analyses/article_chain_20261221/outside_outcomes/review39/**"
       - "analyses/article_chain_20261221/outside_outcomes/real38/**"
       - "analyses/article_chain_20261221/outside_outcomes/real37/**"
@@ -194,6 +196,15 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Replay independent request measurements and paired controls offline
+        run: |
+          cd request40
+          python -B -S -m unittest test_policy40 test_metrics40 test_recorded40
+          python -B -S verify40.py
+          python -B -S controls40.py
+          cd ../../outside_outcomes/screen40
+          python -B -S -m unittest test_screen40
+          python -B -S check.py
       - name: Check past reviews and later outcomes across two public projects offline
         run: |
           cd ../outside_outcomes/review39

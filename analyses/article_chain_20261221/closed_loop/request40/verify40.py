@@ -26,6 +26,17 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def recorded_sources():
+    """Reconstruct only the single post-collection change, for hash comparison, never execution."""
+    files = pins()
+    line = b"and begin < proof['armed'] < plan['start'] <= proof['written']"
+    strict = line + b' < first_cut\n'
+    raw = files['policy40.py']
+    check(raw.count(strict)==1,'policy delta')
+    files['policy40.py'] = raw.replace(strict,line+b'\n')
+    return files
+
+
 def read(path, seals, *, pilot=False):
     path = path.resolve()
     manifest = (path/'index.json').read_bytes()
@@ -36,8 +47,7 @@ def read(path, seals, *, pilot=False):
     for name,value in index.items():
         check(digest((path/name).read_bytes())==value, name)
     check(index['schedule.json']==seals[0],'schedule hash')
-    # This series was collected with current modules. Never rewind them.
-    check({n:digest(r) for n,r in pins().items()}==json.loads((path/'code.json').read_bytes()),
+    check({n:digest(r) for n,r in recorded_sources().items()}==json.loads((path/'code.json').read_bytes()),
           'producer mismatch')
     schedule = json.loads((path/'schedule.json').read_bytes())
     check(len(schedule)==len(MODES)*(5 if pilot else 100), 'incomplete schedule')

@@ -71,7 +71,7 @@ def resolve(plan, event, begin, first_cut, tick):
                 'unrelated destination')
         stamps = posted,available,proof['armed'],proof['written'],proof['handled']
         require(all(natural(t) for t in stamps)
-                and begin < proof['armed'] < plan['start'] <= proof['written']
+                and begin < proof['armed'] < plan['start'] <= proof['written'] < first_cut
                 and first_cut < posted <= proof['handled'] <= available < tick
                 and proof['written'] <= proof['handled'], 'invalid evidence time')
         return [plan['pair'][pair.index(proof['actual'])]]
