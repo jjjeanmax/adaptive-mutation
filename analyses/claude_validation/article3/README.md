@@ -256,7 +256,8 @@
 | [joint/PHASE_DIRECT.md](joint/PHASE_DIRECT.md) | `joint/phase_direct.py`, `.json` | Фаза против прямого правила в шести сравнениях трёх серий: место развилки, условие расхождения, перебор, контрольные суммы замороженных правил, функция `divergence_points` |
 | [joint/APPROVAL49.md](joint/APPROVAL49.md) | `joint/approval49_check.py`, `.json` | approval49: таблица режимов, распознавание с историей согласования и без неё, время до цели после четвёртого шага |
 | [joint/SHADOW49.md](joint/SHADOW49.md) | `joint/shadow49_check.py`, `.json` | 20 пар shadow, граница «не более 13», `PURPOSE_BOUND49.md`, повторные расчёты `replay.py` и `checkpoint.py` |
-| [NEXT_COMPARISON.md](NEXT_COMPARISON.md) | — | Гипотеза для следующего сравнения, записанная до плана |
+| [NEXT_COMPARISON.md](NEXT_COMPARISON.md) | — | Гипотеза для следующего сравнения, записанная до плана (после записи не меняется) |
+| [NEXT_COMPARISON_STATUS.md](NEXT_COMPARISON_STATUS.md) | — | Что произошло с предсказаниями после записи: предсказание 2 непроверяемо на нынешнем интерфейсе, предсказание 1 в силе |
 | — | `crosscheck/series48_blind.py`, `.json` | Слепой пересчёт ledger48 и disagreement48 вторым проверяющим до чтения документов Codex |
 | — | `push_times.json` | Время приёма отправок сервером GitHub для планов, программ и данных шести серий |
 

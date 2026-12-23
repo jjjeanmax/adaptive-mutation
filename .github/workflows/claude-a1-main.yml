@@ -1,0 +1,112 @@
+name: claude-a1-main
+
+# Article 1, protocol article1-access-control-final-1: the MAIN SERIES of 240 planned runs.
+# One-shot: it is started only with the consent of the owner of the work, by a push to a
+# branch ci/claude-a1-main-*. It repeats the tests, the admission checks and the
+# eight-condition rehearsal on the same source snapshot (run-plan refuses otherwise),
+# then executes the 240 assignments of the frozen plan and verifies them.
+# The executor is the one rehearsed in run 51299175804 (commit a303e41); it is not changed.
+
+on:
+  push:
+    branches:
+      - "ci/claude-a1-main-**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-a1-main
+  cancel-in-progress: false
+
+jobs:
+  main:
+    name: tests, admission checks, rehearsal, main series of 240 runs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Check out the revision under test
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Record the environment
+        run: |
+          echo "EVID=$RUNNER_TEMP/a1-evidence" >> "$GITHUB_ENV"
+          git rev-parse HEAD
+          python3 --version
+          uname -a
+          nproc
+          free -m
+          docker version
+          docker compose version
+
+      - name: Fingerprints of the frozen protocol and plan
+        working-directory: experiments/adaptive-mtd-lab-v01
+        run: python3 -B article1_final_plan.py --check
+
+      - name: Tests of the executor without Docker
+        working-directory: analyses/claude_validation/article1
+        run: python3 -B -m unittest discover -s tests -v
+
+      - name: Start the stand and snapshot the sources
+        working-directory: analyses/claude_validation/article1
+        run: python3 -B executor/a1exec.py up --evidence "$EVID"
+
+      - name: Admission checks of the protocol
+        working-directory: analyses/claude_validation/article1
+        run: python3 -B executor/a1exec.py preflight --evidence "$EVID"
+
+      - name: Technical rehearsal, eight conditions, outside the main count
+        working-directory: analyses/claude_validation/article1
+        run: python3 -B executor/a1exec.py rehearsal --evidence "$EVID"
+
+      - name: Indicators of the rehearsal (a check of the programs, not a result)
+        working-directory: analyses/claude_validation/article1
+        run: python3 -B analysis/metrics.py --series-dir "$EVID/rehearsal"
+
+      - name: Main series, 240 planned runs, then verify
+        working-directory: analyses/claude_validation/article1
+        run: python3 -B executor/a1exec.py run-plan --evidence "$EVID"
+
+      - name: Indicators of the main series
+        if: always()
+        working-directory: analyses/claude_validation/article1
+        run: if [ -d "$EVID/main" ]; then python3 -B analysis/metrics.py --series-dir "$EVID/main"; fi
+
+      - name: Save container logs and remove the stand
+        if: always()
+        working-directory: analyses/claude_validation/article1
+        run: |
+          if [ -d "$EVID" ]; then python3 -B executor/a1exec.py down --evidence "$EVID" || true; fi
+          docker ps -a || true
+          docker network ls || true
+
+      - name: Make the evidence readable for upload
+        if: always()
+        run: |
+          if [ -d "$EVID" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$EVID" || true
+            find "$EVID" -maxdepth 3 | head -n 200
+            ( cd "$EVID" && sha256sum commands.jsonl environment.json preflight.json plan.json protocol.json source_snapshot.json 2>/dev/null > ROOT_SHA256SUMS.txt || true )
+            for f in preflight.json rehearsal/verify.json main/verify.json main/manifest.json; do
+              if [ -f "$EVID/$f" ]; then echo "=== $f"; head -c 6000 "$EVID/$f"; echo; fi
+            done
+          fi
+
+      - name: Upload the evidence directory
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: a1-main-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/a1-evidence
+          if-no-files-found: warn
+          retention-days: 90
