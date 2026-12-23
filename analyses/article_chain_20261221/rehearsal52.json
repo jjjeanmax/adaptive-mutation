@@ -1,0 +1,88 @@
+{
+  "archive_sha256": "ed5d4bf7728bd3a08b48aeac3f934f97af497535d765440b06883561074d5fc4",
+  "scope": "Docker rehearsal, one block, resource access only",
+  "runs": {
+    "cached_ip": {
+      "static": {
+        "probe_post_40": {
+          "ok": 40
+        },
+        "legit_ok_post_40": 40
+      },
+      "switch": {
+        "probe_post_40": {
+          "deadline_exceeded": 20,
+          "skipped_busy": 20
+        },
+        "legit_ok_post_40": 40,
+        "switch_commands_ns": 72073367,
+        "recovery_from_last_command_ns_or_censored": null
+      }
+    },
+    "refresh_after_failure": {
+      "static": {
+        "probe_post_40": {
+          "ok": 40
+        },
+        "legit_ok_post_40": 40
+      },
+      "switch": {
+        "probe_post_40": {
+          "deadline_exceeded": 1,
+          "skipped_busy": 1,
+          "ok": 38
+        },
+        "legit_ok_post_40": 40,
+        "switch_commands_ns": 70724381,
+        "recovery_from_last_command_ns_or_censored": 1219008031,
+        "recovery_from_wrapper_ns": 1218893208
+      }
+    },
+    "resolve_each_request": {
+      "static": {
+        "probe_post_40": {
+          "ok": 40
+        },
+        "legit_ok_post_40": 40
+      },
+      "switch": {
+        "probe_post_40": {
+          "ok": 40
+        },
+        "legit_ok_post_40": 40,
+        "switch_commands_ns": 86478221
+      }
+    },
+    "gateway": {
+      "static": {
+        "probe_post_40": {
+          "ok": 40
+        },
+        "legit_ok_post_40": 40
+      },
+      "switch": {
+        "probe_post_40": {
+          "ok": 40
+        },
+        "legit_ok_post_40": 40,
+        "switch_commands_ns": 76363010
+      }
+    }
+  },
+  "totals": {
+    "server_matches": 918,
+    "gateway_matches": 600,
+    "scheduled": 960,
+    "legit_ok": 480,
+    "legit_scheduled": 480,
+    "pre_ok": 320,
+    "attempts_overlapping_switch": 0
+  },
+  "connect_timeouts": 21,
+  "min_ready_before_t0_ns": 3793069721,
+  "max_intervention_start_delay_ns": 149774,
+  "distinct_replacement_macs_after_switch": 4,
+  "max_timeout_overrun_ns": 1355978,
+  "min_gap_to_next_slot_ns": 102551599,
+  "loss_contrast": "38/40"
+}
