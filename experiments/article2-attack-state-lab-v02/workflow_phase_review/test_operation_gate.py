@@ -73,7 +73,7 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
 
 class OperationGateTests(unittest.TestCase):
     def trial(self, profile, *, repeat=1, demand=1, wrong=False, missing_first=False, in_transit=False,
-              shared=None):
+              shared=None, last_exit=None):
         trial = test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)
         case = trial.cohort()
@@ -84,6 +84,18 @@ class OperationGateTests(unittest.TestCase):
             actions = ('q5', 'q4') if in_transit else ('q4',) + ('q5',) * demand
             _enroll(case, 'second', 'left' if shared else 'right', actions,
                     in_transit=in_transit, shared=shared)
+            if last_exit is not None:
+                # Last decision at 20, delivered at 21 within the enrolled
+                # interval. The independently sealed queue reports an exit.
+                case.roster[-1]['end_ns'] = case.intervals[-1]['end_ns'] = 23
+                for kind in case.assertions:
+                    case.assertions[kind][kind+'-second-2']['end_ns'] = 23
+                case.receipts[-1]['received_ns'] = 21
+                binding = case.roster[-1]['binding']
+                obs = v.TaskPhaseObserver((*binding, 'second'), case.sources, measured_work=True)
+                body = dict(binding=binding, task_id='second', source_id='queue',
+                            kind='task_queue_snapshot', asof_ns=19, complete=True, items=[])
+                _record(case, obs, 'last-exit', 'queue', body, available=last_exit)
             # One ordinary lookup and two ordinary storage operations.
             _enroll(case, 'control', 'normal', ('q3', 'q5', 'q5'), repeat, wrong)
             case.attach_digests()
@@ -96,10 +108,26 @@ class OperationGateTests(unittest.TestCase):
         trial.cohort = lambda: case
         case.matched_sample = enroll
         trial.prepare()
-        case.score_cohort(profile=profile)
+        case.score_cohort(profile=profile, delay=10 if last_exit is not None else 9)
         trial.owner = trial.read('cohort_attestation.json')
         trial.index['plan_sha256'] = trial.owner['plan_sha256']
         return trial
+
+    def test_final_receipt_checks_strict_prefix_even_outside_capture(self):
+        for at in (20, 21, 22):
+            with self.subTest(available_ns=at):
+                result = self.trial(gate.OPERATION_PROFILE, last_exit=at).score()
+                receipt = result['receipt_work']['per_phase']['q5']
+                self.assertEqual(receipt['renewed_by_receipt'], 0)
+                self.assertEqual(receipt['outcomes'], {'operation_absent' if at < 21 else 'outside_capture': 1})
+                self.assertEqual(result['operation_validation']['work_disagreements'], int(at < 21))
+                if at < 21:
+                    self.assertEqual(result['status'], 'not_evaluable')
+                    self.assertIn('operations:work_changed_before_receipt', result['missing'])
+                else:
+                    self.assertEqual(result['status'], 'observed_cohort_meets_criteria')
+        previous = self.trial(gate.INCIDENT_PROFILE, last_exit=20).score()
+        self.assertEqual(previous['receipt_work']['per_phase']['q5']['outcomes'], {'outside_capture': 1})
 
     def test_two_tasks_assign_one_execution_instance_to_different_roots(self):
         for pair in (('dispatch','job'),('process','process')):

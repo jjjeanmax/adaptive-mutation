@@ -2,6 +2,8 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
+      - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
       - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
       - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
@@ -38,6 +40,8 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
+      - "analyses/article_chain_20261221/outside_outcomes/roles45/**"
       - "analyses/article_chain_20261221/handoff44/**"
       - "analyses/article_chain_20261221/outside_outcomes/dispatch44/**"
       - "analyses/article_chain_20261221/outside_outcomes/attempts44/**"
@@ -221,7 +225,13 @@ jobs:
           python -B -S check.py
       - name: Check external event ordering and paired observation limits offline
         run: |
-          cd ../outside_outcomes/dispatch44
+          cd ../outside_outcomes/roles45
+          python -B -S -m unittest test_roles
+          python -B -S roles.py
+          cd ../independent45
+          python -B -S -m unittest test_independent45
+          python -B -S independent45.py
+          cd ../dispatch44
           python -B -S -m unittest test_dispatch
           python -B -S dispatch.py
           cd ../attempts44

@@ -24,6 +24,7 @@ autonomy_review test_autonomy_review
 application_review test_application_review
 task_intake test_task_intake test_intake_peers test_side_records
 task_handoff test_task_handoff test_delegation_roots
+task_enrollment task_checkpoint task_live_object task_pool test_task_pool
 """.split()
 SUPPORT = """
 workflow_queue_admission/method workflow_queue_context/fitted workflow_queue_context/score
@@ -37,6 +38,7 @@ AUTONOMY_REVIEW
 APPLICATION_REVIEW
 INTAKE
 HANDOFF
+POOL
 """.split()
 
 

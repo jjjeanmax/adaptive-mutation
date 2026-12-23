@@ -275,8 +275,8 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
     """Audit issued q3/q5 singletons and, for /10, the other service phases.
 
     The denominator is by prediction, never by label. The original observation
-    capture ends strictly before the final scheduled tick, even if the last
-    labelled interval or a delivery deadline extends longer.
+    capture ends strictly before the final scheduled tick. For /10, additional
+    sealed observations can refute a delivery beyond that cut, never renew it.
     """
     rows = {(binding(row, task_bound=True), row['tick_ns']): row for row in records}
     arrivals = receiver_index(receiver, policy, rows, truth, timing, task_bound=True, strict_stream=True)
@@ -386,7 +386,7 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
         elif (received > tick + policy['deadline_ns']
               or received >= min(tick + period, end, row['valid_until_ns'])):
             reasons['expired_delivery'] += 1
-        elif received > origin + period * count:
+        elif not check_service_conflicts and received > origin + period * count:
             reasons['outside_capture'] += 1
         elif conflict is not None and conflict < received:
             reasons['ambiguous_root'] += 1
@@ -403,10 +403,13 @@ def receipt_work_report(folder, roster, sources, observations, records, receiver
 
     for key, pending in checks.items():
         observer = TaskPhaseObserver(key, sources, measured_work=True)
+        origin, period, count, _ = roster[key]
         for view in decisions(observer, sources, _batches(events[key], pending), measured=True):
             row, phase, token = pending[view['tick_ns']]
             result = _at_receipt(observer, view, row, phase, token, facts[key],
                                  check_service_conflicts=check_service_conflicts)
+            if view['tick_ns'] > origin + period * count and result not in DISAGREEMENTS:
+                result = 'outside_capture'
             outcomes[phase][result] += 1
 
     report = {}

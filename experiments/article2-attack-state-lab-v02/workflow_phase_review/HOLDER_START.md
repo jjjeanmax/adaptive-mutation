@@ -61,6 +61,10 @@ from the primary receipt audit and the blinded task scores.
 
 ## Check the installation
 
+[Shared service calls](workflow_phase_review/POOL.md) describes the optional
+call identity check. A change of destination cannot prove incident membership.
+The exercise mode is excluded from external phase validation.
+
 Obtain the archive SHA-256 through a trusted channel, verify it before extracting, and compare METHOD.txt with the agreed Git commit. Internal SHA256SUMS detects damaged files but cannot establish who provided them. Use a separate working directory with Python 3.11 or later. Run the following in the extracted directory.
 
 ```sh
