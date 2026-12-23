@@ -1,0 +1,112 @@
+{
+  "counterexamples": {
+    "limit_only": {
+      "ledger": {
+        "correct": 60
+      },
+      "limit": {
+        "wrong": 60
+      },
+      "limit_and_version": {
+        "wrong": 60
+      },
+      "plus_fallback": {
+        "wrong": 60
+      }
+    },
+    "two_destinations": {
+      "ledger": {
+        "correct": 60
+      },
+      "limit": {
+        "correct": 60
+      },
+      "limit_and_version": {
+        "wrong": 60
+      },
+      "plus_fallback": {
+        "wrong": 60
+      }
+    }
+  },
+  "kind": "retrospective_only_no_times",
+  "lead_ns_ledger": {
+    "at_most_100us": 7,
+    "at_most_500us": 89,
+    "minimum": 32379,
+    "n": 958
+  },
+  "prior57_receipt_gap_ns": {
+    "maximum": 69459700,
+    "median": 2015350.0,
+    "minimum": 1283200,
+    "n": 640,
+    "positive": 640
+  },
+  "projection": {
+    "ceiling": 60,
+    "groups": 20,
+    "n": 120
+  },
+  "variants": {
+    "ledger": {
+      "cancellations": {
+        "cancel_unknown": 60,
+        "late_cancel_singleton": 60
+      },
+      "completed": {
+        "correct": 960,
+        "unknown": 120,
+        "wrong": 240
+      },
+      "wrong": {
+        "debit_shared": 60,
+        "debit_wrong": 60,
+        "late_switch": 60,
+        "run_wrong": 60
+      }
+    },
+    "limit": {
+      "cancellations": {
+        "cancel_unknown": 60,
+        "late_cancel_singleton": 60
+      },
+      "completed": {
+        "correct": 1080,
+        "unknown": 120,
+        "wrong": 120
+      },
+      "wrong": {
+        "late_switch": 60,
+        "run_wrong": 60
+      }
+    },
+    "limit_and_version": {
+      "cancellations": {
+        "cancel_unknown": 60,
+        "late_cancel_singleton": 60
+      },
+      "completed": {
+        "correct": 1140,
+        "unknown": 120,
+        "wrong": 60
+      },
+      "wrong": {
+        "late_switch": 60
+      }
+    },
+    "plus_fallback": {
+      "cancellations": {
+        "cancel_unknown": 60,
+        "late_cancel_singleton": 60
+      },
+      "completed": {
+        "correct": 1260,
+        "wrong": 60
+      },
+      "wrong": {
+        "late_switch": 60
+      }
+    }
+  }
+}
