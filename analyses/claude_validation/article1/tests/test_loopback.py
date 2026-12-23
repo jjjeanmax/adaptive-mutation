@@ -261,7 +261,7 @@ class ClientRunTest(unittest.TestCase):
             if not s["admitted"]:
                 self.assertFalse(s["http_attempted"] or s["request_sent"])
             if s["outcome"] == "ok":
-                self.assertLessEqual(s["end_mono_ns"], s["deadline_mono_ns"])
+                self.assertLess(s["end_mono_ns"], s["deadline_mono_ns"])
         self.assertIn("ok", [s["outcome"] for s in slots[:5]])   # A answered before the switch
         self.assertTrue(all(s["responder_instance"] == "A" for s in slots[:5] if s["outcome"] == "ok"))
         return rows[0], slots, res

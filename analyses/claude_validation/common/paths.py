@@ -86,3 +86,18 @@ def closed_loop_series(name: str) -> Path | None:
         if path.is_dir():
             return path
     return None
+
+
+def chain_item(relative: str) -> Path | None:
+    """A file or folder inside ``analyses/article_chain_20261221`` of Codex (read-only).
+
+    Example: ``chain_item("PURPOSE_BOUND48.md")`` or ``chain_item("outside_outcomes/backstage48")``.
+    Same order as ``closed_loop_series``: the checkout named by CV_MAIN_ROOT, then this
+    repository. None means "not available": the caller must report that.
+    """
+    env = os.environ.get("CV_MAIN_ROOT")
+    for root in ([Path(env)] if env else []) + [REPO_ROOT]:
+        path = root / "analyses" / "article_chain_20261221" / Path(relative)
+        if path.exists():
+            return path
+    return None

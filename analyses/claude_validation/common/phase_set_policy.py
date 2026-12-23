@@ -34,6 +34,18 @@ share the channel of the observer).
     configuration.  The controller never acts on an unconfirmed alternative explanation.
 Exceeding a declared bound is counted separately; it is not repaired afterwards.
 
+Two estimates of one task (declared 2026-12-23, before I computed anything on a series with
+two estimates; agreed by Codex in message 16, item 20).  Two answers are combined only if they
+refer to the same task, the same version and the same tick; the input of rule D is then the
+UNION of their sets.  A missing, late or malformed answer is replaced by the full set of six
+phases, so the union is the full set and the configuration is kept; an answer without
+task, version or tick is malformed.  Two well-formed answers about different tasks,
+versions or ticks are never combined: the configuration is kept.
+
+A moment known only between two recorded stamps, l <= t <= u, compared with a strict
+deadline d (message 16, item 20): "in time" if u < d, "late" if l >= d, otherwise
+"undetermined".  Both extreme shares are reported on the full denominator.
+
 Evidence kind of anything computed with this module on archived answers: recount of old
 logs; a proposal is not an executed action and not an outcome.
 """
@@ -135,6 +147,57 @@ def rule_t(phases, single: dict, *, now_ns: int, deadline_ns: int, action_bound_
     if now_ns + confirm_bound_ns + action_bound_ns < deadline_ns:
         return STEP_REQUEST, KEEP, REASON_REQUEST
     return STEP_KEEP, KEEP, REASON_NO_TIME_TO_CONFIRM
+
+
+REASON_TWO_UNION = "union_of_two_estimates"
+REASON_TWO_MISSING = "one_estimate_missing_late_or_malformed"
+REASON_TWO_MISMATCH = "estimates_of_different_task_version_or_tick"
+
+IN_TIME = "in_time"
+LATE = "late"
+UNDETERMINED = "undetermined"
+
+
+def _usable(estimate) -> bool:
+    return (isinstance(estimate, dict) and estimate.get("timely") is True
+            and valid_set(estimate.get("phases")))
+
+
+def combine_two(first, second) -> tuple:
+    """Combine two estimates of one task.  Return (phases, reason).
+
+    Each estimate is a dict with ``task``, ``version``, ``tick``, ``phases`` and ``timely``
+    (True only if the answer was usable at the moment of choice), or None if it is missing.
+    The returned set is the input of rule D.
+    """
+    keys = ("task", "version", "tick")
+    named = [e for e in (first, second) if isinstance(e, dict) and all(k in e for k in keys)]
+    if len(named) == 2 and any(named[0][k] != named[1][k] for k in keys):
+        return None, REASON_TWO_MISMATCH        # two well-formed answers about different things
+    if not (_usable(first) and _usable(second)):
+        return list(PHASES), REASON_TWO_MISSING
+    union = [p for p in PHASES if p in set(first["phases"]) | set(second["phases"])]
+    return union, REASON_TWO_UNION
+
+
+def rule_d_two(first, second, single: dict) -> tuple:
+    """Rule D on two estimates of one task.  Return (action, reason of rule D, reason of the union)."""
+    phases, how = combine_two(first, second)
+    if phases is None:
+        return KEEP, REASON_INVALID, how
+    action, reason = rule_d(phases, single, timely=True)
+    return action, reason, how
+
+
+def interval_class(low_ns: int, high_ns: int, deadline_ns: int) -> str:
+    """A moment known to lie in [low, high], against a strict deadline."""
+    if not all(isinstance(v, int) for v in (low_ns, high_ns, deadline_ns)) or low_ns > high_ns:
+        raise ValueError("interval bounds must be integers with low <= high")
+    if high_ns < deadline_ns:
+        return IN_TIME
+    if low_ns >= deadline_ns:
+        return LATE
+    return UNDETERMINED
 
 
 def after_confirmation(confirmed: str, phases, single: dict, *, now_ns: int, deadline_ns: int,

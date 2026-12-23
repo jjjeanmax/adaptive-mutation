@@ -32,7 +32,8 @@ def simulate(phase_s, dur_fn, late_fn=lambda k: 0, t0=7_000_000_123):
     def perform(k, scheduled, deadline):
         start = clk()
         clk.advance(dur_fn(k))
-        return {"start_mono_ns": start, "end_mono_ns": clk(), "outcome": "ok" if clk() <= deadline else "deadline_exceeded"}
+        # Strict deadline (changed 2026-12-23 after Codex message 16, item 1): an action ending at the deadline is late.
+        return {"start_mono_ns": start, "end_mono_ns": clk(), "outcome": "ok" if clk() < deadline else "deadline_exceeded"}
     client.run_schedule(clock=clk, sleep_until=clk.sleep_until, perform=perform, emit=recs.append,
                         t0_ns=t0, phase_ns=phase_ns, n_slots=60, interval_ns=T["interval_ns"],
                         deadline_ns=T["deadline_ns"], late_tol_ns=T["late_tolerance_ns"], horizon_ns=T["horizon_ns"])
@@ -53,7 +54,7 @@ def independent(phase_ns, t0, dur_fn, late_fn):
         if now - t0 >= 30 * NS or now - sched > 50_000_000:
             out.append("skipped_late"); continue
         now = now + dur_fn(k)
-        out.append("ok" if now <= sched + 800_000_000 else "deadline_exceeded")
+        out.append("ok" if now < sched + 800_000_000 else "deadline_exceeded")
         free_at = now
     return out
 

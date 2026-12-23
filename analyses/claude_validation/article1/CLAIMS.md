@@ -3,7 +3,7 @@
 Состояние на 23.12.2026. Все команды запускаются из каталога
 `analyses/claude_validation/article1/`. Один файл тестов:
 `python -B -m unittest discover -s tests -p "<файл>" -v`. Весь набор:
-`python -B -m unittest discover -s tests -v` (89 тестов, все проходят на
+`python -B -m unittest discover -s tests -v` (93 теста, все проходят на
 Windows 11, Python 3.12; на Linux набор ещё не запускался). Если файла
 `reconcile.json` нет, один тест пропускается с сообщением; пропуск не является
 прохождением.

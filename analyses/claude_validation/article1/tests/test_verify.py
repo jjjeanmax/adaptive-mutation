@@ -104,9 +104,26 @@ class VerifyTest(unittest.TestCase):
             rows[40]["scheduled_mono_ns"] += 1                                         # grid moved
         rewrite(self.run_dir / "legit.jsonl", forge)
         report, text = self.problems()
-        self.assertIn("success recorded after the deadline", text)
+        self.assertIn("success recorded at or after the deadline", text)
         self.assertIn("two actions in flight", text)
         self.assertIn("slot 39: index or planned time is wrong", text)
+
+    def test_success_exactly_at_the_deadline_is_a_problem(self):
+        # Protocol: success "before the action deadline"; an ok slot ending at the deadline is not valid.
+        def forge(rows):
+            assert rows[10]["outcome"] == "ok"
+            rows[10]["end_mono_ns"] = rows[10]["deadline_mono_ns"]
+        rewrite(self.run_dir / "legit.jsonl", forge)
+        report, text = self.problems()
+        self.assertIn("slot 9: success recorded at or after the deadline", text)
+
+    def test_success_one_nanosecond_before_the_deadline_is_not_a_deadline_problem(self):
+        def forge(rows):
+            assert rows[10]["outcome"] == "ok"
+            rows[10]["end_mono_ns"] = rows[10]["deadline_mono_ns"] - 1
+        rewrite(self.run_dir / "legit.jsonl", forge)
+        report, text = self.problems()
+        self.assertNotIn("success recorded at or after the deadline", text)
 
     def test_deadline_overrun_of_a_failed_action_is_a_warning(self):
         def forge(rows):

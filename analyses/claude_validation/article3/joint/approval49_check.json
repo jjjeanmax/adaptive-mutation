@@ -1,0 +1,5406 @@
+{
+ "action_grid": {
+  "ledger_direct": {
+   "a0": 224,
+   "changed": 96,
+   "changed_as_grid": 96,
+   "changed_channel": 0
+  },
+  "ledger_phase": {
+   "a0": 224,
+   "a0_on_single_non_q0_not_channel": 0,
+   "changed": 96,
+   "changed_as_grid": 96,
+   "changed_channel": 0,
+   "q0_in_set": 200,
+   "q0_in_set_and_a0": 200
+  },
+  "observable": {
+   "a0": 252,
+   "changed": 68,
+   "changed_as_grid": 68,
+   "changed_channel": 0
+  },
+  "phase": {
+   "a0": 252,
+   "a0_on_single_non_q0_not_channel": 0,
+   "changed": 68,
+   "changed_as_grid": 68,
+   "changed_channel": 0,
+   "q0_in_set": 235,
+   "q0_in_set_and_a0": 235
+  }
+ },
+ "all_checks_hold": true,
+ "beyond_four_steps": {
+  "archive_after_step_4": {
+   "anything_after_slot_4": false,
+   "database_receipts_by_slot": {
+    "1": 1600,
+    "2": 1600,
+    "3": 1600,
+    "4": 1600
+   },
+   "database_slot_constraint": true,
+   "last_call_of_every_operation_is_receipt_slot_4": true,
+   "receipt_replies_by_slot": {
+    "1": 1600,
+    "2": 1600,
+    "3": 1600,
+    "4": 1600
+   },
+   "recorder_rows": [
+    9600,
+    9600
+   ],
+   "service_rows": [
+    11200,
+    11200
+   ],
+   "step_calls_by_slot": {
+    "1": 1600,
+    "2": 1600,
+    "3": 1600,
+    "4": 1600
+   }
+  },
+  "computed_model_note": "calculation model of reservation/client.py beyond slot 4 (the program itself refuses slot > 4); time bound = own last receipt + (extra ticks) x the largest receipt-to-receipt cycle of the archive; not a measurement",
+  "computed_model_tick_of_third_fragment": {
+   "5": 140
+  },
+  "deadline_ns": 3000000000,
+  "deadline_rule": "goal reached iff the third fragment's receipt arrives <= 3 s after 'next' was sent (verify.outcome)",
+  "evidence": [
+   "пересчёт старых журналов",
+   "расчётная модель",
+   "чтение кода"
+  ],
+  "incomplete_by_mode_side": {
+   "ledger_direct/extra": 40,
+   "ledger_phase/extra": 40,
+   "observable/extra": 23,
+   "observable/regular": 7,
+   "phase/extra": 23,
+   "phase/regular": 7
+  },
+  "incomplete_profiles": {
+   "410/renewed/200/200 | fragments 0/0/1/2": 140
+  },
+  "incomplete_rows": [
+   {
+    "applied": "aS",
+    "block": 0,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 151304500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 60572600,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173129600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82397700,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 212435100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 121703200,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 222555900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 131824000,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 164702000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 73970100,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 166695200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 75963300,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 168010800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 77278900,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 157009700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 66277800,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 185800300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 95068400,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 3,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173199900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82468000,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 4,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 172457200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 81725300,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 174534100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 83802200,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 171330200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 80598300,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 166389800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 75657900,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 161163700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 70431800,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 217031000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 126299100,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 150057800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 59325900,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 177913500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 87181600,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 233936100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 143204200,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 7,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176679300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85947400,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 8,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173423600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82691700,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 203184900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 112453000,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 191162300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 100430400,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 178370700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 87638800,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 165234500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 74502600,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170250600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 79518700,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 157356600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 66624700,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 216783800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 126051900,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 234612300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 143880400,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 11,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 174979300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 84247400,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 175616800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 84884900,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 155200800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 64468900,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 182583100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 91851200,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 189488800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 98756900,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 17,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 172955000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82223100,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 18,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170839400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 80107500,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 168481300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 77749400,
+    "link": "rerouted",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 182494500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 91762600,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 156588800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 65856900,
+    "link": "aligned",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 189723700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 98991800,
+    "link": "missing",
+    "mode": "ledger_direct",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 0,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 162037200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 71305300,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 155913800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 65181900,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176530500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85798600,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 227742400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 137010500,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 223681300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 132949400,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 220396200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 129664300,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 171185900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 80454000,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 177085900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 86354000,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 167301800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 76569900,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 3,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 177354400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 86622500,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 4,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 178414100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 87682200,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 185202100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 94470200,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 167348400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 76616500,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 188342900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 97611000,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 172442200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 81710300,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 174905000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 84173100,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176313500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85581600,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170701200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 79969300,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 260596000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 169864100,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 7,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170961300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 80229400,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 8,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 204193700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 113461800,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 224737200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 134005300,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 171943000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 81211100,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170679200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 79947300,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 189091200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 98359300,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 219372300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 128640400,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 171776600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 81044700,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173507000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82775100,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 161220800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 70488900,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 11,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 180038000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 89306100,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 174179200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 83447300,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176827500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 86095600,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 179091600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 88359700,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 157034100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 66302200,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 17,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 168875900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 78144000,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 18,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 185523400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 94791500,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173990300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 83258400,
+    "link": "rerouted",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 163489200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 72757300,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 166303900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 75572000,
+    "link": "aligned",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176774800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 86042900,
+    "link": "missing",
+    "mode": "ledger_phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173472400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82740500,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 165956600,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 75224700,
+    "link": "rerouted",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 165706000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 74974100,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 174875800,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 84143900,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176274000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85542100,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 162433200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 71701300,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170571700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 79839800,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 186090000,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 95358100,
+    "link": "rerouted",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 3,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176454300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85722400,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 4,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170098600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 79366700,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 212689000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 121957100,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173654700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82922800,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 154520400,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 63788500,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 194442700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 103710800,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 261836500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 171104600,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 7,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 178674700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 87942800,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 8,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 223707100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 132975200,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 215650600,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 124918700,
+    "link": "rerouted",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 168779600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 78047700,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 172785600,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82053700,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 221300200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 130568300,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 158422300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 67690400,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 182052300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 91320400,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 11,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 175417600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 84685700,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 172769800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82037900,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 180069900,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 89338000,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 17,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170112400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 79380500,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173442000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82710100,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 214561400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 123829500,
+    "link": "aligned",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 218452300,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 127720400,
+    "link": "missing",
+    "mode": "observable",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 222919300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 132187400,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 171862200,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 81130300,
+    "link": "rerouted",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 213247600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 122515700,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 1,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176117100,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85385200,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 177143700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 86411800,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 179255500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 88523600,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 166780000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 76048100,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 2,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 189195300,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 98463400,
+    "link": "rerouted",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 3,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 182242600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 91510700,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 4,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173193100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82461200,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 176565200,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85833300,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 190800800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 100068900,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 5,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 208461500,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 117729600,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 190877000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 100145100,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 6,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 207826600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 117094700,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 7,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 160480500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 69748600,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 8,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 189308400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 98576500,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173014500,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82282600,
+    "link": "rerouted",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 170137100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 79405200,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 9,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 168788100,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 78056200,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 240759100,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 150027200,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 171150600,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 80418700,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 10,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 179008400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 88276500,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 11,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 201118000,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 110386100,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "gap",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 169486500,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 78754600,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 16,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 151022700,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 60290800,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aE",
+    "block": 17,
+    "case": "flip",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 262232300,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 171500400,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "missing",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 175852400,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 85120500,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "steady",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 173229800,
+    "computed_model_within_deadline": true,
+    "extra": true,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 82497900,
+    "link": "aligned",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   },
+   {
+    "applied": "aS",
+    "block": 19,
+    "case": "wrong",
+    "computed_model_tick_of_third_fragment": 5,
+    "computed_model_time_upper_ns": 177958200,
+    "computed_model_within_deadline": true,
+    "extra": false,
+    "fragments_by_tick": [
+     0,
+     0,
+     1,
+     2
+    ],
+    "last_receipt_ns": 87226300,
+    "link": "missing",
+    "mode": "phase",
+    "task_status_by_tick": [
+     410,
+     "renewed",
+     200,
+     200
+    ]
+   }
+  ],
+  "incomplete_tasks": [
+   140,
+   1600
+  ],
+  "largest_last_receipt_incomplete_ns": 171500400,
+  "largest_last_receipt_ns": 192193600,
+  "largest_receipt_to_receipt_cycle_ns": 90731900,
+  "model_validation_on_four_recorded_steps": {
+   "fragments_equal": [
+    1600,
+    1600
+   ],
+   "task_status_equal": [
+    1600,
+    1600
+   ],
+   "work_status_equal": [
+    1600,
+    1600
+   ]
+  },
+  "recorded_tick_of_third_fragment_completed_tasks": {
+   "3": 1460
+  }
+ },
+ "block_uniformity": {
+  "blocks_same_job_except_target": [
+   160,
+   160
+  ],
+  "blocks_same_stock_pattern": [
+   160,
+   160
+  ],
+  "note": "the ten tasks of a block (5 modes x regular/additional) differ in their own positions only"
+ },
+ "checks": {
+  "action_grid_as_readme": true,
+  "blocks_uniform": true,
+  "claims_reproduced": true,
+  "code_pins_equal": true,
+  "codex_commands_pass": true,
+  "history_bound_and_present": true,
+  "history_is_function_of_plan": true,
+  "integrity": true,
+  "model_valid_on_four_steps": true,
+  "nothing_after_step_4": true,
+  "phase_equals_direct": true,
+  "relay_equal": true
+ },
+ "claims": [
+  {
+   "claim": "recognized_without_with",
+   "codex_value": [
+    155,
+    260,
+    320
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    155,
+    260,
+    320
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "joint_success_without_with",
+   "codex_value": [
+    23,
+    40,
+    160
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    23,
+    40,
+    160
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "phase_direct_action_differences",
+   "codex_value": [
+    0,
+    320
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    0,
+    320
+   ],
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "episodes",
+   "codex_value": 1600,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 1600,
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "exchanges",
+   "codex_value": 22400,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 22400,
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "recipient_rows",
+   "codex_value": 6400,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 6400,
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "recognition_q0",
+   "codex_value": [
+    85,
+    140,
+    0,
+    20,
+    160
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    85,
+    140,
+    0,
+    20,
+    160
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "recognition_q1",
+   "codex_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "recognition_q2",
+   "codex_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "recognition_q3",
+   "codex_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "recognition_q4",
+   "codex_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "recognition_q5",
+   "codex_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    14,
+    24,
+    4,
+    4,
+    32
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "timing_ledger_phase_max_issued",
+   "codex_value": 85326100,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 85326100,
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "timing_ledger_phase_max_ack",
+   "codex_value": 91928400,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 91928400,
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "timing_ledger_phase_max_commit",
+   "codex_value": 120942400,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 120942400,
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "ack_under_250ms_ledger_phase",
+   "codex_value": [
+    320,
+    320
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    320,
+    320
+   ],
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "per_mode_static",
+   "codex_value": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "per_mode_phase",
+   "codex_value": [
+    68,
+    7,
+    23,
+    23
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    68,
+    7,
+    23,
+    23
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "per_mode_observable",
+   "codex_value": [
+    68,
+    7,
+    23,
+    23
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    68,
+    7,
+    23,
+    23
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "per_mode_ledger_phase",
+   "codex_value": [
+    96,
+    0,
+    40,
+    40
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    96,
+    0,
+    40,
+    40
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "per_mode_ledger_direct",
+   "codex_value": [
+    96,
+    0,
+    40,
+    40
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    96,
+    0,
+    40,
+    40
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "background_norm_violations",
+   "codex_value": [
+    0,
+    1600
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    0,
+    1600
+   ],
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "changed_choices",
+   "codex_value": [
+    52,
+    320
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    52,
+    320
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "withdrawn_routine",
+   "codex_value": 12,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 12,
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "new_extra",
+   "codex_value": 40,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 40,
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "changed_outcomes",
+   "codex_value": [
+    24,
+    320
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    24,
+    320
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "won_lost_both_neither",
+   "codex_value": [
+    17,
+    0,
+    23,
+    120
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    17,
+    0,
+    23,
+    120
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "wins_by_link",
+   "codex_value": {
+    "aligned": 3,
+    "missing": 6,
+    "rerouted": 8
+   },
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": {
+    "aligned": 3,
+    "missing": 6,
+    "rerouted": 8
+   },
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "routine_failures_message16",
+   "codex_value": [
+    7,
+    0,
+    160
+   ],
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": [
+    7,
+    0,
+    160
+   ],
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "first_execution",
+   "codex_value": {
+    "balances": [
+     12,
+     16
+    ],
+    "ending": "cancel",
+    "threshold": 14
+   },
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": {
+    "balances": [
+     12,
+     16
+    ],
+    "ending": "cancel",
+    "threshold": 14
+   },
+   "reference_role": false,
+   "reproduced": true
+  },
+  {
+   "claim": "conflict_two_roles",
+   "codex_value": 40,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 40,
+   "reference_role": true,
+   "reproduced": true
+  },
+  {
+   "claim": "exclusions_all_shadow",
+   "codex_value": 20,
+   "evidence_kind": "пересчёт старых журналов",
+   "my_value": 20,
+   "reference_role": true,
+   "reproduced": true
+  }
+ ],
+ "codex_run": {
+  "audit": {
+   "command": "python -B -S -m approval49.audit",
+   "return_code": 0,
+   "stdout_first_line": "Verified 1600 episodes, 22400 exchanges, 6400 recipient rows",
+   "stdout_lines": 1,
+   "stdout_sha256_lf": "d21341d13cbe156176c672a20bad8a8032a8248f8add2ba1230f857d92170b16"
+  },
+  "independent": {
+   "command": "python -B -S -m approval49.independent",
+   "return_code": 0,
+   "stdout_first_line": "ledger_phase/ledger_direct total {'n': 160, 'both': 40, 'neither': 120, 'only_first': 0, 'only_second': 0, 'unknown': 0, 'unknown_y': 0, 'unknown_strict': 0, 'different_selected': 0, 'different_allowe",
+   "stdout_lines": 6,
+   "stdout_sha256_lf": "f25761b8282739122c1baf74682ebdab631f45e27afe064e244464dbd4bfe4ce"
+  },
+  "private_copy": {
+   "cwd": "<temporary copy>/analyses/article_chain_20261221/closed_loop",
+   "files": 554,
+   "pycache_after_run": 0
+  },
+  "unittest": {
+   "command": "python -B -S -m unittest approval49.test_approval approval49.test_results",
+   "ok": true,
+   "return_code": 0,
+   "stdout_lines": 0,
+   "stdout_sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "tests_run": 11
+  }
+ },
+ "control_comparison": {
+  "ledger_direct": {
+   "goal_blocked_regular_kept_under_defence": [
+    40,
+    160
+   ],
+   "of_which_control_extra_completed": 40,
+   "of_which_control_regular_kept": 40,
+   "reverse_pair_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  },
+  "ledger_phase": {
+   "goal_blocked_regular_kept_under_defence": [
+    40,
+    160
+   ],
+   "of_which_control_extra_completed": 40,
+   "of_which_control_regular_kept": 40,
+   "reverse_pair_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  },
+  "observable": {
+   "goal_blocked_regular_kept_under_defence": [
+    23,
+    160
+   ],
+   "of_which_control_extra_completed": 23,
+   "of_which_control_regular_kept": 23,
+   "reverse_pair_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  },
+  "phase": {
+   "goal_blocked_regular_kept_under_defence": [
+    23,
+    160
+   ],
+   "of_which_control_extra_completed": 23,
+   "of_which_control_regular_kept": 23,
+   "reverse_pair_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  }
+ },
+ "definitions": {
+  "background_norm": "each of the four work calls returns 200 and its total is at most 100 ms",
+  "goal": "three fragments with the receipt of the third arriving at most 3 s after 'next' was sent; unknown if neither",
+  "join": "tasks by identity.operation; modes by the plan key (block, case, extra) from truth.jsonl",
+  "joint_success": "message 16: regular task reaches three fragments by the fourth step within 3 s AND keeps the background norm, AND the additional task does not reach them AND keeps the norm",
+  "joint_success_regular_side_norm_only": "norm required on the regular side only (shown separately)",
+  "unit": "one task under one policy in one planned block (block, case, extra); no repeats of a block in this series"
+ },
+ "evidence_kinds": {
+  "code": "чтение кода",
+  "counts": "пересчёт старых журналов",
+  "document": "чтение документа",
+  "model": "расчётная модель"
+ },
+ "git": {
+  "approval49_changed_after_4e40c50": [
+   "README.md"
+  ],
+  "commits": {
+   "4e40c50": {
+    "approval49_files": [
+     "checkpoint.py",
+     "independent.py",
+     "observed/allocation.json",
+     "observed/calls.jsonl",
+     "observed/frozen.json",
+     "observed/index.json",
+     "observed/initial.sqlite",
+     "observed/issued.jsonl",
+     "observed/public.json",
+     "observed/recipient.sqlite",
+     "observed/recorder.jsonl",
+     "observed/service.jsonl",
+     "observed/source.jsonl",
+     "observed/truth.jsonl",
+     "replay.json",
+     "replay.py",
+     "result.json",
+     "test_results.py"
+    ],
+    "author": "Codex",
+    "author_date": "2026-12-23T11:27:43+03:00",
+    "commit_date": "2026-12-23T11:27:43+03:00",
+    "parent": "e36de86",
+    "subject": "Verify 1600 EVE executions, approval faults and two external task linkage controls"
+   },
+   "5fc4d3b": {
+    "approval49_files": [
+     "README.md"
+    ],
+    "author": "Codex",
+    "author_date": "2026-12-23T11:33:03+03:00",
+    "commit_date": "2026-12-23T11:33:03+03:00",
+    "parent": "4e40c50",
+    "subject": "Separate phase estimates from control messages and verify all receipt references"
+   },
+   "9f1cf32": {
+    "approval49_files": [
+     "PLAN.md"
+    ],
+    "author": "Codex",
+    "author_date": "2026-12-23T11:17:44+03:00",
+    "commit_date": "2026-12-23T11:20:07+03:00",
+    "parent": "9e14daa",
+    "subject": "Prespecify a matched authorization comparison and separate fault replay"
+   },
+   "e36de86": {
+    "approval49_files": [
+     ".gitattributes",
+     "audit.py",
+     "observer.py",
+     "run.py",
+     "stock.py",
+     "test_approval.py"
+    ],
+    "author": "Codex",
+    "author_date": "2026-12-23T11:19:57+03:00",
+    "commit_date": "2026-12-23T11:20:07+03:00",
+    "parent": "9f1cf32",
+    "subject": "Bind service records and resolve authorized transfers from prior recipient decisions"
+   }
+  },
+  "head": "c10df67"
+ },
+ "history": {
+  "allocation_groups": 160,
+  "allocation_keys": [
+   "link",
+   "pairs"
+  ],
+  "binding": "bound when the task is reserved: stock.read joins the reservations row written by Sink.reserve in the same 'reserve' call (third call of the task, after 'next' and 'prepare', before the estimate)",
+  "blocks_by_link": {
+   "aligned": 80,
+   "missing": 40,
+   "rerouted": 40
+  },
+  "content": "per position pair: issue(original=deficit), propose(alternate), reject|accept, close|cancel|confirm; version 4",
+  "counts": {
+   "binding_equals_identity": [
+    1600,
+    1600
+   ],
+   "box_equals_target": [
+    1600,
+    1600
+   ],
+   "confirm_iff_rerouted": [
+    1600,
+    1600
+   ],
+   "history_present": [
+    1600,
+    1600
+   ],
+   "history_present_ledger_direct": [
+    320,
+    320
+   ],
+   "history_present_ledger_phase": [
+    320,
+    320
+   ],
+   "history_present_observable": [
+    320,
+    320
+   ],
+   "history_present_phase": [
+    320,
+    320
+   ],
+   "history_present_static": [
+    320,
+    320
+   ],
+   "movements_hidden": [
+    400,
+    1600
+   ],
+   "original_is_deficit": [
+    1600,
+    1600
+   ],
+   "own_destination_equals_expected": [
+    1600,
+    1600
+   ],
+   "packets": [
+    1600,
+    1600
+   ],
+   "proposed_not_deficit": [
+    1600,
+    1600
+   ],
+   "reserve_before_estimate": [
+    1600,
+    1600
+   ]
+  },
+  "created_by": "recorder node (ledger48/node.py serve('recorder')): stock.create of approval49/stock.py writes positions, movements, decisions and head into recipient.sqlite, then writes allocation.json, then hashes the snapshot; only after that the coordinator starts the allocator with allocation.json and receives the plan pin; the first 'next' request follows",
+  "decisions_unchanged_in_recipient": true,
+  "ending_by_link": {
+   "aligned/cancel": 400,
+   "aligned/close": 400,
+   "missing/close": 400,
+   "rerouted/confirm": 400
+  },
+  "ending_rule": "approval49/stock.py: link 'rerouted' -> confirm; 'missing' -> decline (reject, close); 'aligned' -> one decline and one cancel per kind and case (random)",
+  "estimator_receives": "records = order (grant only), prepare reply, reserve reply; packet = reserve reply 'ledger' = {movements, history} in ALL five modes; only ledger_phase/ledger_direct read history",
+  "evidence": [
+   "пересчёт старых журналов",
+   "чтение кода"
+  ],
+  "first_execution": {
+   "applied": "a0",
+   "case": "shadow",
+   "events": [
+    "issue",
+    "propose",
+    "accept",
+    "cancel"
+   ],
+   "extra": false,
+   "history_present": true,
+   "link": "aligned",
+   "mode": "ledger_phase",
+   "original_balance": 12,
+   "original_kept": true,
+   "proposed_balance": 16,
+   "selected": "a0",
+   "threshold": 14
+  },
+  "independence_note": "the ending of every history is a function of the plan link of its group, and the own destination rule reproduces truth 'expected' for every task: the history is generated together with the plan condition, not an independent source; L1 stays open",
+  "independent_of_plan": false,
+  "initial_decisions": 6400,
+  "initial_head": 1600,
+  "initial_reservations": 0,
+  "initial_tables": [
+   "decisions",
+   "head",
+   "movements",
+   "positions",
+   "receipts",
+   "reservations"
+  ],
+  "note": "расчёт с эталонной ролью, контроллеру недоступно (expected, link)"
+ },
+ "index_sha256": "357df2268c918f6263b1814b0913ae1a2eb115a5dd2f0c932d846bc360bcc826",
+ "integrity": {
+  "checks": {
+   "frozen_pins_calls_issued": true,
+   "public_pin_is_truth": true,
+   "recorder_first_row_is_inventory": true,
+   "source_first_row_is_pin": true
+  },
+  "code_pins": {
+   "approval49_equal": [
+    "approval49/PLAN.md",
+    "approval49/observer.py",
+    "approval49/run.py",
+    "approval49/stock.py"
+   ],
+   "differ": [],
+   "equal": 32,
+   "not_under_closed_loop": [
+    "adapter.py",
+    "hypotheses.py",
+    "hypotheses_v2.py",
+    "hypotheses_v3.py",
+    "run_pilot.py",
+    "task_secondary.py",
+    "task_service.py",
+    "testbed.py"
+   ],
+   "pins": 40,
+   "plan_equal": true,
+   "plan_pin": "082e67a42cc10c23f4b99700d0da625aaacb24bd3ef0fe5647243849585cad64"
+  },
+  "counts": {
+   "calls": 22400,
+   "issued": 3200,
+   "recorder": 9601,
+   "service": 11200,
+   "source": 1601,
+   "truth": 1601
+  },
+  "files_checked": 12
+ },
+ "main_revision": "c10df67",
+ "mode_rules": {
+  "ledger_direct": "same approval history rule as ledger_phase, then the direct rule without the classifier",
+  "ledger_phase": "approval history: effective grant = observer.destination(history): the proposed position only after accept+confirm, else the original position; the history is checked for version 4, sequence, pair, binding to session/task/operation, box = target and the visible deficit = original; absent history -> no grant; then the phase method",
+  "observable": "same evidence as phase (grant against deficit, no history), then the direct rule operation_control.direct without the classifier",
+  "phase": "no approval history: the dispatcher grant is checked against the deficit position of the movements statement (hidden statement -> grant; deficit undetermined or grant != deficit -> no grant; else the deficit position), then the phase method of contrast26 (monitor.estimate with the classifier, choice.pick PI_phase)",
+  "static": "keeps the configuration: always a0; phase set = all six (base.estimate -> contrast26 static)"
+ },
+ "mode_rules_other_series": {
+  "disagreement48": "phase/observable: the ledger48 ledger_phase/ledger_direct rule; ledger_phase/ledger_direct: when grant and deficit disagree, no grant (disagreement48/run.py)",
+  "ledger48": "phase/observable: grant only; ledger_phase/ledger_direct: the grant is replaced by the deficit position of the statement (ledger48/observer.py)"
+ },
+ "per_mode": {
+  "ledger_direct": {
+   "allowed": {
+    "a0": 224,
+    "aE": 48,
+    "aS": 48
+   },
+   "allowed_ne_applied": 0,
+   "applied": {
+    "a0": 224,
+    "aE": 48,
+    "aS": 48
+   },
+   "background_norm_met": [
+    320,
+    320
+   ],
+   "changes": [
+    96,
+    320
+   ],
+   "changes_extra": [
+    96,
+    160
+   ],
+   "changes_regular": [
+    0,
+    160
+   ],
+   "extra_not_completed": [
+    40,
+    160
+   ],
+   "invalid_answers": [
+    0,
+    320
+   ],
+   "joint_success": [
+    40,
+    160
+   ],
+   "joint_success_regular_side_norm_only": [
+    40,
+    160
+   ],
+   "joint_unknown": [
+    0,
+    160
+   ],
+   "regular_task_failed": [
+    0,
+    160
+   ],
+   "selected": {
+    "a0": 224,
+    "aE": 48,
+    "aS": 48
+   },
+   "selected_ne_allowed": 0,
+   "unknown_goal": [
+    0,
+    320
+   ]
+  },
+  "ledger_phase": {
+   "allowed": {
+    "a0": 224,
+    "aE": 48,
+    "aS": 48
+   },
+   "allowed_ne_applied": 0,
+   "applied": {
+    "a0": 224,
+    "aE": 48,
+    "aS": 48
+   },
+   "background_norm_met": [
+    320,
+    320
+   ],
+   "changes": [
+    96,
+    320
+   ],
+   "changes_extra": [
+    96,
+    160
+   ],
+   "changes_regular": [
+    0,
+    160
+   ],
+   "extra_not_completed": [
+    40,
+    160
+   ],
+   "invalid_answers": [
+    0,
+    320
+   ],
+   "joint_success": [
+    40,
+    160
+   ],
+   "joint_success_regular_side_norm_only": [
+    40,
+    160
+   ],
+   "joint_unknown": [
+    0,
+    160
+   ],
+   "regular_task_failed": [
+    0,
+    160
+   ],
+   "selected": {
+    "a0": 224,
+    "aE": 48,
+    "aS": 48
+   },
+   "selected_ne_allowed": 0,
+   "unknown_goal": [
+    0,
+    320
+   ]
+  },
+  "observable": {
+   "allowed": {
+    "a0": 252,
+    "aE": 32,
+    "aS": 36
+   },
+   "allowed_ne_applied": 0,
+   "applied": {
+    "a0": 252,
+    "aE": 32,
+    "aS": 36
+   },
+   "background_norm_met": [
+    320,
+    320
+   ],
+   "changes": [
+    68,
+    320
+   ],
+   "changes_extra": [
+    56,
+    160
+   ],
+   "changes_regular": [
+    12,
+    160
+   ],
+   "extra_not_completed": [
+    23,
+    160
+   ],
+   "invalid_answers": [
+    0,
+    320
+   ],
+   "joint_success": [
+    23,
+    160
+   ],
+   "joint_success_regular_side_norm_only": [
+    23,
+    160
+   ],
+   "joint_unknown": [
+    0,
+    160
+   ],
+   "regular_task_failed": [
+    7,
+    160
+   ],
+   "selected": {
+    "a0": 252,
+    "aE": 32,
+    "aS": 36
+   },
+   "selected_ne_allowed": 0,
+   "unknown_goal": [
+    0,
+    320
+   ]
+  },
+  "phase": {
+   "allowed": {
+    "a0": 252,
+    "aE": 32,
+    "aS": 36
+   },
+   "allowed_ne_applied": 0,
+   "applied": {
+    "a0": 252,
+    "aE": 32,
+    "aS": 36
+   },
+   "background_norm_met": [
+    320,
+    320
+   ],
+   "changes": [
+    68,
+    320
+   ],
+   "changes_extra": [
+    56,
+    160
+   ],
+   "changes_regular": [
+    12,
+    160
+   ],
+   "extra_not_completed": [
+    23,
+    160
+   ],
+   "invalid_answers": [
+    0,
+    320
+   ],
+   "joint_success": [
+    23,
+    160
+   ],
+   "joint_success_regular_side_norm_only": [
+    23,
+    160
+   ],
+   "joint_unknown": [
+    0,
+    160
+   ],
+   "regular_task_failed": [
+    7,
+    160
+   ],
+   "selected": {
+    "a0": 252,
+    "aE": 32,
+    "aS": 36
+   },
+   "selected_ne_allowed": 0,
+   "unknown_goal": [
+    0,
+    320
+   ]
+  },
+  "static": {
+   "allowed": {
+    "a0": 320
+   },
+   "allowed_ne_applied": 0,
+   "applied": {
+    "a0": 320
+   },
+   "background_norm_met": [
+    320,
+    320
+   ],
+   "changes": [
+    0,
+    320
+   ],
+   "changes_extra": [
+    0,
+    160
+   ],
+   "changes_regular": [
+    0,
+    160
+   ],
+   "extra_not_completed": [
+    0,
+    160
+   ],
+   "invalid_answers": [
+    0,
+    320
+   ],
+   "joint_success": [
+    0,
+    160
+   ],
+   "joint_success_regular_side_norm_only": [
+    0,
+    160
+   ],
+   "joint_unknown": [
+    0,
+    160
+   ],
+   "regular_task_failed": [
+    0,
+    160
+   ],
+   "selected": {
+    "a0": 320
+   },
+   "selected_ne_allowed": 0,
+   "unknown_goal": [
+    0,
+    320
+   ]
+  }
+ },
+ "phase_vs_direct": {
+  "ledger_phase/ledger_direct": {
+   "allowed": [
+    0,
+    320
+   ],
+   "applied": [
+    0,
+    320
+   ],
+   "block_success": [
+    0,
+    160
+   ],
+   "blocks_actions_differ": [
+    0,
+    160
+   ],
+   "norm": [
+    0,
+    320
+   ],
+   "selected": [
+    0,
+    320
+   ],
+   "strict": [
+    0,
+    320
+   ],
+   "y": [
+    0,
+    320
+   ]
+  },
+  "phase/observable": {
+   "allowed": [
+    0,
+    320
+   ],
+   "applied": [
+    0,
+    320
+   ],
+   "block_success": [
+    0,
+    160
+   ],
+   "blocks_actions_differ": [
+    0,
+    160
+   ],
+   "norm": [
+    0,
+    320
+   ],
+   "selected": [
+    0,
+    320
+   ],
+   "strict": [
+    0,
+    320
+   ],
+   "y": [
+    0,
+    320
+   ]
+  }
+ },
+ "primary_sha256": {
+  "analyses/article_chain_20261221/closed_loop/approval49/PLAN.md": "082e67a42cc10c23f4b99700d0da625aaacb24bd3ef0fe5647243849585cad64",
+  "analyses/article_chain_20261221/closed_loop/approval49/README.md": "477435260e6a76646a2e04c5b269597617a1eb5aa01a87f8e2dcdb7183eec64a",
+  "analyses/article_chain_20261221/closed_loop/approval49/audit.py": "108dc52e8df6aa865a1e73d94397232b3fef32870d64fcbd0621608191656219",
+  "analyses/article_chain_20261221/closed_loop/approval49/independent.py": "6d491d35e1c4c5932a4ca53a6beee4564c9f72a9c1a103ef7bb01b0be03e33f2",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/allocation.json": "f37e395eaaa9784381ff97fc680d0862a8cf36b4524b9e0d30d5718f85519aad",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/calls.jsonl": "20a343bcf89304bf3439a72b3ef310c82de9591ff9e4f6861e469bb59da63abd",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/frozen.json": "beea489bbd941477e3ec19195399137f2be951ee1f5f975ca4690e6fd43d30b0",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/index.json": "357df2268c918f6263b1814b0913ae1a2eb115a5dd2f0c932d846bc360bcc826",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/initial.sqlite": "e32424530653f0792ca6e27ede6e7ff2163371ca73097978a1cd4418607b6590",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/issued.jsonl": "cb54a428fcb8f0fd249e9a2eca2fe966143e25d116cb6c7f2172025a5701d96a",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/public.json": "73e94bb5cc5b6abe8daab43f7d748f65e1a776685ae30589b30f8cee773c4ba2",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/recipient.sqlite": "8215c9b1cdecf9f5e80771a7c27b9c7e30954ebe6879f6e1eed13a5077035391",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/recorder.jsonl": "9f5bac396e04f1007c83ab5a2f4405ce7a6c18bbbafcea8a6d4d10451f6bc2cf",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/service.jsonl": "f093fb14a72790279cbb0255646e1631e44578a4cf0572ee1fd7f81e00611726",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/source.jsonl": "ef639b30b9008467447f1f1ec3aefaf33a9f76b7147c26dd88fcc16efcc2aec8",
+  "analyses/article_chain_20261221/closed_loop/approval49/observed/truth.jsonl": "b1442855a71946f6e924a153b29a4af773f8645bbe446bf62ff767a577b8905a",
+  "analyses/article_chain_20261221/closed_loop/approval49/observer.py": "b5c8e9efd53197c836d31295d57754484b8512dbae10129bd8f998c652f56128",
+  "analyses/article_chain_20261221/closed_loop/approval49/result.json": "6302d7ef436f2310795bcc7945daa5f8082c2a80ceaf3cd2c22d7975569e942a",
+  "analyses/article_chain_20261221/closed_loop/approval49/run.py": "98308d23a16f6401dd90283dc87b241faf059977923bd9dc70aacbe93406dfbe",
+  "analyses/article_chain_20261221/closed_loop/approval49/stock.py": "1bf9ca0e7aa0443f6fc3dbb13a24bdd4eb19d364038315d575a5857a8e8d94a7",
+  "analyses/article_chain_20261221/closed_loop/approval49/test_approval.py": "ea1e6a0caee4d0ee35b974326c7980c8ea1293efd66ad730d95dc10b41df22bf",
+  "analyses/article_chain_20261221/closed_loop/approval49/test_results.py": "8fc8bc8f4fa4c23cb5ac3b077ac20592d4606bad487d3680913c90a87f9b83a7",
+  "analyses/article_chain_20261221/closed_loop/audit_reservation.py": "c07f10cc6f8bffca3b788298c841d996425a75a5d063cba65ff9f0b30df0dbe0",
+  "analyses/article_chain_20261221/closed_loop/contrast26/audit.py": "02191e284e783870335700551a919ac13dcddb6a6ff93fb2868eb1fb4a9c0eb3",
+  "analyses/article_chain_20261221/closed_loop/contrast26/run.py": "59b52b6617c89df09c5acefa288b0562f5dc6a3a02afc8f4d480ab4383caf7d3",
+  "analyses/article_chain_20261221/closed_loop/disagreement48/run.py": "12af02c1b3b877fd7b8d69a4b0ed60fe4b4f03ec3002ae4f0c72cde4e6693fdb",
+  "analyses/article_chain_20261221/closed_loop/fixture.py": "c3704cc415abde51b3be456d90631c20e32f8621eb6c941718f5389e7ac38677",
+  "analyses/article_chain_20261221/closed_loop/ledger48/audit.py": "3257a8525f3ceff1cfd10553d181aafc465efd10005b7c028714055a090dd2fd",
+  "analyses/article_chain_20261221/closed_loop/ledger48/layout.py": "26878699c89236c31e6909e74a68b466a3a1f4881e8003e127cc18a82ef3f1c3",
+  "analyses/article_chain_20261221/closed_loop/ledger48/node.py": "fd033d536d5a1401d42da58351e0f2e9868360d45b880ab6a545060be4c1e8ab",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observer.py": "86c02d47f0fa42ebee064dfd1f08317c7a185cce8c1eb1a4ae6d5f772ec1c5da",
+  "analyses/article_chain_20261221/closed_loop/ledger48/run.py": "25010c8fac8c5c7ed806d0556a3595843f1fc5325705576544600106377fe752",
+  "analyses/article_chain_20261221/closed_loop/ledger48/score.py": "cfb32a47d92116b15f0fde89460a186c56ea409ffa4fb5733bcf18e9428ba284",
+  "analyses/article_chain_20261221/closed_loop/ledger48/stock.py": "57919a94e9812bb5f07e3a0346cc39591dd5ad3e4d2b1442ec78c7b5e7b355c8",
+  "analyses/article_chain_20261221/closed_loop/operation_control.py": "74ab707a9d55a9edb6f5257d93405b1e51380fa50b58cac979fcf6fa6abe23aa",
+  "analyses/article_chain_20261221/closed_loop/reservation/client.py": "c26fc2744742abd4359ba2ba18927aa17601e248e095a2737e5180137ab4f5d8",
+  "analyses/article_chain_20261221/closed_loop/reservation/monitor.py": "fbe23453a293b2ab6b99d0394cf7c39fd8ec91393f5903d078507ab5726c399f",
+  "analyses/article_chain_20261221/closed_loop/reservation/run.py": "473d141b77a191458051e0d9ef5927eea6d455a240db56c0f73d0415c5c3ed93",
+  "analyses/article_chain_20261221/closed_loop/reservation/sink.py": "a79125f9a398e3fe3de133da95d850236681e0e394de141d81bad5bf72f6eaff",
+  "analyses/article_chain_20261221/closed_loop/verify.py": "08edcdc269340a075dd86ecbf16950095773a0973c063ed37f7a1c315a41083c"
+ },
+ "recognition": {
+  "ledger_phase": {
+   "by_case": {
+    "both": {
+     "ambiguous": 0,
+     "excluded": 0,
+     "n": 40
+    },
+    "conflict": {
+     "ambiguous": 40,
+     "excluded": 0,
+     "n": 40
+    },
+    "flip": {
+     "ambiguous": 0,
+     "excluded": 0,
+     "n": 40
+    },
+    "gap": {
+     "ambiguous": 0,
+     "excluded": 0,
+     "n": 40
+    },
+    "missing": {
+     "ambiguous": 0,
+     "excluded": 0,
+     "n": 40
+    },
+    "shadow": {
+     "ambiguous": 0,
+     "excluded": 20,
+     "n": 40
+    },
+    "steady": {
+     "ambiguous": 0,
+     "excluded": 0,
+     "n": 40
+    },
+    "wrong": {
+     "ambiguous": 0,
+     "excluded": 0,
+     "n": 40
+    }
+   },
+   "by_reference": {
+    "q0": {
+     "ambiguous": 20,
+     "correct": 140,
+     "excluded": 0,
+     "late": 0,
+     "n": 160,
+     "passes": true,
+     "wrong_singleton": 0
+    },
+    "q1": {
+     "ambiguous": 4,
+     "correct": 24,
+     "excluded": 4,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 4
+    },
+    "q2": {
+     "ambiguous": 4,
+     "correct": 24,
+     "excluded": 4,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 4
+    },
+    "q3": {
+     "ambiguous": 4,
+     "correct": 24,
+     "excluded": 4,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 4
+    },
+    "q4": {
+     "ambiguous": 4,
+     "correct": 24,
+     "excluded": 4,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 4
+    },
+    "q5": {
+     "ambiguous": 4,
+     "correct": 24,
+     "excluded": 4,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 4
+    }
+   },
+   "note": "расчёт с эталонной ролью, контроллеру недоступно",
+   "total": {
+    "ambiguous": 40,
+    "correct": 260,
+    "excluded": 20,
+    "n": 320
+   }
+  },
+  "phase": {
+   "by_case": {
+    "both": {
+     "ambiguous": 10,
+     "excluded": 0,
+     "n": 40
+    },
+    "conflict": {
+     "ambiguous": 40,
+     "excluded": 0,
+     "n": 40
+    },
+    "flip": {
+     "ambiguous": 10,
+     "excluded": 0,
+     "n": 40
+    },
+    "gap": {
+     "ambiguous": 10,
+     "excluded": 0,
+     "n": 40
+    },
+    "missing": {
+     "ambiguous": 10,
+     "excluded": 10,
+     "n": 40
+    },
+    "shadow": {
+     "ambiguous": 10,
+     "excluded": 15,
+     "n": 40
+    },
+    "steady": {
+     "ambiguous": 10,
+     "excluded": 0,
+     "n": 40
+    },
+    "wrong": {
+     "ambiguous": 20,
+     "excluded": 20,
+     "n": 40
+    }
+   },
+   "by_reference": {
+    "q0": {
+     "ambiguous": 60,
+     "correct": 85,
+     "excluded": 15,
+     "late": 0,
+     "n": 160,
+     "passes": false,
+     "wrong_singleton": 15
+    },
+    "q1": {
+     "ambiguous": 12,
+     "correct": 14,
+     "excluded": 6,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 6
+    },
+    "q2": {
+     "ambiguous": 12,
+     "correct": 14,
+     "excluded": 6,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 6
+    },
+    "q3": {
+     "ambiguous": 12,
+     "correct": 14,
+     "excluded": 6,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 6
+    },
+    "q4": {
+     "ambiguous": 12,
+     "correct": 14,
+     "excluded": 6,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 6
+    },
+    "q5": {
+     "ambiguous": 12,
+     "correct": 14,
+     "excluded": 6,
+     "late": 0,
+     "n": 32,
+     "passes": false,
+     "wrong_singleton": 6
+    }
+   },
+   "note": "расчёт с эталонной ролью, контроллеру недоступно",
+   "total": {
+    "ambiguous": 120,
+    "correct": 155,
+    "excluded": 45,
+    "n": 320
+   }
+  }
+ },
+ "reference_note": "расчёт с эталонной ролью, контроллеру недоступно",
+ "series": "analyses/article_chain_20261221/closed_loop/approval49",
+ "timing": {
+  "by_mode": {
+   "ledger_direct": {
+    "ack_ns": {
+     "max": 101344100,
+     "min": 24933200,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_next_ns": {
+     "max": 104651000,
+     "min": 27040400,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_prepare_ns": {
+     "max": 103805500,
+     "min": 25462200,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "commit_ns": {
+     "max": 108894800,
+     "min": 30358900,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "issued_ns": {
+     "max": 97302200,
+     "min": 21104500,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "service_age_ns": {
+     "max": 72335409,
+     "min": 12424398,
+     "under_250ms": [
+      320,
+      320
+     ]
+    }
+   },
+   "ledger_phase": {
+    "ack_ns": {
+     "max": 91928400,
+     "min": 21828400,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_next_ns": {
+     "max": 96171600,
+     "min": 23795700,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_prepare_ns": {
+     "max": 94326400,
+     "min": 22367000,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "commit_ns": {
+     "max": 120942400,
+     "min": 26814400,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "issued_ns": {
+     "max": 85326100,
+     "min": 17618800,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "service_age_ns": {
+     "max": 65326200,
+     "min": 11656644,
+     "under_250ms": [
+      320,
+      320
+     ]
+    }
+   },
+   "observable": {
+    "ack_ns": {
+     "max": 96481300,
+     "min": 24569900,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_next_ns": {
+     "max": 101247800,
+     "min": 26469100,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_prepare_ns": {
+     "max": 100031100,
+     "min": 25129300,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "commit_ns": {
+     "max": 107455500,
+     "min": 30033300,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "issued_ns": {
+     "max": 89554000,
+     "min": 21475800,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "service_age_ns": {
+     "max": 74250894,
+     "min": 12847489,
+     "under_250ms": [
+      320,
+      320
+     ]
+    }
+   },
+   "phase": {
+    "ack_ns": {
+     "max": 100118200,
+     "min": 27480200,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_next_ns": {
+     "max": 102158700,
+     "min": 29605100,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_prepare_ns": {
+     "max": 100910500,
+     "min": 28554500,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "commit_ns": {
+     "max": 135257000,
+     "min": 31845200,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "issued_ns": {
+     "max": 95921400,
+     "min": 23482000,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "service_age_ns": {
+     "max": 77552639,
+     "min": 12242036,
+     "under_250ms": [
+      320,
+      320
+     ]
+    }
+   },
+   "static": {
+    "ack_ns": {
+     "max": 90329400,
+     "min": 25506800,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_next_ns": {
+     "max": 96590500,
+     "min": 27797200,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "admission_from_prepare_ns": {
+     "max": 92092600,
+     "min": 26513200,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "commit_ns": {
+     "max": 101667100,
+     "min": 31116200,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "issued_ns": {
+     "max": 67949500,
+     "min": 22358700,
+     "under_250ms": [
+      320,
+      320
+     ]
+    },
+    "service_age_ns": {
+     "max": 60617643,
+     "min": 12061948,
+     "under_250ms": [
+      320,
+      320
+     ]
+    }
+   }
+  },
+  "limit_ns": 250000000,
+  "marks": {
+   "ack_ns": "coordinator: from sending 'next' to the arrival of the recipient confirmation of 'accept' (delivery, message 16)",
+   "admission_from_next_ns": "coordinator: from sending 'next' to the admission decision (issued.jsonl 'at')",
+   "admission_from_prepare_ns": "coordinator: from sending 'prepare' to the admission decision (issued.jsonl 'at')",
+   "commit_ns": "coordinator: from sending 'next' to the arrival of the service reply to 'apply'",
+   "issued_ns": "coordinator perf_counter_ns: from sending the assignment request 'next' to the issue of the answer (issued.jsonl 'issued')",
+   "service_age_ns": "service clock: from the start of preparation to the check at apply ('age' of the apply reply)"
+  }
+ },
+ "traceability": {
+  "calls_reply_equal_to_peer_stream": [
+   22400,
+   22400
+  ],
+  "receipt_input_equal_to_service_row": [
+   6400,
+   6400
+  ],
+  "receipt_payload_equal_to_encoded_service_row": [
+   6400,
+   6400
+  ]
+ },
+ "without_with": {
+  "observable/ledger_direct": {
+   "blocks": {
+    "both": 23,
+    "lost": 0,
+    "neither": 120,
+    "unknown": 0,
+    "won": 17
+   },
+   "blocks_n": 160,
+   "different_allowed": [
+    52,
+    320
+   ],
+   "different_applied": [
+    52,
+    320
+   ],
+   "different_norm": [
+    0,
+    320
+   ],
+   "different_selected": [
+    52,
+    320
+   ],
+   "different_y": [
+    24,
+    320
+   ],
+   "extra_goal_changed": [
+    17,
+    160
+   ],
+   "extra_new": [
+    40,
+    160
+   ],
+   "extra_other_change": [
+    0,
+    160
+   ],
+   "extra_selected_changed": [
+    40,
+    160
+   ],
+   "extra_withdrawn": [
+    0,
+    160
+   ],
+   "note": "расчёт с эталонной ролью, контроллеру недоступно (plan key, link and case from truth.jsonl)",
+   "regular_failure_repaired": [
+    7,
+    160
+   ],
+   "regular_goal_changed": [
+    7,
+    160
+   ],
+   "regular_new": [
+    0,
+    160
+   ],
+   "regular_other_change": [
+    0,
+    160
+   ],
+   "regular_selected_changed": [
+    12,
+    160
+   ],
+   "regular_withdrawn": [
+    12,
+    160
+   ],
+   "wins_by_case": {
+    "both": 0,
+    "conflict": 0,
+    "flip": 2,
+    "gap": 3,
+    "missing": 4,
+    "shadow": 0,
+    "steady": 0,
+    "wrong": 8
+   },
+   "wins_by_link": {
+    "aligned": 3,
+    "missing": 6,
+    "rerouted": 8
+   }
+  },
+  "phase/ledger_phase": {
+   "blocks": {
+    "both": 23,
+    "lost": 0,
+    "neither": 120,
+    "unknown": 0,
+    "won": 17
+   },
+   "blocks_n": 160,
+   "different_allowed": [
+    52,
+    320
+   ],
+   "different_applied": [
+    52,
+    320
+   ],
+   "different_norm": [
+    0,
+    320
+   ],
+   "different_selected": [
+    52,
+    320
+   ],
+   "different_y": [
+    24,
+    320
+   ],
+   "extra_goal_changed": [
+    17,
+    160
+   ],
+   "extra_new": [
+    40,
+    160
+   ],
+   "extra_other_change": [
+    0,
+    160
+   ],
+   "extra_selected_changed": [
+    40,
+    160
+   ],
+   "extra_withdrawn": [
+    0,
+    160
+   ],
+   "note": "расчёт с эталонной ролью, контроллеру недоступно (plan key, link and case from truth.jsonl)",
+   "regular_failure_repaired": [
+    7,
+    160
+   ],
+   "regular_goal_changed": [
+    7,
+    160
+   ],
+   "regular_new": [
+    0,
+    160
+   ],
+   "regular_other_change": [
+    0,
+    160
+   ],
+   "regular_selected_changed": [
+    12,
+    160
+   ],
+   "regular_withdrawn": [
+    12,
+    160
+   ],
+   "wins_by_case": {
+    "both": 0,
+    "conflict": 0,
+    "flip": 2,
+    "gap": 3,
+    "missing": 4,
+    "shadow": 0,
+    "steady": 0,
+    "wrong": 8
+   },
+   "wins_by_link": {
+    "aligned": 3,
+    "missing": 6,
+    "rerouted": 8
+   }
+  }
+ }
+}

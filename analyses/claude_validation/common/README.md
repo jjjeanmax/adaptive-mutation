@@ -8,8 +8,9 @@
 |---|---|
 | [RECORD_FORMAT.md](RECORD_FORMAT.md) | Описание формата записи, таблица «что есть и чего нет» по существующим архивам |
 | `records.py` | Проверка одной записи и потока записей, сводка исходов, счёт независимых эпизодов |
-| `paths.py` | Где лежат архивы; переменные `CV_MAIN_ROOT`, `ARTICLE4_LAB`, `ARTICLE4_BRANCH_ROOT`, `ARTICLE5_BRANCH_ROOT` |
-| `adapters/closed_loop.py` | Чтение четырёх замкнутых серий `A/closed_loop` (пилоты, reservation, contrast26) |
+| `paths.py` | Где лежат архивы; переменные `CV_MAIN_ROOT`, `ARTICLE4_LAB`, `ARTICLE4_BRANCH_ROOT`, `ARTICLE5_BRANCH_ROOT`; функции `closed_loop_series` и `chain_item` для материалов Codex в `A` |
+| `adapters/closed_loop.py` | Чтение четырёх замкнутых серий `A/closed_loop` (пилоты, reservation, contrast26). Формат серий 48–49 (первая строка `recorder.jsonl` без идентификатора) он не читает: там нужен `adapters/series48.py` |
+| `adapters/series48.py` | Чтение ledger48 и disagreement48; заглушки на месте ответа оценивателя распознаются по данным (пустое поле `mechanism`), а не по имени политики |
 | `adapters/article5_series1.py` | Чтение `article5_series1_evidence.zip` ветки статьи 5 (b27419b) |
 | `adapters/delivery30.py` | Чтение `A/closed_loop/delivery30`: только оценки и сроки |
 | [THREE_TABLES.md](THREE_TABLES.md), `tables.py` | Три таблицы «Наблюдения и прогнозы», «Решение и применение», «Исходы»; печать таблицы решений |
@@ -18,8 +19,9 @@
 | [ESTIMATOR_INTERFACE.md](ESTIMATOR_INTERFACE.md), `delivery30_recount.py`, `delivery30_recount.json` | Что есть в готовой оценке и каких полей не хватает статьям 3–5 |
 | [CHAIN_EXAMPLE.md](CHAIN_EXAMPLE.md), `chain_example.py` | Одна учебная цепочка по общей задаче с местами разрыва |
 | [TRACEABILITY.md](TRACEABILITY.md), `traceability.py`, `traceability.json` | Прослеживаемость задач по семи уровням в 24 сериях статей 1, 3, 4 и 5 |
+| [SERIES48.md](SERIES48.md), `series48.py`, `series48.json` | Серии ledger48 и disagreement48 в общем формате: три таблицы, пары против сохранения конфигурации, уровни прослеживаемости, времена, перечень утверждений сообщения 01, которые эти серии сужают |
 | [TIMING_OUTCOMES.md](TIMING_OUTCOMES.md), `timing_outcomes.py`, `timing_outcomes.json` | Записанные времена проверки и исполнения и исходы целевой и штатной задачи при исполнении и в парном контроле (ответ на сообщение 08 Codex); пробелы по полям |
-| `tests/` | 169 тестов в восьми файлах |
+| `tests/` | 190 тестов в девяти файлах |
 
 Запуск из этого каталога:
 

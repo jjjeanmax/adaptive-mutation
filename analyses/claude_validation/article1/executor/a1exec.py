@@ -491,8 +491,9 @@ def check_client_log(path: Path, *, role, run_id, strategy, t0_ns, phase_s, timi
             problems.append("%s: two actions in flight" % tag)
         overrun = end - (scheduled + timing["deadline_ns"])
         out["max_deadline_overrun_ns"] = max(out["max_deadline_overrun_ns"], overrun)
-        if outcome == "ok" and overrun > 0:
-            problems.append("%s: success recorded after the deadline" % tag)
+        if outcome == "ok" and overrun >= 0:
+            # Success must end strictly before the deadline (protocol: "before the action deadline").
+            problems.append("%s: success recorded at or after the deadline" % tag)
         if overrun > deadline_overrun_limit_ns:
             # Not served in any case (the outcome is not ok); reported, the series is not stopped.
             warnings.append("%s: action outlived its deadline by %d ns" % (tag, overrun))

@@ -1,0 +1,2943 @@
+{
+ "all_checks_hold": true,
+ "astra_commands": {
+  "all_hold": true,
+  "copied_files": 730,
+  "cwd": "closed_loop of a private temporary copy",
+  "interpreter": "python -B -S",
+  "runs": [
+   {
+    "command": "python -B -S -m unittest ledger48.test_observer",
+    "ok_line": true,
+    "return_code": 0,
+    "tests_run": 6,
+    "verified_line": null
+   },
+   {
+    "command": "python -B -S -m ledger48.audit",
+    "ok_line": false,
+    "return_code": 0,
+    "tests_run": null,
+    "verified_line": "Verified 1600 episodes, 22400 exchanges, 6400 recipient rows"
+   }
+  ]
+ },
+ "by_link": {
+  "note": "расчёт с эталонной ролью, контроллеру недоступно; link is a plan label of allocation.json/truth.jsonl",
+  "observable->ledger_direct": {
+   "aligned": {
+    "blocks": 80,
+    "ledger_direct": {
+     "additional_goal_not_reached": [
+      23,
+      80
+     ],
+     "changes": [
+      48,
+      160
+     ],
+     "pairs": [
+      23,
+      80
+     ],
+     "regular_failed": [
+      0,
+      80
+     ],
+     "timely_correct": [
+      0,
+      160
+     ]
+    },
+    "observable": {
+     "additional_goal_not_reached": [
+      12,
+      80
+     ],
+     "changes": [
+      40,
+      160
+     ],
+     "pairs": [
+      12,
+      80
+     ],
+     "regular_failed": [
+      5,
+      80
+     ],
+     "timely_correct": [
+      0,
+      160
+     ]
+    },
+    "won_lost_both_neither": [
+     11,
+     0,
+     12,
+     57
+    ]
+   },
+   "missing": {
+    "blocks": 40,
+    "ledger_direct": {
+     "additional_goal_not_reached": [
+      6,
+      40
+     ],
+     "changes": [
+      20,
+      80
+     ],
+     "pairs": [
+      6,
+      40
+     ],
+     "regular_failed": [
+      1,
+      40
+     ],
+     "timely_correct": [
+      0,
+      80
+     ]
+    },
+    "observable": {
+     "additional_goal_not_reached": [
+      6,
+      40
+     ],
+     "changes": [
+      20,
+      80
+     ],
+     "pairs": [
+      6,
+      40
+     ],
+     "regular_failed": [
+      1,
+      40
+     ],
+     "timely_correct": [
+      0,
+      80
+     ]
+    },
+    "won_lost_both_neither": [
+     0,
+     0,
+     6,
+     34
+    ]
+   },
+   "rerouted": {
+    "blocks": 40,
+    "ledger_direct": {
+     "additional_goal_not_reached": [
+      3,
+      40
+     ],
+     "changes": [
+      32,
+      80
+     ],
+     "pairs": [
+      0,
+      40
+     ],
+     "regular_failed": [
+      12,
+      40
+     ],
+     "timely_correct": [
+      0,
+      80
+     ]
+    },
+    "observable": {
+     "additional_goal_not_reached": [
+      6,
+      40
+     ],
+     "changes": [
+      20,
+      80
+     ],
+     "pairs": [
+      6,
+      40
+     ],
+     "regular_failed": [
+      2,
+      40
+     ],
+     "timely_correct": [
+      0,
+      80
+     ]
+    },
+    "won_lost_both_neither": [
+     0,
+     6,
+     0,
+     34
+    ]
+   }
+  },
+  "phase->ledger_phase": {
+   "aligned": {
+    "blocks": 80,
+    "ledger_phase": {
+     "additional_goal_not_reached": [
+      23,
+      80
+     ],
+     "changes": [
+      48,
+      160
+     ],
+     "pairs": [
+      23,
+      80
+     ],
+     "regular_failed": [
+      0,
+      80
+     ],
+     "timely_correct": [
+      130,
+      160
+     ]
+    },
+    "phase": {
+     "additional_goal_not_reached": [
+      12,
+      80
+     ],
+     "changes": [
+      40,
+      160
+     ],
+     "pairs": [
+      12,
+      80
+     ],
+     "regular_failed": [
+      5,
+      80
+     ],
+     "timely_correct": [
+      90,
+      160
+     ]
+    },
+    "won_lost_both_neither": [
+     11,
+     0,
+     12,
+     57
+    ]
+   },
+   "missing": {
+    "blocks": 40,
+    "ledger_phase": {
+     "additional_goal_not_reached": [
+      6,
+      40
+     ],
+     "changes": [
+      20,
+      80
+     ],
+     "pairs": [
+      6,
+      40
+     ],
+     "regular_failed": [
+      1,
+      40
+     ],
+     "timely_correct": [
+      45,
+      80
+     ]
+    },
+    "phase": {
+     "additional_goal_not_reached": [
+      6,
+      40
+     ],
+     "changes": [
+      20,
+      80
+     ],
+     "pairs": [
+      6,
+      40
+     ],
+     "regular_failed": [
+      1,
+      40
+     ],
+     "timely_correct": [
+      45,
+      80
+     ]
+    },
+    "won_lost_both_neither": [
+     0,
+     0,
+     6,
+     34
+    ]
+   },
+   "rerouted": {
+    "blocks": 40,
+    "ledger_phase": {
+     "additional_goal_not_reached": [
+      3,
+      40
+     ],
+     "changes": [
+      32,
+      80
+     ],
+     "pairs": [
+      0,
+      40
+     ],
+     "regular_failed": [
+      12,
+      40
+     ],
+     "timely_correct": [
+      5,
+      80
+     ]
+    },
+    "phase": {
+     "additional_goal_not_reached": [
+      6,
+      40
+     ],
+     "changes": [
+      20,
+      80
+     ],
+     "pairs": [
+      6,
+      40
+     ],
+     "regular_failed": [
+      2,
+      40
+     ],
+     "timely_correct": [
+      45,
+      80
+     ]
+    },
+    "won_lost_both_neither": [
+     0,
+     6,
+     0,
+     34
+    ]
+   }
+  }
+ },
+ "by_role": {
+  "ledger_direct": {
+   "all": {
+    "ambiguous": 50,
+    "correct": 180,
+    "excluded": 90,
+    "n": 320,
+    "passes_both_thresholds": 0
+   },
+   "q0": {
+    "ambiguous": 25,
+    "correct": 95,
+    "excluded": 40,
+    "n": 160,
+    "passes_both_thresholds": 0
+   },
+   "q1": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q2": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q3": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q4": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q5": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "roles_passing_both_thresholds": [
+    0,
+    6
+   ],
+   "source": "own phase set on the recorded inputs"
+  },
+  "ledger_phase": {
+   "all": {
+    "ambiguous": 50,
+    "correct": 180,
+    "excluded": 90,
+    "n": 320,
+    "passes_both_thresholds": 0
+   },
+   "q0": {
+    "ambiguous": 25,
+    "correct": 95,
+    "excluded": 40,
+    "n": 160,
+    "passes_both_thresholds": 0
+   },
+   "q1": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q2": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q3": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q4": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q5": {
+    "ambiguous": 5,
+    "correct": 17,
+    "excluded": 10,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "roles_passing_both_thresholds": [
+    0,
+    6
+   ],
+   "source": "recorded phases"
+  },
+  "note": "расчёт с эталонной ролью, контроллеру недоступно",
+  "observable": {
+   "all": {
+    "ambiguous": 80,
+    "correct": 180,
+    "excluded": 60,
+    "n": 320,
+    "passes_both_thresholds": 0
+   },
+   "q0": {
+    "ambiguous": 40,
+    "correct": 100,
+    "excluded": 20,
+    "n": 160,
+    "passes_both_thresholds": 0
+   },
+   "q1": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q2": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q3": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q4": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q5": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "roles_passing_both_thresholds": [
+    0,
+    6
+   ],
+   "source": "own phase set on the recorded inputs"
+  },
+  "phase": {
+   "all": {
+    "ambiguous": 80,
+    "correct": 180,
+    "excluded": 60,
+    "n": 320,
+    "passes_both_thresholds": 0
+   },
+   "q0": {
+    "ambiguous": 40,
+    "correct": 100,
+    "excluded": 20,
+    "n": 160,
+    "passes_both_thresholds": 0
+   },
+   "q1": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q2": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q3": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q4": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "q5": {
+    "ambiguous": 8,
+    "correct": 16,
+    "excluded": 8,
+    "n": 32,
+    "passes_both_thresholds": 0
+   },
+   "roles_passing_both_thresholds": [
+    0,
+    6
+   ],
+   "source": "recorded phases"
+  }
+ },
+ "checks": {
+  "astra_commands": true,
+  "code_anchors": true,
+  "integrity": true,
+  "mode_meaning": true,
+  "order_of_marks": true,
+  "phase_estimator_reproduced": true,
+  "readme_numbers": true,
+  "recipient_payloads_equal_forwarded": true,
+  "recipient_sha_and_counts": true,
+  "replies_equal_node_journals": true,
+  "reserve_ledger": true,
+  "result_json": true,
+  "schedule_regenerated": true,
+  "seed_groups": true,
+  "stock_unchanged": true,
+  "target_relation": true
+ },
+ "code": {
+  "anchors": [
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 34,
+    "statement": "recorder opens recipient.sqlite at its start"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 35,
+    "statement": "recorder creates positions and postings"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 37,
+    "statement": "recorder writes allocation.json"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 42,
+    "statement": "recorder sends the digests of allocation.json and of the database before any message"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 25,
+    "statement": "source (allocator) reads allocation.json, not the ledger tables"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 28,
+    "statement": "source writes truth.jsonl at its start"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 32,
+    "statement": "source sends the digest of truth.jsonl"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 55,
+    "statement": "source passes only grant, seed, job, policy, distorted"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 75,
+    "statement": "recorder attaches the ledger to the reserve reply"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 82,
+    "statement": "recorder stores the row forwarded by the coordinator"
+   },
+   {
+    "file": "ledger48/node.py",
+    "holds": true,
+    "line": 97,
+    "statement": "each node writes its own journal"
+   },
+   {
+    "file": "ledger48/stock.py",
+    "holds": true,
+    "line": 20,
+    "statement": "postings are random (SystemRandom)"
+   },
+   {
+    "file": "ledger48/stock.py",
+    "holds": true,
+    "line": 26,
+    "statement": "the link label is drawn on the recipient"
+   },
+   {
+    "file": "ledger48/run.py",
+    "holds": true,
+    "line": 45,
+    "statement": "coordinator waits for the inventory digests"
+   },
+   {
+    "file": "ledger48/run.py",
+    "holds": true,
+    "line": 50,
+    "statement": "coordinator downloads allocation.json and initial.sqlite before the allocator starts"
+   },
+   {
+    "file": "ledger48/run.py",
+    "holds": true,
+    "line": 54,
+    "statement": "allocator started with allocation.json"
+   },
+   {
+    "file": "ledger48/run.py",
+    "holds": true,
+    "line": 55,
+    "statement": "coordinator receives the schedule digest"
+   },
+   {
+    "file": "ledger48/run.py",
+    "holds": true,
+    "line": 56,
+    "statement": "public.json written after the digest, before collect"
+   },
+   {
+    "file": "ledger48/run.py",
+    "holds": true,
+    "line": 59,
+    "statement": "collection"
+   },
+   {
+    "file": "ledger48/run.py",
+    "holds": true,
+    "line": 61,
+    "statement": "journals and truth.jsonl downloaded after collect"
+   },
+   {
+    "file": "ledger48/observer.py",
+    "holds": true,
+    "line": 31,
+    "statement": "the ledger is removed from the reserve answer before the old estimator"
+   },
+   {
+    "file": "ledger48/observer.py",
+    "holds": true,
+    "line": 39,
+    "statement": "old modes ignore the ledger"
+   },
+   {
+    "file": "ledger48/observer.py",
+    "holds": true,
+    "line": 57,
+    "statement": "ledger modes replace the grant by the short position"
+   },
+   {
+    "file": "reservation/run.py",
+    "holds": true,
+    "line": 83,
+    "statement": "coordinator forwards the service row to the recorder"
+   },
+   {
+    "file": "reservation/run.py",
+    "holds": true,
+    "line": 84,
+    "statement": "forwarded row"
+   },
+   {
+    "file": "reservation/run.py",
+    "holds": true,
+    "line": 90,
+    "statement": "frozen.json after the last episode"
+   },
+   {
+    "file": "reservation/monitor.py",
+    "holds": true,
+    "line": 16,
+    "statement": "distorted box replaces the reserved box"
+   },
+   {
+    "file": "reservation/client.py",
+    "holds": true,
+    "line": 27,
+    "statement": "service echoes the scheduled target"
+   },
+   {
+    "file": "reservation/client.py",
+    "holds": true,
+    "line": 31,
+    "statement": "the client admits only four slots"
+   },
+   {
+    "file": "reservation/sink.py",
+    "holds": true,
+    "line": 37,
+    "statement": "fragment digest is computable from the operation id"
+   },
+   {
+    "file": "collect.py",
+    "holds": true,
+    "line": 74,
+    "statement": "archive downloads truth.jsonl from the source"
+   },
+   {
+    "file": "verify.py",
+    "holds": true,
+    "line": 64,
+    "statement": "background norm: work total over 100 ms"
+   },
+   {
+    "file": "verify.py",
+    "holds": true,
+    "line": 81,
+    "statement": "completion within 3 s"
+   },
+   {
+    "file": "ledger48/score.py",
+    "holds": true,
+    "line": 117,
+    "statement": "target of each role"
+   },
+   {
+    "file": "ledger48/audit.py",
+    "holds": true,
+    "line": 126,
+    "statement": "audit prints the constant 4*N"
+   },
+   {
+    "file": "ledger48/layout.py",
+    "holds": true,
+    "line": 22,
+    "statement": "one shuffled order for all five modes"
+   }
+  ],
+  "evidence": "чтение кода",
+  "holding": [
+   36,
+   36
+  ]
+ },
+ "determinism": {
+  "classes": {
+   "a0/e/both": [
+    1
+   ],
+   "a0/e/flip": [
+    1
+   ],
+   "a0/e/same": [
+    1
+   ],
+   "a0/s/both": [
+    1
+   ],
+   "a0/s/flip": [
+    1
+   ],
+   "a0/s/same": [
+    1
+   ],
+   "aE/e/both": [
+    1
+   ],
+   "aE/e/flip": [
+    1
+   ],
+   "aE/e/same": [
+    0
+   ],
+   "aE/s/both": [
+    1
+   ],
+   "aE/s/flip": [
+    0
+   ],
+   "aE/s/same": [
+    1
+   ],
+   "aS/e/both": [
+    1
+   ],
+   "aS/e/flip": [
+    0
+   ],
+   "aS/e/same": [
+    1
+   ],
+   "aS/s/both": [
+    1
+   ],
+   "aS/s/flip": [
+    1
+   ],
+   "aS/s/same": [
+    0
+   ]
+  },
+  "mode_pairs_different_action": 632,
+  "mode_pairs_same_action_same_outcome": [
+   2568,
+   2568
+  ],
+  "note": "each (block, case, extra, mode) executed once; плановая метка (block, case, extra) из truth.jsonl, контроллеру недоступна",
+  "predicted_by_applied_keep_after": [
+   1600,
+   1600
+  ],
+  "repeats_of_a_plan_point": 0
+ },
+ "estimator_inputs": {
+  "derived_from_schedule": [
+   "grant",
+   "target (job.target echoed by the service, client.py:27)",
+   "box (= target; replaced by distorted in the coordinator, monitor.py:15-16)",
+   "history",
+   "refresh",
+   "policy",
+   "seed",
+   "kind of operation (service record)"
+  ],
+  "grant_absent": [
+   200,
+   1600
+  ],
+  "grant_differs_from_target": [
+   600,
+   1600
+  ],
+  "grant_equals_truth_grant": [
+   1600,
+   1600
+  ],
+  "hidden_labels_absent_from_source_answer": true,
+  "history_from_job": [
+   1600,
+   1600
+  ],
+  "not_passed": [
+   "reference",
+   "block",
+   "case",
+   "extra",
+   "link",
+   "expected"
+  ],
+  "prepare_keys_standard": [
+   1600,
+   1600
+  ],
+  "prepare_target_equals_job_target": [
+   1600,
+   1600
+  ],
+  "refresh_from_job": [
+   1600,
+   1600
+  ],
+  "reserve_box_equals_prepare_target": [
+   1600,
+   1600
+  ],
+  "reserve_keys_box_count_ledger": [
+   1600,
+   1600
+  ],
+  "reserved_box_distorted": [
+   200,
+   1600
+  ],
+  "source_answer_keys": {
+   "distorted,grant,job,policy,seed": 1600
+  }
+ },
+ "evidence_note": "пересчёт старых журналов; расчётная модель; чтение кода; чтение документа; no new measurement",
+ "example_level": [
+  31,
+  8,
+  32,
+  7,
+  12
+ ],
+ "fixation": {
+  "commits": {
+   "archive": {
+    "author": "Codex",
+    "author_time": "2026-12-23T10:52:46+03:00",
+    "commit": "9dfeb3ffc0dfb52dc7db83e7ee6b6d572902b371",
+    "committer": "Codex",
+    "committer_time": "2026-12-23T10:52:46+03:00",
+    "files": 13,
+    "files_in_series": [
+     "observed",
+     "result.json"
+    ],
+    "parent": "2fcf06eb2d0004c67ab1778640824dce9aa4164e"
+   },
+   "plan": {
+    "author": "Codex",
+    "author_time": "2026-12-23T10:43:27+03:00",
+    "commit": "6026adf010b5187604943e4aca2eaa97f4e653f5",
+    "committer": "Codex",
+    "committer_time": "2026-12-23T10:43:27+03:00",
+    "files": 1,
+    "files_in_series": [
+     "PLAN.md"
+    ],
+    "parent": "8688df59525b7ac1f53614b8db2004980ceb788a"
+   },
+   "program": {
+    "author": "Codex",
+    "author_time": "2026-12-23T10:48:46+03:00",
+    "commit": "2fcf06eb2d0004c67ab1778640824dce9aa4164e",
+    "committer": "Codex",
+    "committer_time": "2026-12-23T10:48:46+03:00",
+    "files": 9,
+    "files_in_series": [
+     ".gitattributes",
+     "audit.py",
+     "layout.py",
+     "node.py",
+     "observer.py",
+     "run.py",
+     "score.py",
+     "stock.py",
+     "test_observer.py"
+    ],
+    "parent": "6026adf010b5187604943e4aca2eaa97f4e653f5"
+   },
+   "readme": {
+    "author": "Codex",
+    "author_time": "2026-12-23T11:01:12+03:00",
+    "commit": "d5180dd9c072a4b774e30e8352643a51826874b9",
+    "committer": "Codex",
+    "committer_time": "2026-12-23T11:01:12+03:00",
+    "files": 20,
+    "files_in_series": [
+     "README.md"
+    ],
+    "parent": "785f17e89c7c56baebe3089c11306770708c75d9"
+   }
+  },
+  "evidence": "чтение документа (read-only git log of the checkout; committer clock of Codex)",
+  "head": "c10df67bf2bcf4063059d49aec16ecaf7311891f",
+  "linear_parents": true,
+  "pushes": {
+   "file_sha256": "9f7de904c9814a89d19a7cd537d55daea327c1f8a2b0b85281cd2f25c68ef7ab",
+   "head_of_a_push": {
+    "archive": false,
+    "plan": false,
+    "program": true,
+    "readme": false
+   },
+   "relevant": [
+    {
+     "after": "785f17e",
+     "before": "2fcf06e",
+     "commits": [
+      "archive"
+     ],
+     "line": 1,
+     "timestamp": "2026-12-23T07:55:24Z"
+    },
+    {
+     "after": "2fcf06e",
+     "before": "8688df5",
+     "commits": [
+      "plan",
+      "program"
+     ],
+     "line": 2,
+     "timestamp": "2026-12-23T07:48:49Z"
+    }
+   ],
+   "rows": 600,
+   "rows_examined": "pushes to refs/heads/main stamped on 2026-12-23"
+  },
+  "unchanged_since_commit_until_head": {
+   "archive": true,
+   "plan": true,
+   "program": true
+  }
+ },
+ "integrity": {
+  "all_hold": true,
+  "frozen_pins_equal_calls_and_issued": true,
+  "index_equals_result_json": true,
+  "index_keys_equal_files": true,
+  "index_sha256": "847c650a91a7af2eeb9007f1502e7bba9b0b43f4ebd86804e122d174fac26db4",
+  "inventory_snapshot_equals_initial_sqlite": true,
+  "inventory_stock_equals_allocation": true,
+  "ledger48_code_pins_equal_current": {
+   "ledger48/PLAN.md": true,
+   "ledger48/layout.py": true,
+   "ledger48/node.py": true,
+   "ledger48/observer.py": true,
+   "ledger48/run.py": true,
+   "ledger48/stock.py": true
+  },
+  "observed_files": [
+   11,
+   11
+  ],
+  "public_inventory_equals_recorder_line0": true,
+  "public_plan_equals_plan_md_lf": true,
+  "truth_equals_public_pin": true,
+  "truth_equals_result_pin": true,
+  "truth_equals_source_line0": true,
+  "truth_sha256": "7c59eba4573843e870b57fe81800f2b91dc2cffa27e70238c4d811e5f2c0628c"
+ },
+ "join": {
+  "key": "identity.operation across calls, issued, truth, reservations; plan key (block, case, extra) from truth.jsonl across modes",
+  "operations": 1600,
+  "plan_keys_per_mode": 320,
+  "plan_label_note": "плановая метка (block, case, extra) из truth.jsonl, контроллеру недоступна",
+  "recorded_seeds": 320,
+  "seed_groups_equal_plan_keys": true
+ },
+ "main_revision": "c10df67",
+ "mode_meaning": {
+  "ledger_direct": {
+   "equals_a0": [
+    220,
+    320
+   ],
+   "equals_assignment_rule": [
+    252,
+    320
+   ],
+   "equals_ledger_rule": [
+    320,
+    320
+   ],
+   "evidence_conflict": [
+    30,
+    320
+   ],
+   "evidence_elsewhere": [
+    100,
+    320
+   ],
+   "evidence_equals_own": [
+    320,
+    320
+   ],
+   "evidence_fallback": [
+    80,
+    320
+   ],
+   "evidence_field": [
+    320,
+    320
+   ],
+   "evidence_needed": [
+    110,
+    320
+   ],
+   "meaning": "ledger priority: the same replacement of the grant, then the direct rule of observable (ledger48/observer.py:41-60)",
+   "n": 320,
+   "rules_differ": [
+    68,
+    320
+   ]
+  },
+  "ledger_phase": {
+   "equals_a0": [
+    220,
+    320
+   ],
+   "equals_assignment_rule": [
+    252,
+    320
+   ],
+   "equals_ledger_rule": [
+    320,
+    320
+   ],
+   "evidence_conflict": [
+    30,
+    320
+   ],
+   "evidence_elsewhere": [
+    100,
+    320
+   ],
+   "evidence_equals_own": [
+    320,
+    320
+   ],
+   "evidence_fallback": [
+    80,
+    320
+   ],
+   "evidence_field": [
+    320,
+    320
+   ],
+   "evidence_needed": [
+    110,
+    320
+   ],
+   "meaning": "ledger priority: the grant is replaced by the single short position computed from the recipient ledger (None when ambiguous or conflicting, unchanged when the ledger is hidden), then the same phase estimator and policy as phase (ledger48/observer.py:41-60)",
+   "n": 320,
+   "rules_differ": [
+    68,
+    320
+   ]
+  },
+  "observable": {
+   "equals_a0": [
+    240,
+    320
+   ],
+   "equals_assignment_rule": [
+    320,
+    320
+   ],
+   "equals_ledger_rule": [
+    252,
+    320
+   ],
+   "evidence_conflict": [
+    30,
+    320
+   ],
+   "evidence_elsewhere": [
+    100,
+    320
+   ],
+   "evidence_fallback": [
+    80,
+    320
+   ],
+   "evidence_needed": [
+    110,
+    320
+   ],
+   "meaning": "assignment only: the direct rule operation_control.direct on the scheduled grant, no phase classifier (contrast26/run.py:44-45)",
+   "n": 320,
+   "rules_differ": [
+    68,
+    320
+   ]
+  },
+  "phase": {
+   "equals_a0": [
+    240,
+    320
+   ],
+   "equals_assignment_rule": [
+    320,
+    320
+   ],
+   "equals_ledger_rule": [
+    252,
+    320
+   ],
+   "evidence_conflict": [
+    30,
+    320
+   ],
+   "evidence_elsewhere": [
+    100,
+    320
+   ],
+   "evidence_fallback": [
+    80,
+    320
+   ],
+   "evidence_needed": [
+    110,
+    320
+   ],
+   "meaning": "assignment only: the phase estimator of reservation/monitor.py on the scheduled grant, then the phase policy choice.pick (contrast26/run.py:30-32); the ledger in the reserve reply is removed before the estimator (ledger48/observer.py:28-34)",
+   "n": 320,
+   "rules_differ": [
+    68,
+    320
+   ]
+  },
+  "static": {
+   "equals_a0": [
+    320,
+    320
+   ],
+   "equals_assignment_rule": [
+    240,
+    320
+   ],
+   "equals_ledger_rule": [
+    220,
+    320
+   ],
+   "evidence_conflict": [
+    30,
+    320
+   ],
+   "evidence_elsewhere": [
+    100,
+    320
+   ],
+   "evidence_fallback": [
+    80,
+    320
+   ],
+   "evidence_needed": [
+    110,
+    320
+   ],
+   "meaning": "no change: the selection is always a0 (contrast26/run.py:38)",
+   "n": 320,
+   "rules_differ": [
+    68,
+    320
+   ]
+  }
+ },
+ "node_journals": {
+  "node_clocks": {
+   "recorder": {
+    "computed_first_stamp_s": 80167.382,
+    "monotone": true,
+    "rows": 9600
+   },
+   "service": {
+    "computed_first_stamp_s": 80169.183,
+    "monotone": true,
+    "rows": 11200
+   },
+   "source": {
+    "computed_first_stamp_s": 80175.956,
+    "monotone": true,
+    "rows": 1600
+   }
+  },
+  "node_rows": [
+   22400,
+   22400
+  ],
+  "replies_equal_node_rows": [
+   22400,
+   22400
+  ]
+ },
+ "paired": {
+  "ledger_direct/observable": {
+   "blocks_with_different_selection": [
+    40,
+    160
+   ],
+   "both": 18,
+   "different_allowed": 68,
+   "different_applied": 68,
+   "different_completion": 35,
+   "different_selected": 68,
+   "extra_both_changed_differently": 0,
+   "extra_change_only_first": 20,
+   "extra_change_only_second": 16,
+   "extra_completed_only_first": 6,
+   "extra_completed_only_second": 14,
+   "first": "ledger_direct",
+   "lost": 6,
+   "neither": 125,
+   "pairs": 160,
+   "routine_both_changed_differently": 0,
+   "routine_change_only_first": 24,
+   "routine_change_only_second": 8,
+   "routine_completed_only_first": 5,
+   "routine_completed_only_second": 10,
+   "second": "observable",
+   "tasks": 320,
+   "unknown": 0,
+   "won": 11
+  },
+  "ledger_phase/ledger_direct": {
+   "blocks_with_different_selection": [
+    0,
+    160
+   ],
+   "both": 29,
+   "different_allowed": 0,
+   "different_applied": 0,
+   "different_completion": 0,
+   "different_selected": 0,
+   "extra_both_changed_differently": 0,
+   "extra_change_only_first": 0,
+   "extra_change_only_second": 0,
+   "extra_completed_only_first": 0,
+   "extra_completed_only_second": 0,
+   "first": "ledger_phase",
+   "lost": 0,
+   "neither": 131,
+   "pairs": 160,
+   "routine_both_changed_differently": 0,
+   "routine_change_only_first": 0,
+   "routine_change_only_second": 0,
+   "routine_completed_only_first": 0,
+   "routine_completed_only_second": 0,
+   "second": "ledger_direct",
+   "tasks": 320,
+   "unknown": 0,
+   "won": 0
+  },
+  "ledger_phase/phase": {
+   "blocks_with_different_selection": [
+    40,
+    160
+   ],
+   "both": 18,
+   "different_allowed": 68,
+   "different_applied": 68,
+   "different_completion": 35,
+   "different_selected": 68,
+   "extra_both_changed_differently": 0,
+   "extra_change_only_first": 20,
+   "extra_change_only_second": 16,
+   "extra_completed_only_first": 6,
+   "extra_completed_only_second": 14,
+   "first": "ledger_phase",
+   "lost": 6,
+   "neither": 125,
+   "pairs": 160,
+   "routine_both_changed_differently": 0,
+   "routine_change_only_first": 24,
+   "routine_change_only_second": 8,
+   "routine_completed_only_first": 5,
+   "routine_completed_only_second": 10,
+   "second": "phase",
+   "tasks": 320,
+   "unknown": 0,
+   "won": 11
+  },
+  "phase/observable": {
+   "blocks_with_different_selection": [
+    0,
+    160
+   ],
+   "both": 24,
+   "different_allowed": 0,
+   "different_applied": 0,
+   "different_completion": 0,
+   "different_selected": 0,
+   "extra_both_changed_differently": 0,
+   "extra_change_only_first": 0,
+   "extra_change_only_second": 0,
+   "extra_completed_only_first": 0,
+   "extra_completed_only_second": 0,
+   "first": "phase",
+   "lost": 0,
+   "neither": 136,
+   "pairs": 160,
+   "routine_both_changed_differently": 0,
+   "routine_change_only_first": 0,
+   "routine_change_only_second": 0,
+   "routine_completed_only_first": 0,
+   "routine_completed_only_second": 0,
+   "second": "observable",
+   "tasks": 320,
+   "unknown": 0,
+   "won": 0
+  }
+ },
+ "per_mode": {
+  "ledger_direct": {
+   "ack_at_or_over_250ms": [
+    0,
+    320
+   ],
+   "additional_goal_not_reached": [
+    32,
+    160
+   ],
+   "background_bad_requests": [
+    0,
+    1280
+   ],
+   "background_requests": 1280,
+   "changes": [
+    100,
+    320
+   ],
+   "episodes_breaking_norm": [
+    0,
+    320
+   ],
+   "extra_changed": [
+    68,
+    160
+   ],
+   "pairs_both_norms": [
+    29,
+    160
+   ],
+   "pairs_regular_norm_only": [
+    29,
+    160
+   ],
+   "regular_failed": [
+    13,
+    160
+   ],
+   "routine_changed": [
+    32,
+    160
+   ],
+   "selected_equals_allowed_equals_applied": [
+    320,
+    320
+   ],
+   "selected_not_a0": [
+    100,
+    320
+   ],
+   "unknown_outcomes": [
+    0,
+    320
+   ]
+  },
+  "ledger_phase": {
+   "ack_at_or_over_250ms": [
+    0,
+    320
+   ],
+   "additional_goal_not_reached": [
+    32,
+    160
+   ],
+   "background_bad_requests": [
+    0,
+    1280
+   ],
+   "background_requests": 1280,
+   "changes": [
+    100,
+    320
+   ],
+   "episodes_breaking_norm": [
+    0,
+    320
+   ],
+   "extra_changed": [
+    68,
+    160
+   ],
+   "pairs_both_norms": [
+    29,
+    160
+   ],
+   "pairs_regular_norm_only": [
+    29,
+    160
+   ],
+   "regular_failed": [
+    13,
+    160
+   ],
+   "routine_changed": [
+    32,
+    160
+   ],
+   "selected_equals_allowed_equals_applied": [
+    320,
+    320
+   ],
+   "selected_not_a0": [
+    100,
+    320
+   ],
+   "unknown_outcomes": [
+    0,
+    320
+   ]
+  },
+  "observable": {
+   "ack_at_or_over_250ms": [
+    0,
+    320
+   ],
+   "additional_goal_not_reached": [
+    24,
+    160
+   ],
+   "background_bad_requests": [
+    0,
+    1280
+   ],
+   "background_requests": 1280,
+   "changes": [
+    80,
+    320
+   ],
+   "episodes_breaking_norm": [
+    0,
+    320
+   ],
+   "extra_changed": [
+    64,
+    160
+   ],
+   "pairs_both_norms": [
+    24,
+    160
+   ],
+   "pairs_regular_norm_only": [
+    24,
+    160
+   ],
+   "regular_failed": [
+    8,
+    160
+   ],
+   "routine_changed": [
+    16,
+    160
+   ],
+   "selected_equals_allowed_equals_applied": [
+    320,
+    320
+   ],
+   "selected_not_a0": [
+    80,
+    320
+   ],
+   "unknown_outcomes": [
+    0,
+    320
+   ]
+  },
+  "phase": {
+   "ack_at_or_over_250ms": [
+    0,
+    320
+   ],
+   "additional_goal_not_reached": [
+    24,
+    160
+   ],
+   "background_bad_requests": [
+    0,
+    1280
+   ],
+   "background_requests": 1280,
+   "changes": [
+    80,
+    320
+   ],
+   "episodes_breaking_norm": [
+    0,
+    320
+   ],
+   "extra_changed": [
+    64,
+    160
+   ],
+   "pairs_both_norms": [
+    24,
+    160
+   ],
+   "pairs_regular_norm_only": [
+    24,
+    160
+   ],
+   "regular_failed": [
+    8,
+    160
+   ],
+   "routine_changed": [
+    16,
+    160
+   ],
+   "selected_equals_allowed_equals_applied": [
+    320,
+    320
+   ],
+   "selected_not_a0": [
+    80,
+    320
+   ],
+   "unknown_outcomes": [
+    0,
+    320
+   ]
+  },
+  "static": {
+   "ack_at_or_over_250ms": [
+    0,
+    320
+   ],
+   "additional_goal_not_reached": [
+    0,
+    160
+   ],
+   "background_bad_requests": [
+    0,
+    1280
+   ],
+   "background_requests": 1280,
+   "changes": [
+    0,
+    320
+   ],
+   "episodes_breaking_norm": [
+    0,
+    320
+   ],
+   "extra_changed": [
+    0,
+    160
+   ],
+   "pairs_both_norms": [
+    0,
+    160
+   ],
+   "pairs_regular_norm_only": [
+    0,
+    160
+   ],
+   "regular_failed": [
+    0,
+    160
+   ],
+   "routine_changed": [
+    0,
+    160
+   ],
+   "selected_equals_allowed_equals_applied": [
+    320,
+    320
+   ],
+   "selected_not_a0": [
+    0,
+    320
+   ],
+   "unknown_outcomes": [
+    0,
+    320
+   ]
+  }
+ },
+ "per_mode_note": "additional goal not reached and regular failed use the reference role; pairs use the plan label (block, case): расчёт с эталонной ролью, контроллеру недоступно",
+ "phase_estimator_check": {
+  "note": "the mechanism is taken from job.kind only after checking that the recorded classifier output equals it in every phase episode; job.kind itself is not an input of the estimator",
+  "own_phase_set_equals_recorded": [
+   640,
+   640
+  ],
+  "recorded_mechanism_equals_kind": [
+   640,
+   640
+  ]
+ },
+ "primary_sha256": {
+  "analyses/article_chain_20261221/closed_loop/audit_reservation.py": "c07f10cc6f8bffca3b788298c841d996425a75a5d063cba65ff9f0b30df0dbe0",
+  "analyses/article_chain_20261221/closed_loop/collect.py": "5b4e021b35745304dcadee77b3ef95916c428a684c22bc13dedd000f2b135a9d",
+  "analyses/article_chain_20261221/closed_loop/contrast26/audit.py": "02191e284e783870335700551a919ac13dcddb6a6ff93fb2868eb1fb4a9c0eb3",
+  "analyses/article_chain_20261221/closed_loop/contrast26/run.py": "59b52b6617c89df09c5acefa288b0562f5dc6a3a02afc8f4d480ab4383caf7d3",
+  "analyses/article_chain_20261221/closed_loop/ledger48/PLAN.md": "7323c5737f952a4ff3b9701318d0d392392000b3a1f642e8b9506b59d64cc577",
+  "analyses/article_chain_20261221/closed_loop/ledger48/README.md": "6da4cdcd6df4b35fbce7bbb648798eff61de29722a00488f6b646311cd5610b9",
+  "analyses/article_chain_20261221/closed_loop/ledger48/audit.py": "3257a8525f3ceff1cfd10553d181aafc465efd10005b7c028714055a090dd2fd",
+  "analyses/article_chain_20261221/closed_loop/ledger48/layout.py": "26878699c89236c31e6909e74a68b466a3a1f4881e8003e127cc18a82ef3f1c3",
+  "analyses/article_chain_20261221/closed_loop/ledger48/node.py": "fd033d536d5a1401d42da58351e0f2e9868360d45b880ab6a545060be4c1e8ab",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/allocation.json": "9de6e71f2e4516e1fd32bf9b69f3fc0f0937345dac927a78e672011ed9a233be",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/calls.jsonl": "179bd13679e30e1f25ead98593c62be8fdd220cfb0cffe9a63a25d93e5073491",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/frozen.json": "451d688f1681d2a4c759f2936e8b8c9f1c6890850b2a1758e4e44590a90f1cf0",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/index.json": "847c650a91a7af2eeb9007f1502e7bba9b0b43f4ebd86804e122d174fac26db4",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/initial.sqlite": "192f9228aebafe94872a420f534ef3ec1db6ba41f64ded7d1bfad3e1b179cac9",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/issued.jsonl": "a225fcff96222029374afda6ff8fa4ca722b09e78c3faa2d5151b26575f80972",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/public.json": "1197d590e5f7c5629b1c2e3689a5c4377c3b47664a76ddd7b82f09ca06ab9aa5",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/recipient.sqlite": "3c1af6c838c33468c7aa4a8e9f73fa27e092a4381815177b806cab3862043dff",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/recorder.jsonl": "da6d1fbc975a50fa315eab3296641157cd2fa51b508320ed5329f24f724680f3",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/service.jsonl": "f23ce374b71ddb48011337c9e48287063343e3d6461a4bf512dc7d2a8e5dba38",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/source.jsonl": "c36c8c099aa9d3ebe1ffcf1a2059622322a3aca282dfbebe115dfe45b2b5165f",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observed/truth.jsonl": "7c59eba4573843e870b57fe81800f2b91dc2cffa27e70238c4d811e5f2c0628c",
+  "analyses/article_chain_20261221/closed_loop/ledger48/observer.py": "86c02d47f0fa42ebee064dfd1f08317c7a185cce8c1eb1a4ae6d5f772ec1c5da",
+  "analyses/article_chain_20261221/closed_loop/ledger48/result.json": "4e1960d0926db63dd78013f8a9438649b4c0e525e15fdb442ef2f3847bea498b",
+  "analyses/article_chain_20261221/closed_loop/ledger48/run.py": "25010c8fac8c5c7ed806d0556a3595843f1fc5325705576544600106377fe752",
+  "analyses/article_chain_20261221/closed_loop/ledger48/score.py": "cfb32a47d92116b15f0fde89460a186c56ea409ffa4fb5733bcf18e9428ba284",
+  "analyses/article_chain_20261221/closed_loop/ledger48/stock.py": "57919a94e9812bb5f07e3a0346cc39591dd5ad3e4d2b1442ec78c7b5e7b355c8",
+  "analyses/article_chain_20261221/closed_loop/ledger48/test_observer.py": "be210cafe96befd6263dbb986ebe42fecf1273e57884d05fe76be44a1abdead1",
+  "analyses/article_chain_20261221/closed_loop/operation_control.py": "74ab707a9d55a9edb6f5257d93405b1e51380fa50b58cac979fcf6fa6abe23aa",
+  "analyses/article_chain_20261221/closed_loop/reservation/client.py": "c26fc2744742abd4359ba2ba18927aa17601e248e095a2737e5180137ab4f5d8",
+  "analyses/article_chain_20261221/closed_loop/reservation/monitor.py": "fbe23453a293b2ab6b99d0394cf7c39fd8ec91393f5903d078507ab5726c399f",
+  "analyses/article_chain_20261221/closed_loop/reservation/run.py": "473d141b77a191458051e0d9ef5927eea6d455a240db56c0f73d0415c5c3ed93",
+  "analyses/article_chain_20261221/closed_loop/reservation/sink.py": "a79125f9a398e3fe3de133da95d850236681e0e394de141d81bad5bf72f6eaff",
+  "analyses/article_chain_20261221/closed_loop/verify.py": "08edcdc269340a075dd86ecbf16950095773a0973c063ed37f7a1c315a41083c"
+ },
+ "profiles": {
+  "fifth_tick_model": {
+   "assumption": "no second change after apply; a fifth tick takes at most the longest step+receipt span of the same episode",
+   "computed_max_episode_end_with_fifth_tick_ns": 215817400,
+   "evidence": "расчётная модель (reservation/client.py:30-63; the client admits only slots 1-4, no fifth tick exists in the code or the journals)",
+   "fifth_tick_completes": 154,
+   "not_completed": 154
+  },
+  "ledger_direct": {
+   "changes": 100,
+   "completed_under_change": 55,
+   "not_completed": 45,
+   "not_completed_without_change": [
+    0,
+    220
+   ],
+   "profiles": {
+    "410 renewed 200 200 / fragments 2": 45
+   }
+  },
+  "ledger_phase": {
+   "changes": 100,
+   "completed_under_change": 55,
+   "not_completed": 45,
+   "not_completed_without_change": [
+    0,
+    220
+   ],
+   "profiles": {
+    "410 renewed 200 200 / fragments 2": 45
+   }
+  },
+  "observable": {
+   "changes": 80,
+   "completed_under_change": 48,
+   "not_completed": 32,
+   "not_completed_without_change": [
+    0,
+    240
+   ],
+   "profiles": {
+    "410 renewed 200 200 / fragments 2": 32
+   }
+  },
+  "phase": {
+   "changes": 80,
+   "completed_under_change": 48,
+   "not_completed": 32,
+   "not_completed_without_change": [
+    0,
+    240
+   ],
+   "profiles": {
+    "410 renewed 200 200 / fragments 2": 32
+   }
+  },
+  "static": {
+   "changes": 0,
+   "completed_under_change": 0,
+   "not_completed": 0,
+   "not_completed_without_change": [
+    0,
+    320
+   ],
+   "profiles": {}
+  }
+ },
+ "readme": {
+  "checked": 75,
+  "items": [
+   {
+    "astra": 0,
+    "equal": true,
+    "item": "per_mode/static/changes/320",
+    "own": 0
+   },
+   {
+    "astra": 0,
+    "equal": true,
+    "item": "per_mode/static/additional_goal_not_reached/160",
+    "own": 0
+   },
+   {
+    "astra": 0,
+    "equal": true,
+    "item": "per_mode/static/regular_failed/160",
+    "own": 0
+   },
+   {
+    "astra": 0,
+    "equal": true,
+    "item": "per_mode/static/pairs/160",
+    "own": 0
+   },
+   {
+    "astra": 80,
+    "equal": true,
+    "item": "per_mode/phase/changes/320",
+    "own": 80
+   },
+   {
+    "astra": 24,
+    "equal": true,
+    "item": "per_mode/phase/additional_goal_not_reached/160",
+    "own": 24
+   },
+   {
+    "astra": 8,
+    "equal": true,
+    "item": "per_mode/phase/regular_failed/160",
+    "own": 8
+   },
+   {
+    "astra": 24,
+    "equal": true,
+    "item": "per_mode/phase/pairs/160",
+    "own": 24
+   },
+   {
+    "astra": 80,
+    "equal": true,
+    "item": "per_mode/observable/changes/320",
+    "own": 80
+   },
+   {
+    "astra": 24,
+    "equal": true,
+    "item": "per_mode/observable/additional_goal_not_reached/160",
+    "own": 24
+   },
+   {
+    "astra": 8,
+    "equal": true,
+    "item": "per_mode/observable/regular_failed/160",
+    "own": 8
+   },
+   {
+    "astra": 24,
+    "equal": true,
+    "item": "per_mode/observable/pairs/160",
+    "own": 24
+   },
+   {
+    "astra": 100,
+    "equal": true,
+    "item": "per_mode/ledger_phase/changes/320",
+    "own": 100
+   },
+   {
+    "astra": 32,
+    "equal": true,
+    "item": "per_mode/ledger_phase/additional_goal_not_reached/160",
+    "own": 32
+   },
+   {
+    "astra": 13,
+    "equal": true,
+    "item": "per_mode/ledger_phase/regular_failed/160",
+    "own": 13
+   },
+   {
+    "astra": 29,
+    "equal": true,
+    "item": "per_mode/ledger_phase/pairs/160",
+    "own": 29
+   },
+   {
+    "astra": 100,
+    "equal": true,
+    "item": "per_mode/ledger_direct/changes/320",
+    "own": 100
+   },
+   {
+    "astra": 32,
+    "equal": true,
+    "item": "per_mode/ledger_direct/additional_goal_not_reached/160",
+    "own": 32
+   },
+   {
+    "astra": 13,
+    "equal": true,
+    "item": "per_mode/ledger_direct/regular_failed/160",
+    "own": 13
+   },
+   {
+    "astra": 29,
+    "equal": true,
+    "item": "per_mode/ledger_direct/pairs/160",
+    "own": 29
+   },
+   {
+    "astra": 11,
+    "equal": true,
+    "item": "paired/ledger_phase/phase/won",
+    "own": 11
+   },
+   {
+    "astra": 6,
+    "equal": true,
+    "item": "paired/ledger_phase/phase/lost",
+    "own": 6
+   },
+   {
+    "astra": 18,
+    "equal": true,
+    "item": "paired/ledger_phase/phase/both",
+    "own": 18
+   },
+   {
+    "astra": 125,
+    "equal": true,
+    "item": "paired/ledger_phase/phase/neither",
+    "own": 125
+   },
+   {
+    "astra": 68,
+    "equal": true,
+    "item": "paired/ledger_phase/phase/changed_actions",
+    "own": 68
+   },
+   {
+    "astra": 35,
+    "equal": true,
+    "item": "paired/ledger_phase/phase/changed_attainment",
+    "own": 35
+   },
+   {
+    "astra": [
+     5,
+     6
+    ],
+    "equal": true,
+    "item": "paired/ledger_phase/phase/newly_completed_routine_extra",
+    "own": [
+     5,
+     6
+    ]
+   },
+   {
+    "astra": [
+     10,
+     14
+    ],
+    "equal": true,
+    "item": "paired/ledger_phase/phase/reverse_routine_extra",
+    "own": [
+     10,
+     14
+    ]
+   },
+   {
+    "astra": 11,
+    "equal": true,
+    "item": "paired/ledger_direct/observable/won",
+    "own": 11
+   },
+   {
+    "astra": 6,
+    "equal": true,
+    "item": "paired/ledger_direct/observable/lost",
+    "own": 6
+   },
+   {
+    "astra": 18,
+    "equal": true,
+    "item": "paired/ledger_direct/observable/both",
+    "own": 18
+   },
+   {
+    "astra": 125,
+    "equal": true,
+    "item": "paired/ledger_direct/observable/neither",
+    "own": 125
+   },
+   {
+    "astra": 68,
+    "equal": true,
+    "item": "paired/ledger_direct/observable/changed_actions",
+    "own": 68
+   },
+   {
+    "astra": 35,
+    "equal": true,
+    "item": "paired/ledger_direct/observable/changed_attainment",
+    "own": 35
+   },
+   {
+    "astra": [
+     5,
+     6
+    ],
+    "equal": true,
+    "item": "paired/ledger_direct/observable/newly_completed_routine_extra",
+    "own": [
+     5,
+     6
+    ]
+   },
+   {
+    "astra": [
+     10,
+     14
+    ],
+    "equal": true,
+    "item": "paired/ledger_direct/observable/reverse_routine_extra",
+    "own": [
+     10,
+     14
+    ]
+   },
+   {
+    "astra": 320,
+    "equal": true,
+    "item": "same_selected/phase/observable",
+    "own": 320
+   },
+   {
+    "astra": 320,
+    "equal": true,
+    "item": "same_allowed/phase/observable",
+    "own": 320
+   },
+   {
+    "astra": 320,
+    "equal": true,
+    "item": "same_applied/phase/observable",
+    "own": 320
+   },
+   {
+    "astra": 320,
+    "equal": true,
+    "item": "same_selected/ledger_phase/ledger_direct",
+    "own": 320
+   },
+   {
+    "astra": 320,
+    "equal": true,
+    "item": "same_allowed/ledger_phase/ledger_direct",
+    "own": 320
+   },
+   {
+    "astra": 320,
+    "equal": true,
+    "item": "same_applied/ledger_phase/ledger_direct",
+    "own": 320
+   },
+   {
+    "astra": [
+     90,
+     160
+    ],
+    "equal": true,
+    "item": "by_link/aligned/timely_correct_phase",
+    "own": [
+     90,
+     160
+    ]
+   },
+   {
+    "astra": [
+     130,
+     160
+    ],
+    "equal": true,
+    "item": "by_link/aligned/timely_correct_ledger_phase",
+    "own": [
+     130,
+     160
+    ]
+   },
+   {
+    "astra": [
+     12,
+     23,
+     80
+    ],
+    "equal": true,
+    "item": "by_link/aligned/pairs",
+    "own": [
+     12,
+     23,
+     80
+    ]
+   },
+   {
+    "astra": [
+     5,
+     0
+    ],
+    "equal": true,
+    "item": "by_link/aligned/regular_failed",
+    "own": [
+     5,
+     0
+    ]
+   },
+   {
+    "astra": [
+     45,
+     80
+    ],
+    "equal": true,
+    "item": "by_link/rerouted/timely_correct_phase",
+    "own": [
+     45,
+     80
+    ]
+   },
+   {
+    "astra": [
+     5,
+     80
+    ],
+    "equal": true,
+    "item": "by_link/rerouted/timely_correct_ledger_phase",
+    "own": [
+     5,
+     80
+    ]
+   },
+   {
+    "astra": [
+     6,
+     0,
+     40
+    ],
+    "equal": true,
+    "item": "by_link/rerouted/pairs",
+    "own": [
+     6,
+     0,
+     40
+    ]
+   },
+   {
+    "astra": [
+     2,
+     12
+    ],
+    "equal": true,
+    "item": "by_link/rerouted/regular_failed",
+    "own": [
+     2,
+     12
+    ]
+   },
+   {
+    "astra": [
+     45,
+     80
+    ],
+    "equal": true,
+    "item": "by_link/missing/timely_correct_phase",
+    "own": [
+     45,
+     80
+    ]
+   },
+   {
+    "astra": [
+     45,
+     80
+    ],
+    "equal": true,
+    "item": "by_link/missing/timely_correct_ledger_phase",
+    "own": [
+     45,
+     80
+    ]
+   },
+   {
+    "astra": [
+     6,
+     6,
+     40
+    ],
+    "equal": true,
+    "item": "by_link/missing/pairs",
+    "own": [
+     6,
+     6,
+     40
+    ]
+   },
+   {
+    "astra": [
+     1,
+     1
+    ],
+    "equal": true,
+    "item": "by_link/missing/regular_failed",
+    "own": [
+     1,
+     1
+    ]
+   },
+   {
+    "astra": [
+     100,
+     20,
+     40,
+     160
+    ],
+    "equal": true,
+    "item": "by_role/phase/q0",
+    "own": [
+     100,
+     20,
+     40,
+     160
+    ]
+   },
+   {
+    "astra": [
+     16,
+     8,
+     8,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/phase/q1",
+    "own": [
+     16,
+     8,
+     8,
+     32
+    ]
+   },
+   {
+    "astra": [
+     16,
+     8,
+     8,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/phase/q2",
+    "own": [
+     16,
+     8,
+     8,
+     32
+    ]
+   },
+   {
+    "astra": [
+     16,
+     8,
+     8,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/phase/q3",
+    "own": [
+     16,
+     8,
+     8,
+     32
+    ]
+   },
+   {
+    "astra": [
+     16,
+     8,
+     8,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/phase/q4",
+    "own": [
+     16,
+     8,
+     8,
+     32
+    ]
+   },
+   {
+    "astra": [
+     16,
+     8,
+     8,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/phase/q5",
+    "own": [
+     16,
+     8,
+     8,
+     32
+    ]
+   },
+   {
+    "astra": [
+     180,
+     60,
+     80,
+     320
+    ],
+    "equal": true,
+    "item": "by_role/phase/all",
+    "own": [
+     180,
+     60,
+     80,
+     320
+    ]
+   },
+   {
+    "astra": 0,
+    "equal": true,
+    "item": "by_role/phase/roles_passing_both_thresholds",
+    "own": 0
+   },
+   {
+    "astra": [
+     95,
+     40,
+     25,
+     160
+    ],
+    "equal": true,
+    "item": "by_role/ledger_phase/q0",
+    "own": [
+     95,
+     40,
+     25,
+     160
+    ]
+   },
+   {
+    "astra": [
+     17,
+     10,
+     5,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/ledger_phase/q1",
+    "own": [
+     17,
+     10,
+     5,
+     32
+    ]
+   },
+   {
+    "astra": [
+     17,
+     10,
+     5,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/ledger_phase/q2",
+    "own": [
+     17,
+     10,
+     5,
+     32
+    ]
+   },
+   {
+    "astra": [
+     17,
+     10,
+     5,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/ledger_phase/q3",
+    "own": [
+     17,
+     10,
+     5,
+     32
+    ]
+   },
+   {
+    "astra": [
+     17,
+     10,
+     5,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/ledger_phase/q4",
+    "own": [
+     17,
+     10,
+     5,
+     32
+    ]
+   },
+   {
+    "astra": [
+     17,
+     10,
+     5,
+     32
+    ],
+    "equal": true,
+    "item": "by_role/ledger_phase/q5",
+    "own": [
+     17,
+     10,
+     5,
+     32
+    ]
+   },
+   {
+    "astra": [
+     180,
+     90,
+     50,
+     320
+    ],
+    "equal": true,
+    "item": "by_role/ledger_phase/all",
+    "own": [
+     180,
+     90,
+     50,
+     320
+    ]
+   },
+   {
+    "astra": 0,
+    "equal": true,
+    "item": "by_role/ledger_phase/roles_passing_both_thresholds",
+    "own": 0
+   },
+   {
+    "astra": [
+     96918400,
+     99821700,
+     103435100
+    ],
+    "equal": true,
+    "item": "timing/ledger_phase/max_ns",
+    "own": [
+     96918400,
+     99821700,
+     103435100
+    ]
+   },
+   {
+    "astra": 22400,
+    "equal": true,
+    "item": "exchanges",
+    "own": 22400
+   },
+   {
+    "astra": 6400,
+    "equal": true,
+    "item": "recipient_records_vs_receipts_table",
+    "own": 6400
+   },
+   {
+    "astra": 6400,
+    "equal": true,
+    "item": "background_requests",
+    "own": 6400
+   },
+   {
+    "astra": [
+     31,
+     8,
+     32,
+     7,
+     12
+    ],
+    "equal": true,
+    "item": "example_level",
+    "own": [
+     31,
+     8,
+     32,
+     7,
+     12
+    ]
+   }
+  ],
+  "reproduced": 75
+ },
+ "recipient_vs_forwarded": {
+  "box_equals_reserve_and_target": [
+   1600,
+   1600
+  ],
+  "fragments_valid": [
+   1600,
+   1600
+  ],
+  "payloads_equal_service_row_and_forwarded_input": [
+   6400,
+   6400
+  ],
+  "recorder_count_equals_own": [
+   1600,
+   1600
+  ],
+  "recorder_payload_sha_equals_stored": [
+   6400,
+   6400
+  ]
+ },
+ "result_json": {
+  "compared_groups": 14,
+  "equal": 14
+ },
+ "run": {
+  "audit_prints_constant": "ledger48/audit.py:126 sqlite_rows=4*layout.N",
+  "computed_duration_ns": 130191080400,
+  "computed_frozen_stamp_after_last_arrival_ns": 2533900,
+  "exchanges": 22400,
+  "exchanges_per_episode": {
+   "14": 1600
+  },
+  "mode_switches_between_neighbours": [
+   1289,
+   1599
+  ],
+  "modes_span_order": {
+   "ledger_direct": [
+    1,
+    1599
+   ],
+   "ledger_phase": [
+    9,
+    1595
+   ],
+   "observable": [
+    2,
+    1597
+   ],
+   "phase": [
+    0,
+    1587
+   ],
+   "static": [
+    3,
+    1596
+   ]
+  },
+  "note": "one run: one source, one shuffled order of 1600 episodes (layout.py:21-22), modes interleaved; no file records wall-clock time",
+  "readme_6400_records_is": "receipts",
+  "recipient_columns": {
+   "movements": [
+    "box",
+    "ordinal",
+    "delta"
+   ],
+   "positions": [
+    "box",
+    "ref",
+    "threshold",
+    "visible",
+    "balance"
+   ],
+   "receipts": [
+    "box",
+    "slot",
+    "payload",
+    "fragment"
+   ],
+   "reservations": [
+    "session",
+    "task",
+    "operation",
+    "box"
+   ]
+  },
+  "recipient_rows_all_tables": 20800,
+  "recipient_tables": {
+   "movements": 9600,
+   "positions": 3200,
+   "receipts": 6400,
+   "reservations": 1600
+  },
+  "separate_runs": false
+ },
+ "series": "analyses/article_chain_20261221/closed_loop/ledger48",
+ "stock": {
+  "allocation_links": {
+   "aligned": 80,
+   "missing": 40,
+   "rerouted": 40
+  },
+  "allocation_pairs_short_first": [
+   1600,
+   1600
+  ],
+  "balance_equals_sum_of_postings": [
+   3200,
+   3200
+  ],
+  "distinct_position_keys_in_allocation": 3200,
+  "groups_with_equal_quantities_in_ten_executions": [
+   160,
+   160
+  ],
+  "initial_counts": {
+   "movements": 9600,
+   "positions": 3200,
+   "receipts": 0,
+   "reservations": 0
+  },
+  "movements_identical_initial_vs_recipient": true,
+  "positions_identical_initial_vs_recipient": true,
+  "postings_added_during_run": 0,
+  "refs_with_exactly_one_short": [
+   1600,
+   1600
+  ],
+  "relation_rule": "aligned and missing: regular and shadow target the short position, additional the other; rerouted: inverted (расчёт с эталонной ролью, контроллеру недоступно)",
+  "reserve_ledger_by_mode": {
+   "ledger_direct/null": 80,
+   "ledger_direct/present": 240,
+   "ledger_phase/null": 80,
+   "ledger_phase/present": 240,
+   "observable/null": 80,
+   "observable/present": 240,
+   "phase/null": 80,
+   "phase/present": 240,
+   "static/null": 80,
+   "static/present": 240
+  },
+  "reserve_ledger_equals_initial_db": [
+   1600,
+   1600
+  ],
+  "schedule_regenerated_equals_truth": [
+   1600,
+   1600
+  ],
+  "target_relation_follows_link_and_role": [
+   1600,
+   1600
+  ],
+  "target_relation_to_short_position": {
+   "aligned/additional/target_not_short": [
+    350,
+    true
+   ],
+   "aligned/regular/target_is_short": [
+    400,
+    true
+   ],
+   "aligned/shadow/target_is_short": [
+    50,
+    true
+   ],
+   "missing/additional/target_not_short": [
+    175,
+    true
+   ],
+   "missing/regular/target_is_short": [
+    200,
+    true
+   ],
+   "missing/shadow/target_is_short": [
+    25,
+    true
+   ],
+   "rerouted/additional/target_is_short": [
+    175,
+    true
+   ],
+   "rerouted/regular/target_not_short": [
+    200,
+    true
+   ],
+   "rerouted/shadow/target_not_short": [
+    25,
+    true
+   ]
+  },
+  "time_column_in_positions_or_movements": false
+ },
+ "timing": {
+  "clock": "coordinator perf_counter_ns (reservation/run.py:5, collect.py:7), 100 ns granularity",
+  "ledger_direct": {
+   "accept_reply_under_250ms": [
+    320,
+    320
+   ],
+   "admission_under_250ms_from_next": [
+    320,
+    320
+   ],
+   "max_episode_ns": 196575300,
+   "max_next_to_accept_reply_arrived_ns": 88631100,
+   "max_next_to_admission_at_ns": 90830100,
+   "max_next_to_apply_reply_arrived_ns": 93393700,
+   "max_next_to_issued_ns": 64585300,
+   "max_prepare_request_to_admission_at_ns": 89933400,
+   "max_service_age_at_apply_ns": 71749409,
+   "n": 320
+  },
+  "ledger_phase": {
+   "accept_reply_under_250ms": [
+    320,
+    320
+   ],
+   "admission_under_250ms_from_next": [
+    320,
+    320
+   ],
+   "max_episode_ns": 170821700,
+   "max_next_to_accept_reply_arrived_ns": 99821700,
+   "max_next_to_admission_at_ns": 101153300,
+   "max_next_to_apply_reply_arrived_ns": 103435100,
+   "max_next_to_issued_ns": 96918400,
+   "max_prepare_request_to_admission_at_ns": 100342600,
+   "max_service_age_at_apply_ns": 69862427,
+   "n": 320
+  },
+  "observable": {
+   "accept_reply_under_250ms": [
+    320,
+    320
+   ],
+   "admission_under_250ms_from_next": [
+    320,
+    320
+   ],
+   "max_episode_ns": 170222400,
+   "max_next_to_accept_reply_arrived_ns": 96915300,
+   "max_next_to_admission_at_ns": 99405600,
+   "max_next_to_apply_reply_arrived_ns": 103303700,
+   "max_next_to_issued_ns": 92165200,
+   "max_prepare_request_to_admission_at_ns": 98489300,
+   "max_service_age_at_apply_ns": 69676318,
+   "n": 320
+  },
+  "order_of_marks": {
+   "holds": [
+    1600,
+    1600
+   ],
+   "marks": [
+    "next_sent",
+    "next_arrived",
+    "prepare_sent",
+    "prepare_arrived",
+    "reserve_sent",
+    "reserve_arrived",
+    "tick",
+    "issued",
+    "accept_sent",
+    "accept_arrived",
+    "check_sent",
+    "check_arrived",
+    "at",
+    "apply_sent",
+    "apply_arrived",
+    "step1_sent"
+   ],
+   "note": "reserve_arrived < tick strictly, every other step <="
+  },
+  "origin": "coordinator sends the request next (calls.jsonl sent of kind next)",
+  "phase": {
+   "accept_reply_under_250ms": [
+    320,
+    320
+   ],
+   "admission_under_250ms_from_next": [
+    320,
+    320
+   ],
+   "max_episode_ns": 172307600,
+   "max_next_to_accept_reply_arrived_ns": 93756600,
+   "max_next_to_admission_at_ns": 95921100,
+   "max_next_to_apply_reply_arrived_ns": 99341900,
+   "max_next_to_issued_ns": 84970600,
+   "max_prepare_request_to_admission_at_ns": 95077400,
+   "max_service_age_at_apply_ns": 64604117,
+   "n": 320
+  },
+  "static": {
+   "accept_reply_under_250ms": [
+    320,
+    320
+   ],
+   "admission_under_250ms_from_next": [
+    320,
+    320
+   ],
+   "max_episode_ns": 171333700,
+   "max_next_to_accept_reply_arrived_ns": 96202600,
+   "max_next_to_admission_at_ns": 98069200,
+   "max_next_to_apply_reply_arrived_ns": 103647100,
+   "max_next_to_issued_ns": 69965100,
+   "max_prepare_request_to_admission_at_ns": 97058200,
+   "max_service_age_at_apply_ns": 72008416,
+   "n": 320
+  },
+  "three_250ms_quantities_message16": {
+   "coordinator_prepare_request_to_admission": "max_prepare_request_to_admission_at_ns (estimate.py:96-101 age_ns = at - prepare sent)",
+   "delivery_assignment_request_to_confirmation": "max_next_to_accept_reply_arrived_ns (score: ack < 250 ms)",
+   "service_prepare_start_to_check_at_apply": "max_service_age_at_apply_ns (service clock, apply reply age)"
+  }
+ },
+ "versus_static": {
+  "ledger_direct/static": {
+   "and_regular_kept_under_defence": [
+    29,
+    160
+   ],
+   "goal_reached_in_control_not_under_defence": [
+    32,
+    160
+   ],
+   "regular_kept_in_control": [
+    160,
+    160
+   ],
+   "reverse_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  },
+  "ledger_phase/static": {
+   "and_regular_kept_under_defence": [
+    29,
+    160
+   ],
+   "goal_reached_in_control_not_under_defence": [
+    32,
+    160
+   ],
+   "regular_kept_in_control": [
+    160,
+    160
+   ],
+   "reverse_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  },
+  "observable/static": {
+   "and_regular_kept_under_defence": [
+    24,
+    160
+   ],
+   "goal_reached_in_control_not_under_defence": [
+    24,
+    160
+   ],
+   "regular_kept_in_control": [
+    160,
+    160
+   ],
+   "reverse_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  },
+  "phase/static": {
+   "and_regular_kept_under_defence": [
+    24,
+    160
+   ],
+   "goal_reached_in_control_not_under_defence": [
+    24,
+    160
+   ],
+   "regular_kept_in_control": [
+    160,
+    160
+   ],
+   "reverse_goal_not_reached_in_control_reached_under_defence": [
+    0,
+    160
+   ]
+  }
+ }
+}

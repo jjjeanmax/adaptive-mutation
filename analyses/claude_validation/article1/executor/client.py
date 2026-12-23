@@ -231,9 +231,10 @@ class Stream:
                        local_ip=http["local_ip"], local_port=http["local_port"])
             rec.update(classify_http(http, self.route))
         end = self.clock()
-        if rec["outcome"] == "ok" and end > deadline_ns:
-            # A complete valid answer that arrived after the deadline is not a
-            # success; the responder stays recorded.
+        if rec["outcome"] == "ok" and end >= deadline_ns:
+            # The protocol requires success BEFORE the action deadline, so an answer
+            # read exactly at the deadline is late as well. A complete valid answer
+            # read at or after the deadline is not a success; the responder stays recorded.
             rec.update(outcome="deadline_exceeded", deadline_stage="read",
                        detail="complete_response_after_deadline")
         if self.strategy == "refresh_after_failure" and rec["outcome"] != "ok":

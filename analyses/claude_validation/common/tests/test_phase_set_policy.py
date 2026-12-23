@@ -129,5 +129,58 @@ class RuleWithDeadlineTest(unittest.TestCase):
                             self.assertEqual(action, "a0")
 
 
+def est(phases, task="t1", version=2, tick=0, timely=True):
+    return {"task": task, "version": version, "tick": tick, "phases": list(phases), "timely": timely}
+
+
+class TwoEstimatesTest(unittest.TestCase):
+    """Union of two estimates of one task (message 16 of Codex, item 20)."""
+
+    def test_union_of_two_timely_estimates_of_the_same_task(self):
+        phases, how = P.combine_two(est(["q0"]), est(["q3"]))
+        self.assertEqual((phases, how), (["q0", "q3"], P.REASON_TWO_UNION))
+        phases, how = P.combine_two(est(["q3"]), est(["q3"]))
+        self.assertEqual((phases, how), (["q3"], P.REASON_TWO_UNION))
+
+    def test_session_100_example_keeps_the_configuration(self):
+        # forecast and mandate q0, use q3: the union keeps q0, so rule D keeps the configuration
+        table = TABLES[0]
+        action, reason, how = P.rule_d_two(est(["q0"]), est(["q3"]), table)
+        self.assertEqual((action, reason, how), ("a0", P.REASON_REGULAR, P.REASON_TWO_UNION))
+
+    def test_missing_late_or_malformed_estimate_gives_the_full_set(self):
+        for other in (None, est(["q3"], timely=False), est([]), est(["q9"]), {"task": "t1"}):
+            phases, how = P.combine_two(est(["q3"]), other)
+            self.assertEqual((phases, how), (list(P.PHASES), P.REASON_TWO_MISSING), other)
+            action, reason, _ = P.rule_d_two(est(["q3"]), other, TABLES[0])
+            self.assertEqual((action, reason), ("a0", P.REASON_LATE))
+
+    def test_estimates_of_different_task_version_or_tick_are_not_combined(self):
+        for other in (est(["q3"], task="t2"), est(["q3"], version=3), est(["q3"], tick=1)):
+            phases, how = P.combine_two(est(["q3"]), other)
+            self.assertEqual((phases, how), (None, P.REASON_TWO_MISMATCH))
+            action, reason, _ = P.rule_d_two(est(["q3"]), other, TABLES[0])
+            self.assertEqual((action, reason), ("a0", P.REASON_INVALID))
+
+    def test_union_never_proposes_more_than_each_estimate_alone(self):
+        # the union can only add phases, so rule D can only move towards keeping the configuration
+        for table in TABLES:
+            for a in SETS:
+                for b in SETS[:21]:
+                    action, _, _ = P.rule_d_two(est(a), est(b), table)
+                    if action != "a0":
+                        self.assertEqual(action, P.rule_d(a, table)[0])
+                        self.assertEqual(action, P.rule_d(b, table)[0])
+
+    def test_interval_against_a_strict_deadline(self):
+        self.assertEqual(P.interval_class(10, 19, 20), P.IN_TIME)
+        self.assertEqual(P.interval_class(10, 20, 20), P.UNDETERMINED)    # u == d is not "before"
+        self.assertEqual(P.interval_class(19, 25, 20), P.UNDETERMINED)
+        self.assertEqual(P.interval_class(20, 25, 20), P.LATE)            # l == d is late
+        self.assertEqual(P.interval_class(20, 20, 20), P.LATE)
+        with self.assertRaises(ValueError):
+            P.interval_class(21, 20, 30)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -123,6 +123,20 @@ class StrategyTest(unittest.TestCase):
         self.assertEqual((rec["outcome"], rec["deadline_stage"]), ("deadline_exceeded", "read"))
         self.assertEqual(rec["responder_instance"], "A")
 
+    def test_answer_read_exactly_at_the_deadline_is_late(self):
+        # Protocol: success "before the action deadline"; equality is a late answer.
+        f = Fakes("cached_ip", [ok("A")], step=800 * MS)
+        rec = f.act(0)
+        self.assertEqual(rec["end_mono_ns"] - rec["start_mono_ns"], 800 * MS)
+        self.assertEqual((rec["outcome"], rec["deadline_stage"], rec["detail"]),
+                         ("deadline_exceeded", "read", "complete_response_after_deadline"))
+        self.assertEqual(rec["responder_instance"], "A")
+
+    def test_answer_read_one_nanosecond_before_the_deadline_is_success(self):
+        f = Fakes("cached_ip", [ok("A")], step=800 * MS - 1)
+        rec = f.act(0)
+        self.assertEqual(rec["outcome"], "ok")
+
 
 class ClassificationTest(unittest.TestCase):
     def classify(self, route="direct", **kw):
