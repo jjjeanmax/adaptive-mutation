@@ -67,7 +67,14 @@ class OriginalScope(unittest.TestCase):
             for field in ('root','process','job','tx','operation_id','endpoint','client'):
                 ctl = pair()
                 ctl[i][1]['body'][field] = 'foreign'
-                self.assertEqual(apply(sample('q0'),ctl)['phases'],['q0','q3'])
+                row = apply(sample('q0'), ctl)
+                if field == 'operation_id':
+                    # Two tokens now claim this same task version. Even the
+                    # exclusions in the provisional pair cannot be attributed.
+                    self.assertEqual(row['conflicts'], ['conflicting_operation_version'])
+                    self.assertEqual(row['phases'], list(PHASES))
+                else:
+                    self.assertEqual(row['phases'], ['q0','q3'])
 
     def test_lookup_order_cannot_authorize_storage(self):
         regular = linked(flow.stream('q5',context=ORDINARY))

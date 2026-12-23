@@ -1,26 +1,63 @@
 {
   "workflow_phase_review/task_cohort.py": {
-    "current": "55da1a11d1b1baf40b019f435d3188e8d78da4b1d365f750b193122c193829fc",
+    "current": "3acf5faaa1c5a177d331a93e6070951702ba6fd72e3a141db3794a53c2d334b4",
     "edits": [
       [
-        17,
+        15,
+        16,
+        []
+      ],
+      [
         18,
+        19,
         []
       ],
       [
-        36,
-        45,
+        37,
+        46,
         []
       ],
       [
-        79,
-        84,
+        80,
+        85,
         []
       ],
       [
-        175,
+        158,
+        159,
+        [
+          "        if len(result['phases']) == 1 and row.get('lineage_status') in ('ordered', 'linked'):\n"
+        ]
+      ],
+      [
+        168,
+        171,
+        [
+          "        if row.get('lineage_status') in ('ordered', 'linked'):\n",
+          "            root, = dict(observer.services.latest[DISPATCH].frame.rows)\n"
+        ]
+      ],
+      [
+        173,
+        174,
+        []
+      ],
+      [
         178,
-        []
+        189,
+        [
+          "            for code, witnesses in self.ledger.conflicts(root):\n",
+          "                conflicts.add(code)\n",
+          "                refs.update(witnesses)\n"
+        ]
+      ],
+      [
+        199,
+        212,
+        [
+          "                for key, item in parsed:\n",
+          "                    self._record(key, item, tick)\n"
+        ]
       ]
     ],
     "original": "74deb2e1fb915724556a86f6ccf3a264b6b61dd61e2e4bc6e23de61c35cf5a12"

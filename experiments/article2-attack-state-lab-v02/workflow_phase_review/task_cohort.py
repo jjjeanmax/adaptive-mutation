@@ -13,6 +13,7 @@ import time
 
 from .evaluate import binding, binding_fields, natural, require, roster_index
 from .relation import PHASES
+from .task_assignment import verified
 from .task_lineage import DISPATCH, RUNTIME, ORDERS, ANCHORS, execution_instance
 from .task_replay import TaskPhaseObserver, observation_archive, read_observation
 from .task_service import call_claims
@@ -155,7 +156,7 @@ class Cohort:
         result = self._finalize(key, tick, observer, row)
         # Preserve any existing refusal and its reason. A second token for the
         # same version (or vice versa) also vetoes an otherwise supported answer.
-        if len(result['phases']) == 1 and row.get('lineage_status') in ('ordered', 'linked'):
+        if len(result['phases']) < len(PHASES) and verified(row):
             conflicts = set(self.ledger.disputed(key, row['operation_binding']))
             if conflicts:
                 return decision(key, tick, 'conflicting_invocation',
@@ -165,10 +166,12 @@ class Cohort:
 
     def _finalize(self, key, tick, observer, row):
         refs = set(row['evidence_ids'])
-        if row.get('lineage_status') in ('ordered', 'linked'):
-            root, = dict(observer.services.latest[DISPATCH].frame.rows)
+        # A service observation alone can rule out four phases before any
+        # purpose is known. Such exclusions also require exclusive attribution.
+        if len(row['phases']) < len(PHASES) and verified(row):
             conflicts = set()
             token = row['operation_binding']['operation_id']
+            version = row['operation_binding']['operation_version']
             claims = self.ledger.operations.get((key[:3], token), {})
             if len(claims) > 1:
                 conflicts.add('shared_operation_token')
@@ -176,9 +179,14 @@ class Cohort:
             for _, ref in self.ledger.shared_calls(key, row['operation_binding']):
                 conflicts.add('shared_service_call')
                 refs.add(ref)
-            for code, witnesses in self.ledger.conflicts(root):
-                conflicts.add(code)
-                refs.update(witnesses)
+            for edge in EDGES:
+                event = observer.services.latest.get(edge)
+                if event is None or (event.work_token, event.execution_version) != (token, version):
+                    continue
+                for root, _ in event.frame.rows:
+                    for code, witnesses in self.ledger.conflicts(root):
+                        conflicts.add(code)
+                        refs.update(witnesses)
             if conflicts:
                 return decision(key, tick, 'conflicting_invocation', refs=refs, conflicts=conflicts)
         return decision(key, tick, row['reason'], row['phases'], expires=row['valid_until_ns'], refs=refs)
@@ -189,8 +197,19 @@ class Cohort:
                 and all(k in self.observers for k in due), 'invalid cohort tick')
         if not self.failure:
             try:
-                for key, item in parsed:
-                    self._record(key, item, tick)
+                # The archive index and live transport can order simultaneous
+                # witnesses differently. Canonicalize ties only, preserving
+                # validation of retroactive arrivals and the per-task limit.
+                for _, group in groupby(parsed, key=lambda pair: pair[1].available_ns):
+                    tied, pending = [], defaultdict(int)
+                    for key, item in group:
+                        require(key in self.observers, 'invalid prefix')
+                        pending[key] += 1
+                        require(self.counts[key] + pending[key] <= MAX_OBSERVATIONS,
+                                'too many observations')
+                        tied.append((key, item))
+                    for key, item in sorted(tied, key=lambda pair: pair[1].evidence_id):
+                        self._record(key, item, tick)
                 if error:
                     self.failure = 'registration_unavailable'
             except (ValueError, RecursionError, KeyError, TypeError):
