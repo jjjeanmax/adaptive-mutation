@@ -15,11 +15,10 @@ def key(row):
     return tuple(row[k] for k in ('run_id','block','session','task','operation'))
 
 
-def recount(folder):
+def recount(folder, pin='63e5cf17d46a348db84e34a94425e17a8d41a7f89a4c0aa47b52e53e32cce94d'):
     sums={f.name:sha256(f.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
           for f in folder.glob('*.jsonl')}
-    require(sha256(json.dumps(sums,sort_keys=True).encode()).hexdigest()==
-            '63e5cf17d46a348db84e34a94425e17a8d41a7f89a4c0aa47b52e53e32cce94d')
+    require(sha256(json.dumps(sums,sort_keys=True).encode()).hexdigest()==pin)
     events=[]
     for path in sorted(folder.glob('*.jsonl')):
         rows=list(map(json.loads,path.read_bytes().splitlines()))
