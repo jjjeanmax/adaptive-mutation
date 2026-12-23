@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 import unittest
 
-from . import application_review as app, test_autonomy_review as fixtures
+from . import application_review as app, test_autonomy_review as fixtures, test_task_lineage as lineage
 
 
 def extend_fixture(a):
@@ -124,7 +124,10 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(self.loss((ref,21,changed)), set())
         self.assertEqual(self.loss((ref,20,changed),(ref,20,dict(original,asof_ns=20))), {('second',20)})
 
-    def check_sealed_change(self, prior, change):
+    def test_sealed_extension_changes_singleton_before_use(self):
+        self.check_sealed_change(extension=True)
+
+    def check_sealed_change(self, prior=None, change=None, *, extension=False):
         # Generate a separate sealed software fixture. Never amend the shared
         # archive or pass a post-decision fact to the original observer.
         a = self.archive = fixtures.AutonomyTests()
@@ -136,20 +139,27 @@ class ApplicationTests(unittest.TestCase):
         forecast = (a.root / 'predictions.jsonl').read_bytes()
         truth, inputs = a.read('truth.json'), a.read('observations.json')
         index = a.read('primary_records.json')
-        ref = 'withdrawn-at-delivery'
-        entry = inputs['online_evidence'][prior]
-        body = a.read(entry['observation_file'])
-        body.update(complete=change is None, asof_ns=19)
-        if change is None:
-            body['items'] = []
+        if extension:
+            updates = self.expanded_calls(different=True)
         else:
-            body['items'][-1].update(change)
-        digest = a.put(ref+'.json', body)
-        receipt = dict(a.read(entry['file']), evidence_id=ref, available_ns=20, observation_sha256=digest)
-        event = dict(entry, file=ref, observation_file=ref+'.json', sha256=a.put(ref, receipt))
-        truth['online_evidence'][ref] = inputs['online_evidence'][ref] = event
-        index['links'][ref] = ['raw-'+ref]
-        index['records']['raw-'+ref] = dict(index['records']['raw-'+prior], file=ref+'.json', sha256=digest)
+            entry = inputs['online_evidence'][prior]
+            body = a.read(entry['observation_file'])
+            body.update(complete=change is None, asof_ns=19)
+            if change is None:
+                body['items'] = []
+            else:
+                body['items'][-1].update(change)
+            updates = [(prior, 20, body)]
+        for source, arrival, body in updates:
+            entry = inputs['online_evidence'][source]
+            ref = 'amended-at-delivery-'+source
+            digest = a.put(ref+'.json', body)
+            receipt = dict(a.read(entry['file']), evidence_id=ref, available_ns=arrival,
+                           observation_sha256=digest)
+            event = dict(entry, file=ref, observation_file=ref+'.json', sha256=a.put(ref, receipt))
+            truth['online_evidence'][ref] = inputs['online_evidence'][ref] = event
+            index['links'][ref] = ['raw-'+ref]
+            index['records']['raw-'+ref] = dict(index['records']['raw-'+source], file=ref+'.json', sha256=digest)
         a.put('primary_records.json', index)
         a.put('observations.json', inputs)
         manifest = a.read('manifest.json')
@@ -162,7 +172,8 @@ class ApplicationTests(unittest.TestCase):
         cell = result['application']['all']
         self.assertEqual((cell['ticks'], cell['timely_correct'], cell['unsupported_used']), (7, 6, 1))
         self.assertEqual((cell['prediction_exclusions'], cell['late']), (0, 0))
-        self.assertEqual(result['application']['first_tick_per_operation_phase']['q5']['timely_correct'], 0)
+        phase = 'q1' if extension else 'q5'
+        self.assertEqual(result['application']['first_tick_per_operation_phase'][phase]['timely_correct'], 0)
         self.assertEqual((a.root / 'predictions.jsonl').read_bytes(), forecast)
 
     def loss(self, *changes):
@@ -176,6 +187,91 @@ class ApplicationTests(unittest.TestCase):
                                 observation_sha256=self.archive.put(name, body))
         lost = app._lost_support(self.archive.root, inputs, events, self.rows, uses, self.timeline, self.versions)
         return {(key[-1], tick) for key, tick in lost}
+
+    def expanded_calls(self, *, different, complete=True, arrival=10):
+        changes = []
+        for ref, entry in self.archive.read('truth.json')['online_evidence'].items():
+            body = self.archive.read(entry['observation_file'])
+            if body['task_id'] != 'first' or body['asof_ns'] != 7:
+                continue
+            body['asof_ns'] = 9
+            if body['source_id'] in ('client', 'service'):
+                other = dict(body['items'][0], id='another-call')
+                if different:
+                    if body['source_id'] == 'client':
+                        other.update(fields=['access'])
+                    else:
+                        other.update(items=None, access=True)
+                body['complete'] = complete
+                body['items'] = [*body['items'], other] if complete else [other]
+            changes.append((ref, arrival, body))
+        return changes
+
+    def test_extended_prefix_must_still_support_the_same_mechanism(self):
+        changed = self.expanded_calls(different=True)
+        self.assertEqual(self.loss(*changed), {('first', 10)})
+        self.assertEqual(self.loss(*reversed(changed)), {('first', 10)})
+        self.assertEqual(self.loss(*self.expanded_calls(different=True, arrival=11)), set())
+        self.assertEqual(self.loss(*self.expanded_calls(different=False)), set())
+
+    def test_new_call_in_a_partial_frame_is_not_a_repeat(self):
+        seen = self.expanded_calls(different=True, complete=False)
+        for item in seen:
+            ref, arrival, body = item
+            if body['source_id'] in ('client', 'service'):
+                self.assertEqual(self.loss(item), {('first',10)})
+                original = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+                self.assertEqual(self.loss((ref, arrival, dict(body, items=original['items']))), set())
+                self.assertEqual(self.loss((ref, arrival+1, body)), set())
+
+    def test_an_extra_file_call_changes_operation_support_even_for_an_order(self):
+        for task, version in (('first',3), ('second',2), ('control',1)):
+            ref = f'{task}-client-{version}'
+            tick = version*10
+            body = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            extra = dict(body['items'][0], id='other-call')
+            amended = dict(body, asof_ns=tick-1, complete=False, items=[extra])
+            self.assertEqual(self.loss((ref, tick, amended)), {(task,tick)})
+            self.assertEqual(self.loss((ref, tick+1, amended)), set())
+
+    def test_second_page_requires_matching_use_and_audit(self):
+        for original, later in [('q3','q5'), ('q5','q3'), ('q3','q3'), ('q5','q5'), ('q0','q0')]:
+            with self.subTest(original=original, later=later):
+                initial = lineage.sample(original)
+                renewed = deepcopy(initial[1:])
+                lineage.find(initial, 'queue')['items'][0]['remaining_units'] = 2
+                for src in ('returned', 'sink', 'audit'):
+                    lineage.find(initial, src)['items'].pop()
+                for src, name, stamp in [('returned','returned_ns',8), ('sink','used_ns',9),
+                                         ('audit','observed_ns',9)]:
+                    part = deepcopy(lineage.find(lineage.sample(later), src)['items'][1])
+                    part[name] = stamp
+                    lineage.find(renewed, src)['items'][1] = part
+                for item in renewed:
+                    item['body']['asof_ns'] = 9
+                    item['evidence_id'] += '-next'
+                row = lineage.decide(initial)
+                self.assertEqual(row['phases'], [original])
+                self.assertFalse(app.support_blocks(row))
+                slot = (lineage.KEY, 10)
+                def check(additional, arrival):
+                    events = {}
+                    for item, when in ([(e,9) for e in initial]+[(e,arrival) for e in additional]):
+                        ref, doc = item['evidence_id'], item['body']
+                        events[ref] = dict(source_id=item['source_id'], observation_file=ref,
+                                           binding=doc['binding'], task_id=doc['task_id'], available_ns=when,
+                                           observation_sha256=self.archive.put(ref, doc))
+                    return app._lost_support(self.archive.root, dict(online_evidence=events, sources=lineage.SOURCES),
+                                             events, {slot:row}, {slot:dict(outcome='used',consumer_ns=11)},
+                                             {lineage.KEY:[2]}, {(lineage.KEY,1):dict(token='op-job-1',end=12)})
+                self.assertEqual(check(renewed,10), {slot} if original != later else set())
+                self.assertEqual(check(renewed,11), set())
+                for src in ('returned', 'sink', 'audit', 'queue'):
+                    change = deepcopy(next(item for item in renewed if item['source_id']==src))
+                    change['body']['complete'] = False
+                    change['body']['items'] = change['body']['items'][-1:]
+                    self.assertEqual(check([change],10), {slot})
+                    self.assertEqual(check([change],11), set())
 
     def test_withdrawal_prefix_is_strict_and_bound_to_one_task_and_version(self):
         for task in ('first', 'second', 'control'):

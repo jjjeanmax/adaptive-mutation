@@ -15,9 +15,11 @@ from .receipt_work import _batches
 from .task_changes import continuous_labels
 from .task_receiver import decision_digest
 from .task_lineage import ANCHORS, AUDIT, CHANNELS, DISPATCH, ORDERS
-from .task_replay import COMPLETION, QUEUE, TaskWorkSnapshots, read_observation
+from .task_replay import COMPLETION, QUEUE, TaskPhaseObserver, TaskWorkSnapshots, read_observation
 from .task_secondary import RETURN_FIELDS, SECONDARY_INPUTS, SECONDARY_RESULTS
-from .task_service import REQUEST, RESOURCE, RESULT, SERVICE, ServiceFrames, invocation_conflicts, return_conflicts
+from .task_service import (CALL_FRAMES, REQUEST, RESOURCE, RESULT, SERVICE, ServiceFrames,
+                           invocation_conflicts, return_conflicts)
+from .task_stream import WORK_VERSION, decisions
 from .task_support import support_blocks
 
 PLAN = 'Lab02-application-plan/1'
@@ -170,6 +172,26 @@ def _records(root, plan, index, versions, predictions, receipts, fingerprints):
     return uses, windows
 
 
+def _check_extensions(events, sources, cutoffs, predictions):
+    """Re-establish the same singleton after new work, never promote a past decision.
+
+    Two individually valid service calls may support different mechanisms.
+    A new page can also change the mechanism within a single file call. A
+    complete contemporaneous cut must explain the extension by time of use.
+    """
+    for key, times in cutoffs.items():
+        observer = TaskPhaseObserver(key, sources, measured_work=True)
+        batches = _batches(events[key], times)
+        for view in decisions(observer, sources, batches, measured=True):
+            renewed = dict(view, type='decision', observer_profile=WORK_VERSION)
+            for slot in times[view['tick_ns']]:
+                row = predictions[slot]
+                if (renewed['phases'] != row['phases']
+                        or renewed.get('operation_binding') != row.get('operation_binding')
+                        or support_blocks(renewed)):
+                    yield slot
+
+
 def _lost_support(root, inputs, observations, predictions, uses, timeline, versions):
     """Recheck execution, service and queue evidence strictly before actual use.
 
@@ -188,10 +210,19 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
             checks[identity][now].append(slot)
     last = {identity: max(cutoffs) for identity, cutoffs in checks.items()}
     events = defaultdict(list)
+    streams = defaultdict(list)
+    extensions = defaultdict(lambda: defaultdict(list))
+    task_end = defaultdict(int)
+    for (key, _, _), until in last.items():
+        task_end[key] = max(task_end[key], until)
     for ref in inputs['online_evidence']:
         entry = observations[ref]
         key, stamp = _task(entry), entry['available_ns']
+        if stamp >= task_end[key]:
+            continue
         body = base._read(root, entry['observation_file'], entry['observation_sha256'])
+        event = dict(evidence_id=ref, source_id=entry['source_id'], body=body)
+        streams[key].append((stamp, json.dumps(event, allow_nan=False)))
         if body['kind'] == QUEUE:
             # A complete empty census carries no token or version. Bind it
             # by the source time of this task, never by its arrival time.
@@ -228,11 +259,16 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
         invocation = origin.frame.rows[0][0]
         history = ServiceFrames(with_files=True, secondary=True, linked=True)
         queue = TaskWorkSnapshots()
-        _, version, token = identity
+        key, version, token = identity
         start = predictions[first]['operation_binding']['asof_ns']
         token_changed = False
+        # A partial cut can establish a new call or page. Its later omission
+        # cannot conceal it. Compare each use with its own original support.
+        received = {}
+        observed = defaultdict(set)
         for now, batch, _ in _batches(events[identity], cutoffs):
             for _, fact in batch:
+                received[fact.evidence_id] = fact
                 if fact.kind == QUEUE:
                     if fact.census.complete or fact.census.items:
                         queue.receive(fact)
@@ -245,6 +281,8 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
                     fact = replace(fact, frame=replace(fact.frame, rows=rows))
                 if not fact.frame.complete and not fact.frame.rows:
                     continue
+                if fact.kind in CALL_FRAMES:
+                    observed[fact.kind].update(ref for ref, _ in fact.frame.rows)
                 history.receive(fact)
             if (token_changed or history.conflicts or version in history.uncertain_versions
                     or queue.conflict_ids or token in queue.retired):
@@ -255,10 +293,25 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
             cuts = history.registers.get((version, RETURN_FIELDS), {})
             returned = {k:v for rows, _, _ in cuts.values() for k,v in rows.items()}
             for slot in cutoffs[now]:
-                file_use = 'secondary_code' in predictions[slot]
+                row = predictions[slot]
+                file_use = 'secondary_code' in row
                 if (invocation_conflicts(queue, token, start, file_use=file_use)
                         or (file_use and return_conflicts(queue, token, start, returned))):
                     lost.add(slot)
+                    continue
+                evidence = row['service_evidence']
+                if (any(ref not in received for ref in evidence.values())
+                        or row['service_queue_id'] not in received):
+                    lost.add(slot)
+                    continue
+                changed = any(ids - {ref for ref, _ in received[evidence[kind]].frame.rows}
+                              for kind, ids in observed.items())
+                if file_use:
+                    prior, = received[row['service_queue_id']].census.items
+                    changed |= token in queue.previous and queue.previous[token].remaining != prior[3]
+                if changed or any(other != token for other in queue.previous):
+                    extensions[key][now].append(slot)
+    lost.update(_check_extensions(streams, inputs['sources'], extensions, predictions))
     return lost
 
 
