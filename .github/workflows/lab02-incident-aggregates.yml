@@ -2,6 +2,12 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/real66/**"
+      - "analyses/article_chain_20261221/relations66/**"
+      - "analyses/article_chain_20261221/recount66.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_properties.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_continuation.py"
+      - "analyses/article_chain_20261221/continuation63/*.py"
       - "analyses/article_chain_20261221/sensitivity65.py"
       - "analyses/article_chain_20261221/outside_outcomes/soc65/**"
       - "analyses/article_chain_20261221/outside_outcomes/real65/**"
@@ -12,6 +18,12 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/real66/**"
+      - "analyses/article_chain_20261221/relations66/**"
+      - "analyses/article_chain_20261221/recount66.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_properties.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_continuation.py"
+      - "analyses/article_chain_20261221/continuation63/*.py"
       - "analyses/article_chain_20261221/sensitivity65.py"
       - "analyses/article_chain_20261221/outside_outcomes/soc65/**"
       - "analyses/article_chain_20261221/outside_outcomes/real65/**"
@@ -40,6 +52,14 @@ jobs:
         run: |
           python -B -S -m unittest discover -s outside_outcomes/soc65
           python -B -S outside_outcomes/real65/verify.py
+          python -B -S outside_outcomes/real66/verify.py
+      - name: Replay both streams and compare independent counts
+        run: |
+          python -B -S -m unittest discover -s relations66
+          python -B -S relations66/audit66.py
+          python -B -S recount66.py --mode smoke
+          python -B -S recount66.py
+          python -B -S relations66/sensitivity66.py
       - name: Verify the separate controlled experiment and its bounds
         run: |
           python -B -S -m unittest test_frontier64
