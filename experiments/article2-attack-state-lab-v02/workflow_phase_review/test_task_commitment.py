@@ -1,12 +1,15 @@
 """Invented clocks and events. These tests are not incident evidence."""
 from copy import deepcopy
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 from . import task_commitment as cm
+from . import task_handoff
 from . import test_task_intake as ti
 from . import test_task_handoff as hand
 from .test_task_cohort import OTHER, KEY, SOURCES, PHASES, paired, sample, archive
@@ -148,6 +151,56 @@ class ReceiverCommitment(unittest.TestCase):
         r = rows()
         r[0][1]['body']['end_ns']=14
         self.assertEqual(hand.read(r, factory=create)[0]['reason'],'original_expired')
+
+    def test_receipt_horizon_for_every_phase(self):
+        for q in PHASES:
+            for arrived, checked, deadline, reason in (
+                    (19, 19, 9, 'retained'),
+                    (18, 19, 8, 'deadline_missed'),
+                    (19, 20, 10, 'superseded'),
+                    (20, 20, 11, 'superseded')):
+                with self.subTest(q=q, arrived=arrived, checked=checked, deadline=deadline):
+                    r = hand.read(rows(phase=q), factory=create,
+                                  times=(arrived, checked), deadline=deadline)[0]
+                    self.assertEqual(r['issued_phases'], [q])
+                    self.assertEqual(r['receipt_phases'], [q])
+                    self.assertEqual(r['reason'], reason)
+                    self.assertEqual(r['phases'], [q] if reason == 'retained' else list(PHASES))
+                    self.assertEqual(r['valid_until_ns'], 20 if reason == 'retained' else None)
+                    self.assertFalse(r['automatic_defender_action_authorized'])
+
+    def test_tied_checks_respect_each_tasks_last_interval(self):
+        log = rows(phase='q3') + rows(OTHER, 'another', 'q5')
+        # Both final ticks are at 20. The default end is 21 for the first
+        # task, while the other task explicitly grants a longer interval.
+        roster = hand.cmd.roster()
+        for task in roster:
+            if task['task_id'] == OTHER[-1]:
+                task['end_ns'] = 27
+        producer = create()
+        tape = []
+        grids = task_handoff.roster_index(roster, task_bound=True)
+        for tick, due in task_handoff.schedule(grids):
+            batch = hand.data(log) if tick == 10 else []
+            for original in producer.cut(tick, due, producer.events(batch)):
+                tape.append(json.dumps(dict(original, issued_ns=tick)) + '\n')
+        for checked in (20, 21, 26, 27):
+            times = iter((11, 12, 20, checked, checked, checked))
+            clock = SimpleNamespace(domain=KEY[4], now_ns=times.__next__)
+            registration = task_handoff.Registration(clock)
+            registration.pending.extend(hand.data(log))
+            results = list(task_handoff.receive(io.BytesIO(''.join(tape).encode()), roster,
+                           create(), registration, 'boundary', 20))
+            self.assertEqual(len(results), 3)
+            self.assertEqual(results[0]['valid_until_ns'], 20)
+            for row in results[1:]:
+                other = row['task_id'] == OTHER[-1]
+                end = 27 if other else 21
+                phase = 'q5' if other else 'q3'
+                self.assertEqual(row['issued_phases'], [phase])
+                self.assertEqual(row['reason'], 'retained' if checked < end else 'superseded')
+                self.assertEqual(row['valid_until_ns'], end if checked < end else None)
+                self.assertEqual(row['phases'], [phase] if checked < end else list(PHASES))
 
     def test_archive_strict_prefix_and_pins(self):
         with TemporaryDirectory() as tmp:

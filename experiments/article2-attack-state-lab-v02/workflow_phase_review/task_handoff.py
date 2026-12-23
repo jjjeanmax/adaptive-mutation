@@ -135,13 +135,19 @@ def receive(pipe, roster, guard, registration, receiver, deadline_ns):
                 require(natural(checked) and checked >= arrived, 'invalid check clock')
                 changed = bool((registration.pending and registration.pending[0][0] < checked)
                                or (registration.failure and arrived <= registration.failure[0] < checked))
+            # The consumer finishes its check on this task's clock. A later
+            # task tick supersedes this row even when the next reply is lost.
+            _, period, _, end = grids[key]
+            horizon = min(tick + period, end)
             reason = _verdict(original, current, before, after, checked, deadline_ns)
+            if checked >= horizon and reason == 'retained':
+                reason = 'superseded'
             if changed and reason == 'retained':
                 reason = 'newer_input_pending'
             result['input_changed_during_check'] = changed
             if reason == 'retained':
                 result.update(phases=original['phases'],
-                              valid_until_ns=min(original['valid_until_ns'], current['valid_until_ns']))
+                              valid_until_ns=min(horizon, original['valid_until_ns'], current['valid_until_ns']))
             prior_issue, prior_check = issued, checked
             yield dict(result, reason=reason, checked_ns=checked)
     require(eof or not pipe.readline(1), 'extra delivery')
