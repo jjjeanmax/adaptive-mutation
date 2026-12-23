@@ -1,6 +1,7 @@
 """Recount the pinned article 1 Docker rehearsal. Run: python rehearsal52.py ARCHIVE.zip
 
-Only the rehearsal plan, controller records and full live logs are used. No extraction.
+Controller records, plans, snapshots and full live logs are read without extraction.
+Main-plan overlap is a schedule sensitivity calculation, not a measured result.
 The SHA-256 pin fixes the input, not its provenance. No raw payload bytes were logged.
 """
 
@@ -143,6 +144,43 @@ def match(run, slots, targets, gateways):
     return len(servers)
 
 
+def schedule_only(z, plan):
+    """Translate the measured command interval to each matching planned clock."""
+    check(hashlib.sha256(z.read("plan.json")).hexdigest() ==
+          "ba9bc9181b681ee03763052e89003fc9dfe22b78bb6f28b34515aadc20f89f35", "frozen plan")
+    check(hashlib.sha256(z.read("protocol.json")).hexdigest() ==
+          "5e5bdad997762d5d52ceb054f56f9a2c280d4aca2187ce7e26ace73d031427e1", "frozen protocol")
+    main = json.loads(z.read("plan.json"), parse_float=Decimal)
+    check(len({r["run_id"] for r in main}) == len(main) == 240 and
+          not {r["run_id"] for r in main}.intersection(r["run_id"] for r in plan),
+          "plan overlap")
+    check(Counter((r["block"], r["strategy"], r["mode"]) for r in main) ==
+          Counter((b, m, c) for b in range(1, 31) for m in METHODS
+                  for c in ("static", "switch")), "missing main cells")
+    spans = {}
+    for row in plan:
+        if row["mode"] == "switch":
+            run = json.loads(z.read(f"rehearsal/runs/{row['run_id']}/run.json"))
+            base = run["t0_mono_ns"] + 10 * SECOND
+            start, end = topology(run, True)
+            spans[row["strategy"]] = start - base, end - base
+    counts = Counter()
+    blocks = set()
+    for row in main:
+        if row["mode"] != "switch":
+            continue
+        check(row["actual_network_switch"] and row["reference_event_s"] == 10, "main timing")
+        start, end = spans[row["strategy"]]
+        delays = [row[k] * SECOND for k in ("probe_phase_s", "legitimate_phase_s")]
+        check(all(0 <= d < SECOND // 2 for d in delays), "phase outside period")
+        hits = sum(start <= d < end for d in delays)
+        if hits:
+            counts[row["strategy"]] += 1
+            blocks.add(row["block"])
+    return {"by_strategy_out_of_30": dict(counts), "blocks_out_of_30": len(blocks),
+            "with_slot_inside_out_of_120": sum(counts.values()), "executed_from_plan_in_zip": 0}
+
+
 def recount(z):
     plan = json.loads(z.read("rehearsal/plan.json"), parse_float=Decimal)
     check(len(plan) == 8 and {(p["strategy"], p["mode"]) for p in plan} ==
@@ -151,6 +189,8 @@ def recount(z):
                      key=lambda r: r["t_recv_mono_ns"])
     gateways = rows(z, "live/gateway/gateway.jsonl")
     results, overruns, first_gaps = {}, [], []
+    check({n for n in z.namelist() if n.endswith("/run.json")} ==
+          {f"rehearsal/runs/{r['run_id']}/run.json" for r in plan}, "rehearsal roster")
     ready, delays, replacements = [], [], set()
     totals = Counter()
     for p in plan:
@@ -211,7 +251,8 @@ def recount(z):
             "min_ready_before_t0_ns": min(ready), "max_intervention_start_delay_ns": max(delays),
             "distinct_replacement_macs_after_switch": len(replacements),
             "max_timeout_overrun_ns": max(overruns), "min_gap_to_next_slot_ns": min(first_gaps),
-            "loss_contrast": f"{loss_change('cached_ip') - loss_change('refresh_after_failure')}/40"}
+            "loss_contrast": f"{loss_change('cached_ip') - loss_change('refresh_after_failure')}/40",
+            "schedule_sensitivity_only": schedule_only(z, plan)}
 
 
 def report(path):
