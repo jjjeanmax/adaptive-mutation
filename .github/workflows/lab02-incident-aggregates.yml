@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - "analyses/article_chain_20261221/timing72/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_source_agreement.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_source_agreement.py"
       - "analyses/article_chain_20261221/pool72/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_pool_usage.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_pool_usage.py"
@@ -51,6 +53,8 @@ on:
   pull_request:
     paths:
       - "analyses/article_chain_20261221/timing72/**"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_source_agreement.py"
+      - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_source_agreement.py"
       - "analyses/article_chain_20261221/pool72/**"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_pool_usage.py"
       - "experiments/article2-attack-state-lab-v02/workflow_phase_review/test_task_pool_usage.py"
@@ -134,8 +138,9 @@ jobs:
           python -B -S -m unittest discover -s pool72
           python -B -S pool72/audit72.py
           python -B -S pool72/limits72.py
+          python -B -S pool72/dependence.py
           python -B -S timing72/compare72.py
-          (cd ../../experiments/article2-attack-state-lab-v02 && python -B -S -m unittest workflow_phase_review.test_task_pool_usage)
+          (cd ../../experiments/article2-attack-state-lab-v02 && python -B -S -m unittest workflow_phase_review.test_task_pool_usage workflow_phase_review.test_task_source_agreement)
           python -B -S outside_outcomes/review71/window71.py
           python -B -S -m unittest discover -s outside_outcomes/soc71
           (cd ../../experiments/article2-attack-state-lab-v02 && python -B -S -m unittest workflow_phase_review.test_task_prior_activity)
