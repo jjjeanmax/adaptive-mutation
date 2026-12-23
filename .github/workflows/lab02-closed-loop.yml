@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/phase_trace49/**"
       - "analyses/article_chain_20261221/outside_outcomes/review49/**"
       - "analyses/article_chain_20261221/outside_outcomes/controls49/**"
       - "analyses/article_chain_20261221/outside_outcomes/backstage48/**"
@@ -51,6 +52,9 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/phase_trace49/**"
+      - "analyses/article_chain_20261221/outside_outcomes/review49/**"
+      - "analyses/article_chain_20261221/outside_outcomes/controls49/**"
       - "analyses/article_chain_20261221/outside_outcomes/backstage48/**"
       - "analyses/article_chain_20261221/purpose_bound47.py"
       - "analyses/article_chain_20261221/outside_outcomes/independent45/**"
@@ -133,6 +137,7 @@ jobs:
           python -B -S -m approval49.audit
           python -B -S -m approval49.independent
           python -B -S -m approval49.replay
+          python -B -S ../phase_trace49/verify.py
           cd ../outside_outcomes/review49
           python -B -S -m unittest discover
           python -B -S verify.py
