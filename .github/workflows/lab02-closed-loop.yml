@@ -2,6 +2,7 @@ name: lab02-closed-loop
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/real38/**"
       - "analyses/article_chain_20261221/outside_outcomes/real37/**"
       - "analyses/article_chain_20261221/outside_outcomes/pokegent36/**"
       - "analyses/article_chain_20261221/outside_outcomes/change35/**"
@@ -26,6 +27,7 @@ on:
       - ".github/workflows/lab02-closed-loop.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/outside_outcomes/real38/**"
       - "analyses/article_chain_20261221/outside_outcomes/real37/**"
       - "analyses/article_chain_20261221/outside_outcomes/pokegent36/**"
       - "analyses/article_chain_20261221/outside_outcomes/change35/**"
@@ -189,6 +191,14 @@ jobs:
           )
           cd ../../../../experiments/article2-attack-state-lab-v02
           python -B -S -m unittest workflow_phase_review.test_task_bound_writes
+      - name: Replay approval histories against later platform outcomes offline
+        run: |
+          cd ../outside_outcomes/real38
+          python -B -S -m unittest test_audit38
+          python -B -S audit38.py
+          cd monitor
+          python -B -S -m unittest test_monitor
+          python -B -S audit.py
       - name: Verify the recorded public event and recipient controls offline
         run: |
           cd ../outside_outcomes/real37
