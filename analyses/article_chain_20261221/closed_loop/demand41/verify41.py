@@ -104,7 +104,8 @@ def trace(mode,msg,ref,ack,rows,tables,history):
         check(delivery['answers'][i]==consume(result,r['key'],start,recv),'demand consumer')
         r.update(mode=mode,answers=dict(previous=r['applied']['confirmed'],
                  **consume(result,r['key'],start,end)),previous_age=r['age'],
-                 issue=issue-start,receipt=recv-start,age=end-start)
+                  issue=issue-start,receipt=recv-start,age=end-start,
+                  before_update=history[r['key'][3]][4]-start,acknowledged=ref['used']-start)
 
 
 def replay(sessions,tables,history):

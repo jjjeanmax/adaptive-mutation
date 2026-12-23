@@ -2,7 +2,7 @@
 from collections import Counter
 import json
 
-from config41 import HERE41, OLD, wire
+from config41 import HERE41, OLD, AGE, wire
 from verify41 import SEALS, check, read, replay, value
 
 
@@ -35,6 +35,27 @@ def probe(raw):
         data[-1] += 'x'
     check(value(pack(raw[:20],tx,data))==units+1,'field dependency')
     return kind,units
+
+
+def commit_bounds(rows):
+    """Two updates in one transaction. Neither pre-update stamp times the commit."""
+    check(len(rows)%2==0 and rows,'incomplete receipt')
+    counts = Counter(on_time=0,late=0,unresolved=0,late_check=0,late_ack=0)
+    delayed = []
+    for i in range(0,len(rows),2):
+        a,b = rows[i:i+2]
+        check(a['key'][:2]==b['key'][:2] and a['key'][4]==b['key'][4] and
+              a['key'][2]!=b['key'][2] and a['mode']==b['mode'] and
+              a['age']==b['age'] and a['acknowledged']==b['acknowledged'],'split transaction')
+        end,lo,hi = a['age'],b['before_update'],a['acknowledged']
+        check(end < a['before_update'] <= lo <= hi,'transaction chronology')
+        counts['late_check'] += 2*int(end>=AGE)
+        counts['late_ack'] += 2*int(hi>=AGE)
+        verdict = 'on_time' if hi<AGE else 'late' if lo>=AGE else 'unresolved'
+        counts[verdict] += 2
+        if hi>=AGE:
+            delayed.append((i//4+1,a['key'][4],a['mode'],end,lo,hi,verdict))
+    return dict(counts),delayed
 
 
 def evaluate(rows,tables,history):
@@ -70,5 +91,6 @@ if __name__=='__main__':
     for node,seals in SEALS.items():
         sessions,tables,history = read(HERE41/node,seals)
         rows = replay(sessions,tables,history)
+        print(node,'commit bounds (operations), delayed envelopes',commit_bounds(rows))
         for group,counts in evaluate(rows,tables,history).items():
             print(node,group,counts)

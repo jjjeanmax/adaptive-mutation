@@ -1,8 +1,8 @@
 from copy import deepcopy
 from unittest import TestCase
 
-from config41 import HERE41, wire
-from effects41 import contribution, probe, value
+from config41 import AGE, HERE41, wire
+from effects41 import commit_bounds, contribution, probe, value
 from verify41 import SEALS, digest, read, replay, trace
 
 
@@ -46,6 +46,23 @@ class Recorded(TestCase):
         for field in ('premature','late','payload','switch'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.attempt(field)
+
+    def test_one_commit_per_pair_and_strict_deadline(self):
+        a,b = deepcopy(self.rows[:2])
+        a.update(age=10,before_update=11,acknowledged=AGE)
+        b.update(age=10,before_update=12,acknowledged=AGE)
+        self.assertEqual(commit_bounds([a,b])[0]['unresolved'],2)
+        b['before_update'] = AGE
+        self.assertEqual(commit_bounds([a,b])[0]['late'],2)
+        b['before_update'] = 12
+        a['acknowledged'] -= 1
+        with self.assertRaises(ValueError):
+            commit_bounds([a,b])
+        b['acknowledged'] -= 1
+        self.assertEqual(commit_bounds([a,b]),(dict(on_time=2,late=0,unresolved=0,
+                         late_check=0,late_ack=0),[]))
+        with self.assertRaises(ValueError):
+            commit_bounds([a])
 
     def test_off_path_input(self):
         for field in ('foreign','label','prior','response'):
