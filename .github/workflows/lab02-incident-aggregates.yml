@@ -2,6 +2,8 @@ name: lab02-incident-aggregates
 on:
   push:
     paths:
+      - "analyses/article_chain_20261221/consumer69/**"
+      - "analyses/article_chain_20261221/recount69.*"
       - "analyses/article_chain_20261221/horizon69/**"
       - "analyses/article_chain_20261221/outside_outcomes/review69/**"
       - "analyses/article_chain_20261221/early68.*"
@@ -33,6 +35,8 @@ on:
       - ".github/workflows/lab02-incident-aggregates.yml"
   pull_request:
     paths:
+      - "analyses/article_chain_20261221/consumer69/**"
+      - "analyses/article_chain_20261221/recount69.*"
       - "analyses/article_chain_20261221/horizon69/**"
       - "analyses/article_chain_20261221/outside_outcomes/review69/**"
       - "analyses/article_chain_20261221/early68.*"
@@ -89,6 +93,9 @@ jobs:
       - name: Verify the two computation environments and check delivery independently
         run: |
           python -B -S horizon69/check.py
+          python -B -S -m unittest discover -s consumer69
+          python -B -S consumer69/audit69.py
+          python -B -S recount69.py
           python -B -S outside_outcomes/review69/timing.py
           python -B -S -m unittest discover -s commitment68
           python -B -S commitment68/audit68.py
