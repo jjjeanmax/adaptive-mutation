@@ -227,6 +227,9 @@ jobs:
           cd ../write45
           python -B -S replay.py
           python -B -S -m unittest test_bytes test_witness
+          cd limits
+          python -B -S limits.py
+          python -B -S -m unittest test_limits
       - name: Replay the concurrent service and both EVE archives
         run: |
           cd ../pool45
