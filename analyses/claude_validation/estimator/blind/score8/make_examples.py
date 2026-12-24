@@ -309,6 +309,47 @@ def k3_null_edges():
     build('k3_null_edges', [a], [['a']])
 
 
+# ---- Codex message 59: answer in force at the consumer (score8 --consumer); receipts are per row, so a delay
+# applies to both models of a window; the models differ only by their answers and by model_tamper.
+
+def back_to_q0(tid, block, close_ms, windows, calls, receipts=None):
+    """q0 0-100, q2 100-500, return to q0 at 500 by a change row, closure later inside q0 (merged)."""
+    return task(tid, block, windows, [(0, 100, 0), (100, 500, 2), (500, windows * 200, 0)],
+                [('open', 'И0', '-', 0, 0, None), ('change', 'И2', 0, 2, 100, 110), ('change', 'И0', 2, 0, 500, 510),
+                 ('close', 'З7', 0, 0, close_ms, None)], calls, role='incident', receipts=receipts)
+
+
+@case
+def m59_return_stale():
+    # a: from window 3 on every answer arrives 300 ms after its cut (late); b: normal delivery
+    a = back_to_q0('a', 'b1', 1300, 10, dict(ordered=[2, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+                                             background=[2, 2, 2, 0, 0, 0, 0, 0, 0, 0]),
+                   receipts={k: [dict(delay=300)] for k in range(3, 11)})
+    b = back_to_q0('b', 'b2', 700, 7, dict(ordered=[2, 2, 0, 0, 0, 0, 0], background=[2, 2, 2, 0, 0, 0, 0]))
+    build('m59_return_stale', [a, b], [['a', 'b']])
+
+
+@case
+def m59_after_end():
+    # short q0 after q1 (window 2), short q2 (window 3, receipt straddles the end), short q4 (window 4)
+    a = task('a', 'b1', 8, [(0, 100, 0), (100, 300, 1), (300, 450, 0), (450, 700, 2), (700, 900, 4), (900, 1600, 0)],
+             [('open', 'И0', '-', 0, 0, None), ('change', 'И1', 0, 1, 100, 110), ('change', 'И0', 1, 0, 300, 310),
+              ('change', 'И2', 0, 2, 450, 460), ('change', 'И4', 2, 4, 700, 710), ('close', 'З7', 4, 0, 900, None)],
+             dict(ordered=[1, 0, 2, 4, 0, 0, 0, 0], background=[1, 1, 2, 6, 0, 0, 0, 0]), role='incident',
+             receipts={2: [dict(delay=60)], 3: [dict(delay=100, gap=5_000_000)], 4: [dict(delay=150)]})
+    build('m59_after_end', [a], [['a']])
+
+
+@case
+def m59_missing_receipt():
+    # return to q0 at 500; window 2: ordered fingerprint mismatch; window 3: no receipt; window 4: duplicate
+    # receipts (integrity); window 5 arrives after window 6 (out of order)
+    a = back_to_q0('a', 'b1', 1100, 9, [2, 2, 0, 0, 0, 0, 0, 0, 0],
+                   receipts={2: [dict(model_tamper='ordered')], 3: [], 4: [dict(), dict(delay=30)],
+                             5: [dict(delay=300)]})
+    build('m59_missing_receipt', [a], [['a']])
+
+
 if __name__ == '__main__':
     for name in sys.argv[1:] or CASES:
         CASES[name]()

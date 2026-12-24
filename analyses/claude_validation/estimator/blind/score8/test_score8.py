@@ -28,6 +28,10 @@ def jsonl_rows(p):
     return [json.loads(x) for x in p.read_bytes().decode('utf-8').splitlines()]
 
 
+def consumer_only(d):
+    return set(json.loads((d / 'expected.json').read_text(encoding='utf-8'))) == {'consumer'}
+
+
 def pack(value):
     return (json.dumps(value, ensure_ascii=True, allow_nan=False, sort_keys=True,
                        separators=(',', ':')) + '\n').encode('ascii')
@@ -35,7 +39,8 @@ def pack(value):
 
 class Examples(unittest.TestCase):
     def test_every_example_matches_expected(self):
-        cases = sorted(p for p in EXAMPLES.iterdir() if (p / 'expected.json').exists())
+        # examples of Codex message 59 hold the consumer block only; they are checked in Consumer below
+        cases = sorted(p for p in EXAMPLES.iterdir() if (p / 'expected.json').exists() and not consumer_only(p))
         self.assertGreaterEqual(len(cases), 14)
         for d in cases:
             with self.subTest(case=d.name):
@@ -268,6 +273,137 @@ class Corrupted(unittest.TestCase):
         d = self.copy('base')
         out = subprocess.run([sys.executable, '-I', str(HERE / 'score8.py'), 'derive', str(d)], capture_output=True)
         self.assertEqual(out.returncode, 2)
+
+
+
+class Consumer(unittest.TestCase):
+    """Block consumer (Codex message 59, DEFINITION.md P1-P4): hand-derived examples and invariants."""
+
+    def test_consumer_examples_match_expected(self):
+        cases = sorted(p for p in EXAMPLES.iterdir() if (p / 'expected.json').exists() and consumer_only(p))
+        self.assertEqual([p.name for p in cases], ['m59_after_end', 'm59_missing_receipt', 'm59_return_stale'])
+        for d in cases:
+            with self.subTest(case=d.name):
+                code, got, err = run(d, '--consumer')
+                self.assertEqual(code, 0, err)
+                want = json.loads((d / 'expected.json').read_text(encoding='utf-8'))
+                self.assertEqual(got['consumer'], want['consumer'])
+
+    def test_flag_changes_no_other_field(self):
+        for d in sorted(p for p in EXAMPLES.iterdir() if (p / 'expected.json').exists()):
+            with self.subTest(case=d.name):
+                code1, plain, _ = run(d)
+                code2, full, _ = run(d, '--consumer')
+                self.assertEqual(code1, code2)
+                if 'error' in plain:
+                    self.assertEqual(full, plain)
+                    continue
+                full.pop('consumer')
+                self.assertEqual(full, plain)
+
+    def test_denominators_and_timely_bounds_are_those_of_bound_1(self):
+        for d in sorted(p for p in EXAMPLES.iterdir() if (p / 'expected.json').exists()):
+            code, full, _ = run(d, '--consumer')
+            if code:
+                continue
+            for c, part in full['conditions'].items():
+                for m, mp in part['models'].items():
+                    with self.subTest(case=d.name, condition=c, model=m):
+                        mine = {q: [v['n'], v['timely_lower'], v['timely_upper']]
+                                for q, v in full['consumer']['conditions'][c][m]['cells'].items()}
+                        bound1 = {q: [v['n'], v['timely_lower'], v['timely_upper']]
+                                  for q, v in mp['cells'].items() if v['n']}
+                        self.assertEqual(mine, bound1)
+
+    def test_every_labelled_window_listed_once_per_model(self):
+        code, full, _ = run(EXAMPLES / 'k2_partial_gaps', '--consumer')
+        self.assertEqual(code, 0)
+        listed = [(w['task'], w['window']) for w in full['consumer']['windows']]
+        self.assertEqual(len(listed), len(set(listed)))
+        self.assertTrue(all(w['label'] is not None for w in full['consumer']['windows']))
+        # task a: 14 windows, a4, a5, a9, a10 null; b: window 1 labelled (q0 to 330), 2-6 null; r: 27 windows,
+        # r21, r22 null
+        self.assertEqual(len(listed), 10 + 1 + 25)
+
+    def _receipt_at(self, after_ns, gap_ns):
+        """m59_return_stale with the receipt of task a window 3 moved; clock derived again, sums registered."""
+        tmp = tempfile.TemporaryDirectory(prefix='score8_')
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name) / 'm59_return_stale'
+        shutil.copytree(EXAMPLES / 'm59_return_stale', d)
+        rows = jsonl_rows(d / 'receipts.jsonl')
+        for r in rows:
+            if r['task'] == 'taska0000000' and r['window'] == 3:
+                r['after_ns'], r['before_ns'] = after_ns, after_ns - gap_ns
+        (d / 'receipts.jsonl').write_bytes(b''.join(pack(r) for r in rows))
+        for f in ('clock.json', 'mismatches.json'):
+            (d / f).unlink()
+        out = subprocess.run([sys.executable, '-I', str(HERE / 'score8.py'), 'derive', str(d)], capture_output=True)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        reg = json.loads((d / 'registered.json').read_bytes())
+        reg.update({k: hashlib.sha256((d / f).read_bytes()).hexdigest() for k, f in REGISTERED.items()})
+        (d / 'registered.json').write_bytes(pack(reg))
+        code, got, err = run(d, '--consumer')
+        self.assertEqual(code, 0, err)
+        return {(w['task'][4], w['window']): w['models'] for w in got['consumer']['windows']}
+
+    def test_receipt_straddling_the_expiry_of_the_stale_answer(self):
+        # window 3 received in [849.998, 850.002] ms: at 850 the q2 answer of window 2 has expired, window 3 may or
+        # may not have arrived; timeliness and lateness become uncertain, the window stays in the denominator
+        w = self._receipt_at(850_000_000, 1000)
+        o = w['a', 3]['ordered']
+        self.assertEqual(o['timely'], [False, True])
+        self.assertEqual(o['late'], [False, True])
+        self.assertEqual(o['at_cut'], dict(holders=[2], outcomes=['wrong'], stale=[True, True], order_differs=False))
+        self.assertEqual(o['at_deadline'], dict(holders=[2, 3], outcomes=['correct', 'expired'], stale=[False, False],
+                                                order_differs=False))
+        self.assertEqual(w['a', 3]['background']['at_deadline']['outcomes'], ['expired', 'wrong'])
+        self.assertEqual(w['a', 3]['background']['late'], [False, False])
+
+    def test_late_receipt_of_an_older_window_does_not_replace_a_newer_one(self):
+        # window 3 received at 1150 ms, after window 4 (1100): at the cut of window 5 (1000) neither is held yet
+        # by the reading 'latest receipt' window 3 would be held at 1250 (deadline of window 5); P1 keeps window 4
+        w = self._receipt_at(1_150_000_000, 1000)
+        dl = w['a', 5]['ordered']['at_deadline']
+        self.assertEqual(dl['holders'], [4])
+        self.assertTrue(dl['order_differs'])
+        self.assertEqual(w['a', 5]['ordered']['at_cut']['holders'], [2])
+        self.assertEqual(w['a', 5]['ordered']['at_cut']['outcomes'], ['expired'])
+
+    def test_tie_of_receipt_times_counts_the_higher_window_as_later(self):
+        # window 4 is received in [1099.998, 1100.002] ms. Window 3 moved to after 1099.996, error 2000 ns:
+        # [1099.994, 1099.998], so hi_3 = lo_4 (a tie). Tie rule (DEFINITION.md): the higher window counts as
+        # received later, both readings hold window 4, order_differs stays false at the deadline of window 5
+        # (1250) and at the cut of window 6 (1200). One nanosecond later the intervals overlap and it is set.
+        w = self._receipt_at(1_099_996_000, 1000)
+        self.assertEqual(w['a', 3]['ordered']['receipt_ns'], [1_099_994_000, 1_099_998_000])
+        self.assertEqual(w['a', 4]['ordered']['receipt_ns'], [1_099_998_000, 1_100_002_000])
+        for key, where in ((('a', 5), 'at_deadline'), (('a', 6), 'at_cut')):
+            st = w[key]['ordered'][where]
+            self.assertEqual(st['holders'], [4])
+            self.assertFalse(st['order_differs'])
+        w = self._receipt_at(1_099_996_001, 1000)
+        for key, where in ((('a', 5), 'at_deadline'), (('a', 6), 'at_cut')):
+            st = w[key]['ordered'][where]
+            self.assertEqual(st['holders'], [4])
+            self.assertTrue(st['order_differs'])
+
+    def test_own_answer_received_at_its_cut_is_not_in_force_at_the_cut(self):
+        # window 3 (cut 600 ms) received in [600.000, 600.003]: lo_3 = cut is allowed by the clock contract
+        # (blind_timing.py:61, :64), but P3 excludes the answer of window k at its own cut by definition; it is
+        # in force at the deadline (850)
+        w = self._receipt_at(600_001_000, 1000)
+        o = w['a', 3]['ordered']
+        self.assertEqual(o['receipt_ns'], [600_000_000, 600_003_000])
+        self.assertEqual(o['timely'], [True, True])
+        self.assertEqual(o['at_cut'], dict(holders=[2], outcomes=['wrong'], stale=[True, True], order_differs=False))
+        self.assertEqual(o['at_deadline'], dict(holders=[3], outcomes=['correct'], stale=[False, False],
+                                                order_differs=False))
+
+    def test_error_example_gives_the_same_error_with_the_flag(self):
+        code, got, _ = run(EXAMPLES / 'k1_needless_topup', '--consumer')
+        self.assertEqual(code, 2)
+        self.assertEqual(got, {'error': 'schedule_1 used although schedule_0 had no shortage'})
 
 
 if __name__ == '__main__':

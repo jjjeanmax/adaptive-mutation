@@ -6,8 +6,9 @@ Own code, standard library only. Nothing of Codex is imported. The strict report
 
 Usage
     python -I score8.py derive DIR    build DIR/clock.json and DIR/mismatches.json from DIR/receipts.jsonl
-    python -I score8.py score DIR [--bind]
-        print the report (canonical JSON). --bind adds SHA-256 of every input file.
+    python -I score8.py score DIR [--bind] [--consumer]
+        print the report (canonical JSON). --bind adds SHA-256 of every input file. --consumer adds the block
+        consumer (answer in force at the consumer, Codex message 59; see the end of this text).
         A corrupt or inconsistent input prints {"error": ...} and exits with code 2. Nothing is chosen silently.
 
 Inputs in DIR (formats of Codex 13dc0c2 where they exist)
@@ -105,6 +106,37 @@ Definitions (window k of a task covers [(k-1)*CUT, k*CUT), CUT = 200 ms; N windo
         boundary included; incomplete if any unverified binding or any null span in the condition).
     diff: strict minus bound 1 by reason: tail (windows), closure (transitions); status where they differ.
 
+Consumer block (only with --consumer; every other field of the report is unchanged by the flag). A proposal for
+Codex message 59, see DEFINITION.md: neither 13dc0c2 nor his later code defines the answer in force at the
+consumer or its expiry. Per model; receipts are the [lo, hi] intervals of clock.json above.
+    P1 held answer at instant t: the answer of the highest window index among those received by t (receipt
+        <= t). With monotone receipts this is the latest by receipt time (cadence85.py queue); where the two
+        readings can differ, order_differs is set. Reading 'latest by receipt time': window j can be the latest
+        received by t iff lo_j <= t and every other surely received window i can be put strictly before it,
+        lo_i < min(hi_j, t). Tie rule: on equal receipt times (lo_i = min(hi_j, t)) the higher window index
+        counts as received later, as the cut-ordered lists of cadence85.py:107-109 would resolve it (its queue
+        never ties, lag > 0); so a tie alone does not set order_differs.
+    P2 expiry: the answer of window j is in force at t only if t < j*CUT + EXPIRY, EXPIRY = CUT + LIMIT (the
+        deadline of window j + 1). An expired held answer leaves nothing in force (outcome expired); no answer
+        received gives outcome nothing. The consumer never falls back to an older answer.
+    at_cut: instant k*CUT, answers of windows j < k. The answer of window k itself is excluded by definition,
+        not by the clock contract (blind_timing.py:61, :64 allow lo_k = k*CUT): the model needs time to compute
+        it from data up to the cut. at_deadline: instant D_k = min(k*CUT + LIMIT, stop - 1),
+        answers of all windows; receipt <= D_k is the timeliness condition of blind_timing.py:68-74. When the
+        label interval ends at the cut (stop = k*CUT, e.g. the last window) D_k = stop - 1 lies before the cut: the
+        state at the last instant of the interval; the window cannot be timely then (as in blind_timing.py).
+    Outcomes of a possible holder against the label q of window k: correct, wrong (unambiguous, not q),
+        ambiguous (six-phase set), expired, nothing. [lower, upper] = [every possible state has the outcome,
+        some possible state has it]. stale = wrong with j*CUT <= start of the label interval of window k (computed
+        before the change that opened it); for q0 windows after a return from q1..q5 this is an active answer
+        still in force after the return.
+    Own answer of window k, apart from the consumer error: late = answer q, delivered, not timely ([lower,
+        upper] = not even possibly timely, not surely timely); after_end = delivered with receipt >= stop
+        ([lo >= stop, hi >= stop]); undelivered by reason no_receipt / receipt_mismatch / receipt_integrity.
+    Windows: every labelled window of opened tasks that are not wholly null; groups cells (non-tail, the n and
+        timely bounds of bound 1, checked equal), tail, return_q0 (q0 windows whose previous merged interval is
+        q1..q5) split non_tail / tail. Nothing leaves a denominator; the cases may coincide in one window.
+
 Not covered here: Ts. 7, the 13.4 quantiles, control rows, pairs (Ts. 8), bootstrap bound, per CI job split.
 A batch receipt does not prove that the receiver saw exactly that answer at the moment of use.
 """
@@ -120,6 +152,8 @@ from pathlib import Path
 CUT = 200_000_000
 LIMIT = 250_000_000
 TAIL = 3
+EXPIRY = CUT + LIMIT  # proposal P2 (DEFINITION.md): an answer is in force until the deadline of the next window
+OUTCOMES = ('correct', 'wrong', 'ambiguous', 'expired', 'nothing')
 MODELS = {'ordered': '7eb58d934a0ce07676751ecbca3875997c2b70a1ff032cb3b34e23cea38683f5',
           'background': '0c493f776cd7fbbe49e41cb6177c489ac755365325350c79446fdce570e529f0'}
 THRESHOLDS = {'ordered': .86, 'background': .88}
@@ -447,6 +481,129 @@ def over(part, total, limit):
     return part * limit[1] > limit[0] * total
 
 
+# ---------------------------------------------------------------- consumer (Codex message 59, proposal P1-P4)
+
+def consumer_state(t, got, q, start, call_of):
+    """Possible states of the consumer at instant t.
+
+    got: [(j, lo, hi)] receipts of the windows that may be held. Receipt intervals are independent, so window j
+    can be the held answer (P1, highest index received) iff lo_j <= t and no higher window is surely received.
+    """
+    sure = [j for j, lo, hi in got if hi <= t]
+    top = max(sure, default=None)
+    holders = sorted(j for j, lo, hi in got if lo <= t and (top is None or j >= top))
+    # reading 'latest by receipt time' (ties: higher index later): j can be latest iff every surely received
+    # other window can be put strictly before it
+    ranked = sorted(((lo, j) for j, lo, hi in got if hi <= t), reverse=True)[:2]
+    by_receipt = []
+    for j, lo, hi in got:
+        if lo <= t:
+            other = next((x for x in ranked if x[1] != j), None)
+            if other is None or other < (min(hi, t), j):
+                by_receipt.append(j)
+    states = []
+    for j in holders:
+        call = call_of(j)
+        if t >= j * CUT + EXPIRY:
+            states.append(('expired', False))
+        elif call == q:
+            states.append(('correct', False))
+        elif call == 6:
+            states.append(('ambiguous', False))
+        else:
+            states.append(('wrong', j * CUT <= start))
+    if top is None:
+        states.append(('nothing', False))
+    found = {o for o, _ in states}
+    return dict(holders=holders, outcomes=sorted(found),
+                stale=[all(s for _, s in states), any(s for _, s in states)],
+                order_differs=sorted(by_receipt) != holders)
+
+
+def consumer_counter():
+    instant = lambda: dict({o: [0, 0] for o in OUTCOMES}, stale=[0, 0], order_differs=0)  # noqa: E731
+    return dict(n=0, timely_lower=0, timely_upper=0, late=[0, 0], after_end=[0, 0],
+                undelivered=dict(no_receipt=0, receipt_mismatch=0, receipt_integrity=0),
+                at_cut=instant(), at_deadline=instant())
+
+
+def consumer_add(c, rec):
+    c['n'] += 1
+    c['timely_lower'] += int(rec['call'] == rec['label'] and rec['timely'][0])
+    c['timely_upper'] += int(rec['call'] == rec['label'] and rec['timely'][1])
+    for f in ('late', 'after_end'):
+        for i in (0, 1):
+            c[f][i] += int(rec[f][i])
+    if rec['delivery'] != 'clock':
+        c['undelivered'][rec['delivery']] += 1
+    for where in ('at_cut', 'at_deadline'):
+        st, out = rec[where], c[where]
+        for o in OUTCOMES:
+            out[o][0] += int(st['outcomes'] == [o])
+            out[o][1] += int(o in st['outcomes'])
+        for i in (0, 1):
+            out['stale'][i] += int(st['stale'][i])
+        out['order_differs'] += int(st['order_differs'])
+
+
+def consumer(counts, refs, calls, times, holder, mapping, names, mismatched, integrity, cells):
+    """Block consumer: per labelled window and model, and counters per condition, model and class."""
+    bad_window = {((x['session'], x['task']), x['window']) for x in integrity}
+    bad_model = {((x['session'], x['task']), x['window'], x['model']) for x in mismatched}
+    out = {c: {m: dict(cells={}, tail={}, return_q0=dict(non_tail=consumer_counter(), tail=consumer_counter()))
+               for m in MODELS} for c in names}
+    windows = []
+    for s in counts:
+        h, spans, N = holder[s], refs[s], counts[s]
+        if not h['opened'] or all(q is None for _, _, q in spans):
+            continue
+        cond = mapping[s][0]
+        ends = [b for _, b, _ in spans]
+        for k in range(1, N + 1):
+            cut = k * CUT
+            idx = bisect_left(ends, cut)
+            a, stop, q = spans[idx]
+            if q is None:
+                continue
+            tail = k > N - TAIL
+            back = q == 0 and idx > 0 and spans[idx - 1][2] not in (0, None)
+            deadline = min(cut + LIMIT, stop - 1)
+            rec = dict(session=s[0], task=s[1], window=k, label=q, tail=tail, interval_ns=[a, stop],
+                       after_return=back, deadline_ns=deadline, models={})
+            for m in MODELS:
+                call_of = (lambda j, m=m: calls[s, j][m])
+                arrival = times.get((s, k, m))
+                call = calls[s, k][m]
+                sure, possible = passes(arrival, cut, stop)
+                delivery = ('clock' if arrival is not None else 'receipt_integrity' if (s, k) in bad_window else
+                            'receipt_mismatch' if (s, k, m) in bad_model else 'no_receipt')
+                got = [(j,) + times[s, j, m] for j in range(1, N + 1) if (s, j, m) in times]
+                r = dict(call=call, label=q, delivery=delivery,
+                         receipt_ns=None if arrival is None else list(arrival), timely=[sure, possible],
+                         late=[call == q and arrival is not None and not possible,
+                               call == q and arrival is not None and not sure],
+                         after_end=[arrival is not None and arrival[0] >= stop,
+                                    arrival is not None and arrival[1] >= stop],
+                         at_cut=consumer_state(cut, [g for g in got if g[0] < k], q, a, call_of),
+                         at_deadline=consumer_state(deadline, got, q, a, call_of))
+                X = out[cond][m]
+                group = X['tail' if tail else 'cells'].setdefault(str(q), consumer_counter())
+                consumer_add(group, r)
+                if back:
+                    consumer_add(X['return_q0']['tail' if tail else 'non_tail'], r)
+                del r['label']
+                rec['models'][m] = r
+            windows.append(rec)
+    # the timely bounds and denominators are those of bound 1, unchanged
+    for c in names:
+        for m in MODELS:
+            mine = {q: (v['n'], v['timely_lower'], v['timely_upper']) for q, v in out[c][m]['cells'].items()}
+            theirs = {q: (v['n'], v['timely_lower'], v['timely_upper'])
+                      for q, v in cells[c][m].items() if v['n']}
+            need(mine == theirs, 'consumer: denominators differ from bound 1 (internal error)')
+    return dict(version='score8-consumer/1', expiry_ns=EXPIRY, windows=windows, conditions=out)
+
+
 # ---------------------------------------------------------------- main computation
 
 REGISTERED = {'plan_sha256': 'plan.json', 'answers_sha256': 'answers.json', 'labels_sha256': 'labels.jsonl',
@@ -500,7 +657,7 @@ def check_schedules(files, count, pins, projection):
     return used[0], names, added
 
 
-def score(d, bind=False):
+def score(d, bind=False, with_consumer=False):
     files, count = load(d)
     plan_sha = sha(files['plan.json'])
     counts = read_plan(files['plan.json'])
@@ -820,6 +977,9 @@ def score(d, bind=False):
                                 mismatched=[{k: x[k] for k in ('session', 'task', 'window', 'model')}
                                             for x in mismatched], integrity=integrity),
                   whole_null=whole, closures=closures, transitions=transitions, conditions=out)
+    if with_consumer:
+        report['consumer'] = consumer(counts, refs, calls, times, holder, mapping, names, mismatched, integrity,
+                                      {c: {m: v['models'][m]['cells'] for m in MODELS} for c, v in out.items()})
     if bind:
         report['inputs_sha256'] = {name: sha(blob) for name, blob in sorted(files.items())}
     return report
@@ -830,6 +990,7 @@ def main(argv=None):
     cli.add_argument('command', choices=('derive', 'score'))
     cli.add_argument('dir', type=Path)
     cli.add_argument('--bind', action='store_true')
+    cli.add_argument('--consumer', action='store_true')
     a = cli.parse_args(argv)
     try:
         if a.command == 'derive':
@@ -842,7 +1003,7 @@ def main(argv=None):
                     f.write(blob)
             print(sha(clock), sha(sealed))
             return 0
-        sys.stdout.buffer.write(pack(score(a.dir, a.bind)))
+        sys.stdout.buffer.write(pack(score(a.dir, a.bind, a.consumer)))
         return 0
     except (Invalid, OSError) as e:
         sys.stdout.buffer.write(pack(dict(error=str(e))))
