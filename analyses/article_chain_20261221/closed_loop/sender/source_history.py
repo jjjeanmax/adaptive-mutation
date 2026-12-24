@@ -19,6 +19,7 @@ CALLS = json.loads((HERE/'source_6f7815c.json').read_bytes())
 ZONES = json.loads((HERE/'source_78d75fd.json').read_bytes())
 RECEIVERS = json.loads((HERE/'source_fb62c55.json').read_bytes())
 ROUTING = json.loads((HERE/'source_1afebd1.json').read_bytes())
+NAMESPACES = json.loads((HERE/'source_6c60dcc.json').read_bytes())
 
 
 def _rewind(deltas, name, raw):
@@ -36,9 +37,14 @@ def _rewind(deltas, name, raw):
     return source
 
 
+def at_6c60dcc(files):
+    """Source bytes before job and process identifiers used separate namespaces."""
+    return {name:_rewind(NAMESPACES,name,raw) for name,raw in files.items()}
+
+
 def at_1afebd1(files):
     """Source bytes before observations carried their registered task key."""
-    return {name:_rewind(ROUTING,name,raw) for name,raw in files.items()}
+    return {name:_rewind(ROUTING,name,raw) for name,raw in at_6c60dcc(files).items()}
 
 
 def at_fb62c55(files):
@@ -54,7 +60,7 @@ def at_78d75fd(files):
 def before_zone_digests(digests):
     """Verify installed bytes, then compare their predecessor to the archive."""
     result = dict(digests)
-    for name in ZONES.keys() | RECEIVERS.keys() | ROUTING.keys():
+    for name in ZONES.keys() | RECEIVERS.keys() | ROUTING.keys() | NAMESPACES.keys():
         base = Path(name).name
         if name not in ZONES and base not in result:
             continue
@@ -86,6 +92,7 @@ def at_49f0589(files):
 
 
 def original(name, raw):
+    raw = _rewind(NAMESPACES,name,raw)
     raw = _rewind(ROUTING,name,raw)
     raw = _rewind(RECEIVERS,name,raw)
     raw = _rewind(ZONES,name,raw)
@@ -102,7 +109,8 @@ def collected_digests(digests):
     """Early manifests use basenames and already computed SHA-256 values."""
     result = dict(digests)
     for name in (DELTAS.keys() | INTERMEDIATE.keys() | SCOPE.keys() |
-                 ORIGIN.keys() | CALLS.keys() | ZONES.keys() | RECEIVERS.keys() | ROUTING.keys()):
+                 ORIGIN.keys() | CALLS.keys() | ZONES.keys() | RECEIVERS.keys() | ROUTING.keys()
+                 | NAMESPACES.keys()):
         base = Path(name).name
         if base not in result:
             continue

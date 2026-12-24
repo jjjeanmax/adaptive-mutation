@@ -226,6 +226,7 @@ jobs:
             cd "$kit_dir/extracted"
             sha256sum --quiet -c SHA256SUMS
             python -B -S -m unittest workflow_phase_review.test_task_organization
+            python -B -S -m unittest workflow_phase_review.test_lineage_namespaces workflow_phase_review.test_task_routing
             python -B -S -m unittest workflow_phase_review.test_task_commitment
             python -B -S -m unittest workflow_phase_review.test_task_acceptance workflow_phase_review.test_task_accepted_scope workflow_phase_review.test_task_pool_async
             python -B -S -m unittest workflow_phase_review.test_task_command workflow_phase_review.test_task_sender workflow_phase_review.test_operation_origins workflow_phase_review.test_autonomy_review workflow_phase_review.test_receipt_ledger

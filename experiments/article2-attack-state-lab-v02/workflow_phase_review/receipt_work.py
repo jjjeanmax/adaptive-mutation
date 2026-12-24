@@ -36,9 +36,8 @@ UNSUPPORTED = {'invalid_input', 'ambiguous_owner', 'ambiguous_root',
 def _linked_cut(row, facts, token):
     """Recheck the /8 assignment and outcome on a single task's sealed facts.
 
-    read_observation validates the full key before indexing by task. Its
-    TaskObservation keeps only the five session coordinates. The registration
-    digest also binds the task, even without an assigned purpose.
+    read_observation validates the full key before indexing by task. Check
+    the recorded task again when associating these facts with the decision.
     """
     try:
         key = binding(row, task_bound=True)
@@ -56,7 +55,7 @@ def _linked_cut(row, facts, token):
     for kind,ref in refs.items():
         event = facts.get(ref)
         if (event is None or event.kind != kind or event.evidence_id != ref
-                or event.binding != key[:5] or event.end_ns < row['valid_until_ns']
+                or event.task_key != key or event.end_ns < row['valid_until_ns']
                 or not event.start_ns <= event.available_ns < row['tick_ns']):
             return False
         sources.add(source_alias(event.source_id))
@@ -174,16 +173,20 @@ def _lost_endpoint(state, row):
     An endpoint missing from a complete intervening map breaks the old
     attribution. A later restoration can support a new decision, not renew
     the old one. A partial map cannot prove absence, but can contradict the
-    original internal/external status of a zone used by this call.
+    original internal/external status of a zone used by this call. A change
+    in a destination's recorded history also matters without a queue refresh.
     """
     origin = row['service_cut_ns']
     version = row['operation_binding']['operation_version']
     original = state.observed.get(('cut', REQUEST, origin))
     boundary = state.observed.get(('cut', MAP, origin))
-    if (original is None or original[0][0] != version
-            or boundary is None or boundary[0][0] != version):
+    history = state.observed.get(('cut', RESOURCE, origin))
+    if any(entry is None or entry[0][0] != version for entry in (original, boundary, history)):
         return True
-    endpoints = {endpoint for _, details in original[0][1].rows for endpoint in details[:2]}
+    calls = original[0][1].rows
+    endpoints = {endpoint for _, details in calls for endpoint in details[:2]}
+    destinations = {details[1] for _, details in calls}
+    assets = {dst: data for dst, data in history[0][1].rows if dst in destinations}
     # task_service.match requires a single external flag per zone. Scope
     # continuity to the zones of this decision, not every zone in the map.
     initial = dict(boundary[0][1].rows)
@@ -191,10 +194,22 @@ def _lost_endpoint(state, row):
         return True
     used_zones = dict(initial[endpoint] for endpoint in endpoints)
     for key, (value, _) in state.observed.items():
-        if key[:2] != ('cut', MAP) or key[2] <= origin:
+        if key[0] != 'cut' or key[1] not in (MAP, RESOURCE) or key[2] <= origin:
             continue
         v, frame = value
         if v != version:
+            continue
+        if key[1] == RESOURCE:
+            # Compare against this decision, not against the latest frame.
+            # Omissions and null dates on partial cuts are not withdrawals.
+            update = dict(frame.rows)
+            for dst, prior in assets.items():
+                if frame.complete:
+                    if update.get(dst) != prior:
+                        return True
+                elif dst in update and any(new is not None and new != old
+                                           for new, old in zip(update[dst], prior)):
+                    return True
             continue
         if frame.complete and not endpoints <= dict(frame.rows).keys():
             return True

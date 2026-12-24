@@ -1,0 +1,22 @@
+{
+  "workflow_phase_review/task_lineage.py": {
+    "current": "1eb2b4d8f977a380a5446364b39a7e26592d87610afb19e4e25918ff35a81bb6",
+    "edits": [
+      [
+        66,
+        69,
+        []
+      ],
+      [
+        73,
+        80,
+        [
+          "    root, (job, sent, exclusive) = next(iter(launches.items()))\n",
+          "    proc, started, isolated = processes[root]\n",
+          "    if not exclusive or not isolated or job==proc or not sent<=started<=start:\n"
+        ]
+      ]
+    ],
+    "original": "8a671d570bf6cfac80ba72a9be02cc695cef8a8747aed572aade7a8f3dbfc383"
+  }
+}

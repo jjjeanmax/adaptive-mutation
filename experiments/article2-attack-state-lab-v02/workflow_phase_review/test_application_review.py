@@ -118,6 +118,27 @@ class ApplicationTests(unittest.TestCase):
             with self.subTest(task=task):
                 self.check_sealed_change(f'{task}-map-2', phase=phase, conflicting_zone=True)
 
+    def test_sealed_asset_change_after_receipt(self):
+        for task, phase in [('first', 'q2'), ('second', 'q5'), ('control', 'q0')]:
+            with self.subTest(task=task):
+                self.check_sealed_change(f'{task}-history-2', {'access_ns': 19}, phase=phase)
+
+    def test_destination_history_applies_to_one_use_only(self):
+        for (key,tick), row in self.rows.items():
+            ref = row['service_evidence']['task_asset_history']
+            prior = self.archive.read(self.truth['online_evidence'][ref]['observation_file'])
+            target, = prior['items']
+            field = 'target_ns' if row['phases'] == ['q3'] else 'access_ns'
+            changed = dict(target, **{field:tick-1})
+            for full in (True, False):
+                with self.subTest(task=key[-1], tick=tick, complete=full):
+                    update = dict(prior, asof_ns=tick, complete=full, items=[changed])
+                    self.assertEqual(self.loss((ref,tick,update)), {(key[-1],tick)})
+                    self.assertEqual(self.loss((ref,tick+1,update)), set())
+                    other = dict(update, items=[target, dict(changed,endpoint='other',
+                                                           access_ns=tick-1, target_ns=tick-1)])
+                    self.assertEqual(self.loss((ref,tick,other)), set())
+
     def test_sealed_service_change_between_delivery_and_use(self):
         for channel, change in [('client', {'dst':'another'}),
                                 ('service', {'items':['another']}),

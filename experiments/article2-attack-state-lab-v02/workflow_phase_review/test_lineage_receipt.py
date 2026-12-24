@@ -199,6 +199,45 @@ class LineageReceiptTests(TestCase):
                     expected = 'unverified_snapshot' if change=='partial' else 'changed_support'
                     self.assertEqual(stats['outcomes'], {expected:1})
 
+    def test_asset_change_without_a_joint_refresh(self):
+        for phase in fixture.PHASES:
+            initial, fresh = cuts(phase)
+            history = next(e for e in fresh if e['source_id'] == 'history')
+            queue = next(e for e in fresh if e['source_id'] == 'queue')
+            queue['body'].update(complete=False, items=[])
+            target, = history['body']['items']
+            field = 'target_ns' if phase == 'q3' else 'access_ns'
+            changed = dict(target, **{field: 9})
+            # Either positive date is sufficient even with no later census.
+            for full in (False, True):
+                for rows, lost in (([changed], True), ([target], False), ([], full),
+                                   ([dict(target, access_ns=None, target_ns=None)], full),
+                                   ([target, dict(changed, endpoint='other', access_ns=9, target_ns=9)], False)):
+                    update = dict(history, body=dict(history['body'], complete=full, items=rows))
+                    with self.subTest(phase=phase, full=full, rows=rows):
+                        stats = audit_report(initial, [update], check_service_conflicts=True)
+                        outcome = 'changed_support' if lost else 'no_post_tick_snapshot'
+                        self.assertEqual(stats['outcomes'], {outcome:1})
+            # A later empty partial update does not retract a positive fact.
+            history['body'].update(complete=False, items=[changed])
+            empty = dict(history, evidence_id='partial-history',
+                         body=dict(history['body'], asof_ns=12, items=[]))
+            for records in ([history, empty, queue], [queue, empty, history]):
+                stats = audit_report(initial, records, check_service_conflicts=True)
+                self.assertEqual(stats['outcomes'], {'changed_support':1})
+            for arrival in (13, 14):
+                stats = audit_report(initial, [], [([history], arrival)], check_service_conflicts=True)
+                self.assertEqual(stats['outcomes'], {'no_post_tick_snapshot':1})
+
+    def test_destination_history_is_scoped_to_the_original_version(self):
+        for phase in fixture.PHASES:
+            first, fresh = cuts(phase)
+            change = next(e for e in fresh if e['source_id'] == 'history')
+            change['body'].update(operation_version=2, operation_id='second-operation', complete=False)
+            change['body']['items'][0]['access_ns'] = 9
+            row, _, observer, _ = stream(first, [change])
+            self.assertFalse(_lost_endpoint(observer.services, row))
+
     def sealed_trial(self, transform):
         helper = fixture.flow.SecondaryFlowTests()
         self.addCleanup(helper.doCleanups)
@@ -299,7 +338,7 @@ class LineageReceiptTests(TestCase):
         for kind in link.CHANNELS:
             ref = (row['lineage_evidence'] | row['service_evidence'])[kind]
             for field,value in (('work_token','other'),('execution_version',2),('available_ns',10),
-                                ('start_ns',6),('binding',(*KEY[:4],'other-clock')),('source_id','queue'),
+                                ('start_ns',6),('binding',(*KEY[:4],'other-clock')),('task_id','other'),('source_id','queue'),
                                 ('evidence_id','another'),('end_ns',10)):
                 with self.subTest(kind=kind,field=field):
                     tampered = facts.copy()

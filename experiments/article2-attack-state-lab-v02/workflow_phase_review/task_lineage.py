@@ -64,13 +64,20 @@ def corroborated(frames):
 
 def resolve(frames, start):
     """Return a context set before looking at the service action."""
+    # task_replay imports this module while registering the observation kinds.
+    from .task_replay import distinct_sources
+
     orders, anchors, launches, processes = (
         dict(frames[k].frame.rows) for k in (ORDERS, ANCHORS, DISPATCH, RUNTIME))
     if len(launches)!=1 or len(processes)!=1 or launches.keys()!=processes.keys():
         return 'unlinked'
-    root, (job, sent, exclusive) = next(iter(launches.items()))
-    proc, started, isolated = processes[root]
-    if not exclusive or not isolated or job==proc or not sent<=started<=start:
+    # Compare source identities, not the source-local job and process numbers.
+    sources = [frames[k].source_id for k in (DISPATCH, RUNTIME)]
+    if not names(sources) or not distinct_sources(sources):
+        return 'unlinked'
+    root, (_, sent, exclusive) = next(iter(launches.items()))
+    _, started, isolated = processes[root]
+    if not exclusive or not isolated or not sent<=started<=start:
         return 'unlinked'
     authorized = root in orders and orders[root][1]<=sent
     attributed = root in anchors and anchors[root][1]>=started

@@ -230,15 +230,19 @@ class AllPhaseReceiptTests(unittest.TestCase):
                 self.assertEqual(stats['outcomes'],{expected:1})
                 self.assertEqual(stats['supported_at_tick'],1)
 
-    def report(self, phase, *, changed='store', stamp=9, profile=gate.OPERATION_PROFILE):
+    def report(self, phase, *, changed='store', stamp=9, profile=gate.OPERATION_PROFILE,
+               history_only=False):
         trial = g.test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)
         case = trial.cohort()
         case.sources = v.SOURCES
 
         def enroll():
-            first = ('q2', 'q1', 'q3') if phase == 'q2' else ('q1', 'q2', 'q3')
-            for task, sid, actions in (('first', 'left', first), ('second', 'right', ('q4', 'q5')),
+            first = ('q1', 'q2', 'q3')
+            if phase in first:
+                first = (phase, *(p for p in first if p != phase))
+            second = ('q5', 'q4') if phase == 'q5' else ('q4', 'q5')
+            for task, sid, actions in (('first', 'left', first), ('second', 'right', second),
                                        ('control', 'normal', ('q3', 'q5', 'q5'))):
                 index = len(case.rows)
                 g._enroll(case, task, sid, actions)
@@ -260,6 +264,14 @@ class AllPhaseReceiptTests(unittest.TestCase):
                     observer.receive(event['evidence_id'], event['source_id'], body, body['asof_ns'] + 1)
                 before = observer.decide(10)
                 self.assertEqual(before['phases'], [phase])
+                if history_only:
+                    updated = deepcopy(v.find(stream, 'history'))
+                    updated.update(asof_ns=stamp, complete=False)
+                    field = 'target_ns' if phase == 'q3' else 'access_ns'
+                    updated['items'][0][field] = 9
+                    g._record(case, observer, 'asset-update', 'history', updated)
+                    self.assertNotIn('asset-update', case.rows[index]['evidence_ids'])
+                    continue
                 updated = dict(v.find(stream, 'map'), asof_ns=stamp)
                 updated['items'] = [dict(item, zone='other') if item['endpoint'] == changed else item
                                     for item in updated['items']]
@@ -276,6 +288,26 @@ class AllPhaseReceiptTests(unittest.TestCase):
         trial.owner = trial.read('cohort_attestation.json')
         trial.index['plan_sha256'] = trial.owner['plan_sha256']
         return trial.score()
+
+    def test_asset_only_update_on_sealed_cohort(self):
+        for phase in v.PHASES:
+            with self.subTest(phase=phase):
+                # The first original receipt is at 11. The source update
+                # arrives at stamp + 1 and was never visible at tick 10.
+                late = self.report(phase, history_only=True, stamp=10)
+                self.assertEqual(late['status'], 'observed_cohort_meets_criteria')
+                before = self.report(phase, history_only=True, stamp=9)
+                self.assertEqual(before['status'], 'not_evaluable')
+                self.assertEqual(before['missing'], ['operations:work_changed_before_receipt'])
+                self.assertEqual(before['operation_validation']['work_disagreements'], 1)
+                tick = before['per_phase'][phase]['combined']
+                n = before['per_phase'][phase]['known_phase_ticks']
+                self.assertEqual(tick['current_correct_count_bounds'], [n - 1, n - 1])
+                self.assertEqual(tick['timely_correct_count_bounds'], [n, n])
+                current = before['operation_validation']['per_phase'][phase]
+                self.assertEqual(current['current_correct_count_bounds'], [n - 1, n - 1])
+                pairs = before['incident_transitions']['all']['combined']
+                self.assertEqual(pairs['confirmed'], 3 if phase=='q0' else 2)
 
     def test_used_endpoint_change_vetoes_every_additional_phase(self):
         for phase in ('q0', 'q1', 'q2', 'q4'):
