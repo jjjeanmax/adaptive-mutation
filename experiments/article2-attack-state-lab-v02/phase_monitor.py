@@ -7,6 +7,7 @@ All times are integer ns relative to a single task origin at both ends.
 from dataclasses import dataclass
 
 from phase_early import Early
+from phase_competing import Competing, MODES as COMPETING
 from phase_schedule import STEP, DUE, UNKNOWN
 from phase_replay.blind_windows import FIELDS, key, require, parse, pack
 from phase_observations import observe
@@ -66,7 +67,7 @@ def code(phases):
 class Monitor:
     """One bounded run with a separate causal history for each task."""
     def __init__(self, mode='agree'):
-        self.policy = Early(mode)
+        self.policy = Competing(mode) if mode in COMPETING else Early(mode)
         self.features, self.models = load_current(CURRENT)
         self.onset = load_onset(ONSET)[2]['onset']
         self.last = {}
@@ -80,7 +81,13 @@ class Monitor:
         answer = classify(self.models,status,y,z,parts,t,constant=True)
         other = self.onset.score(pair)[0]
         confidence = round(answer.probabilities[4]*1_000_000) if answer.probabilities else 0
-        calls = self.policy.update(ids,tick,code(answer.possible),code(other),confidence,
+        return self.issue(row,ids,tick,status,answer,other,confidence,final)
+
+    def issue(self,row,ids,tick,status,answer,other,confidence,final):
+        extra = {}
+        if self.policy.mode in COMPETING:
+            extra['support5'] = round(answer.probabilities[5]*1_000_000) if answer.probabilities else -1
+        calls = self.policy.update(ids,tick,code(answer.possible),code(other),confidence,**extra,
                                    available=all(row['sources'].values()),final=final)
         self.last[ids] = -1 if final else tick
         if final:
@@ -108,7 +115,7 @@ class Receiver:
     One object is used per mode and observation block. Close is irreversible.
     """
     def __init__(self,mode='agree'):
-        self.mode = Early(mode).mode
+        self.mode = mode if mode in COMPETING else Early(mode).mode
         self.entries = {}
 
     def current(self,session,task,now_ns):
@@ -151,7 +158,8 @@ class Receiver:
             if status=='missing_source':
                 require(q==UNKNOWN and why=='missing_source')
             elif q==UNKNOWN:
-                require(why=='uncertain' and t>start or why=='no_followup' and final)
+                require(why=='uncertain' and t>start or why=='no_followup' and final
+                        or why=='competing' and self.mode in COMPETING and status=='observed')
             else:
                 require(status==why=='observed')
             if start in retired:
@@ -196,5 +204,5 @@ if __name__=='__main__':
     import argparse
     import sys
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--mode',choices=('agree','three','four','both','persistent'),default='agree')
+    cli.add_argument('--mode',choices=('agree','three','four','both','persistent',*COMPETING),default='agree')
     serve(sys.stdin.buffer,sys.stdout.buffer,cli.parse_args().mode)
