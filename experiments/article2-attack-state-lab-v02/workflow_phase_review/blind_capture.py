@@ -7,7 +7,8 @@ from pathlib import Path
 from .delivery_endpoint import policy_settings, receiver_index
 from .evaluate import (anchored, binding, load_task_observation, parse, pinned, pred_index, require,
                        roster_index)
-from .external_gate import STRICT_PROFILES, prepare, registered_sources, reproducible
+from .external_gate import (OPERATION_PROFILE, STRICT_PROFILES, cohort_identity_issue, prepare,
+                            registered_sources, reproducible)
 from .task_replay import WORK_INPUT
 
 
@@ -27,7 +28,11 @@ def combine(folder, plan_sha, captures_sha):
     policy = read('delivery_policy.json', plan['policy_sha256'])
     require(policy['roster_sha256'] == plan['roster_sha256'] and policy['layout'] == 'paired_envelope' and
             policy['max_exclusion_risk'] == plan['max_truth_exclusion_fraction'], 'policy differs from plan')
-    policy_settings(policy, roster, task_bound=True)
+    membership = policy_settings(policy, roster, task_bound=True)
+    if plan['profile'] == OPERATION_PROFILE:
+        issue = cohort_identity_issue(membership)
+        if issue:
+            raise ValueError(issue)
     sources = registered_sources(pinned(anchored(root, 'source_registration.json'), plan['registration_sha256']),
                                  profile=plan['profile'])
     receiver = dict(profile='Lab02-phase-receiver/2', source_id=policy['receiver_source_id'], receipts=[])

@@ -86,7 +86,7 @@ def _enroll(case, task, sid, actions, repeat=1, wrong=False, in_transit=False, s
 
 class OperationGateTests(unittest.TestCase):
     def trial(self, profile, *, repeat=1, demand=1, wrong=False, missing_first=False, in_transit=False,
-              shared=None, last_exit=None, last_edge=None, damaged=None):
+              shared=None, last_exit=None, last_edge=None, damaged=None, second_sid='right'):
         trial = test_primary_records.PrimaryRecordTests()
         self.addCleanup(trial.doCleanups)
         case = trial.cohort()
@@ -95,7 +95,7 @@ class OperationGateTests(unittest.TestCase):
         def enroll():
             _enroll(case, 'first', 'left', ('q1', 'q2', 'q3'), shared=shared)
             actions = ('q5', 'q4') if in_transit else ('q4',) + ('q5',) * demand
-            _enroll(case, 'second', 'left' if shared else 'right', actions,
+            _enroll(case, 'second', 'left' if shared else second_sid, actions,
                     in_transit=in_transit, shared=shared)
             if last_exit is not None:
                 # Last decision at 20, delivered at 21 within the enrolled
@@ -220,6 +220,42 @@ class OperationGateTests(unittest.TestCase):
                 self.assertEqual(trial.score(),dict(status='not_evaluable',
                                  missing=['ambiguous_invocation_instance'],
                                  known_phase_ticks=None,unknown_phase_ticks=None))
+
+    def test_session_alias_cannot_separate_call_owners_in_a_sealed_cohort(self):
+        for sid, reason in [('left\u200b', 'invalid_cohort_pseudonym'), ('left ', 'invalid_cohort_pseudonym'),
+                            ('ｌｅｆｔ', 'ambiguous_session_pseudonym'), ('LEFT', 'ambiguous_session_pseudonym')]:
+            with self.subTest(sid=sid):
+                result = self.trial(gate.OPERATION_PROFILE, second_sid=sid).score()
+                self.assertEqual(result, dict(status='not_evaluable', missing=[reason],
+                                              known_phase_ticks=None, unknown_phase_ticks=None))
+        old = self.trial(gate.INCIDENT_PROFILE, second_sid='left\u200b')
+        self.assertEqual(old.score()['status'], 'observed_cohort_meets_criteria')
+
+    def test_group_alias_cannot_count_as_a_second_independent_incident(self):
+        for name, reason in [('first\n', 'invalid_cohort_pseudonym'), ('fi\u200brst', 'invalid_cohort_pseudonym'),
+                             ('ＦＩＲＳＴ', 'ambiguous_group_pseudonym')]:
+            with self.subTest(name=name):
+                trial = self.trial(gate.OPERATION_PROFILE)
+                policy = trial.read('delivery_policy.json')
+                policy['groups'][1]['group_id'] = name
+                plan = trial.read('external_plan.json')
+                plan['policy_sha256'] = trial.case.put('delivery_policy.json', policy)
+                trial.owner['plan_sha256'] = trial.index['plan_sha256'] = trial.case.put('external_plan.json', plan)
+                groups = trial.owner['groups']
+                groups[name] = groups.pop('second')
+                result = trial.score()
+                self.assertEqual(result['status'], 'not_evaluable')
+                self.assertEqual(result['missing'], [reason])
+                self.assertNotIn('represented_incidents', result)
+
+    def test_alias_check_allows_parallel_bindings_and_separate_epochs(self):
+        membership = {('host', 'id', 'e', 'A', 'clock', 'a'): 'group',
+                      ('host', 'id', 'e', 'B', 'another', 'b'): 'group',
+                      ('host', 'id', 'e2', 'A', 'clock', 'a'): 'next'}
+        self.assertIsNone(gate.cohort_identity_issue(membership))
+        for session in (('HOST', 'id', 'e'), ('host', 'id', 'Ｅ')):
+            other = {(*session, 'C', 'clock', 'c'): 'third'}
+            self.assertEqual(gate.cohort_identity_issue(membership | other), 'ambiguous_session_pseudonym')
 
     def test_sealed_contradictory_service_and_client_cuts_cannot_pass(self):
         def inconsistent(series):

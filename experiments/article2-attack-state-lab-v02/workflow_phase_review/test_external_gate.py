@@ -8,7 +8,7 @@ import unittest
 from . import test_task_archive as archive_fixtures
 from .blind_capture import combine
 from .evaluate import TASK_PROFILE
-from .external_gate import (CURRENT_PROFILE, MATCHED_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE,
+from .external_gate import (CURRENT_PROFILE, MATCHED_PROFILE, OPERATION_PROFILE, OWNER_PROFILE, SEALED_PROFILE, PHASES, PROFILE,
                             STRICT_PROFILES, TRANSITION_PROFILE, TRANSITION_PROFILES, decide, joint_reference_gap,
                             prepare, score)
 from .task_receiver import decision_digest
@@ -254,6 +254,17 @@ class ExternalCohortTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'overlapping task source or receiver'):
             combine(self.root, plan, self.put('captures.json', entries))
         self.assertFalse((self.root / 'observations.json').exists())
+
+    def test_blind_capture_detects_group_alias_before_any_combined_output(self):
+        _, entries = self.build_captures(OPERATION_PROFILE)
+        plan = json.loads((self.root / 'external_plan.json').read_bytes())
+        policy = json.loads((self.root / 'delivery_policy.json').read_bytes())
+        policy['groups'][-1]['group_id'] = 'ｌｅｆｔ'
+        plan['policy_sha256'] = self.put('delivery_policy.json', policy)
+        with self.assertRaisesRegex(ValueError, 'ambiguous_group_pseudonym'):
+            combine(self.root, self.put('external_plan.json', plan), self.put('captures.json', entries))
+        for name in ('predictions.jsonl', 'observations.json', 'receiver.json'):
+            self.assertFalse((self.root / name).exists())
 
     def test_missing_duplicate_and_substituted_captures_do_not_publish_a_joint_manifest(self):
         plan, entries = self.build_captures()

@@ -445,16 +445,21 @@ def check(root, method, seals, review_sha256, link_sha256,
                          application_sha256=application_sha256), 'application bound to a different archive')
     plan = base._read(root, 'application_plan.json', application_plan_sha256)
     owner = base._read(root, 'cohort_attestation.json', seals[2])
+    # The receiver and prediction journals may be sealed in either order.
+    # Register the sources before either seal. Both must precede the index
+    # that records their digests.
+    first_seal = min(owner['predictions_fixed_utc_ns'], owner['receiver_fixed_utc_ns'])
+    last_seal = max(owner['predictions_fixed_utc_ns'], owner['receiver_fixed_utc_ns'])
     require(set(plan) == {'profile', 'plan_sha256', 'consumer_source_id', 'lifetime_source_id',
                           'fixed_utc_ns'} and plan['profile'] == PLAN and plan['plan_sha256'] == seals[0]
             and natural(plan['fixed_utc_ns']) and owner['plan_fixed_utc_ns'] <= plan['fixed_utc_ns']
-            < owner['predictions_fixed_utc_ns'], 'sources must be registered before predictions')
+            < first_seal, 'sources must be registered before prediction and receiver seals')
     index = base._read(root, 'application_review.json', application_sha256)
     require(set(index) == {'profile', 'application_plan_sha256', 'predictions_sha256',
                            'receiver_sha256', 'fixed_utc_ns', 'records'}
             and index['profile'] == REVIEW and index['application_plan_sha256'] == application_plan_sha256
             and index['predictions_sha256'] == seals[3] and index['receiver_sha256'] == seals[4]
-            and natural(index['fixed_utc_ns']) and owner['receiver_fixed_utc_ns'] < index['fixed_utc_ns']
+            and natural(index['fixed_utc_ns']) and last_seal < index['fixed_utc_ns']
             < owner['truth_unsealed_utc_ns'], 'application index must be sealed blind')
     _, roster, rows, truth, timing = load_archive(root, seals[1], verify_document_index=True)
     require(timing == 'live', 'expected live predictions')

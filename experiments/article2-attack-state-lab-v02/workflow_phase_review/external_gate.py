@@ -235,6 +235,27 @@ def invisible_role_codepoint(truth, receiver, holder):
             or any(invisible(row[k]) for row in truth['evidence'].values() for k in ('source_id', 'authority')))
 
 
+def cohort_identity_issue(membership):
+    """Block ambiguous /10 pseudonyms without rewriting signed identifiers.
+
+    Compare entire session coordinates. A SID alone may be local to a host
+    or an epoch. Parallel tasks in one exact session are legitimate.
+    """
+    groups, sessions = {}, {}
+    for key, group in membership.items():
+        session = key[:3]
+        for value in (*session, group):
+            if (not source_alias(value) or value != value.strip()
+                    or any(category(ch) in ('Cc', 'Cf') for ch in value)):
+                return 'invalid_cohort_pseudonym'
+        if groups.setdefault(source_alias(group), group) != group:
+            return 'ambiguous_group_pseudonym'
+        alias = tuple(source_alias(v) for v in session)
+        if sessions.setdefault(alias, session) != session:
+            return 'ambiguous_session_pseudonym'
+    return None
+
+
 def overlapping_review_roles(truth, receiver):
     """Detect reused identities across review roles, regardless of which field names them."""
     operational = {source_alias(name) for name in (*truth['online_source_ids'], receiver)}
@@ -453,7 +474,13 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     archive = load_archive(folder, manifest_sha, verify_document_index=sealed)
     _, raw_roster, records, truth, timing = archive
     roster = roster_index(raw_roster, task_bound=True)
-    membership = {binding(row, task_bound=True): row['group_id'] for row in policy['groups']}
+    membership = delivery_endpoint.policy_settings(policy, roster, task_bound=True)
+    if plan['profile'] == OPERATION_PROFILE:
+        issue = cohort_identity_issue(membership)
+        if issue:
+            # Independent groups and service-call ownership cannot be counted reliably.
+            return dict(status='not_evaluable', missing=[issue],
+                        known_phase_ticks=None, unknown_phase_ticks=None)
     represented_incidents, controls = set(), set()
     missing = []
     if plan['profile'] in STRICT_PROFILES and overlapping_review_roles(truth, policy['receiver_source_id']):
@@ -536,7 +563,6 @@ def score(folder, plan_sha, manifest_sha=None, attestation_sha=None, predictions
     # incremented. The prediction and raw timing endpoints remain unchanged.
     withheld = set()
     if with_lineage and replayed and controls_audit is not None:
-        delivery_endpoint.policy_settings(policy, roster, task_bound=True)
         extra['receipt_work'] = receipt_work_report(
             folder, roster, sources, events, records, receiver, policy, truth, timing,
             check_service_conflicts=plan['profile'] == OPERATION_PROFILE, withheld=withheld)

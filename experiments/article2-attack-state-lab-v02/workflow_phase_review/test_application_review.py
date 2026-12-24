@@ -628,6 +628,29 @@ class ApplicationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.score()
 
+    def test_receiver_sealed_before_predictions_still_requires_a_prospective_plan_and_later_index(self):
+        # Use a private copy of the archive. Predictions are sealed at 20,
+        # the receiver at 12 and the independent review is revealed at 30.
+        a = self.archive = fixtures.AutonomyTests()
+        self.addCleanup(a.doCleanups)
+        a.prepare()
+        extend_fixture(a)
+        owner = a.read('cohort_attestation.json')
+        owner['receiver_fixed_utc_ns'] = 12
+        a.put('cohort_attestation.json', owner)
+        a.reseal(a.read('primary_records.json'))
+        self.plan['plan_sha256'] = a.seals[0]
+        self.index.update(predictions_sha256=a.seals[3], receiver_sha256=a.seals[4])
+        for plan, index in ((19, 13), (12, 21), (11, 13), (11, 20)):
+            self.plan['fixed_utc_ns'] = plan
+            self.index['fixed_utc_ns'] = index
+            with self.subTest(plan=plan, index=index), self.assertRaisesRegex(
+                    ValueError, 'sources must be registered|index must be sealed blind'):
+                self.score()
+        self.plan['fixed_utc_ns'] = 11
+        self.index['fixed_utc_ns'] = 21
+        self.assertEqual(self.score()['status'], 'observed_application_criteria_met')
+
     def parse(self, docs):
         entries = []
         for i, doc in enumerate(docs):
