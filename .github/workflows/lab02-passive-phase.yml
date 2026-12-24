@@ -53,5 +53,7 @@ jobs:
           python -I -B stream95.py
           python -B -m unittest -v test_endpoint96 test_audit96 test_score96
           python -B -m unittest -v test_transition96 test_threshold96 test_matched96 test_feasibility96
+          python -B -m unittest -v test_live96
+          python -I -B transport96.py
           python -B -c "import measure96 as m; m.setup()"
           python -I -B check_passive92.py
