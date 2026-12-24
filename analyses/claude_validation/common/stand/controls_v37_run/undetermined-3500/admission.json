@@ -1,0 +1,276 @@
+{
+ "admission": null,
+ "comparison": null,
+ "evaluate_v36": {
+  "exit": 2,
+  "program_sha256": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "refusal": {
+   "kind": "JoinError",
+   "text": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+  },
+  "status": "refused"
+ },
+ "evidence_dir": "analyses/claude_validation/common/stand/controls_v37_run/undetermined-3500",
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)",
+ "exit": 2,
+ "faults": [
+  {
+   "before_block_start": true,
+   "block": "cf5256ffd86641fc49a33a3ac3c1932f",
+   "classification": "owner_undetermined",
+   "control": "U10",
+   "event_id": "coordinator-5688c62838b3:36",
+   "faulty_event": "coordinator-5688c62838b3:48",
+   "faulty_records": 1,
+   "follows_neighbour_record": false,
+   "kind": "coverage_owner_undetermined",
+   "named_event": "recipient-0137bfe25ab8:52",
+   "named_inside_owner_interval": false,
+   "named_label": "A",
+   "neighbour_record": "coordinator-5688c62838b3:49",
+   "operation_label": "B",
+   "task_label": "A"
+  }
+ ],
+ "format": "stand-v3.7-admission",
+ "label": "проверка программ на 127.0.0.1 (не опыт)",
+ "ownership": [
+  {
+   "block": "1ad84b199f950acd61c4232441923402",
+   "classification": "valid",
+   "control": "R10",
+   "credit_reason": "recount_refused",
+   "credited_label": null,
+   "credited_to": null,
+   "event_id": "coordinator-5688c62838b3:21",
+   "named_event": "recipient-e82db6f18392:50",
+   "named_event_kind": "deadline_covered",
+   "owner_by_keys": "0d04d7af0c8a2c9f28415a06d228cdc6",
+   "owner_by_reference": "0d04d7af0c8a2c9f28415a06d228cdc6",
+   "owner_label_by_keys": "A",
+   "owner_label_by_reference": "A",
+   "seq": 21,
+   "task": "0d04d7af0c8a2c9f28415a06d228cdc6",
+   "task_label": "A"
+  },
+  {
+   "block": "1ad84b199f950acd61c4232441923402",
+   "classification": "valid",
+   "control": "R10",
+   "credit_reason": "recount_refused",
+   "credited_label": null,
+   "credited_to": null,
+   "event_id": "coordinator-5688c62838b3:22",
+   "named_event": "recipient-e82db6f18392:68",
+   "named_event_kind": "deadline_covered",
+   "owner_by_keys": "411a9df056803a32e3cb691d24d602c8",
+   "owner_by_reference": "411a9df056803a32e3cb691d24d602c8",
+   "owner_label_by_keys": "B",
+   "owner_label_by_reference": "B",
+   "seq": 22,
+   "task": "411a9df056803a32e3cb691d24d602c8",
+   "task_label": "B"
+  },
+  {
+   "block": "cf5256ffd86641fc49a33a3ac3c1932f",
+   "classification": "owner_undetermined",
+   "control": "U10",
+   "credit_reason": "recount_refused",
+   "credited_label": null,
+   "credited_to": null,
+   "event_id": "coordinator-5688c62838b3:48",
+   "named_event": "recipient-0137bfe25ab8:52",
+   "named_event_kind": "deadline_covered",
+   "owner_by_keys": null,
+   "owner_by_reference": "5241ad7193fb5ef2e23e0a8863c31d96",
+   "owner_label_by_keys": null,
+   "owner_label_by_reference": "A",
+   "seq": 48,
+   "task": "5241ad7193fb5ef2e23e0a8863c31d96",
+   "task_label": "A"
+  },
+  {
+   "block": "cf5256ffd86641fc49a33a3ac3c1932f",
+   "classification": "valid",
+   "control": "U10",
+   "credit_reason": "recount_refused",
+   "credited_label": null,
+   "credited_to": null,
+   "event_id": "coordinator-5688c62838b3:49",
+   "named_event": "recipient-0137bfe25ab8:69",
+   "named_event_kind": "deadline_covered",
+   "owner_by_keys": "bc180bbf61483e628133c3a7339e0575",
+   "owner_by_reference": "bc180bbf61483e628133c3a7339e0575",
+   "owner_label_by_keys": "B",
+   "owner_label_by_reference": "B",
+   "seq": 49,
+   "task": "bc180bbf61483e628133c3a7339e0575",
+   "task_label": "B"
+  }
+ ],
+ "prefix_block_files": [
+  {
+   "control": "R10",
+   "coverage_accepted": {
+    "A": true,
+    "B": true
+   },
+   "coverage_failures": [],
+   "file": "blocks/block-001.json",
+   "pair_outcome_prefix": "not_successful",
+   "reason_codes": [],
+   "reasons": [],
+   "status": "confirmed"
+  },
+  {
+   "control": "U10",
+   "coverage_accepted": {
+    "A": false,
+    "B": false
+   },
+   "coverage_failures": [],
+   "file": "blocks/block-002.json",
+   "pair_outcome_prefix": "unknown",
+   "reason_codes": [
+    "join_refused"
+   ],
+   "reasons": [
+    "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+   ],
+   "status": "join_refused"
+  }
+ ],
+ "program": {
+  "name": "evaluate_v37.py",
+  "sha256": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b"
+ },
+ "recipient_keys": {
+  "foreign": [],
+  "recipient_clocks": 2,
+  "records": 158,
+  "records_with_five_keys": 44,
+  "records_with_foreign_keys": 0
+ },
+ "rules_v37": {
+  "admission": "moments = every coordinator record of the block from block_start to block_end inclusive, in seq order; at moment m task X admits record c iff the rule admits c for X, c.seq <= m.seq and the named recipient seq is at most the largest seq of that recipient clock named by any coordinator record with seq <= m (covered_seq and covering_seq of coverage_confirmed, alive_seq of alive_reply, cut_seq of the recipient's cut_ack, close_seq of restart_ack); erroneous at (m, X): X admits a record that is not its own valid confirmation (owner by keys and by reference X, valid, valid clock), or one record is admitted by two tasks at m; erroneous time = until the next moment (0 at block_end); a retraction = a record admitted by X and not admitted by X at a later moment",
+  "base": "evaluate_v36.evaluate_dir unchanged (the base of 3.4 with the substitutions of 3.6 only); a refusal of it is recorded and nothing is credited",
+  "comparison": "per task of a block with reference_control, against the same side of the reference block: credited_count; covered_interval (since_open_mono_ns of the named recipient record, |delta| <= 125 ms); time_in_force (coordinator perf_ns from the admitting moment to block_end, |delta| <= 250 ms; the admission moment since block_start is informative); open_confirmed_matches, client_answers, service_accept, service_answer, meter_requests_in_window, meter_requests_outside_window (counts of the task's own links, equal); independent_outcomes (the 13 fields of the comparison of 3.6 other than reconciliation and coordinator_confirmation, all identical); a missing credited record makes covered_interval and time_in_force differ",
+  "credit": "rule 3.7: a coverage_confirmed is credited only to its owner by keys, only if it is valid, the owner has exactly one deadline_covered and the owner's recipient clock is valid (base conditions single_recipient_clock, journal_integrity, no_unexplained_restart; the match of evaluate_v35.evaluate_joint); a cross_task record is credited to no task (not to its owner, not to the task whose record it names); a transfer is a credited task other than the owner by keys",
+  "negative_controls": "diagnostics only, declared before the run, never used for outcomes: N1 keys_only (X admits every coverage_confirmed with the five keys of X), N2 reference_owner (X admits every coverage_confirmed that names a recipient record of X), N3 session (X admits every coverage_confirmed of the same block and session as X)",
+  "ownership": "per coverage_confirmed: owner_by_keys = the declared task with the same five keys (run_id, block, session, task, operation) or null; named_event = the recipient record recipient_clock_id:covered_seq; owner_by_reference = the declared task with the five keys of the named record or null; classification, first that holds: owner_undetermined (no owner by keys), reference_missing (no named record), reference_not_task_record (the named record is not a deadline_covered of a declared task), cross_task (owner by reference differs from owner by keys), fields_differ (covering_seq or since_open_mono_ns differ from the owner's deadline_covered), valid",
+  "prefix": "the coverage of a task is accepted by the coordinator's preliminary recount of its block file iff the prefix row has status confirmed and no failure of kind coverage names the task's coverage_confirmed",
+  "times": "readings of different processes are never subtracted: covered intervals on one recipient clock, admission moments and times in force on the one coordinator clock"
+ },
+ "run_id": "3629827f82a66e4872b75b1bd5f987e5",
+ "summary": {
+  "classification": {
+   "cross_task": 0,
+   "fields_differ": 0,
+   "owner_undetermined": 1,
+   "reference_missing": 0,
+   "reference_not_task_record": 0,
+   "valid": 3
+  },
+  "coverage_confirmed": 4,
+  "credited": 0,
+  "erroneous_admissions_v37": null,
+  "refused": true,
+  "retractions_v37": null,
+  "rule_1_agreement": null,
+  "transfers": 0
+ },
+ "tasks": [
+  {
+   "agrees_with_rule_1": null,
+   "control": "R10",
+   "credited": false,
+   "credited_event": null,
+   "credited_records": 0,
+   "deadline_covered_records": 1,
+   "label": "A",
+   "links": {
+    "client_answers": 9,
+    "meter_requests_in_window": 35,
+    "meter_requests_outside_window": 1,
+    "open_confirmed_matches": true,
+    "service_accept": 36,
+    "service_answer": 36,
+    "task": "0d04d7af0c8a2c9f28415a06d228cdc6"
+   },
+   "recipient_clock_valid": null,
+   "reconciliation_v36": null,
+   "side": "regular",
+   "task": "0d04d7af0c8a2c9f28415a06d228cdc6"
+  },
+  {
+   "agrees_with_rule_1": null,
+   "control": "R10",
+   "credited": false,
+   "credited_event": null,
+   "credited_records": 0,
+   "deadline_covered_records": 1,
+   "label": "B",
+   "links": {
+    "client_answers": 9,
+    "meter_requests_in_window": 35,
+    "meter_requests_outside_window": 1,
+    "open_confirmed_matches": true,
+    "service_accept": 36,
+    "service_answer": 36,
+    "task": "411a9df056803a32e3cb691d24d602c8"
+   },
+   "recipient_clock_valid": null,
+   "reconciliation_v36": null,
+   "side": "additional",
+   "task": "411a9df056803a32e3cb691d24d602c8"
+  },
+  {
+   "agrees_with_rule_1": null,
+   "control": "U10",
+   "credited": false,
+   "credited_event": null,
+   "credited_records": 0,
+   "deadline_covered_records": 1,
+   "label": "A",
+   "links": {
+    "client_answers": 9,
+    "meter_requests_in_window": 35,
+    "meter_requests_outside_window": 1,
+    "open_confirmed_matches": true,
+    "service_accept": 36,
+    "service_answer": 36,
+    "task": "5241ad7193fb5ef2e23e0a8863c31d96"
+   },
+   "recipient_clock_valid": null,
+   "reconciliation_v36": null,
+   "side": "regular",
+   "task": "5241ad7193fb5ef2e23e0a8863c31d96"
+  },
+  {
+   "agrees_with_rule_1": null,
+   "control": "U10",
+   "credited": false,
+   "credited_event": null,
+   "credited_records": 0,
+   "deadline_covered_records": 1,
+   "label": "B",
+   "links": {
+    "client_answers": 9,
+    "meter_requests_in_window": 35,
+    "meter_requests_outside_window": 1,
+    "open_confirmed_matches": true,
+    "service_accept": 36,
+    "service_answer": 36,
+    "task": "bc180bbf61483e628133c3a7339e0575"
+   },
+   "recipient_clock_valid": null,
+   "reconciliation_v36": null,
+   "side": "additional",
+   "task": "bc180bbf61483e628133c3a7339e0575"
+  }
+ ],
+ "tolerances_ns": {
+  "covered_interval": 125000000,
+  "time_in_force": 250000000
+ }
+}

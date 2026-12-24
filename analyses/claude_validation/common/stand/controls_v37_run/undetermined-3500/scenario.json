@@ -1,0 +1,134 @@
+{
+ "scenario_id": "stand-session-v37-undetermined",
+ "mode": "controls-3500",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "probe_late_tick": 32,
+ "note": "version 3.7 (Codex message 70, item 2): the owner of a coverage confirmation cannot be determined; coverage_owner_undetermined: the owner's coverage_confirmed carries the run_id, block, session and task of the owner and the operation of the neighbour (five keys of no declared task); the base of 3.4 refuses the whole recount; staggered opens, A-first schedule; U10 starts with the planned graceful restart of the recipient",
+ "blocks": [
+  {
+   "control": "R10",
+   "note": "reference: each task in its own session, A-first, no fault",
+   "session_layout": "separate",
+   "reference_control": null,
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "open_stagger_ms": 1200,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "U10",
+   "note": "coverage_owner_undetermined, owner A: task of A, operation of B",
+   "session_layout": "shared",
+   "reference_control": "R10",
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ],
+   "coverage_owner_undetermined": "regular"
+  }
+ ]
+}

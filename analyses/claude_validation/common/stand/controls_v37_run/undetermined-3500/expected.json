@@ -1,0 +1,77 @@
+{
+ "declared": "2026-12-24, before the run; never edited after it",
+ "note": "version 3.7, run with an undetermined owner (scenario_v37_undetermined.json): the base of 3.4 refuses the whole recount (JoinError 'coverage_confirmed ... names an undeclared task', exit 2 of evaluate_v36.py); the layer of 3.7 records the refusal and credits nothing (exit 2); ownership is classified from the journals; the preliminary recount of the block file of U10 catches the JoinError itself (status join_refused, DESIGN_v37.md, sec. 9, item 2)",
+ "v36": null,
+ "v37": {
+  "base_failures": [],
+  "run": {
+   "evaluate_v36_exit": 2,
+   "evaluate_v37_exit": 2,
+   "refused": true,
+   "refusal_pattern": "coverage_confirmed coordinator-[0-9a-f]+:[0-9]+ names an undeclared task",
+   "refusal_names_faulty_record": true,
+   "coverage_confirmed": 4,
+   "classification": {
+    "valid": 3,
+    "owner_undetermined": 1
+   },
+   "credited": 0,
+   "transfers": 0,
+   "recipient_records_with_foreign_keys": 0,
+   "recipient_clocks": 2
+  },
+  "blocks": {
+   "R10": {
+    "ownership": {
+     "A": "valid",
+     "B": "valid"
+    },
+    "credited": {
+     "A": false,
+     "B": false
+    },
+    "fault": [],
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": true,
+      "B": true
+     }
+    }
+   },
+   "U10": {
+    "ownership": {
+     "A": "owner_undetermined",
+     "B": "valid"
+    },
+    "credited": {
+     "A": false,
+     "B": false
+    },
+    "fault": [
+     [
+      "coverage_owner_undetermined",
+      "A",
+      true
+     ]
+    ],
+    "faulty_record": {
+     "classification": "owner_undetermined",
+     "named_label": "A",
+     "operation_label": "B"
+    },
+    "prefix": {
+     "status": "join_refused",
+     "reason_codes": [
+      "join_refused"
+     ],
+     "reasons_equal_refusal": true,
+     "coverage_accepted": {
+      "A": false,
+      "B": false
+     }
+    }
+   }
+  }
+ }
+}

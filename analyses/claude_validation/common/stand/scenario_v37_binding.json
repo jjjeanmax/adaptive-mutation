@@ -1,0 +1,509 @@
+{
+ "scenario_id": "stand-session-v37-binding",
+ "mode": "controls-3500",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "probe_late_tick": 32,
+ "note": "version 3.7 (Codex message 70, item 2): staggered opens as in the second run of 3.6; A = side regular, B = side additional; R* = reference blocks with a session of its own for each task; every block except the first starts with the planned graceful restart of the recipient (fresh_recipient), so each block has a recipient process of its own (DESIGN_v37.md, sec. 9, item 1); coverage_reference_neighbour: the coordinator writes the owner's coverage_confirmed with the owner's keys and the reference of the neighbour's reply; the recipient journal is not touched",
+ "blocks": [
+  {
+   "control": "R8",
+   "note": "reference of S8, F8, G8: each task in its own session; A opened first, B 1200 ms later",
+   "session_layout": "separate",
+   "reference_control": null,
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "open_stagger_ms": 1200,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "S8",
+   "note": "control without an error: two tasks of one session, A-first",
+   "session_layout": "shared",
+   "reference_control": "R8",
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "F8",
+   "note": "coverage_reference_neighbour, owner B (completes second): its record names the deadline_covered of A, inside the interval of B",
+   "session_layout": "shared",
+   "reference_control": "R8",
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ],
+   "coverage_reference_neighbour": "additional"
+  },
+  {
+   "control": "G8",
+   "note": "coverage_reference_neighbour, owner A (completes first): its record is written after the record of B and names the deadline_covered of B",
+   "session_layout": "shared",
+   "reference_control": "R8",
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ],
+   "coverage_reference_neighbour": "regular"
+  },
+  {
+   "control": "R9",
+   "note": "reference of S9, F9, G9: each task in its own session; B opened first and first in the block message, schedules swapped",
+   "session_layout": "separate",
+   "reference_control": null,
+   "tasks_order": [
+    "additional",
+    "regular"
+   ],
+   "open_order": [
+    "additional",
+    "regular"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "S9",
+   "note": "control without an error: two tasks of one session, B-first",
+   "session_layout": "shared",
+   "reference_control": "R9",
+   "tasks_order": [
+    "additional",
+    "regular"
+   ],
+   "open_order": [
+    "additional",
+    "regular"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "F9",
+   "note": "coverage_reference_neighbour, owner A (completes second): its record names the deadline_covered of B, inside the interval of A",
+   "session_layout": "shared",
+   "reference_control": "R9",
+   "tasks_order": [
+    "additional",
+    "regular"
+   ],
+   "open_order": [
+    "additional",
+    "regular"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ],
+   "coverage_reference_neighbour": "regular"
+  },
+  {
+   "control": "G9",
+   "note": "coverage_reference_neighbour, owner B (completes first): its record is written after the record of A and names the deadline_covered of A",
+   "session_layout": "shared",
+   "reference_control": "R9",
+   "tasks_order": [
+    "additional",
+    "regular"
+   ],
+   "open_order": [
+    "additional",
+    "regular"
+   ],
+   "open_stagger_ms": 1200,
+   "fresh_recipient": true,
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ],
+   "coverage_reference_neighbour": "additional"
+  }
+ ]
+}

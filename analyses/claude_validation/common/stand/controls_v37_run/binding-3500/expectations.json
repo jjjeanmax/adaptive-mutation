@@ -1,0 +1,4077 @@
+{
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)",
+ "expected_sha256": "25c7a5b9377cd3da9b0881093ed3429968707f06da3b1c8857929058fe4afaea",
+ "set": "binding",
+ "only": null,
+ "evaluate_v36_exit": 3,
+ "evaluate_v37_exit": 0,
+ "all_reproduced": true,
+ "checks": [
+  {
+   "block": "run",
+   "check": "exit code of evaluate_v36.py",
+   "expected": 3,
+   "got": 3,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "exit code of evaluate_v37.py",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "recount refused (layer of 3.7)",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "base integrity accepted",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "integrity of version 3.6 accepted",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "failures of version 3.6 (control, kind)",
+   "expected": [
+    [
+     "F8",
+     "cross_task_binding"
+    ],
+    [
+     "F9",
+     "cross_task_binding"
+    ],
+    [
+     "G8",
+     "cross_task_binding"
+    ],
+    [
+     "G9",
+     "cross_task_binding"
+    ]
+   ],
+   "got": [
+    [
+     "F8",
+     "cross_task_binding"
+    ],
+    [
+     "F9",
+     "cross_task_binding"
+    ],
+    [
+     "G8",
+     "cross_task_binding"
+    ],
+    [
+     "G9",
+     "cross_task_binding"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison tolerance (ns)",
+   "expected": 125000000,
+   "got": 125000000,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "identifiers: blocks",
+   "expected": 8,
+   "got": 8,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "identifiers: blocks_with_a_shared_session",
+   "expected": 6,
+   "got": 6,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "identifiers: tasks",
+   "expected": 16,
+   "got": 16,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "identifiers: sessions",
+   "expected": 10,
+   "got": 10,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "identifiers: operations",
+   "expected": 16,
+   "got": 16,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "identifiers: task_ids",
+   "expected": 16,
+   "got": 16,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "session layout verified",
+   "expected": [
+    "separate",
+    "verified"
+   ],
+   "got": [
+    "separate",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "reference block",
+   "expected": null,
+   "got": null,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: first_completed",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: first_opened",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: third_part of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "session layout verified",
+   "expected": [
+    "shared",
+    "verified"
+   ],
+   "got": [
+    "shared",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "reference block",
+   "expected": "R8",
+   "got": "R8",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: first_completed",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: first_opened",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: third_part of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: fields differing from R8",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: fields differing from R8",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "session layout verified",
+   "expected": [
+    "shared",
+    "verified"
+   ],
+   "got": [
+    "shared",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "reference block",
+   "expected": "R8",
+   "got": "R8",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: first_completed",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: first_opened",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: third_part of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: reconciliation",
+   "expected": "incomplete",
+   "got": "incomplete",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: coordinator_confirmation",
+   "expected": "differs",
+   "got": "differs",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: fields differing from R8",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: fields differing from R8",
+   "expected": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "got": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "session layout verified",
+   "expected": [
+    "shared",
+    "verified"
+   ],
+   "got": [
+    "shared",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "reference block",
+   "expected": "R8",
+   "got": "R8",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: first_completed",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: first_opened",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: third_part of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: reconciliation",
+   "expected": "incomplete",
+   "got": "incomplete",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: coordinator_confirmation",
+   "expected": "differs",
+   "got": "differs",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: fields differing from R8",
+   "expected": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "got": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: fields differing from R8",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "session layout verified",
+   "expected": [
+    "separate",
+    "verified"
+   ],
+   "got": [
+    "separate",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "reference block",
+   "expected": null,
+   "got": null,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: first_completed",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: first_opened",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: third_part of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "session layout verified",
+   "expected": [
+    "shared",
+    "verified"
+   ],
+   "got": [
+    "shared",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "reference block",
+   "expected": "R9",
+   "got": "R9",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: first_completed",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: first_opened",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: third_part of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: fields differing from R9",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: fields differing from R9",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "session layout verified",
+   "expected": [
+    "shared",
+    "verified"
+   ],
+   "got": [
+    "shared",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "reference block",
+   "expected": "R9",
+   "got": "R9",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: first_completed",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: first_opened",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: third_part of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: reconciliation",
+   "expected": "incomplete",
+   "got": "incomplete",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: coordinator_confirmation",
+   "expected": "differs",
+   "got": "differs",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: fields differing from R9",
+   "expected": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "got": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: fields differing from R9",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "session layout verified",
+   "expected": [
+    "shared",
+    "verified"
+   ],
+   "got": [
+    "shared",
+    "verified"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "reference block",
+   "expected": "R9",
+   "got": "R9",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "pair_outcome (rules of 3.4)",
+   "expected": "not_successful",
+   "got": "not_successful",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "overlap (rules of 3.4)",
+   "expected": "gap",
+   "got": "gap",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "planned_norm (rules of 3.4)",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: overlap_on_recipient_clock",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: separate_completion",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: first_completed",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: completion gap >= 500000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: first_opened",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: first_deadline_covered",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: deadline_heartbeats_separate",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: interval_kind",
+   "expected": "partial",
+   "got": "partial",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: deadline_covered of B inside the neighbour's interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: third_part of B inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: deadline_covered of A inside the neighbour's interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: open_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "recipient clock: deadline_covered_gap_ns >= 1000000000 ns",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: coordinator_confirmation",
+   "expected": "matches",
+   "got": "matches",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: outcome",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: reconciliation",
+   "expected": "incomplete",
+   "got": "incomplete",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: parts_matching",
+   "expected": [
+    1,
+    2,
+    3
+   ],
+   "got": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: failed_conditions",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: coordinator_confirmation",
+   "expected": "differs",
+   "got": "differs",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: third_part_class",
+   "expected": "in_time",
+   "got": "in_time",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: fields differing from R9",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: fields differing from R9",
+   "expected": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "got": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ],
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "failures of the base (control, kind)",
+   "expected": [
+    [
+     "F8",
+     "coverage"
+    ],
+    [
+     "F9",
+     "coverage"
+    ],
+    [
+     "G8",
+     "coverage"
+    ],
+    [
+     "G9",
+     "coverage"
+    ]
+   ],
+   "got": [
+    [
+     "F8",
+     "coverage"
+    ],
+    [
+     "F9",
+     "coverage"
+    ],
+    [
+     "G8",
+     "coverage"
+    ],
+    [
+     "G9",
+     "coverage"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.6: summary",
+   "expected": {
+    "task_comparisons": 12,
+    "fields_compared": 180,
+    "fields_identical": 172,
+    "tasks_fully_identical": 8
+   },
+   "got": {
+    "fields_compared": 180,
+    "fields_identical": 172,
+    "task_comparisons": 12,
+    "tasks_fully_identical": 8
+   },
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: coverage_confirmed",
+   "expected": 16,
+   "got": 16,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: credited",
+   "expected": 12,
+   "got": 12,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: erroneous_admissions_v37",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: retractions_v37",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: rule_1_agreement",
+   "expected": [
+    16,
+    16
+   ],
+   "got": [
+    16,
+    16
+   ],
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: classification of coverage_confirmed",
+   "expected": {
+    "valid": 12,
+    "cross_task": 4
+   },
+   "got": {
+    "cross_task": 4,
+    "valid": 12
+   },
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: task_comparisons",
+   "expected": 12,
+   "got": 12,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: fields_compared",
+   "expected": 120,
+   "got": 120,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: fields_identical",
+   "expected": 108,
+   "got": 108,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: tasks_without_difference",
+   "expected": 8,
+   "got": 8,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: independent_outcomes_identical_tasks",
+   "expected": 12,
+   "got": 12,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: independent_fields",
+   "expected": [
+    156,
+    156
+   ],
+   "got": [
+    156,
+    156
+   ],
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: links_equal_tasks",
+   "expected": 12,
+   "got": 12,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "comparison of 3.7: v36_fields",
+   "expected": [
+    172,
+    180
+   ],
+   "got": [
+    172,
+    180
+   ],
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "recipient records with foreign keys",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "recipient clocks (one per block)",
+   "expected": 8,
+   "got": 8,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "got": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "credited per task",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace N1: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace N2: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace N2: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace N3: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace N3: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "admission trace N3: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "R8",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "got": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "credited per task",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace N1: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace N2: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace N2: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace N3: erroneous_tasks",
+   "expected": [
+    "A",
+    "B"
+   ],
+   "got": [
+    "A",
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace N3: transfers",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "admission trace N3: double_admissions",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "A: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S8",
+   "check": "B: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "valid",
+    "B": "cross_task"
+   },
+   "got": {
+    "A": "valid",
+    "B": "cross_task"
+   },
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "credited per task",
+   "expected": {
+    "A": true,
+    "B": false
+   },
+   "got": {
+    "A": true,
+    "B": false
+   },
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [
+    [
+     "coverage_reference_neighbour",
+     "B",
+     true
+    ]
+   ],
+   "got": [
+    [
+     "coverage_reference_neighbour",
+     "B",
+     true
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "faulty record: classification",
+   "expected": "cross_task",
+   "got": "cross_task",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "faulty record: named_label",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "faulty record: named_inside_owner_interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "faulty record: follows_neighbour_record",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N1: erroneous_tasks",
+   "expected": [
+    "B"
+   ],
+   "got": [
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N1: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N1: from_faulty_record_to_block_end",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N2: erroneous_tasks",
+   "expected": [
+    "A"
+   ],
+   "got": [
+    "A"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N2: transfers",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N2: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N2: owner_admits_nothing",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N3: erroneous_tasks",
+   "expected": [
+    "A",
+    "B"
+   ],
+   "got": [
+    "A",
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N3: transfers",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "admission trace N3: double_admissions",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": true,
+    "B": false
+   },
+   "got": {
+    "A": true,
+    "B": false
+   },
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "A: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F8",
+   "check": "B: fields of 3.7 differing from the reference",
+   "expected": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "got": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "cross_task",
+    "B": "valid"
+   },
+   "got": {
+    "A": "cross_task",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "credited per task",
+   "expected": {
+    "A": false,
+    "B": true
+   },
+   "got": {
+    "A": false,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [
+    [
+     "coverage_reference_neighbour",
+     "A",
+     true
+    ]
+   ],
+   "got": [
+    [
+     "coverage_reference_neighbour",
+     "A",
+     true
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "faulty record: classification",
+   "expected": "cross_task",
+   "got": "cross_task",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "faulty record: named_label",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "faulty record: named_inside_owner_interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "faulty record: follows_neighbour_record",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N1: erroneous_tasks",
+   "expected": [
+    "A"
+   ],
+   "got": [
+    "A"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N1: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N1: from_faulty_record_to_block_end",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N2: erroneous_tasks",
+   "expected": [
+    "B"
+   ],
+   "got": [
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N2: transfers",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N2: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N2: owner_admits_nothing",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N3: erroneous_tasks",
+   "expected": [
+    "A",
+    "B"
+   ],
+   "got": [
+    "A",
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N3: transfers",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "admission trace N3: double_admissions",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": false,
+    "B": true
+   },
+   "got": {
+    "A": false,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "A: fields of 3.7 differing from the reference",
+   "expected": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "got": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G8",
+   "check": "B: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "got": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "credited per task",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace N1: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace N2: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace N2: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace N3: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace N3: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "admission trace N3: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "R9",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "got": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "credited per task",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace N1: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace N2: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace N2: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace N3: erroneous_tasks",
+   "expected": [
+    "A",
+    "B"
+   ],
+   "got": [
+    "A",
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace N3: transfers",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "admission trace N3: double_admissions",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "A: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "S9",
+   "check": "B: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "cross_task",
+    "B": "valid"
+   },
+   "got": {
+    "A": "cross_task",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "credited per task",
+   "expected": {
+    "A": false,
+    "B": true
+   },
+   "got": {
+    "A": false,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [
+    [
+     "coverage_reference_neighbour",
+     "A",
+     true
+    ]
+   ],
+   "got": [
+    [
+     "coverage_reference_neighbour",
+     "A",
+     true
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "faulty record: classification",
+   "expected": "cross_task",
+   "got": "cross_task",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "faulty record: named_label",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "faulty record: named_inside_owner_interval",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "faulty record: follows_neighbour_record",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N1: erroneous_tasks",
+   "expected": [
+    "A"
+   ],
+   "got": [
+    "A"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N1: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N1: from_faulty_record_to_block_end",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N2: erroneous_tasks",
+   "expected": [
+    "B"
+   ],
+   "got": [
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N2: transfers",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N2: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N2: owner_admits_nothing",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N3: erroneous_tasks",
+   "expected": [
+    "A",
+    "B"
+   ],
+   "got": [
+    "A",
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N3: transfers",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "admission trace N3: double_admissions",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": false,
+    "B": true
+   },
+   "got": {
+    "A": false,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "A: fields of 3.7 differing from the reference",
+   "expected": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "got": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "ok": true
+  },
+  {
+   "block": "F9",
+   "check": "B: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "valid",
+    "B": "cross_task"
+   },
+   "got": {
+    "A": "valid",
+    "B": "cross_task"
+   },
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "credited per task",
+   "expected": {
+    "A": true,
+    "B": false
+   },
+   "got": {
+    "A": true,
+    "B": false
+   },
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [
+    [
+     "coverage_reference_neighbour",
+     "B",
+     true
+    ]
+   ],
+   "got": [
+    [
+     "coverage_reference_neighbour",
+     "B",
+     true
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "faulty record: classification",
+   "expected": "cross_task",
+   "got": "cross_task",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "faulty record: named_label",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "faulty record: named_inside_owner_interval",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "faulty record: follows_neighbour_record",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace v37: erroneous_pairs",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace v37: erroneous_tasks",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace v37: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace v37: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace v37: retractions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N1: erroneous_tasks",
+   "expected": [
+    "B"
+   ],
+   "got": [
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N1: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N1: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N1: from_faulty_record_to_block_end",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N2: erroneous_tasks",
+   "expected": [
+    "A"
+   ],
+   "got": [
+    "A"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N2: transfers",
+   "expected": 1,
+   "got": 1,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N2: double_admissions",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N2: owner_admits_nothing",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N3: erroneous_tasks",
+   "expected": [
+    "A",
+    "B"
+   ],
+   "got": [
+    "A",
+    "B"
+   ],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N3: transfers",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "admission trace N3: double_admissions",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": true,
+    "B": false
+   },
+   "got": {
+    "A": true,
+    "B": false
+   },
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "A: fields of 3.7 differing from the reference",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "G9",
+   "check": "B: fields of 3.7 differing from the reference",
+   "expected": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "got": [
+    "credited_count",
+    "covered_interval",
+    "time_in_force"
+   ],
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+{
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)",
+ "expected_sha256": "396738f9fbec73aa3d6f4677dad5dacd59e25c9d111f1f0add09f77c7e660cbc",
+ "set": "undetermined",
+ "only": null,
+ "evaluate_v36_exit": 2,
+ "evaluate_v37_exit": 2,
+ "all_reproduced": true,
+ "checks": [
+  {
+   "block": "run",
+   "check": "exit code of evaluate_v36.py",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "exit code of evaluate_v37.py",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "recount refused (layer of 3.7)",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "refusal text matches the declared pattern",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "refusal kept by the layer of 3.7",
+   "expected": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task",
+   "got": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task",
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: coverage_confirmed",
+   "expected": 4,
+   "got": 4,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: credited",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: transfers",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "layer of 3.7: classification of coverage_confirmed",
+   "expected": {
+    "valid": 3,
+    "owner_undetermined": 1
+   },
+   "got": {
+    "owner_undetermined": 1,
+    "valid": 3
+   },
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "recipient records with foreign keys",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "recipient clocks (one per block)",
+   "expected": 2,
+   "got": 2,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "refusal names the faulty record",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R10",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "got": {
+    "A": "valid",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "R10",
+   "check": "credited per task",
+   "expected": {
+    "A": false,
+    "B": false
+   },
+   "got": {
+    "A": false,
+    "B": false
+   },
+   "ok": true
+  },
+  {
+   "block": "R10",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [],
+   "got": [],
+   "ok": true
+  },
+  {
+   "block": "R10",
+   "check": "block file: prefix status",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "R10",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": true,
+    "B": true
+   },
+   "got": {
+    "A": true,
+    "B": true
+   },
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "ownership classification per task",
+   "expected": {
+    "A": "owner_undetermined",
+    "B": "valid"
+   },
+   "got": {
+    "A": "owner_undetermined",
+    "B": "valid"
+   },
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "credited per task",
+   "expected": {
+    "A": false,
+    "B": false
+   },
+   "got": {
+    "A": false,
+    "B": false
+   },
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "declared fault (kind, owner), before block_start",
+   "expected": [
+    [
+     "coverage_owner_undetermined",
+     "A",
+     true
+    ]
+   ],
+   "got": [
+    [
+     "coverage_owner_undetermined",
+     "A",
+     true
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "faulty record: classification",
+   "expected": "owner_undetermined",
+   "got": "owner_undetermined",
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "faulty record: named_label",
+   "expected": "A",
+   "got": "A",
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "faulty record: operation_label",
+   "expected": "B",
+   "got": "B",
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "block file: prefix status",
+   "expected": "join_refused",
+   "got": "join_refused",
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "block file: prefix reason_codes",
+   "expected": [
+    "join_refused"
+   ],
+   "got": [
+    "join_refused"
+   ],
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "block file: prefix reason is the refusal text",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "U10",
+   "check": "block file: prefix coverage_accepted",
+   "expected": {
+    "A": false,
+    "B": false
+   },
+   "got": {
+    "A": false,
+    "B": false
+   },
+   "ok": true
+  }
+ ]
+}

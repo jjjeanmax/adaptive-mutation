@@ -1,0 +1,80 @@
+{
+ "evidence_dir": "analyses/claude_validation/common/stand/controls_v37_run/undetermined-3500",
+ "format": "stand-v3.7-reference",
+ "label": "проверка программ на 127.0.0.1 (не опыт)",
+ "program": {
+  "name": "reference_v37.py",
+  "sha256": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888"
+ },
+ "records": [
+  {
+   "control": "R10",
+   "event_id": "coordinator-5688c62838b3:21",
+   "fault_record": false,
+   "known_before": null,
+   "named": {
+    "event": "deadline_covered",
+    "event_id": "recipient-e82db6f18392:50",
+    "owner_by_reference": "A"
+   },
+   "named_known_before": false,
+   "owner_by_keys": "A",
+   "prior_claims": []
+  },
+  {
+   "control": "R10",
+   "event_id": "coordinator-5688c62838b3:22",
+   "fault_record": false,
+   "known_before": 50,
+   "named": {
+    "event": "deadline_covered",
+    "event_id": "recipient-e82db6f18392:68",
+    "owner_by_reference": "B"
+   },
+   "named_known_before": false,
+   "owner_by_keys": "B",
+   "prior_claims": []
+  },
+  {
+   "control": "U10",
+   "event_id": "coordinator-5688c62838b3:48",
+   "fault_record": true,
+   "known_before": null,
+   "named": {
+    "event": "deadline_covered",
+    "event_id": "recipient-0137bfe25ab8:52",
+    "owner_by_reference": "A"
+   },
+   "named_known_before": false,
+   "owner_by_keys": null,
+   "prior_claims": []
+  },
+  {
+   "control": "U10",
+   "event_id": "coordinator-5688c62838b3:49",
+   "fault_record": false,
+   "known_before": 52,
+   "named": {
+    "event": "deadline_covered",
+    "event_id": "recipient-0137bfe25ab8:69",
+    "owner_by_reference": "B"
+   },
+   "named_known_before": false,
+   "owner_by_keys": "B",
+   "prior_claims": []
+  }
+ ],
+ "rule": "moment of the decision = the coordinator record coverage_confirmed; owner_by_keys = declared task with the same five keys; owner_by_reference = declared task with the five keys of the named recipient record (recipient_clock_id, covered_seq); prior_claims = earlier coverage_confirmed naming the same recipient record, with the coordinator-clock time to this record; known_before = largest seq of that recipient clock named by a coordinator record with a smaller seq (covered_seq, covering_seq, alive_seq, cut_seq of cut_ack, close_seq of restart_ack)",
+ "run_id": "3629827f82a66e4872b75b1bd5f987e5",
+ "summary": {
+  "coverage_confirmed": 4,
+  "fault_records": 1,
+  "fault_records_named_known_before": 0,
+  "fault_records_naming_another_task": 0,
+  "fault_records_owner_undetermined": 1,
+  "fault_records_with_prior_claim_by_the_named_task": 0,
+  "ms_before_of_prior_claims_on_fault_records": [],
+  "other_records_named_known_before": 0,
+  "other_records_with_prior_claim": 0
+ }
+}

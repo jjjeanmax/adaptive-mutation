@@ -1,0 +1,1030 @@
+{
+ "declared": "2026-12-24, before the run; never edited after it",
+ "note": "version 3.7, binding run (scenario_v37_binding.json); A = side regular, B = side additional; every block except the first has a recipient process of its own (DESIGN_v37.md, sec. 9, item 1). v36: the checks of run_controls_v36.check_expectations on evaluation.json (pair_outcome, overlap and planned_norm are the rules of 3.4, given for reference only; overlap 'gap' as in the second run of 3.6: the session check falls after the end of the meter's window). v37: the checks on admission.json; N1-N3 are negative-control rules (diagnostics only). Derived before the run by code reading and on invented journals (DESIGN_v37.md, sec. 9)",
+ "v36": {
+  "time_tolerance_ns": 125000000,
+  "run": {
+   "base_integrity_accepted": false,
+   "integrity_v36_accepted": false,
+   "v36_failures": [
+    [
+     "F8",
+     "cross_task_binding"
+    ],
+    [
+     "F9",
+     "cross_task_binding"
+    ],
+    [
+     "G8",
+     "cross_task_binding"
+    ],
+    [
+     "G9",
+     "cross_task_binding"
+    ]
+   ],
+   "identifiers": {
+    "blocks": 8,
+    "blocks_with_a_shared_session": 6,
+    "tasks": 16,
+    "sessions": 10,
+    "operations": 16,
+    "task_ids": 16
+   }
+  },
+  "blocks": {
+   "R8": {
+    "session_layout": "separate",
+    "reference_control": null,
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "A",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "A",
+    "first_deadline_covered": "A",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "A": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "B": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     }
+    }
+   },
+   "S8": {
+    "session_layout": "shared",
+    "reference_control": "R8",
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "A",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "A",
+    "first_deadline_covered": "A",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "A": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "B": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     }
+    },
+    "differences_from_reference": {
+     "A": [],
+     "B": []
+    }
+   },
+   "F8": {
+    "session_layout": "shared",
+    "reference_control": "R8",
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "A",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "A",
+    "first_deadline_covered": "A",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "A": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "B": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "incomplete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "differs",
+      "third_part_class": "in_time"
+     }
+    },
+    "differences_from_reference": {
+     "A": [],
+     "B": [
+      "reconciliation",
+      "coordinator_confirmation"
+     ]
+    }
+   },
+   "G8": {
+    "session_layout": "shared",
+    "reference_control": "R8",
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "A",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "A",
+    "first_deadline_covered": "A",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "A": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "B": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "incomplete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "differs",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     }
+    },
+    "differences_from_reference": {
+     "A": [
+      "reconciliation",
+      "coordinator_confirmation"
+     ],
+     "B": []
+    }
+   },
+   "R9": {
+    "session_layout": "separate",
+    "reference_control": null,
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "B",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "B",
+    "first_deadline_covered": "B",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "B": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "A": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     }
+    }
+   },
+   "S9": {
+    "session_layout": "shared",
+    "reference_control": "R9",
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "B",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "B",
+    "first_deadline_covered": "B",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "B": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "A": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     }
+    },
+    "differences_from_reference": {
+     "A": [],
+     "B": []
+    }
+   },
+   "F9": {
+    "session_layout": "shared",
+    "reference_control": "R9",
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "B",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "B",
+    "first_deadline_covered": "B",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "B": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "A": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "incomplete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "differs",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     }
+    },
+    "differences_from_reference": {
+     "A": [
+      "reconciliation",
+      "coordinator_confirmation"
+     ],
+     "B": []
+    }
+   },
+   "G9": {
+    "session_layout": "shared",
+    "reference_control": "R9",
+    "pair_outcome": "not_successful",
+    "overlap": "gap",
+    "planned_norm": "held",
+    "overlap_on_recipient_clock": true,
+    "separate_completion": true,
+    "first_completed": "B",
+    "completion_gap_min_ns": 500000000,
+    "first_opened": "B",
+    "first_deadline_covered": "B",
+    "deadline_heartbeats_separate": true,
+    "interval_kind": "partial",
+    "open_gap_min_ns": 1000000000,
+    "deadline_covered_gap_min_ns": 1000000000,
+    "inside_neighbour_interval": {
+     "B": {
+      "deadline_covered": true,
+      "third_part": false
+     },
+     "A": {
+      "deadline_covered": false
+     }
+    },
+    "tasks": {
+     "A": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "complete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "matches",
+      "third_part_class": "in_time"
+     },
+     "B": {
+      "outcome": "delivered",
+      "goal": "delivered",
+      "reconciliation": "incomplete",
+      "parts_matching": [
+       1,
+       2,
+       3
+      ],
+      "failed_conditions": [],
+      "deadline_covered": true,
+      "coordinator_confirmation": "differs",
+      "third_part_class": "in_time"
+     }
+    },
+    "differences_from_reference": {
+     "A": [],
+     "B": [
+      "reconciliation",
+      "coordinator_confirmation"
+     ]
+    }
+   }
+  },
+  "secondary": null
+ },
+ "v37": {
+  "base_failures": [
+   [
+    "F8",
+    "coverage"
+   ],
+   [
+    "F9",
+    "coverage"
+   ],
+   [
+    "G8",
+    "coverage"
+   ],
+   [
+    "G9",
+    "coverage"
+   ]
+  ],
+  "run": {
+   "evaluate_v36_exit": 3,
+   "evaluate_v37_exit": 0,
+   "refused": false,
+   "coverage_confirmed": 16,
+   "classification": {
+    "valid": 12,
+    "cross_task": 4
+   },
+   "credited": 12,
+   "transfers": 0,
+   "erroneous_admissions_v37": 0,
+   "retractions_v37": 0,
+   "rule_1_agreement": [
+    16,
+    16
+   ],
+   "comparison_v36": {
+    "task_comparisons": 12,
+    "fields_compared": 180,
+    "fields_identical": 172,
+    "tasks_fully_identical": 8
+   },
+   "comparison_v37": {
+    "task_comparisons": 12,
+    "fields_compared": 120,
+    "fields_identical": 108,
+    "tasks_without_difference": 8,
+    "independent_outcomes_identical_tasks": 12,
+    "independent_fields": [
+     156,
+     156
+    ],
+    "links_equal_tasks": 12,
+    "v36_fields": [
+     172,
+     180
+    ]
+   },
+   "recipient_records_with_foreign_keys": 0,
+   "recipient_clocks": 8
+  },
+  "blocks": {
+   "R8": {
+    "ownership": {
+     "A": "valid",
+     "B": "valid"
+    },
+    "credited": {
+     "A": true,
+     "B": true
+    },
+    "fault": [],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "N1": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N2": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N3": {
+     "erroneous_pairs": 0,
+     "transfers": 0,
+     "double_admissions": 0
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": true,
+      "B": true
+     }
+    }
+   },
+   "S8": {
+    "ownership": {
+     "A": "valid",
+     "B": "valid"
+    },
+    "credited": {
+     "A": true,
+     "B": true
+    },
+    "fault": [],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "N1": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N2": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N3": {
+     "erroneous_tasks": [
+      "A",
+      "B"
+     ],
+     "transfers": 2,
+     "double_admissions": 2
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": true,
+      "B": true
+     }
+    },
+    "comparison_v37": {
+     "A": [],
+     "B": []
+    }
+   },
+   "F8": {
+    "ownership": {
+     "A": "valid",
+     "B": "cross_task"
+    },
+    "credited": {
+     "A": true,
+     "B": false
+    },
+    "fault": [
+     [
+      "coverage_reference_neighbour",
+      "B",
+      true
+     ]
+    ],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "faulty_record": {
+     "classification": "cross_task",
+     "named_label": "A",
+     "named_inside_owner_interval": true,
+     "follows_neighbour_record": true
+    },
+    "N1": {
+     "erroneous_tasks": [
+      "B"
+     ],
+     "transfers": 0,
+     "double_admissions": 0,
+     "from_faulty_record_to_block_end": true
+    },
+    "N2": {
+     "erroneous_tasks": [
+      "A"
+     ],
+     "transfers": 1,
+     "double_admissions": 0,
+     "owner_admits_nothing": true
+    },
+    "N3": {
+     "erroneous_tasks": [
+      "A",
+      "B"
+     ],
+     "transfers": 2,
+     "double_admissions": 2
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": true,
+      "B": false
+     }
+    },
+    "comparison_v37": {
+     "A": [],
+     "B": [
+      "credited_count",
+      "covered_interval",
+      "time_in_force"
+     ]
+    }
+   },
+   "G8": {
+    "ownership": {
+     "A": "cross_task",
+     "B": "valid"
+    },
+    "credited": {
+     "A": false,
+     "B": true
+    },
+    "fault": [
+     [
+      "coverage_reference_neighbour",
+      "A",
+      true
+     ]
+    ],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "faulty_record": {
+     "classification": "cross_task",
+     "named_label": "B",
+     "named_inside_owner_interval": false,
+     "follows_neighbour_record": true
+    },
+    "N1": {
+     "erroneous_tasks": [
+      "A"
+     ],
+     "transfers": 0,
+     "double_admissions": 0,
+     "from_faulty_record_to_block_end": true
+    },
+    "N2": {
+     "erroneous_tasks": [
+      "B"
+     ],
+     "transfers": 1,
+     "double_admissions": 0,
+     "owner_admits_nothing": true
+    },
+    "N3": {
+     "erroneous_tasks": [
+      "A",
+      "B"
+     ],
+     "transfers": 2,
+     "double_admissions": 2
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": false,
+      "B": true
+     }
+    },
+    "comparison_v37": {
+     "A": [
+      "credited_count",
+      "covered_interval",
+      "time_in_force"
+     ],
+     "B": []
+    }
+   },
+   "R9": {
+    "ownership": {
+     "A": "valid",
+     "B": "valid"
+    },
+    "credited": {
+     "A": true,
+     "B": true
+    },
+    "fault": [],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "N1": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N2": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N3": {
+     "erroneous_pairs": 0,
+     "transfers": 0,
+     "double_admissions": 0
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": true,
+      "B": true
+     }
+    }
+   },
+   "S9": {
+    "ownership": {
+     "A": "valid",
+     "B": "valid"
+    },
+    "credited": {
+     "A": true,
+     "B": true
+    },
+    "fault": [],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "N1": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N2": {
+     "erroneous_pairs": 0,
+     "transfers": 0
+    },
+    "N3": {
+     "erroneous_tasks": [
+      "A",
+      "B"
+     ],
+     "transfers": 2,
+     "double_admissions": 2
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": true,
+      "B": true
+     }
+    },
+    "comparison_v37": {
+     "A": [],
+     "B": []
+    }
+   },
+   "F9": {
+    "ownership": {
+     "A": "cross_task",
+     "B": "valid"
+    },
+    "credited": {
+     "A": false,
+     "B": true
+    },
+    "fault": [
+     [
+      "coverage_reference_neighbour",
+      "A",
+      true
+     ]
+    ],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "faulty_record": {
+     "classification": "cross_task",
+     "named_label": "B",
+     "named_inside_owner_interval": true,
+     "follows_neighbour_record": true
+    },
+    "N1": {
+     "erroneous_tasks": [
+      "A"
+     ],
+     "transfers": 0,
+     "double_admissions": 0,
+     "from_faulty_record_to_block_end": true
+    },
+    "N2": {
+     "erroneous_tasks": [
+      "B"
+     ],
+     "transfers": 1,
+     "double_admissions": 0,
+     "owner_admits_nothing": true
+    },
+    "N3": {
+     "erroneous_tasks": [
+      "A",
+      "B"
+     ],
+     "transfers": 2,
+     "double_admissions": 2
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": false,
+      "B": true
+     }
+    },
+    "comparison_v37": {
+     "A": [
+      "credited_count",
+      "covered_interval",
+      "time_in_force"
+     ],
+     "B": []
+    }
+   },
+   "G9": {
+    "ownership": {
+     "A": "valid",
+     "B": "cross_task"
+    },
+    "credited": {
+     "A": true,
+     "B": false
+    },
+    "fault": [
+     [
+      "coverage_reference_neighbour",
+      "B",
+      true
+     ]
+    ],
+    "v37": {
+     "erroneous_pairs": 0,
+     "erroneous_tasks": [],
+     "transfers": 0,
+     "double_admissions": 0,
+     "retractions": 0
+    },
+    "faulty_record": {
+     "classification": "cross_task",
+     "named_label": "A",
+     "named_inside_owner_interval": false,
+     "follows_neighbour_record": true
+    },
+    "N1": {
+     "erroneous_tasks": [
+      "B"
+     ],
+     "transfers": 0,
+     "double_admissions": 0,
+     "from_faulty_record_to_block_end": true
+    },
+    "N2": {
+     "erroneous_tasks": [
+      "A"
+     ],
+     "transfers": 1,
+     "double_admissions": 0,
+     "owner_admits_nothing": true
+    },
+    "N3": {
+     "erroneous_tasks": [
+      "A",
+      "B"
+     ],
+     "transfers": 2,
+     "double_admissions": 2
+    },
+    "prefix": {
+     "status": "confirmed",
+     "coverage_accepted": {
+      "A": true,
+      "B": false
+     }
+    },
+    "comparison_v37": {
+     "A": [],
+     "B": [
+      "credited_count",
+      "covered_interval",
+      "time_in_force"
+     ]
+    }
+   }
+  }
+ }
+}
