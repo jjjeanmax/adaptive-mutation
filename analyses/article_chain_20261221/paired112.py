@@ -72,7 +72,7 @@ def summary(left, right):
     return out, winners
 
 
-def inspect(streams, groups):
+def inspect(streams, groups, methods=METHODS):
     """Only now join complete results to the original r06 annotations and client returns."""
     selected = defaultdict(set)
     for group in groups.values():
@@ -81,7 +81,7 @@ def inspect(streams, groups):
                     "invalid pair")
             selected[left.run_id].add(left)
             selected[right.run_id].add(right)
-    cache = {m:{} for m in METHODS}
+    cache = {m:{} for m in methods}
     for uid, items in selected.items():
         row, events, calls = streams[uid]
         stamps = [clock(x["time_s"]) for x in row["truth"]]
