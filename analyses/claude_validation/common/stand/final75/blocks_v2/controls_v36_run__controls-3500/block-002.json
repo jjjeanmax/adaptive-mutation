@@ -1,0 +1,522 @@
+{
+ "archive": {
+  "client-12a74c24233e0f49b604381596114b15.jsonl": {
+   "bytes": 12346,
+   "sha256": "c50b79a24ee587aa084b6bc159705a121e79d1103c2e78ce58bc700593b97358"
+  },
+  "client-5b4f1af6959e449ff610784c8ccade6f.jsonl": {
+   "bytes": 12350,
+   "sha256": "668189de4aa2818700e8132d30cc7230042e03da3a97655b145048f1dc129783"
+  },
+  "client-bc072b91089dcee3fba2b93df4dbe076.jsonl": {
+   "bytes": 12348,
+   "sha256": "53d7272f4e13f9e9e2368cbeeeb2bf246d46996c9f1aea02523ccf63e3ff8886"
+  },
+  "client-f7903e0712964a3297f8b596c92e7842.jsonl": {
+   "bytes": 12353,
+   "sha256": "4f61be31e1d942d2056e5a9f3393110e435d978eb48ccb3c8068a57a92bb010d"
+  },
+  "coordinator.jsonl": {
+   "bytes": 47535,
+   "sha256": "6358bd963d405337e2772b620390ff3c9e89dc232d7f81629148a1c95954e446"
+  },
+  "meter-ccb4815c78f3.jsonl": {
+   "bytes": 165002,
+   "sha256": "90425a51bbb045b97e911e93f2076af3a8fae7739a17706f64075cbee6a47672"
+  },
+  "recipient-188706dd44ec.jsonl": {
+   "bytes": 48868,
+   "sha256": "ad98cc3a5b06f4c34ef75fa56bcb66f3ccd80f98d867f3fec35581d93dd7581b"
+  },
+  "service-769705a55303.jsonl": {
+   "bytes": 163154,
+   "sha256": "866e1c1994b39fa1a317ac48035a35ac106a99d632454887ff5da3534affc41d"
+  }
+ },
+ "assessment_under_new_rule": {
+  "applied": [],
+  "detection_log": {
+   "failures": []
+  },
+  "difference_from_issued": {
+   "cause": null,
+   "fields": [],
+   "pair_outcome": null,
+   "tasks_against_prefix_3_4": []
+  },
+  "fixpoint_pass": 1,
+  "row": {
+   "block": "60b675457f3a8d625a9859013298c725",
+   "block_duration_coordinator_ns": 3898674400,
+   "boundaries": {
+    "client-3589645d2a48": 22,
+    "client-490541f7c2d6": 22,
+    "client-bc4192a6f924": 22,
+    "client-c5da78766a30": 22,
+    "meter-ccb4815c78f3": 225,
+    "recipient-188706dd44ec": 129,
+    "service-769705a55303": 291
+   },
+   "confirmed_once_in_block": 72,
+   "control": "S0",
+   "cut_round_coordinator_ns": 55514500,
+   "earlier_blocks_join_refused": [],
+   "earlier_blocks_without_confirmed_boundary": [],
+   "failure_kinds": [],
+   "failures": [],
+   "integrity_accepted": true,
+   "journals_confirmed_but_missing": [],
+   "journals_confirmed_but_truncated": [],
+   "journals_in_prefix": [
+    "client-12a74c24233e0f49b604381596114b15.jsonl",
+    "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+    "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+    "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+    "coordinator.jsonl",
+    "meter-ccb4815c78f3.jsonl",
+    "recipient-188706dd44ec.jsonl",
+    "service-769705a55303.jsonl"
+   ],
+   "journals_left_out": [],
+   "label": "предварительно",
+   "links_not_checked_by_block": {},
+   "links_not_checked_without_boundary": [],
+   "meter_clocks_in_block": [
+    "meter-ccb4815c78f3"
+   ],
+   "ok_requests_in_block": 72,
+   "pair_outcome_prefix": "not_successful",
+   "reason_codes": [],
+   "reasons": [],
+   "request_registration": {
+    "additional": {
+     "accepted": 36,
+     "answered": 36,
+     "categories": {
+      "received_ok": 36
+     },
+     "dispatched": 36,
+     "received_failed": 0,
+     "received_ok": 36,
+     "received_ok_dispatched_accepted_answered": 36,
+     "requests": [],
+     "requests_known": 36
+    },
+    "regular": {
+     "accepted": 36,
+     "answered": 36,
+     "categories": {
+      "received_ok": 36
+     },
+     "dispatched": 36,
+     "received_failed": 0,
+     "received_ok": 36,
+     "received_ok_dispatched_accepted_answered": 36,
+     "requests": [],
+     "requests_known": 36
+    }
+   },
+   "status": "confirmed"
+  },
+  "row_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+  "rule": "variant 1 for every prefix (Codex message 74): the row of block b is recounted by prefix_outcomes of the base on the confirmed prefix of b (same cut, same available restriction); pass 1 has no pre-taint (the old rule); pass j+1 adds to fnd.tainted of that prefix the set of journals without integrity found by pass j of the same prefix, until the set read equals the set given; never a set of another prefix or of the final evaluation; a task on a recipient clock of that set is unknown (journal_integrity), a norm of a meter clock of that set is never held; the issued decision (block file written at block_end) is reported as recorded",
+  "rule_id": "prefix-variant1-74",
+  "tainted": [],
+  "tasks_in_prefix": {
+   "S0/A": {
+    "outcome": "delivered",
+    "reason_code": "delivered"
+   },
+   "S0/B": {
+    "outcome": "delivered",
+    "reason_code": "delivered"
+   }
+  }
+ },
+ "block": "60b675457f3a8d625a9859013298c725",
+ "category": "original",
+ "control": "S0",
+ "coordinator_run_id_in_inputs": "7d5b9095c18eb719c6ef944fe6a80cd3",
+ "detection_log": {
+  "failures": []
+ },
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "failure_order": "failures (and known_links.failures) ordered by the canonical JSON of kind, clock_id, event_id, detail, then of the dict of any other field; stable sort, duplicates kept; the order of detection (identity traversal, tasks then overlap) is kept in detection_log",
+ "input_label": "received_segments",
+ "inputs": [
+  {
+   "block_file": "blocks/block-001.json",
+   "bytes": 36451,
+   "chain_sha256": "b379457ce17555aaffe6f6542afe7f62036a5a9fa442c1a87d277901e29082d9",
+   "clock_id": "coordinator-eeecc1631827",
+   "confirmation_event_id": null,
+   "from_bytes": 0,
+   "journal": "coordinator.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 52,
+   "role": "coordinator",
+   "segment": "blocks/block-001/coordinator.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 52,
+   "sha256": "5d06a73dbebb7b6949086d65830ee830374c17e0891de4e79d8e5f2718d03a21",
+   "to_bytes": 36451,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-001.json",
+   "bytes": 12346,
+   "chain_sha256": "742a2e5520d0b2c5118d83c5765f76528bb60170875e4c77f784e2212b45c248",
+   "clock_id": "client-3589645d2a48",
+   "confirmation_event_id": "coordinator-eeecc1631827:45",
+   "from_bytes": 0,
+   "journal": "client-12a74c24233e0f49b604381596114b15.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 22,
+   "role": "client",
+   "segment": "blocks/block-001/client-12a74c24233e0f49b604381596114b15.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 22,
+   "sha256": "c50b79a24ee587aa084b6bc159705a121e79d1103c2e78ce58bc700593b97358",
+   "to_bytes": 12346,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-001.json",
+   "bytes": 12348,
+   "chain_sha256": "00eb4182e8b1d915603cf480b091e29384886c526b89f5c787cabab558946f5c",
+   "clock_id": "client-c5da78766a30",
+   "confirmation_event_id": "coordinator-eeecc1631827:46",
+   "from_bytes": 0,
+   "journal": "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 22,
+   "role": "client",
+   "segment": "blocks/block-001/client-bc072b91089dcee3fba2b93df4dbe076.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 22,
+   "sha256": "53d7272f4e13f9e9e2368cbeeeb2bf246d46996c9f1aea02523ccf63e3ff8886",
+   "to_bytes": 12348,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-001.json",
+   "bytes": 83104,
+   "chain_sha256": "49b3dff3e57774390e83a8e771822a83bc77094b0041e4a90e3609e97867d0b9",
+   "clock_id": "meter-ccb4815c78f3",
+   "confirmation_event_id": "coordinator-eeecc1631827:50",
+   "from_bytes": 0,
+   "journal": "meter-ccb4815c78f3.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 113,
+   "role": "meter",
+   "segment": "blocks/block-001/meter-ccb4815c78f3.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 113,
+   "sha256": "7a6fa97807c8aac876deddc06d0fe130442f38b3d3db84f9ede9ee6d4e4635b6",
+   "to_bytes": 83104,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-001.json",
+   "bytes": 24830,
+   "chain_sha256": "81232c5b489c03b45a45a75056eb384e0eb0e2a98aa447281d34c0b844e12197",
+   "clock_id": "recipient-188706dd44ec",
+   "confirmation_event_id": "coordinator-eeecc1631827:49",
+   "from_bytes": 0,
+   "journal": "recipient-188706dd44ec.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 64,
+   "role": "recipient",
+   "segment": "blocks/block-001/recipient-188706dd44ec.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 64,
+   "sha256": "bc48fd60d67873210be5338a0c1d386c399416106268c590a6c8b67fb16a9316",
+   "to_bytes": 24830,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-001.json",
+   "bytes": 82110,
+   "chain_sha256": "959a58bebe3ff1e1ce406d4b36c248ffd0ac6464d3d72a4b90403ac3749c850e",
+   "clock_id": "service-769705a55303",
+   "confirmation_event_id": "coordinator-eeecc1631827:51",
+   "from_bytes": 0,
+   "journal": "service-769705a55303.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 146,
+   "role": "service",
+   "segment": "blocks/block-001/service-769705a55303.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 146,
+   "sha256": "1631ad2dbf0ce390bb6af27e638720e0297ca12102314ea19a658a20e25fd09e",
+   "to_bytes": 82110,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-002.json",
+   "bytes": 11084,
+   "chain_sha256": "c14eccde8181945d761754e835543eed48716d8337e5a06bd3578f1359ac228e",
+   "clock_id": "coordinator-eeecc1631827",
+   "confirmation_event_id": null,
+   "from_bytes": 36451,
+   "journal": "coordinator.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "b379457ce17555aaffe6f6542afe7f62036a5a9fa442c1a87d277901e29082d9",
+   "records": 23,
+   "role": "coordinator",
+   "segment": "blocks/block-002/coordinator.jsonl.segment",
+   "seq_first": 53,
+   "seq_last": 75,
+   "sha256": "5168b4b5820be4c322d5ef162308b9039efe1eba50b447650fb79abf3eae38c6",
+   "to_bytes": 47535,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-002.json",
+   "bytes": 12350,
+   "chain_sha256": "d53369065d87e27ceecfb7c3bf48e33589297f93c86dac58ca787b4b01f2cc03",
+   "clock_id": "client-490541f7c2d6",
+   "confirmation_event_id": "coordinator-eeecc1631827:68",
+   "from_bytes": 0,
+   "journal": "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 22,
+   "role": "client",
+   "segment": "blocks/block-002/client-5b4f1af6959e449ff610784c8ccade6f.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 22,
+   "sha256": "668189de4aa2818700e8132d30cc7230042e03da3a97655b145048f1dc129783",
+   "to_bytes": 12350,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-002.json",
+   "bytes": 12353,
+   "chain_sha256": "ecc2730121bbfa5f94f350a85a9798544176e6f73dca5a53398da6def7df6a72",
+   "clock_id": "client-bc4192a6f924",
+   "confirmation_event_id": "coordinator-eeecc1631827:69",
+   "from_bytes": 0,
+   "journal": "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "records": 22,
+   "role": "client",
+   "segment": "blocks/block-002/client-f7903e0712964a3297f8b596c92e7842.jsonl.segment",
+   "seq_first": 1,
+   "seq_last": 22,
+   "sha256": "4f61be31e1d942d2056e5a9f3393110e435d978eb48ccb3c8068a57a92bb010d",
+   "to_bytes": 12353,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-002.json",
+   "bytes": 81898,
+   "chain_sha256": "fea135a5b186b067bb9454f9c7c4c35ef4e87f12b8135f07f9b8e44a329c2f93",
+   "clock_id": "meter-ccb4815c78f3",
+   "confirmation_event_id": "coordinator-eeecc1631827:73",
+   "from_bytes": 83104,
+   "journal": "meter-ccb4815c78f3.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "49b3dff3e57774390e83a8e771822a83bc77094b0041e4a90e3609e97867d0b9",
+   "records": 112,
+   "role": "meter",
+   "segment": "blocks/block-002/meter-ccb4815c78f3.jsonl.segment",
+   "seq_first": 114,
+   "seq_last": 225,
+   "sha256": "d60d9d00a6ad5d156387369dc834dc820eb4f9dcaa972f089eb405ee99ade80e",
+   "to_bytes": 165002,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-002.json",
+   "bytes": 24038,
+   "chain_sha256": "be108e6cb149b61d3eb75eecd48ab689663de1e885c97306fbf8914372d08649",
+   "clock_id": "recipient-188706dd44ec",
+   "confirmation_event_id": "coordinator-eeecc1631827:72",
+   "from_bytes": 24830,
+   "journal": "recipient-188706dd44ec.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "81232c5b489c03b45a45a75056eb384e0eb0e2a98aa447281d34c0b844e12197",
+   "records": 65,
+   "role": "recipient",
+   "segment": "blocks/block-002/recipient-188706dd44ec.jsonl.segment",
+   "seq_first": 65,
+   "seq_last": 129,
+   "sha256": "0aeb74c0d314a4b7b6754f900d248fd1637d003d6fb1393546097aa732e296c4",
+   "to_bytes": 48868,
+   "verified": true
+  },
+  {
+   "block_file": "blocks/block-002.json",
+   "bytes": 81044,
+   "chain_sha256": "d6f3a621ecda6304ffa4f0df4a5ded4551bd5b2c8824e16727daac2adc2e2c1b",
+   "clock_id": "service-769705a55303",
+   "confirmation_event_id": "coordinator-eeecc1631827:74",
+   "from_bytes": 82110,
+   "journal": "service-769705a55303.jsonl",
+   "kind": "segment",
+   "previous_chain_sha256": "959a58bebe3ff1e1ce406d4b36c248ffd0ac6464d3d72a4b90403ac3749c850e",
+   "records": 145,
+   "role": "service",
+   "segment": "blocks/block-002/service-769705a55303.jsonl.segment",
+   "seq_first": 147,
+   "seq_last": 291,
+   "sha256": "7375b54b9d2ed61f4dbb98bd5d5e33835d7396ce7ed453d46c83a7598fd35c34",
+   "to_bytes": 163154,
+   "verified": true
+  }
+ ],
+ "inputs_problems": [],
+ "inputs_sha256": "9c11f153bc4cdabe358d55c7d4dc92649056786abae59e7e813ed0748b4b6341",
+ "issued": {
+  "format": "stand-v3.4-block",
+  "note": "the issued file is never changed",
+  "path": "controls_v36_run/controls-3500/blocks/block-002.json",
+  "recount": {
+   "program": "evaluate_v3.py",
+   "program_sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+   "version": "stand-v3.4"
+  },
+  "row_sha256_as_written": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+  "sha256": "fe760303d0912bc15a151d3a0810311e77cdbad9f13719ebc3c25850455dad46"
+ },
+ "issued_evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)",
+ "journal_format": "stand-v3.6",
+ "label": "предварительно",
+ "order": 2,
+ "row": {
+  "block": "60b675457f3a8d625a9859013298c725",
+  "block_duration_coordinator_ns": 3898674400,
+  "boundaries": {
+   "client-3589645d2a48": 22,
+   "client-490541f7c2d6": 22,
+   "client-bc4192a6f924": 22,
+   "client-c5da78766a30": 22,
+   "meter-ccb4815c78f3": 225,
+   "recipient-188706dd44ec": 129,
+   "service-769705a55303": 291
+  },
+  "confirmed_once_in_block": 72,
+  "control": "S0",
+  "cut_round_coordinator_ns": 55514500,
+  "earlier_blocks_join_refused": [],
+  "earlier_blocks_without_confirmed_boundary": [],
+  "failure_kinds": [],
+  "failures": [],
+  "integrity_accepted": true,
+  "journals_confirmed_but_missing": [],
+  "journals_confirmed_but_truncated": [],
+  "journals_in_prefix": [
+   "client-12a74c24233e0f49b604381596114b15.jsonl",
+   "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+   "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+   "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+   "coordinator.jsonl",
+   "meter-ccb4815c78f3.jsonl",
+   "recipient-188706dd44ec.jsonl",
+   "service-769705a55303.jsonl"
+  ],
+  "journals_left_out": [],
+  "label": "предварительно",
+  "links_not_checked_by_block": {},
+  "links_not_checked_without_boundary": [],
+  "meter_clocks_in_block": [
+   "meter-ccb4815c78f3"
+  ],
+  "ok_requests_in_block": 72,
+  "pair_outcome_prefix": "not_successful",
+  "reason_codes": [],
+  "reasons": [],
+  "request_registration": {
+   "additional": {
+    "accepted": 36,
+    "answered": 36,
+    "categories": {
+     "received_ok": 36
+    },
+    "dispatched": 36,
+    "received_failed": 0,
+    "received_ok": 36,
+    "received_ok_dispatched_accepted_answered": 36,
+    "requests": [],
+    "requests_known": 36
+   },
+   "regular": {
+    "accepted": 36,
+    "answered": 36,
+    "categories": {
+     "received_ok": 36
+    },
+    "dispatched": 36,
+    "received_failed": 0,
+    "received_ok": 36,
+    "received_ok_dispatched_accepted_answered": 36,
+    "requests": [],
+    "requests_known": 36
+   }
+  },
+  "status": "confirmed"
+ },
+ "row_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+ "rule": "the base's prefix rule of 3.4: prefix_outcomes of evaluate_v3.py (PREFIX_RULE and, for journals of the 3.4 family, PREFIX_RULE_V34), one pass, the tasks of a block before _overlap of that block",
+ "rule_id": "prefix-3.4",
+ "rule_ids": [
+  "prefix-3.4",
+  "prefix-variant1-74"
+ ],
+ "rule_program": {
+  "loader": "evaluate_v36.load_base",
+  "loader_sha256": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "program": "evaluate_v3.py",
+  "recount_module": "evaluate_v36.load_base or evaluate_v35.load_base with final73.SUBST73, prefix74.S5 and prefix74.S4 (identity orders, tasks then overlap); its pass 1 equals the original program (hooked_module_pass1_equal)",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b"
+ },
+ "run": "controls_v36_run/controls-3500",
+ "run_id": "7d5b9095c18eb719c6ef944fe6a80cd3",
+ "schema": "stand-block/2",
+ "schema_note": "second version of the block file; version 1 is format stand-v3.4-block written by the coordinator at block_end (never changed).  Version 2 states the schema, the stand version, the rule id (one of rule_ids), the exact inputs of the decision (every received segment with its byte range, SHA-256 and chain digests; inputs_sha256 over their canonical JSON), the row under the rule with failures ordered deterministically, the order of detection apart (detection_log), the issued file (path, SHA-256) and its verification under its original rule, and the assessment under the other rule as a difference of rules.  It is a recount of stored records, not a record of the coordinator.",
+ "stand_version": "stand-v3.6",
+ "stand_version_source": "directory of the stored run (the coordinator journal records only its journal format; stand 3.7 writes journal format stand-v3.6 and its prefix row is the base's prefix rule through evaluate_v36.load_base)",
+ "tasks_in_prefix": {
+  "S0/A": {
+   "outcome": "delivered",
+   "reason_code": "delivered"
+  },
+  "S0/B": {
+   "outcome": "delivered",
+   "reason_code": "delivered"
+  }
+ },
+ "verification_of_issued": {
+  "core_equal": true,
+  "determined_by": {
+   "format": "stand-v3.4-block",
+   "journal_format": "stand-v3.6",
+   "recount": {
+    "program": "evaluate_v3.py",
+    "program_sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+    "version": "stand-v3.4"
+   }
+  },
+  "fields_differing": [],
+  "hooked_module_pass1_equal": true,
+  "journal_format": "stand-v3.6",
+  "loader": "evaluate_v36.load_base",
+  "loader_sha256": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "original_rule_id": "prefix-3.4",
+  "program": "evaluate_v3.py",
+  "program_sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "reason": null,
+  "recount_row_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+  "status": "matches",
+  "whole_equal_as_written": true,
+  "whole_equal_failures_ordered": true
+ }
+}

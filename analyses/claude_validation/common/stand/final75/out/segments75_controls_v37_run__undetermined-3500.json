@@ -1,0 +1,786 @@
+{
+ "base": {
+  "loader": "evaluate_v36.load_base",
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "substitutions_74": [
+   "prefix74.S5",
+   "prefix74.S4"
+  ],
+  "substitutions_final73": 3
+ },
+ "blocks": [
+  {
+   "against_74": {
+    "prefix_3_4_equal": true,
+    "source": "stored_segments of prefix74",
+    "variant1_equal": true
+   },
+   "block": "1ad84b199f950acd61c4232441923402",
+   "control": "R10",
+   "file": "blocks/block-001.json",
+   "input": {
+    "archive": {
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl": {
+      "bytes": 12345,
+      "sha256": "80ed761387c45ef7df828c0933005fb07b16115062213a8e54d7b2507dd2d9c1"
+     },
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl": {
+      "bytes": 12349,
+      "sha256": "6f592987e903c841ee88b15349a7c6f78d983045a94ea200506c43d732ca4d70"
+     },
+     "coordinator.jsonl": {
+      "bytes": 20617,
+      "sha256": "fee7915931bbeca2375fac93d1b47ce6e83db0591520e4fd472b980fc7fdde2d"
+     },
+     "meter-ae7c3990fbc3.jsonl": {
+      "bytes": 83122,
+      "sha256": "ef57dfed65e3585e7cd321f3cfb08533f82290e9c137c9feaf6ae9c068965cbf"
+     },
+     "recipient-e82db6f18392.jsonl": {
+      "bytes": 28330,
+      "sha256": "a653a9d50a27c2bec0b695b08587c077f82939c227ca943ac267e1a246ed286d"
+     },
+     "service-1fcdccef40e4.jsonl": {
+      "bytes": 82111,
+      "sha256": "56ffad571a611d69d2cd3337bf99e1278b907a7e954e7192a56a80dfce257504"
+     }
+    },
+    "archive_sha256": "e26749ed4d43f16e701a7ef1775899422d58e9cf7b0aba783f457174cb8bdfea",
+    "assembly_problems": [],
+    "equal_to_base_assembly": true,
+    "inputs": 6,
+    "inputs_sha256": "d3d2fbf3bcc510001cb63091b36fe5fa860e72457f2a4299fa7f18b2de47f84a",
+    "journal_format": "stand-v3.6",
+    "journals": [
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl",
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl",
+     "coordinator.jsonl",
+     "meter-ae7c3990fbc3.jsonl",
+     "recipient-e82db6f18392.jsonl",
+     "service-1fcdccef40e4.jsonl"
+    ],
+    "source": "the verified stored segments of blocks 1..b named by the block files (blocks/ only, no journal read); block, control and order from the block file"
+   },
+   "input_comparison": {
+    "bytes_equal": true,
+    "cause": null,
+    "composition": {
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "client-a971ee582de7",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      },
+      "truncated": {
+       "clock_id": "client-a971ee582de7",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      }
+     },
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "client-6f4e809589a1",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      },
+      "truncated": {
+       "clock_id": "client-6f4e809589a1",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      }
+     },
+     "coordinator.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "coordinator-5688c62838b3",
+       "records": 34,
+       "role": "coordinator",
+       "seq_first": 1,
+       "seq_last": 34
+      },
+      "truncated": {
+       "clock_id": "coordinator-5688c62838b3",
+       "records": 34,
+       "role": "coordinator",
+       "seq_first": 1,
+       "seq_last": 34
+      }
+     },
+     "meter-ae7c3990fbc3.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "meter-ae7c3990fbc3",
+       "records": 113,
+       "role": "meter",
+       "seq_first": 1,
+       "seq_last": 113
+      },
+      "truncated": {
+       "clock_id": "meter-ae7c3990fbc3",
+       "records": 113,
+       "role": "meter",
+       "seq_first": 1,
+       "seq_last": 113
+      }
+     },
+     "recipient-e82db6f18392.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "recipient-e82db6f18392",
+       "records": 75,
+       "role": "recipient",
+       "seq_first": 1,
+       "seq_last": 75
+      },
+      "truncated": {
+       "clock_id": "recipient-e82db6f18392",
+       "records": 75,
+       "role": "recipient",
+       "seq_first": 1,
+       "seq_last": 75
+      }
+     },
+     "service-1fcdccef40e4.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "service-1fcdccef40e4",
+       "records": 146,
+       "role": "service",
+       "seq_first": 1,
+       "seq_last": 146
+      },
+      "truncated": {
+       "clock_id": "service-1fcdccef40e4",
+       "records": 146,
+       "role": "service",
+       "seq_first": 1,
+       "seq_last": 146
+      }
+     }
+    },
+    "composition_differing": [],
+    "composition_equal": true,
+    "journals_segments": [
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl",
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl",
+     "coordinator.jsonl",
+     "meter-ae7c3990fbc3.jsonl",
+     "recipient-e82db6f18392.jsonl",
+     "service-1fcdccef40e4.jsonl"
+    ],
+    "journals_truncated": [
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl",
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl",
+     "coordinator.jsonl",
+     "meter-ae7c3990fbc3.jsonl",
+     "recipient-e82db6f18392.jsonl",
+     "service-1fcdccef40e4.jsonl"
+    ],
+    "lines_compared": 412,
+    "lines_differing": [],
+    "matched_by": "journal and seq (multiplicity in file order), never by position",
+    "only_in_segments": [],
+    "only_in_truncated": [],
+    "segments_checked": 6,
+    "segments_differing_from_final_range": [],
+    "truncated_records_without_final_line": []
+   },
+   "issued": {
+    "core_equal": true,
+    "fields_differing_sorted_against_issued": [],
+    "full_equal_as_computed": true,
+    "full_equal_both_sorted": true,
+    "full_equal_sorted_against_issued_as_written": true,
+    "variant1_fields_differing_from_issued": []
+   },
+   "label": "received_segments",
+   "late_information": {
+    "final73": {
+     "refused": true,
+     "text": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+    },
+    "final73_note": null,
+    "final73_pair_outcome_differs_from_variant1": null,
+    "final_archive_cross_check": {
+     "block_in_final_archive": true,
+     "control_in_final_archive": "R10",
+     "final_archive_block_matches": true,
+     "note": "the block, control and order of the block file against the declare_block record of the final coordinator journal; a cross-check only, never the key of the row",
+     "order_in_final_archive": 1
+    },
+    "note": "information of the later reconciliation, for the final audit only; never an input of the preliminary row",
+    "whole_archive_row": {
+     "fields_differing_from_new_row": [
+      "journals_left_out"
+     ],
+     "prefix_3_4": {
+      "canonical_sha256": "f6764dae37fedcd8da660dc98bc9fe79bb85d096255d6d331ff4ed3ea8ca5dee",
+      "detection_order_is_sorted": true,
+      "detection_order_sha256": "f6764dae37fedcd8da660dc98bc9fe79bb85d096255d6d331ff4ed3ea8ca5dee",
+      "failure_kinds": [],
+      "failures": 0,
+      "integrity_accepted": true,
+      "pair_outcome_prefix": "not_successful",
+      "reason_codes": [],
+      "status": "confirmed"
+     },
+     "variant1_from_74": {
+      "canonical_sha256": "f6764dae37fedcd8da660dc98bc9fe79bb85d096255d6d331ff4ed3ea8ca5dee",
+      "failure_kinds": [],
+      "fixpoint_pass": 1,
+      "integrity_accepted": true,
+      "pair_outcome_prefix": "not_successful",
+      "reason_codes": [],
+      "status": "confirmed",
+      "tainted": []
+     }
+    }
+   },
+   "order": 1,
+   "orders": {
+    "prefix-3.4": {
+     "cause": null,
+     "combinations_differing_after_sorting": {},
+     "combinations_differing_without_sorting": {}
+    },
+    "prefix-variant1-74": {
+     "cause": null,
+     "combinations_differing_after_sorting": {},
+     "combinations_differing_without_sorting": {}
+    }
+   },
+   "rules": {
+    "difference_of_rules": {
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "prefix-3.4": {
+     "detection_log": {
+      "failures": []
+     },
+     "summary": {
+      "canonical_sha256": "61d07b1691ae7bf4d4d1ccca8ac685c50d661ef5323368227b745c234327740e",
+      "detection_order_is_sorted": true,
+      "detection_order_sha256": "61d07b1691ae7bf4d4d1ccca8ac685c50d661ef5323368227b745c234327740e",
+      "failure_kinds": [],
+      "failures": 0,
+      "integrity_accepted": true,
+      "pair_outcome_prefix": "not_successful",
+      "reason_codes": [],
+      "status": "confirmed"
+     },
+     "tainted": [],
+     "tasks": {
+      "R10/A": {
+       "outcome": "delivered",
+       "reason_code": "delivered"
+      },
+      "R10/B": {
+       "outcome": "delivered",
+       "reason_code": "delivered"
+      }
+     }
+    },
+    "prefix-variant1-74": {
+     "applied": [],
+     "detection_log": {
+      "failures": []
+     },
+     "fixpoint_pass": 1,
+     "summary": {
+      "canonical_sha256": "61d07b1691ae7bf4d4d1ccca8ac685c50d661ef5323368227b745c234327740e",
+      "detection_order_is_sorted": true,
+      "detection_order_sha256": "61d07b1691ae7bf4d4d1ccca8ac685c50d661ef5323368227b745c234327740e",
+      "failure_kinds": [],
+      "failures": 0,
+      "integrity_accepted": true,
+      "pair_outcome_prefix": "not_successful",
+      "reason_codes": [],
+      "status": "confirmed"
+     },
+     "tainted": [],
+     "tasks": {
+      "R10/A": {
+       "outcome": "delivered",
+       "reason_code": "delivered"
+      },
+      "R10/B": {
+       "outcome": "delivered",
+       "reason_code": "delivered"
+      }
+     }
+    }
+   }
+  },
+  {
+   "against_74": {
+    "prefix_3_4_equal": true,
+    "source": "stored_segments of prefix74",
+    "variant1_equal": true
+   },
+   "block": "cf5256ffd86641fc49a33a3ac3c1932f",
+   "control": "U10",
+   "file": "blocks/block-002.json",
+   "input": {
+    "archive": {
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl": {
+      "bytes": 12345,
+      "sha256": "80ed761387c45ef7df828c0933005fb07b16115062213a8e54d7b2507dd2d9c1"
+     },
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl": {
+      "bytes": 12349,
+      "sha256": "6f592987e903c841ee88b15349a7c6f78d983045a94ea200506c43d732ca4d70"
+     },
+     "client-5241ad7193fb5ef2e23e0a8863c31d96.jsonl": {
+      "bytes": 12346,
+      "sha256": "9f036a0d108d30826ebb41b2dc4f9d958c4279f62e1cec3928fd211d6267b34c"
+     },
+     "client-bc180bbf61483e628133c3a7339e0575.jsonl": {
+      "bytes": 12349,
+      "sha256": "250a0c5a866020b378b49a3d10861a3a81c491065be1c36a8beea71169ea63c0"
+     },
+     "coordinator.jsonl": {
+      "bytes": 33890,
+      "sha256": "9bb5dc7cab3eba11fb923fee14cf045d85525fab8f4968314b2693a0c0dc86f0"
+     },
+     "meter-ae7c3990fbc3.jsonl": {
+      "bytes": 165032,
+      "sha256": "7108e26ed7a4c5874da21aacfbd23e5dca034677f7622d7fa23dbc75e28e265f"
+     },
+     "recipient-0137bfe25ab8.jsonl": {
+      "bytes": 28350,
+      "sha256": "86731f731c6a4dd99650b0db3ad6d1b1aa99c03b30f8df17ad11348103397f5d"
+     },
+     "recipient-e82db6f18392.jsonl": {
+      "bytes": 29031,
+      "sha256": "30b515f84e3f5752ece4fad5c54ecd21bbd5147332a011447caef944355eb235"
+     },
+     "service-1fcdccef40e4.jsonl": {
+      "bytes": 163160,
+      "sha256": "5de9d5980fa2fa6005d875ec143c974b4a31b3cfdf308b818902438ada7b2de6"
+     }
+    },
+    "archive_sha256": "632565c6a3830ea5f96fc5d4d8b3a48d099b15ddaeef61edaaa00f74db06a428",
+    "assembly_problems": [],
+    "equal_to_base_assembly": true,
+    "inputs": 13,
+    "inputs_sha256": "60a76ac5cfa777967dfe39665e38de1787f960880d2a0f000c7288165438ce08",
+    "journal_format": "stand-v3.6",
+    "journals": [
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl",
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl",
+     "client-5241ad7193fb5ef2e23e0a8863c31d96.jsonl",
+     "client-bc180bbf61483e628133c3a7339e0575.jsonl",
+     "coordinator.jsonl",
+     "meter-ae7c3990fbc3.jsonl",
+     "recipient-0137bfe25ab8.jsonl",
+     "recipient-e82db6f18392.jsonl",
+     "service-1fcdccef40e4.jsonl"
+    ],
+    "source": "the verified stored segments of blocks 1..b named by the block files (blocks/ only, no journal read); block, control and order from the block file"
+   },
+   "input_comparison": {
+    "bytes_equal": true,
+    "cause": null,
+    "composition": {
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "client-a971ee582de7",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      },
+      "truncated": {
+       "clock_id": "client-a971ee582de7",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      }
+     },
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "client-6f4e809589a1",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      },
+      "truncated": {
+       "clock_id": "client-6f4e809589a1",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      }
+     },
+     "client-5241ad7193fb5ef2e23e0a8863c31d96.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "client-b8ae67f74b43",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      },
+      "truncated": {
+       "clock_id": "client-b8ae67f74b43",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      }
+     },
+     "client-bc180bbf61483e628133c3a7339e0575.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "client-5d750e16eb8c",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      },
+      "truncated": {
+       "clock_id": "client-5d750e16eb8c",
+       "records": 22,
+       "role": "client",
+       "seq_first": 1,
+       "seq_last": 22
+      }
+     },
+     "coordinator.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "coordinator-5688c62838b3",
+       "records": 61,
+       "role": "coordinator",
+       "seq_first": 1,
+       "seq_last": 61
+      },
+      "truncated": {
+       "clock_id": "coordinator-5688c62838b3",
+       "records": 61,
+       "role": "coordinator",
+       "seq_first": 1,
+       "seq_last": 61
+      }
+     },
+     "meter-ae7c3990fbc3.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "meter-ae7c3990fbc3",
+       "records": 225,
+       "role": "meter",
+       "seq_first": 1,
+       "seq_last": 225
+      },
+      "truncated": {
+       "clock_id": "meter-ae7c3990fbc3",
+       "records": 225,
+       "role": "meter",
+       "seq_first": 1,
+       "seq_last": 225
+      }
+     },
+     "recipient-0137bfe25ab8.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "recipient-0137bfe25ab8",
+       "records": 75,
+       "role": "recipient",
+       "seq_first": 1,
+       "seq_last": 75
+      },
+      "truncated": {
+       "clock_id": "recipient-0137bfe25ab8",
+       "records": 75,
+       "role": "recipient",
+       "seq_first": 1,
+       "seq_last": 75
+      }
+     },
+     "recipient-e82db6f18392.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "recipient-e82db6f18392",
+       "records": 78,
+       "role": "recipient",
+       "seq_first": 1,
+       "seq_last": 78
+      },
+      "truncated": {
+       "clock_id": "recipient-e82db6f18392",
+       "records": 78,
+       "role": "recipient",
+       "seq_first": 1,
+       "seq_last": 78
+      }
+     },
+     "service-1fcdccef40e4.jsonl": {
+      "equal": true,
+      "segments": {
+       "clock_id": "service-1fcdccef40e4",
+       "records": 291,
+       "role": "service",
+       "seq_first": 1,
+       "seq_last": 291
+      },
+      "truncated": {
+       "clock_id": "service-1fcdccef40e4",
+       "records": 291,
+       "role": "service",
+       "seq_first": 1,
+       "seq_last": 291
+      }
+     }
+    },
+    "composition_differing": [],
+    "composition_equal": true,
+    "journals_segments": [
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl",
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl",
+     "client-5241ad7193fb5ef2e23e0a8863c31d96.jsonl",
+     "client-bc180bbf61483e628133c3a7339e0575.jsonl",
+     "coordinator.jsonl",
+     "meter-ae7c3990fbc3.jsonl",
+     "recipient-0137bfe25ab8.jsonl",
+     "recipient-e82db6f18392.jsonl",
+     "service-1fcdccef40e4.jsonl"
+    ],
+    "journals_truncated": [
+     "client-0d04d7af0c8a2c9f28415a06d228cdc6.jsonl",
+     "client-411a9df056803a32e3cb691d24d602c8.jsonl",
+     "client-5241ad7193fb5ef2e23e0a8863c31d96.jsonl",
+     "client-bc180bbf61483e628133c3a7339e0575.jsonl",
+     "coordinator.jsonl",
+     "meter-ae7c3990fbc3.jsonl",
+     "recipient-0137bfe25ab8.jsonl",
+     "recipient-e82db6f18392.jsonl",
+     "service-1fcdccef40e4.jsonl"
+    ],
+    "lines_compared": 818,
+    "lines_differing": [],
+    "matched_by": "journal and seq (multiplicity in file order), never by position",
+    "only_in_segments": [],
+    "only_in_truncated": [],
+    "segments_checked": 13,
+    "segments_differing_from_final_range": [],
+    "truncated_records_without_final_line": []
+   },
+   "issued": {
+    "core_equal": true,
+    "fields_differing_sorted_against_issued": [],
+    "full_equal_as_computed": true,
+    "full_equal_both_sorted": true,
+    "full_equal_sorted_against_issued_as_written": true,
+    "variant1_fields_differing_from_issued": []
+   },
+   "label": "received_segments",
+   "late_information": {
+    "final73": {
+     "refused": true,
+     "text": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+    },
+    "final73_note": "no preliminary outcome: the new row is join_refused; not compared with the final outcome",
+    "final73_pair_outcome_differs_from_variant1": null,
+    "final_archive_cross_check": {
+     "block_in_final_archive": true,
+     "control_in_final_archive": "U10",
+     "final_archive_block_matches": true,
+     "note": "the block, control and order of the block file against the declare_block record of the final coordinator journal; a cross-check only, never the key of the row",
+     "order_in_final_archive": 2
+    },
+    "note": "information of the later reconciliation, for the final audit only; never an input of the preliminary row",
+    "whole_archive_row": {
+     "fields_differing_from_new_row": [],
+     "prefix_3_4": {
+      "canonical_sha256": "676ceb94e126315b10e184bb41f32e2ba05d9b92ca21aacf2701ac85654392c9",
+      "detection_order_is_sorted": true,
+      "detection_order_sha256": "676ceb94e126315b10e184bb41f32e2ba05d9b92ca21aacf2701ac85654392c9",
+      "failure_kinds": null,
+      "failures": null,
+      "integrity_accepted": null,
+      "pair_outcome_prefix": "unknown",
+      "reason_codes": [
+       "join_refused"
+      ],
+      "status": "join_refused"
+     },
+     "variant1_from_74": {
+      "canonical_sha256": "676ceb94e126315b10e184bb41f32e2ba05d9b92ca21aacf2701ac85654392c9",
+      "failure_kinds": null,
+      "fixpoint_pass": 1,
+      "integrity_accepted": null,
+      "pair_outcome_prefix": "unknown",
+      "reason_codes": [
+       "join_refused"
+      ],
+      "status": "join_refused",
+      "tainted": []
+     }
+    }
+   },
+   "order": 2,
+   "orders": {
+    "prefix-3.4": {
+     "cause": null,
+     "combinations_differing_after_sorting": {},
+     "combinations_differing_without_sorting": {}
+    },
+    "prefix-variant1-74": {
+     "cause": null,
+     "combinations_differing_after_sorting": {},
+     "combinations_differing_without_sorting": {}
+    }
+   },
+   "rules": {
+    "difference_of_rules": {
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "prefix-3.4": {
+     "detection_log": {},
+     "summary": {
+      "canonical_sha256": "676ceb94e126315b10e184bb41f32e2ba05d9b92ca21aacf2701ac85654392c9",
+      "detection_order_is_sorted": true,
+      "detection_order_sha256": "676ceb94e126315b10e184bb41f32e2ba05d9b92ca21aacf2701ac85654392c9",
+      "failure_kinds": null,
+      "failures": null,
+      "integrity_accepted": null,
+      "pair_outcome_prefix": "unknown",
+      "reason_codes": [
+       "join_refused"
+      ],
+      "status": "join_refused"
+     },
+     "tainted": [],
+     "tasks": null
+    },
+    "prefix-variant1-74": {
+     "applied": [],
+     "detection_log": {},
+     "fixpoint_pass": 1,
+     "summary": {
+      "canonical_sha256": "676ceb94e126315b10e184bb41f32e2ba05d9b92ca21aacf2701ac85654392c9",
+      "detection_order_is_sorted": true,
+      "detection_order_sha256": "676ceb94e126315b10e184bb41f32e2ba05d9b92ca21aacf2701ac85654392c9",
+      "failure_kinds": null,
+      "failures": null,
+      "integrity_accepted": null,
+      "pair_outcome_prefix": "unknown",
+      "reason_codes": [
+       "join_refused"
+      ],
+      "status": "join_refused"
+     },
+     "tainted": [],
+     "tasks": null
+    }
+   }
+  }
+ ],
+ "category": "original",
+ "combinations": [
+  "identity/tasks_then_overlap",
+  "blocks_reversed/tasks_then_overlap",
+  "sides_reversed/tasks_then_overlap",
+  "both_reversed/tasks_then_overlap",
+  "blocks_rotated/tasks_then_overlap",
+  "identity/overlap_first",
+  "blocks_reversed/overlap_first",
+  "sides_reversed/overlap_first",
+  "both_reversed/overlap_first",
+  "blocks_rotated/overlap_first"
+ ],
+ "construction": null,
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "failure_order": "failures (and known_links.failures) ordered by the canonical JSON of kind, clock_id, event_id, detail, then of the dict of any other field; stable sort, duplicates kept; the order of detection (identity traversal, tasks then overlap) is kept in detection_log",
+ "format": "segments75-run",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "imports_read_only": {
+  "final73.py": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac",
+  "prefix74.py": "5319175719f5988c63571f45c7c7d62864914433eff8dd83f31933b40dae465c"
+ },
+ "journal_format": "stand-v3.6",
+ "labels": {
+  "no_prefix_recount": 0,
+  "received_segments": 2,
+  "received_segments_unverified": 0,
+  "reconstruction_from_truncated_archive": 0,
+  "rows": 2
+ },
+ "late_information_source": {
+  "final73": "final73/out/controls_v37_run__undetermined-3500.json",
+  "prefix74": "final74/out/prefix74_controls_v37_run__undetermined-3500.json",
+  "sha256": "7fc379501e648328e407aafb90a4d978c1d4507e3dbfaedeb10d2e65ecace493"
+ },
+ "program": {
+  "name": "segments75.py",
+  "sha256": "86cac6967b08ff8e102ef7a1a12d88fe6231b76a54e8702151c64dbaa65e9f6d"
+ },
+ "reference_combination": "identity/tasks_then_overlap",
+ "rule_ids": {
+  "prefix-3.4": "the base's prefix rule of 3.4: prefix_outcomes of evaluate_v3.py (PREFIX_RULE and, for journals of the 3.4 family, PREFIX_RULE_V34), one pass, the tasks of a block before _overlap of that block",
+  "prefix-variant1-74": "variant 1 for every prefix (Codex message 74): the row of block b is recounted by prefix_outcomes of the base on the confirmed prefix of b (same cut, same available restriction); pass 1 has no pre-taint (the old rule); pass j+1 adds to fnd.tainted of that prefix the set of journals without integrity found by pass j of the same prefix, until the set read equals the set given; never a set of another prefix or of the final evaluation; a task on a recipient clock of that set is unknown (journal_integrity), a norm of a meter clock of that set is never held; the issued decision (block file written at block_end) is reported as recorded"
+ },
+ "run": "controls_v37_run/undetermined-3500",
+ "run_kind": "v37",
+ "totals": {
+  "by_label": {
+   "received_segments": 2
+  },
+  "orders": {
+   "prefix-3.4": {
+    "differing_after_sorting": [],
+    "differing_without_sorting": []
+   },
+   "prefix-variant1-74": {
+    "differing_after_sorting": [],
+    "differing_without_sorting": []
+   }
+  },
+  "received": {
+   "against_74": 2,
+   "assembly_problems": 0,
+   "bytes_equal": 2,
+   "composition_equal": 2,
+   "equal_to_base_assembly": 2,
+   "files": 2,
+   "final_archive_block_matches": 2,
+   "issued_core_equal": 2,
+   "issued_full_equal_as_computed": 2,
+   "issued_full_equal_sorted": 2,
+   "lines_differing": 0,
+   "only_in_segments": 0,
+   "only_in_truncated": 0,
+   "segments_checked": 19,
+   "segments_differing_from_final_range": 0,
+   "unverified": 0,
+   "variant1_changes": []
+  },
+  "rows": 2
+ }
+}
