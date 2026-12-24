@@ -16,11 +16,11 @@ EXTRA = ('gained','lost','new_wrong','removed_wrong','masked','fixed','use_4_as_
 pool = r.s.paired.pool
 
 
-def replay(log,times,m,digest=None):
+def replay(log,times,m,digest=None,*,selector=select):
     rows = []
     bits = []
     for i in range(len(log)):
-        k,q = select(log,i,m)
+        k,q = selector(log,i,m)
         require(i<=k<=min(i+2,len(log)-1) and q in range(7),'selector')
         cut = START+i*STEP
         end = times[k]
@@ -80,11 +80,11 @@ def totals(cells):
     return dict(compact(c),**{k:c[k] for k in EXTRA})
 
 
-def score(stream,part):
+def score(stream,part,*,methods=RULES):
     old = part=='r04'
     stop = b.END if old else HORIZON
-    methods = ('agree','three','both','cautious','repeat','slope')
-    require(methods==RULES,'incorrect slots')
+    require(len(methods)==len(set(methods))==len(stats.PAIRED) and methods[0]=='agree',
+            'incorrect slots')
     buckets = {m:{name:[defaultdict(stats.blank) for _ in GRIDS] for name in CHECKS}
                for m in methods}
     shifts = {m:{s:{k:Counter() for k in r.TRANS} for s in pending102.SCHEDULES} for m in methods}
@@ -92,6 +92,7 @@ def score(stream,part):
     for tag,uid,pr,ts,qs,normal,outputs,refs in stream:
         if tag!=part:
             continue
+        require(set(outputs)==set(methods),'missing method')
         for m,rows in outputs.items():
             for name,step in pending102.SCHEDULES.items():
                 target = shifts[m][name]
@@ -150,9 +151,9 @@ def score(stream,part):
     return result
 
 
-def summarize(details,tag):
+def summarize(details,tag,*,methods=RULES,original=True):
     total = {}
-    for m in RULES:
+    for m in methods:
         rows = [d[tag][m] for d in details.values()]
         shifts = {s:{k:pool(x['transitions'][s][k] for x in rows) for k in r.TRANS}
                   for s in pending102.SCHEDULES}
@@ -164,7 +165,7 @@ def summarize(details,tag):
                               stable=[sum(x['stable'][q] for x in v) for q in range(6)],
                               failures=[[k,*f[:3]] for k,x in zip(details,v,strict=True) for f in x['failures']])
         item = dict(views=views,transitions=shifts,matched=matches)
-        if tag=='r06':
+        if tag=='r06' and original:
             require(shifts['initial']['all']['n']==15564 and matches['q0_q3']['n']==6806,'scope')
             if m in r.LIVE:
                 baseline = read('measured102_result')['totals'][m]
