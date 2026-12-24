@@ -113,7 +113,8 @@ def summarize(folder):
                 seq = archive.verify(log,observed,m,hashes[m])
                 labels = {}
                 for name,step in SCHEDULES.items():
-                    filtered = [(cut,done,q,offset) for cut,offset,_,q,_,done,_ in seq[::step]]
+                    filtered = [(cut,done,archive.guarded(q,cut,done,False),offset)
+                                for cut,offset,_,q,_,_,done in seq[::step]]
                     labels[name] = []
                     for pair,label,c in analyze(ts,qs,filtered):
                         labels[name].append(label)

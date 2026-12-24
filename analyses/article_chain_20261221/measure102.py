@@ -6,7 +6,7 @@ import sys
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import live102 as live
-from live102 import MODES, pack
+from live102 import MODES, pack, parse
 from measure101 import (HERE, data, streams, slices, CONDITIONS, DENSE, PIN, SOURCES,
                         sha, check_reference, exchange, require, STEP, FILES as PREVIOUS)
 
