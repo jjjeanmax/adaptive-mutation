@@ -44,10 +44,23 @@ class Check:
     marker: bool
 
 
+def paragraph_text(paragraph):
+    """Keep Word's explicit whitespace without splitting a word across runs."""
+    parts = []
+    for token in paragraph.iter():
+        if token.tag == W+'t':
+            parts.append(token.text or '')
+        elif token.tag in (W+'br', W+'tab', W+'cr', W+'ptab'):
+            parts.append(' ')
+        elif token.tag == W+'noBreakHyphen':
+            parts.append('-')
+    return ''.join(parts)
+
+
 def inspect(number, name, data):
     with zipfile.ZipFile(BytesIO(data)) as doc:
         root = ET.fromstring(doc.read('word/document.xml'))
-    paras = [''.join(t.text or '' for t in p.iter(W+'t')).strip() for p in root.iter(W+'p')]
+    paras = [paragraph_text(p).strip() for p in root.iter(W+'p')]
     headings = [p.casefold().rstrip('.') for p in paras]
     start = headings.index('введение') + 1
     end = next((i for i in range(start,len(paras)) if headings[i] in BIB),None)

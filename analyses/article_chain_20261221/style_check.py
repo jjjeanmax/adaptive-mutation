@@ -8,7 +8,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
-from article_check import W, WINDOW
+from article_check import W, WINDOW, paragraph_text
 
 
 def words(text):
@@ -34,7 +34,7 @@ def index(sections,window=WINDOW):
 def read_docx(path):
     with zipfile.ZipFile(path) as doc:
         xml = ET.fromstring(doc.read('word/document.xml'))
-    return [''.join(t.text or '' for t in p.iter(W+'t')) for p in xml.iter(W+'p')]
+    return [paragraph_text(p) for p in xml.iter(W+'p')]
 
 
 def read_pdf(path):
@@ -50,7 +50,9 @@ def compare(doc,ref):
     return Counter((doc[k],ref[k]) for k in doc.keys() & ref.keys())
 
 
-def audit(root,targets,examples):
+def audit(root,targets,examples,window=WINDOW):
+    if type(window) is not int or window < 1:
+        raise ValueError('Укажите положительную длину последовательности')
     paths = [(root / f).resolve(strict=True) for f in [*targets,*examples]]
     if len(set(paths))!=len(paths) or not all(p.is_relative_to(root) for p in paths):
         raise ValueError('Укажите разные файлы в папке рукописей')
@@ -58,10 +60,10 @@ def audit(root,targets,examples):
     if not all(p.suffix.casefold()==('.docx' if i<split else '.pdf') for i,p in enumerate(paths)):
         raise ValueError('Сверяются рукописи DOCX и образцы PDF')
     fingerprints = [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
-    refs = [index(read_pdf(p)) for p in paths[split:]]
+    refs = [index(read_pdf(p),window) for p in paths[split:]]
     counts,details = [],[]
     for i,path in enumerate(paths[:split],1):
-        doc = index(read_docx(path))
+        doc = index(read_docx(path),window)
         row = []
         for j,ref in enumerate(refs,1):
             pairs = compare(doc,ref)
@@ -73,10 +75,11 @@ def audit(root,targets,examples):
         raise ValueError('Состав файлов изменился во время проверки')
     lines = ['# Сверка собственных текстов с образцами', '',
              f'Число пар {split*len(refs)}. Пар с совпадениями {sum(v>0 for row in counts for v in row)}.',
-             '',f'В ячейках указано число общих разных цепочек из {WINDOW} следующих подряд слов. '
+             '',f'В ячейках указано число общих разных цепочек длиной {window} слов. '
              'Приведена первая позиция каждой цепочки. В DOCX учтены абзацы document.xml, включая таблицы, '
              'титульный лист и библиографию. Для PDF использован текст страниц в порядке извлечения. '
-             'Пропущены числа, пунктуация и регистр. Мягкие переносы сняты. Абзацы DOCX пронумерованы '
+             'Пропущены числа, пунктуация и регистр. Мягкие переносы сняты. Разрывы строк и табуляция '
+             'Word разделяют слова. Абзацы DOCX пронумерованы '
              'с единицы с учётом пустых абзацев и таблиц. Формулы, изображения, распознавание сканов, '
              'пересказ и внешние базы не проверены. Переносы и порядок извлечения влияют на результат. '
              'Ни оригинальность в системе ЮФУ, ни использование ИИ эта проверка не определяет.', '',
@@ -98,12 +101,13 @@ if __name__=='__main__':
     cli.add_argument('--docx',nargs='+',required=True)
     cli.add_argument('--pdf',nargs='+',required=True)
     cli.add_argument('--output',type=Path,required=True)
+    cli.add_argument('--window',type=int,default=WINDOW)
     a = cli.parse_args()
     base = a.root.resolve(strict=True)
     target = (base/a.output).resolve()
     if not target.is_relative_to(base) or target.suffix!='.md' or any((p/'.git').exists() for p in target.parents):
         cli.error('Для протокола укажите локальное имя MD вне Git')
-    result = audit(base,a.docx,a.pdf)
+    result = audit(base,a.docx,a.pdf,a.window)
     with target.open('x',encoding='utf8') as fp:
         fp.write(result)
     print(result.splitlines()[2])
