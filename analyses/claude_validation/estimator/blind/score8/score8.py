@@ -6,9 +6,10 @@ Own code, standard library only. Nothing of Codex is imported. The strict report
 
 Usage
     python -I score8.py derive DIR    build DIR/clock.json and DIR/mismatches.json from DIR/receipts.jsonl
-    python -I score8.py score DIR [--bind] [--consumer]
+    python -I score8.py score DIR [--bind] [--consumer] [--live]
         print the report (canonical JSON). --bind adds SHA-256 of every input file. --consumer adds the block
         consumer (answer in force at the consumer, Codex messages 59 and 60; see the end of this text).
+        --live: a live run; DIR/stream.json is required (Codex message 63). Every live run must use it.
         A corrupt or inconsistent input prints {"error": ...} and exits with code 2. Nothing is chosen silently.
 
 Inputs in DIR (formats of Codex 13dc0c2 where they exist)
@@ -30,6 +31,9 @@ Inputs in DIR (formats of Codex 13dc0c2 where they exist)
     holder.json       score8-holder/1: schedule_pins (registered at step 1, one per schedule), topup {K, B, M},
                       limits {null_windows: [a, b], whole_tasks: [a, b]} meaning share a/b, and per task
                       {session, task, key, block, batch, role: routine|incident, opened}
+    stream.json       score8-stream/1 (optional; required with --live): the stream reconciliation of the live run,
+                      registered at T3 as stream_sha256 in registered.json (STREAM63.md). Without the file (and
+                      without the key) the report is byte for byte the report of revision ee0e747.
 
 Definitions (window k of a task covers [(k-1)*CUT, k*CUT), CUT = 200 ms; N windows per task)
     Label of window k: the merged interval whose half-open span holds the left limit at k*CUT (blind_review.py
@@ -140,6 +144,25 @@ the answer in force at the consumer. Per model; receipts are the [lo, hi] interv
         receipt >= its end (message 60: lateness after the end with no other hit). The cuts are those of the main
         status (group_check87.py:41-58): a window whose cut equals the end (labelled by the left label) is not
         counted. Counted per class (changes, no_match, late_receipt), the closure boundary apart.
+
+Stream block (only with stream.json; Codex message 63, STREAM63.md). Per block: observed signals and the kind of
+interruption, recomputed and checked. A block with a log has an interruption only if some planned window was not
+answered on the stream (a confirmed break): channel if the break began with the consumer closing its own end of the
+input (consumer_closed_first; a later exit code is a consequence), else estimator (non-zero exit code other than
+the consumer's kill at stop, or none; reply line cut inside, invalid reply line, EOF before the last planned
+window, reply timeout, input pipe gone, no valid ready line: availability failure), else channel. Every window
+answered: no interruption; a non-zero exit code then is counted apart (exit_after_complete, not a failure). A block
+without log: unknown, no confirmed break. Per task: complete, single_missing (every window answered on the stream,
+some receipt line missing: non-delivery, stays in scoring as before), break_confirmed (windows from first_missing to
+N not answered on the stream; they have no receipt) or unknown (block without log; its windows without receipt line
+are unconfirmed). Every cell with a non-tail labelled window lost by a confirmed break is open with reason
+stream_incomplete, with an unconfirmed one with reason stream_unknown; its n, timely bounds, exclusions and status
+keep the non-delivery (stream_lost, stream_unknown = such windows, given for every cell). Every confirmed break and
+every task of a block without log with unconfirmed windows is a violation of the report, with its kind:
+stream_incomplete, stream_unknown, tail_only (only tail windows: no count or status changes) or unscored (windows
+null or of unscored tasks), the counts of the cells it opened and the main boundaries whose cuts include its
+windows. Availability per condition and model: failures = blocks interrupted by the estimator itself, also when the
+cell stays open; channel breaks and blocks without log apart, each with its windows; exit_after_complete apart.
 
 Not covered here: Ts. 7, the 13.4 quantiles, control rows, pairs (Ts. 8), bootstrap bound, per CI job split.
 A batch receipt does not prove that the receiver saw exactly that answer at the moment of use.
@@ -634,6 +657,181 @@ def consumer(counts, refs, calls, times, holder, mapping, names, mismatched, int
     return dict(version='score8-consumer/2', expiry_ns=EXPIRY, windows=windows, transitions=bounds, conditions=out)
 
 
+# ---------------------------------------------------------------- stream reconciliation (Codex message 63)
+
+STREAM_VERSION = 'score8-stream/1'
+STREAM_KEY = 'stream_sha256'
+FLAGS = ('ready_line_ok', 'eof_before_last_window', 'partial_reply_line', 'invalid_reply_line', 'reply_timeout',
+         'input_refused', 'consumer_closed_first', 'killed_at_stop')
+SIGNALS = FLAGS + ('returncode', 'stderr_bytes', 'trailing_stdout_bytes')
+# signals that end the stream at once: each leaves the window where it happened (and every later one) unanswered
+BREAKING = ('eof_before_last_window', 'partial_reply_line', 'invalid_reply_line', 'reply_timeout', 'input_refused')
+
+
+def estimator_stopped(sig):
+    """Signals of the estimator itself in a confirmed break (STREAM63.md, section 3): a non-zero exit code other
+    than the consumer's own kill at stop (killed_at_stop), or none (the process never ran), a reply line cut inside
+    (no final LF), a complete reply line that fails the in-stream check, EOF on its output before the last planned
+    window, no answer within the reply timeout, its end of the input pipe gone, no valid ready line."""
+    return ((sig['returncode'] != 0 and not sig['killed_at_stop']) or any(sig[f] for f in BREAKING) or
+            not sig['ready_line_ok'])
+
+
+def interruption_kind(sig, log_present, lost_any):
+    """Kind of interruption of one block (STREAM63.md, section 3). No log: unknown (a break is neither confirmed nor
+    excluded). Every planned window answered on the stream: none, whatever the exit code (it is counted apart as
+    exit_after_complete). A confirmed break that began with the consumer closing its own end of the input: channel
+    (the exit code observed afterwards is its consequence). Otherwise estimator if a signal of the estimator itself
+    is present, else channel."""
+    if not log_present:
+        return 'unknown'
+    if not lost_any:
+        return None
+    if sig['consumer_closed_first']:
+        return 'channel'
+    return 'estimator' if estimator_stopped(sig) else 'channel'
+
+
+def read_stream(blob, plan_sha, counts, holder, receipt_windows):
+    """score8-stream/1 (STREAM63.md). Every derived field is recomputed here and must equal the file:
+    task status from the windows received on the stream and the receipt lines, block break and interruption kind
+    from the signals. Returns ({block: entry}, {scope: entry with 'lost' = windows lost by a confirmed break and
+    'unconfirmed' = windows without receipt line in a block without log})."""
+    st = parse(blob, 'stream.json')
+    need(type(st) is dict and set(st) == {'version', 'plan_sha256', 'blocks', 'tasks'} and
+         st['version'] == STREAM_VERSION and st['plan_sha256'] == plan_sha and type(st['blocks']) is list and
+         type(st['tasks']) is list, 'stream.json: header')
+    blocks = {}
+    for b in st['blocks']:
+        need(type(b) is dict and set(b) == {'block', 'log_present', 'signals', 'planned_windows', 'received_windows',
+                                            'break', 'interruption'} and type(b['block']) is str and
+             b['block'] not in blocks and type(b['log_present']) is bool and type(b['break']) is bool and
+             is_int(b['planned_windows']) and is_int(b['received_windows']) and type(b['signals']) is dict and
+             set(b['signals']) == set(SIGNALS), 'stream.json: block')
+        sig = b['signals']
+        if b['log_present']:
+            need(all(type(sig[f]) is bool for f in FLAGS) and (sig['returncode'] is None or is_int(sig['returncode']))
+                 and all(is_int(sig[f]) and sig[f] >= 0 for f in ('stderr_bytes', 'trailing_stdout_bytes')),
+                 'stream.json: signals of block %s' % b['block'])
+        else:
+            need(all(v is None for v in sig.values()), 'stream.json: signals of block %s without log' % b['block'])
+        blocks[b['block']] = b
+    need(set(blocks) == {h['block'] for h in holder.values()}, 'stream.json: blocks differ from holder.json')
+    tasks = {}
+    for t in st['tasks']:
+        scope = scope_of(t, 'stream.json')
+        need(set(t) == {'session', 'task', 'block', 'planned', 'received', 'status', 'first_missing'} and
+             scope in counts and scope not in tasks and t['block'] == holder[scope]['block'] and
+             t['planned'] == counts[scope] and type(t['received']) is list and
+             all(is_int(k) and 1 <= k <= counts[scope] for k in t['received']) and
+             t['received'] == sorted(set(t['received'])), 'stream.json: task')
+        N, got = counts[scope], set(t['received'])
+        no_receipt = [k for k in range(1, N + 1) if (scope, k) not in receipt_windows]
+        if not blocks[t['block']]['log_present']:
+            # no log: nothing is known of the stream; no break is confirmed, the windows without receipt line are
+            # unconfirmed (receipts of such a block are allowed: they come from elsewhere than the missing log)
+            need(not got, 'stream.json: windows received in a block without log')
+            need(t['status'] == 'unknown' and t['first_missing'] is None,
+                 'stream.json: status of task %s' % scope[1])
+            tasks[scope] = dict(t, lost=[], unconfirmed=no_receipt)
+            continue
+        lost = [k for k in range(1, N + 1) if k not in got]
+        # one stream per block: after a break nothing more is exchanged, so the lost windows end the task
+        need(lost == list(range(lost[0], N + 1)) if lost else True,
+             'stream.json: windows missing inside the stream of task %s' % scope[1])
+        need(not any((scope, k) in receipt_windows for k in lost),
+             'stream.json: receipt of a window not received on the stream in task %s' % scope[1])
+        status = 'break_confirmed' if lost else 'single_missing' if no_receipt else 'complete'
+        need(t['status'] == status and t['first_missing'] == (lost[0] if lost else None),
+             'stream.json: status of task %s' % scope[1])
+        tasks[scope] = dict(t, lost=lost, unconfirmed=[])
+    need(tasks.keys() == counts.keys(), 'stream.json: tasks differ from the plan')
+    for name, b in blocks.items():
+        mine = [t for t in tasks.values() if t['block'] == name]
+        need(b['planned_windows'] == sum(t['planned'] for t in mine) and
+             b['received_windows'] == sum(len(t['received']) for t in mine),
+             'stream.json: window counts of block %s' % name)
+        lost_any, sig = any(t['lost'] for t in mine), b['signals']
+        if b['log_present']:
+            # a signal that ends the stream leaves its window unanswered: without a lost window it cannot be there
+            need(lost_any or (sig['ready_line_ok'] and not sig['consumer_closed_first'] and
+                              not any(sig[f] for f in BREAKING)),
+                 'stream.json: break signals of block %s without a lost window' % name)
+            # a break has one first cause: the consumer's close excludes every earlier signal of the estimator
+            need(not sig['consumer_closed_first'] or (sig['ready_line_ok'] and not any(sig[f] for f in BREAKING)),
+                 'stream.json: consumer_closed_first with a signal of the estimator in block %s' % name)
+        kind = interruption_kind(sig, b['log_present'], lost_any)
+        need(b['interruption'] == kind and b['break'] == (kind in ('estimator', 'channel')),
+             'stream.json: break of block %s' % name)
+    return blocks, tasks
+
+
+def stream_block(blocks, tasks, counts, refs, holder, mapping, names, out, transitions):
+    """Report block stream: blocks, tasks, every confirmed break and every task of a block without log with
+    unconfirmed windows as a violation (also when it opens nothing), availability failures (interruptions of the
+    estimator itself) per condition and model, non-zero exit codes after a complete stream apart."""
+    block_cond = {h['block']: mapping[s][0] for s, h in holder.items()}
+    avail = {c: {m: dict(failures=0, estimator=dict(blocks=0, windows=0), channel=dict(blocks=0, windows=0),
+                         unknown=dict(blocks=0, windows=0), exit_after_complete=dict(blocks=0, killed_at_stop=0))
+                 for m in MODELS} for c in names}
+    for name in sorted(blocks):
+        b = blocks[name]
+        kind, sig = b['interruption'], b['signals']
+        if kind is None:
+            # every window answered on the stream: a non-zero exit code is no interruption, it is counted apart
+            if sig['returncode'] != 0:
+                for m in MODELS:
+                    e = avail[block_cond[name]][m]['exit_after_complete']
+                    e['blocks'] += 1
+                    e['killed_at_stop'] += int(sig['killed_at_stop'])
+            continue
+        windows = sum(len(t['lost']) + len(t['unconfirmed']) for t in tasks.values() if t['block'] == name)
+        for m in MODELS:
+            a = avail[block_cond[name]][m]
+            a[kind]['blocks'] += 1
+            a[kind]['windows'] += windows
+            a['failures'] += int(kind == 'estimator')
+    starts = {s: {a: b for a, b, _ in refs[s]} for s in counts}
+    violations = []
+    for s in counts:
+        t = tasks[s]
+        wins = t['lost'] or t['unconfirmed']   # at most one of the two is non-empty
+        if not wins:
+            continue
+        N, spans, h, cond = counts[s], refs[s], holder[s], mapping[s][0]
+        ends = [b for _, b, _ in spans]
+        scored = h['opened'] and not all(q is None for _, _, q in spans)
+        classes = {}
+        for k in wins:
+            q = spans[bisect_left(ends, k * CUT)][2]
+            if scored and k <= N - TAIL and q is not None:
+                classes[q] = classes.get(q, 0) + 1
+        kind = (('stream_incomplete' if t['lost'] else 'stream_unknown') if classes else
+                'tail_only' if all(k > N - TAIL for k in wins) else 'unscored')
+        cells = []
+        for m in MODELS:
+            for q in sorted(classes):
+                v = out[cond]['models'][m]['cells'][str(q)]
+                cells.append(dict({f: v[f] for f in ('n', 'timely_lower', 'timely_upper', 'excluded', 'status',
+                                                     'conclusion', 'open')}, model=m, **{'class': q},
+                                  lost=classes[q]))
+        touched = [e['t_change_ns'] for e in transitions if (e['session'], e['task']) == s and
+                   set(range(e['t_change_ns'] // CUT + 1, (starts[s][e['t_change_ns']] - 1) // CUT + 1)) &
+                   set(wins)]
+        violations.append(dict(session=s[0], task=s[1], block=t['block'], condition=cond,
+                               interruption=blocks[t['block']]['interruption'], status=t['status'],
+                               first_missing=t['first_missing'], lost_windows=t['lost'],
+                               unconfirmed_windows=t['unconfirmed'], tail_windows=sum(1 for k in wins if k > N - TAIL),
+                               non_tail_labelled={str(q): v for q, v in sorted(classes.items())}, kind=kind,
+                               cells=cells, transitions=touched))
+    return dict(version=STREAM_VERSION,
+                blocks=[dict(block=n, condition=block_cond[n], log_present=b['log_present'], signals=b['signals'],
+                             interruption=b['interruption']) for n, b in sorted(blocks.items())],
+                tasks=[dict(session=s[0], task=s[1], status=tasks[s]['status'],
+                            first_missing=tasks[s]['first_missing']) for s in counts],
+                violations=violations, availability=avail)
+
+
 # ---------------------------------------------------------------- main computation
 
 REGISTERED = {'plan_sha256': 'plan.json', 'answers_sha256': 'answers.json', 'labels_sha256': 'labels.jsonl',
@@ -643,10 +841,11 @@ REGISTERED = {'plan_sha256': 'plan.json', 'answers_sha256': 'answers.json', 'lab
 
 def read_registered(blob):
     reg = parse(blob, 'registered.json')
-    need(type(reg) is dict and set(reg) == set(REGISTERED) | {'version', 'mismatched', 'integrity'} and
+    base = set(REGISTERED) | {'version', 'mismatched', 'integrity'}
+    need(type(reg) is dict and set(reg) in (base, base | {STREAM_KEY}) and
          reg['version'] == 'score8-registered/1' and
-         all(type(reg[k]) is str and HEX64.fullmatch(reg[k]) for k in REGISTERED) and
-         all(is_int(reg[k]) and reg[k] >= 0 for k in ('mismatched', 'integrity')), 'registered.json: header')
+         all(type(reg[k]) is str and HEX64.fullmatch(reg[k]) for k in set(reg) & (set(REGISTERED) | {STREAM_KEY}))
+         and all(is_int(reg[k]) and reg[k] >= 0 for k in ('mismatched', 'integrity')), 'registered.json: header')
     return reg
 
 
@@ -654,6 +853,12 @@ def check_registered(reg, files, mismatched, integrity):
     """Every scored input must have the SHA-256 registered at T1 (step 4), T2 (step 6) or T3 (step 6a)."""
     for key, name in sorted(REGISTERED.items(), key=lambda x: x[1]):
         need(sha(files[name]) == reg[key], '%s: SHA-256 differs from the registered value' % name)
+    # stream.json (message 63) is registered at T3 with the clock pin: neither added nor removed afterwards
+    need((STREAM_KEY in reg) == ('stream.json' in files),
+         'stream.json: present without registered SHA-256' if 'stream.json' in files else
+         'stream.json: registered but missing')
+    if STREAM_KEY in reg:
+        need(sha(files['stream.json']) == reg[STREAM_KEY], 'stream.json: SHA-256 differs from the registered value')
     need(len(mismatched) == reg['mismatched'] and len(integrity) == reg['integrity'],
          'mismatches.json: counts differ from the registered ones')
 
@@ -662,6 +867,8 @@ def load(d):
     files = {name: (d / name).read_bytes() for name in
              ('plan.json', 'answers.json', 'labels.jsonl', 'conditions.json', 'receipts.jsonl', 'clock.json',
               'mismatches.json', 'changes.jsonl', 'holder.json', 'registered.json')}
+    if (d / 'stream.json').exists():
+        files['stream.json'] = (d / 'stream.json').read_bytes()
     schedules = sorted((d / 'schedules').glob('schedule_*.json'))
     need([p.name for p in schedules] == ['schedule_%d.json' % j for j in range(len(schedules))],
          'schedules: files must be schedule_0.json .. schedule_M.json')
@@ -687,8 +894,9 @@ def check_schedules(files, count, pins, projection):
     return used[0], names, added
 
 
-def score(d, bind=False, with_consumer=False):
+def score(d, bind=False, with_consumer=False, live=False):
     files, count = load(d)
+    need(not live or 'stream.json' in files, 'stream.json: required for a live run')
     plan_sha = sha(files['plan.json'])
     counts = read_plan(files['plan.json'])
     rows, calls = read_answers(files['answers.json'], plan_sha, counts)
@@ -704,6 +912,13 @@ def score(d, bind=False, with_consumer=False):
     need(clock == files['clock.json'], 'clock.json is not the derivation of receipts.jsonl')
     need(sealed == files['mismatches.json'], 'mismatches.json is not the derivation of receipts.jsonl')
     check_registered(read_registered(files['registered.json']), files, mismatched, integrity)
+    stream = None
+    if 'stream.json' in files:
+        receipt_windows = {(scope_of(r, 'receipts.jsonl'), r['window'])
+                           for r in jsonl(files['receipts.jsonl'], 'receipts.jsonl')}
+        stream = read_stream(files['stream.json'], plan_sha, counts, holder, receipt_windows)
+    lost = set() if stream is None else {(s, k) for s, t in stream[1].items() for k in t['lost']}
+    unconfirmed = set() if stream is None else {(s, k) for s, t in stream[1].items() for k in t['unconfirmed']}
     times = {}
     for r in records:
         k = r['window']
@@ -736,6 +951,8 @@ def score(d, bind=False, with_consumer=False):
                  blocks={q: set() for q in range(6)}, attributed={q: 0 for q in range(6)},
                  attributed_calls={m: {q: dict(excluded=0, ambiguous=0) for q in range(6)} for m in MODELS},
                  affected={m: {q: set() for q in range(6)} for m in MODELS},
+                 lost={m: {q: 0 for q in range(6)} for m in MODELS},
+                 unknown={m: {q: 0 for q in range(6)} for m in MODELS},
                  trans={m: {q: dict(changes=0, within=0, late=0, uncertain=0, no_match=0) for q in range(6)}
                         for m in MODELS},
                  closure={m: dict(changes=0, transition_lower=0, transition_upper=0) for m in MODELS},
@@ -857,6 +1074,11 @@ def score(d, bind=False, with_consumer=False):
                 add((X['tail'] if tail else X['cells'])[m][q], q, call, sure, possible)
                 if not tail:
                     X['affected'][m][q] |= bad.get((s, k, m), set())
+                    # message 63: a non-tail window lost by a confirmed break of the stream (never a receipt)
+                    X['lost'][m][q] += int((s, k) in lost and (s, k, m) not in times)
+                    # a non-tail window without receipt line in a block without log: break neither confirmed nor
+                    # excluded (STREAM63.md, section 4, rule 1a)
+                    X['unknown'][m][q] += int((s, k) in unconfirmed)
             if not tail and h['block'] not in mixed and q == 0:
                 rb = X['routine'].setdefault(h['block'], {m: [0, 0, 0] for m in MODELS})
                 for m in MODELS:
@@ -962,6 +1184,10 @@ def score(d, bind=False, with_consumer=False):
                         reasons.add('null_limit')
                     if st == 'clock_uncertain':
                         reasons.add('clock')
+                    if X['lost'][m][q]:
+                        reasons.add('stream_incomplete')
+                    if X['unknown'][m][q]:
+                        reasons.add('stream_unknown')
                 conclusion = ('absent' if not (cell['n'] or a) else 'open' if reasons else
                               'pass' if st == 'met_counts' else 'fail')
                 cells[str(q)] = dict(cell, blocks=len(X['blocks'][q]), null_windows=a, status=st,
@@ -969,6 +1195,9 @@ def score(d, bind=False, with_consumer=False):
                                      sensitive=dict(unambiguous_excludes=pen['status'] != st,
                                                     wrong_only=pen['status_wrong_only'] != st),
                                      open=sorted(reasons), transitions=tr)
+                if stream is not None:
+                    cells[str(q)]['stream_lost'] = X['lost'][m][q]
+                    cells[str(q)]['stream_unknown'] = X['unknown'][m][q]
             strict_classes, tail_diff, status_diff = {}, {}, {}
             incomplete = bool(X['unverified'] or X['null_windows_all'] or X['null_ns'])
             for q in range(6):
@@ -1007,6 +1236,9 @@ def score(d, bind=False, with_consumer=False):
                                 mismatched=[{k: x[k] for k in ('session', 'task', 'window', 'model')}
                                             for x in mismatched], integrity=integrity),
                   whole_null=whole, closures=closures, transitions=transitions, conditions=out)
+    if stream is not None:
+        report['stream'] = stream_block(stream[0], stream[1], counts, refs, holder, mapping, names, out,
+                                        transitions)
     if with_consumer:
         report['consumer'] = consumer(counts, refs, calls, times, holder, mapping, names, mismatched, integrity,
                                       {c: {m: v['models'][m]['cells'] for m in MODELS} for c, v in out.items()},
@@ -1022,6 +1254,7 @@ def main(argv=None):
     cli.add_argument('dir', type=Path)
     cli.add_argument('--bind', action='store_true')
     cli.add_argument('--consumer', action='store_true')
+    cli.add_argument('--live', action='store_true')
     a = cli.parse_args(argv)
     try:
         if a.command == 'derive':
@@ -1034,7 +1267,7 @@ def main(argv=None):
                     f.write(blob)
             print(sha(clock), sha(sealed))
             return 0
-        sys.stdout.buffer.write(pack(score(a.dir, a.bind, a.consumer)))
+        sys.stdout.buffer.write(pack(score(a.dir, a.bind, a.consumer, a.live)))
         return 0
     except (Invalid, OSError) as e:
         sys.stdout.buffer.write(pack(dict(error=str(e))))

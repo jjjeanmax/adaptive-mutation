@@ -1,11 +1,14 @@
 """Fake block process for the unit tests (synthetic, no model): canned replies in the live92 line format.
 
 Run: python -I -B fake_block.py MODE N
-MODE: ok | partial | garbage | exit | hang | noready | stderr | badprob. N: the request number (1-based) where MODE acts.
+MODE: ok | partial | garbage | exit | hang | noready | stderr | badprob | exit1end | linger. N: the request number
+(1-based) where MODE acts.
 ok: every request answered. partial: half a reply line without LF, exit code 3. garbage: a line that is not JSON,
 then normal replies. exit: exit code 0 without a reply. hang: no reply, sleeps. noready: wrong ready line.
 stderr: answers everything but writes one line to stderr at request N. badprob: at request N the answer has
 probabilities that do not sum to 1 (well-formed line, rejected only by blind_timing.validated).
+exit1end: answers everything, exits with code 1 at the end of its input (F5). linger: answers everything, then
+ignores the end of its input and sleeps (killed by the consumer at stop, F5).
 """
 import json
 import sys
@@ -46,3 +49,7 @@ for i, raw in enumerate(sys.stdin.buffer, 1):
         sys.stderr.flush()
     out.write(reply)
     out.flush()
+if mode == 'exit1end':
+    sys.exit(1)
+if mode == 'linger':
+    time.sleep(3600)

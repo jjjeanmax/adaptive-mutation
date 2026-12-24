@@ -46,6 +46,13 @@ class Score8(unittest.TestCase):
         self.assertEqual(r.returncode, 0, out[-3000:])
         self.assertIn("Ran 70 tests", out)
 
+    def test_stream_rules_of_message_63(self):
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-B", str(S / "test_stream63.py")], capture_output=True,
+                           timeout=1800, cwd=str(S))
+        out = (r.stdout + r.stderr).decode("utf-8", "replace")
+        self.assertEqual(r.returncode, 0, out[-3000:])
+        self.assertIn("Ran 43 tests", out)
+
     def test_strict_report_is_reproduced(self):
         root, reason = repository()
         if root is None:

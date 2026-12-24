@@ -1,4 +1,76 @@
-# Проверка построчной передачи LIVE92: исправленный стенд (сообщение Codex 61)
+# Проверка построчной передачи LIVE92 и сверка потока в score8 (сообщения Codex 61 и 63)
+
+## F5. Исправления по проверке V5 (сообщение 63)
+
+24 декабря 2026 года, исполнитель F5. Синтетика, не измерение. Стенд перезапущен той же командой
+`python -I -B run_all.py <репозиторий> <score8.py>` (rc 0) с исправленным score8.py (SHA-256 4f2e90b1e054246183390cb19df912cc42ffd3cbd02d8462af834b81a54c066d,
+правила — `../score8/STREAM63.md`, раздел 3). Модульные тесты стенда: 30, OK (27 B5 и 3 новых).
+
+* `Block.stop()` возвращает код и признак `killed_at_stop` (процесс завершил сам потребитель после STOP_WAIT_S); он
+  пишется в `observed` журнала блока и в сигналы stream.json и сигналом оценивателя не считается.
+* `stream_record()` пишет сигнал `consumer_closed_first` (первая неудачная запись — в вход, закрытый самим
+  потребителем) и определяет вид прерывания функцией `interruption_kind`, той же, что в score8: только при потерянном
+  окне; блок без журнала — `unknown`, `break` ложь, задачи `unknown`.
+* Результат перезапуска: во всех 24 прогонах счёт, выводы клеток, виды прерывания, отказы по доступности и
+  нарушения совпали с прогоном B5 (`../checks/agg_compare.py`: 5136 сравнений; отличаются только ссылки на строки
+  score8.py, его сумма и времена). Новые поля: `consumer_closed_first` истина у 8 блоков close (4 сценария × 2
+  варианта), ложь у остальных 40; `killed_at_stop` ложь у всех 48; `exit_after_complete` нули; `stream_unknown` 0 у
+  всех клеток. Случаев из замечаний V5 в прогонах нет, поэтому числа таблицы не изменились; изменилась только колонка
+  сигналов у close. Прежние выводы B5 — `runs_b5/`, `AGGREGATES_b5.json`.
+
+## B5. Сверка потока как зарегистрированный вход score8 (сообщение 63)
+
+24 декабря 2026 года, исполнитель B5. Синтетика, не измерение. Стенд перезапущен одной командой
+`python -I -B run_all.py <репозиторий> <score8.py>` (rc 0) с изменённым score8.py (SHA-256 4b26efa092c91cb65ca038c21e4a5500c6da716329fdc4bc116f49fd22e26978, правила —
+`../score8/STREAM63.md`). Модульные тесты стенда: 27, OK.
+
+Что изменилось в стенде:
+
+* `stream_record()` пишет `score8/stream.json` (score8-stream/1) только из раздела `observed` журналов блоков, плана,
+  `holder.json` и строк квитанций; в журнал окна добавлен отправленный запрос (`session`, `task_id`), чтобы строку
+  ответа проверять по нему. Сумма файла регистрируется (`stream_sha256`), score8 запускается с `--live`.
+* Каждый прогон считается дважды: `score8/` со сверкой и `score8_without_stream/` без неё (программа до сообщения 63).
+  Во всех 24 прогонах все поля, кроме `conclusion`, `open`, `stream_lost` и блока `stream`, совпали
+  (`other_fields_equal`).
+* Прежняя сверка сохранена как `reconcile.json` (раньше — `stream.json` в каталоге прогона); поле
+  `proposal_stream_incomplete` убрано: правило теперь внутри score8.
+* Таблицу ниже печатает `table63.py` из `AGGREGATES.json`; вручную не набрано ни одно число. Таблица — из прогона F5
+  (колонка сигналов показывает и `consumer_closed_first`).
+
+| Вариант | Прогон | Квитанций | Разрыв блока (сигналы) | q0 ordered со сверкой | q0 ordered без сверки | stream_lost | Нарушения | Отказы по доступности (estimator / channel: блоки, окна) | q0 background со сверкой |
+|---|---|---|---|---|---|---|---|---|---|
+| tail | полный | 29 | нет | met_counts 17/17, pass | met_counts 17/17, pass | 0 | нет | 0 (0, 0 / 0, 0) | fail 6/17, fail |
+| tail | отрицательный контроль | 29 | нет | met_counts 16/17, open [receipt_mismatch] | met_counts 16/17, open [receipt_mismatch] | 0 | нет | 0 (0, 0 / 0, 0) | fail 6/17, fail |
+| tail | потеря квитанции t3 w3 | 28 | нет | met_counts 16/17, pass | met_counts 16/17, pass | 0 | нет | 0 (0, 0 / 0, 0) | fail 5/17, fail |
+| tail | kill перед w3 | 18 | blk2: estimator; код 1, eof_before_last_window | fail 12/17, open [stream_incomplete] | fail 12/17, fail | 5 | задача 3: stream_incomplete с окна 3 (вне хвоста q0: 5); задача 4: tail_only с окна 3 | 1 (1, 11 / 0, 0) | fail 5/17, open [stream_incomplete] |
+| tail | close перед w3 | 18 | blk2: channel; код 0, consumer_closed_first | fail 12/17, open [stream_incomplete] | fail 12/17, fail | 5 | задача 3: stream_incomplete с окна 3 (вне хвоста q0: 5); задача 4: tail_only с окна 3 | 0 (0, 0 / 1, 11) | fail 5/17, open [stream_incomplete] |
+| tail | kill перед w6 | 24 | blk2: estimator; код 1, eof_before_last_window | met_counts 15/17, open [stream_incomplete] | met_counts 15/17, pass | 2 | задача 3: stream_incomplete с окна 6 (вне хвоста q0: 2) | 1 (1, 5 / 0, 0) | fail 6/17, open [stream_incomplete] |
+| tail | close перед w6 | 24 | blk2: channel; код 0, consumer_closed_first | met_counts 15/17, open [stream_incomplete] | met_counts 15/17, pass | 2 | задача 3: stream_incomplete с окна 6 (вне хвоста q0: 2) | 0 (0, 0 / 1, 5) | fail 6/17, open [stream_incomplete] |
+| tail | kill перед w8 | 26 | blk2: estimator; код 1, eof_before_last_window | met_counts 17/17, pass | met_counts 17/17, pass | 0 | задача 3: tail_only с окна 8 | 1 (1, 3 / 0, 0) | fail 6/17, fail |
+| tail | close перед w8 | 26 | blk2: channel; код 0, consumer_closed_first | met_counts 17/17, pass | met_counts 17/17, pass | 0 | задача 3: tail_only с окна 8 | 0 (0, 0 / 1, 3) | fail 6/17, fail |
+| tail | kill перед w10 | 28 | blk2: estimator; код 1, eof_before_last_window | met_counts 17/17, pass | met_counts 17/17, pass | 0 | задача 3: tail_only с окна 10 | 1 (1, 1 / 0, 0) | fail 6/17, fail |
+| tail | close перед w10 | 28 | blk2: channel; код 0, consumer_closed_first | met_counts 17/17, pass | met_counts 17/17, pass | 0 | задача 3: tail_only с окна 10 | 0 (0, 0 / 1, 1) | fail 6/17, fail |
+| tail | заглушка, строка t3 w3 оборвана | 18 | blk2: estimator; код 3, partial_reply_line | fail 12/17, open [stream_incomplete] | fail 12/17, fail | 5 | задача 3: stream_incomplete с окна 3 (вне хвоста q0: 5); задача 4: tail_only с окна 3 | 1 (1, 11 / 0, 0) | fail 5/17, open [stream_incomplete] |
+| inner | полный | 29 | нет | fail 10/17, fail | fail 10/17, fail | 0 | нет | 0 (0, 0 / 0, 0) | fail 1/17, fail |
+| inner | отрицательный контроль | 29 | нет | fail 9/17, open [receipt_mismatch] | fail 9/17, open [receipt_mismatch] | 0 | нет | 0 (0, 0 / 0, 0) | fail 1/17, fail |
+| inner | потеря квитанции t3 w3 | 28 | нет | fail 10/17, fail | fail 10/17, fail | 0 | нет | 0 (0, 0 / 0, 0) | fail 1/17, fail |
+| inner | kill перед w3 | 18 | blk2: estimator; код 1, eof_before_last_window | fail 8/17, open [stream_incomplete] | fail 8/17, fail | 5 | задача 3: stream_incomplete с окна 3 (вне хвоста q0: 5); задача 4: tail_only с окна 3 | 1 (1, 11 / 0, 0) | fail 1/17, open [stream_incomplete] |
+| inner | close перед w3 | 18 | blk2: channel; код 0, consumer_closed_first | fail 8/17, open [stream_incomplete] | fail 8/17, fail | 5 | задача 3: stream_incomplete с окна 3 (вне хвоста q0: 5); задача 4: tail_only с окна 3 | 0 (0, 0 / 1, 11) | fail 1/17, open [stream_incomplete] |
+| inner | kill перед w6 | 24 | blk2: estimator; код 1, eof_before_last_window | fail 8/17, open [stream_incomplete] | fail 8/17, fail | 2 | задача 3: stream_incomplete с окна 6 (вне хвоста q0: 2) | 1 (1, 5 / 0, 0) | fail 1/17, open [stream_incomplete] |
+| inner | close перед w6 | 24 | blk2: channel; код 0, consumer_closed_first | fail 8/17, open [stream_incomplete] | fail 8/17, fail | 2 | задача 3: stream_incomplete с окна 6 (вне хвоста q0: 2) | 0 (0, 0 / 1, 5) | fail 1/17, open [stream_incomplete] |
+| inner | kill перед w8 | 26 | blk2: estimator; код 1, eof_before_last_window | fail 10/17, fail | fail 10/17, fail | 0 | задача 3: tail_only с окна 8 | 1 (1, 3 / 0, 0) | fail 1/17, fail |
+| inner | close перед w8 | 26 | blk2: channel; код 0, consumer_closed_first | fail 10/17, fail | fail 10/17, fail | 0 | задача 3: tail_only с окна 8 | 0 (0, 0 / 1, 3) | fail 1/17, fail |
+| inner | kill перед w10 | 28 | blk2: estimator; код 1, eof_before_last_window | fail 10/17, fail | fail 10/17, fail | 0 | задача 3: tail_only с окна 10 | 1 (1, 1 / 0, 0) | fail 1/17, fail |
+| inner | close перед w10 | 28 | blk2: channel; код 0, consumer_closed_first | fail 10/17, fail | fail 10/17, fail | 0 | задача 3: tail_only с окна 10 | 0 (0, 0 / 1, 1) | fail 1/17, fail |
+| inner | заглушка, строка t3 w3 оборвана | 18 | blk2: estimator; код 3, partial_reply_line | fail 8/17, open [stream_incomplete] | fail 8/17, fail | 5 | задача 3: stream_incomplete с окна 3 (вне хвоста q0: 5); задача 4: tail_only с окна 3 | 1 (1, 11 / 0, 0) | fail 1/17, open [stream_incomplete] |
+
+Отказ по доступности дан на модель (у ordered и background одинаков: один процесс блока отвечает за обе модели).
+Прежние выводы до этой правки хранятся у проверяющего вне репозитория. Сверка старых и новых агрегатов программой
+(312 сравнений, расхождений 0): квитанции, суммы строк и оценок, записи часов, недоставки, потерянные окна и клетки
+без сверки совпали с прежними клетками score8; вывод, причины и `stream_lost` клеток со сверкой совпали с прежним
+предложением `proposal_stream_incomplete`, посчитанным рядом со score8. Разделы ниже описывают стенд до B5.
+
+## Исходный отчёт F (сообщение 61)
 
 24 декабря 2026 года. Исполнитель F. Работа исправляет стенд L по замечаниям проверяющего LV. Всё ниже получено на искусственных примерах на ноутбуке под Windows 11. Это подготовка канала, а не измерение. Ничего отсюда не идёт ни в пилот, ни в итоговый зачёт. Разметка искусственная. Содержимое задач (идентификаторы, события, ответы) в отчёт не включено: только счёт, суммы SHA-256 и время. Все числа отчёта собраны программой make_aggregates.py из сохранённых выводов runs/*.json в файл AGGREGATES.json. Вручную не набрано ни одно число.
 

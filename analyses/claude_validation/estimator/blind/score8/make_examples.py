@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from score8 import MODELS, REGISTERED, pack, sha  # noqa: E402  (own module, canonical JSON only)
+from score8 import MODELS, REGISTERED, STREAM_KEY, pack, sha  # noqa: E402  (own module, canonical JSON only)
 
 MS = 1_000_000
 CUT = 200 * MS
@@ -62,9 +62,10 @@ def receipt(row, k, delay=20, gap=1000, res=1000, before=True, row_tamper=False,
 
 
 def build(name, tasks, batches, conditions=('u1',), topup=(1, 1, 0), limits=([1, 10], [1, 10]),
-          swap_in_schedule=None, extra_receipts=(), unused=()):
+          swap_in_schedule=None, extra_receipts=(), unused=(), stream=None):
     d = HERE / 'examples' / name
-    keep = {p.name: p.read_bytes() for p in d.glob('*') if p.name in ('README.md', 'expected.json')}
+    keep = {p.name: p.read_bytes() for p in d.glob('*')
+            if p.name in ('README.md', 'expected.json', 'expected_stream.json')}
     if d.exists():
         shutil.rmtree(d)
     (d / 'schedules').mkdir(parents=True)
@@ -135,9 +136,55 @@ def build(name, tasks, batches, conditions=('u1',), topup=(1, 1, 0), limits=([1,
     files['clock.json'] = (d / 'clock.json').read_bytes()
     files['mismatches.json'] = (d / 'mismatches.json').read_bytes()
     reg = {key: sha(files[f]) for key, f in REGISTERED.items()}
+    if stream is not None:  # message 63: stream.json registered at T3 with the clock pin
+        blob = stream_json(plan, tasks, lines, **stream)
+        (d / 'stream.json').write_bytes(blob)
+        reg[STREAM_KEY] = sha(blob)
     (d / 'registered.json').write_bytes(pack(dict(reg, version='score8-registered/1',
                                                   mismatched=len(sealed['mismatched']),
                                                   integrity=len(sealed['integrity']))))
+
+
+BREAKING = ('eof_before_last_window', 'partial_reply_line', 'invalid_reply_line', 'reply_timeout', 'input_refused')
+OK = dict(ready_line_ok=True, eof_before_last_window=False, partial_reply_line=False, invalid_reply_line=False,
+          reply_timeout=False, input_refused=False, consumer_closed_first=False, killed_at_stop=False, returncode=0,
+          stderr_bytes=0, trailing_stdout_bytes=0)
+
+
+def stream_json(plan, tasks, lines, signals, received):
+    """score8-stream/1 as a harness writes it (STREAM63.md). signals: {block: signals, or None = no log};
+    received: {task id: windows received on the stream} (default: all planned windows)."""
+    have = {(x['session'], x['task'], x['window']) for x in lines}
+    out_tasks, lost_by_block = [], {}
+    for t in tasks:
+        no_log = signals.get(t['block'], OK) is None
+        got = sorted(received.get(t['id'], [] if no_log else range(1, t['windows'] + 1)))
+        lost = [k for k in range(1, t['windows'] + 1) if k not in got]
+        lost_by_block[t['block']] = lost_by_block.get(t['block'], False) or bool(lost)
+        status = ('unknown' if no_log else 'break_confirmed' if lost else 'single_missing' if any(
+            (t['session'], t['task'], k) not in have for k in range(1, t['windows'] + 1)) else 'complete')
+        out_tasks.append(dict(session=t['session'], task=t['task'], block=t['block'], planned=t['windows'],
+                              received=got, status=status, first_missing=lost[0] if lost and not no_log else None))
+    blocks = []
+    for b in sorted({t['block'] for t in tasks}):
+        sig = signals.get(b, OK)
+        mine = [x for x in out_tasks if x['block'] == b]
+        if sig is None:
+            kind, sig = 'unknown', dict.fromkeys(OK)
+        elif not lost_by_block[b]:
+            kind = None   # every window answered: a non-zero exit code is no interruption
+        elif sig['consumer_closed_first']:
+            kind = 'channel'
+        elif ((sig['returncode'] != 0 and not sig['killed_at_stop']) or not sig['ready_line_ok'] or
+              any(sig[f] for f in BREAKING)):
+            kind = 'estimator'
+        else:
+            kind = 'channel'
+        blocks.append(dict(block=b, log_present=kind != 'unknown', signals=sig,
+                           planned_windows=sum(x['planned'] for x in mine),
+                           received_windows=sum(len(x['received']) for x in mine), interruption=kind,
+                           **{'break': kind in ('estimator', 'channel')}))
+    return pack(dict(version='score8-stream/1', plan_sha256=sha(plan), blocks=blocks, tasks=out_tasks))
 
 
 def r(tid, block, close_ms, calls=None, **kw):
@@ -393,6 +440,78 @@ def m60_exact():
              [2, 2, 3, 1, 1, 4, 4, 4, 6, 0, 0, 0, 0], role='incident',
              receipts={5: [dict(delay=60)], 6: [dict(at_ns=1_399_998_000)], 7: [dict(at_ns=1_600_002_000)]})
     build('m60_exact', [a], [['a']])
+
+
+def s63_tasks(drop_a=(), drop_b=()):
+    """S63_README.md: a routine (b1, close 2000, N = 13, q0); b incident (b2, N = 8, q0 [0, 500), q1 [500, 1600)).
+    drop_*: windows without a receipt line."""
+    a = r('a', 'b1', 2000, receipts={k: [] for k in drop_a})
+    b = task('b', 'b2', 8, [(0, 500, 0), (500, 1600, 1)],
+             [('open', 'И0', '-', 0, 0, None), ('change', 'И1', 0, 1, 500, None)],
+             [0, 0, 1, 1, 1, 1, 1, 1], role='incident', receipts={k: [] for k in drop_b})
+    return [a, b]
+
+
+def s63(name, signals, received, drop_a=(), drop_b=()):
+    build(name, s63_tasks(drop_a, drop_b), [['a', 'b']], stream=dict(signals=signals, received=received))
+
+
+KILL = dict(OK, returncode=1, eof_before_last_window=True)
+
+
+@case
+def s63_kill_w3():
+    s63('s63_kill_w3', {'b2': KILL}, {'b': [1, 2]}, drop_b=range(3, 9))
+
+
+CLOSE = dict(OK, consumer_closed_first=True)
+
+
+@case
+def s63_close_w3():
+    s63('s63_close_w3', {'b2': CLOSE}, {'b': [1, 2]}, drop_b=range(3, 9))
+
+
+@case
+def s63_stub_partial_w3():
+    s63('s63_stub_partial_w3', {'b2': dict(OK, returncode=3, partial_reply_line=True)}, {'b': [1, 2]},
+        drop_b=range(3, 9))
+
+
+@case
+def s63_tail_only():
+    s63('s63_tail_only', {'b2': KILL}, {'b': [1, 2, 3, 4, 5]}, drop_b=range(6, 9))
+
+
+@case
+def s63_receipt_dropped():
+    s63('s63_receipt_dropped', {}, {}, drop_a=[3])
+
+
+@case
+def s63_close_w10():
+    s63('s63_close_w10', {'b1': CLOSE}, {'a': range(1, 10)}, drop_a=range(10, 14))
+
+
+# F5 (findings of V5): exit code after a complete stream, exit code after the consumer's own close, block without log
+
+@case
+def s63_exit_after_complete():
+    # every window answered; b1 killed by the consumer at stop (code 1), b2 exits with code 2 by itself
+    s63('s63_exit_after_complete', {'b1': dict(OK, returncode=1, killed_at_stop=True), 'b2': dict(OK, returncode=2)},
+        {})
+
+
+@case
+def s63_close_rc1_w3():
+    # the consumer closes the input of b2 before window 3; the estimator then exits with code 1
+    s63('s63_close_rc1_w3', {'b2': dict(CLOSE, returncode=1)}, {'b': [1, 2]}, drop_b=range(3, 9))
+
+
+@case
+def s63_nolog_b2():
+    # b2 without log; receipt lines of b windows 1, 2 kept (from elsewhere than the log), 3-8 absent
+    s63('s63_nolog_b2', {'b2': None}, {'b': []}, drop_b=range(3, 9))
 
 
 if __name__ == '__main__':

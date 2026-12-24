@@ -22,8 +22,9 @@ def st(v):
 
 
 def cells(c):
-    return {q: dict(n=v['n'], timely_lower=v['timely_lower'], timely_upper=v['timely_upper'], status=v['status'],
-                    conclusion=v['conclusion'], open=v['open']) for q, v in sorted(c.items())}
+    return {q: dict({f: v[f] for f in ('n', 'timely_lower', 'timely_upper', 'status', 'conclusion', 'open')},
+                    **{f: v[f] for f in ('stream_lost', 'stream_unknown') if f in v})
+            for q, v in sorted(c.items())}
 
 
 def scenario(s):
@@ -53,7 +54,9 @@ def scenario(s):
                          for w in s8['missing_windows']],
         missing_non_tail=sum(1 for w in s8['missing_windows'] if not w['tail']),
         cells={m: cells(c) for m, c in sorted(s8['cells'].items())},
-        proposal_stream_incomplete=s8['proposal_stream_incomplete'])
+        cells_without_stream={m: cells(c) for m, c in sorted((s8['cells_without_stream'] or {}).items())},
+        without_stream_rc=s8['without_stream_rc'], other_fields_equal=s8['other_fields_equal'],
+        stream=s8['stream'])
     return out
 
 
@@ -86,7 +89,7 @@ for variant in ('inner', 'tail'):
                                         answers=r['answers_sha256']),
                             scenarios=[scenario(s) for s in r['scenarios']])
 out = dict(
-    version='live61-F/1', synthetic=True,
+    version='live61-F/1+B5', synthetic=True,
     note='synthetic transport check; no measurement; nothing for the pilot or the final count; labels synthetic',
     sources=dict(repo_commit=copy['repo_commit'], score8_pinned_commit=copy['score8_commit'],
                  manifest_revision=copy['manifest_revision'], manifest87_equals_pin=copy['manifest87_equals_pin'],

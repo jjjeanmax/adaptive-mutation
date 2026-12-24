@@ -11,9 +11,14 @@
     "fingerprint": "blind_timing.py:22-24",
     "fingerprint_formula": "digest(pack(dict(session=row['session'], task=row['task'], window=row['window'], selection=MODELS[name], answer=row['answers'][name])))",
     "live92_receipt": "live92.py:70-85",
-    "score8_affected": "score8.py:859",
-    "score8_no_receipt": "score8.py:586",
-    "score8_reasons": "score8.py:957",
+    "score8_affected": "score8.py:1076",
+    "score8_estimator_stopped": "score8.py:671",
+    "score8_no_receipt": "score8.py:609",
+    "score8_read_stream": "score8.py:695",
+    "score8_reasons": "score8.py:1179",
+    "score8_stream_block": "score8.py:769",
+    "score8_stream_lost": "score8.py:1078",
+    "score8_stream_reason": "score8.py:1188",
     "validated": "blind_timing.py:27"
    },
    "live92_sha256": "b085d1d7d97ce2a233cd63a177df5e09480db4032150267002bad0df74e46b11",
@@ -31,15 +36,15 @@
    "scenarios": [
     {
      "error_ns": {
-      "max": 1127500,
-      "median": 679900,
-      "min": 258500,
+      "max": 1024200,
+      "median": 711600,
+      "min": 212100,
       "n": 29
      },
      "exchange_ns": {
-      "max": 1240300,
-      "median": 781400,
-      "min": 353000,
+      "max": 1137700,
+      "median": 777200,
+      "min": 265500,
       "n": 29
      },
      "harness_blocks": {
@@ -60,9 +65,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1464300,
-      "median": 1020900,
-      "min": 481600,
+      "max": 1617800,
+      "median": 1026100,
+      "min": 367400,
       "n": 29
      },
      "model_sums_matched": 58,
@@ -153,6 +158,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 10,
+         "timely_upper": 10
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 1,
          "timely_upper": 1
         }
@@ -173,41 +204,134 @@
       "mismatched": 0,
       "missing_non_tail": 0,
       "missing_windows": [],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": []
       },
       "undelivered": {
        "background": 0,
        "ordered": 0
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.435,
+     "wall_s": 5.511,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1127500,
-      "median": 679900,
-      "min": 258500,
+      "max": 1024200,
+      "median": 711600,
+      "min": 212100,
       "n": 29
      },
      "exchange_ns": {
-      "max": 1240300,
-      "median": 781400,
-      "min": 353000,
+      "max": 1137700,
+      "median": 777200,
+      "min": 265500,
       "n": 29
      },
      "harness_blocks": {
@@ -228,9 +352,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1464300,
-      "median": 1020900,
-      "min": 481600,
+      "max": 1617800,
+      "median": 1026100,
+      "min": 367400,
       "n": 29
      },
      "model_sums_matched": 57,
@@ -315,6 +439,34 @@
      "scenario": "negative_control",
      "score8": {
       "cells": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "receipt_mismatch"
+         ],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 9,
+         "timely_upper": 9
+        }
+       }
+      },
+      "cells_without_stream": {
        "background": {
         "0": {
          "conclusion": "fail",
@@ -343,43 +495,134 @@
       "mismatched": 1,
       "missing_non_tail": 0,
       "missing_windows": [],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "receipt_mismatch"
-         ],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": []
       },
       "undelivered": {
        "background": 0,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 0.321,
+     "wall_s": 0.706,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1127500,
-      "median": 692850.0,
-      "min": 258500,
+      "max": 1024200,
+      "median": 715100.0,
+      "min": 216600,
       "n": 28
      },
      "exchange_ns": {
-      "max": 1240300,
-      "median": 781400,
-      "min": 353000,
+      "max": 1137700,
+      "median": 777200,
+      "min": 265500,
       "n": 29
      },
      "harness_blocks": {
@@ -400,9 +643,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1464300,
-      "median": 1053550.0,
-      "min": 481600,
+      "max": 1617800,
+      "median": 1037050.0,
+      "min": 367400,
       "n": 28
      },
      "model_sums_matched": 56,
@@ -497,6 +740,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 10,
+         "timely_upper": 10
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 1,
          "timely_upper": 1
         }
@@ -528,41 +797,134 @@
         "window": 3
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": null,
+         "status": "single_missing",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": []
       },
       "undelivered": {
        "background": 1,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 0.331,
+     "wall_s": 0.692,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1044500,
-      "median": 695400.0,
-      "min": 225800,
+      "max": 1037100,
+      "median": 770850.0,
+      "min": 231900,
       "n": 18
      },
      "exchange_ns": {
-      "max": 1149100,
-      "median": 774400.0,
-      "min": 290900,
+      "max": 1116500,
+      "median": 876650.0,
+      "min": 286900,
       "n": 18
      },
      "harness_blocks": {
@@ -591,9 +953,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1570000,
-      "median": 1059150.0,
-      "min": 459900,
+      "max": 1404600,
+      "median": 1098450.0,
+      "min": 580400,
       "n": 18
      },
      "model_sums_matched": 36,
@@ -710,6 +1072,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 8,
+         "timely_upper": 8
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -845,45 +1237,209 @@
         "window": 5
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 8,
+           "timely_upper": 8
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 1,
+           "timely_upper": 1
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 5
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        },
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          3,
+          4,
+          5
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 4,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 11,
        "ordered": 11
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.049,
+     "wall_s": 5.01,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 880600,
-      "median": 631350.0,
-      "min": 215100,
+      "max": 1408100,
+      "median": 734450.0,
+      "min": 224900,
       "n": 18
      },
      "exchange_ns": {
-      "max": 976100,
-      "median": 684050.0,
-      "min": 265700,
+      "max": 1527600,
+      "median": 815950.0,
+      "min": 279800,
       "n": 18
      },
      "harness_blocks": {
@@ -912,9 +1468,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1210800,
-      "median": 960050.0,
-      "min": 415800,
+      "max": 2099100,
+      "median": 1257400.0,
+      "min": 351300,
       "n": 18
      },
      "model_sums_matched": 36,
@@ -1029,6 +1585,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 8,
+         "timely_upper": 8
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -1164,45 +1750,209 @@
         "window": 5
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 8,
+           "timely_upper": 8
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 1,
+           "timely_upper": 1
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "channel",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 5
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        },
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "channel",
+         "kind": "tail_only",
+         "lost_windows": [
+          3,
+          4,
+          5
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 4,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 11,
        "ordered": 11
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.0,
+     "wall_s": 5.089,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 846600,
-      "median": 610200.0,
-      "min": 251100,
+      "max": 1726600,
+      "median": 654750.0,
+      "min": 211600,
       "n": 24
      },
      "exchange_ns": {
-      "max": 930300,
-      "median": 683800.0,
-      "min": 330400,
+      "max": 1813000,
+      "median": 705850.0,
+      "min": 263200,
       "n": 24
      },
      "harness_blocks": {
@@ -1231,9 +1981,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1380700,
-      "median": 979600.0,
-      "min": 553300,
+      "max": 2032300,
+      "median": 1005450.0,
+      "min": 333400,
       "n": 24
      },
      "model_sums_matched": 48,
@@ -1336,6 +2086,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 8,
+         "timely_upper": 8
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -1411,45 +2191,187 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 6,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 8,
+           "timely_upper": 8
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 1,
+           "timely_upper": 1
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 6,
+         "interruption": "estimator",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 2
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 5,
        "ordered": 5
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.001,
+     "wall_s": 5.222,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 877600,
-      "median": 626950.0,
-      "min": 198400,
+      "max": 1330900,
+      "median": 680700.0,
+      "min": 217600,
       "n": 24
      },
      "exchange_ns": {
-      "max": 985800,
-      "median": 681900.0,
-      "min": 275700,
+      "max": 1420100,
+      "median": 747550.0,
+      "min": 273300,
       "n": 24
      },
      "harness_blocks": {
@@ -1478,9 +2400,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1475500,
-      "median": 974500.0,
-      "min": 503900,
+      "max": 1846500,
+      "median": 1013850.0,
+      "min": 345400,
       "n": 24
      },
      "model_sums_matched": 48,
@@ -1581,6 +2503,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 8,
+         "timely_upper": 8
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -1656,45 +2608,187 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 6,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 8,
+           "timely_upper": 8
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 1,
+           "timely_upper": 1
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 6,
+         "interruption": "channel",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 2
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 5,
        "ordered": 5
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 3.998,
+     "wall_s": 5.169,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 989400,
-      "median": 654850.0,
-      "min": 235700,
+      "max": 1344100,
+      "median": 648450.0,
+      "min": 219400,
       "n": 26
      },
      "exchange_ns": {
-      "max": 1081700,
-      "median": 726050.0,
-      "min": 280500,
+      "max": 1473900,
+      "median": 700800.0,
+      "min": 271400,
       "n": 26
      },
      "harness_blocks": {
@@ -1723,9 +2817,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 3044200,
-      "median": 1154250.0,
-      "min": 522800,
+      "max": 1603300,
+      "median": 1008200.0,
+      "min": 364900,
       "n": 26
      },
      "model_sums_matched": 52,
@@ -1828,6 +2922,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 10,
+         "timely_upper": 10
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 1,
          "timely_upper": 1
         }
@@ -1879,41 +2999,154 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 8,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 8,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 3,
        "ordered": 3
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.019,
+     "wall_s": 5.124,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1268200,
-      "median": 590900.0,
-      "min": 197100,
+      "max": 1055500,
+      "median": 703400.0,
+      "min": 186700,
       "n": 26
      },
      "exchange_ns": {
-      "max": 1361500,
-      "median": 635800.0,
-      "min": 248800,
+      "max": 1131600,
+      "median": 781050.0,
+      "min": 274500,
       "n": 26
      },
      "harness_blocks": {
@@ -1942,9 +3175,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1865800,
-      "median": 906700.0,
-      "min": 431300,
+      "max": 1538000,
+      "median": 1163050.0,
+      "min": 428100,
       "n": 26
      },
      "model_sums_matched": 52,
@@ -2045,6 +3278,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 10,
+         "timely_upper": 10
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 1,
          "timely_upper": 1
         }
@@ -2096,41 +3355,154 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 8,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 8,
+         "interruption": "channel",
+         "kind": "tail_only",
+         "lost_windows": [
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 3,
        "ordered": 3
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.039,
+     "wall_s": 5.355,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1138800,
-      "median": 690600.0,
-      "min": 221700,
+      "max": 1233500,
+      "median": 746200.0,
+      "min": 254300,
       "n": 28
      },
      "exchange_ns": {
-      "max": 1209200,
-      "median": 769150.0,
-      "min": 265800,
+      "max": 1361700,
+      "median": 814200.0,
+      "min": 321700,
       "n": 28
      },
      "harness_blocks": {
@@ -2158,9 +3530,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1660500,
-      "median": 1044750.0,
-      "min": 377400,
+      "max": 1548900,
+      "median": 1164150.0,
+      "min": 570400,
       "n": 28
      },
      "model_sums_matched": 56,
@@ -2259,6 +3631,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 10,
+         "timely_upper": 10
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 1,
          "timely_upper": 1
         }
@@ -2290,41 +3688,152 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 10,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 10,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 1,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 1,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.369,
+     "wall_s": 5.658,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1077400,
-      "median": 622750.0,
-      "min": 217500,
+      "max": 1335300,
+      "median": 794950.0,
+      "min": 221700,
       "n": 28
      },
      "exchange_ns": {
-      "max": 1201500,
-      "median": 699200.0,
-      "min": 270200,
+      "max": 1432700,
+      "median": 857050.0,
+      "min": 275700,
       "n": 28
      },
      "harness_blocks": {
@@ -2352,9 +3861,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1747600,
-      "median": 891050.0,
-      "min": 511100,
+      "max": 1778200,
+      "median": 1082000.0,
+      "min": 344100,
       "n": 28
      },
      "model_sums_matched": 56,
@@ -2451,6 +3960,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 10,
+         "timely_upper": 10
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 1,
          "timely_upper": 1
         }
@@ -2482,41 +4017,152 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 10,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 10,
+         "interruption": "channel",
+         "kind": "tail_only",
+         "lost_windows": [
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 1,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 1,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.373,
+     "wall_s": 5.868,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 952000,
-      "median": 604800.0,
-      "min": 210600,
+      "max": 1096300,
+      "median": 820150.0,
+      "min": 208700,
       "n": 18
      },
      "exchange_ns": {
-      "max": 11713400,
-      "median": 724400,
-      "min": 312600,
+      "max": 10239200,
+      "median": 928400,
+      "min": 266300,
       "n": 19
      },
      "harness_blocks": {
@@ -2540,9 +4186,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1564600,
-      "median": 921050.0,
-      "min": 567200,
+      "max": 1532900,
+      "median": 1156000.0,
+      "min": 439200,
       "n": 18
      },
      "model_sums_matched": 36,
@@ -2659,6 +4305,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 1,
+         "timely_upper": 1
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 8,
+         "timely_upper": 8
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -2794,38 +4470,202 @@
         "window": 5
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": true,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 3,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 8,
+           "timely_upper": 8
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 1,
+           "timely_upper": 1
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 5
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        },
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          3,
+          4,
+          5
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 4,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 11,
        "ordered": 11
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.031,
+     "wall_s": 5.546,
      "windows_planned": 29
     }
    ],
    "score8_branch": {
     "path": "score8.py",
-    "sha256": "9f29846817598a4dbc9d62f6042ea188a888ea96192d6c1abc304f77a3471560"
+    "sha256": "4f2e90b1e054246183390cb19df912cc42ffd3cbd02d8462af834b81a54c066d"
    },
    "sha256": {
     "answers": "759a3ba08f7253e2933e892c7a8f22df096967f95d1faff60ffd70a9c877ee99",
@@ -2844,9 +4684,14 @@
     "fingerprint": "blind_timing.py:22-24",
     "fingerprint_formula": "digest(pack(dict(session=row['session'], task=row['task'], window=row['window'], selection=MODELS[name], answer=row['answers'][name])))",
     "live92_receipt": "live92.py:70-85",
-    "score8_affected": "score8.py:859",
-    "score8_no_receipt": "score8.py:586",
-    "score8_reasons": "score8.py:957",
+    "score8_affected": "score8.py:1076",
+    "score8_estimator_stopped": "score8.py:671",
+    "score8_no_receipt": "score8.py:609",
+    "score8_read_stream": "score8.py:695",
+    "score8_reasons": "score8.py:1179",
+    "score8_stream_block": "score8.py:769",
+    "score8_stream_lost": "score8.py:1078",
+    "score8_stream_reason": "score8.py:1188",
     "validated": "blind_timing.py:27"
    },
    "live92_sha256": "b085d1d7d97ce2a233cd63a177df5e09480db4032150267002bad0df74e46b11",
@@ -2864,15 +4709,15 @@
    "scenarios": [
     {
      "error_ns": {
-      "max": 885200,
-      "median": 694400,
-      "min": 237600,
+      "max": 968800,
+      "median": 771500,
+      "min": 240500,
       "n": 29
      },
      "exchange_ns": {
-      "max": 1007900,
-      "median": 750300,
-      "min": 331100,
+      "max": 1069300,
+      "median": 844900,
+      "min": 317300,
       "n": 29
      },
      "harness_blocks": {
@@ -2893,9 +4738,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1443700,
-      "median": 1066100,
-      "min": 500000,
+      "max": 1629600,
+      "median": 1153300,
+      "min": 454200,
       "n": 29
      },
      "model_sums_matched": 58,
@@ -2986,6 +4831,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "pass",
+         "n": 17,
+         "open": [],
+         "status": "met_counts",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 17,
+         "timely_upper": 17
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 6,
          "timely_upper": 6
         }
@@ -3006,41 +4877,134 @@
       "mismatched": 0,
       "missing_non_tail": 0,
       "missing_windows": [],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "pass",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": []
       },
       "undelivered": {
        "background": 0,
        "ordered": 0
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.421,
+     "wall_s": 5.911,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 885200,
-      "median": 694400,
-      "min": 237600,
+      "max": 968800,
+      "median": 771500,
+      "min": 240500,
       "n": 29
      },
      "exchange_ns": {
-      "max": 1007900,
-      "median": 750300,
-      "min": 331100,
+      "max": 1069300,
+      "median": 844900,
+      "min": 317300,
       "n": 29
      },
      "harness_blocks": {
@@ -3061,9 +5025,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1443700,
-      "median": 1066100,
-      "min": 500000,
+      "max": 1629600,
+      "median": 1153300,
+      "min": 454200,
       "n": 29
      },
      "model_sums_matched": 57,
@@ -3154,6 +5118,34 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "receipt_mismatch"
+         ],
+         "status": "met_counts",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 16,
+         "timely_upper": 16
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 6,
          "timely_upper": 6
         }
@@ -3176,43 +5168,134 @@
       "mismatched": 1,
       "missing_non_tail": 0,
       "missing_windows": [],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "receipt_mismatch"
-         ],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": []
       },
       "undelivered": {
        "background": 0,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 0.322,
+     "wall_s": 0.797,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 885200,
-      "median": 684300.0,
-      "min": 237600,
+      "max": 968800,
+      "median": 769350.0,
+      "min": 240500,
       "n": 28
      },
      "exchange_ns": {
-      "max": 1007900,
-      "median": 750300,
-      "min": 331100,
+      "max": 1069300,
+      "median": 844900,
+      "min": 317300,
       "n": 29
      },
      "harness_blocks": {
@@ -3233,9 +5316,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1443700,
-      "median": 1048650.0,
-      "min": 500000,
+      "max": 1629600,
+      "median": 1150900.0,
+      "min": 454200,
       "n": 28
      },
      "model_sums_matched": 56,
@@ -3330,6 +5413,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 5,
+         "timely_upper": 5
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "pass",
+         "n": 17,
+         "open": [],
+         "status": "met_counts",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 16,
+         "timely_upper": 16
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 5,
          "timely_upper": 5
         }
@@ -3361,41 +5470,134 @@
         "window": 3
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "pass",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": null,
+         "status": "single_missing",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": []
       },
       "undelivered": {
        "background": 1,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 0.314,
+     "wall_s": 0.817,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1050900,
-      "median": 719000.0,
-      "min": 268700,
+      "max": 1317400,
+      "median": 830900.0,
+      "min": 247200,
       "n": 18
      },
      "exchange_ns": {
-      "max": 1125300,
-      "median": 807100.0,
-      "min": 368000,
+      "max": 1399700,
+      "median": 922750.0,
+      "min": 309400,
       "n": 18
      },
      "harness_blocks": {
@@ -3424,9 +5626,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1588200,
-      "median": 1022800.0,
-      "min": 480100,
+      "max": 1707600,
+      "median": 1240050.0,
+      "min": 773700,
       "n": 18
      },
      "model_sums_matched": 36,
@@ -3543,6 +5745,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 5,
+         "timely_upper": 5
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 12,
+         "timely_upper": 12
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -3678,45 +5910,209 @@
         "window": 5
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 12,
+           "timely_upper": 12
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 5,
+           "timely_upper": 5
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 5
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        },
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          3,
+          4,
+          5
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 4,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 11,
        "ordered": 11
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 3.956,
+     "wall_s": 5.61,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 921100,
-      "median": 679750.0,
-      "min": 226500,
+      "max": 1798200,
+      "median": 840550.0,
+      "min": 260300,
       "n": 18
      },
      "exchange_ns": {
-      "max": 1001100,
-      "median": 743050.0,
-      "min": 335800,
+      "max": 1905500,
+      "median": 933450.0,
+      "min": 344600,
       "n": 18
      },
      "harness_blocks": {
@@ -3745,9 +6141,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1451200,
-      "median": 966850.0,
-      "min": 504700,
+      "max": 2345600,
+      "median": 1192450.0,
+      "min": 674400,
       "n": 18
      },
      "model_sums_matched": 36,
@@ -3862,6 +6258,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 5,
+         "timely_upper": 5
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 12,
+         "timely_upper": 12
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -3997,45 +6423,209 @@
         "window": 5
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 12,
+           "timely_upper": 12
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 5,
+           "timely_upper": 5
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "channel",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 5
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        },
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "channel",
+         "kind": "tail_only",
+         "lost_windows": [
+          3,
+          4,
+          5
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 4,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 11,
        "ordered": 11
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 3.987,
+     "wall_s": 5.541,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 983900,
-      "median": 645450.0,
-      "min": 256500,
+      "max": 1043100,
+      "median": 825500.0,
+      "min": 234000,
       "n": 24
      },
      "exchange_ns": {
-      "max": 1063100,
-      "median": 717000.0,
-      "min": 314400,
+      "max": 1093600,
+      "median": 912650.0,
+      "min": 323100,
       "n": 24
      },
      "harness_blocks": {
@@ -4064,9 +6654,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1627900,
-      "median": 1127100.0,
-      "min": 623100,
+      "max": 1524600,
+      "median": 1268450.0,
+      "min": 620200,
       "n": 24
      },
      "model_sums_matched": 48,
@@ -4169,6 +6759,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "met_counts",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 15,
+         "timely_upper": 15
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -4244,45 +6864,187 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 6,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "met_counts",
+           "timely_lower": 15,
+           "timely_upper": 15
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 6,
+           "timely_upper": 6
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 6,
+         "interruption": "estimator",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 2
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 5,
        "ordered": 5
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.023,
+     "wall_s": 5.617,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 893200,
-      "median": 637750.0,
-      "min": 244300,
+      "max": 1514100,
+      "median": 828800.0,
+      "min": 276400,
       "n": 24
      },
      "exchange_ns": {
-      "max": 951400,
-      "median": 698950.0,
-      "min": 304300,
+      "max": 1614800,
+      "median": 897100.0,
+      "min": 350600,
       "n": 24
      },
      "harness_blocks": {
@@ -4311,9 +7073,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1359300,
-      "median": 1070900.0,
-      "min": 474400,
+      "max": 1964000,
+      "median": 1224500.0,
+      "min": 523800,
       "n": 24
      },
      "model_sums_matched": 48,
@@ -4414,6 +7176,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "met_counts",
+         "stream_lost": 2,
+         "stream_unknown": 0,
+         "timely_lower": 15,
+         "timely_upper": 15
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -4489,45 +7281,187 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 5
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 2
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 6,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "met_counts",
+           "timely_lower": 15,
+           "timely_upper": 15
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 2,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 6,
+           "timely_upper": 6
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 6,
+         "interruption": "channel",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 2
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 5,
        "ordered": 5
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 3.992,
+     "wall_s": 5.602,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 1023500,
-      "median": 716750.0,
-      "min": 267200,
+      "max": 1053900,
+      "median": 847150.0,
+      "min": 248900,
       "n": 26
      },
      "exchange_ns": {
-      "max": 1094000,
-      "median": 784700.0,
-      "min": 341500,
+      "max": 1132200,
+      "median": 920150.0,
+      "min": 358900,
       "n": 26
      },
      "harness_blocks": {
@@ -4556,9 +7490,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1543300,
-      "median": 1102850.0,
-      "min": 641200,
+      "max": 1553600,
+      "median": 1161350.0,
+      "min": 471000,
       "n": 26
      },
      "model_sums_matched": 52,
@@ -4661,6 +7595,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "pass",
+         "n": 17,
+         "open": [],
+         "status": "met_counts",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 17,
+         "timely_upper": 17
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 6,
          "timely_upper": 6
         }
@@ -4712,41 +7672,154 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "pass",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 8,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 8,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 3,
        "ordered": 3
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.025,
+     "wall_s": 5.523,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 918500,
-      "median": 631450.0,
-      "min": 249800,
+      "max": 1389800,
+      "median": 810000.0,
+      "min": 263500,
       "n": 26
      },
      "exchange_ns": {
-      "max": 1036900,
-      "median": 707200.0,
-      "min": 324600,
+      "max": 1496800,
+      "median": 891750.0,
+      "min": 387400,
       "n": 26
      },
      "harness_blocks": {
@@ -4775,9 +7848,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1551700,
-      "median": 1065550.0,
-      "min": 694100,
+      "max": 1925600,
+      "median": 1262500.0,
+      "min": 565200,
       "n": 26
      },
      "model_sums_matched": 52,
@@ -4878,6 +7951,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "pass",
+         "n": 17,
+         "open": [],
+         "status": "met_counts",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 17,
+         "timely_upper": 17
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 6,
          "timely_upper": 6
         }
@@ -4929,41 +8028,154 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 3
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "pass",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 8,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 8,
+         "interruption": "channel",
+         "kind": "tail_only",
+         "lost_windows": [
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 3,
        "ordered": 3
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.009,
+     "wall_s": 5.549,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 854400,
-      "median": 666600.0,
-      "min": 194400,
+      "max": 1686900,
+      "median": 776750.0,
+      "min": 257700,
       "n": 28
      },
      "exchange_ns": {
-      "max": 977500,
-      "median": 723650.0,
-      "min": 239100,
+      "max": 1789200,
+      "median": 859700.0,
+      "min": 318100,
       "n": 28
      },
      "harness_blocks": {
@@ -4991,9 +8203,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1395600,
-      "median": 1056100.0,
-      "min": 508500,
+      "max": 2044000,
+      "median": 1235900.0,
+      "min": 466100,
       "n": 28
      },
      "model_sums_matched": 56,
@@ -5092,6 +8304,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "pass",
+         "n": 17,
+         "open": [],
+         "status": "met_counts",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 17,
+         "timely_upper": 17
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 6,
          "timely_upper": 6
         }
@@ -5123,41 +8361,152 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "pass",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": true,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 1,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 10,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 10,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 1,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 1,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.325,
+     "wall_s": 5.939,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 904500,
-      "median": 673750.0,
-      "min": 188200,
+      "max": 1356600,
+      "median": 815900.0,
+      "min": 230300,
       "n": 28
      },
      "exchange_ns": {
-      "max": 971600,
-      "median": 751600.0,
-      "min": 242300,
+      "max": 1431200,
+      "median": 911700.0,
+      "min": 303400,
       "n": 28
      },
      "harness_blocks": {
@@ -5185,9 +8534,9 @@
       "task_index": 3
      },
      "lag_after_cut_ns": {
-      "max": 1458500,
-      "median": 1099550.0,
-      "min": 472400,
+      "max": 1672600,
+      "median": 1221850.0,
+      "min": 522700,
       "n": 28
      },
      "model_sums_matched": 56,
@@ -5284,6 +8633,32 @@
          "n": 17,
          "open": [],
          "status": "fail",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 6,
+         "timely_upper": 6
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "pass",
+         "n": 17,
+         "open": [],
+         "status": "met_counts",
+         "stream_lost": 0,
+         "stream_unknown": 0,
+         "timely_lower": 17,
+         "timely_upper": 17
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
+         "conclusion": "fail",
+         "n": 17,
+         "open": [],
+         "status": "fail",
          "timely_lower": 6,
          "timely_upper": 6
         }
@@ -5315,41 +8690,152 @@
         "window": 10
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "fail",
-         "open": [],
-         "stream_incomplete_windows": 0
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 1,
+           "windows": 1
+          },
+          "estimator": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 0,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "pass",
-         "open": [],
-         "stream_incomplete_windows": 0
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "channel",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": true,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 10,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 10,
+         "interruption": "channel",
+         "kind": "tail_only",
+         "lost_windows": [
+          10
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 1,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 1,
        "ordered": 1
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.414,
+     "wall_s": 5.911,
      "windows_planned": 29
     },
     {
      "error_ns": {
-      "max": 973200,
-      "median": 641850.0,
-      "min": 246300,
+      "max": 1708600,
+      "median": 885550.0,
+      "min": 230000,
       "n": 18
      },
      "exchange_ns": {
-      "max": 9855100,
-      "median": 726600,
-      "min": 301700,
+      "max": 12098700,
+      "median": 991800,
+      "min": 287800,
       "n": 19
      },
      "harness_blocks": {
@@ -5373,9 +8859,9 @@
      },
      "interrupt": null,
      "lag_after_cut_ns": {
-      "max": 1576200,
-      "median": 1086700.0,
-      "min": 465400,
+      "max": 2358700,
+      "median": 1244850.0,
+      "min": 470800,
       "n": 18
      },
      "model_sums_matched": 36,
@@ -5492,6 +8978,36 @@
       "cells": {
        "background": {
         "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 5,
+         "timely_upper": 5
+        }
+       },
+       "ordered": {
+        "0": {
+         "conclusion": "open",
+         "n": 17,
+         "open": [
+          "stream_incomplete"
+         ],
+         "status": "fail",
+         "stream_lost": 5,
+         "stream_unknown": 0,
+         "timely_lower": 12,
+         "timely_upper": 12
+        }
+       }
+      },
+      "cells_without_stream": {
+       "background": {
+        "0": {
          "conclusion": "fail",
          "n": 17,
          "open": [],
@@ -5627,38 +9143,202 @@
         "window": 5
        }
       ],
-      "proposal_stream_incomplete": {
-       "background": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+      "other_fields_equal": true,
+      "stream": {
+       "availability": {
+        "u1": {
+         "background": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         },
+         "ordered": {
+          "channel": {
+           "blocks": 0,
+           "windows": 0
+          },
+          "estimator": {
+           "blocks": 1,
+           "windows": 11
+          },
+          "exit_after_complete": {
+           "blocks": 0,
+           "killed_at_stop": 0
+          },
+          "failures": 1,
+          "unknown": {
+           "blocks": 0,
+           "windows": 0
+          }
+         }
         }
        },
-       "ordered": {
-        "0": {
-         "conclusion": "open",
-         "open": [
-          "stream_incomplete"
-         ],
-         "stream_incomplete_windows": 5
+       "blocks": [
+        {
+         "block": "blk1",
+         "condition": "u1",
+         "interruption": null,
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": false,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 0,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
+        },
+        {
+         "block": "blk2",
+         "condition": "u1",
+         "interruption": "estimator",
+         "log_present": true,
+         "signals": {
+          "consumer_closed_first": false,
+          "eof_before_last_window": false,
+          "input_refused": false,
+          "invalid_reply_line": false,
+          "killed_at_stop": false,
+          "partial_reply_line": true,
+          "ready_line_ok": true,
+          "reply_timeout": false,
+          "returncode": 3,
+          "stderr_bytes": 0,
+          "trailing_stdout_bytes": 0
+         }
         }
-       }
+       ],
+       "tasks": [
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 1
+        },
+        {
+         "first_missing": null,
+         "status": "complete",
+         "task_index": 2
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 3
+        },
+        {
+         "first_missing": 3,
+         "status": "break_confirmed",
+         "task_index": 4
+        }
+       ],
+       "violations": [
+        {
+         "block": "blk2",
+         "cells": [
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "ordered",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 12,
+           "timely_upper": 12
+          },
+          {
+           "class": 0,
+           "conclusion": "open",
+           "excluded": 0,
+           "lost": 5,
+           "model": "background",
+           "n": 17,
+           "open": [
+            "stream_incomplete"
+           ],
+           "status": "fail",
+           "timely_lower": 5,
+           "timely_upper": 5
+          }
+         ],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "stream_incomplete",
+         "lost_windows": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+         ],
+         "non_tail_labelled": {
+          "0": 5
+         },
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 3,
+         "transitions": [],
+         "unconfirmed_windows": []
+        },
+        {
+         "block": "blk2",
+         "cells": [],
+         "condition": "u1",
+         "first_missing": 3,
+         "interruption": "estimator",
+         "kind": "tail_only",
+         "lost_windows": [
+          3,
+          4,
+          5
+         ],
+         "non_tail_labelled": {},
+         "status": "break_confirmed",
+         "tail_windows": 3,
+         "task_index": 4,
+         "transitions": [],
+         "unconfirmed_windows": []
+        }
+       ]
       },
       "undelivered": {
        "background": 11,
        "ordered": 11
-      }
+      },
+      "without_stream_rc": 0
      },
-     "wall_s": 4.012,
+     "wall_s": 5.154,
      "windows_planned": 29
     }
    ],
    "score8_branch": {
     "path": "score8.py",
-    "sha256": "9f29846817598a4dbc9d62f6042ea188a888ea96192d6c1abc304f77a3471560"
+    "sha256": "4f2e90b1e054246183390cb19df912cc42ffd3cbd02d8462af834b81a54c066d"
    },
    "sha256": {
     "answers": "89cac05e9a37a39cab6dd0c87be018e7aff0a5c39705537adc78ae87c88c4dc0",
@@ -5668,7 +9348,7 @@
   }
  },
  "harness_unittests": {
-  "ran": 17,
+  "ran": 30,
   "rc": 0,
   "result": "OK"
  },
@@ -5676,14 +9356,15 @@
  "own_code_sha256": {
   "batch_helper.py": "01613aa30e9320f40679e45ba8ad9df7911bd1a634581b91167b20b0eea2c2eb",
   "build_copy.py": "f6e882b1aa4a972fb57f496d55287946cb28d651e2624b27a63dc7e0c6beb12a",
-  "fake_block.py": "c045f114d631b534bbb5ce0d0cc5fdabb73893532b87ef2814bb7c99811aec8a",
-  "harness.py": "a51ee2085e0b163e3357fc83189a0a6037c88882629caa6b6ac2d49220521f4f",
-  "make_aggregates.py": "72b4deec5baa73fd3469937db4c9785bece41e01d9fc47448e411571bedb25f7",
+  "fake_block.py": "6f798c8ea402c30ad75ee17cc144ef49028b75f2b70c3ad2cd5f54eedf80f703",
+  "harness.py": "d688613f761deeda3ef9b1710d4cf3c163107fedf49e8b1429cc8f5d252dc8ad",
+  "make_aggregates.py": "7e26930602f62085f1314e3db81f988827bfc895ef566e39e23497021aaff459",
   "partial_reply.py": "df26e704de6cda9ea30a86fafb91cdf128e8a4b1d4fa7d0e44757c73dabed875",
   "receipt_check.py": "bcb6a79c54f878cb3c8d0c98f7565f137b5d08295f1d93716b6056a7ab9520ec",
-  "run_all.py": "30c41daf68f41120dbd9af9fbe4b3e1234358597319df69f93bb8c67fab3a0b4",
+  "run_all.py": "d3746ff5fbffb784cfe4c6f58e2e2325d039e0e81791a8aaca54cba7f1542780",
   "step1.py": "da6070a9377d269db2d4bec8eb6a80475abce18f33499e8151929dc1faf2820c",
-  "test_harness.py": "4a44b53330c5420ded55d9fd8e8fecd6d8d2a470ec06e213a1ca4472107d6de6"
+  "table63.py": "1b3ed2526fc6cc38ec4390c1154700503e69c66da31690eb3ace0451da24e51a",
+  "test_harness.py": "8bba19cbc16f15338dc9446f8c447420ad661a0738e1af439dab6375b2d8cc41"
  },
  "python": "3.12.10",
  "sources": {
@@ -5720,9 +9401,9 @@
     "n": 12
    },
    "exchange_ns": {
-    "max": 1004200,
-    "median": 450750.0,
-    "min": 268100,
+    "max": 1229000,
+    "median": 588800.0,
+    "min": 214100,
     "n": 12
    },
    "origins": 2,
@@ -5741,17 +9422,17 @@
    {
     "command": "python -I -B live92.py --check",
     "rc": 0,
-    "wall_ms": 3374
+    "wall_ms": 4267
    },
    {
     "command": "python -I -B test_live92.py -q",
     "rc": 0,
-    "wall_ms": 3363
+    "wall_ms": 4193
    },
    {
     "command": "python -I -B test_live92.py --score8 score8@f49b009",
     "rc": 0,
-    "wall_ms": 3149
+    "wall_ms": 3892
    }
   ],
   "python": "3.12.10",
@@ -5763,9 +9444,9 @@
     "n": 12
    },
    "exchange_ns": {
-    "max": 962600,
-    "median": 425900.0,
-    "min": 233500,
+    "max": 960200,
+    "median": 426800.0,
+    "min": 204500,
     "n": 12
    },
    "flagged_in_negative_control": 1,
@@ -5784,5 +9465,5 @@
   }
  },
  "synthetic": true,
- "version": "live61-F/1"
+ "version": "live61-F/1+B5"
 }

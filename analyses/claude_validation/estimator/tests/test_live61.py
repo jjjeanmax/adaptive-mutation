@@ -42,7 +42,7 @@ class Live61(unittest.TestCase):
         env = dict(os.environ)
         with tempfile.TemporaryDirectory() as tmp:
             root = repository()
-            expected = "Ran 17 tests"
+            expected = "Ran 30 tests"
             if root:
                 src = Path(tmp) / "src"  # build_copy.py creates this directory itself
                 r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-B", str(L / "build_copy.py"), root, str(src)],

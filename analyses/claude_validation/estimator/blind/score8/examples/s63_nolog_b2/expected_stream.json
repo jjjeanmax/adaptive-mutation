@@ -1,0 +1,235 @@
+{
+ "cells": {
+  "background": {
+   "0": {
+    "conclusion": "pass",
+    "excluded": 0,
+    "n": 12,
+    "open": [],
+    "status": "met_counts",
+    "stream_lost": 0,
+    "stream_unknown": 0,
+    "timely_lower": 12,
+    "timely_upper": 12
+   },
+   "1": {
+    "conclusion": "open",
+    "excluded": 0,
+    "n": 3,
+    "open": [
+     "stream_unknown"
+    ],
+    "status": "fail",
+    "stream_lost": 0,
+    "stream_unknown": 3,
+    "timely_lower": 0,
+    "timely_upper": 0
+   }
+  },
+  "ordered": {
+   "0": {
+    "conclusion": "pass",
+    "excluded": 0,
+    "n": 12,
+    "open": [],
+    "status": "met_counts",
+    "stream_lost": 0,
+    "stream_unknown": 0,
+    "timely_lower": 12,
+    "timely_upper": 12
+   },
+   "1": {
+    "conclusion": "open",
+    "excluded": 0,
+    "n": 3,
+    "open": [
+     "stream_unknown"
+    ],
+    "status": "fail",
+    "stream_lost": 0,
+    "stream_unknown": 3,
+    "timely_lower": 0,
+    "timely_upper": 0
+   }
+  }
+ },
+ "stream": {
+  "availability": {
+   "u1": {
+    "background": {
+     "channel": {
+      "blocks": 0,
+      "windows": 0
+     },
+     "estimator": {
+      "blocks": 0,
+      "windows": 0
+     },
+     "exit_after_complete": {
+      "blocks": 0,
+      "killed_at_stop": 0
+     },
+     "failures": 0,
+     "unknown": {
+      "blocks": 1,
+      "windows": 6
+     }
+    },
+    "ordered": {
+     "channel": {
+      "blocks": 0,
+      "windows": 0
+     },
+     "estimator": {
+      "blocks": 0,
+      "windows": 0
+     },
+     "exit_after_complete": {
+      "blocks": 0,
+      "killed_at_stop": 0
+     },
+     "failures": 0,
+     "unknown": {
+      "blocks": 1,
+      "windows": 6
+     }
+    }
+   }
+  },
+  "blocks": [
+   {
+    "block": "b1",
+    "condition": "u1",
+    "interruption": null,
+    "log_present": true,
+    "signals": {
+     "consumer_closed_first": false,
+     "eof_before_last_window": false,
+     "input_refused": false,
+     "invalid_reply_line": false,
+     "killed_at_stop": false,
+     "partial_reply_line": false,
+     "ready_line_ok": true,
+     "reply_timeout": false,
+     "returncode": 0,
+     "stderr_bytes": 0,
+     "trailing_stdout_bytes": 0
+    }
+   },
+   {
+    "block": "b2",
+    "condition": "u1",
+    "interruption": "unknown",
+    "log_present": false,
+    "signals": {
+     "consumer_closed_first": null,
+     "eof_before_last_window": null,
+     "input_refused": null,
+     "invalid_reply_line": null,
+     "killed_at_stop": null,
+     "partial_reply_line": null,
+     "ready_line_ok": null,
+     "reply_timeout": null,
+     "returncode": null,
+     "stderr_bytes": null,
+     "trailing_stdout_bytes": null
+    }
+   }
+  ],
+  "tasks": [
+   {
+    "first_missing": null,
+    "session": "sessb1000000",
+    "status": "complete",
+    "task": "taska0000000"
+   },
+   {
+    "first_missing": null,
+    "session": "sessb2000000",
+    "status": "unknown",
+    "task": "taskb0000000"
+   }
+  ],
+  "version": "score8-stream/1",
+  "violations": [
+   {
+    "block": "b2",
+    "cells": [
+     {
+      "class": 1,
+      "conclusion": "open",
+      "excluded": 0,
+      "lost": 3,
+      "model": "ordered",
+      "n": 3,
+      "open": [
+       "stream_unknown"
+      ],
+      "status": "fail",
+      "timely_lower": 0,
+      "timely_upper": 0
+     },
+     {
+      "class": 1,
+      "conclusion": "open",
+      "excluded": 0,
+      "lost": 3,
+      "model": "background",
+      "n": 3,
+      "open": [
+       "stream_unknown"
+      ],
+      "status": "fail",
+      "timely_lower": 0,
+      "timely_upper": 0
+     }
+    ],
+    "condition": "u1",
+    "first_missing": null,
+    "interruption": "unknown",
+    "kind": "stream_unknown",
+    "lost_windows": [],
+    "non_tail_labelled": {
+     "1": 3
+    },
+    "session": "sessb2000000",
+    "status": "unknown",
+    "tail_windows": 3,
+    "task": "taskb0000000",
+    "transitions": [
+     500000000
+    ],
+    "unconfirmed_windows": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ "without_stream": {
+  "background": {
+   "0": {
+    "conclusion": "pass",
+    "open": []
+   },
+   "1": {
+    "conclusion": "fail",
+    "open": []
+   }
+  },
+  "ordered": {
+   "0": {
+    "conclusion": "pass",
+    "open": []
+   },
+   "1": {
+    "conclusion": "fail",
+    "open": []
+   }
+  }
+ }
+}
