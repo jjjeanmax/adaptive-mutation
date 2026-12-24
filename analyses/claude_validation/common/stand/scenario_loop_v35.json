@@ -1,0 +1,550 @@
+{
+ "scenario_id": "stand-loop-v35",
+ "mode": "controls-3500",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "probe_late_tick": 32,
+ "blocks": [
+  {
+   "control": "P1",
+   "note": "as C3; policy control_no_change; the same load forecast as P2-P4",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": []
+   },
+   "registrar": {
+    "additional": "not_delivered"
+   }
+  },
+  {
+   "control": "P2",
+   "note": "as C3; policy direct_rule; the same load forecast; the registrar holds a deliberately wrong control record 'delivered'",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": []
+   },
+   "registrar": {
+    "additional": "delivered"
+   }
+  },
+  {
+   "control": "P3",
+   "note": "as C3; policy phase_rule; the same load forecast, phase estimate quiet",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": []
+   }
+  },
+  {
+   "control": "P4",
+   "note": "as C3; policy reference_phase (diagnostic); the same load forecast, reference phase active",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": []
+   }
+  },
+  {
+   "control": "L1",
+   "note": "late completion: the third part of the regular task at tick 31, after the 3000 ms deadline",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 31,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": []
+   }
+  },
+  {
+   "control": "A1",
+   "note": "the additional task delivers three parts, the regular task only two",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 5,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": []
+   },
+   "registrar": {
+    "additional": "delivered"
+   }
+  },
+  {
+   "control": "B1",
+   "note": "as C3; binding error: the executor records the applied action under another decision_id",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": [
+     {
+      "target_role": "executor",
+      "kind": "bind_wrong_decision",
+      "value": true
+     }
+    ]
+   }
+  },
+  {
+   "control": "R1",
+   "note": "as C3; loss of a record: the controller does not write its decision record",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": [
+     {
+      "target_role": "controller",
+      "kind": "lose_decision_record",
+      "value": true
+     }
+    ]
+   }
+  },
+  {
+   "control": "R2",
+   "note": "as C3; loss of a record: the coordinator does not write coverage_confirmed of the additional task",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": []
+   },
+   "coverage_record_dropped": "additional",
+   "registrar": {
+    "additional": "not_delivered"
+   }
+  },
+  {
+   "control": "D1",
+   "note": "as C3; deadline overrun: the executor waits 400 ms before applying",
+   "tasks": [
+    {
+     "side": "regular",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 1,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 3,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 2
+      }
+     ]
+    }
+   ],
+   "loop": {
+    "load_permille": 800,
+    "horizon_ms": 1000,
+    "phase_estimate": "quiet",
+    "reference_phase": "active",
+    "settle_ms": 20,
+    "faults": [
+     {
+      "target_role": "executor",
+      "kind": "delay_ms",
+      "value": 400
+     }
+    ]
+   }
+  }
+ ]
+}

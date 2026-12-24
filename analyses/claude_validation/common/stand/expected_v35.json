@@ -1,0 +1,190 @@
+{
+ "declared": "2026-12-24, before the run; never edited after it",
+ "run": {
+  "base_integrity_accepted": true,
+  "loop_failures": [
+   [
+    "B1",
+    "binding"
+   ],
+   [
+    "R1",
+    "decision_record_lost"
+   ]
+  ],
+  "same_load_forecast_in_every_block": true,
+  "node_cpu_measured_blocks": 0,
+  "integrity_v35_accepted": false
+ },
+ "blocks": {
+  "P1": {
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "confirmed",
+   "action": "no_change",
+   "chain": "complete",
+   "action_deadline": "held",
+   "usable": true,
+   "policy": "control_no_change",
+   "phase_input": null,
+   "readiness": "ready",
+   "registrar": "agree"
+  },
+  "P2": {
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "confirmed",
+   "action": "switch_variant",
+   "chain": "complete",
+   "action_deadline": "held",
+   "usable": true,
+   "policy": "direct_rule",
+   "phase_input": null,
+   "readiness": "ready",
+   "registrar": "disagree"
+  },
+  "P3": {
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "confirmed",
+   "action": "no_change",
+   "chain": "complete",
+   "action_deadline": "held",
+   "usable": true,
+   "policy": "phase_rule",
+   "phase_input": [
+    "estimate",
+    "quiet",
+    true
+   ],
+   "readiness": "ready",
+   "registrar": "not_registered"
+  },
+  "P4": {
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "confirmed",
+   "action": "switch_variant",
+   "chain": "complete",
+   "action_deadline": "held",
+   "usable": true,
+   "policy": "reference_phase",
+   "phase_input": [
+    "reference",
+    "active",
+    false
+   ],
+   "readiness": "ready",
+   "registrar": "not_registered"
+  },
+  "L1": {
+   "base_regular": "not_delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "not_delivered_confirmed",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "excluded",
+   "action": "no_change",
+   "chain": "complete",
+   "action_deadline": "held",
+   "usable": true,
+   "joint_reason": "regular_not_delivered"
+  },
+  "A1": {
+   "base_regular": "not_delivered",
+   "base_additional": "delivered",
+   "regular_goal": "not_delivered_confirmed",
+   "additional_goal": "delivered",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "excluded",
+   "action": "no_change",
+   "chain": "complete",
+   "action_deadline": "held",
+   "usable": true,
+   "joint_reason": "additional_delivered",
+   "registrar": "agree"
+  },
+  "B1": {
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "confirmed",
+   "action": "switch_variant",
+   "chain": "unbound",
+   "action_deadline": "held",
+   "usable": false
+  },
+  "R1": {
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "confirmed",
+   "action": null,
+   "chain": "decision_record_lost",
+   "action_deadline": "held",
+   "usable": false
+  },
+  "R2": {
+   "base_regular": "delivered",
+   "base_additional": "unknown",
+   "regular_goal": "delivered",
+   "additional_goal": "unknown",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "incomplete",
+   "joint": "open",
+   "action": "switch_variant",
+   "chain": "complete",
+   "action_deadline": "held",
+   "usable": true,
+   "additional_recipient_deadline_covered": true,
+   "registrar": "recipient_unknown"
+  },
+  "D1": {
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "regular_reconciliation": "complete",
+   "additional_reconciliation": "complete",
+   "joint": "confirmed",
+   "action": "switch_variant",
+   "chain": "complete",
+   "action_deadline": "violated",
+   "usable": false
+  }
+ },
+ "synthetic": {
+  "S1": {
+   "note": "two parallel tasks of one session (invented journals, the additional task shares the session of the regular task); recounted in the test class StandV35Synthetic",
+   "base_regular": "delivered",
+   "base_additional": "not_delivered",
+   "regular_goal": "delivered",
+   "additional_goal": "not_delivered_confirmed",
+   "joint": "confirmed"
+  }
+ }
+}

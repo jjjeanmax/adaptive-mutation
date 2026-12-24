@@ -1,0 +1,994 @@
+{
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)",
+ "expected_sha256": "986509f6538cbe4adbd3d45da6e8ac23775785f7b63e2f5feddc7e5ead444dd9",
+ "evaluate_v35_exit": 3,
+ "all_reproduced": false,
+ "checks": [
+  {
+   "block": "run",
+   "check": "base integrity accepted",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "loop failures (control, kind)",
+   "expected": [
+    [
+     "B1",
+     "binding"
+    ],
+    [
+     "R1",
+     "decision_record_lost"
+    ]
+   ],
+   "got": [
+    [
+     "B1",
+     "binding"
+    ],
+    [
+     "R1",
+     "decision_record_lost"
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "the same load forecast in every block",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "blocks with node-level CPU measured",
+   "expected": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "block": "run",
+   "check": "integrity of version 3.5 accepted",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "joint",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "action",
+   "expected": "no_change",
+   "got": "no_change",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "usable",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "policy",
+   "expected": "control_no_change",
+   "got": "control_no_change",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "phase_input",
+   "expected": null,
+   "got": null,
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "readiness",
+   "expected": "ready",
+   "got": "ready",
+   "ok": true
+  },
+  {
+   "block": "P1",
+   "check": "registrar",
+   "expected": "agree",
+   "got": "agree",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "joint",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "action",
+   "expected": "switch_variant",
+   "got": "switch_variant",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "usable",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "policy",
+   "expected": "direct_rule",
+   "got": "direct_rule",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "phase_input",
+   "expected": null,
+   "got": null,
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "readiness",
+   "expected": "ready",
+   "got": "ready",
+   "ok": true
+  },
+  {
+   "block": "P2",
+   "check": "registrar",
+   "expected": "disagree",
+   "got": "disagree",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "joint",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "action",
+   "expected": "no_change",
+   "got": "no_change",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "usable",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "policy",
+   "expected": "phase_rule",
+   "got": "phase_rule",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "phase_input",
+   "expected": [
+    "estimate",
+    "quiet",
+    true
+   ],
+   "got": [
+    "estimate",
+    "quiet",
+    true
+   ],
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "readiness",
+   "expected": "ready",
+   "got": "ready",
+   "ok": true
+  },
+  {
+   "block": "P3",
+   "check": "registrar",
+   "expected": "not_registered",
+   "got": "not_registered",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "joint",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "action",
+   "expected": "switch_variant",
+   "got": "switch_variant",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "usable",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "policy",
+   "expected": "reference_phase",
+   "got": "reference_phase",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "phase_input",
+   "expected": [
+    "reference",
+    "active",
+    false
+   ],
+   "got": [
+    "reference",
+    "active",
+    false
+   ],
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "readiness",
+   "expected": "ready",
+   "got": "ready",
+   "ok": true
+  },
+  {
+   "block": "P4",
+   "check": "registrar",
+   "expected": "not_registered",
+   "got": "not_registered",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "base_regular",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "regular_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "joint",
+   "expected": "excluded",
+   "got": "excluded",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "action",
+   "expected": "no_change",
+   "got": "no_change",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "usable",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "L1",
+   "check": "joint_reason",
+   "expected": "regular_not_delivered",
+   "got": "regular_not_delivered",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "base_regular",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "base_additional",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "regular_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "additional_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "joint",
+   "expected": "excluded",
+   "got": "excluded",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "action",
+   "expected": "no_change",
+   "got": "no_change",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "usable",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "joint_reason",
+   "expected": "additional_delivered",
+   "got": "additional_delivered",
+   "ok": true
+  },
+  {
+   "block": "A1",
+   "check": "registrar",
+   "expected": "agree",
+   "got": "agree",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "joint",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "action",
+   "expected": "switch_variant",
+   "got": "switch_variant",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "chain",
+   "expected": "unbound",
+   "got": "unbound",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "B1",
+   "check": "usable",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "joint",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "action",
+   "expected": null,
+   "got": null,
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "chain",
+   "expected": "decision_record_lost",
+   "got": "decision_record_lost",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "R1",
+   "check": "usable",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "base_additional",
+   "expected": "unknown",
+   "got": "not_delivered",
+   "ok": false
+  },
+  {
+   "block": "R2",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "additional_goal",
+   "expected": "unknown",
+   "got": "unknown",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "additional_reconciliation",
+   "expected": "incomplete",
+   "got": "incomplete",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "joint",
+   "expected": "open",
+   "got": "open",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "action",
+   "expected": "switch_variant",
+   "got": "switch_variant",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "action_deadline",
+   "expected": "held",
+   "got": "held",
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "usable",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "additional_recipient_deadline_covered",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "block": "R2",
+   "check": "registrar",
+   "expected": "recipient_unknown",
+   "got": "agree",
+   "ok": false
+  },
+  {
+   "block": "D1",
+   "check": "base_regular",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "base_additional",
+   "expected": "not_delivered",
+   "got": "not_delivered",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "regular_goal",
+   "expected": "delivered",
+   "got": "delivered",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "additional_goal",
+   "expected": "not_delivered_confirmed",
+   "got": "not_delivered_confirmed",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "regular_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "additional_reconciliation",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "joint",
+   "expected": "confirmed",
+   "got": "confirmed",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "action",
+   "expected": "switch_variant",
+   "got": "switch_variant",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "chain",
+   "expected": "complete",
+   "got": "complete",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "action_deadline",
+   "expected": "violated",
+   "got": "violated",
+   "ok": true
+  },
+  {
+   "block": "D1",
+   "check": "usable",
+   "expected": false,
+   "got": false,
+   "ok": true
+  }
+ ]
+}

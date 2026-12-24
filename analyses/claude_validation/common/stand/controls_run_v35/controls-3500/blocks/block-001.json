@@ -1,0 +1,347 @@
+{
+ "block": "8864133902cab0597b37c47f5b25b28d",
+ "clock_sources": {
+  "journals": {
+   "client-48cf55b7e94e": {
+    "boot_id": null,
+    "boot_id_absent": "no such file on platform win32",
+    "clocksource": null,
+    "clocksource_absent": "no such file on platform win32",
+    "host_label": "loopback",
+    "monotonic": {
+     "implementation": "GetTickCount64()",
+     "resolution_ns": 15625000
+    },
+    "perf_counter": {
+     "implementation": "QueryPerformanceCounter()",
+     "resolution_ns": 100
+    },
+    "role": "client"
+   },
+   "client-c3344109ec60": {
+    "boot_id": null,
+    "boot_id_absent": "no such file on platform win32",
+    "clocksource": null,
+    "clocksource_absent": "no such file on platform win32",
+    "host_label": "loopback",
+    "monotonic": {
+     "implementation": "GetTickCount64()",
+     "resolution_ns": 15625000
+    },
+    "perf_counter": {
+     "implementation": "QueryPerformanceCounter()",
+     "resolution_ns": 100
+    },
+    "role": "client"
+   },
+   "coordinator-ac5a1a83207d": {
+    "boot_id": null,
+    "boot_id_absent": "no such file on platform win32",
+    "clocksource": null,
+    "clocksource_absent": "no such file on platform win32",
+    "host_label": "loopback",
+    "monotonic": {
+     "implementation": "GetTickCount64()",
+     "resolution_ns": 15625000
+    },
+    "perf_counter": {
+     "implementation": "QueryPerformanceCounter()",
+     "resolution_ns": 100
+    },
+    "role": "coordinator"
+   },
+   "meter-e5ad2300c55e": {
+    "boot_id": null,
+    "boot_id_absent": "no such file on platform win32",
+    "clocksource": null,
+    "clocksource_absent": "no such file on platform win32",
+    "host_label": "loopback",
+    "monotonic": {
+     "implementation": "GetTickCount64()",
+     "resolution_ns": 15625000
+    },
+    "perf_counter": {
+     "implementation": "QueryPerformanceCounter()",
+     "resolution_ns": 100
+    },
+    "role": "meter"
+   },
+   "recipient-1e8808469b9b": {
+    "boot_id": null,
+    "boot_id_absent": "no such file on platform win32",
+    "clocksource": null,
+    "clocksource_absent": "no such file on platform win32",
+    "host_label": "loopback",
+    "monotonic": {
+     "implementation": "GetTickCount64()",
+     "resolution_ns": 15625000
+    },
+    "perf_counter": {
+     "implementation": "QueryPerformanceCounter()",
+     "resolution_ns": 100
+    },
+    "role": "recipient"
+   },
+   "service-7e18ebe88fd9": {
+    "boot_id": null,
+    "boot_id_absent": "no such file on platform win32",
+    "clocksource": null,
+    "clocksource_absent": "no such file on platform win32",
+    "host_label": "loopback",
+    "monotonic": {
+     "implementation": "GetTickCount64()",
+     "resolution_ns": 15625000
+    },
+    "perf_counter": {
+     "implementation": "QueryPerformanceCounter()",
+     "resolution_ns": 100
+    },
+    "role": "service"
+   }
+  },
+  "journals_without_boot_id": [
+   {
+    "clock_id": "client-48cf55b7e94e",
+    "reason": "no such file on platform win32",
+    "role": "client"
+   },
+   {
+    "clock_id": "client-c3344109ec60",
+    "reason": "no such file on platform win32",
+    "role": "client"
+   },
+   {
+    "clock_id": "coordinator-ac5a1a83207d",
+    "reason": "no such file on platform win32",
+    "role": "coordinator"
+   },
+   {
+    "clock_id": "meter-e5ad2300c55e",
+    "reason": "no such file on platform win32",
+    "role": "meter"
+   },
+   {
+    "clock_id": "recipient-1e8808469b9b",
+    "reason": "no such file on platform win32",
+    "role": "recipient"
+   },
+   {
+    "clock_id": "service-7e18ebe88fd9",
+    "reason": "no such file on platform win32",
+    "role": "service"
+   }
+  ],
+  "kernel_separation": {
+   "reason_codes": [
+    "placement_local",
+    "boot_id_unavailable"
+   ],
+   "reasons": [
+    "all processes run on one computer (local-loopback)",
+    "no boot_id: meter-e5ad2300c55e (no such file on platform win32); recipient-1e8808469b9b (no such file on platform win32); service-7e18ebe88fd9 (no such file on platform win32)"
+   ],
+   "status": "not_shown"
+  },
+  "note": "Разные boot_id показывают разные загрузки ядра, а не независимость физических генераторов: виртуальные машины одного хоста могут читать один счётчик. Показания часов разных процессов пересчёт не вычитает в любом случае",
+  "rule": "every start record and every role_hello carry clock_source: boot_id and the kernel clocksource read from /proc and /sys or null with the reason, and the Python function of each mark; role_hello must equal the start record of that clock (failure clock_source). Journals with equal boot_id read the clocks of one kernel boot (shared_boot_groups, with the clocksource each reports). kernel_separation is shown only for a remote placement with a start record of every node role and of every node clock met in role_hello (else journal_missing), whose recipient, meter and service journals have pairwise different boot_id; different boots do not prove independent oscillators",
+  "shared_boot_groups": []
+ },
+ "control": "P1",
+ "coordinator": {
+  "block_end_seq": 64,
+  "bridge": null,
+  "chain_sha256": "58f31a33edbe598db63ce55061591ac15124ce64d8e78d157f641fedf4065d37",
+  "clock_id": "coordinator-ac5a1a83207d",
+  "from_bytes": 0,
+  "journal": "coordinator.jsonl",
+  "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "segment": "blocks/block-001/coordinator.jsonl.segment",
+  "to_bytes": 46211
+ },
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт)",
+ "format": "stand-v3.4-block",
+ "keys": {
+  "cut_id": "5f4050da2ef14676b4a7adf4d2d7ef47",
+  "tasks": [
+   {
+    "operation": "a505c19354efbf9708ab6f2a8d82e3ea",
+    "request_ids": [
+     "ff9c40d10e1a6afb0037c23ef741de41",
+     "1868ba17e1e65d2cf60b367e4611972d",
+     "bd42e3d1517abc6025d6c69ce3f4e392",
+     "c6cf119b7b47c6135eeea2ee3cab4391"
+    ],
+    "session": "b6edd5ed9475afd77bc255973861284c",
+    "side": "regular",
+    "task": "f224e3fa1b0f1b3fad20180a72f811c4"
+   },
+   {
+    "operation": "4c72a1b503ee195b855393be307b0922",
+    "request_ids": [
+     "d9bbabc3fef693091c161147e52cd206",
+     "73c5848134748bc071fa10a739e1f49b",
+     "659721dfbf5ad6ecd9c50302e2baa84b",
+     "7390775268bb2e543265ab180c3af35a"
+    ],
+    "session": "54c629ac2ad39ed184880d2f0bdb3569",
+    "side": "additional",
+    "task": "6c23202249fa4952e6fa8e86e29ea113"
+   }
+  ]
+ },
+ "label": "предварительно",
+ "order": 1,
+ "prefix": {
+  "block": "8864133902cab0597b37c47f5b25b28d",
+  "block_duration_coordinator_ns": 3892474800,
+  "boundaries": {
+   "client-48cf55b7e94e": 20,
+   "client-c3344109ec60": 22,
+   "meter-e5ad2300c55e": 113,
+   "recipient-1e8808469b9b": 70,
+   "service-7e18ebe88fd9": 146
+  },
+  "confirmed_once_in_block": 72,
+  "control": "P1",
+  "cut_round_coordinator_ns": 54181500,
+  "earlier_blocks_join_refused": [],
+  "earlier_blocks_without_confirmed_boundary": [],
+  "failure_kinds": [],
+  "failures": [],
+  "integrity_accepted": true,
+  "journals_confirmed_but_missing": [],
+  "journals_confirmed_but_truncated": [],
+  "journals_in_prefix": [
+   "client-6c23202249fa4952e6fa8e86e29ea113.jsonl",
+   "client-f224e3fa1b0f1b3fad20180a72f811c4.jsonl",
+   "coordinator.jsonl",
+   "meter-e5ad2300c55e.jsonl",
+   "recipient-1e8808469b9b.jsonl",
+   "service-7e18ebe88fd9.jsonl"
+  ],
+  "journals_left_out": [],
+  "label": "предварительно",
+  "links_not_checked_by_block": {},
+  "links_not_checked_without_boundary": [],
+  "meter_clocks_in_block": [
+   "meter-e5ad2300c55e"
+  ],
+  "ok_requests_in_block": 72,
+  "pair_outcome_prefix": "success",
+  "reason_codes": [],
+  "reasons": [],
+  "request_registration": {
+   "additional": {
+    "accepted": 36,
+    "answered": 36,
+    "categories": {
+     "received_ok": 36
+    },
+    "dispatched": 36,
+    "received_failed": 0,
+    "received_ok": 36,
+    "received_ok_dispatched_accepted_answered": 36,
+    "requests": [],
+    "requests_known": 36
+   },
+   "regular": {
+    "accepted": 36,
+    "answered": 36,
+    "categories": {
+     "received_ok": 36
+    },
+    "dispatched": 36,
+    "received_failed": 0,
+    "received_ok": 36,
+    "received_ok_dispatched_accepted_answered": 36,
+    "requests": [],
+    "requests_known": 36
+   }
+  },
+  "status": "confirmed"
+ },
+ "recount": {
+  "program": "evaluate_v3.py",
+  "program_sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "version": "stand-v3.4"
+ },
+ "run_id": "2bdcb812ca2a37a4637b96ed00b23c89",
+ "sources": [
+  {
+   "boundary_seq": 20,
+   "bridge": null,
+   "chain_sha256": "6351298e119f29441e3e3eb125a08c5776baf80dce6c67a3b746bb025280918a",
+   "clock_id": "client-48cf55b7e94e",
+   "confirmation_event_id": "coordinator-ac5a1a83207d:58",
+   "confirmed_by": "client_cut",
+   "from_bytes": 0,
+   "journal": "client-6c23202249fa4952e6fa8e86e29ea113.jsonl",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "role": "client",
+   "segment": "blocks/block-001/client-6c23202249fa4952e6fa8e86e29ea113.jsonl.segment",
+   "segment_status": "stored",
+   "to_bytes": 11217
+  },
+  {
+   "boundary_seq": 22,
+   "bridge": null,
+   "chain_sha256": "6a89ffc3e68a6ea0a07e7783a0ac73aa3e78e9643a0668b391a005d4fd521dc6",
+   "clock_id": "client-c3344109ec60",
+   "confirmation_event_id": "coordinator-ac5a1a83207d:57",
+   "confirmed_by": "client_cut",
+   "from_bytes": 0,
+   "journal": "client-f224e3fa1b0f1b3fad20180a72f811c4.jsonl",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "role": "client",
+   "segment": "blocks/block-001/client-f224e3fa1b0f1b3fad20180a72f811c4.jsonl.segment",
+   "segment_status": "stored",
+   "to_bytes": 12345
+  },
+  {
+   "boundary_seq": 113,
+   "bridge": null,
+   "chain_sha256": "09b6b0c08c848c2f7cf832b88fa8d83ab254d5e6f9b30b767540edd03f8b2b62",
+   "clock_id": "meter-e5ad2300c55e",
+   "confirmation_event_id": "coordinator-ac5a1a83207d:62",
+   "confirmed_by": "cut_ack",
+   "from_bytes": 0,
+   "journal": "meter-e5ad2300c55e.jsonl",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "role": "meter",
+   "segment": "blocks/block-001/meter-e5ad2300c55e.jsonl.segment",
+   "segment_status": "stored",
+   "to_bytes": 83100
+  },
+  {
+   "boundary_seq": 70,
+   "bridge": null,
+   "chain_sha256": "6e8b7c142f4c787b2091f3448b8dca8c547fab0984abe4ad6b41cd6cfee9fd12",
+   "clock_id": "recipient-1e8808469b9b",
+   "confirmation_event_id": "coordinator-ac5a1a83207d:61",
+   "confirmed_by": "cut_ack",
+   "from_bytes": 0,
+   "journal": "recipient-1e8808469b9b.jsonl",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "role": "recipient",
+   "segment": "blocks/block-001/recipient-1e8808469b9b.jsonl.segment",
+   "segment_status": "stored",
+   "to_bytes": 25894
+  },
+  {
+   "boundary_seq": 146,
+   "bridge": null,
+   "chain_sha256": "b9ca5718d0c4cc7a1d4ef3cf1fae829854068857f1283b0cfa275a38f5dbe433",
+   "clock_id": "service-7e18ebe88fd9",
+   "confirmation_event_id": "coordinator-ac5a1a83207d:63",
+   "confirmed_by": "cut_ack",
+   "from_bytes": 0,
+   "journal": "service-7e18ebe88fd9.jsonl",
+   "previous_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "role": "service",
+   "segment": "blocks/block-001/service-7e18ebe88fd9.jsonl.segment",
+   "segment_status": "stored",
+   "to_bytes": 82106
+  }
+ ],
+ "unconfirmed": []
+}
