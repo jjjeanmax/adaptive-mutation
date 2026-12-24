@@ -1,6 +1,7 @@
 import unittest
 
 from score92 import transition_detail
+from bound92 import available
 
 
 def trial():
@@ -13,6 +14,20 @@ def trial():
 
 
 class BoundaryTests(unittest.TestCase):
+    def test_strict_receipt_and_inclusive_freshness(self):
+        events = [dict(received_s=.15 + 1e-8,occurred_s=.09),
+                  dict(received_s=.30,occurred_s=.2)]
+        self.assertEqual(list(available(events))[:3],[False,True,False])
+        self.assertEqual(len(list(available([]))),120)
+        at_cut = [dict(received_s=.15,occurred_s=.12)]
+        self.assertEqual(at_cut[0]['received_s']+.05,.2)
+        self.assertFalse(next(available(at_cut)))
+
+    def test_stale_record_cannot_displace_newer_observation(self):
+        events = [dict(received_s=.33,occurred_s=.02),
+                  dict(received_s=.25,occurred_s=.24)]
+        self.assertEqual(list(available(events))[:3],[False,True,False])
+
     def test_exact_cut_and_stale_arrival(self):
         r=trial()
         d=transition_detail([r])
