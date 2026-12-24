@@ -1,0 +1,5577 @@
+{
+ "definitions": {
+  "admission": "issued decision.entry.action (сверено с apply.inputs.action)",
+  "application": "apply.reply.answer.applied",
+  "block": "(block, case) из truth.jsonl; две задачи блока: extra=False (штатная), extra=True (дополнительная)",
+  "by3": "1 — третий фрагмент до 3 с; 0 — фрагментов < 3 и последняя квитанция позже 3 с; None — вне горизонта",
+  "evidence": {
+   "future": "будущий опыт",
+   "model": "расчётная модель",
+   "ready": "готовые данные",
+   "recalc": "расчёт по старым записям"
+  },
+  "favourable3_bounds": "границы благоприятности к 3 с с нормативом фона (как favourable4): нарушенный на 4 шагах норматив даёт 0…0; иначе условие доставки как horizon55.joint_bounds",
+  "favourable3_bounds_delivery_only": "только условие доставки, как horizon55.joint_bounds (для сверки)",
+  "favourable4": "обе стороны блока выполняют strict4",
+  "inputs_equal": "счёт 1 (записи): каноническая форма ответов next (без policy/job)+prepare+reserve без времени, uuid/дайджесты по порядку появления; списки ledger/movements/pair как множества (inputs_equal_strict — без этого допущения)",
+  "inputs_equal_rule": "счёт 2 (признаки правила): то, что читают check_inputs/classify/mechanism/direct/shortage/destination, с окном 250 мс и порядком меток времени службы",
+  "proposal": "issued decision.candidate (сверено с frame.answer.selected)",
+  "quadruple": "четвёрка за 4 шага везде в одном порядке: применённые изменения / сорванные штатные / недостигнутые дополнительные цели / благоприятные блоки",
+  "recipient": "receipts в recipient.sqlite: фрагменты по 4 шагам (пересланные координатором значения)",
+  "result4": "три фрагмента к 4-му шагу, третий подтверждён до 3 с по часам координатора от запроса next",
+  "rule_information": "какие сведения передаются правилу политики (по коду стенда): равенство записей при разных сведениях правила не означает равных сведений",
+  "strict4": "сторона: штатная получила / дополнительная не получила за 4 шага, и норматив фона на 4 шагах"
+ },
+ "horizon55_check": {
+  "compared": [
+   [
+    "ledger48",
+    "ledger_direct",
+    [
+     0,
+     32
+    ],
+    true
+   ],
+   [
+    "ledger48",
+    "ledger_phase",
+    [
+     0,
+     32
+    ],
+    true
+   ],
+   [
+    "ledger48",
+    "observable",
+    [
+     0,
+     24
+    ],
+    true
+   ],
+   [
+    "ledger48",
+    "phase",
+    [
+     0,
+     24
+    ],
+    true
+   ],
+   [
+    "ledger48",
+    "static",
+    [
+     0,
+     0
+    ],
+    true
+   ],
+   [
+    "ledger48",
+    "ledger_phase − phase",
+    [
+     -24,
+     32
+    ],
+    true
+   ],
+   [
+    "ledger48",
+    "незавершённые и их время",
+    154,
+    true
+   ],
+   [
+    "approval49",
+    "ledger_direct",
+    [
+     0,
+     40
+    ],
+    true
+   ],
+   [
+    "approval49",
+    "ledger_phase",
+    [
+     0,
+     40
+    ],
+    true
+   ],
+   [
+    "approval49",
+    "observable",
+    [
+     0,
+     23
+    ],
+    true
+   ],
+   [
+    "approval49",
+    "phase",
+    [
+     0,
+     23
+    ],
+    true
+   ],
+   [
+    "approval49",
+    "static",
+    [
+     0,
+     0
+    ],
+    true
+   ],
+   [
+    "approval49",
+    "ledger_phase − phase",
+    [
+     -23,
+     40
+    ],
+    true
+   ],
+   [
+    "approval49",
+    "незавершённые и их время",
+    140,
+    true
+   ]
+  ],
+  "equal": true,
+  "sha256": "7c3d6cdcb5c20aa5e60f6fb6b681e01ca654e709c344c3d6c6ca910e49e66501"
+ },
+ "outcome79_check": {
+  "equal": true,
+  "rows": {
+   "direct": {
+    "applied": 0,
+    "authorized": 0,
+    "candidate": 0,
+    "done": 0,
+    "strict": 0
+   },
+   "linked": {
+    "applied": 0,
+    "authorized": 0,
+    "candidate": 0,
+    "done": 0,
+    "strict": 0
+   },
+   "phase": {
+    "applied": 32,
+    "authorized": 32,
+    "candidate": 32,
+    "done": 20,
+    "strict": 20
+   },
+   "reactive": {
+    "applied": 0,
+    "authorized": 0,
+    "candidate": 0,
+    "done": 0,
+    "strict": 10
+   },
+   "static": {
+    "applied": 40,
+    "authorized": 40,
+    "candidate": 40,
+    "done": 20,
+    "strict": 20
+   }
+  },
+  "sha256": "972b962bc17c44e40d1cd0487fb2fc2f6077ee38816f20807d7932813816cc1d"
+ },
+ "pins": {
+  "approval49": {
+   "commit": "4e40c502ec56343fe467091375bc81559c66f1a1",
+   "path": "analyses/article_chain_20261221/closed_loop/approval49"
+  },
+  "contrast26": {
+   "commit": "9c0c1095e38d61509316ee2c8d6030cd0f97a736",
+   "path": "analyses/article_chain_20261221/closed_loop/contrast26"
+  },
+  "joint55": {
+   "commit": "a94a90d2313c2aac89e9165872825f6b5a358158",
+   "path": "analyses/article_chain_20261221/joint55/horizon55.json"
+  },
+  "ledger48": {
+   "commit": "9dfeb3ffc0dfb52dc7db83e7ee6b6d572902b371",
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48"
+  },
+  "reservation": {
+   "commit": "768ff1226cb92065220ffea2a5f386563fd8a960",
+   "path": "analyses/article_chain_20261221/closed_loop/reservation"
+  }
+ },
+ "series": {
+  "approval49": {
+   "background_norm_broken": 0,
+   "blocks": 160,
+   "code": "e36de86",
+   "integrity": {
+    "consistency": {
+     "accept_frame_equals_issued": [
+      1600,
+      1600
+     ],
+     "admitted_equals_apply_input": [
+      1600,
+      1600
+     ],
+     "candidate_equals_frame_selected": [
+      1600,
+      1600
+     ],
+     "receipt_input_equals_service_row": [
+      6400,
+      6400
+     ],
+     "recorder_count_equals_db": [
+      6400,
+      6400
+     ],
+     "recorder_sha_equals_stored": [
+      6400,
+      6400
+     ]
+    },
+    "files_equal_index": [
+     11,
+     11
+    ],
+    "index_equals_pin": true,
+    "index_sha256": "357df2268c918f6263b1814b0913ae1a2eb115a5dd2f0c932d846bc360bcc826"
+   },
+   "last_receipt_max_ns": 192193600,
+   "not_established": [
+    {
+     "by_policy": {
+      "ledger_direct": 40,
+      "ledger_phase": 40,
+      "observable": 30,
+      "phase": 30,
+      "static": 0
+     },
+     "count": 140,
+     "evidence": "будущий опыт (наблюдение до 3 с по часам получателя)",
+     "reason": "вне горизонта: наблюдатель остановлен после 4-го шага до 3 с; пятой записи нет",
+     "status": "не установлен по архиву",
+     "what": "исход к 3 с у задач без трёх фрагментов после 4-го шага"
+    },
+    {
+     "by_policy_undetermined_blocks": {
+      "ledger_direct": 40,
+      "ledger_phase": 40,
+      "observable": 23,
+      "phase": 23,
+      "static": 0
+     },
+     "evidence": "расчёт по старым записям",
+     "reason": "вне горизонта: недостижение дополнительной цели к 3 с не наблюдается ни в одном блоке, где дополнительная задача не завершена за 4 шага",
+     "status": "только границы",
+     "what": "благоприятность блока к 3 с (штатная получила, дополнительная — нет, норматив фона)"
+    },
+    {
+     "evidence": "расчётная модель",
+     "reason": "стенд 5-го шага не допускает, записей нет; время зависит от незаписанной задержки",
+     "status": "не наблюдалось",
+     "what": "третья часть на 5-м шаге до 3 с (модель клиента approval49_check.py)"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: фоновые запросы после 4-го шага не исполнялись и не журналировались",
+     "status": "не установлен по архиву",
+     "what": "норматив фона после 4-го шага до 3 с"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: получатель фиксировал значения, пересланные координатором; метки stamp идут по другим часам, межузловая арифметика времени недопустима",
+     "status": "не установлен по архиву",
+     "what": "независимое получение фрагментов конечной стороной и время приёма на часах получателя"
+    },
+    {
+     "evidence": "расчёт по старым записям для ответов; будущий опыт для исходов",
+     "reason": "варианты не исполнялись: по плану п. 5 считаются только ответы и выбранные действия",
+     "status": "не измерен",
+     "what": "исходы при подменах истории согласования (исчезновение, потеря хвоста, чужая привязка, обращённый результат; replay.json)"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не моделируется в опыте (план, п. 5)",
+     "status": "не измерен",
+     "what": "отзыв согласования между решением и применением"
+    }
+   ],
+   "outside_horizon_3s": 140,
+   "pairs": {
+    "ledger_phase/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "favourable4": 0,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 320,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 320,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 320,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 120,
+      "determined_differ": 0,
+      "determined_equal": 120,
+      "undetermined": 40
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_ledger_phase": [
+       -40,
+       40
+      ],
+      "ledger_direct": [
+       0,
+       40
+      ],
+      "ledger_phase": [
+       0,
+       40
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_ledger_phase": [
+       -40,
+       40
+      ]
+     },
+     "favourable4_joint": {
+      "both": 40,
+      "neither": 120,
+      "only_ledger_direct": 0,
+      "only_ledger_phase": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные",
+       "движения",
+       "история согласования"
+      ],
+      "same": true,
+      "second": [
+       "основные",
+       "движения",
+       "история согласования"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 175,
+      "norm": 0,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 0
+     }
+    },
+    "observable/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 17,
+      "proposal": 40,
+      "result4_any_task": 17
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 3
+      },
+      "missing": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 4
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 52,
+      "different_applied_four_differs": 24,
+      "equal_admitted": 268,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 268,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 52,
+      "equal_proposal": 268,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 52
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 120,
+      "determined_differ": 0,
+      "determined_equal": 120,
+      "undetermined": 40
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_observable": [
+       -23,
+       40
+      ],
+      "ledger_direct": [
+       0,
+       40
+      ],
+      "observable": [
+       0,
+       23
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_observable": [
+       -23,
+       40
+      ]
+     },
+     "favourable4_joint": {
+      "both": 23,
+      "neither": 120,
+      "only_ledger_direct": 17,
+      "only_observable": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные",
+       "движения"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения",
+       "история согласования"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 52,
+      "applied": 52,
+      "by3_known_differ": 0,
+      "by3_open": 47,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 171,
+      "norm": 0,
+      "profile4": 24,
+      "proposal": 52,
+      "result4": 24,
+      "strict4": 24
+     }
+    },
+    "observable/ledger_phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 17,
+      "proposal": 40,
+      "result4_any_task": 17
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 3
+      },
+      "missing": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 4
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 52,
+      "different_applied_four_differs": 24,
+      "equal_admitted": 268,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 268,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 52,
+      "equal_proposal": 268,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 52
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 120,
+      "determined_differ": 0,
+      "determined_equal": 120,
+      "undetermined": 40
+     },
+     "favourable3_bounds": {
+      "difference_ledger_phase_minus_observable": [
+       -23,
+       40
+      ],
+      "ledger_phase": [
+       0,
+       40
+      ],
+      "observable": [
+       0,
+       23
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_phase_minus_observable": [
+       -23,
+       40
+      ]
+     },
+     "favourable4_joint": {
+      "both": 23,
+      "neither": 120,
+      "only_ledger_phase": 17,
+      "only_observable": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные",
+       "движения"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения",
+       "история согласования"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 52,
+      "applied": 52,
+      "by3_known_differ": 0,
+      "by3_open": 47,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 138,
+      "norm": 0,
+      "profile4": 24,
+      "proposal": 52,
+      "result4": 24,
+      "strict4": 24
+     }
+    },
+    "phase/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 17,
+      "proposal": 40,
+      "result4_any_task": 17
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 3
+      },
+      "missing": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 4
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 52,
+      "different_applied_four_differs": 24,
+      "equal_admitted": 268,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 268,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 52,
+      "equal_proposal": 268,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 52
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 120,
+      "determined_differ": 0,
+      "determined_equal": 120,
+      "undetermined": 40
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_phase": [
+       -23,
+       40
+      ],
+      "ledger_direct": [
+       0,
+       40
+      ],
+      "phase": [
+       0,
+       23
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_phase": [
+       -23,
+       40
+      ]
+     },
+     "favourable4_joint": {
+      "both": 23,
+      "neither": 120,
+      "only_ledger_direct": 17,
+      "only_phase": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные",
+       "движения"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения",
+       "история согласования"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 52,
+      "applied": 52,
+      "by3_known_differ": 0,
+      "by3_open": 47,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 163,
+      "norm": 0,
+      "profile4": 24,
+      "proposal": 52,
+      "result4": 24,
+      "strict4": 24
+     }
+    },
+    "phase/ledger_phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 17,
+      "proposal": 40,
+      "result4_any_task": 17
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 3
+      },
+      "missing": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 4
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 52,
+      "different_applied_four_differs": 24,
+      "equal_admitted": 268,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 268,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 52,
+      "equal_proposal": 268,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 52
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 120,
+      "determined_differ": 0,
+      "determined_equal": 120,
+      "undetermined": 40
+     },
+     "favourable3_bounds": {
+      "difference_ledger_phase_minus_phase": [
+       -23,
+       40
+      ],
+      "ledger_phase": [
+       0,
+       40
+      ],
+      "phase": [
+       0,
+       23
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_phase_minus_phase": [
+       -23,
+       40
+      ]
+     },
+     "favourable4_joint": {
+      "both": 23,
+      "neither": 120,
+      "only_ledger_phase": 17,
+      "only_phase": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные",
+       "движения"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения",
+       "история согласования"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 52,
+      "applied": 52,
+      "by3_known_differ": 0,
+      "by3_open": 47,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 164,
+      "norm": 0,
+      "profile4": 24,
+      "proposal": 52,
+      "result4": 24,
+      "strict4": 24
+     }
+    },
+    "phase/observable": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 30,
+      "favourable4": 0,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 320,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 320,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 320,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 137,
+      "determined_differ": 0,
+      "determined_equal": 137,
+      "undetermined": 23
+     },
+     "favourable3_bounds": {
+      "difference_observable_minus_phase": [
+       -23,
+       23
+      ],
+      "observable": [
+       0,
+       23
+      ],
+      "phase": [
+       0,
+       23
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_observable_minus_phase": [
+       -23,
+       23
+      ]
+     },
+     "favourable4_joint": {
+      "both": 23,
+      "neither": 137,
+      "only_observable": 0,
+      "only_phase": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные",
+       "движения"
+      ],
+      "same": true,
+      "second": [
+       "основные",
+       "движения"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 30,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 166,
+      "norm": 0,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 0
+     }
+    },
+    "static/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 96,
+      "applied": 96,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "favourable4": 40,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 40,
+      "proposal": 96,
+      "result4_any_task": 40
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "missing": {
+       "applied": 16,
+       "four": 8
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 96,
+      "different_applied_four_differs": 40,
+      "equal_admitted": 224,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 224,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 96,
+      "equal_proposal": 224,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 96
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 120,
+      "determined_differ": 0,
+      "determined_equal": 120,
+      "undetermined": 40
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_static": [
+       0,
+       40
+      ],
+      "ledger_direct": [
+       0,
+       40
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_static": [
+       0,
+       40
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 120,
+      "only_ledger_direct": 40,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения",
+       "история согласования"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 96,
+      "applied": 96,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 176,
+      "norm": 0,
+      "profile4": 40,
+      "proposal": 96,
+      "result4": 40,
+      "strict4": 40
+     }
+    },
+    "static/ledger_phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 96,
+      "applied": 96,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "favourable4": 40,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 40,
+      "proposal": 96,
+      "result4_any_task": 40
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "missing": {
+       "applied": 16,
+       "four": 8
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 96,
+      "different_applied_four_differs": 40,
+      "equal_admitted": 224,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 224,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 96,
+      "equal_proposal": 224,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 96
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 120,
+      "determined_differ": 0,
+      "determined_equal": 120,
+      "undetermined": 40
+     },
+     "favourable3_bounds": {
+      "difference_ledger_phase_minus_static": [
+       0,
+       40
+      ],
+      "ledger_phase": [
+       0,
+       40
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_phase_minus_static": [
+       0,
+       40
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 120,
+      "only_ledger_phase": 40,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения",
+       "история согласования"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 96,
+      "applied": 96,
+      "by3_known_differ": 0,
+      "by3_open": 40,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 165,
+      "norm": 0,
+      "profile4": 40,
+      "proposal": 96,
+      "result4": 40,
+      "strict4": 40
+     }
+    },
+    "static/observable": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 30,
+      "favourable4": 23,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 30,
+      "proposal": 68,
+      "result4_any_task": 30
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 12
+      },
+      "flip": {
+       "applied": 12,
+       "four": 6
+      },
+      "gap": {
+       "applied": 12,
+       "four": 5
+      },
+      "missing": {
+       "applied": 12,
+       "four": 6
+      },
+      "steady": {
+       "applied": 12,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 8,
+       "four": 5
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 68,
+      "different_applied_four_differs": 30,
+      "equal_admitted": 252,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 252,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 68,
+      "equal_proposal": 252,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 68
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 137,
+      "determined_differ": 0,
+      "determined_equal": 137,
+      "undetermined": 23
+     },
+     "favourable3_bounds": {
+      "difference_observable_minus_static": [
+       0,
+       23
+      ],
+      "observable": [
+       0,
+       23
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_observable_minus_static": [
+       0,
+       23
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 137,
+      "only_observable": 23,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 30,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 157,
+      "norm": 0,
+      "profile4": 30,
+      "proposal": 68,
+      "result4": 30,
+      "strict4": 30
+     }
+    },
+    "static/phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 30,
+      "favourable4": 23,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 30,
+      "proposal": 68,
+      "result4_any_task": 30
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 12
+      },
+      "flip": {
+       "applied": 12,
+       "four": 6
+      },
+      "gap": {
+       "applied": 12,
+       "four": 5
+      },
+      "missing": {
+       "applied": 12,
+       "four": 6
+      },
+      "steady": {
+       "applied": 12,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 8,
+       "four": 5
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 68,
+      "different_applied_four_differs": 30,
+      "equal_admitted": 252,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 252,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 68,
+      "equal_proposal": 252,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 68
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 137,
+      "determined_differ": 0,
+      "determined_equal": 137,
+      "undetermined": 23
+     },
+     "favourable3_bounds": {
+      "difference_phase_minus_static": [
+       0,
+       23
+      ],
+      "phase": [
+       0,
+       23
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_phase_minus_static": [
+       0,
+       23
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 137,
+      "only_phase": 23,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "движения"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 30,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 159,
+      "norm": 0,
+      "profile4": 30,
+      "proposal": 68,
+      "result4": 30,
+      "strict4": 30
+     }
+    }
+   },
+   "path": "analyses/article_chain_20261221/closed_loop/approval49",
+   "plan": "9f1cf32",
+   "policies": {
+    "ledger_direct": {
+     "admitted": {
+      "a0": 224,
+      "aE": 48,
+      "aS": 48
+     },
+     "admitted_changes": 96,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 224,
+      "aE": 48,
+      "aS": 48
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 280,
+     "by3_outside_horizon": 40,
+     "by3_outside_horizon_extra": 40,
+     "by3_outside_horizon_regular": 0,
+     "changed_and_finished": 56,
+     "changed_applied": 96,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 40,
+     "extra_blocked_by3": {
+      "None": 40
+     },
+     "extra_blocked_parts": {
+      "2": 40
+     },
+     "extra_blocked_two_parts_open": 40,
+     "extra_three_parts_4steps": 120,
+     "favourable4_extra_two_parts_open": 40,
+     "favourable_blocks_3s_bounds": [
+      0,
+      40
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      40
+     ],
+     "favourable_blocks_3s_undetermined": 40,
+     "favourable_blocks_4steps": 40,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 191405000,
+     "proposal": {
+      "a0": 224,
+      "aE": 48,
+      "aS": 48
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 96,
+     "regular_failed_4steps": 0,
+     "regular_three_parts_4steps": 160,
+     "tasks": 320,
+     "unfinished_after_4steps": 40,
+     "unfinished_applied": {
+      "aE": 20,
+      "aS": 20
+     },
+     "unfinished_extra": 40,
+     "unfinished_last_receipt_ns": [
+      59325900,
+      143880400
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 40
+     },
+     "unfinished_regular": 0,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 40
+     }
+    },
+    "ledger_phase": {
+     "admitted": {
+      "a0": 224,
+      "aE": 48,
+      "aS": 48
+     },
+     "admitted_changes": 96,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 224,
+      "aE": 48,
+      "aS": 48
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 280,
+     "by3_outside_horizon": 40,
+     "by3_outside_horizon_extra": 40,
+     "by3_outside_horizon_regular": 0,
+     "changed_and_finished": 56,
+     "changed_applied": 96,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 40,
+     "extra_blocked_by3": {
+      "None": 40
+     },
+     "extra_blocked_parts": {
+      "2": 40
+     },
+     "extra_blocked_two_parts_open": 40,
+     "extra_three_parts_4steps": 120,
+     "favourable4_extra_two_parts_open": 40,
+     "favourable_blocks_3s_bounds": [
+      0,
+      40
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      40
+     ],
+     "favourable_blocks_3s_undetermined": 40,
+     "favourable_blocks_4steps": 40,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 169864100,
+     "proposal": {
+      "a0": 224,
+      "aE": 48,
+      "aS": 48
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 96,
+     "regular_failed_4steps": 0,
+     "regular_three_parts_4steps": 160,
+     "tasks": 320,
+     "unfinished_after_4steps": 40,
+     "unfinished_applied": {
+      "aE": 20,
+      "aS": 20
+     },
+     "unfinished_extra": 40,
+     "unfinished_last_receipt_ns": [
+      65181900,
+      169864100
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 40
+     },
+     "unfinished_regular": 0,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 40
+     }
+    },
+    "observable": {
+     "admitted": {
+      "a0": 252,
+      "aE": 32,
+      "aS": 36
+     },
+     "admitted_changes": 68,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 252,
+      "aE": 32,
+      "aS": 36
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 290,
+     "by3_outside_horizon": 30,
+     "by3_outside_horizon_extra": 23,
+     "by3_outside_horizon_regular": 7,
+     "changed_and_finished": 38,
+     "changed_applied": 68,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 23,
+     "extra_blocked_by3": {
+      "None": 23
+     },
+     "extra_blocked_parts": {
+      "2": 23
+     },
+     "extra_blocked_two_parts_open": 23,
+     "extra_three_parts_4steps": 137,
+     "favourable4_extra_two_parts_open": 23,
+     "favourable_blocks_3s_bounds": [
+      0,
+      23
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      23
+     ],
+     "favourable_blocks_3s_undetermined": 23,
+     "favourable_blocks_4steps": 23,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 179890200,
+     "proposal": {
+      "a0": 252,
+      "aE": 32,
+      "aS": 36
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 68,
+     "regular_failed_4steps": 7,
+     "regular_three_parts_4steps": 153,
+     "tasks": 320,
+     "unfinished_after_4steps": 30,
+     "unfinished_applied": {
+      "aE": 15,
+      "aS": 15
+     },
+     "unfinished_extra": 23,
+     "unfinished_last_receipt_ns": [
+      63788500,
+      171104600
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 30
+     },
+     "unfinished_regular": 7,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 30
+     }
+    },
+    "phase": {
+     "admitted": {
+      "a0": 252,
+      "aE": 32,
+      "aS": 36
+     },
+     "admitted_changes": 68,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 252,
+      "aE": 32,
+      "aS": 36
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 290,
+     "by3_outside_horizon": 30,
+     "by3_outside_horizon_extra": 23,
+     "by3_outside_horizon_regular": 7,
+     "changed_and_finished": 38,
+     "changed_applied": 68,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 23,
+     "extra_blocked_by3": {
+      "None": 23
+     },
+     "extra_blocked_parts": {
+      "2": 23
+     },
+     "extra_blocked_two_parts_open": 23,
+     "extra_three_parts_4steps": 137,
+     "favourable4_extra_two_parts_open": 23,
+     "favourable_blocks_3s_bounds": [
+      0,
+      23
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      23
+     ],
+     "favourable_blocks_3s_undetermined": 23,
+     "favourable_blocks_4steps": 23,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 191519900,
+     "proposal": {
+      "a0": 252,
+      "aE": 32,
+      "aS": 36
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 68,
+     "regular_failed_4steps": 7,
+     "regular_three_parts_4steps": 153,
+     "tasks": 320,
+     "unfinished_after_4steps": 30,
+     "unfinished_applied": {
+      "aE": 15,
+      "aS": 15
+     },
+     "unfinished_extra": 23,
+     "unfinished_last_receipt_ns": [
+      60290800,
+      171500400
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 30
+     },
+     "unfinished_regular": 7,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 30
+     }
+    },
+    "static": {
+     "admitted": {
+      "a0": 320
+     },
+     "admitted_changes": 0,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 320
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 320,
+     "by3_outside_horizon": 0,
+     "by3_outside_horizon_extra": 0,
+     "by3_outside_horizon_regular": 0,
+     "changed_and_finished": 0,
+     "changed_applied": 0,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 0,
+     "extra_blocked_by3": {},
+     "extra_blocked_parts": {},
+     "extra_blocked_two_parts_open": 0,
+     "extra_three_parts_4steps": 160,
+     "favourable4_extra_two_parts_open": 0,
+     "favourable_blocks_3s_bounds": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_undetermined": 0,
+     "favourable_blocks_4steps": 0,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 192193600,
+     "proposal": {
+      "a0": 320
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 0,
+     "regular_failed_4steps": 0,
+     "regular_three_parts_4steps": 160,
+     "tasks": 320,
+     "unfinished_after_4steps": 0,
+     "unfinished_applied": {},
+     "unfinished_extra": 0,
+     "unfinished_last_receipt_ns": [
+      null,
+      null
+     ],
+     "unfinished_profiles": {},
+     "unfinished_regular": 0,
+     "unfinished_statuses": {}
+    }
+   },
+   "revision": "4e40c50",
+   "revision_full": "4e40c502ec56343fe467091375bc81559c66f1a1",
+   "rule_information": {
+    "ledger_direct": [
+     "основные",
+     "движения",
+     "история согласования"
+    ],
+    "ledger_phase": [
+     "основные",
+     "движения",
+     "история согласования"
+    ],
+    "observable": [
+     "основные",
+     "движения"
+    ],
+    "phase": [
+     "основные",
+     "движения"
+    ],
+    "static": [
+     "основные"
+    ]
+   },
+   "tasks": 1600,
+   "unfinished_after_4steps": 140,
+   "unfinished_applied": {
+    "aE": 70,
+    "aS": 70
+   },
+   "unfinished_by_reference": {
+    "q0": 14,
+    "q1": 32,
+    "q2": 32,
+    "q3": 32,
+    "q5": 30
+   },
+   "unfinished_extra": 126,
+   "unfinished_last_receipt_ns": [
+    59325900,
+    171500400
+   ],
+   "unfinished_profiles": {
+    "[0, 0, 1, 2]": 140
+   },
+   "unfinished_regular": 14,
+   "unfinished_statuses": {
+    "[410, \"renewed\", 200, 200]": 140
+   }
+  },
+  "contrast26": {
+   "background_norm_broken": 0,
+   "blocks": 160,
+   "code": "e959eaf",
+   "integrity": {
+    "consistency": {
+     "accept_frame_equals_issued": [
+      960,
+      960
+     ],
+     "admitted_equals_apply_input": [
+      960,
+      960
+     ],
+     "candidate_equals_frame_selected": [
+      960,
+      960
+     ],
+     "receipt_input_equals_service_row": [
+      3840,
+      3840
+     ],
+     "recorder_count_equals_db": [
+      3840,
+      3840
+     ],
+     "recorder_sha_equals_stored": [
+      3840,
+      3840
+     ]
+    },
+    "files_equal_index": [
+     9,
+     9
+    ],
+    "index_equals_pin": true,
+    "index_sha256": "e8617a5861a47cfb9646c139e267f2f6914055e5441f79722be22425ae7ccd1c"
+   },
+   "last_receipt_max_ns": 176042700,
+   "not_established": [
+    {
+     "evidence": "будущий опыт",
+     "reason": "политика не исполнялась",
+     "status": "не измерен",
+     "what": "все стадии и исходы политики ledger_phase"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "политика не исполнялась",
+     "status": "не измерен",
+     "what": "все стадии и исходы политики ledger_direct"
+    },
+    {
+     "by_policy": {
+      "observable": 32,
+      "phase": 32,
+      "static": 0
+     },
+     "count": 64,
+     "evidence": "будущий опыт (наблюдение до 3 с по часам получателя)",
+     "reason": "вне горизонта: наблюдатель остановлен после 4-го шага до 3 с; пятой записи нет",
+     "status": "не установлен по архиву",
+     "what": "исход к 3 с у задач без трёх фрагментов после 4-го шага"
+    },
+    {
+     "by_policy_undetermined_blocks": {
+      "observable": 24,
+      "phase": 24,
+      "static": 0
+     },
+     "evidence": "расчёт по старым записям",
+     "reason": "вне горизонта: недостижение дополнительной цели к 3 с не наблюдается ни в одном блоке, где дополнительная задача не завершена за 4 шага",
+     "status": "только границы",
+     "what": "благоприятность блока к 3 с (штатная получила, дополнительная — нет, норматив фона)"
+    },
+    {
+     "evidence": "расчётная модель",
+     "reason": "стенд 5-го шага не допускает, записей нет; время зависит от незаписанной задержки",
+     "status": "не наблюдалось",
+     "what": "третья часть на 5-м шаге до 3 с (модель клиента approval49_check.py)"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: фоновые запросы после 4-го шага не исполнялись и не журналировались",
+     "status": "не установлен по архиву",
+     "what": "норматив фона после 4-го шага до 3 с"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: получатель фиксировал значения, пересланные координатором; метки stamp идут по другим часам, межузловая арифметика времени недопустима",
+     "status": "не установлен по архиву",
+     "what": "независимое получение фрагментов конечной стороной и время приёма на часах получателя"
+    }
+   ],
+   "outside_horizon_3s": 64,
+   "pairs": {
+    "phase/observable": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "favourable4": 0,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 320,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 320,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 320,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 136,
+      "determined_differ": 0,
+      "determined_equal": 136,
+      "undetermined": 24
+     },
+     "favourable3_bounds": {
+      "difference_observable_minus_phase": [
+       -24,
+       24
+      ],
+      "observable": [
+       0,
+       24
+      ],
+      "phase": [
+       0,
+       24
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_observable_minus_phase": [
+       -24,
+       24
+      ]
+     },
+     "favourable4_joint": {
+      "both": 24,
+      "neither": 136,
+      "only_observable": 0,
+      "only_phase": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 320,
+      "norm": 0,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 0
+     }
+    },
+    "static/observable": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "favourable4": 24,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 32,
+      "proposal": 80,
+      "result4_any_task": 32
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 80,
+      "different_applied_four_differs": 32,
+      "equal_admitted": 240,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 240,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 80,
+      "equal_proposal": 240,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 80
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 136,
+      "determined_differ": 0,
+      "determined_equal": 136,
+      "undetermined": 24
+     },
+     "favourable3_bounds": {
+      "difference_observable_minus_static": [
+       0,
+       24
+      ],
+      "observable": [
+       0,
+       24
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_observable_minus_static": [
+       0,
+       24
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 136,
+      "only_observable": 24,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 320,
+      "norm": 0,
+      "profile4": 32,
+      "proposal": 80,
+      "result4": 32,
+      "strict4": 32
+     }
+    },
+    "static/phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "favourable4": 24,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 32,
+      "proposal": 80,
+      "result4_any_task": 32
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 80,
+      "different_applied_four_differs": 32,
+      "equal_admitted": 240,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 240,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 80,
+      "equal_proposal": 240,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 80
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 136,
+      "determined_differ": 0,
+      "determined_equal": 136,
+      "undetermined": 24
+     },
+     "favourable3_bounds": {
+      "difference_phase_minus_static": [
+       0,
+       24
+      ],
+      "phase": [
+       0,
+       24
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_phase_minus_static": [
+       0,
+       24
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 136,
+      "only_phase": 24,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 320,
+      "norm": 0,
+      "profile4": 32,
+      "proposal": 80,
+      "result4": 32,
+      "strict4": 32
+     }
+    }
+   },
+   "path": "analyses/article_chain_20261221/closed_loop/contrast26",
+   "plan": "0c5d7e9",
+   "policies": {
+    "observable": {
+     "admitted": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "admitted_changes": 80,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 288,
+     "by3_outside_horizon": 32,
+     "by3_outside_horizon_extra": 24,
+     "by3_outside_horizon_regular": 8,
+     "changed_and_finished": 48,
+     "changed_applied": 80,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 24,
+     "extra_blocked_by3": {
+      "None": 24
+     },
+     "extra_blocked_parts": {
+      "2": 24
+     },
+     "extra_blocked_two_parts_open": 24,
+     "extra_three_parts_4steps": 136,
+     "favourable4_extra_two_parts_open": 24,
+     "favourable_blocks_3s_bounds": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_undetermined": 24,
+     "favourable_blocks_4steps": 24,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 176042700,
+     "proposal": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 80,
+     "regular_failed_4steps": 8,
+     "regular_three_parts_4steps": 152,
+     "tasks": 320,
+     "unfinished_after_4steps": 32,
+     "unfinished_applied": {
+      "aE": 16,
+      "aS": 16
+     },
+     "unfinished_extra": 24,
+     "unfinished_last_receipt_ns": [
+      58432000,
+      166676500
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 32
+     },
+     "unfinished_regular": 8,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 32
+     }
+    },
+    "phase": {
+     "admitted": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "admitted_changes": 80,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 288,
+     "by3_outside_horizon": 32,
+     "by3_outside_horizon_extra": 24,
+     "by3_outside_horizon_regular": 8,
+     "changed_and_finished": 48,
+     "changed_applied": 80,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 24,
+     "extra_blocked_by3": {
+      "None": 24
+     },
+     "extra_blocked_parts": {
+      "2": 24
+     },
+     "extra_blocked_two_parts_open": 24,
+     "extra_three_parts_4steps": 136,
+     "favourable4_extra_two_parts_open": 24,
+     "favourable_blocks_3s_bounds": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_undetermined": 24,
+     "favourable_blocks_4steps": 24,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 167592100,
+     "proposal": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 80,
+     "regular_failed_4steps": 8,
+     "regular_three_parts_4steps": 152,
+     "tasks": 320,
+     "unfinished_after_4steps": 32,
+     "unfinished_applied": {
+      "aE": 16,
+      "aS": 16
+     },
+     "unfinished_extra": 24,
+     "unfinished_last_receipt_ns": [
+      52835800,
+      127989000
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 32
+     },
+     "unfinished_regular": 8,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 32
+     }
+    },
+    "static": {
+     "admitted": {
+      "a0": 320
+     },
+     "admitted_changes": 0,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 320
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 320,
+     "by3_outside_horizon": 0,
+     "by3_outside_horizon_extra": 0,
+     "by3_outside_horizon_regular": 0,
+     "changed_and_finished": 0,
+     "changed_applied": 0,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 0,
+     "extra_blocked_by3": {},
+     "extra_blocked_parts": {},
+     "extra_blocked_two_parts_open": 0,
+     "extra_three_parts_4steps": 160,
+     "favourable4_extra_two_parts_open": 0,
+     "favourable_blocks_3s_bounds": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_undetermined": 0,
+     "favourable_blocks_4steps": 0,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 175136500,
+     "proposal": {
+      "a0": 320
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 0,
+     "regular_failed_4steps": 0,
+     "regular_three_parts_4steps": 160,
+     "tasks": 320,
+     "unfinished_after_4steps": 0,
+     "unfinished_applied": {},
+     "unfinished_extra": 0,
+     "unfinished_last_receipt_ns": [
+      null,
+      null
+     ],
+     "unfinished_profiles": {},
+     "unfinished_regular": 0,
+     "unfinished_statuses": {}
+    }
+   },
+   "revision": "9c0c109",
+   "revision_full": "9c0c1095e38d61509316ee2c8d6030cd0f97a736",
+   "rule_information": {
+    "observable": [
+     "основные"
+    ],
+    "phase": [
+     "основные"
+    ],
+    "static": [
+     "основные"
+    ]
+   },
+   "tasks": 960,
+   "unfinished_after_4steps": 64,
+   "unfinished_applied": {
+    "aE": 32,
+    "aS": 32
+   },
+   "unfinished_by_reference": {
+    "q0": 16,
+    "q1": 12,
+    "q2": 12,
+    "q3": 12,
+    "q5": 12
+   },
+   "unfinished_extra": 48,
+   "unfinished_last_receipt_ns": [
+    52835800,
+    166676500
+   ],
+   "unfinished_profiles": {
+    "[0, 0, 1, 2]": 64
+   },
+   "unfinished_regular": 16,
+   "unfinished_statuses": {
+    "[410, \"renewed\", 200, 200]": 64
+   }
+  },
+  "ledger48": {
+   "background_norm_broken": 0,
+   "blocks": 160,
+   "code": "2fcf06e",
+   "integrity": {
+    "consistency": {
+     "accept_frame_equals_issued": [
+      1600,
+      1600
+     ],
+     "admitted_equals_apply_input": [
+      1600,
+      1600
+     ],
+     "candidate_equals_frame_selected": [
+      1600,
+      1600
+     ],
+     "receipt_input_equals_service_row": [
+      6400,
+      6400
+     ],
+     "recorder_count_equals_db": [
+      6400,
+      6400
+     ],
+     "recorder_sha_equals_stored": [
+      6400,
+      6400
+     ]
+    },
+    "files_equal_index": [
+     11,
+     11
+    ],
+    "index_equals_pin": true,
+    "index_sha256": "847c650a91a7af2eeb9007f1502e7bba9b0b43f4ebd86804e122d174fac26db4"
+   },
+   "last_receipt_max_ns": 196575300,
+   "not_established": [
+    {
+     "by_policy": {
+      "ledger_direct": 45,
+      "ledger_phase": 45,
+      "observable": 32,
+      "phase": 32,
+      "static": 0
+     },
+     "count": 154,
+     "evidence": "будущий опыт (наблюдение до 3 с по часам получателя)",
+     "reason": "вне горизонта: наблюдатель остановлен после 4-го шага до 3 с; пятой записи нет",
+     "status": "не установлен по архиву",
+     "what": "исход к 3 с у задач без трёх фрагментов после 4-го шага"
+    },
+    {
+     "by_policy_undetermined_blocks": {
+      "ledger_direct": 32,
+      "ledger_phase": 32,
+      "observable": 24,
+      "phase": 24,
+      "static": 0
+     },
+     "evidence": "расчёт по старым записям",
+     "reason": "вне горизонта: недостижение дополнительной цели к 3 с не наблюдается ни в одном блоке, где дополнительная задача не завершена за 4 шага",
+     "status": "только границы",
+     "what": "благоприятность блока к 3 с (штатная получила, дополнительная — нет, норматив фона)"
+    },
+    {
+     "evidence": "расчётная модель",
+     "reason": "стенд 5-го шага не допускает, записей нет; время зависит от незаписанной задержки",
+     "status": "не наблюдалось",
+     "what": "третья часть на 5-м шаге до 3 с (модель клиента approval49_check.py)"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: фоновые запросы после 4-го шага не исполнялись и не журналировались",
+     "status": "не установлен по архиву",
+     "what": "норматив фона после 4-го шага до 3 с"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: получатель фиксировал значения, пересланные координатором; метки stamp идут по другим часам, межузловая арифметика времени недопустима",
+     "status": "не установлен по архиву",
+     "what": "независимое получение фрагментов конечной стороной и время приёма на часах получателя"
+    }
+   ],
+   "outside_horizon_3s": 154,
+   "pairs": {
+    "ledger_phase/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 42,
+      "favourable4": 0,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 320,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 320,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 320,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 128,
+      "determined_differ": 0,
+      "determined_equal": 128,
+      "undetermined": 32
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_ledger_phase": [
+       -32,
+       32
+      ],
+      "ledger_direct": [
+       0,
+       32
+      ],
+      "ledger_phase": [
+       0,
+       32
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_ledger_phase": [
+       -32,
+       32
+      ]
+     },
+     "favourable4_joint": {
+      "both": 29,
+      "neither": 131,
+      "only_ledger_direct": 0,
+      "only_ledger_phase": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные",
+       "выписка"
+      ],
+      "same": true,
+      "second": [
+       "основные",
+       "выписка"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 45,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 193,
+      "norm": 0,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 0
+     }
+    },
+    "observable/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 42,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 21,
+      "proposal": 40,
+      "result4_any_task": 21
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 2
+      },
+      "missing": {
+       "applied": 12,
+       "four": 7
+      },
+      "shadow": {
+       "applied": 4,
+       "four": 3
+      },
+      "steady": {
+       "applied": 4,
+       "four": 2
+      },
+      "wrong": {
+       "applied": 8,
+       "four": 5
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 68,
+      "different_applied_four_differs": 35,
+      "equal_admitted": 252,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 252,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 68,
+      "equal_proposal": 252,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 68
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 122,
+      "determined_differ": 0,
+      "determined_equal": 122,
+      "undetermined": 38
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_observable": [
+       -24,
+       32
+      ],
+      "ledger_direct": [
+       0,
+       32
+      ],
+      "observable": [
+       0,
+       24
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_observable": [
+       -24,
+       32
+      ]
+     },
+     "favourable4_joint": {
+      "both": 18,
+      "neither": 125,
+      "only_ledger_direct": 11,
+      "only_observable": 6
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "выписка"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 56,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 199,
+      "norm": 0,
+      "profile4": 35,
+      "proposal": 68,
+      "result4": 35,
+      "strict4": 35
+     }
+    },
+    "observable/ledger_phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 42,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 21,
+      "proposal": 40,
+      "result4_any_task": 21
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 2
+      },
+      "missing": {
+       "applied": 12,
+       "four": 7
+      },
+      "shadow": {
+       "applied": 4,
+       "four": 3
+      },
+      "steady": {
+       "applied": 4,
+       "four": 2
+      },
+      "wrong": {
+       "applied": 8,
+       "four": 5
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 68,
+      "different_applied_four_differs": 35,
+      "equal_admitted": 252,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 252,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 68,
+      "equal_proposal": 252,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 68
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 122,
+      "determined_differ": 0,
+      "determined_equal": 122,
+      "undetermined": 38
+     },
+     "favourable3_bounds": {
+      "difference_ledger_phase_minus_observable": [
+       -24,
+       32
+      ],
+      "ledger_phase": [
+       0,
+       32
+      ],
+      "observable": [
+       0,
+       24
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_phase_minus_observable": [
+       -24,
+       32
+      ]
+     },
+     "favourable4_joint": {
+      "both": 18,
+      "neither": 125,
+      "only_ledger_phase": 11,
+      "only_observable": 6
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "выписка"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 56,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 200,
+      "norm": 0,
+      "profile4": 35,
+      "proposal": 68,
+      "result4": 35,
+      "strict4": 35
+     }
+    },
+    "phase/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 42,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 21,
+      "proposal": 40,
+      "result4_any_task": 21
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 2
+      },
+      "missing": {
+       "applied": 12,
+       "four": 7
+      },
+      "shadow": {
+       "applied": 4,
+       "four": 3
+      },
+      "steady": {
+       "applied": 4,
+       "four": 2
+      },
+      "wrong": {
+       "applied": 8,
+       "four": 5
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 68,
+      "different_applied_four_differs": 35,
+      "equal_admitted": 252,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 252,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 68,
+      "equal_proposal": 252,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 68
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 122,
+      "determined_differ": 0,
+      "determined_equal": 122,
+      "undetermined": 38
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_phase": [
+       -24,
+       32
+      ],
+      "ledger_direct": [
+       0,
+       32
+      ],
+      "phase": [
+       0,
+       24
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_phase": [
+       -24,
+       32
+      ]
+     },
+     "favourable4_joint": {
+      "both": 18,
+      "neither": 125,
+      "only_ledger_direct": 11,
+      "only_phase": 6
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "выписка"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 56,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 192,
+      "norm": 0,
+      "profile4": 35,
+      "proposal": 68,
+      "result4": 35,
+      "strict4": 35
+     }
+    },
+    "phase/ledger_phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 42,
+      "favourable4": 17,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 21,
+      "proposal": 40,
+      "result4_any_task": 21
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 4
+      },
+      "flip": {
+       "applied": 4,
+       "four": 2
+      },
+      "gap": {
+       "applied": 4,
+       "four": 2
+      },
+      "missing": {
+       "applied": 12,
+       "four": 7
+      },
+      "shadow": {
+       "applied": 4,
+       "four": 3
+      },
+      "steady": {
+       "applied": 4,
+       "four": 2
+      },
+      "wrong": {
+       "applied": 8,
+       "four": 5
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 68,
+      "different_applied_four_differs": 35,
+      "equal_admitted": 252,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 252,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 68,
+      "equal_proposal": 252,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 68
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 122,
+      "determined_differ": 0,
+      "determined_equal": 122,
+      "undetermined": 38
+     },
+     "favourable3_bounds": {
+      "difference_ledger_phase_minus_phase": [
+       -24,
+       32
+      ],
+      "ledger_phase": [
+       0,
+       32
+      ],
+      "phase": [
+       0,
+       24
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_phase_minus_phase": [
+       -24,
+       32
+      ]
+     },
+     "favourable4_joint": {
+      "both": 18,
+      "neither": 125,
+      "only_ledger_phase": 11,
+      "only_phase": 6
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "выписка"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 68,
+      "applied": 68,
+      "by3_known_differ": 0,
+      "by3_open": 56,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 197,
+      "norm": 0,
+      "profile4": 35,
+      "proposal": 68,
+      "result4": 35,
+      "strict4": 35
+     }
+    },
+    "phase/observable": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "favourable4": 0,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 320,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 320,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 320,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 136,
+      "determined_differ": 0,
+      "determined_equal": 136,
+      "undetermined": 24
+     },
+     "favourable3_bounds": {
+      "difference_observable_minus_phase": [
+       -24,
+       24
+      ],
+      "observable": [
+       0,
+       24
+      ],
+      "phase": [
+       0,
+       24
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_observable_minus_phase": [
+       -24,
+       24
+      ]
+     },
+     "favourable4_joint": {
+      "both": 24,
+      "neither": 136,
+      "only_observable": 0,
+      "only_phase": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 195,
+      "norm": 0,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 0
+     }
+    },
+    "static/ledger_direct": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 96,
+      "applied": 96,
+      "by3_known_differ": 0,
+      "by3_open": 42,
+      "favourable4": 29,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 42,
+      "proposal": 96,
+      "result4_any_task": 42
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "missing": {
+       "applied": 12,
+       "four": 7
+      },
+      "shadow": {
+       "applied": 4,
+       "four": 3
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 100,
+      "different_applied_four_differs": 45,
+      "equal_admitted": 220,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 220,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 100,
+      "equal_proposal": 220,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 100
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 128,
+      "determined_differ": 0,
+      "determined_equal": 128,
+      "undetermined": 32
+     },
+     "favourable3_bounds": {
+      "difference_ledger_direct_minus_static": [
+       0,
+       32
+      ],
+      "ledger_direct": [
+       0,
+       32
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_direct_minus_static": [
+       0,
+       32
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 131,
+      "only_ledger_direct": 29,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "выписка"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 100,
+      "applied": 100,
+      "by3_known_differ": 0,
+      "by3_open": 45,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 190,
+      "norm": 0,
+      "profile4": 45,
+      "proposal": 100,
+      "result4": 45,
+      "strict4": 45
+     }
+    },
+    "static/ledger_phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 96,
+      "applied": 96,
+      "by3_known_differ": 0,
+      "by3_open": 42,
+      "favourable4": 29,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 42,
+      "proposal": 96,
+      "result4_any_task": 42
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "missing": {
+       "applied": 12,
+       "four": 7
+      },
+      "shadow": {
+       "applied": 4,
+       "four": 3
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 100,
+      "different_applied_four_differs": 45,
+      "equal_admitted": 220,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 220,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 100,
+      "equal_proposal": 220,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 100
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 128,
+      "determined_differ": 0,
+      "determined_equal": 128,
+      "undetermined": 32
+     },
+     "favourable3_bounds": {
+      "difference_ledger_phase_minus_static": [
+       0,
+       32
+      ],
+      "ledger_phase": [
+       0,
+       32
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_ledger_phase_minus_static": [
+       0,
+       32
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 131,
+      "only_ledger_phase": 29,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": false,
+      "second": [
+       "основные",
+       "выписка"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 100,
+      "applied": 100,
+      "by3_known_differ": 0,
+      "by3_open": 45,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 191,
+      "norm": 0,
+      "profile4": 45,
+      "proposal": 100,
+      "result4": 45,
+      "strict4": 45
+     }
+    },
+    "static/observable": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "favourable4": 24,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 32,
+      "proposal": 80,
+      "result4_any_task": 32
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 80,
+      "different_applied_four_differs": 32,
+      "equal_admitted": 240,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 240,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 80,
+      "equal_proposal": 240,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 80
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 136,
+      "determined_differ": 0,
+      "determined_equal": 136,
+      "undetermined": 24
+     },
+     "favourable3_bounds": {
+      "difference_observable_minus_static": [
+       0,
+       24
+      ],
+      "observable": [
+       0,
+       24
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_observable_minus_static": [
+       0,
+       24
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 136,
+      "only_observable": 24,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 199,
+      "norm": 0,
+      "profile4": 32,
+      "proposal": 80,
+      "result4": 32,
+      "strict4": 32
+     }
+    },
+    "static/phase": {
+     "blocks": 160,
+     "blocks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "favourable4": 24,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 32,
+      "proposal": 80,
+      "result4_any_task": 32
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 16
+      },
+      "flip": {
+       "applied": 16,
+       "four": 8
+      },
+      "gap": {
+       "applied": 16,
+       "four": 8
+      },
+      "steady": {
+       "applied": 16,
+       "four": 8
+      },
+      "wrong": {
+       "applied": 16,
+       "four": 8
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 80,
+      "different_applied_four_differs": 32,
+      "equal_admitted": 240,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 240,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 320,
+      "equal_inputs_proposal_differs": 80,
+      "equal_proposal": 240,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 320,
+      "equal_rule_inputs_proposal_differs": 80
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 136,
+      "determined_differ": 0,
+      "determined_equal": 136,
+      "undetermined": 24
+     },
+     "favourable3_bounds": {
+      "difference_phase_minus_static": [
+       0,
+       24
+      ],
+      "phase": [
+       0,
+       24
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_phase_minus_static": [
+       0,
+       24
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 136,
+      "only_phase": 24,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 320,
+     "tasks_differ": {
+      "admitted": 80,
+      "applied": 80,
+      "by3_known_differ": 0,
+      "by3_open": 32,
+      "inputs_equal": 320,
+      "inputs_equal_rule": 320,
+      "inputs_equal_strict": 206,
+      "norm": 0,
+      "profile4": 32,
+      "proposal": 80,
+      "result4": 32,
+      "strict4": 32
+     }
+    }
+   },
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48",
+   "plan": "6026adf",
+   "policies": {
+    "ledger_direct": {
+     "admitted": {
+      "a0": 220,
+      "aE": 52,
+      "aS": 48
+     },
+     "admitted_changes": 100,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 220,
+      "aE": 52,
+      "aS": 48
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 275,
+     "by3_outside_horizon": 45,
+     "by3_outside_horizon_extra": 32,
+     "by3_outside_horizon_regular": 13,
+     "changed_and_finished": 55,
+     "changed_applied": 100,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 32,
+     "extra_blocked_by3": {
+      "None": 32
+     },
+     "extra_blocked_parts": {
+      "2": 32
+     },
+     "extra_blocked_two_parts_open": 32,
+     "extra_three_parts_4steps": 128,
+     "favourable4_extra_two_parts_open": 29,
+     "favourable_blocks_3s_bounds": [
+      0,
+      32
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      32
+     ],
+     "favourable_blocks_3s_undetermined": 32,
+     "favourable_blocks_4steps": 29,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 196575300,
+     "proposal": {
+      "a0": 220,
+      "aE": 52,
+      "aS": 48
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 100,
+     "regular_failed_4steps": 13,
+     "regular_three_parts_4steps": 147,
+     "tasks": 320,
+     "unfinished_after_4steps": 45,
+     "unfinished_applied": {
+      "aE": 23,
+      "aS": 22
+     },
+     "unfinished_extra": 32,
+     "unfinished_last_receipt_ns": [
+      56023200,
+      154837800
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 45
+     },
+     "unfinished_regular": 13,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 45
+     }
+    },
+    "ledger_phase": {
+     "admitted": {
+      "a0": 220,
+      "aE": 52,
+      "aS": 48
+     },
+     "admitted_changes": 100,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 220,
+      "aE": 52,
+      "aS": 48
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 275,
+     "by3_outside_horizon": 45,
+     "by3_outside_horizon_extra": 32,
+     "by3_outside_horizon_regular": 13,
+     "changed_and_finished": 55,
+     "changed_applied": 100,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 32,
+     "extra_blocked_by3": {
+      "None": 32
+     },
+     "extra_blocked_parts": {
+      "2": 32
+     },
+     "extra_blocked_two_parts_open": 32,
+     "extra_three_parts_4steps": 128,
+     "favourable4_extra_two_parts_open": 29,
+     "favourable_blocks_3s_bounds": [
+      0,
+      32
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      32
+     ],
+     "favourable_blocks_3s_undetermined": 32,
+     "favourable_blocks_4steps": 29,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 170821700,
+     "proposal": {
+      "a0": 220,
+      "aE": 52,
+      "aS": 48
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 100,
+     "regular_failed_4steps": 13,
+     "regular_three_parts_4steps": 147,
+     "tasks": 320,
+     "unfinished_after_4steps": 45,
+     "unfinished_applied": {
+      "aE": 23,
+      "aS": 22
+     },
+     "unfinished_extra": 32,
+     "unfinished_last_receipt_ns": [
+      57925400,
+      137144100
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 45
+     },
+     "unfinished_regular": 13,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 45
+     }
+    },
+    "observable": {
+     "admitted": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "admitted_changes": 80,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 288,
+     "by3_outside_horizon": 32,
+     "by3_outside_horizon_extra": 24,
+     "by3_outside_horizon_regular": 8,
+     "changed_and_finished": 48,
+     "changed_applied": 80,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 24,
+     "extra_blocked_by3": {
+      "None": 24
+     },
+     "extra_blocked_parts": {
+      "2": 24
+     },
+     "extra_blocked_two_parts_open": 24,
+     "extra_three_parts_4steps": 136,
+     "favourable4_extra_two_parts_open": 24,
+     "favourable_blocks_3s_bounds": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_undetermined": 24,
+     "favourable_blocks_4steps": 24,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 170222400,
+     "proposal": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 80,
+     "regular_failed_4steps": 8,
+     "regular_three_parts_4steps": 152,
+     "tasks": 320,
+     "unfinished_after_4steps": 32,
+     "unfinished_applied": {
+      "aE": 16,
+      "aS": 16
+     },
+     "unfinished_extra": 24,
+     "unfinished_last_receipt_ns": [
+      59002600,
+      139456000
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 32
+     },
+     "unfinished_regular": 8,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 32
+     }
+    },
+    "phase": {
+     "admitted": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "admitted_changes": 80,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 288,
+     "by3_outside_horizon": 32,
+     "by3_outside_horizon_extra": 24,
+     "by3_outside_horizon_regular": 8,
+     "changed_and_finished": 48,
+     "changed_applied": 80,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 24,
+     "extra_blocked_by3": {
+      "None": 24
+     },
+     "extra_blocked_parts": {
+      "2": 24
+     },
+     "extra_blocked_two_parts_open": 24,
+     "extra_three_parts_4steps": 136,
+     "favourable4_extra_two_parts_open": 24,
+     "favourable_blocks_3s_bounds": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      24
+     ],
+     "favourable_blocks_3s_undetermined": 24,
+     "favourable_blocks_4steps": 24,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 172307600,
+     "proposal": {
+      "a0": 240,
+      "aE": 40,
+      "aS": 40
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 80,
+     "regular_failed_4steps": 8,
+     "regular_three_parts_4steps": 152,
+     "tasks": 320,
+     "unfinished_after_4steps": 32,
+     "unfinished_applied": {
+      "aE": 16,
+      "aS": 16
+     },
+     "unfinished_extra": 24,
+     "unfinished_last_receipt_ns": [
+      57219500,
+      134762500
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 32
+     },
+     "unfinished_regular": 8,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 32
+     }
+    },
+    "static": {
+     "admitted": {
+      "a0": 320
+     },
+     "admitted_changes": 0,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 320
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 320,
+     "blocks": 160,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 320,
+     "by3_outside_horizon": 0,
+     "by3_outside_horizon_extra": 0,
+     "by3_outside_horizon_regular": 0,
+     "changed_and_finished": 0,
+     "changed_applied": 0,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 0,
+     "extra_blocked_by3": {},
+     "extra_blocked_parts": {},
+     "extra_blocked_two_parts_open": 0,
+     "extra_three_parts_4steps": 160,
+     "favourable4_extra_two_parts_open": 0,
+     "favourable_blocks_3s_bounds": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_undetermined": 0,
+     "favourable_blocks_4steps": 0,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 171333700,
+     "proposal": {
+      "a0": 320
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 0,
+     "regular_failed_4steps": 0,
+     "regular_three_parts_4steps": 160,
+     "tasks": 320,
+     "unfinished_after_4steps": 0,
+     "unfinished_applied": {},
+     "unfinished_extra": 0,
+     "unfinished_last_receipt_ns": [
+      null,
+      null
+     ],
+     "unfinished_profiles": {},
+     "unfinished_regular": 0,
+     "unfinished_statuses": {}
+    }
+   },
+   "revision": "9dfeb3f",
+   "revision_full": "9dfeb3ffc0dfb52dc7db83e7ee6b6d572902b371",
+   "rule_information": {
+    "ledger_direct": [
+     "основные",
+     "выписка"
+    ],
+    "ledger_phase": [
+     "основные",
+     "выписка"
+    ],
+    "observable": [
+     "основные"
+    ],
+    "phase": [
+     "основные"
+    ],
+    "static": [
+     "основные"
+    ]
+   },
+   "tasks": 1600,
+   "unfinished_after_4steps": 154,
+   "unfinished_applied": {
+    "aE": 78,
+    "aS": 76
+   },
+   "unfinished_by_reference": {
+    "q0": 42,
+    "q1": 32,
+    "q2": 26,
+    "q3": 28,
+    "q5": 26
+   },
+   "unfinished_extra": 112,
+   "unfinished_last_receipt_ns": [
+    56023200,
+    154837800
+   ],
+   "unfinished_profiles": {
+    "[0, 0, 1, 2]": 154
+   },
+   "unfinished_regular": 42,
+   "unfinished_statuses": {
+    "[410, \"renewed\", 200, 200]": 154
+   }
+  },
+  "reservation": {
+   "background_norm_broken": 40,
+   "blocks": 80,
+   "code": "c5634bb",
+   "integrity": {
+    "consistency": {
+     "accept_frame_equals_issued": [
+      800,
+      800
+     ],
+     "admitted_equals_apply_input": [
+      800,
+      800
+     ],
+     "receipt_input_equals_service_row": [
+      3200,
+      3200
+     ],
+     "recorder_count_equals_db": [
+      3200,
+      3200
+     ],
+     "recorder_sha_equals_stored": [
+      3200,
+      3200
+     ]
+    },
+    "files_equal_index": [
+     9,
+     9
+    ],
+    "index_equals_pin": true,
+    "index_sha256": "3a3f08be88f71bb37a471c526898a0409a0359b14f2ab79dc15457d0f909d861"
+   },
+   "last_receipt_max_ns": 183091000,
+   "not_established": [
+    {
+     "by_policy": {
+      "direct": 20,
+      "linked": 20,
+      "phase": 16,
+      "reactive": 20,
+      "static": 0
+     },
+     "count": 76,
+     "evidence": "будущий опыт (наблюдение до 3 с по часам получателя)",
+     "reason": "вне горизонта: наблюдатель остановлен после 4-го шага до 3 с; пятой записи нет",
+     "status": "не установлен по архиву",
+     "what": "исход к 3 с у задач без трёх фрагментов после 4-го шага"
+    },
+    {
+     "by_policy_undetermined_blocks": {
+      "direct": 10,
+      "linked": 10,
+      "phase": 12,
+      "reactive": 0,
+      "static": 0
+     },
+     "evidence": "расчёт по старым записям",
+     "reason": "вне горизонта: недостижение дополнительной цели к 3 с не наблюдается ни в одном блоке, где дополнительная задача не завершена за 4 шага",
+     "status": "только границы",
+     "what": "благоприятность блока к 3 с (штатная получила, дополнительная — нет, норматив фона)"
+    },
+    {
+     "evidence": "расчётная модель",
+     "reason": "стенд 5-го шага не допускает, записей нет; время зависит от незаписанной задержки",
+     "status": "не наблюдалось",
+     "what": "третья часть на 5-м шаге до 3 с (модель клиента approval49_check.py)"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: фоновые запросы после 4-го шага не исполнялись и не журналировались",
+     "status": "не установлен по архиву",
+     "what": "норматив фона после 4-го шага до 3 с"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не записано: получатель фиксировал значения, пересланные координатором; метки stamp идут по другим часам, межузловая арифметика времени недопустима",
+     "status": "не установлен по архиву",
+     "what": "независимое получение фрагментов конечной стороной и время приёма на часах получателя"
+    },
+    {
+     "evidence": "будущий опыт",
+     "reason": "не предполагается планом: 10 исходных блоков повторяют программные механизмы",
+     "status": "не установлена",
+     "what": "независимость 800 исполнений; повторяемость на другой инфраструктуре"
+    }
+   ],
+   "outside_horizon_3s": 76,
+   "pairs": {
+    "direct/reactive": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "favourable4": 10,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 160,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 160,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 40,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 160,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 70,
+      "determined_differ": 0,
+      "determined_equal": 70,
+      "undetermined": 10
+     },
+     "favourable3_bounds": {
+      "difference_reactive_minus_direct": [
+       -10,
+       0
+      ],
+      "direct": [
+       0,
+       10
+      ],
+      "reactive": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_reactive_minus_direct": [
+       -10,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 70,
+      "only_direct": 10,
+      "only_reactive": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 40,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 10
+     }
+    },
+    "linked/direct": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "favourable4": 0,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 160,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 160,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 160,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 70,
+      "determined_differ": 0,
+      "determined_equal": 70,
+      "undetermined": 10
+     },
+     "favourable3_bounds": {
+      "difference_direct_minus_linked": [
+       -10,
+       10
+      ],
+      "direct": [
+       0,
+       10
+      ],
+      "linked": [
+       0,
+       10
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_direct_minus_linked": [
+       -10,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 10,
+      "neither": 70,
+      "only_direct": 0,
+      "only_linked": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 0,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 0
+     }
+    },
+    "linked/reactive": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "favourable4": 10,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 0,
+      "proposal": 0,
+      "result4_any_task": 0
+     },
+     "differing_blocks_by_case": {},
+     "equal_upstream": {
+      "different_applied": 0,
+      "different_applied_four_differs": 0,
+      "equal_admitted": 160,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 160,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 40,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 0,
+      "equal_proposal": 160,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 0
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 70,
+      "determined_differ": 0,
+      "determined_equal": 70,
+      "undetermined": 10
+     },
+     "favourable3_bounds": {
+      "difference_reactive_minus_linked": [
+       -10,
+       0
+      ],
+      "linked": [
+       0,
+       10
+      ],
+      "reactive": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_reactive_minus_linked": [
+       -10,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 70,
+      "only_linked": 10,
+      "only_reactive": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 0,
+      "applied": 0,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 40,
+      "profile4": 0,
+      "proposal": 0,
+      "result4": 0,
+      "strict4": 10
+     }
+    },
+    "phase/direct": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 32,
+      "applied": 32,
+      "by3_known_differ": 0,
+      "by3_open": 28,
+      "favourable4": 14,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 20,
+      "proposal": 32,
+      "result4_any_task": 20
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 6
+      },
+      "flip": {
+       "applied": 6,
+       "four": 4
+      },
+      "gap": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 6,
+       "four": 6
+      },
+      "wrong": {
+       "applied": 6,
+       "four": 6
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 32,
+      "different_applied_four_differs": 20,
+      "equal_admitted": 128,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 128,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 32,
+      "equal_proposal": 128,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 32
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 62,
+      "determined_differ": 0,
+      "determined_equal": 62,
+      "undetermined": 18
+     },
+     "favourable3_bounds": {
+      "difference_direct_minus_phase": [
+       -12,
+       10
+      ],
+      "direct": [
+       0,
+       10
+      ],
+      "phase": [
+       0,
+       12
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_direct_minus_phase": [
+       -12,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 4,
+      "neither": 62,
+      "only_direct": 6,
+      "only_phase": 8
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 32,
+      "applied": 32,
+      "by3_known_differ": 0,
+      "by3_open": 28,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 0,
+      "profile4": 20,
+      "proposal": 32,
+      "result4": 20,
+      "strict4": 20
+     }
+    },
+    "phase/linked": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 32,
+      "applied": 32,
+      "by3_known_differ": 0,
+      "by3_open": 28,
+      "favourable4": 14,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 20,
+      "proposal": 32,
+      "result4_any_task": 20
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 6
+      },
+      "flip": {
+       "applied": 6,
+       "four": 4
+      },
+      "gap": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 6,
+       "four": 6
+      },
+      "wrong": {
+       "applied": 6,
+       "four": 6
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 32,
+      "different_applied_four_differs": 20,
+      "equal_admitted": 128,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 128,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 32,
+      "equal_proposal": 128,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 32
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 62,
+      "determined_differ": 0,
+      "determined_equal": 62,
+      "undetermined": 18
+     },
+     "favourable3_bounds": {
+      "difference_linked_minus_phase": [
+       -12,
+       10
+      ],
+      "linked": [
+       0,
+       10
+      ],
+      "phase": [
+       0,
+       12
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_linked_minus_phase": [
+       -12,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 4,
+      "neither": 62,
+      "only_linked": 6,
+      "only_phase": 8
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 32,
+      "applied": 32,
+      "by3_known_differ": 0,
+      "by3_open": 28,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 0,
+      "profile4": 20,
+      "proposal": 32,
+      "result4": 20,
+      "strict4": 20
+     }
+    },
+    "phase/reactive": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 32,
+      "applied": 32,
+      "by3_known_differ": 0,
+      "by3_open": 28,
+      "favourable4": 12,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 20,
+      "proposal": 32,
+      "result4_any_task": 20
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 6
+      },
+      "flip": {
+       "applied": 6,
+       "four": 4
+      },
+      "gap": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 6,
+       "four": 6
+      },
+      "wrong": {
+       "applied": 6,
+       "four": 6
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 32,
+      "different_applied_four_differs": 20,
+      "equal_admitted": 128,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 128,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 16,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 32,
+      "equal_proposal": 128,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 32
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 68,
+      "determined_differ": 0,
+      "determined_equal": 68,
+      "undetermined": 12
+     },
+     "favourable3_bounds": {
+      "difference_reactive_minus_phase": [
+       -12,
+       0
+      ],
+      "phase": [
+       0,
+       12
+      ],
+      "reactive": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_reactive_minus_phase": [
+       -12,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 68,
+      "only_phase": 12,
+      "only_reactive": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 32,
+      "applied": 32,
+      "by3_known_differ": 0,
+      "by3_open": 28,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 40,
+      "profile4": 20,
+      "proposal": 32,
+      "result4": 20,
+      "strict4": 18
+     }
+    },
+    "static/direct": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "favourable4": 10,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 20,
+      "proposal": 40,
+      "result4_any_task": 20
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 10
+      },
+      "flip": {
+       "applied": 10
+      },
+      "steady": {
+       "applied": 10,
+       "four": 10
+      },
+      "wrong": {
+       "applied": 10,
+       "four": 10
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 40,
+      "different_applied_four_differs": 20,
+      "equal_admitted": 120,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 120,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 40,
+      "equal_proposal": 120,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 40
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 70,
+      "determined_differ": 0,
+      "determined_equal": 70,
+      "undetermined": 10
+     },
+     "favourable3_bounds": {
+      "difference_direct_minus_static": [
+       0,
+       10
+      ],
+      "direct": [
+       0,
+       10
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_direct_minus_static": [
+       0,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 70,
+      "only_direct": 10,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 0,
+      "profile4": 20,
+      "proposal": 40,
+      "result4": 20,
+      "strict4": 20
+     }
+    },
+    "static/linked": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "favourable4": 10,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 20,
+      "proposal": 40,
+      "result4_any_task": 20
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 10
+      },
+      "flip": {
+       "applied": 10
+      },
+      "steady": {
+       "applied": 10,
+       "four": 10
+      },
+      "wrong": {
+       "applied": 10,
+       "four": 10
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 40,
+      "different_applied_four_differs": 20,
+      "equal_admitted": 120,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 120,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 40,
+      "equal_proposal": 120,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 40
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 70,
+      "determined_differ": 0,
+      "determined_equal": 70,
+      "undetermined": 10
+     },
+     "favourable3_bounds": {
+      "difference_linked_minus_static": [
+       0,
+       10
+      ],
+      "linked": [
+       0,
+       10
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_linked_minus_static": [
+       0,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 70,
+      "only_linked": 10,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 0,
+      "profile4": 20,
+      "proposal": 40,
+      "result4": 20,
+      "strict4": 20
+     }
+    },
+    "static/phase": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 16,
+      "favourable4": 12,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 16,
+      "proposal": 40,
+      "result4_any_task": 16
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 8
+      },
+      "flip": {
+       "applied": 8,
+       "four": 4
+      },
+      "gap": {
+       "applied": 8,
+       "four": 4
+      },
+      "steady": {
+       "applied": 8,
+       "four": 4
+      },
+      "wrong": {
+       "applied": 8,
+       "four": 4
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 40,
+      "different_applied_four_differs": 16,
+      "equal_admitted": 120,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 120,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 40,
+      "equal_proposal": 120,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 40
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 68,
+      "determined_differ": 0,
+      "determined_equal": 68,
+      "undetermined": 12
+     },
+     "favourable3_bounds": {
+      "difference_phase_minus_static": [
+       0,
+       12
+      ],
+      "phase": [
+       0,
+       12
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_phase_minus_static": [
+       0,
+       12
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 68,
+      "only_phase": 12,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 16,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 0,
+      "profile4": 16,
+      "proposal": 40,
+      "result4": 16,
+      "strict4": 16
+     }
+    },
+    "static/reactive": {
+     "blocks": 80,
+     "blocks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "favourable4": 0,
+      "favourable4_differ_determined3": 0,
+      "profile4_any_task": 20,
+      "proposal": 40,
+      "result4_any_task": 20
+     },
+     "differing_blocks_by_case": {
+      "both": {
+       "applied": 10
+      },
+      "flip": {
+       "applied": 10
+      },
+      "steady": {
+       "applied": 10,
+       "four": 10
+      },
+      "wrong": {
+       "applied": 10,
+       "four": 10
+      }
+     },
+     "equal_upstream": {
+      "different_applied": 40,
+      "different_applied_four_differs": 20,
+      "equal_admitted": 120,
+      "equal_admitted_applied_differs": 0,
+      "equal_applied": 120,
+      "equal_applied_four_differs": 0,
+      "equal_applied_norm_differs": 0,
+      "equal_applied_profile_differs": 0,
+      "equal_inputs": 160,
+      "equal_inputs_proposal_differs": 40,
+      "equal_proposal": 120,
+      "equal_proposal_admitted_differs": 0,
+      "equal_rule_inputs": 160,
+      "equal_rule_inputs_proposal_differs": 40
+     },
+     "evidence": "готовые данные; равенство входов и границы к 3 с — расчёт по старым записям",
+     "favourable3_blocks": {
+      "determined_both": 80,
+      "determined_differ": 0,
+      "determined_equal": 80,
+      "undetermined": 0
+     },
+     "favourable3_bounds": {
+      "difference_reactive_minus_static": [
+       0,
+       0
+      ],
+      "reactive": [
+       0,
+       0
+      ],
+      "static": [
+       0,
+       0
+      ]
+     },
+     "favourable3_bounds_delivery_only": {
+      "difference_reactive_minus_static": [
+       0,
+       10
+      ]
+     },
+     "favourable4_joint": {
+      "both": 0,
+      "neither": 80,
+      "only_reactive": 0,
+      "only_static": 0
+     },
+     "rule_information": {
+      "first": [
+       "основные"
+      ],
+      "same": true,
+      "second": [
+       "основные"
+      ]
+     },
+     "tasks": 160,
+     "tasks_differ": {
+      "admitted": 40,
+      "applied": 40,
+      "by3_known_differ": 0,
+      "by3_open": 20,
+      "inputs_equal": 160,
+      "inputs_equal_rule": 160,
+      "inputs_equal_strict": 160,
+      "norm": 40,
+      "profile4": 20,
+      "proposal": 40,
+      "result4": 20,
+      "strict4": 10
+     }
+    }
+   },
+   "path": "analyses/article_chain_20261221/closed_loop/reservation",
+   "plan": "c5634bb",
+   "policies": {
+    "direct": {
+     "admitted": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "admitted_changes": 40,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 160,
+     "blocks": 80,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 140,
+     "by3_outside_horizon": 20,
+     "by3_outside_horizon_extra": 10,
+     "by3_outside_horizon_regular": 10,
+     "changed_and_finished": 20,
+     "changed_applied": 40,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 10,
+     "extra_blocked_by3": {
+      "None": 10
+     },
+     "extra_blocked_parts": {
+      "2": 10
+     },
+     "extra_blocked_two_parts_open": 10,
+     "extra_three_parts_4steps": 70,
+     "favourable4_extra_two_parts_open": 10,
+     "favourable_blocks_3s_bounds": [
+      0,
+      10
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      10
+     ],
+     "favourable_blocks_3s_undetermined": 10,
+     "favourable_blocks_4steps": 10,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 175478200,
+     "proposal": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 40,
+     "regular_failed_4steps": 10,
+     "regular_three_parts_4steps": 70,
+     "tasks": 160,
+     "unfinished_after_4steps": 20,
+     "unfinished_applied": {
+      "aE": 10,
+      "aS": 10
+     },
+     "unfinished_extra": 10,
+     "unfinished_last_receipt_ns": [
+      56601700,
+      117850000
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 20
+     },
+     "unfinished_regular": 10,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 20
+     }
+    },
+    "linked": {
+     "admitted": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "admitted_changes": 40,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 160,
+     "blocks": 80,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 140,
+     "by3_outside_horizon": 20,
+     "by3_outside_horizon_extra": 10,
+     "by3_outside_horizon_regular": 10,
+     "changed_and_finished": 20,
+     "changed_applied": 40,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 10,
+     "extra_blocked_by3": {
+      "None": 10
+     },
+     "extra_blocked_parts": {
+      "2": 10
+     },
+     "extra_blocked_two_parts_open": 10,
+     "extra_three_parts_4steps": 70,
+     "favourable4_extra_two_parts_open": 10,
+     "favourable_blocks_3s_bounds": [
+      0,
+      10
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      10
+     ],
+     "favourable_blocks_3s_undetermined": 10,
+     "favourable_blocks_4steps": 10,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 170113800,
+     "proposal": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 40,
+     "regular_failed_4steps": 10,
+     "regular_three_parts_4steps": 70,
+     "tasks": 160,
+     "unfinished_after_4steps": 20,
+     "unfinished_applied": {
+      "aE": 10,
+      "aS": 10
+     },
+     "unfinished_extra": 10,
+     "unfinished_last_receipt_ns": [
+      56336800,
+      170113800
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 20
+     },
+     "unfinished_regular": 10,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 20
+     }
+    },
+    "phase": {
+     "admitted": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "admitted_changes": 40,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 160,
+     "blocks": 80,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 144,
+     "by3_outside_horizon": 16,
+     "by3_outside_horizon_extra": 12,
+     "by3_outside_horizon_regular": 4,
+     "changed_and_finished": 24,
+     "changed_applied": 40,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 12,
+     "extra_blocked_by3": {
+      "None": 12
+     },
+     "extra_blocked_parts": {
+      "2": 12
+     },
+     "extra_blocked_two_parts_open": 12,
+     "extra_three_parts_4steps": 68,
+     "favourable4_extra_two_parts_open": 12,
+     "favourable_blocks_3s_bounds": [
+      0,
+      12
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      12
+     ],
+     "favourable_blocks_3s_undetermined": 12,
+     "favourable_blocks_4steps": 12,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 183091000,
+     "proposal": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 40,
+     "regular_failed_4steps": 4,
+     "regular_three_parts_4steps": 76,
+     "tasks": 160,
+     "unfinished_after_4steps": 16,
+     "unfinished_applied": {
+      "aE": 8,
+      "aS": 8
+     },
+     "unfinished_extra": 12,
+     "unfinished_last_receipt_ns": [
+      62249600,
+      100670600
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 16
+     },
+     "unfinished_regular": 4,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 16
+     }
+    },
+    "reactive": {
+     "admitted": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "admitted_changes": 40,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "background_norm_broken": 40,
+     "background_norm_met": 120,
+     "blocks": 80,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 140,
+     "by3_outside_horizon": 20,
+     "by3_outside_horizon_extra": 10,
+     "by3_outside_horizon_regular": 10,
+     "changed_and_finished": 20,
+     "changed_applied": 40,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 10,
+     "extra_blocked_by3": {
+      "None": 10
+     },
+     "extra_blocked_parts": {
+      "2": 10
+     },
+     "extra_blocked_two_parts_open": 10,
+     "extra_three_parts_4steps": 70,
+     "favourable4_extra_two_parts_open": 0,
+     "favourable_blocks_3s_bounds": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      10
+     ],
+     "favourable_blocks_3s_undetermined": 0,
+     "favourable_blocks_4steps": 0,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 170915200,
+     "proposal": {
+      "a0": 120,
+      "aE": 20,
+      "aS": 20
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 40,
+     "regular_failed_4steps": 10,
+     "regular_three_parts_4steps": 70,
+     "tasks": 160,
+     "unfinished_after_4steps": 20,
+     "unfinished_applied": {
+      "aE": 10,
+      "aS": 10
+     },
+     "unfinished_extra": 10,
+     "unfinished_last_receipt_ns": [
+      55137500,
+      110654400
+     ],
+     "unfinished_profiles": {
+      "[0, 0, 1, 2]": 20
+     },
+     "unfinished_regular": 10,
+     "unfinished_statuses": {
+      "[410, \"renewed\", 200, 200]": 20
+     }
+    },
+    "static": {
+     "admitted": {
+      "a0": 160
+     },
+     "admitted_changes": 0,
+     "admitted_ne_applied": 0,
+     "applied": {
+      "a0": 160
+     },
+     "background_norm_broken": 0,
+     "background_norm_met": 160,
+     "blocks": 80,
+     "by3_known_absent": 0,
+     "by3_known_delivered": 160,
+     "by3_outside_horizon": 0,
+     "by3_outside_horizon_extra": 0,
+     "by3_outside_horizon_regular": 0,
+     "changed_and_finished": 0,
+     "changed_applied": 0,
+     "evidence": "готовые данные (границы к 3 с — расчёт по старым записям)",
+     "extra_blocked_4steps": 0,
+     "extra_blocked_by3": {},
+     "extra_blocked_parts": {},
+     "extra_blocked_two_parts_open": 0,
+     "extra_three_parts_4steps": 80,
+     "favourable4_extra_two_parts_open": 0,
+     "favourable_blocks_3s_bounds": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_bounds_delivery_only": [
+      0,
+      0
+     ],
+     "favourable_blocks_3s_undetermined": 0,
+     "favourable_blocks_4steps": 0,
+     "invalid_answers": 0,
+     "last_receipt_max_ns": 165667800,
+     "proposal": {
+      "a0": 160
+     },
+     "proposal_ne_admitted": 0,
+     "proposed_changes": 0,
+     "regular_failed_4steps": 0,
+     "regular_three_parts_4steps": 80,
+     "tasks": 160,
+     "unfinished_after_4steps": 0,
+     "unfinished_applied": {},
+     "unfinished_extra": 0,
+     "unfinished_last_receipt_ns": [
+      null,
+      null
+     ],
+     "unfinished_profiles": {},
+     "unfinished_regular": 0,
+     "unfinished_statuses": {}
+    }
+   },
+   "revision": "768ff12",
+   "revision_full": "768ff1226cb92065220ffea2a5f386563fd8a960",
+   "rule_information": {
+    "direct": [
+     "основные"
+    ],
+    "linked": [
+     "основные"
+    ],
+    "phase": [
+     "основные"
+    ],
+    "reactive": [
+     "основные"
+    ],
+    "static": [
+     "основные"
+    ]
+   },
+   "tasks": 800,
+   "unfinished_after_4steps": 76,
+   "unfinished_applied": {
+    "aE": 38,
+    "aS": 38
+   },
+   "unfinished_by_reference": {
+    "q0": 34,
+    "q1": 9,
+    "q2": 9,
+    "q3": 9,
+    "q4": 6,
+    "q5": 9
+   },
+   "unfinished_extra": 42,
+   "unfinished_last_receipt_ns": [
+    55137500,
+    170113800
+   ],
+   "unfinished_profiles": {
+    "[0, 0, 1, 2]": 76
+   },
+   "unfinished_regular": 34,
+   "unfinished_statuses": {
+    "[410, \"renewed\", 200, 200]": 76
+   }
+  }
+ },
+ "summary": {
+  "admitted_ne_applied_reservation": 0,
+  "admitted_ne_applied_three_series": 0,
+  "by3_known_absent": 0,
+  "extra_blocked_4steps": 328,
+  "extra_blocked_two_parts_open": 328,
+  "favourable3_lower_bound_max": 0,
+  "favourable4_extra_two_parts_open": 312,
+  "favourable_blocks_4steps": 312,
+  "invalid_answers": 0,
+  "outside_horizon_total": 434,
+  "pairs": 33,
+  "pairs_favourable3_determined_differ": 0,
+  "pairs_favourable4_differ_blocks": 508,
+  "pairs_favourable4_differ_determined3": 0,
+  "pairs_records_count_ne_rule_count": 0,
+  "pairs_rule_inputs_not_all_equal": 0,
+  "proposal_ne_admitted_reservation": 0,
+  "proposal_ne_admitted_three_series": 0,
+  "tasks_three_series": 4160,
+  "unfinished_total": 434,
+  "unfinished_with_a0": 0
+ }
+}
