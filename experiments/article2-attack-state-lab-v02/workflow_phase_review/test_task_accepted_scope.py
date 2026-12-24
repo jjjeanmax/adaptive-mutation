@@ -58,6 +58,59 @@ def strict(rows):
 
 
 class BoundScope(unittest.TestCase):
+    def test_receiver_local_ids_and_plan_do_not_open_a_new_claim(self):
+        own = bound(events(phase='q5'))
+        for field in ('tx', 'job', 'process'):
+            for index in range(4):
+                key = list(cm.OTHER)
+                key[index] += '-other'
+                key = tuple(key)
+                guard = a.AcceptedScope([cm.KEY, key], cm.SOURCES, BOUND)
+                other = events(key, token='peer', line='peer')
+                intent, observed = [item for _, item in other[1:3]]
+                for item in (intent, observed):
+                    item['body'][field] = own[2][1]['body'][field]
+                self.assertEqual(cm.decision(own+[(9,intent)], guard=guard)['phases'], ['q5'])
+                later = cm.decision([(10,observed)], tick=11, guard=guard)
+                self.assertEqual(later['phases'], list(cm.PHASES) if index == 3 else ['q5'])
+                self.assertEqual(cm.decision([], tick=12, guard=guard), dict(later, tick_ns=12))
+
+    def test_partial_claim_also_invalidates_a_restricted_set(self):
+        observed = events(cm.OTHER, token='peer', line='peer')[2][1]
+        own = cm.rows()[1:]
+        # No reservation, so only q0 and q3 were previously retained.
+        self.assertEqual(cm.decision(own)['phases'], ['q0','q3'])
+        observed['body']['tx'] = own[1][1]['body']['tx']
+        row = cm.decision(own+[(9,observed)])
+        self.assertEqual(row['phases'], list(cm.PHASES))
+        self.assertIn(observed['evidence_id'], row['evidence_ids'])
+
+    def test_partial_receiver_claim_at_issue_and_in_transit(self):
+        # A destination observation arrives without any other log or tick
+        # for the neighbouring task. Its plan alone is not proof of a call.
+        for phase in cm.PHASES:
+            for factory, records in ((cm.create, cm.rows(phase=phase)),
+                                     (new, events(phase=phase)),
+                                     (enrolled, bound(events(phase=phase)))):
+                peer = events(cm.OTHER, token='other', line='separate')[2][1]
+                control = cm.hand.read(records + [(9,peer)], factory=factory)[0]
+                self.assertEqual(control['phases'], [phase])
+                for field in ('tx', 'root', 'job', 'process'):
+                    with self.subTest(factory=factory, phase=phase, field=field):
+                        bad = deepcopy(peer)
+                        bad['body'][field] = records[2][1]['body'][field]
+                        row = cm.decision(records + [(9,bad)], guard=factory())
+                        self.assertEqual(row['phases'], list(cm.PHASES))
+                        self.assertIsNone(row['valid_until_ns'])
+                        self.assertIn(bad['evidence_id'], row['evidence_ids'])
+                        for ns in (10, 11):
+                            result = cm.hand.read(records + [(ns,bad)], factory=factory)[0]
+                            self.assertEqual(result['issued_phases'], [phase])
+                            self.assertEqual(result['reason'], 'support_changed')
+                            self.assertEqual(result['phases'], list(cm.PHASES))
+                            self.assertIn(bad['evidence_id'], result['receipt_evidence'])
+                            self.assertFalse(result['automatic_defender_action_authorized'])
+
     def test_foreign_line_before_cut_and_at_consumer(self):
         for mode, decide, factory in ((bound, strict, enrolled), (deepcopy, cut, new)):
             for index in (-3, -2, -1):

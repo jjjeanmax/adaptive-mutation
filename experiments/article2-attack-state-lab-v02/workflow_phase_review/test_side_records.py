@@ -32,11 +32,27 @@ def trial(profile, phase, role):
         peer['body']['leaf'] = 'another-leaf'
         if role == 0:
             peer['body']['chain'][-1]['id'] = 'another-leaf'
+    if 'tx' in peer['body']:
+        peer['body']['tx'] = 'another-tx'  # isolate the token/version checks
     start = delegation.apply(delegation.sample(phase), own, guard=guard)
     return start, peer, lambda e: delegation.apply([], [e], 11, guard)
 
 
 class SideRecords(TestCase):
+    def test_one_concrete_call_one_owner_even_without_peer_tick(self):
+        for case in self.cases():
+            with self.subTest(case=case):
+                start, peer, next_cut = trial(*case)
+                self.assertEqual(start['phases'], [case[1]])
+                if 'tx' not in peer['body']:
+                    continue
+                peer['body']['tx'] = command.capture()['body']['tx']
+                result = next_cut(peer)
+                if peer['body']['kind'] == intake.ti.REQUEST:
+                    self.assertEqual(result['phases'], [case[1]])
+                else:
+                    self.check_veto(result, peer, 'shared_service_call')
+
     def cases(self):
         for profile, count in PROFILES:
             for phase, role in product(command.ALL, range(count)):

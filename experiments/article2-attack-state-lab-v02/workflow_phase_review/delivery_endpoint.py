@@ -123,17 +123,24 @@ def accumulate(c, row, phase, outcomes, arrivals, shared, current=None):
         if current is not None:
             c[arm, 'current'] += current[arm] == 1
             c[arm, 'current_unknown'] += current[arm] < 0
+    # Identical recorded answers in a shared envelope succeed or fail together,
+    # even when the receipt is missing. A missing prediction provides no such tie.
+    joint = shared and row is not None and row['phases'] == row['context_only_phases']
+    _accumulate_pair(c, 'timely', outcomes, joint)
+    if current is not None:
+        _accumulate_pair(c, 'current', current, joint)
+
+
+def _accumulate_pair(c, endpoint, outcomes, joint):
     plain, combined = (outcomes[arm] for arm in ARMS)
     if min(plain, combined) >= 0:
         pair = {(0,0):'neither',(0,1):'combined_only',(1,0):'context_only',(1,1):'both'}[plain, combined]
     else:
         pair = 'unresolved'
-    c['pair', pair] += 1
-    # When a known pair of identical sets shares its envelope it shares delivery too.
-    joint = shared and row is not None and row['phases'] == row['context_only_phases']
+    c[endpoint, 'pair', pair] += 1
     if not joint:
-        c['delta_lo'] += max(combined, 0) - (plain if plain >= 0 else 1)
-        c['delta_hi'] += (combined if combined >= 0 else 1) - max(plain, 0)
+        c[endpoint, 'delta_lo'] += max(combined, 0) - (plain if plain >= 0 else 1)
+        c[endpoint, 'delta_hi'] += (combined if combined >= 0 else 1) - max(plain, 0)
 
 
 def summarize(c, budget, *, strict_stream=False):
@@ -162,8 +169,15 @@ def summarize(c, budget, *, strict_stream=False):
             hi = lo + c[arm, 'current_unknown']
             result[arm].update(current_correct_count_bounds=[lo, hi],
                                current_correct_fraction_bounds=[ratio(lo, n), ratio(hi, n)])
-    result['timely_pairs'] = {name:c['pair',name] for name in ('both','combined_only','context_only','neither','unresolved')}
-    result['combined_minus_context_fraction_bounds'] = [ratio(c['delta_lo'],n),ratio(c['delta_hi'],n)]
+    # Preserve the historical unprefixed difference for the service deadline.
+    names = ('both','combined_only','context_only','neither','unresolved')
+    result['timely_pairs'] = {name:c['timely','pair',name] for name in names}
+    result['combined_minus_context_fraction_bounds'] = [ratio(c['timely',k],n) for k in ('delta_lo','delta_hi')]
+    if strict_stream:
+        result['current_pairs'] = {name:c['current','pair',name] for name in names}
+        bounds = [c['current',k] for k in ('delta_lo','delta_hi')]
+        result['current_combined_minus_context_count_bounds'] = bounds
+        result['current_combined_minus_context_fraction_bounds'] = [ratio(v,n) for v in bounds]
     return result
 
 

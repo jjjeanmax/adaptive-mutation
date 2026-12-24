@@ -1,0 +1,87 @@
+{
+  "workflow_phase_review/task_cohort.py": {
+    "current": "14565dd0beab9ca69a2f7076721f55216e52001523755dd41d675ae5815961eb",
+    "edits": [
+      [
+        24,
+        27,
+        []
+      ],
+      [
+        42,
+        49,
+        []
+      ],
+      [
+        68,
+        76,
+        []
+      ],
+      [
+        88,
+        98,
+        []
+      ],
+      [
+        109,
+        110,
+        [
+          "            witnesses = self.call_owners[call]\n",
+          "            stamp = item.available_ns, item.evidence_id\n",
+          "            witnesses[owner] = min(witnesses.get(owner, stamp), stamp)\n",
+          "            self.calls_by_owner[owner].add(call)\n"
+        ]
+      ],
+      [
+        184,
+        201,
+        [
+          "            conflicts = set(self.ledger.disputed(key, row['operation_binding']))\n"
+        ]
+      ],
+      [
+        203,
+        209,
+        [
+          "                                refs=conflicts.union(result['evidence_ids']),\n",
+          "                                conflicts=['conflicting_operation_version'])\n"
+        ]
+      ],
+      [
+        223,
+        223,
+        [
+          "            for _, ref in self.ledger.shared_calls(key, row['operation_binding']):\n",
+          "                conflicts.add('shared_service_call')\n",
+          "                refs.add(ref)\n"
+        ]
+      ]
+    ],
+    "original": "b6627922ed89a0408e5c1899d1a62a14c0ea9dd1d1891c13d6af882c2b48862a"
+  },
+  "workflow_phase_review/task_delegation.py": {
+    "current": "4d95ba23e51005ce0dc7d1aaf14778b66585662f9a59e78c9daa2a234afe1546",
+    "edits": [
+      [
+        212,
+        216,
+        []
+      ],
+      [
+        217,
+        218,
+        [
+          "        # task. Run last to preserve any more specific serving-command veto.\n"
+        ]
+      ],
+      [
+        223,
+        223,
+        [
+          "        result['observer_profile'] = PROFILE\n"
+        ]
+      ]
+    ],
+    "original": "4aa5fe67b019abcf21d53b4c8ac92650ad546bfc15c7a2a2b518314ab347a890"
+  }
+}

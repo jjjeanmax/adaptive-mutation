@@ -98,7 +98,10 @@ class OriginalScope(unittest.TestCase):
         dup[1]['evidence_id'] = 'another'
         self.assertEqual(apply(sample('q0'),pair()+[dup])['reason'],'duplicate_scope_record')
         g = ti.Intake([KEY,OTHER],SOURCES,POLICY)
-        self.assertEqual(apply(sample('q0'),pair()+pair(key=OTHER),guard=g)['reason'],'shared_scope_identity')
+        peer = pair(key=OTHER)
+        for _, record in peer:
+            record['body']['tx'] = 'another-call'  # only the ticket is shared
+        self.assertEqual(apply(sample('q0'),pair()+peer,guard=g)['reason'],'shared_scope_identity')
 
     def test_invalid_source_and_hidden_labels(self):
         with self.assertRaises(ValueError):

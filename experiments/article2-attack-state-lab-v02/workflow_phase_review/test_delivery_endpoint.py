@@ -38,7 +38,7 @@ class DeliveryEndpointTests(unittest.TestCase):
         receiver = {**self.receiver,'receipts':list(receipts)}
         return measure(self.roster,rows,self.truth,self.policy,receiver)
 
-    def task_score(self, intervals, rows, arrivals):
+    def task_score(self, intervals, rows, arrivals, *, strict=False):
         def scoped(row):
             return dict(row, task_id='task')
         policy = dict(self.policy, profile='Lab02-phase-delivery-policy/2', deadline_ns=15,
@@ -51,11 +51,49 @@ class DeliveryEndpointTests(unittest.TestCase):
             if phase:
                 truth['evidence'][ref] = dict(interval, kind='phase_review', source_id='external',
                                               authority='reviewer', value=phase, sha256='b'*64)
-        received = [scoped(self.receipt(r, t)) for r, t in zip(rows, arrivals) if t is not None]
-        receiver = dict(self.receiver, profile='Lab02-phase-receiver/2', receipts=received)
         predictions = [dict({'task_applicability': 'unverified', 'valid_until_ns': 100}, **scoped(r))
                        for r in rows]
-        return measure(list(map(scoped, self.roster)), predictions, truth, policy, receiver, task_bound=True)
+        received = []
+        for r, t in zip(predictions, arrivals):
+            if t is not None:
+                receipt = scoped(self.receipt(r, t))
+                if strict:
+                    receipt['decision_sha256'] = decision_digest(r)
+                received.append(receipt)
+        receiver = dict(self.receiver, profile='Lab02-phase-receiver/2', receipts=received)
+        return measure(list(map(scoped, self.roster)), predictions, truth, policy, receiver,
+                       task_bound=True, strict_stream=strict)
+
+    def test_strict_pairs_use_current_outcomes_at_next_tick_and_preserve_legacy_delta(self):
+        intervals = [(0, 30, 'q3')]
+        rows = [self.row(t, ['q3'], ['q0', 'q3']) for t in (10, 20)]
+        # The first delivery meets its service deadline but coincides with the next tick.
+        strict = self.task_score(intervals, rows, [20, 21], strict=True)
+        for report in (strict['all'], strict['per_phase']['q3'], strict['per_group']['campaign']):
+            self.assertEqual(report['timely_pairs']['combined_only'], 2)
+            self.assertEqual(report['combined_minus_context_fraction_bounds'], [1, 1])
+            self.assertEqual(report['current_pairs'],
+                             dict(combined_only=1, context_only=0, both=0, neither=1, unresolved=0))
+            self.assertEqual(report['current_combined_minus_context_count_bounds'], [1, 1])
+            self.assertEqual(report['current_combined_minus_context_fraction_bounds'], [.5, .5])
+        empty = strict['per_phase']['q1']
+        self.assertEqual(empty['current_combined_minus_context_fraction_bounds'], [None, None])
+        legacy = self.task_score(intervals, rows, [20, 21])['all']
+        self.assertNotIn('current_pairs', legacy)
+        self.assertNotIn('current_combined_minus_context_fraction_bounds', legacy)
+        self.assertEqual(legacy['combined_minus_context_fraction_bounds'], [1, 1])
+
+    def test_current_delta_bounds_keep_paired_uncertainty_and_missing_predictions(self):
+        rows = [self.row(10, ['q3']), self.row(20, ['q3'], ['q0', 'q3']),
+                self.row(30, ['q3'], ['q0', 'q3'], issued=40)]
+        # Unknown shared receipt on identical answers contributes zero difference.
+        # The second contributes [0,1], the expired third [0,0], the missing fourth [-1,1].
+        result = self.task_score([(0, 50, 'q3')], rows, [None]*3, strict=True)['all']
+        self.assertEqual(result['current_pairs'],
+                         dict(combined_only=0, context_only=0, both=0, neither=1, unresolved=3))
+        self.assertEqual(result['current_combined_minus_context_count_bounds'], [-1, 2])
+        self.assertEqual(result['current_combined_minus_context_fraction_bounds'], [-.25, .5])
+        self.assertEqual(result['combined_minus_context_fraction_bounds'], [-.25, .75])
 
     def test_annotation_splits_keep_real_deadline_and_application_expires_on_next_tick(self):
         rows = [self.row(t, ['q0']) for t in (10, 20)]

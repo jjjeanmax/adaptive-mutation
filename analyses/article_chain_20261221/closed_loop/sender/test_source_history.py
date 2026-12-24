@@ -7,6 +7,19 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_receiver_delta_rebuilds_cohort_before_historical_call_check(self):
+        self.assertEqual(set(h.RECEIVERS),{'workflow_phase_review/task_cohort.py',
+                                           'workflow_phase_review/task_delegation.py'})
+        for name in h.RECEIVERS:
+            raw = (h.LAB/name).read_bytes().replace(b'\r\n',b'\n')
+            previous = h.at_fb62c55({name:raw})[name]
+            self.assertNotEqual(raw,previous)
+            self.assertEqual(sha256(previous).hexdigest(), (h.SCOPE | h.CALLS)[name]['current'])
+            with patch.dict(h.RECEIVERS[name],edits=[]), self.assertRaises(ValueError):
+                h.at_fb62c55({name:raw})
+            with self.assertRaises(ValueError):
+                h.at_fb62c55({name:raw+b' '})
+
     def test_zone_delta_preserves_exact_sources_and_checks_both_ends(self):
         name, = h.ZONES
         raw = (h.LAB/name).read_bytes().replace(b'\r\n',b'\n')

@@ -210,14 +210,17 @@ class DelegatedCohort(joint.Cohort):
 
     def _row(self, key, tick):
         result = super()._row(key, tick)
+        result['observer_profile'] = PROFILE
+        return result
+
+    def _check_execution(self, key, tick, result):
         # Check the measured execution itself, even without a grant on this
-        # task. Run last to preserve any more specific serving-command veto.
+        # task. The serving-command profile has already applied its own veto.
         if len(result['phases']) == 1:
             foreign = set(self._conflicts(key))
             if foreign:
                 result = joint.decision(key, tick, 'conflicting_delegation',
                                         refs=foreign.union(result['evidence_ids']))
-        result['observer_profile'] = PROFILE
         return result
 
     def _finalize(self, key, tick, observer, row):

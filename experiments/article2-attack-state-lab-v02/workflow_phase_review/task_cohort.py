@@ -22,6 +22,9 @@ from .task_stream import MAX_OBSERVATIONS, envelope
 
 PROFILE = 'Lab02-shared-prefix/1'
 EDGES = {DISPATCH, RUNTIME}
+# Only independently observed execution can dispute a concrete invocation.
+# Instructions, grants and reservations may describe a call that never ran.
+OBSERVED_USE = {'receiver_destination', 'use_snapshot', 'service_command'}
 
 
 class Invocations:
@@ -37,6 +40,13 @@ class Invocations:
         self.by_token = defaultdict(dict)
         self.call_owners = defaultdict(dict)
         self.calls_by_owner = defaultdict(set)
+        self.observed_instances = defaultdict(dict)
+
+    def _call(self, call, owner, item):
+        witnesses = self.call_owners[call]
+        stamp = item.available_ns, item.evidence_id
+        witnesses[owner] = min(witnesses.get(owner, stamp), stamp)
+        self.calls_by_owner[owner].add(call)
 
     def shared_calls(self, key, registration):
         owner = key, registration['operation_id'], registration['operation_version']
@@ -56,6 +66,14 @@ class Invocations:
         version = item.body['operation_version']
         self.claim(key, token, item)
         stamp = item.available_ns, item.evidence_id
+        if item.body['kind'] in OBSERVED_USE:
+            owner = key, token, version
+            self._call((key[:3], item.body['tx']), owner, item)
+            for field in ('root', 'job', 'process'):
+                if field in item.body:
+                    scope = () if field == 'root' else key[:3]
+                    claims = self.observed_instances[scope, field, item.body[field]]
+                    claims[owner] = min(stamp, claims.get(owner, stamp))
         for index, value in ((self.by_version[key, version], token),
                              (self.by_token[key, token], version)):
             index[value] = min(stamp, index.get(value, stamp))
@@ -68,6 +86,16 @@ class Invocations:
                 if value != expected:
                     yield ref
 
+    def foreign_use(self, owner, edge):
+        # There is exactly one enrolled source per edge role. Local instance
+        # names are meaningful only within its host, session and epoch.
+        field = 'job' if edge.kind == DISPATCH else 'process'
+        for root, (instance, *_) in edge.frame.rows:
+            for index in (((), 'root', root), (owner[0][:3], field, instance)):
+                for other, (_, ref) in self.observed_instances.get(index, {}).items():
+                    if other != owner:
+                        yield ref
+
     def add(self, key, item):
         # Match the ownership scope of the delivery audit. A partial census
         # can prove presence even before the neighbour's own scheduled tick.
@@ -79,10 +107,7 @@ class Invocations:
         for token in tokens:
             self.claim(key, token, item)
         for call, owner in call_claims(key, item):
-            witnesses = self.call_owners[call]
-            stamp = item.available_ns, item.evidence_id
-            witnesses[owner] = min(witnesses.get(owner, stamp), stamp)
-            self.calls_by_owner[owner].add(call)
+            self._call(call, owner, item)
         if item.kind not in EDGES | {ORDERS, ANCHORS}:
             return
         ref = item.evidence_id
@@ -157,11 +182,31 @@ class Cohort:
         # Preserve any existing refusal and its reason. A second token for the
         # same version (or vice versa) also vetoes an otherwise supported answer.
         if len(result['phases']) < len(PHASES) and verified(row):
-            conflicts = set(self.ledger.disputed(key, row['operation_binding']))
+            binding = row['operation_binding']
+            disputed = set(self.ledger.disputed(key, binding))
+            if disputed:
+                return decision(key, tick, 'conflicting_invocation',
+                                refs=disputed.union(result['evidence_ids']),
+                                conflicts=['conflicting_operation_version'])
+            result = self._check_execution(key, tick, result)
+            if len(result['phases']) == len(PHASES):
+                return result
+            owner = key, binding['operation_id'], binding['operation_version']
+            conflicts = {('shared_service_call', ref)
+                         for _, ref in self.ledger.shared_calls(key, binding)}
+            for kind in EDGES:
+                edge = observer.services.latest.get(kind)
+                if edge and (edge.work_token, edge.execution_version) == owner[1:]:
+                    conflicts.update(('shared_execution_instance', ref)
+                                     for ref in self.ledger.foreign_use(owner, edge))
             if conflicts:
                 return decision(key, tick, 'conflicting_invocation',
-                                refs=conflicts.union(result['evidence_ids']),
-                                conflicts=['conflicting_operation_version'])
+                                refs=set(result['evidence_ids']) | {ref for _, ref in conflicts},
+                                conflicts={reason for reason, _ in conflicts})
+        return result
+
+    def _check_execution(self, key, tick, result):
+        """Allow profiles to retain more specific execution vetoes."""
         return result
 
     def _finalize(self, key, tick, observer, row):
@@ -176,9 +221,6 @@ class Cohort:
             if len(claims) > 1:
                 conflicts.add('shared_operation_token')
                 refs.update(ref for _, ref in claims.values())
-            for _, ref in self.ledger.shared_calls(key, row['operation_binding']):
-                conflicts.add('shared_service_call')
-                refs.add(ref)
             for edge in EDGES:
                 event = observer.services.latest.get(edge)
                 if event is None or (event.work_token, event.execution_version) != (token, version):
