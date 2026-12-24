@@ -22,13 +22,39 @@ class NewBoundedClientsV4eTests(unittest.TestCase):
         self.r={'schema_version':4,'kind':bg.KIND,'run_id':str(uuid.uuid4()),'source_sha256':bg.source_pins(),'client_enrollment_path':'/etc/software/enrollment.json','client_enrollment_raw_sha256':bg.sha(bg.canonical(self.e)+b'\n'),'requests_per_second':20,'blocks':1,'steady_seconds':45,'wall_seconds':58,'gate_seconds':10,'outer_kill_grace_seconds':2,'physical_owned_bound_seconds':60}
 
     def test_one_actual_serialized_global_block_not_twenty_per_browser_and_genuine_join(self):
+        from threading import local
+        import time
+        from unittest.mock import patch
+
+        # This fixture checks the global slot allocation and the actual WSGI
+        # join. CI contention and journal fsync can stall a worker for more
+        # than one browser period. Give each worker a logical pacing clock
+        # in this fresh scheduler namespace only. Never dispatch early.
+        # Request, server, journal and driver clocks remain real.
+        class PacingClock(local):
+            now = 0.0
+            def monotonic(self):
+                return self.now
+            def monotonic_ns(self):
+                return round(self.now * 1e9)
+            def sleep(self, delay):
+                self.now += delay
+                time.sleep(max(0, self.now - time.monotonic()))
+
+        scheduler = bg.client.scheduler_namespace()
+        scheduler['time'] = PacingClock()
         called=[]
         def gate(*_):called.append(True);self.assertEqual(len(self.f.records()),0)
-        result=bg.run(self.r,self.e,self.f.folder,offline_identity=self.f.identity,session_factory=self.f.session,password_provider=lambda _:'fixture-correct',root_gate=gate,fixture_duration=1)
+        with patch.object(bg.client, 'scheduler_namespace', return_value=scheduler):
+            result=bg.run(self.r,self.e,self.f.folder,offline_identity=self.f.identity,session_factory=self.f.session,password_provider=lambda _:'fixture-correct',root_gate=gate,fixture_duration=1)
         self.assertTrue(result['status'].startswith('completed'));self.assertEqual(called,[True]);self.assertEqual(len(self.f.sessions),5)
         joined=bg.reconcile_source((self.f.folder/'producer-v4.json').read_bytes(),(self.f.folder/'requests-v4.jsonl').read_bytes(),self.e,(self.f.folder/'completed-01.json').read_bytes(),self.f.batch())
         self.assertEqual(joined['block']['recorded_slots'],20);self.assertEqual(joined['block']['counts']['warmup_source_confirmed_200'],20)
         self.assertEqual(joined['block']['counts'].get('unmatched',0),0);self.assertEqual(len(self.f.records()),40)
+        self.assertEqual(joined['block']['counts'].get('skipped', 0), 0)
+        self.assertEqual(joined['block']['counts']['measurement_source_confirmed_200'], 20)
+        self.assertEqual(sorted((r['slot'], r['browser']) for r in joined['matched_records']
+                                if r['phase'] == 'measurement'), [(n, n % 5) for n in range(20)])
         self.assertEqual(joined['independent_new_components'],0)
         with self.assertRaisesRegex(ValueError,'genuine_full_series_typed'):
             bg.reconcile_source((self.f.folder/'producer-v4.json').read_bytes(),(self.f.folder/'requests-v4.jsonl').read_bytes(),self.e,(self.f.folder/'completed-01.json').read_bytes(),self.f.batch().authorized_record())
