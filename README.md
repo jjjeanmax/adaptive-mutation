@@ -35,6 +35,8 @@ adaptive-mutation/
 
 ## Статья 2
 
+**24 декабря. [Плотность событий и повторы обращений](analyses/article_chain_20261221/REPORT93.md).** [Реализация](experiments/article2-attack-state-lab-v02/phase_density.py) · [Сопоставление одинаковых чтений](analyses/article_chain_20261221/matched93.json) · [Проверка внешних источников](analyses/article_chain_20261221/EXTERNAL93.md). При потере каждого десятого сообщения новый вариант прошёл 16/18 сочетаний. В первых 200 мс после перехода в q₂ и q₅ до поступления хотя бы одного события нового интервала своевременных верных 0/158 и 0/26. Учебная разметка описывает общий поток. Lab02 открыта.
+
 **24 декабря. [Проверка давности событий для каждой фазы](analyses/article_chain_20261221/REPORT92.md).** [Новый расчёт признаков](experiments/article2-attack-state-lab-v02/phase_support.py) · [Независимый пересчёт ограничения по времени](analyses/article_chain_20261221/bound92.py) · [Четыре внешних центра мониторинга](analyses/article_chain_20261221/ALERTS92.md). При пропуске каждого десятого события на учебных данных стало 394 ошибки вместо 511, но своевременных верных оценок стало на 312 меньше. Внешние оповещения не имеют независимых интервалов фаз конкретных задач. Lab02 открыта.
 
 **24 декабря. Оценивание смены фаз q₀–q₅.** [Проверка по каждому классу и профилю нагрузки](analyses/article_chain_20261221/REPORT91.md) · [Код](experiments/article2-attack-state-lab-v02/phase_transition.py) · [Обучение](experiments/article2-attack-state-lab-v02/phase_replay/transition_fit.py) · [Внешние данные и их ограничения](analyses/article_chain_20261221/BARI91.md).
