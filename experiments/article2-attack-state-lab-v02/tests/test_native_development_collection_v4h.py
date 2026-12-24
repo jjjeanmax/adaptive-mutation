@@ -233,6 +233,9 @@ class NativeCollectionV4hTests(unittest.TestCase):
 
     def test_actual_collector_next_poll_overlaps038_writer_after2197_source_handoff(self):
         owner=self;active=Event();next_source=Event();seen=[]
+        # As in the factory test, bracket the synthetic read with two 1 ms
+        # wire legs. Zero transit can miss the clock bound by one epoch ULP.
+        self.f.software_wire_transit_seconds=.001
         self.sleep_pace=.01;self.metadata_real_wait={1:(active,next_source,.38)}
         self.delay_first_active_pair_handoff(2.197)
         def hook(asset,index):
