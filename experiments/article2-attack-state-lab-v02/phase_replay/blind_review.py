@@ -24,7 +24,11 @@ def read_labels(raw, counts):
             start,stop,q = span['start_ns'],span['stop_ns'],span['phase']
             require(type(start) is int and type(stop) is int and last==start<stop and
                     (q is None or type(q) is int and q in range(6)))
-            spans.append((start,stop,q))
+            if spans and spans[-1][2] == q:
+                # Splitting one episode (including a gap) must not change its score.
+                spans[-1] = (spans[-1][0], stop, q)
+            else:
+                spans.append((start,stop,q))
             last = stop
         require(last==counts[scope]*CUT)
         refs[scope] = spans
@@ -52,6 +56,39 @@ def classify(ans):
     return p[0] if len(p)==1 else 6
 
 
+def transition_counts(spans, calls):
+    """Count known changes only. Null intervals break adjacency.
+
+    Window labels use the left limit at each cut. The stronger paired
+    criterion requires the last cut strictly before the change, strictly
+    inside the old episode, and a hit strictly inside the new episode.
+    A missing opportunity stays in the overall change denominator.
+    """
+    gaps = [b-a for a,b,q in spans if q is None]
+    stats = dict(changes=0, without_opportunity=0, no_prior_cut=0, eligible_pairs=0,
+                 unlabelled_intervals=len(gaps), unlabelled_ns=sum(gaps))
+    hits = dict.fromkeys(MODELS, 0)
+    paired = dict.fromkeys(MODELS, 0)
+    for (old_start,_,prev),(start,stop,q) in zip(spans,spans[1:]):
+        if prev is None or q is None:
+            continue
+        stats['changes'] += 1
+        prior = (start-1)//CUT
+        available = prior*CUT > old_start
+        stats['no_prior_cut'] += int(not available)
+        first = start//CUT+1
+        final = min((stop-1)//CUT,(start+250_000_000)//CUT)
+        if first > final:
+            stats['without_opportunity'] += 1
+            continue
+        stats['eligible_pairs'] += int(available)
+        for name in MODELS:
+            hit = any(calls[i-1][name]==q for i in range(first,final+1))
+            hits[name] += int(hit)
+            paired[name] += int(hit and available and calls[prior-1][name]==prev)
+    return dict(**stats, hits_by_cut_250ms=hits, paired_hits_by_cut_250ms=paired)
+
+
 def review(plan_bytes, pin, results, sealed, labels, reference_pin):
     require(digest(plan_bytes)==pin and digest(results)==sealed and digest(labels)==reference_pin)
     plan,output = parse(plan_bytes),parse(results)
@@ -69,8 +106,9 @@ def review(plan_bytes, pin, results, sealed, labels, reference_pin):
     require(all(len(rows)==counts[key] for key,rows in answers.items()))
     total = {k:matrix() for k in MODELS}
     tasks = []
-    transitions = 0
-    hits = Counter({k:0 for k in MODELS})
+    totals = Counter()
+    hits = Counter()
+    paired = Counter()
     for scope,spans in refs.items():
         local = {k:matrix() for k in MODELS}
         unknown = 0
@@ -84,20 +122,16 @@ def review(plan_bytes, pin, results, sealed, labels, reference_pin):
             for k,call in row.items():
                 total[k][q][call] += 1
                 local[k][q][call] += 1
-        for (_,_,prev),(start,stop,q) in zip(spans,spans[1:]):
-            if prev is None or q is None or prev==q:
-                continue
-            transitions += 1
-            first = start//CUT+1
-            final = min((stop-1)//CUT,(start+250_000_000)//CUT)
-            for name in MODELS:
-                hits[name] += int(any(calls[i-1][name]==q for i in range(first,final+1)))
+        counts_i = transition_counts(spans, calls)
+        hits.update(counts_i['hits_by_cut_250ms'])
+        paired.update(counts_i['paired_hits_by_cut_250ms'])
+        totals.update({k:v for k,v in counts_i.items() if isinstance(v, int)})
         tasks.append(dict(session=scope[0],task=scope[1],unlabelled=unknown,
-                          results={k:stats(cm) for k,cm in local.items()}))
+                          results={k:stats(cm) for k,cm in local.items()}, **counts_i))
     return dict(version='blind-diagnostic/1',plan_sha256=pin,results_sha256=sealed,
                 reference_sha256=reference_pin,timing='window boundary only',tasks=tasks,
                 windows=sum(counts.values()), unlabelled=sum(t['unlabelled'] for t in tasks),
-                changes=transitions,hits_by_cut_250ms=hits,
+                hits_by_cut_250ms=hits,paired_hits_by_cut_250ms=paired,**totals,
                 results={k:stats(cm) for k,cm in total.items()})
 
 
