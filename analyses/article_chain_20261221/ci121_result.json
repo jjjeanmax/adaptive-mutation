@@ -1,0 +1,54 @@
+{
+  "cohort_started_at_utc_day": "2023-02-01",
+  "endpoint": "https://play.clickhouse.com/",
+  "jobs": {
+    "both": 12090,
+    "completion_before_end": 0,
+    "completion_minus_end_ge2s": 12027,
+    "completion_only": 9192,
+    "eligible": 12090,
+    "ends_after_day": 243,
+    "in_order": 12040,
+    "keys": 21561,
+    "late_ge2s_in_order": 76,
+    "late_ge2s_reversed": 44,
+    "late_ge2s_same_second": 6,
+    "neither": 232,
+    "progress_after_end": 238,
+    "progress_at_end": 288,
+    "progress_before_end": 11564,
+    "progress_before_start": 0,
+    "progress_minus_start_ge2s": 11267,
+    "progress_only": 47,
+    "repeated_completion": 8,
+    "repeated_progress": 0,
+    "reversed": 44,
+    "reversed_ge2s": 44,
+    "same_second": 6
+  },
+  "query_sha256": [
+    "e3761dd96e01ea5244c52b3330e730d2fd70a99982299b270f4921ca4d2e08bf",
+    "9e37ef00007620d852173ad200d106b14d63a1a120167459f21d88d0842cfff3"
+  ],
+  "replay": {
+    "eligible_job_attempts": 12090,
+    "excluded_job_attempts": 9471,
+    "late_progress_before_completion_notice": 76,
+    "progress_recorded_ge2s_after_end": 126,
+    "wrong_final_if_completion_is_terminal": 0,
+    "wrong_final_if_last_record_wins_max": 50,
+    "wrong_final_if_last_record_wins_min": 44
+  },
+  "rows": {
+    "completed": 21290,
+    "ids": 21561,
+    "in_progress": 12137,
+    "keys": 21561,
+    "queued": 12451,
+    "rows": 45879,
+    "statuses": 4,
+    "waiting": 1
+  },
+  "scope": "CI only. Compare final states after both records by updated_at, not actual delivery. Ties in recorded seconds are unordered. No incident or autonomy labels. Two-second comparisons refer to stored timestamps, without clock calibration.",
+  "source": "https://clickhouse.com/blog/monitor-github-action-workflow-job-queues"
+}
