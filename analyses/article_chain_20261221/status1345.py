@@ -3,9 +3,11 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 
 HERE = Path(__file__).resolve().parent
 SIZES = dict(contrast26=480, ledger48=800, disagreement48=800, approval49=800, reservation=400)
+PILOTS = {'pilot1': 'measured', 'pilot2': 'contrast/observed'}
 LIMIT = 3_000_000_000
 
 
@@ -24,7 +26,9 @@ def key(row):
 
 
 def recount(name):
-    folder = HERE / 'closed_loop' / name / 'observed'
+    pilot = name in PILOTS
+    expected = 80 if pilot else SIZES[name]
+    folder = HERE / 'closed_loop' / (PILOTS[name] if pilot else name + '/observed')
     manifest = json.loads((folder / 'index.json').read_bytes())
 
     def read(stem):
@@ -36,7 +40,7 @@ def recount(name):
     service, receipts, starts, arrivals = {}, {}, {}, {}
     for r in read('service'):
         if r['kind'] == 'step':
-            row = r['answer']['row']
+            row = r['answer'] if pilot else r['answer']['row']
             put(service, (key(r), row['slot']), row)
     for r in read('recorder'):
         if r.get('kind') == 'receipt':
@@ -51,7 +55,7 @@ def recount(name):
             check(call['sent'] <= call['arrived'])
             put(arrivals, slot, call['arrived'])
     check(arrivals.keys() == receipts.keys() == service.keys())
-    check(len(arrivals) == 4 * len(starts) == 8 * SIZES[name])
+    check(len(arrivals) == 4 * len(starts) == 8 * expected)
     blocks, ages = defaultdict(dict), {}
     for r in read('truth'):
         if set(r) == {'seed'}:
@@ -65,12 +69,12 @@ def recount(name):
         put(ages, task, age)
         answers = [receipts[k]['answer'] for k in steps]
         counts = [v['count'] for v in answers]
-        check(counts == sorted(counts) and counts[-1] in (2, 3))
+        check(counts == sorted(counts) and counts[-1] in ((0, 2, 3) if name=='pilot1' else (2, 3)))
         check(all((v['count'] == 3) is v['complete'] for v in answers))
-        group = (r['policy'], r['block'], r['case'], r.get('link'))
+        group = (r['policy'], r['block'], None if pilot else r['case'], r.get('link'))
         check(type(r['extra']) is bool)
         put(blocks[group], r['extra'], counts[-1])
-    check(ages.keys() == starts.keys() and len(blocks) == SIZES[name])
+    check(ages.keys() == starts.keys() and len(blocks) == expected)
     policies = defaultdict(Counter)
     for (policy, *_), pair in blocks.items():
         check(set(pair) == {False, True})
@@ -80,7 +84,15 @@ def recount(name):
 
 
 if __name__ == '__main__':
+    check(sys.argv[1:] in ([], ['--include-pilots']))
     report = {name: recount(name) for name in SIZES}
     totals = sum((r['counts'] for r in report.values()), Counter())
     check(totals == {'33': 2718, '32': 418, '23': 132, '22': 12})
+    if sys.argv[1:]:
+        for name in PILOTS:
+            report[name] = recount(name)
+            totals.update(report[name]['counts'])
+        check(report['pilot1']['counts'] == {'33':47, '32':13, '30':3, '23':2, '22':14, '00':1})
+        check(report['pilot2']['counts'] == {'33':57, '32':23})
+        check(sum(totals.values()) == 3440 and sum(n for k,n in totals.items() if k[1]!='3') == 484)
     print(json.dumps(dict(series=report, totals=totals), indent=2, sort_keys=True))
