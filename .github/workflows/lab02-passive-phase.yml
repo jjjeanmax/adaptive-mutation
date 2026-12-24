@@ -20,6 +20,8 @@ on:
       - "analyses/article_chain_20261221/*100.py"
       - "analyses/article_chain_20261221/*101.py"
       - "analyses/article_chain_20261221/*102.py"
+      - "analyses/article_chain_20261221/*103.py"
+      - "analyses/article_chain_20261221/*style_check.py"
       - "analyses/article_chain_20261221/*article_check.py"
       - "analyses/article_chain_20261221/pending102_result.json"
       - "analyses/article_chain_20261221/VOLUME98.md"
@@ -75,6 +77,7 @@ jobs:
           python -B -m unittest -v test_duration101
           python -B -m unittest -v test_pending102 test_pair102
           python -B -m unittest -v test_monitor102 test_article_check
+          python -B -m unittest -v test_opportunity103 test_risk103 test_style_check
           python -B verify_manifest87.py
           python -B -c "import measure96 as m; m.setup()"
           python -I -B check_passive92.py
