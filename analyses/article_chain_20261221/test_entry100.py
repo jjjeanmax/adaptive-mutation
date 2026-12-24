@@ -1,0 +1,116 @@
+"""Passive two-task replay and exact timing controls. No incident labels here."""
+from itertools import product
+from pathlib import Path
+import sys
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import live100
+import choice100
+import why100
+import score100
+from phase_entry import Entry, MODES
+from test_live98 import row
+
+
+def consume(log,mode):
+    state = Entry(mode)
+    replies = []
+    for i,raw in enumerate(log):
+        result = state.update(('s','a'),i+4,raw[3],raw[4],final=i==len(log)-1)
+        if result.value is not None:
+            replies.append((i,result.value))
+    return replies
+
+
+class EntryTest(unittest.TestCase):
+    def test_prefix_replay(self):
+        for m in MODES:
+            for h in ([],[4,3,6,0],[6,0,3,4],[4,4,0,4]):
+                for c in product(range(7),repeat=3):
+                    for onset in range(7):
+                        log = [[0,0,0,q,onset] for q in (*h,*c)]
+                        end = len(h)
+                        expected = choice100.choose(log,end,m)
+                        self.assertEqual(consume(log,m)[-1],expected)
+                        if m=='entry34':
+                            off,q = why100.choose(log,end,m)
+                            self.assertEqual(expected,(off+end,q))
+
+    def test_no_future_information(self):
+        log = [[0,0,0,q,z] for q,z in [(3,6),(3,3),(4,4),(4,6),(4,4),(5,5),(5,6)]]
+        for rule in choice100.RULES:
+            for i in (0,4):
+                j,q = choice100.choose(log,i,rule)
+                self.assertEqual(choice100.choose(log[:j+1],i,rule),(j,q))
+
+    def test_interleaved_and_drop(self):
+        s = Entry()
+        a,b = ('s','a'),('s','b')
+        for t in range(4,8):
+            s.update(a,t,4,4)
+            s.update(b,t,3,3)
+        self.assertIsNone(s.update(a,8,4,4).value)
+        self.assertEqual(s.update(b,8,4,4).value,4)
+        self.assertEqual(s.update(a,9,4,4,available=False).value,6)
+        self.assertIsNone(s.update(b,9,4,4,available=False).request)
+        for t in (10,11,12):
+            self.assertEqual(s.update(a,t,4,4,final=t==12).value,4 if t==12 else None)
+        s.update(b,10,6,6,final=True)
+        self.assertFalse(s.active)
+
+    def test_invalid_is_atomic(self):
+        s = Entry()
+        for key,tick,c in [(('s','a'),4,True),(('s','a'),4,7),(('s',''),4,1),(('s','a'),5,0)]:
+            with self.assertRaises(ValueError):
+                s.update(key,tick,c,1)
+        self.assertFalse(s.active)
+
+    def test_missing_and_pending(self):
+        for losses in product([True,False],repeat=8):
+            s = Entry()
+            output = []
+            for t,drop in enumerate(losses,4):
+                a = s.update(('s','a'),t,4,6,available=not drop,final=t==11)
+                if a.value is not None:
+                    output.append(a.request)
+                    if drop:
+                        self.assertEqual(a.value,6)
+            self.assertEqual(output,[4,8])
+            self.assertFalse(s.active)
+
+    def test_receiver_boundary(self):
+        step = live100.STEP
+        a = dict(session='s'*12,task='t'*12,kind='decision',decision=True,
+                 final=False,tick=4,cut_ns=4*step,source_status='observed',
+                 current=4,interval=4,possible=[4],request_ns=4*step,
+                 deadline_ns=9*step,reason='immediate')
+        for delta,final,q in [(0,False,[4]),(1,False,list(range(6))),(0,True,list(range(6)))]:
+            ack = live100.Receiver().update(dict(a,final=final),9*step+delta)
+            self.assertEqual(ack['possible'],q)
+        with self.assertRaises(ValueError):
+            live100.Receiver().update(dict(a,interval=6),4*step+1)
+
+    def test_real_model_missing_source(self):
+        s = live100.Stream()
+        result = s.update(row(4,missing='auth'))
+        self.assertTrue(result['decision'])
+        self.assertEqual(result['possible'],list(range(6)))
+        for i in range(5,10):
+            s.update(row(i,traffic=True,final=i==9))
+        self.assertFalse(s.policy.active)
+        with self.assertRaises(ValueError):
+            s.update(row(4))
+
+    def test_transition_start(self):
+        cut = score100.START
+        at = [i*cut+1 for i in range(1,121)]
+        ts = [0,cut+10,2*cut+100]
+        qs = [3,4,5]
+        base,c = score100.transitions(ts,qs,[3,4,5]+[6]*117,at)
+        self.assertEqual(c['q34']['paired'],1)
+        self.assertEqual(c['q45']['paired'],1)
+        at[1] = ts[-1]
+        _,later = score100.transitions(ts,qs,[3,4,5]+[6]*117,at,base)
+        self.assertEqual(later['q34']['lost_hit'],1)
+        self.assertEqual(later['q45']['lost_paired'],1)
+        self.assertEqual(later['q45']['hit'],1)
