@@ -71,6 +71,18 @@ class Observation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Guard([KEY],SOURCES,POLICY,source,7)
 
+    def test_snapshot_routed_to_neighbour(self):
+        cohort = guard()
+        event = snapshot(key=OTHER)
+        ((key, item),) = cohort.events([(9, json.dumps(event))])
+        self.assertEqual(key, OTHER)
+        self.assertEqual(item.body, binding_fields(OTHER))
+        self.assertNotIn('demo-A', repr(item))
+        row, = cohort.cut(10, [KEY], [(KEY, item)])
+        self.veto(row, 'invalid_registration')
+        self.assertFalse(cohort.pending)
+        self.assertFalse(cohort.seen)
+
     def test_time(self):
         self.veto(evaluate(snapshot('ok'),age=2),'outdated_proposal')
         s = snapshot('ok')

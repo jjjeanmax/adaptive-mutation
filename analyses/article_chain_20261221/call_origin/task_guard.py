@@ -33,6 +33,12 @@ class Snapshot:
     link: tuple
     commitment: bytes
     flags: tuple
+    task_key: tuple
+
+    @property
+    def body(self):
+        """Only routing evidence survives parsing. Discard the proposal and reads."""
+        return {'binding': list(self.task_key[:5]), 'task_id': self.task_key[5]}
 
 
 def call(obj):
@@ -78,7 +84,8 @@ def snapshot(event, at):
     require(len(raw) <= 65536, 'oversize snapshot')
     return Snapshot(at, event['evidence_id'], b['asof_ns'],
                     (b['operation_id'], b['operation_version']),
-                    (b['root'], b['process'], b['tx']), sha256(raw).digest(), classify(b))
+                    (b['root'], b['process'], b['tx']), sha256(raw).digest(), classify(b),
+                    d.binding(b, task_bound=True))
 
 
 class Guard(d.DelegatedCohort):
@@ -94,7 +101,8 @@ class Guard(d.DelegatedCohort):
         for arrived,line in batch:
             event = d.envelope(line, self.enrolled | {self.monitor})
             if event['source_id'] == self.monitor:
-                yield d.binding(event['body'], task_bound=True), snapshot(event,arrived)
+                item = snapshot(event, arrived)
+                yield item.task_key, item
             else:
                 yield from super().events([(arrived,line)])
 
