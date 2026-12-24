@@ -1,6 +1,7 @@
 import unittest
 
 from matched93 import keys, compare
+from corrections93 import mistakes
 
 
 def event(a,b,key):
@@ -9,6 +10,19 @@ def event(a,b,key):
 
 
 class Pairs(unittest.TestCase):
+    def test_correction_vs_masking_and_right_edge(self):
+        record = {'a':('nominal',[0,200000000],[0,2])}
+        log = [[1,6,6,6] for _ in range(477)]
+        log[4] = [1,0,2,6]
+        log[8] = [1,0,2,2]
+        log[-1] = [1,0,2,2]
+        out = mistakes(record,{'a':log})
+        self.assertEqual(out['density']['totals']['corrected'],2)
+        self.assertEqual(out['density']['intervals'],1)
+        self.assertEqual(out['density']['totals']['repeated_first200'],1)
+        c = out['recurrence']['totals']
+        self.assertEqual((c['corrected'],c['late'],c['unknown']),(1,1,1))
+
     def test_strict_cut_and_transition(self):
         a,b = event(.01,.19,'old'),event(.12,.13,'x')
         self.assertIsNone(keys([a,b],[0,100000000],'clean')[0])
