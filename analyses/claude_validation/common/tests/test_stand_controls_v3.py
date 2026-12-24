@@ -3056,5 +3056,59 @@ class Prefix40(_StoredV33):
         self.assertEqual((row["status"], row["reason_codes"]), ("block_not_closed", ["block_not_closed"]))
 
 
+class Prefix46(_StoredV33):
+    """Codex message 46: the coordinator's own open records are checked with or without the recipient's boundary.
+
+    In the stored run C2 has no confirmed recipient boundary, so the comparison of each open confirmation with the
+    recipient's open record is not checked in the prefix of C3. The coordinator's own checks still apply: open_sent
+    and open_confirmed must both exist, and the line sent must equal its declaration, whether or not the
+    confirmation exists. Two available records that disagree are a failure, not an unavailable part."""
+
+    def change(self, sent_task, omit=None, wrong_digest=False):
+        logs = self.copy()
+        co = logs["coordinator.jsonl"]
+        if omit is not None:
+            co.remove(next(r for r in co if r["event"] == omit and r["task"] == sent_task))
+        if wrong_digest:
+            next(r for r in co if r["event"] == "open_sent" and r["task"] == sent_task)["message_sha256"] = "a" * 64
+        for n, r in enumerate(co, 1):
+            r["seq"] = n
+        return E.evaluate_journals(logs)
+
+    def c2_opens(self):
+        co = self.logs["coordinator.jsonl"]
+        tasks = [r["task"] for r in co if r["event"] == "open_sent" and r["block"] == self.block_of["C2"]]
+        self.assertEqual(len(tasks), 2)
+        return tasks
+
+    def test_original_run_is_unchanged(self):
+        res = E.evaluate_journals(self.copy())
+        c3 = self.rows(res)["C3"]
+        self.assertTrue(res["integrity"]["accepted"])
+        self.assertEqual((c3["pair_outcome_prefix"], c3["failure_kinds"]), ("success", []))
+        kinds = sorted(r["kind"] for r in c3["links_not_checked_without_boundary"])
+        self.assertEqual(kinds, ["acknowledgement"] * 13 + ["open_confirmation"] * 2)
+
+    def test_six_cases_of_check_links_and_the_digest_alone(self):
+        details = {(None, True): "open line sent differs from the declared open line",
+                   ("open_sent", False): "open_sent missing", ("open_confirmed", False): "open_confirmed missing",
+                   ("open_confirmed", True): "open line sent differs from the declared open line; open_confirmed missing"}
+        for task in self.c2_opens():
+            for (omit, wrong), detail in details.items():
+                res = self.change(task, omit, wrong)
+                rows = self.rows(res)
+                fails = [f for f in res["integrity"]["failures"] if f["kind"] == "open_confirmation"]
+                self.assertEqual(sorted({f["kind"] for f in res["integrity"]["failures"]}), ["open_confirmation"])
+                self.assertEqual([f["detail"] for f in fails], [detail], (task, omit, wrong))
+                self.assertEqual(rows["C2"]["known_links"]["failure_kinds"], ["open_confirmation"], (task, omit, wrong))
+                self.assertEqual((rows["C3"]["failure_kinds"], rows["C3"]["pair_outcome_prefix"]),
+                                 (["open_confirmation"], "unknown"), (task, omit, wrong))
+
+    def test_unopened_tasks_of_later_blocks_are_not_failures(self):
+        rows = self.rows(E.evaluate_journals(self.copy()))
+        for c in ("C1", "C3", "C4", "C5", "C6"):
+            self.assertNotIn("open_confirmation", rows[c]["failure_kinds"], c)
+
+
 if __name__ == "__main__":
     unittest.main()

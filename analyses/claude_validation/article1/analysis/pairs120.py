@@ -238,7 +238,7 @@ def _ms(ns) -> str:
 
 def _spread_text(s: dict) -> str:
     if not s["n"]:
-        return "0"
+        return "n = 0"
     return "%d: %.3f / %.3f / %.3f" % (s["n"], s["min_ms"], s["median_ms"], s["max_ms"])
 
 

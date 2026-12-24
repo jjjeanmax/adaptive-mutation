@@ -1278,14 +1278,21 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
     for k in declared:
         o, sent, conf = opens.get(k), coord.get(("open_sent", k)), coord.get(("open_confirmed", k))
         problems, open_unknown = [], False
-        if sent is None or conf is None:
-            problems.append("open_sent or open_confirmed missing")
+        # The coordinator's own records are always known: their checks apply in every prefix (Codex messages 40
+        # and 46). The line sent is compared with its declaration whenever open_sent exists, with or without a
+        # confirmation: two available records that disagree are a failure, not an unavailable part.
+        if sent is not None and sent["message_sha256"] != declared[k]["open_message_sha256"]:
+            problems.append("open line sent differs from the declared open line")
+        if sent is None and conf is None:
+            problems.append("open_sent and open_confirmed missing")
+        elif sent is None:
+            problems.append("open_sent missing")
+        elif conf is None:
+            # a cut coordinator journal reaches block_end of its block, and open_confirmed precedes block_end
+            problems.append("open_confirmed missing")
         else:
-            # the coordinator's own records are always known: their checks apply in every prefix (Codex message 40)
             if sent["seq"] > conf["seq"]:
                 problems.append("open_confirmed before open_sent")
-            if sent["message_sha256"] != declared[k]["open_message_sha256"]:
-                problems.append("open line sent differs from the declared open line")
             if o is None and not known(conf.get("recipient_clock_id"), k[1], "open_confirmation",
                                        "recipient open record", _eid(conf)):
                 open_unknown = True  # prefix: only the comparison with the recipient's open record is not checked
@@ -1298,9 +1305,11 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                 problems.append("open confirmation differs from the recipient's open record "
                                 f"(confirmed clock {conf['recipient_clock_id']}, open_mono_ns {conf['open_mono_ns']}; "
                                 f"record {o['clock_id']}, mono_ns {o['mono_ns']})")
-        if problems and (o is not None or conf is not None):
+        # a task with neither open_sent nor open_confirmed nor a recipient open was not opened in the records at
+        # hand (a later block of a prefix, or a block that never ran); other checks judge such blocks
+        if problems and (o is not None or conf is not None or sent is not None):
             fnd.add(o["clock_id"] if o is not None else None, "open_confirmation", "; ".join(problems),
-                    _eid(conf) if conf is not None else None)
+                    _eid(conf) if conf is not None else (_eid(sent) if sent is not None else None))
         open_ok[k] = not problems and not open_unknown
 
     # 3. meter journals
