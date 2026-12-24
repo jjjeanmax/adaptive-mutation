@@ -131,6 +131,12 @@ def main():
     print('verified', len(data), 'streams,', len(pairs), 'client comparisons')
     for key in sorted(groups):
         print(*key, dict(groups[key]))
+    # Post hoc, compare streams in the very same run and keep ties.
+    for method in sorted({key[0] for key in groups}):
+        diff = [losses[b, method, 'legit', 'switch'] - losses[b, method, 'probe', 'switch']
+                for b in range(1, 31)]
+        print(method, 'more/equal/fewer missed by legit', sum(d > 0 for d in diff),
+              diff.count(0), sum(d < 0 for d in diff))
 
 
 if __name__ == '__main__':
