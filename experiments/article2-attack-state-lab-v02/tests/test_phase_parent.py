@@ -4,7 +4,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from phase_parent import (ALL, Transfer, Invocation, Link, train, attribute, phase_candidates)
+from phase_parent import (ALL, Transfer, Invocation, Link, train, attribute, phase_candidates,
+                          contradictions, screen)
 
 
 class Parent(unittest.TestCase):
@@ -44,3 +45,16 @@ class Parent(unittest.TestCase):
         for changed in (None, self.link._replace(parent='r'),self.link._replace(kind='FOLLOWS_FROM')):
             self.assertFalse(train(examples+[(self.link,changed)], True))
         self.assertIsNone(attribute(self.link._replace(parent='c')).parent)
+
+    def test_comparison_only(self):
+        alt = self.link._replace(caller=('a','x'))
+        pairs = [(self.link,self.link),(alt,alt._replace(kind='FOLLOWS_FROM'))]
+        pairs_only = contradictions(pairs,True)
+        self.assertEqual(screen(self.link,pairs_only,True).reason,'seen')
+        self.assertIsNone(screen(alt,pairs_only,True).parent)
+        self.assertIsNone(screen(self.link,contradictions(pairs,False),False).parent)
+        novel = self.link._replace(receiver=('new','op'))
+        self.assertEqual(screen(novel,pairs_only,True).reason,'unseen')
+        # A diagnostic veto list must not authorize online use.
+        bad = dict(self.args,permitted=pairs_only)
+        self.assertEqual(phase_candidates(ALL,(5,),**bad),ALL)

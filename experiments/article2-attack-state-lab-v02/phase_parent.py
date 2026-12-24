@@ -60,6 +60,28 @@ def attribute(link, permitted=None, both=False):
     return Choice(link.parent, 'candidate')
 
 
+def contradictions(pairs, both):
+    """Offline diagnostic only. Unseen links lack any independent confirmation."""
+    seen, disputed = set(), set()
+    for link, corrected in pairs:
+        if valid_link(link) and link.kind == 'CHILD_OF':
+            key = signature(link, both)
+            seen.add(key)
+            if not valid_link(corrected) or link != corrected:
+                disputed.add(key)
+    return frozenset(seen), frozenset(disputed)
+
+
+def screen(link, registry, both):
+    direct = attribute(link)
+    if direct.parent is None:
+        return direct
+    key = signature(link, both)
+    if key in registry[1]:
+        return Choice(None, 'disputed')
+    return Choice(link.parent, 'seen' if key in registry[0] else 'unseen')
+
+
 class Transfer(NamedTuple):
     owner: Invocation
     trace: str

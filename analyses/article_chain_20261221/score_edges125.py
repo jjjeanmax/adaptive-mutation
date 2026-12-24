@@ -59,7 +59,7 @@ def finalize(counts):
                           and 20*rule['correct'] >= 19*base['correct'])
 
 
-def evaluate(traces, filters):
+def evaluate(traces, filters, predictor=predict):
     totals = dict(traces=0, test=0, spans=0, eligible=0, actual_sync=0, actual_async=0,
                   earlier=0, parent_ties=0, later=0, repeated=0, overlap=0)
     groups = {name:group() for name in ('all','repeated','overlap')}
@@ -71,7 +71,7 @@ def evaluate(traces, filters):
             continue
         totals['traces'] += 1
         totals['spans'] += len(trace['spans'])
-        decisions, _ = predict(trace, filters)
+        decisions, _ = predictor(trace, filters)
         targets, lost = edges(trace, initial=False)
         reasons.update(lost)
         outside.update(n for cid in decisions.keys()-targets.keys()
