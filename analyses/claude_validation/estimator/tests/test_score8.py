@@ -4,7 +4,9 @@ Run from analyses/claude_validation/estimator:
 
     python -X utf8 -B -m unittest tests.test_score8 -v
 
-The 70 own tests of score8 run on the 19 stored examples (standard library only).  The strict report of
+The 70 own tests of score8 run on the 19 stored examples (standard library only); test_stream63.py (43 tests)
+checks the stream reconciliation of message 63 and test_rule65.py (2 tests) the rule of message 65 for a block
+without log whose windows have receipts.  The strict report of
 Codex (group_check87.py of revision 13dc0c2) is rerun on a copy of the score8 directory in a temporary
 directory from a private copy of the 35 files of manifest87.json taken with git; it is skipped with a
 message when git cannot read this checkout or the commits 13dc0c2 and 02772090 are absent.  A skip is not a
@@ -52,6 +54,13 @@ class Score8(unittest.TestCase):
         out = (r.stdout + r.stderr).decode("utf-8", "replace")
         self.assertEqual(r.returncode, 0, out[-3000:])
         self.assertIn("Ran 43 tests", out)
+
+    def test_rule_of_message_65(self):
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-B", str(S / "test_rule65.py")], capture_output=True,
+                           timeout=1800, cwd=str(S))
+        out = (r.stdout + r.stderr).decode("utf-8", "replace")
+        self.assertEqual(r.returncode, 0, out[-3000:])
+        self.assertIn("Ran 2 tests", out)
 
     def test_strict_report_is_reproduced(self):
         root, reason = repository()
