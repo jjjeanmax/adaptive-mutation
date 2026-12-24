@@ -1,0 +1,990 @@
+{
+ "version": "score8/1",
+ "schedule": {
+  "registered": 1,
+  "used": 0,
+  "shortage": [
+   [
+    [
+     "u1",
+     1
+    ],
+    [
+     "u1",
+     5
+    ],
+    [
+     "u2",
+     1
+    ],
+    [
+     "u2",
+     2
+    ],
+    [
+     "u2",
+     3
+    ],
+    [
+     "u2",
+     4
+    ],
+    [
+     "u2",
+     5
+    ]
+   ]
+  ],
+  "unopened": []
+ },
+ "receipts": {
+  "lines": 47,
+  "clock_records": 94,
+  "undelivered": {
+   "ordered": 0,
+   "background": 0
+  },
+  "mismatched": [],
+  "integrity": []
+ },
+ "whole_null": [],
+ "closures": [
+  {
+   "session": "sessb1000000",
+   "task": "taska0000000",
+   "t_close_ns": 2150000000,
+   "boundary": "transition",
+   "partial_window": 11,
+   "tail": [
+    12,
+    14
+   ],
+   "partial_label": 0,
+   "partial_denominator": "q0/closure_partial"
+  },
+  {
+   "session": "sessb1000000",
+   "task": "taskb0000000",
+   "t_close_ns": 500000000,
+   "boundary": "inside_null",
+   "partial_window": 3,
+   "tail": [
+    4,
+    6
+   ],
+   "partial_label": null,
+   "partial_denominator": "null/gaps"
+  },
+  {
+   "session": "sessb2000000",
+   "task": "taskr0000000",
+   "t_close_ns": 4700000000,
+   "boundary": "merged",
+   "partial_window": 24,
+   "tail": [
+    25,
+    27
+   ],
+   "partial_label": 0,
+   "partial_denominator": "q0/routine"
+  }
+ ],
+ "transitions": [
+  {
+   "session": "sessb1000000",
+   "task": "taska0000000",
+   "t_change_ns": 150000000,
+   "from": 0,
+   "to": 2,
+   "closure": false,
+   "obs_lag_ns": 10000000,
+   "models": {
+    "ordered": {
+     "first_possible_ns": 69998000,
+     "first_guaranteed_ns": 70002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      59998000,
+      60002000
+     ]
+    },
+    "background": {
+     "first_possible_ns": 69998000,
+     "first_guaranteed_ns": 70002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      59998000,
+      60002000
+     ]
+    }
+   }
+  },
+  {
+   "session": "sessb1000000",
+   "task": "taska0000000",
+   "t_change_ns": 450000000,
+   "from": 2,
+   "to": 4,
+   "closure": false,
+   "obs_lag_ns": 10000000,
+   "models": {
+    "ordered": {
+     "first_possible_ns": 169998000,
+     "first_guaranteed_ns": 170002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      159998000,
+      160002000
+     ]
+    },
+    "background": {
+     "first_possible_ns": 169998000,
+     "first_guaranteed_ns": 170002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      159998000,
+      160002000
+     ]
+    }
+   }
+  },
+  {
+   "session": "sessb1000000",
+   "task": "taska0000000",
+   "t_change_ns": 1500000000,
+   "from": 2,
+   "to": 3,
+   "closure": false,
+   "obs_lag_ns": 10000000,
+   "models": {
+    "ordered": {
+     "first_possible_ns": 119998000,
+     "first_guaranteed_ns": 120002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      109998000,
+      110002000
+     ]
+    },
+    "background": {
+     "first_possible_ns": 119998000,
+     "first_guaranteed_ns": 120002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      109998000,
+      110002000
+     ]
+    }
+   }
+  },
+  {
+   "session": "sessb1000000",
+   "task": "taska0000000",
+   "t_change_ns": 2150000000,
+   "from": 3,
+   "to": 0,
+   "closure": true,
+   "obs_lag_ns": null,
+   "models": {
+    "ordered": {
+     "first_possible_ns": 69998000,
+     "first_guaranteed_ns": 70002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      null,
+      null
+     ]
+    },
+    "background": {
+     "first_possible_ns": null,
+     "first_guaranteed_ns": null,
+     "status": "no_match",
+     "obs_to_receipt_ns": [
+      null,
+      null
+     ]
+    }
+   }
+  }
+ ],
+ "conditions": {
+  "u1": {
+   "tasks": {
+    "incident": {
+     "total": 1,
+     "unverified": 0,
+     "whole_null": 0,
+     "both": 0,
+     "limit_exceeded": false,
+     "not_opened": 0
+    },
+    "routine": {
+     "total": 1,
+     "unverified": 0,
+     "whole_null": 0,
+     "both": 0,
+     "limit_exceeded": false,
+     "not_opened": 0
+    }
+   },
+   "open": [],
+   "q0_parts": {
+    "routine": 1,
+    "incident_start": 0,
+    "closure_partial": 1,
+    "incident_other": 0,
+    "tail": 3
+   },
+   "gaps": {
+    "null_windows": 6,
+    "tail_null_windows": 3,
+    "by_reason": {
+     "З6": 2,
+     "З12": 2,
+     "Ш3": 2
+    },
+    "intervals": [
+     {
+      "session": "sessb1000000",
+      "task": "taska0000000",
+      "start_ns": 700000000,
+      "stop_ns": 1100000000,
+      "reason": "З6",
+      "windows": 2,
+      "left": 4,
+      "right": 2
+     },
+     {
+      "session": "sessb1000000",
+      "task": "taska0000000",
+      "start_ns": 1250000000,
+      "stop_ns": 1290000000,
+      "reason": "5.4",
+      "windows": 0,
+      "left": 2,
+      "right": 2
+     },
+     {
+      "session": "sessb1000000",
+      "task": "taska0000000",
+      "start_ns": 1700000000,
+      "stop_ns": 2050000000,
+      "reason": "З12",
+      "windows": 2,
+      "left": 3,
+      "right": 3
+     },
+     {
+      "session": "sessb1000000",
+      "task": "taskb0000000",
+      "start_ns": 330000000,
+      "stop_ns": 1200000000,
+      "reason": "Ш3",
+      "windows": 2,
+      "left": 0,
+      "right": null
+     }
+    ],
+    "boundaries": 11,
+    "null_adjacent": 7,
+    "by_class": {
+     "0": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2
+    },
+    "boundaries_by_class": {
+     "0": {
+      "boundaries": 1,
+      "null_adjacent": 0
+     },
+     "2": {
+      "boundaries": 3,
+      "null_adjacent": 2
+     },
+     "3": {
+      "boundaries": 2,
+      "null_adjacent": 1
+     },
+     "4": {
+      "boundaries": 1,
+      "null_adjacent": 0
+     },
+     "null": {
+      "boundaries": 4,
+      "null_adjacent": 4
+     }
+    },
+    "null_adjacent_by_reason": {
+     "З6": 2,
+     "5.4": 2,
+     "З12": 2,
+     "Ш3": 1
+    }
+   },
+   "models": {
+    "ordered": {
+     "cells": {
+      "0": {
+       "n": 2,
+       "timely_lower": 2,
+       "timely_upper": 2,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 0,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 0,
+        "within": 0,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 4,
+        "timely_lower": 2,
+        "timely_upper": 2,
+        "excluded": 1,
+        "ambiguous": 1,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      },
+      "2": {
+       "n": 4,
+       "timely_lower": 3,
+       "timely_upper": 3,
+       "excluded": 0,
+       "ambiguous": 1,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "fail",
+       "tolerance": null,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 6,
+        "timely_lower": 3,
+        "timely_upper": 3,
+        "excluded": 0,
+        "ambiguous": 3,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": false,
+        "wrong_only": false
+       }
+      },
+      "3": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 0,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 3,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 2,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      },
+      "4": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 0,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 3,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 0,
+        "ambiguous": 2,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      }
+     },
+     "routine_blocks": null,
+     "strict": {
+      "classes": {
+       "0": {
+        "n": 5,
+        "timely_lower": 2,
+        "timely_upper": 2,
+        "excluded": 0,
+        "ambiguous": 3,
+        "status": "incomplete"
+       },
+       "2": {
+        "n": 4,
+        "timely_lower": 3,
+        "timely_upper": 3,
+        "excluded": 0,
+        "ambiguous": 1,
+        "status": "incomplete"
+       },
+       "3": {
+        "n": 1,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       },
+       "4": {
+        "n": 1,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       }
+      },
+      "incomplete": true,
+      "changes": 4,
+      "transition_lower": 4,
+      "transition_upper": 4
+     },
+     "diff": {
+      "tail": {
+       "0": {
+        "n": 3,
+        "timely_lower": 0,
+        "timely_upper": 0,
+        "excluded": 0,
+        "ambiguous": 3
+       }
+      },
+      "closure": {
+       "changes": 1,
+       "transition_lower": 1,
+       "transition_upper": 1
+      },
+      "status": {
+       "0": [
+        "incomplete",
+        "met_counts"
+       ],
+       "2": [
+        "incomplete",
+        "fail"
+       ],
+       "3": [
+        "incomplete",
+        "met_counts"
+       ],
+       "4": [
+        "incomplete",
+        "met_counts"
+       ]
+      }
+     }
+    },
+    "background": {
+     "cells": {
+      "0": {
+       "n": 2,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "excluded": 1,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "fail",
+       "tolerance": null,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 0,
+        "within": 0,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 4,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 3,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": false,
+        "wrong_only": false
+       }
+      },
+      "2": {
+       "n": 4,
+       "timely_lower": 4,
+       "timely_upper": 4,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 0,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 6,
+        "timely_lower": 4,
+        "timely_upper": 4,
+        "excluded": 2,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      },
+      "3": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 0,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 3,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 2,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      },
+      "4": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 0,
+       "conclusion": "open",
+       "open": [
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 3,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 2,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      }
+     },
+     "routine_blocks": null,
+     "strict": {
+      "classes": {
+       "0": {
+        "n": 5,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 4,
+        "ambiguous": 0,
+        "status": "incomplete"
+       },
+       "2": {
+        "n": 4,
+        "timely_lower": 4,
+        "timely_upper": 4,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       },
+       "3": {
+        "n": 1,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       },
+       "4": {
+        "n": 1,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       }
+      },
+      "incomplete": true,
+      "changes": 4,
+      "transition_lower": 3,
+      "transition_upper": 3
+     },
+     "diff": {
+      "tail": {
+       "0": {
+        "n": 3,
+        "timely_lower": 0,
+        "timely_upper": 0,
+        "excluded": 3,
+        "ambiguous": 0
+       }
+      },
+      "closure": {
+       "changes": 1,
+       "transition_lower": 0,
+       "transition_upper": 0
+      },
+      "status": {
+       "0": [
+        "incomplete",
+        "fail"
+       ],
+       "2": [
+        "incomplete",
+        "met_counts"
+       ],
+       "3": [
+        "incomplete",
+        "met_counts"
+       ],
+       "4": [
+        "incomplete",
+        "met_counts"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "u2": {
+   "tasks": {
+    "routine": {
+     "total": 1,
+     "unverified": 0,
+     "whole_null": 0,
+     "both": 0,
+     "limit_exceeded": false,
+     "not_opened": 0
+    }
+   },
+   "open": [],
+   "q0_parts": {
+    "routine": 22,
+    "incident_start": 0,
+    "closure_partial": 0,
+    "incident_other": 0,
+    "tail": 3
+   },
+   "gaps": {
+    "null_windows": 2,
+    "tail_null_windows": 0,
+    "by_reason": {
+     "5.4": 2
+    },
+    "intervals": [
+     {
+      "session": "sessb2000000",
+      "task": "taskr0000000",
+      "start_ns": 4100000000,
+      "stop_ns": 4500000000,
+      "reason": "5.4",
+      "windows": 2,
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "boundaries": 2,
+    "null_adjacent": 2,
+    "by_class": {
+     "0": 2
+    },
+    "boundaries_by_class": {
+     "0": {
+      "boundaries": 1,
+      "null_adjacent": 1
+     },
+     "null": {
+      "boundaries": 1,
+      "null_adjacent": 1
+     }
+    },
+    "null_adjacent_by_reason": {
+     "5.4": 2
+    }
+   },
+   "models": {
+    "ordered": {
+     "cells": {
+      "0": {
+       "n": 22,
+       "timely_lower": 22,
+       "timely_upper": 22,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 1,
+       "conclusion": "pass",
+       "open": [],
+       "transitions": {
+        "changes": 0,
+        "within": 0,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 24,
+        "timely_lower": 22,
+        "timely_upper": 22,
+        "excluded": 2,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "met_counts"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": false
+       }
+      }
+     },
+     "routine_blocks": {
+      "windows": 22,
+      "false_active": 0,
+      "timely_lower": 22,
+      "blocks": 1,
+      "blocks_false_active": 0
+     },
+     "strict": {
+      "classes": {
+       "0": {
+        "n": 25,
+        "timely_lower": 24,
+        "timely_upper": 24,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       }
+      },
+      "incomplete": true,
+      "changes": 0,
+      "transition_lower": 0,
+      "transition_upper": 0
+     },
+     "diff": {
+      "tail": {
+       "0": {
+        "n": 3,
+        "timely_lower": 2,
+        "timely_upper": 2,
+        "excluded": 0,
+        "ambiguous": 0
+       }
+      },
+      "closure": {
+       "changes": 0,
+       "transition_lower": 0,
+       "transition_upper": 0
+      },
+      "status": {
+       "0": [
+        "incomplete",
+        "met_counts"
+       ]
+      }
+     }
+    },
+    "background": {
+     "cells": {
+      "0": {
+       "n": 22,
+       "timely_lower": 22,
+       "timely_upper": 22,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "met_counts",
+       "tolerance": 1,
+       "conclusion": "pass",
+       "open": [],
+       "transitions": {
+        "changes": 0,
+        "within": 0,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 24,
+        "timely_lower": 22,
+        "timely_upper": 22,
+        "excluded": 2,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "met_counts"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": false
+       }
+      }
+     },
+     "routine_blocks": {
+      "windows": 22,
+      "false_active": 0,
+      "timely_lower": 22,
+      "blocks": 1,
+      "blocks_false_active": 0
+     },
+     "strict": {
+      "classes": {
+       "0": {
+        "n": 25,
+        "timely_lower": 24,
+        "timely_upper": 24,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       }
+      },
+      "incomplete": true,
+      "changes": 0,
+      "transition_lower": 0,
+      "transition_upper": 0
+     },
+     "diff": {
+      "tail": {
+       "0": {
+        "n": 3,
+        "timely_lower": 2,
+        "timely_upper": 2,
+        "excluded": 0,
+        "ambiguous": 0
+       }
+      },
+      "closure": {
+       "changes": 0,
+       "transition_lower": 0,
+       "transition_upper": 0
+      },
+      "status": {
+       "0": [
+        "incomplete",
+        "met_counts"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "version": "score8/1",
+ "schedule": {
+  "registered": 1,
+  "used": 0,
+  "shortage": [
+   [
+    [
+     "u1",
+     0
+    ],
+    [
+     "u1",
+     1
+    ],
+    [
+     "u1",
+     3
+    ],
+    [
+     "u1",
+     4
+    ],
+    [
+     "u1",
+     5
+    ]
+   ]
+  ],
+  "unopened": []
+ },
+ "receipts": {
+  "lines": 8,
+  "clock_records": 16,
+  "undelivered": {
+   "ordered": 0,
+   "background": 0
+  },
+  "mismatched": [],
+  "integrity": []
+ },
+ "whole_null": [],
+ "closures": [
+  {
+   "session": "sessb1000000",
+   "task": "taska0000000",
+   "t_close_ns": null,
+   "boundary": "missing",
+   "partial_window": null,
+   "tail": [
+    6,
+    8
+   ],
+   "partial_label": null,
+   "partial_denominator": null
+  }
+ ],
+ "transitions": [
+  {
+   "session": "sessb1000000",
+   "task": "taska0000000",
+   "t_change_ns": 150000000,
+   "from": 0,
+   "to": 2,
+   "closure": false,
+   "obs_lag_ns": 10000000,
+   "models": {
+    "ordered": {
+     "first_possible_ns": 69998000,
+     "first_guaranteed_ns": 70002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      59998000,
+      60002000
+     ]
+    },
+    "background": {
+     "first_possible_ns": 69998000,
+     "first_guaranteed_ns": 70002000,
+     "status": "within",
+     "obs_to_receipt_ns": [
+      59998000,
+      60002000
+     ]
+    }
+   }
+  }
+ ],
+ "conditions": {
+  "u1": {
+   "tasks": {
+    "incident": {
+     "total": 1,
+     "unverified": 0,
+     "whole_null": 0,
+     "both": 0,
+     "limit_exceeded": false,
+     "not_opened": 0
+    }
+   },
+   "open": [],
+   "q0_parts": {
+    "routine": 0,
+    "incident_start": 0,
+    "closure_partial": 0,
+    "incident_other": 0,
+    "tail": 0
+   },
+   "gaps": {
+    "null_windows": 2,
+    "tail_null_windows": 3,
+    "by_reason": {
+     "Ш7": 2
+    },
+    "intervals": [
+     {
+      "session": "sessb1000000",
+      "task": "taska0000000",
+      "start_ns": 620000000,
+      "stop_ns": 1600000000,
+      "reason": "Ш7",
+      "windows": 2,
+      "left": 2,
+      "right": null
+     }
+    ],
+    "boundaries": 2,
+    "null_adjacent": 1,
+    "by_class": {
+     "2": 2
+    },
+    "boundaries_by_class": {
+     "2": {
+      "boundaries": 1,
+      "null_adjacent": 0
+     },
+     "null": {
+      "boundaries": 1,
+      "null_adjacent": 1
+     }
+    },
+    "null_adjacent_by_reason": {
+     "Ш7": 1
+    }
+   },
+   "models": {
+    "ordered": {
+     "cells": {
+      "2": {
+       "n": 3,
+       "timely_lower": 2,
+       "timely_upper": 3,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "clock_uncertain",
+       "tolerance": null,
+       "conclusion": "open",
+       "open": [
+        "clock",
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 5,
+        "timely_lower": 2,
+        "timely_upper": 3,
+        "excluded": 1,
+        "ambiguous": 1,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      }
+     },
+     "routine_blocks": null,
+     "strict": {
+      "classes": {
+       "2": {
+        "n": 3,
+        "timely_lower": 2,
+        "timely_upper": 3,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       }
+      },
+      "incomplete": true,
+      "changes": 1,
+      "transition_lower": 1,
+      "transition_upper": 1
+     },
+     "diff": {
+      "tail": {},
+      "closure": {
+       "changes": 0,
+       "transition_lower": 0,
+       "transition_upper": 0
+      },
+      "status": {
+       "2": [
+        "incomplete",
+        "clock_uncertain"
+       ]
+      }
+     }
+    },
+    "background": {
+     "cells": {
+      "2": {
+       "n": 3,
+       "timely_lower": 2,
+       "timely_upper": 3,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 2,
+       "status": "clock_uncertain",
+       "tolerance": null,
+       "conclusion": "open",
+       "open": [
+        "clock",
+        "null_limit"
+       ],
+       "transitions": {
+        "changes": 1,
+        "within": 1,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 5,
+        "timely_lower": 2,
+        "timely_upper": 3,
+        "excluded": 2,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": true,
+        "wrong_only": true
+       }
+      }
+     },
+     "routine_blocks": null,
+     "strict": {
+      "classes": {
+       "2": {
+        "n": 3,
+        "timely_lower": 2,
+        "timely_upper": 3,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "incomplete"
+       }
+      },
+      "incomplete": true,
+      "changes": 1,
+      "transition_lower": 1,
+      "transition_upper": 1
+     },
+     "diff": {
+      "tail": {},
+      "closure": {
+       "changes": 0,
+       "transition_lower": 0,
+       "transition_upper": 0
+      },
+      "status": {
+       "2": [
+        "incomplete",
+        "clock_uncertain"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

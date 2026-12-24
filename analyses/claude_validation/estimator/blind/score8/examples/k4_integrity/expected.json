@@ -1,0 +1,288 @@
+{
+ "version": "score8/1",
+ "schedule": {
+  "registered": 1,
+  "used": 0,
+  "shortage": [
+   [
+    [
+     "u1",
+     1
+    ],
+    [
+     "u1",
+     2
+    ],
+    [
+     "u1",
+     3
+    ],
+    [
+     "u1",
+     4
+    ],
+    [
+     "u1",
+     5
+    ]
+   ]
+  ],
+  "unopened": []
+ },
+ "receipts": {
+  "lines": 9,
+  "clock_records": 8,
+  "undelivered": {
+   "ordered": 3,
+   "background": 3
+  },
+  "mismatched": [],
+  "integrity": [
+   {
+    "line": 1,
+    "session": "sessb1000000",
+    "task": "taskr0000000",
+    "window": 1,
+    "kind": "duplicate"
+   },
+   {
+    "line": 2,
+    "session": "sessb1000000",
+    "task": "taskr0000000",
+    "window": 1,
+    "kind": "duplicate"
+   },
+   {
+    "line": 3,
+    "session": "sessb1000000",
+    "task": "taskr0000000",
+    "window": 2,
+    "kind": "impossible_time"
+   },
+   {
+    "line": 4,
+    "session": "sessb1000000",
+    "task": "taskr0000000",
+    "window": 3,
+    "kind": "impossible_time"
+   },
+   {
+    "line": 9,
+    "session": "sessb1000000",
+    "task": "taskr0000000",
+    "window": 9,
+    "kind": "unknown_window"
+   }
+  ]
+ },
+ "whole_null": [],
+ "closures": [
+  {
+   "session": "sessb1000000",
+   "task": "taskr0000000",
+   "t_close_ns": 700000000,
+   "boundary": "merged",
+   "partial_window": 4,
+   "tail": [
+    5,
+    7
+   ],
+   "partial_label": 0,
+   "partial_denominator": "q0/routine"
+  }
+ ],
+ "transitions": [],
+ "conditions": {
+  "u1": {
+   "tasks": {
+    "routine": {
+     "total": 1,
+     "unverified": 0,
+     "whole_null": 0,
+     "both": 0,
+     "limit_exceeded": false,
+     "not_opened": 0
+    }
+   },
+   "open": [],
+   "q0_parts": {
+    "routine": 4,
+    "incident_start": 0,
+    "closure_partial": 0,
+    "incident_other": 0,
+    "tail": 3
+   },
+   "gaps": {
+    "null_windows": 0,
+    "tail_null_windows": 0,
+    "by_reason": {},
+    "intervals": [],
+    "boundaries": 0,
+    "null_adjacent": 0,
+    "by_class": {},
+    "boundaries_by_class": {},
+    "null_adjacent_by_reason": {}
+   },
+   "models": {
+    "ordered": {
+     "cells": {
+      "0": {
+       "n": 4,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 0,
+       "status": "fail",
+       "tolerance": null,
+       "conclusion": "open",
+       "open": [
+        "receipt_integrity"
+       ],
+       "transitions": {
+        "changes": 0,
+        "within": 0,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 4,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": false,
+        "wrong_only": false
+       }
+      }
+     },
+     "routine_blocks": {
+      "windows": 4,
+      "false_active": 0,
+      "timely_lower": 1,
+      "blocks": 1,
+      "blocks_false_active": 0
+     },
+     "strict": {
+      "classes": {
+       "0": {
+        "n": 7,
+        "timely_lower": 3,
+        "timely_upper": 3,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "fail"
+       }
+      },
+      "incomplete": false,
+      "changes": 0,
+      "transition_lower": 0,
+      "transition_upper": 0
+     },
+     "diff": {
+      "tail": {
+       "0": {
+        "n": 3,
+        "timely_lower": 2,
+        "timely_upper": 2,
+        "excluded": 0,
+        "ambiguous": 0
+       }
+      },
+      "closure": {
+       "changes": 0,
+       "transition_lower": 0,
+       "transition_upper": 0
+      },
+      "status": {}
+     }
+    },
+    "background": {
+     "cells": {
+      "0": {
+       "n": 4,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "excluded": 0,
+       "ambiguous": 0,
+       "blocks": 1,
+       "null_windows": 0,
+       "status": "fail",
+       "tolerance": null,
+       "conclusion": "open",
+       "open": [
+        "receipt_integrity"
+       ],
+       "transitions": {
+        "changes": 0,
+        "within": 0,
+        "late": 0,
+        "uncertain": 0,
+        "no_match": 0
+       },
+       "penalty": {
+        "n": 4,
+        "timely_lower": 1,
+        "timely_upper": 1,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "fail",
+        "status_wrong_only": "fail"
+       },
+       "sensitive": {
+        "unambiguous_excludes": false,
+        "wrong_only": false
+       }
+      }
+     },
+     "routine_blocks": {
+      "windows": 4,
+      "false_active": 0,
+      "timely_lower": 1,
+      "blocks": 1,
+      "blocks_false_active": 0
+     },
+     "strict": {
+      "classes": {
+       "0": {
+        "n": 7,
+        "timely_lower": 3,
+        "timely_upper": 3,
+        "excluded": 0,
+        "ambiguous": 0,
+        "status": "fail"
+       }
+      },
+      "incomplete": false,
+      "changes": 0,
+      "transition_lower": 0,
+      "transition_upper": 0
+     },
+     "diff": {
+      "tail": {
+       "0": {
+        "n": 3,
+        "timely_lower": 2,
+        "timely_upper": 2,
+        "excluded": 0,
+        "ambiguous": 0
+       }
+      },
+      "closure": {
+       "changes": 0,
+       "transition_lower": 0,
+       "transition_upper": 0
+      },
+      "status": {}
+     }
+    }
+   }
+  }
+ }
+}
