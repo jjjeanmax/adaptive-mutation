@@ -10,7 +10,9 @@ sent to the running meter, which calls the service's 'hello' itself).  Clients r
 coordinator's host and use the same path to the recipient as the coordinator's 'hello'.  Prints
 one JSON line (roles, clock_id, Python version, clock resolutions, round trip on this host's
 perf_counter, host label; no address) and exits 0 only if every check passed.  If a placement is
-given, every node must report the host label the placement declares for its role.
+given, every node must report the host label the placement declares for its role.  Version 3.4:
+each node's clock_source (boot id, clocksource) is printed, so the operator sees before a run which
+nodes share one kernel boot.
 """
 from __future__ import annotations
 
@@ -55,7 +57,9 @@ def main(argv=None) -> int:
                              "perf_resolution_ns": r["clocks"]["perf_counter"]["resolution_ns"],
                              "monotonic_resolution_ns": r["clocks"]["monotonic"]["resolution_ns"],
                              "monotonic_implementation": r["clocks"]["monotonic"]["implementation"],
-                             "host_label": r.get("host_label")})
+                             "host_label": r.get("host_label"),
+                             # version 3.4: the kernel boot and clock source the node reports (or null + reason)
+                             "clock_source": r.get("clock_source")})
                 item["ok"] = (r.get("role") == role and r.get("mode") == a.mode and r.get("format") == sc.FORMAT
                               and (placement is None or r.get("host_label") == placement[role]))
         except (SystemExit, OSError, ValueError, KeyError) as exc:

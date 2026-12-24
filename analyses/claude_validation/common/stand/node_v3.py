@@ -14,7 +14,8 @@ Addresses are never stored in the repository.  They are given at launch:
 --check prints the Python version, the clock information of this host and the mode as one JSON
 line and, for the meter, whether the service answers 'hello' in the same mode; it starts no server
 and writes no journal.  On start the node prints 'READY <port>' and writes the start record of its
-journal (clock information, Python version, platform, mode, host label; no address).
+journal (clock information, Python version, platform, mode, host label; no address).  Version 3.4:
+--check also prints clock_source (kernel boot id and clocksource, or null with the reason).
 """
 from __future__ import annotations
 
@@ -36,7 +37,8 @@ ROLES = ("recipient", "meter", "service")
 
 def check(role: str, mode: str, label) -> int:
     out = {"role": role, "mode": mode, "window_ms": sc.MODES[mode], "python": sys.version.split()[0],
-           "platform": sys.platform, "clocks": sc.clock_info(), "format": sc.FORMAT, "host_label": label}
+           "platform": sys.platform, "clocks": sc.clock_info(), "format": sc.FORMAT, "host_label": label,
+           "clock_source": sc.clock_source()}
     ok = True
     if role == "meter":
         try:

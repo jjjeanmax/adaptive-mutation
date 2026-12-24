@@ -17,12 +17,16 @@ and declare C1 a success (c1, c2); a program that trusts the recorded class woul
 success (d).  The source directory is only read.  Each variant is written to <out>/<name>
 (journals/ as byte copies except the changed lines, evaluation.json from evaluate_v3.py);
 <out>/tamper_results.json lists the changes, the findings and the checks.  Exit 0 only if every
-check holds.
+check holds.  Version 3.4: blocks/ (the block files and their segments) is copied byte for byte when the
+source has it, and for a stand-v3.4 source two more checks hold in every variant: every changed clock has a
+boundary_digest failure (the change lies before a confirmed boundary), and the block file of the changed
+block keeps the outcome recorded before the change (status final_journal_differs).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -81,6 +85,8 @@ def locate(src: Path) -> dict:
 
 def write_variant(src: Path, out: Path, changes: list[tuple[str, int, dict]]) -> None:
     (out / "journals").mkdir(parents=True)
+    if (src / "blocks").is_dir():            # version 3.4: block files and segments, byte copies
+        shutil.copytree(src / "blocks", out / "blocks")
     for p in sorted((src / "journals").glob("*.jsonl")):
         data = p.read_bytes()
         mine = [c for c in changes if c[0] == p.name]
@@ -127,7 +133,7 @@ def checks_for(name, res, code, src_res, loc) -> list[tuple]:
             ("C1 pair outcome", "not_successful" if name == "a" else "unknown", c1["pair_outcome"]),
         ]
         if name == "a":
-            return out + [("C1 additional outcome (recipient journal untouched)", "delivered", c1["additional"])]
+            out = out + [("C1 additional outcome (recipient journal untouched)", "delivered", c1["additional"])]
     else:
         out = common
     if name in ("b", "c1", "c2"):
@@ -144,6 +150,18 @@ def checks_for(name, res, code, src_res, loc) -> list[tuple]:
             out += [("client acknowledgement names a record that is no longer a valid part", 1, len(acks)),
                     ("C1 pair outcome", "unknown", c1["pair_outcome"]),
                     ("C1 pair outcome of the source run", "not_successful", _pair(src_res, "C1")["pair_outcome"])]
+    if res.get("version") == "stand-v3.4":
+        changed = sorted({_eid(r).rsplit(":", 1)[0] for r in ([mrec, prec] if name == "b" else
+                                                            [mrec] if name == "a" else
+                                                            [prec] if name in ("c1", "c2") else [m5rec])})
+        digest = sorted({f["clock_id"] for f in fails if f["kind"] == "boundary_digest"})
+        ctl = "C5" if name == "d" else "C1"
+        p, sp = _pair(res, ctl), _pair(src_res, ctl)
+        out += [("boundary_digest on every changed clock (the change lies before a confirmed boundary)", changed,
+                 digest),
+                (f"block file of {ctl} keeps the outcome recorded before the change",
+                 ["final_journal_differs", sp["pair_outcome_prefix"]],
+                 [p.get("block_file_status"), p.get("pair_outcome_block_file")])]
     if name == "d":
         unused = [u for u in res["integrity"]["meter_records_not_used"] if u["event_id"] == _eid(m5rec)]
         rec = [f for f in fails if f["kind"] == "recomputation" and f["event_id"] == _eid(m5rec)]

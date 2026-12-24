@@ -1,7 +1,7 @@
 """Separate load meter, version 3.1: background requests to the test service during each block.
 
     python -X utf8 -B node_v3.py --role meter --mode MODE --journal-dir DIR [--bind HOST:PORT]
-        [--service HOST:PORT] [--host-label LABEL]
+        [--service HOST:PORT] [--host-label LABEL] [--successor-of CLOCK]
     (bind address also from STAND_BIND, service address from STAND_SERVICE_ADDR, host label from
      STAND_HOST_LABEL)
 
@@ -47,11 +47,27 @@ service for 'hello'.  Test faults: suppress {request_id} (that request is neithe
 recorded) and delay_send {request_id, delay_ms} (the sending thread waits until
 scheduled_perf_ns + delay before it sends; recorded as send_delay_set).  No side or condition
 reaches this process.
+
+Version 3.4 (Codex message 52)
+* dispatch: for every slot 1..W+1, after waiting for the scheduled moment and before any thread of
+  the slot starts, one synchronous record names the request_ids whose threads start now
+  (scheduled_perf_ns, request_ids; suppressed requests are not listed; written also when the list is
+  empty).  Every request record carries dispatch_seq, the seq of that record.  So a request that
+  reached the service has a dispatch record whenever this journal is whole, and "not dispatched"
+  can be told apart from "record lost".  The dispatch write delays the start of the slot's threads
+  (thread - scheduled, sent - scheduled), not the latency answered - sent.
+* --successor-of CLOCK: a meter started after the meter CLOCK ended (test fault 'crash' of the
+  coordinator's control); the directory may then hold meter journals only if CLOCK.jsonl is among
+  them, and the start record names CLOCK in previous_clock_id (null for a first meter).
+* Test fault {"type": "crash"}: the reply is sent, then the process ends after 50 ms without a
+  close record (os._exit).
+* 'segment' returns the bytes of a closed segment of a meter journal (not recorded).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import socket
 import sys
 import threading
@@ -111,6 +127,7 @@ def main(argv=None) -> int:
     ap.add_argument("--service")
     ap.add_argument("--host-label")
     ap.add_argument("--timeout-ms", type=int, default=1000)
+    ap.add_argument("--successor-of")
     args = ap.parse_args(argv)
     mode = sc.check_mode(args.mode)
     label = sc.host_label_from(args.host_label)
@@ -120,7 +137,12 @@ def main(argv=None) -> int:
     jdir = Path(args.journal_dir)
     if not jdir.is_dir():
         raise SystemExit("journal directory does not exist")
-    sc.require_fresh_dir(jdir, ROLE)
+    previous = args.successor_of
+    if previous is None:
+        sc.require_fresh_dir(jdir, ROLE)
+    elif (not previous.startswith(ROLE + "-") or Path(previous).name != previous
+          or not (jdir / f"{previous}.jsonl").is_file()):
+        raise SystemExit(f"--successor-of: no journal {previous}.jsonl of a predecessor meter in the journal directory")
     bind = sc.addr_from(args.bind, "STAND_BIND", f"{sc.LOCAL_HOST}:0")
     service = sc.addr_from(args.service, "STAND_SERVICE_ADDR")
     suppressed: set[str] = set()
@@ -130,7 +152,7 @@ def main(argv=None) -> int:
     blocks_lock = threading.Lock()
     box: dict = {}
 
-    def one_request(st, t, slot, rid, order):
+    def one_request(st, t, slot, rid, order, dispatch_seq):
         thread_ns = time.perf_counter_ns()
         j = box["j"]
         u = j.perf_resolution_ns
@@ -152,14 +174,16 @@ def main(argv=None) -> int:
                 scheduled_in_window=slot <= st["window_slots"], scheduled_perf_ns=scheduled,
                 thread_perf_ns=thread_ns, sent_perf_ns=sent, request_line_perf_ns=line_ns,
                 answered_perf_ns=answered, latency_ns=latency, latency_uncertainty_ns=u, status=status,
-                violation=VIOLATION[cls], **{"class": cls})
+                violation=VIOLATION[cls], dispatch_seq=dispatch_seq, **{"class": cls})
 
     def run_block(st):
         j = box["j"]
         tasks, t0 = st["tasks"], st["t0"]
         threads = []
         for slot in range(1, st["window_slots"] + 2):
-            sc.sleep_until_perf(t0 + (slot - 1) * period_ns)
+            scheduled = t0 + (slot - 1) * period_ns
+            sc.sleep_until_perf(scheduled)
+            start = []
             for t in tasks:
                 order = None
                 for k, s in enumerate(sc.PLANNED_SLOTS, 1):
@@ -169,7 +193,12 @@ def main(argv=None) -> int:
                 with faults_lock:
                     if rid in suppressed:
                         continue
-                th = threading.Thread(target=one_request, args=(st, t, slot, rid, order), daemon=True)
+                start.append((t, rid, order))
+            # version 3.4: the requests whose threads start now, recorded before any of them starts
+            d = j.write("dispatch", run_id=st["run_id"], block=st["block"], slot=slot, scheduled_perf_ns=scheduled,
+                        request_ids=[rid for _, rid, _ in start])
+            for t, rid, order in start:
+                th = threading.Thread(target=one_request, args=(st, t, slot, rid, order, d["seq"]), daemon=True)
                 th.start()
                 threads.append(th)
         for th in threads:          # observe every request until its answer or its timeout
@@ -194,6 +223,14 @@ def main(argv=None) -> int:
                 out["journals"] = sc.role_journals(jdir, ROLE)
             sc.stop_server_later(server)
             return out
+        if kind == "crash":     # version 3.4 test fault: end without a close record after the reply left
+            def die():
+                time.sleep(0.05)
+                os._exit(0)
+            threading.Thread(target=die, daemon=True).start()
+            return {"status": "ok", "clock_id": j.clock_id}
+        if kind == "segment":   # version 3.4: bytes of a closed segment (not recorded)
+            return sc.segment(jdir, ROLE, msg)
         if kind == "suppress":
             with faults_lock:
                 suppressed.add(str(msg["request_id"]))
@@ -263,7 +300,8 @@ def main(argv=None) -> int:
         clock_id = sc.new_clock_id(ROLE)
         box["j"] = sc.Journal(jdir / f"{clock_id}.jsonl", ROLE, mode, clock_id=clock_id,
                               window_ns=window_ms * 1_000_000, period_ns=period_ns, norm_ns=NORM_NS,
-                              planned_slots=list(sc.PLANNED_SLOTS), answer_timeout_ns=timeout_ns, host_label=label)
+                              planned_slots=list(sc.PLANNED_SLOTS), answer_timeout_ns=timeout_ns,
+                              previous_clock_id=previous, host_label=label)
 
     server = sc.serve(bind, handle, on_ready=on_ready)
     try:

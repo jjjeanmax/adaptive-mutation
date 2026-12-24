@@ -10,7 +10,9 @@ perf_counter.  Items of one tick are sent in the listed order.  The journal reco
 and the recipient's acknowledgement; it is context only: every outcome is taken from the
 recipient's journal; the recount checks that every acknowledgement (ack_seq on recipient_clock_id)
 names a recipient record of the same task and kind.  No address is recorded.  Version 3.3: when it
-ends the client prints 'DONE {"clock_id", "last_seq"}', the boundary of its journal.
+ends the client prints 'DONE {"clock_id", "last_seq"}', the boundary of its journal.  Version 3.4:
+its done or abort record is a boundary and the DONE line also carries from_bytes, to_bytes,
+previous_chain_sha256 and chain_sha256 of the segment it closes (stand_common_v3).
 """
 from __future__ import annotations
 
@@ -48,9 +50,9 @@ def main(argv=None) -> int:
     sys.stdout.write("READY\n")
     sys.stdout.flush()
     if sys.stdin.readline().strip() != "GO":
-        last = j.write("abort", **ids)
+        last, b = j.write_boundary("abort", **ids)
         j.close()
-        _report_end(j, last)
+        _report_end(j, last, b)
         return 3
     t0 = j.write("go", **ids)["perf_ns"]
     items = sorted(enumerate(spec["items"]), key=lambda x: (int(x[1]["tick"]), x[0]))
@@ -78,16 +80,17 @@ def main(argv=None) -> int:
         j.write("answer", **ids, tick=tick, action=action, part=item.get("part"), status=status,
                 ack_seq=reply.get("ack_seq") if reply else None,
                 recipient_clock_id=reply.get("clock_id") if reply else None, send_seq=sent["seq"])
-    last = j.write("done", **ids)
+    last, b = j.write_boundary("done", **ids)
     j.close()
-    _report_end(j, last)
+    _report_end(j, last, b)
     return 0
 
 
-def _report_end(j, last: dict) -> None:
+def _report_end(j, last: dict, digest: dict) -> None:
     """Version 3.3 (Codex message 38): the boundary of this journal, reported to the coordinator when the
-    client ends: its clock_id and the seq of its last record (the journal is already closed)."""
-    sys.stdout.write("DONE " + json.dumps({"clock_id": j.clock_id, "last_seq": last["seq"]}) + "\n")
+    client ends: its clock_id and the seq of its last record (the journal is already closed); version 3.4:
+    with the chain digest of the segment that record closes."""
+    sys.stdout.write("DONE " + json.dumps({"clock_id": j.clock_id, "last_seq": last["seq"], **digest}) + "\n")
     sys.stdout.flush()
 
 

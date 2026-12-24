@@ -39,6 +39,33 @@ Three levels of findings:
   that would be a 'success' if only the two service checks were left out is marked
   success_unverified (a second recount of a copy; never an outcome).
 * Outcomes (exit 0 when integrity is accepted).
+
+Version 3.4 (Codex message 52; everything below applies only to stand-v3.4 journals, so the output for
+stand-v3.1 to stand-v3.3 journals is unchanged, including its version string "stand-v3.3" and its rules):
+* clock_sources: the boot id and kernel clocksource of every journal, groups of journals that share one
+  kernel boot (one boot id, whatever clocksource each reports), kernel_separation shown only for a remote
+  placement with a start record of every node role and of every node clock met in role_hello, whose
+  recipient, meter and service journals have pairwise different boot ids; failure clock_source if a
+  role_hello differs from the start record of that clock.
+* boundary_digest: every cut_ack, client_cut, restart_ack and block_file carries the chain digest of the
+  named boundary record, run_end that of the coordinator's seal; it is recomputed over the canonical form
+  of the journal records; journal_bytes: a stored journal must equal that canonical form byte for byte
+  (bytes after the last LF are a torn tail, listed in torn_tails, never parsed; a torn tail after the close
+  record or one that is a whole record is a failure; a journal without any LF is listed, not joined).
+* dispatch and service_accept: the meter's dispatch records and the service's accept/answer records are
+  checked; request_registration lists per request dispatched / accepted / answered / received and a
+  category (not_dispatched apart from a lost record).
+* meter_clock_changed: more than one meter clock named in a block makes its held norms unknown.
+* block_steps: the protocol steps of each block the coordinator recorded, missing and failed. A coordinator
+  journal that ends inside a block (no block_end, no seal) leaves the missing records of that block not
+  known, never failures; so do the answers of a service journal that ends without close before a confirmed
+  cut of the block.
+* block_files: every blocks/block-NNN.json is checked on its own (SHA-256 recorded in block_file, segments
+  and bridges against the digests confirmed before block_end, sources, unconfirmed sources, keys and clock
+  sources against the coordinator's records and their recount, the stored preliminary outcome against its
+  recount from the verified stored segments, the segments against the final journals; a file under blocks/
+  that no document names); a failure is kind block_file. A block file whose block_file record lies after
+  the last coordinator boundary is 'unanchored'.
 """
 from __future__ import annotations
 
@@ -48,7 +75,7 @@ import json
 import re
 import sys
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -69,7 +96,11 @@ CONFIRMATION_ROLES = ("client", "service")
 NEG_CONDITIONS = ("journal_integrity", "open_confirmation", "coverage_to_deadline", "marks_bound",
                   "continuity_250ms", "write_channel", "no_unexplained_restart", "single_recipient_clock",
                   "content_integrity")
-VERSION = "stand-v3.3"
+VERSION = "stand-v3.4"
+# the version string of the output per journal format: the stored evaluations of stand-v3.1 to stand-v3.3 name
+# "stand-v3.3" and stay byte-identical
+RECOUNT_VERSION = {"stand-v3.1": "stand-v3.3", "stand-v3.2": "stand-v3.3", "stand-v3.3": "stand-v3.3",
+                   "stand-v3.4": "stand-v3.4"}
 ROLE_RU = {"recipient": "получатель", "meter": "измеритель", "service": "тестовая служба",
            "coordinator": "координатор и клиенты"}
 
@@ -218,10 +249,124 @@ RULES = {
             "outside the window are reported separately, not as components",
 }
 
+# Version 3.4 (Codex message 52): added to 'rules' only in evaluations of stand-v3.4 journals.
+RULES_V34 = {
+    "clock_source": "every start record and every role_hello carry clock_source: boot_id and the kernel clocksource "
+                    "read from /proc and /sys or null with the reason, and the Python function of each mark; "
+                    "role_hello must equal the start record of that clock (failure clock_source). Journals with equal "
+                    "boot_id read the clocks of one kernel boot (shared_boot_groups, with the clocksource each "
+                    "reports). kernel_separation is shown only for a remote placement with a start record of every "
+                    "node role and of every node clock met in role_hello (else journal_missing), whose recipient, "
+                    "meter and service journals have pairwise different boot_id; different boots do not prove "
+                    "independent oscillators",
+    "boundary_digest": "boundary records: cut (nodes), close of a planned restart (recipient), done/abort (client), "
+                       "block_end and seal (coordinator). chain_k = SHA-256(chain_{k-1} bytes + journal bytes after "
+                       "boundary k-1 up to and including the line of boundary k), chain_0 = 64 zeros. Every cut_ack, "
+                       "client_cut and restart_ack carries from_bytes, to_bytes, previous_chain_sha256 and chain_sha256 "
+                       "of the named record, every block_file record those of block_end, run_end those of the seal; a "
+                       "value that differs from the recount over the journal is failure boundary_digest on that clock "
+                       "(on the coordinator's clock it costs only the acceptance). The recount uses the writer's "
+                       "canonical form of each record (sort_keys, ensure_ascii false, LF). The chain shows inconsistent "
+                       "partial edits only: a consistent rewrite of every file is visible only against a digest kept "
+                       "outside the archive (the SEAL line of the coordinator's console, a node's own journal)",
+    "journal_bytes": "a stored journal must equal the canonical form of its parsed records byte for byte (failure "
+                     "journal_bytes); bytes after the last LF are a torn tail: not a record, listed in torn_tails; a "
+                     "torn tail after the close record or one that is a whole record is failure journal_bytes; a "
+                     "journal file without any LF (its first record never completed) is listed, not joined",
+    "service_accept": "the service writes accept (request_id and the five keys as received) when it reads the line "
+                      "and answer (the same keys, accept_seq, reply_written, replied_perf_ns) after the reply was "
+                      "written. In the journals of registered services: answer.accept_seq names an earlier accept of "
+                      "the same clock with the same request_id and keys; read_perf_ns <= replied_perf_ns <= perf_ns of "
+                      "the answer; the keys of accept are not null and equal the declared task of the request "
+                      "(planned: its declaration; unplanned <task>:<slot>: the declared task); at most one accept per "
+                      "request_id, at most one answer per accept, and no request the meter recorded as answered 'ok' "
+                      "whose every answer says reply_written false; an accept of a request_id that is no key of a "
+                      "declared task (unplanned: <task>:NNN with 1 <= NNN <= window_slots + 1 outside the planned "
+                      "slots) is an unknown request_id. Otherwise failure service_accept on the meter journal that "
+                      "recorded the request (else on the service journal). The service records a request_id that is "
+                      "not of the form of a key as 'invalid:' and its ASCII JSON",
+    "dispatch": "the meter writes one dispatch record per slot 1..window_slots+1 before the threads of the slot start, "
+                "listing the request_ids started; it lies on the clock of its block_open, after it and before "
+                "block_close, once per slot, scheduled_perf_ns as recomputed (else recomputation), every request_id "
+                "the key of that slot for a task of the block, without repeats. A request record names its dispatch "
+                "(dispatch_seq: same block and slot, listing it, dispatch.perf_ns <= thread_perf_ns). A dispatched "
+                "request without a record although block_close exists, and a request accepted by a registered "
+                "service whose slot's dispatch does not list it (or is missing while a later dispatch or "
+                "block_close of the block exists) are failures dispatch of the meter journal; with the meter "
+                "journal of the block not known to its end they are unknown",
+    "registration": "per request of a block (declared planned, dispatched, recorded by the meter, accepted by a "
+                    "registered service): dispatched true/false/null (null: no dispatch record of its slot), accepted "
+                    "and answered true/false/null (null: the journal of a service registered before the block is "
+                    "missing, not known, cut before its confirmed cut of the block, or ends without close before any "
+                    "confirmed cut of the block; then the detail of a failed request is null), received ok/failed/none; category: received_ok, received_failed "
+                    "(not_reached, reached_no_answer, answered_late), not_dispatched (injected if meter_suppress names "
+                    "it), meter_record_lost (failure dispatch), meter_record_unknown, slot_not_reached, "
+                    "dispatch_record_lost (failure dispatch or unknown). 'Not dispatched' is kept apart from a lost "
+                    "record; the norms do not change: a missing planned request leaves the planned norm unknown in "
+                    "either case (norm.planned.missing_reasons)",
+    "meter_clock": "the meter clocks named in a block (meter_ready, session_check_reply, meter_session_end, cut_ack of "
+                   "the meter, fault_injected meter_crash): with more than one, the held planned and background norms "
+                   "of both sides become unknown (unknown_reasons meter_clock_changed); a violation stays violated "
+                   "(measured on one clock). meter_clock_changes lists such blocks",
+    "block_file": "after block_end the coordinator stores the confirmed segments and blocks/block-NNN.json and "
+                  "records block_file (file, SHA-256). Each file is checked on its own: SHA-256 as recorded; format, "
+                  "label, evidence kind and identifiers as declared; the coordinator entry equals the block_file "
+                  "record (without it, the recount of block_end); the sources equal the cut_ack, client_cut and "
+                  "restart_ack records of the block one to one, the unconfirmed sources its cut_unconfirmed and "
+                  "client_cut_unconfirmed records, the keys its declarations and cut round; every stored segment lies "
+                  "at blocks/block-NNN/<journal>.segment and chains from the previous verified stored segment of its "
+                  "journal (directly, or through a bridge <journal>.bridge.segment split at its boundary records) to "
+                  "the digest confirmed before block_end; the stored preliminary outcome (core fields) and the clock "
+                  "sources equal their recount from the verified stored segments of blocks 1..b; every file under "
+                  "blocks/ is named by a document (leftovers of a block recorded as failed are listed in "
+                  "files_not_used). Otherwise failure block_file (acceptance only). Status verified, unanchored (all "
+                  "checks hold, but the block_file record lies after the last coordinator boundary, so no chained "
+                  "segment holds the file's SHA-256), final_journal_differs (segments differ from the final journals; "
+                  "the file keeps its outcome), unrecorded (no block_file record: no outcome reported), failed, "
+                  "missing (recorded but absent), absent (no record and no file: block_file_not_written), "
+                  "not_written (recorded as failed), block_not_closed. agrees_with_final_prefix compares the core "
+                  "with the preliminary row of the final archive (information, not a failure)",
+    "block_steps": "per block the protocol steps the coordinator recorded in order (block_start ... block_end, "
+                   "block_file), the missing ones and the failed ones (coverage_unconfirmed, a session check or "
+                   "liveness reply that is not ok, meter_session_end not done, cut_unconfirmed, "
+                   "client_cut_unconfirmed, block_file failed); the pair outcome rule does not change: a block that "
+                   "was not closed is unknown through its missing links, a known failure stays a failure. A coordinator "
+                   "journal that ends inside a block (no block_end of its last block_start, no seal) leaves the "
+                   "records of that block it lacks (e.g. open_confirmed) not known, never failures",
+}
+KERNEL_NOTE = ("Разные boot_id показывают разные загрузки ядра, а не независимость физических генераторов: виртуальные "
+               "машины одного хоста могут читать один счётчик. Показания часов разных процессов пересчёт не вычитает "
+               "в любом случае")
+BLOCK_CORE = ("status", "pair_outcome_prefix", "reason_codes", "failure_kinds", "integrity_accepted", "boundaries",
+              "ok_requests_in_block", "confirmed_once_in_block", "request_registration",
+              "journals_confirmed_but_missing", "journals_confirmed_but_truncated")
+
 # ------------------------------------------------------------------ schema
 
 ID, HEX, INT, NAT, POS, STR, BOOL, LIST, DICT, ANY = ("id", "hex64", "int", "nat", "pos", "str", "bool", "list",
                                                       "dict", "any")
+CLOCKSRC = "clocksrc"           # version 3.4: the clock_source dictionary of a start record and of role_hello
+BOOT_ID_RE = re.compile(r"[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}")
+CLOCKSOURCE_RE = re.compile(r"[A-Za-z0-9_.-]{1,32}")
+
+
+def _clocksrc_ok(v) -> bool:
+    """Exactly seven keys; paths and functions as written by stand_common_v3; per pair exactly one of the value
+    and the reason of its absence."""
+    if type(v) is not dict or set(v) != {"boot_id", "boot_id_path", "boot_id_absent", "clocksource",
+                                         "clocksource_path", "clocksource_absent", "functions"}:
+        return False
+    if (v["boot_id_path"], v["clocksource_path"], v["functions"]) != (sc.BOOT_ID_PATH, sc.CLOCKSOURCE_PATH,
+                                                                       sc.CLOCK_FUNCTIONS):
+        return False
+    for key, pat in (("boot_id", BOOT_ID_RE), ("clocksource", CLOCKSOURCE_RE)):
+        value, why = v[key], v[key + "_absent"]
+        if value is None:
+            if type(why) is not str or why == "":
+                return False
+        elif type(value) is not str or pat.fullmatch(value) is None or why is not None:
+            return False
+    return True
 SCOPE, PART, LABEL = "scope", "part", "label"
 NULL = None
 LABEL_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")
@@ -262,6 +407,8 @@ def _type_ok(v, t) -> bool:
         return type(v) is dict
     if t == SCOPE:
         return type(v) is list and all(type(x) is list and len(x) == 2 and all(_type_ok(y, ID) for y in x) for x in v)
+    if t == CLOCKSRC:
+        return _clocksrc_ok(v)
     return t == ANY
 
 
@@ -399,7 +546,40 @@ SCHEMA_V33["coordinator"].update({
     "client_cut_unconfirmed": ({"run_id": ID, "block": ID, "task": ID, "reason": STR}, {}),
     "restart_ack": ({"run_id": ID, "block": ID, "previous_clock_id": STR, "close_seq": POS}, {}),
 })
-SCHEMAS = {"stand-v3.1": SCHEMA_V31, "stand-v3.2": SCHEMA, "stand-v3.3": SCHEMA_V33}
+# stand-v3.4 (Codex message 52): clock_source in every start record and in role_hello; the chain digest of the named
+# boundary record in cut_ack, client_cut and restart_ack; the coordinator's block_file record; the meter's dispatch
+# record and dispatch_seq; the service's accept record and the keys of the answer; previous_clock_id of a meter.
+DIGEST = {"from_bytes": NAT, "to_bytes": POS, "previous_chain_sha256": HEX, "chain_sha256": HEX}
+KEYS_OR_NULL = {k: (ID, NULL) for k in KEY}
+SCHEMA_V34 = {role: dict(events) for role, events in SCHEMA_V33.items()}
+for _role in SCHEMA_V34:
+    _req, _opt = SCHEMA_V34[_role]["start"]
+    SCHEMA_V34[_role]["start"] = ({**_req, "clock_source": CLOCKSRC}, _opt)
+_req, _opt = SCHEMA_V34["meter"]["start"]
+SCHEMA_V34["meter"]["start"] = ({**_req, "previous_clock_id": (STR, NULL)}, _opt)
+SCHEMA_V34["meter"]["dispatch"] = ({"run_id": ID, "block": ID, "slot": POS, "scheduled_perf_ns": NAT,
+                                    "request_ids": LIST}, {})
+for _ev in ("request", "request_outside_window"):
+    SCHEMA_V34["meter"][_ev] = ({**REQ, "dispatch_seq": POS}, {})
+SCHEMA_V34["service"]["accept"] = ({"request_id": STR, **KEYS_OR_NULL, "read_perf_ns": NAT}, {})
+SCHEMA_V34["service"]["answer"] = ({"request_id": STR, "delay_ms": NAT, "held_ns": NAT, **KEYS_OR_NULL,
+                                    "accept_seq": POS, "reply_written": BOOL, "replied_perf_ns": NAT}, {})
+_req, _opt = SCHEMA_V34["coordinator"]["role_hello"]
+SCHEMA_V34["coordinator"]["role_hello"] = ({**_req, "clock_source": CLOCKSRC}, _opt)
+for _ev in ("cut_ack", "client_cut", "restart_ack"):
+    _req, _opt = SCHEMA_V34["coordinator"][_ev]
+    SCHEMA_V34["coordinator"][_ev] = ({**_req, **DIGEST}, _opt)
+SCHEMA_V34["coordinator"]["block_file"] = ({"run_id": ID, "block": ID, "file": STR, "file_sha256": (HEX, NULL),
+                                            "status": ENUM("written", "failed"), "coordinator_from_bytes": NAT,
+                                            "coordinator_to_bytes": POS, "coordinator_chain_sha256": HEX},
+                                           {"reason": STR})
+# the coordinator's last boundary before run_end (the block_file record of the last block lies in its segment); run_end
+# carries its digest
+SCHEMA_V34["coordinator"]["seal"] = ({"run_id": ID}, {})
+SCHEMA_V34["coordinator"]["run_end"] = ({"run_id": ID, "completed": BOOL, "seal_from_bytes": NAT, "seal_to_bytes": POS,
+                                         "seal_chain_sha256": HEX}, {})
+FORMATS = FORMATS + ("stand-v3.4",)
+SCHEMAS = {"stand-v3.1": SCHEMA_V31, "stand-v3.2": SCHEMA, "stand-v3.3": SCHEMA_V33, "stand-v3.4": SCHEMA_V34}
 
 
 def schema_problem(r, schema=None) -> str | None:
@@ -500,26 +680,59 @@ def _ms(x):
 
 # ------------------------------------------------------------------ journals
 
-def load_dir(evdir: Path):
+def parse_journal_bytes(data: bytes) -> list:
+    """The records of one journal, one per non-empty line (an unparsable line becomes {'_unparsable_line': n})."""
+    recs = []
+    for n, line in enumerate(data.decode("utf-8").split("\n"), 1):
+        if not line.strip():
+            continue
+        try:
+            recs.append(json.loads(line))
+        except ValueError:
+            recs.append({"_unparsable_line": n})
+    return recs
+
+
+def _first_line_format(data: bytes):
+    try:
+        first = json.loads(data.split(b"\n", 1)[0].decode("utf-8"))
+        return first.get("journal_format") if type(first) is dict else None
+    except ValueError:
+        return None
+
+
+def load_dir(evdir: Path, with_raw: bool = False):
+    """Journals and their file list; with_raw (version 3.4) also the bytes of each journal. For a stand-v3.4 journal
+    the bytes after its last LF are a torn tail (a write interrupted by a crash): not parsed, its length in meta."""
     jdir = Path(evdir) / "journals"
     if not jdir.is_dir():
         raise JoinError("no journals directory")
-    journals, meta = {}, []
-    for p in sorted(jdir.glob("*.jsonl")):
-        data = p.read_bytes()
-        recs = []
-        for n, line in enumerate(data.decode("utf-8").split("\n"), 1):
-            if not line.strip():
-                continue
-            try:
-                recs.append(json.loads(line))
-            except ValueError:
-                recs.append({"_unparsable_line": n})
+    files = [(p, p.read_bytes()) for p in sorted(jdir.glob("*.jsonl"))]
+    run34 = any(_first_line_format(data) == "stand-v3.4" for _, data in files)
+    journals, meta, raw, tails = {}, [], {}, {}
+    for p, data in files:
+        body, item = data, {}
+        if run34 and p.name != "coordinator.jsonl" and b"\n" not in data:
+            # version 3.4: a journal whose first line was never completed (a crash right after its file was
+            # created) holds no record: listed with its torn bytes, not joined
+            meta.append({"file": f"journals/{p.name}", "sha256": hashlib.sha256(data).hexdigest(), "lines": 0,
+                         "torn_tail_bytes": len(data), "not_joined": True})
+            continue
+        if _first_line_format(data) == "stand-v3.4" and not data.endswith(b"\n"):
+            body = data[:data.rfind(b"\n") + 1]
+            item["torn_tail_bytes"] = len(data) - len(body)
+            tails[p.name] = data[len(body):]
+        try:
+            recs = parse_journal_bytes(body)
+        except UnicodeDecodeError:
+            raise JoinError(f"{p.name}: journal is not UTF-8") from None
         journals[p.name] = recs
-        meta.append({"file": f"journals/{p.name}", "sha256": hashlib.sha256(data).hexdigest(), "lines": len(recs)})
+        raw[p.name] = body
+        meta.append({"file": f"journals/{p.name}", "sha256": hashlib.sha256(data).hexdigest(), "lines": len(recs),
+                     **item})
     if not journals:
         raise JoinError("no journals")
-    return journals, meta
+    return (journals, meta, raw, tails) if with_raw else (journals, meta)
 
 
 class Findings:
@@ -527,9 +740,11 @@ class Findings:
         self.items = []
         self.tainted = set()       # clock_ids whose journal lost journal_integrity
 
-    def add(self, clock, kind, detail, event_id=None, **extra):
+    def add(self, clock, kind, detail, event_id=None, taint=True, **extra):
+        """taint=False (version 3.4, the coordinator's own digests): the failure names the clock but only the
+        acceptance of the run is lost, as for any failure."""
         self.items.append({"clock_id": clock, "event_id": event_id, "kind": kind, "detail": detail, **extra})
-        if clock is not None:
+        if clock is not None and taint:
             self.tainted.add(clock)
 
 
@@ -606,20 +821,26 @@ def check_journal(name, recs, fnd: Findings):
 SERVICE_KINDS = ("service_answer", "service_journal_missing", "service_unregistered")
 
 
-def evaluate_journals(journals: dict) -> dict:
+def evaluate_journals(journals: dict, archive: dict | None = None) -> dict:
     """Recount with every check. If a service check failed, recount a copy once more without the service
     checks: a pair that is a success only then has success_unverified = true (Codex message 31). Its
-    pair_outcome stays as recounted with every check; the second recount is never an outcome."""
+    pair_outcome stays as recounted with every check; the second recount is never an outcome.
+    archive (version 3.4, from evaluate_dir): {"raw": journal name -> bytes, "blocks": "blocks/..." -> bytes}; the
+    bytes go into the three strict recounts (journal_bytes), the block files into check_block_files."""
     pristine = json.loads(json.dumps(journals))
-    res = _evaluate(journals, service_checks=True)
+    raw = (archive or {}).get("raw")
+    tails = (archive or {}).get("tails")
+    res = _evaluate(journals, service_checks=True, raw=raw, tails=tails)
     # the archive-wide rule of message 32 (registration at any time, a missing journal of any registered service
     # taints the run), kept apart and never used for pair_outcome (Codex messages 35 and 36)
-    arch = _evaluate(json.loads(json.dumps(pristine)), service_checks=True, registration="archive")
+    arch = _evaluate(json.loads(json.dumps(pristine)), service_checks=True, registration="archive", raw=raw,
+                     tails=tails)
     arch_outcome = {p["block"]: p["pair_outcome"] for p in arch["pairs"]}
     res["service_confirmation"]["archive_rule"]["integrity_accepted"] = arch["integrity"]["accepted"]
     res["service_confirmation"]["archive_rule"]["failure_kinds"] = sorted({f["kind"] for f in arch["integrity"]["failures"]})
     if any(f["kind"] in SERVICE_KINDS for f in res["integrity"]["failures"]):
-        alt = {p["block"]: p["pair_outcome"] for p in _evaluate(pristine, service_checks=False)["pairs"]}
+        alt = {p["block"]: p["pair_outcome"]
+               for p in _evaluate(pristine, service_checks=False, raw=raw, tails=tails)["pairs"]}
     else:
         alt = {p["block"]: p["pair_outcome"] for p in res["pairs"]}
     for p in res["pairs"]:
@@ -634,7 +855,156 @@ def evaluate_journals(journals: dict) -> dict:
         x = by_b.get(p["block"], {})
         p["pair_outcome_prefix"] = x.get("pair_outcome_prefix", "unknown")
         p["prefix_status"] = x.get("status", "block_not_closed")
+    if res["journal_format"] == "stand-v3.4":
+        if archive is not None and "blocks" in archive:
+            section, items = check_block_files(archive["blocks"], pristine, archive.get("raw") or {}, res)
+        else:
+            section, items = {"rule": RULES_V34["block_file"], "checked": False, "blocks": []}, []
+        res["block_files"] = section
+        rows = {x["block"]: x for x in section["blocks"]}
+        for p in res["pairs"]:
+            x = rows.get(p["block"])
+            p["block_file_status"] = x["status"] if x is not None else "not_checked"
+            # unrecorded: no record fixes the file's SHA-256, so its outcome is not reported
+            p["pair_outcome_block_file"] = (x["pair_outcome_prefix"] or "unknown") if x is not None and x["status"] in (
+                "verified", "unanchored", "final_journal_differs") else "unknown"
+        _add_archive_failures(res, items)
     return res
+
+
+def _add_archive_failures(res: dict, items: list) -> None:
+    """Version 3.4: failures found outside the three strict recounts (block files) cost the acceptance of the run,
+    in every recount that a pair outcome is reported for; never as an unverified success of the service."""
+    if not items:
+        return
+    res["integrity"]["failures"] += items
+    res["integrity"]["accepted"] = False
+    arch = res["service_confirmation"]["archive_rule"]
+    arch["integrity_accepted"] = False
+    arch["failure_kinds"] = sorted(set(arch["failure_kinds"]) | {f["kind"] for f in items})
+    for p in res["pairs"]:
+        for k in ("pair_outcome", "pair_outcome_archive_rule", "pair_outcome_without_service_checks"):
+            if p.get(k) == "success":
+                p[k] = "unknown"
+        p["success_unverified"] = p["pair_outcome"] != "success" and p["pair_outcome_without_service_checks"] == "success"
+
+
+def canonical_bytes(recs) -> bytes:
+    """The bytes the writer produces for these records in this order (stand_common_v3.Journal.write)."""
+    return b"".join(sc.canonical_line(r) for r in recs)
+
+
+def _is_boundary(r: dict, role) -> bool:
+    ev = r.get("event")
+    if role == "coordinator":
+        return ev in ("block_end", "seal")
+    if role == "client":
+        return ev in ("done", "abort")
+    return ev == "cut" or (role == "recipient" and ev == "close" and r.get("reason") == "planned restart")
+
+
+def chain_points(recs) -> dict:
+    """seq -> (from_bytes, to_bytes, previous_chain_sha256, chain_sha256) of every boundary record of one journal,
+    recomputed over the canonical form of its records in file order (the first record of a seq counts)."""
+    role = next((r.get("role") for r in recs if isinstance(r, dict) and r.get("seq") == 1), None)
+    out, pos, start, chain, h = {}, 0, 0, sc.ZERO_CHAIN, hashlib.sha256(bytes(32))
+    for r in recs:
+        data = sc.canonical_line(r)
+        pos += len(data)
+        h.update(data)
+        if isinstance(r, dict) and _is_boundary(r, role) and type(r.get("seq")) is int:
+            new = h.hexdigest()
+            out.setdefault(r["seq"], (start, pos, chain, new))
+            start, chain, h = pos, new, hashlib.sha256(bytes.fromhex(new))
+    return out
+
+
+def chain_over(previous_hex: str, data: bytes, role) -> str | None:
+    """The chain after the bytes data of a journal of this role that start right after a boundary with chain
+    previous_hex: one link per boundary record in data. None if data does not end with a boundary record (or holds
+    a line that is not a record), i.e. it is not a sequence of whole segments."""
+    chain, seg = previous_hex, b""
+    for line in data.splitlines(keepends=True):
+        seg += line
+        try:
+            r = json.loads(line.decode("utf-8"))
+        except ValueError:
+            return None
+        if isinstance(r, dict) and _is_boundary(r, role):
+            chain, seg = sc.chain_step(chain, seg), b""
+    return None if seg or not data else chain
+
+
+def clock_sources(journals: dict, placement) -> dict:
+    """Version 3.4: which journals read the clocks of one kernel boot (equal boot_id, whatever clocksource each
+    reports; the clocksources of a group are listed and clocksources_differ marks a group whose journals report
+    different ones), from the clock_source of each start record; nothing about the oscillators is inferred."""
+    rows = {}
+    for name in sorted(journals):
+        start = next((r for r in journals[name] if isinstance(r, dict) and r.get("seq") == 1
+                      and r.get("event") == "start"), None)
+        if start is None or type(start.get("clock_id")) is not str:
+            continue
+        cs = start.get("clock_source") if type(start.get("clock_source")) is dict else {}
+        cl = start.get("clocks") if type(start.get("clocks")) is dict else {}
+        rows[start["clock_id"]] = {
+            "role": start.get("role"), "host_label": start.get("host_label"), "boot_id": cs.get("boot_id"),
+            "boot_id_absent": cs.get("boot_id_absent"), "clocksource": cs.get("clocksource"),
+            "clocksource_absent": cs.get("clocksource_absent"),
+            **{c: {k: (cl.get(c) or {}).get(k) for k in ("implementation", "resolution_ns")}
+               for c in ("monotonic", "perf_counter")}}
+    # journals of one kernel boot share one clock whatever clocksource each reports (the kernel may switch it)
+    groups = {}
+    for clock, x in sorted(rows.items()):
+        if x["boot_id"] is not None:
+            groups.setdefault(x["boot_id"], []).append(clock)
+    shared = []
+    for b, cs in sorted(groups.items()):
+        if len(cs) < 2:
+            continue
+        sources = sorted({str(rows[c]["clocksource"]) for c in cs})
+        shared.append({"boot_id": b, "clocksources": {c: rows[c]["clocksource"] for c in cs},
+                       "clocksources_differ": len(sources) > 1, "clocks": cs,
+                       "roles": sorted({rows[c]["role"] for c in cs}),
+                       "host_labels": sorted({str(rows[c]["host_label"]) for c in cs})})
+    without = [{"clock_id": c, "role": x["role"], "reason": x["boot_id_absent"]}
+               for c, x in sorted(rows.items()) if x["boot_id"] is None]
+    codes, reasons = [], []
+    deployment = (placement or {}).get("deployment")
+    if deployment != "remote":
+        codes.append("placement_local" if deployment == "local-loopback" else "placement_not_declared")
+        reasons.append("all processes run on one computer (local-loopback)" if deployment == "local-loopback"
+                       else "no placement declared")
+    # separation needs evidence: a start record of every node role and of every node clock the coordinator met
+    named = {}
+    for recs in journals.values():
+        if (_first_at(recs, 1) or {}).get("role") == "coordinator":
+            for r in recs:
+                if isinstance(r, dict) and r.get("event") == "role_hello" and type(r.get("node_clock_id")) is str:
+                    named.setdefault(r["node_clock_id"], r.get("node_role"))
+    lacking = sorted({f"role {role}" for role in ("recipient", "meter", "service")
+                      if not any(x["role"] == role for x in rows.values())}
+                     | {f"{c} ({role})" for c, role in named.items() if c not in rows})
+    if lacking:
+        codes.append("journal_missing")
+        reasons.append("no start record of " + ", ".join(lacking))
+    nodes = {c: x for c, x in rows.items() if x["role"] in ("recipient", "meter", "service")}
+    absent = sorted(c for c, x in nodes.items() if x["boot_id"] is None)
+    if absent:
+        codes.append("boot_id_unavailable")
+        reasons.append("no boot_id: " + "; ".join(f"{c} ({nodes[c]['boot_id_absent']})" for c in absent))
+    boots = {r: {x["boot_id"] for x in nodes.values() if x["role"] == r and x["boot_id"] is not None}
+             for r in ("recipient", "meter", "service")}
+    both = sorted(f"{a}/{b}" for a, b in (("recipient", "meter"), ("recipient", "service"), ("meter", "service"))
+                  if boots[a] & boots[b])
+    if both:
+        codes.append("shared_boot_id")
+        reasons.append("roles with a common boot_id: " + ", ".join(both))
+    return {"rule": RULES_V34["clock_source"], "journals": rows, "shared_boot_groups": shared,
+            "journals_without_boot_id": without,
+            "kernel_separation": {"status": "not_shown" if codes else "shown", "reason_codes": codes,
+                                  "reasons": reasons},
+            "note": KERNEL_NOTE}
 
 
 PREFIX_RULE = ("Preliminary outcome of block b (Codex messages 37, 38 and 40), never an outcome of the series. "
@@ -657,6 +1027,9 @@ PREFIX_RULE = ("Preliminary outcome of block b (Codex messages 37, 38 and 40), n
                "links are listed in links_not_checked_without_boundary and never counted as failures. Reason codes: "
                "no_boundary, boundary_names_other_record, confirmation_failed, format_without_boundaries, "
                "block_not_closed; cut journals that cannot be joined are join_refused (status and code).")
+PREFIX_RULE_V34 = (" stand-v3.4: a confirmation carries the chain digest of the named record; a digest that differs "
+                   "from the cut journal is failure boundary_digest of the prefix, the boundary still counts (the "
+                   "record named is the source's own)")
 
 
 def _journal_clock(recs):
@@ -686,8 +1059,9 @@ def _last_record(recs):
     return next((r for r in reversed(recs) if isinstance(r, dict) and type(r.get("seq")) is int), None)
 
 
-def prefix_outcomes(journals: dict) -> dict:
-    """Per block: the preliminary outcome on the confirmed prefix of the archive (see PREFIX_RULE)."""
+def prefix_outcomes(journals: dict, only=None) -> dict:
+    """Per block: the preliminary outcome on the confirmed prefix of the archive (see PREFIX_RULE). only (version
+    3.4, check_block_files): compute the row of that block alone (fields about earlier blocks stay empty)."""
     clock_of = {name: _journal_clock(recs) for name, recs in journals.items()}
     name_of = {}
     for name, c in sorted(clock_of.items()):
@@ -701,6 +1075,8 @@ def prefix_outcomes(journals: dict) -> dict:
     craw = journals[cname]
     crecs = [r for r in craw if isinstance(r, dict) and type(r.get("seq")) is int]
     fmt = (_first_at(craw, 1) or {}).get("journal_format")
+    if fmt == "stand-v3.4":
+        out["rule"] = PREFIX_RULE + PREFIX_RULE_V34
     run_id = next((r.get("run_id") for r in crecs if r.get("event") == "run_start"), None)
     blocks = sorted((r for r in crecs if r.get("event") == "declare_block" and r.get("run_id") == run_id),
                     key=lambda r: r.get("order", 0))
@@ -723,13 +1099,15 @@ def prefix_outcomes(journals: dict) -> dict:
 
     for decl in blocks:
         b = decl["block"]
+        if only is not None and b != only:
+            continue
         row = {"block": b, "control": decl.get("control"), "label": "предварительно",
                "status": None, "pair_outcome_prefix": "unknown", "reasons": [], "reason_codes": []}
         out["blocks"].append(row)
         earlier = [x for x in order_of if order_of[x] < order_of[b]]
         end = next((r for r in crecs if r.get("event") == "block_end" and r.get("block") == b), None)
         start = next((r for r in crecs if r.get("event") == "block_start" and r.get("block") == b), None)
-        if fmt != "stand-v3.3":
+        if fmt not in ("stand-v3.3", "stand-v3.4"):
             row["status"] = status_of[b] = "boundary_not_confirmed"
             give(row, "format_without_boundaries",
                  f"journal format {fmt} has no confirmed boundaries (they exist from stand-v3.3)")
@@ -850,7 +1228,9 @@ def prefix_outcomes(journals: dict) -> dict:
                     role_of.setdefault(r[f], role)
             if r.get("event") in ("restart_planned", "fault_injected") and type(r.get("previous_clock_id")) is str:
                 need.add(r["previous_clock_id"])
-                role_of.setdefault(r["previous_clock_id"], "recipient")
+                # v3.4: the clock ended by a meter_crash is a meter clock
+                role_of.setdefault(r["previous_clock_id"],
+                                   "meter" if r.get("kind") == "meter_crash" else "recipient")
         for r in pref:
             if r.get("event") == "role_hello" and r.get("node_role") == "service" and r["seq"] < start["seq"] \
                     and r.get("node_clock_id"):
@@ -943,6 +1323,11 @@ def prefix_outcomes(journals: dict) -> dict:
                              record_missing_clocks=frozenset((whole | lost) - svc))
         except JoinError as exc:
             pres = exc
+        if fmt == "stand-v3.4":
+            row["meter_clocks_in_block"] = sorted(_meter_clocks_of_block(pref, b))
+            if not isinstance(pres, JoinError):
+                row["request_registration"] = next((x["sides"] for x in pres["request_registration"]["blocks"]
+                                                    if x["block"] == b), None)
         if problems:
             row["status"] = status_of[b] = "boundary_not_confirmed"
             for code, text in sorted(problems.values(), key=lambda p: p[1]):
@@ -979,8 +1364,57 @@ def prefix_outcomes(journals: dict) -> dict:
     return out
 
 
+def _meter_clocks_of_block(crecs, b) -> set:
+    """Version 3.4: the meter clocks the coordinator names in block b."""
+    out = set()
+    for r in crecs:
+        if r.get("block") != b:
+            continue
+        ev = r.get("event")
+        if ev in ("meter_ready", "session_check_reply", "meter_session_end") and type(r.get("meter_clock_id")) is str:
+            out.add(r["meter_clock_id"])
+        elif ev == "cut_ack" and r.get("node_role") == "meter" and type(r.get("node_clock_id")) is str:
+            out.add(r["node_clock_id"])
+        elif ev == "fault_injected" and r.get("kind") == "meter_crash" and type(r.get("previous_clock_id")) is str:
+            out.add(r["previous_clock_id"])
+    return out
+
+
+STEPS = ("block_start", "block_sent", "meter_ready", "open_sent:regular", "open_sent:additional",
+         "open_confirmed:regular", "open_confirmed:additional", "clients_go", "coverage_confirmed:regular",
+         "coverage_confirmed:additional", "session_check_sent", "session_check_reply", "alive_sent", "alive_reply",
+         "client_cut:regular", "client_cut:additional", "meter_session_end", "cut_sent", "cut_ack:recipient",
+         "cut_ack:meter", "cut_ack:service", "block_end", "block_file")
+
+
+def _block_steps(crecs, b, side_of_task) -> dict:
+    """Version 3.4: the protocol steps of block b recorded by the coordinator, the missing and the failed ones."""
+    present, failed = set(), []
+    for r in crecs:
+        if r.get("block") != b:
+            continue
+        ev = r.get("event")
+        side = side_of_task.get(r.get("task"))
+        if ev in ("open_sent", "open_confirmed", "coverage_confirmed", "client_cut"):
+            present.add(f"{ev}:{side}")
+        elif ev == "cut_ack":
+            present.add(f"cut_ack:{r.get('node_role')}")
+        else:
+            present.add(ev)
+        if ev in ("coverage_unconfirmed", "client_cut_unconfirmed"):
+            failed.append(f"{ev}:{side}")
+        elif ev == "cut_unconfirmed":
+            failed.append(f"cut_unconfirmed:{r.get('node_role')}")
+        elif (ev == "session_check_reply" and r.get("reply_status") != "ok"
+              or ev == "alive_reply" and r.get("reply_status") != 200
+              or ev == "meter_session_end" and r.get("reply_status") != "done"
+              or ev == "block_file" and r.get("status") != "written"):
+            failed.append(ev)
+    return {"closed": "block_end" in present, "missing": [x for x in STEPS if x not in present], "failed": failed}
+
+
 def _evaluate(journals: dict, service_checks: bool = True, registration: str = "block",
-              available=None, missing=None, record_missing_clocks=frozenset()) -> dict:
+              available=None, missing=None, record_missing_clocks=frozenset(), raw=None, tails=None) -> dict:
     """available(clock_id, block) -> bool is passed only by prefix_outcomes (Codex message 40): is a record about
     that block on that clock known in the prefix, i.e. did the clock confirm a boundary at or after that block?
     A check whose needed record is not known is listed in links_not_checked and is never a failure; every other
@@ -1002,8 +1436,11 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
     by_role, seen_clock, clocks = {}, set(), {}
     raw_seqs = {}            # clock -> every integer seq of its journal (also refused records)
     refused_all = []
+    starts, name_of_clock = {}, {}       # v3.4: start record and journal name of each clock
     for name in sorted(journals):
         recs, start, issues, refused = check_journal(name, journals[name], fnd)
+        starts[start["clock_id"]] = start
+        name_of_clock.setdefault(start["clock_id"], name)
         raw_seqs[start["clock_id"]] = {r.get("seq") for r in journals[name] if isinstance(r, dict)
                                        and type(r.get("seq")) is int}
         clock, role = start["clock_id"], start["role"]
@@ -1188,6 +1625,43 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
     for b in blocks:
         if set(by_block.get(b, {})) != set(SIDES):
             raise JoinError(f"block {b} must declare one regular and one additional task")
+    v34 = journal_format == "stand-v3.4"
+    if v34:
+        # v3.4: one block_file per block, after its block_end and before the next block_start (structure of the
+        # coordinator journal, like the boundary records)
+        last = None
+        for r in crecs:
+            if r["event"] in ("block_start", "block_end"):
+                last = (r["event"], r["block"])
+            elif r["event"] == "block_file":
+                if r["block"] not in blocks or r["run_id"] != run_id:
+                    raise JoinError(f"block_file {_eid(r)} names an undeclared block")
+                if last != ("block_end", r["block"]):
+                    raise JoinError(f"block_file {_eid(r)} does not follow the block_end of its block")
+                if ("block_file", r["block"]) in coord:
+                    raise JoinError(f"repeated block_file for block {r['block']}")
+                if r["file"] != f"blocks/block-{blocks[r['block']]['order']:03d}.json":
+                    raise JoinError(f"block_file {_eid(r)} names another file than its block's")
+                if (r["status"] == "written") != (r["file_sha256"] is not None) or (
+                        "reason" in r) != (r["status"] == "failed"):
+                    raise JoinError(f"block_file {_eid(r)}: status, file_sha256 and reason disagree")
+                coord[("block_file", r["block"])] = r
+        # the seal: once, and only run_end may follow it (a journal ending with the seal is an interrupted end)
+        seals = [i for i, r in enumerate(crecs) if r["event"] == "seal"]
+        ends_ = [i for i, r in enumerate(crecs) if r["event"] == "run_end"]
+        if len(seals) > 1 or len(ends_) > 1:
+            raise JoinError("more than one seal or run_end in the coordinator journal")
+        if ends_ and (not seals or ends_[0] != seals[0] + 1):
+            raise JoinError("run_end does not directly follow the seal")
+        if seals and (crecs[seals[0]]["run_id"] != run_id or len(crecs) - seals[0] > 1 + len(ends_)):
+            raise JoinError("seal of another run or records after the seal other than run_end")
+    # v3.4: the block inside which the coordinator journal ends (no block_end of the last block_start and no seal): an
+    # interrupted coordinator. Its records that are missing are links not known, never failures (block_steps lists them)
+    cut_short = None
+    if v34 and not any(r["event"] in ("seal", "run_end") for r in crecs):
+        bstarts = [r for r in crecs if r["event"] == "block_start"]
+        if bstarts and ("block_end", bstarts[-1]["block"]) not in coord:
+            cut_short = bstarts[-1]["block"]
     # v3.3: a boundary the coordinator confirmed must exist in the archive. The strict recount sees the whole
     # archive; a prefix passes the records missing from the archive (missing), since its cut journals are partial.
     if available is None:
@@ -1287,6 +1761,8 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
             problems.append("open_sent and open_confirmed missing")
         elif sent is None:
             problems.append("open_sent missing")
+        elif conf is None and k[1] == cut_short:
+            open_unknown = True     # v3.4: the coordinator journal ends inside this block before the confirmation
         elif conf is None:
             # a cut coordinator journal reaches block_end of its block, and open_confirmed precedes block_end
             problems.append("open_confirmed missing")
@@ -1497,6 +1973,26 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
         bs = block_start.get(block)
         return {c for c in declared_services if c and bs is not None and hello_seq.get(c, float("inf")) < bs["seq"]}
 
+    def is_known(clock, block):
+        """The prefix gate without listing (version 3.4 counters): is the record of that block on that clock known?"""
+        if clock in record_missing_clocks:
+            return False
+        return available is None or clock is None or available(clock, block)
+
+    def service_complete(c, b):
+        """Version 3.4: are all accept and answer records of block b in the journal of service c known? The journal
+        is present and known for b; it holds its first confirmed cut at or after b, or, if the coordinator confirmed
+        none, it ends with its close record (the service writes every owed record before cut and before close)."""
+        if c not in present_services or not is_known(c, b) or b not in blocks:
+            return False
+        cuts = sorted((blocks[r["block"]]["order"], r["seq"], r["cut_seq"]) for r in crecs
+                      if r["event"] == "cut_ack" and r["node_clock_id"] == c and r["block"] in blocks
+                      and blocks[r["block"]]["order"] >= blocks[b]["order"])
+        if cuts:
+            return cuts[0][2] in raw_seqs.get(c, ())
+        recs = next(rs for n, rs in by_role.get("service", []) if rs and rs[0]["clock_id"] == c)
+        return recs[-1]["event"] == "close"
+
     if registration == "archive":          # message 32 rule: registered at any time, missing journal taints all
         in_time = {rid: answer_count.get(rid, 0) for rid in ok_requests}
         late = {rid: 0 for rid in ok_requests}
@@ -1519,6 +2015,15 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
             if not all([known(c, b, "service_answer", f"answers to the 'ok' requests of block {b}", None)
                         for c in sorted(registered_for(b))]):
                 answers_unknown.add(b)
+    # v3.4: the answer of a service is written after its reply; a journal that ends (no close) before a confirmed cut
+    # of the block, or is cut before that cut, may lack answers to replies already received: not known, not a failure
+    answers_not_known_v34 = set()
+    if v34:
+        for b in sorted({ok_block[x] for x in ok_requests}):
+            due = registered if registration == "archive" else registered_for(b)
+            if any(not service_complete(c, b) for c in sorted(due)):
+                answers_not_known_v34.add(b)
+        answers_unknown |= answers_not_known_v34
     journal_lost = bool(ok_requests) and (not present_services or bool(lost_blocks))
     none_registered = bool(ok_requests) and bool(present_services) and not registered and not missing_services
     if ok_requests and service_checks:
@@ -1605,6 +2110,12 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                          "status": status_of(answer_count, bool(ok_requests) and (not present_services
                                                                                   or bool(missing_services))),
                          "ok_requests_confirmed_once": sum(1 for x in ok_requests if answer_count.get(x, 0) == 1)}}
+    v34_out = {}
+    if v34:
+        service_confirmation["blocks_with_answers_not_known"] = sorted(answers_not_known_v34)
+        v34_out = _checks_v34(journals, by_role, crecs, starts, name_of_clock, blocks, declared, by_block, planned_of,
+                              bopen, bclose, w_slots, period_ns, run_id, registered, registered_for, declared_before,
+                              present_services, fnd, is_known, placement, raw, coord, service_complete, tails)
     rec_by_seq = {c: {r["seq"]: r for r in recs} for c, recs in rclocks.items()}
     # 3c. the liveness reply (v3.2, Codex message 34) must name the recipient's own alive_probe record of the same
     # block with the probe_id the coordinator sent in that block, and must follow that alive_sent.
@@ -1734,6 +2245,8 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                       break_localised)
             t["norm"] = _norm(k, declared[k], bopen.get(k[:2]), bclose.get(k[:2]), bopen_ok.get(k[:2], False),
                               window.get(k, []), outside.get(k, []), clocks, fnd, w_slots)
+            if v34:
+                _norm_v34(t["norm"], b in v34_out["changed"], v34_out["missing_reasons"])
             t = {"control": blocks[b]["control"], "side": side, "key": dict(zip(KEY, k)),
                  "parts_declared": declared[k]["parts"], "request_ids_declared": declared[k]["request_ids"], **t}
             tasks.append(t)
@@ -1776,6 +2289,8 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                               if v["scheduled_inside"]),
                           "sent_inside_answered_after_window_end": sorted(
                               x for s in SIDES for x in res[s]["norm"]["background"]["answered_after_window_end"])}})
+        if v34:
+            pairs[-1]["block_steps"] = _block_steps(crecs, b, {k[3]: side_of[k] for k in by_block[b].values()})
     breaks = []
     for clock in sorted(successors):
         on = [t for t in tasks if t.get("recipient_clock_id") == clock]
@@ -1818,12 +2333,19 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
                           "covered_seq", "covering_seq", "since_open_mono_ns", "open_seq", "check_seq", "in_window",
                           "close_seq", "reply_status", "probe_id", "node_role", "node_clock_id", "open_order",
                           "tasks_order", "message_sha256", "alive_seq", "cut_id", "cut_seq", "client_clock_id",
-                          "last_seq"):
+                          "last_seq", "from_bytes", "to_bytes", "chain_sha256", "dispatch_seq", "slot",
+                          "file_sha256"):
                     if f in r and r[f] is not None:
                         e[f] = r[f]
                 events.append(e)
     extra = {} if available is None else {"links_not_checked": not_checked}
-    return {**extra, "version": VERSION, "journal_format": journal_format, "mode": mode, "run_id": run_id,
+    if v34:
+        extra.update({"clock_sources": v34_out["clock_sources"], "request_registration": v34_out["registration"],
+                      "meter_clock_changes": [{"block": b, "control": blocks[b]["control"],
+                                               "clocks": sorted(v34_out["changed"][b])}
+                                              for b in sorted(v34_out["changed"], key=lambda x: blocks[x]["order"])]})
+    return {**extra, "version": RECOUNT_VERSION[journal_format], "journal_format": journal_format, "mode": mode,
+            "run_id": run_id,
             "evidence_kind": evidence_kind(mode, placement), "placement": placement,
             "mode_settings": {"purpose": sc.MODE_PURPOSE[mode], "window_ms": sc.MODES[mode],
                               "window_origin": "block_open.perf_ns of the meter",
@@ -1839,6 +2361,338 @@ def _evaluate(journals: dict, service_checks: bool = True, registration: str = "
             "journals_used_by_rules": [f"journals/{n}" for role in RULE_ROLES for n, _ in by_role.get(role, [])],
             "journals_used_for_confirmation": [f"journals/{n}" for role in CONFIRMATION_ROLES
                                                for n, _ in by_role.get(role, [])]}
+
+
+def _slot_of(rid: str, planned_of: dict, w_slots=None):
+    """The slot of a request key: the planned order's slot, or NNN of an unplanned <task>:NNN, which exists only for
+    1 <= NNN <= window_slots + 1 outside the planned slots (w_slots given); None for any other string."""
+    if rid in planned_of:
+        return sc.PLANNED_SLOTS[planned_of[rid][1] - 1]
+    task, sep, slot = rid.partition(":")
+    if not (sep and slot.isdigit() and len(slot) == 3):
+        return None
+    n = int(slot)
+    if w_slots is not None and (not 1 <= n <= w_slots + 1 or n in sc.PLANNED_SLOTS):
+        return None
+    return n
+
+
+def _checks_v34(journals, by_role, crecs, starts, name_of_clock, blocks, declared, by_block, planned_of, bopen, bclose,
+                w_slots, period_ns, run_id, registered, registered_for, declared_before, present_services, fnd,
+                is_known, placement, raw, coord, service_complete, tails=None) -> dict:
+    """Version 3.4 (Codex message 52): clock sources, boundary digests, journal bytes, dispatch, service accept and
+    the registration of every request. Adds failures to fnd; returns the sections of the output."""
+    key_of_task = {k[3]: k for k in declared}
+    # (1) clock_source of role_hello against the start record of that clock (if its journal is present)
+    for r in crecs:
+        if r["event"] == "role_hello" and r["node_clock_id"] in starts:
+            if r["clock_source"] != starts[r["node_clock_id"]].get("clock_source"):
+                fnd.add(r["node_clock_id"], "clock_source", f"role_hello of {r['node_role']} reports another "
+                        "clock_source than the start record of that clock", _eid(r))
+    # (2) journal bytes: the stored file must be the canonical form of its records
+    for name, data in sorted((raw or {}).items()):
+        if name not in journals:
+            continue
+        recs = journals[name]
+        canon = [sc.canonical_line(r) for r in recs]
+        if b"".join(canon) != data:
+            pos, at = 0, None
+            for r, line in zip(recs, canon):
+                if data[pos:pos + len(line)] != line:
+                    at = r
+                    break
+                pos += len(line)
+            clock = _journal_clock(recs)
+            fnd.add(clock, "journal_bytes", f"journals/{name} differs from the canonical form of its records"
+                    + (f" from byte {pos}" if at is not None else " (length)"),
+                    _eid(at) if isinstance(at, dict) and "seq" in at else None)
+    # (2a) a torn tail is a write cut short by a crash: never after the close record (nothing is written after it),
+    # and never a whole record whose LF alone is missing (dropping it would silently remove a record)
+    for name, tail in sorted((tails or {}).items()):
+        if name not in journals or not tail:
+            continue
+        recs = journals[name]
+        last = _last_record(recs)
+        try:
+            whole = isinstance(json.loads(tail.decode("utf-8")), dict)
+        except ValueError:
+            whole = False
+        why = ("bytes after the close record" if last is not None and last.get("event") == "close" else
+               "a complete record without its LF" if whole else None)
+        if why:
+            fnd.add(_journal_clock(recs), "journal_bytes", f"journals/{name}: torn tail of {len(tail)} bytes is {why}",
+                    _eid(last) if last is not None else None)
+    # (3) boundary digests of every confirmation against the recount over the canonical journal
+    points = {}
+
+    def recount(clock):
+        if clock not in points:
+            n = name_of_clock.get(clock)
+            points[clock] = None if n is None else chain_points(journals[n])
+        return points[clock]
+
+    cclock = crecs[0]["clock_id"]
+    ends = {r["block"]: r for r in crecs if r["event"] == "block_end"}
+    seal = next((r for r in crecs if r["event"] == "seal"), None)
+    for r in crecs:
+        ev = r["event"]
+        if ev not in ("cut_ack", "client_cut", "restart_ack", "block_file", "run_end"):
+            continue
+        if ev == "block_file":
+            clock, end = cclock, ends.get(r["block"])
+            seq = end["seq"] if end is not None else None
+            got = {"from_bytes": r["coordinator_from_bytes"], "to_bytes": r["coordinator_to_bytes"],
+                   "chain_sha256": r["coordinator_chain_sha256"]}
+        elif ev == "run_end":
+            clock, seq = cclock, seal["seq"] if seal is not None else None
+            got = {"from_bytes": r["seal_from_bytes"], "to_bytes": r["seal_to_bytes"],
+                   "chain_sha256": r["seal_chain_sha256"]}
+        else:
+            clock, seq = ((r["node_clock_id"], r["cut_seq"]) if ev == "cut_ack" else
+                          (r["client_clock_id"], r["last_seq"]) if ev == "client_cut" else
+                          (r["previous_clock_id"], r["close_seq"]))
+            got = {k: r[k] for k in DIGEST}
+        pts = recount(clock)
+        if pts is None or seq is None:
+            continue                     # journal absent: confirmed_record_missing or a link not known
+        rec = _first_at(journals[name_of_clock[clock]], seq)
+        if rec is None:
+            continue
+        if seq not in pts:
+            fnd.add(clock, "boundary_digest", f"{ev} {_eid(r)} names {clock}:{seq}, which is not a boundary record",
+                    _eid(r), taint=clock != cclock)
+            continue
+        a, b, prev, chain = pts[seq]
+        want = {"from_bytes": a, "to_bytes": b, "previous_chain_sha256": prev, "chain_sha256": chain}
+        diff = {k: {"recorded": got[k], "recomputed": want[k]} for k in got if got[k] != want[k]}
+        if diff:
+            fnd.add(clock, "boundary_digest", f"{ev} {_eid(r)}: digest of {clock}:{seq} differs from the recount over "
+                    "the journal", _eid(r), taint=clock != cclock, fields=diff)
+    # (4) dispatch records of the meter
+    disp, disp_by_seq, meter_recs, req_meter = {}, {}, {}, {}
+    for name, recs in by_role.get("meter", []):
+        mclock = recs[0]["clock_id"]
+        for r in recs:
+            if r["event"] in ("request", "request_outside_window"):
+                meter_recs.setdefault(_key(r), []).append(r)
+                req_meter.setdefault(r["request_id"], mclock)
+            if r["event"] != "dispatch":
+                continue
+            disp_by_seq[(mclock, r["seq"])] = r
+            b = (r["run_id"], r["block"])
+            bo, bc = bopen.get(b), bclose.get(b)
+            problems = []
+            if r["run_id"] != run_id or r["block"] not in blocks:
+                problems.append("dispatch of an undeclared block")
+            elif bo is None or bo["clock_id"] != mclock or bo["seq"] > r["seq"]:
+                problems.append("dispatch outside its block_open on this clock")
+            elif bc is not None and bc["clock_id"] == mclock and bc["seq"] < r["seq"]:
+                problems.append("dispatch after block_close")
+            elif not 1 <= r["slot"] <= w_slots + 1:
+                problems.append(f"slot {r['slot']} outside 1..{w_slots + 1}")
+            elif (r["block"], r["slot"]) in disp:
+                problems.append(f"repeated dispatch of slot {r['slot']}")
+            if not problems:
+                ids = r["request_ids"]
+                want = set()
+                for k in by_block[r["block"]].values():
+                    want.add(declared[k]["request_ids"][sc.PLANNED_SLOTS.index(r["slot"])]
+                             if r["slot"] in sc.PLANNED_SLOTS else f"{k[3]}:{r['slot']:03d}")
+                if not all(type(x) is str for x in ids) or len(set(ids)) != len(ids) or not set(ids) <= want:
+                    problems.append("request_ids are not keys of this slot of the block's tasks (or repeat)")
+                sched = bo["perf_ns"] + (r["slot"] - 1) * period_ns
+                if r["scheduled_perf_ns"] != sched:
+                    fnd.add(mclock, "recomputation", f"dispatch of slot {r['slot']}: scheduled_perf_ns differs from "
+                            "block_open + (slot - 1) * period", _eid(r),
+                            fields={"scheduled_perf_ns": {"recorded": r["scheduled_perf_ns"], "recomputed": sched}})
+                disp[(r["block"], r["slot"])] = r
+            if problems:
+                fnd.add(mclock, "dispatch", "; ".join(problems), _eid(r))
+    for name, recs in by_role.get("meter", []):
+        mclock = recs[0]["clock_id"]
+        for r in recs:
+            if r["event"] not in ("request", "request_outside_window"):
+                continue
+            d = disp_by_seq.get((mclock, r["dispatch_seq"]))
+            if (d is None or d["block"] != r["block"] or d["slot"] != r["req_seq"]
+                    or r["request_id"] not in d["request_ids"] or d["perf_ns"] > r["thread_perf_ns"]):
+                fnd.add(mclock, "dispatch", f"request {r['request_id']}: dispatch_seq {r['dispatch_seq']} names no "
+                        "earlier dispatch of its block and slot listing it", _eid(r))
+    # (5) accept and answer records of the registered services
+    accepts, answers = {}, {}
+    count = Counter()
+    for name, recs in by_role.get("service", []):
+        sclock = recs[0]["clock_id"]
+        if sclock not in registered:
+            continue
+        acc = {r["seq"]: r for r in recs if r["event"] == "accept"}
+        for r in recs:
+            if r["event"] == "accept":
+                rid = r["request_id"]
+                count[rid] += 1
+                accepts.setdefault(rid, []).append(r)
+                task = rid.partition(":")[0]
+                want = planned_of[rid][0] if rid in planned_of else (
+                    key_of_task.get(task) if _slot_of(rid, planned_of, w_slots) is not None else None)
+                if want is None:
+                    fnd.add(req_meter.get(rid, sclock), "service_accept", f"accept of an unknown request_id {rid}",
+                            _eid(r))
+                elif _key(r) != want:
+                    fnd.add(req_meter.get(rid, sclock), "service_accept", f"accept of {rid}: keys differ from the "
+                            "declared task of the request", _eid(r))
+            elif r["event"] == "answer":
+                rid = r["request_id"]
+                answers.setdefault(rid, []).append(r)
+                a = acc.get(r["accept_seq"])
+                problem = None
+                if a is None or a["request_id"] != rid or _key(a) != _key(r) or a["seq"] >= r["seq"]:
+                    problem = "accept_seq names no earlier accept of the same request_id and keys"
+                elif not a["read_perf_ns"] <= r["replied_perf_ns"] <= r["perf_ns"]:
+                    problem = "marks out of order (read_perf_ns <= replied_perf_ns <= perf_ns)"
+                if problem:
+                    fnd.add(req_meter.get(rid, sclock), "service_accept", f"answer of {rid}: {problem}", _eid(r))
+        # one answer per accept: a second answer naming the same accept is a failure whatever the meter recorded
+        per_accept = Counter(r["accept_seq"] for r in recs if r["event"] == "answer")
+        for seq, n in sorted(per_accept.items()):
+            if n > 1 and seq in acc:
+                rid = acc[seq]["request_id"]
+                fnd.add(req_meter.get(rid, sclock), "service_accept", f"{n} answer records name the accept "
+                        f"{sclock}:{seq} of {rid} (at most one)", f"{sclock}:{seq}")
+    for rid, n in sorted(count.items()):
+        if n > 1:
+            fnd.add(req_meter.get(rid, accepts[rid][1]["clock_id"]), "service_accept",
+                    f"{n} accept records of request_id {rid} (at most one)", _eid(accepts[rid][1]))
+    # a reply the meter received cannot be one the service says it did not write
+    ok_rids = {r["request_id"] for rs in meter_recs.values() for r in rs if r["status"] == "ok"}
+    for rid, ans in sorted(answers.items()):
+        if rid in ok_rids and ans and not any(a["reply_written"] for a in ans):
+            fnd.add(req_meter.get(rid), "service_accept", f"request {rid} recorded as answered 'ok' by the meter, but "
+                    "every answer record of a registered service says the reply was not written", _eid(ans[0]))
+    # (6) registration of every request: dispatched / accepted / answered / received and its category
+    suppressed = {r.get("request_id") for r in crecs if r["event"] == "fault_injected"
+                  and r.get("kind") == "meter_suppress"}
+    reg_blocks, missing_reasons, changed = [], {}, {}
+    for b in sorted(blocks, key=lambda x: blocks[x]["order"]):
+        bo, bc = bopen.get((run_id, b)), bclose.get((run_id, b))
+        mclock = bo["clock_id"] if bo is not None else None
+        svc_due = declared_before(b)
+        # every accept and answer of the block is known only if each service due is complete for the block (present,
+        # not cut before its confirmed boundary of the block, and not ending without close before any such boundary)
+        svc_known = bool(svc_due) and all(service_complete(c, b) for c in svc_due)
+        in_time = registered_for(b)
+        later = {s for (bb, s), d in disp.items() if bb == b}
+        sides = {}
+        for side in SIDES:
+            k = by_block[b][side]
+            task = k[3]
+
+            def mine(rid, k=k, task=task):
+                return (rid in planned_of and planned_of[rid][0] == k) or (
+                    rid.startswith(task + ":") and _slot_of(rid, planned_of, w_slots) is not None)
+            rids = list(declared[k]["request_ids"])
+            for (bb, _), d in sorted(disp.items(), key=lambda x: x[0][1]):
+                if bb == b:
+                    rids += [x for x in d["request_ids"] if mine(x)]
+            rids += [r["request_id"] for r in meter_recs.get(k, [])]
+            rids += [x for x in accepts if mine(x) and any(a["clock_id"] in in_time for a in accepts[x])]
+            seen, rows = set(), []
+            counts = Counter()
+            for rid in rids:
+                if rid in seen:
+                    continue
+                seen.add(rid)
+                slot = _slot_of(rid, planned_of)
+                d = disp.get((b, slot))
+                dispatched = True if d is not None and rid in d["request_ids"] else (False if d is not None else None)
+                rec = next((r for r in meter_recs.get(k, []) if r["request_id"] == rid), None)
+                acc = [a for a in accepts.get(rid, []) if a["clock_id"] in in_time]
+                ans = [a for a in answers.get(rid, []) if a["clock_id"] in in_time]
+                accepted = True if acc else (False if svc_known else None)
+                answered = True if any(a["reply_written"] for a in ans) else (False if svc_known else None)
+                received = "none" if rec is None else ("ok" if rec["status"] == "ok" else "failed")
+                item = {"request_id": rid, "slot": slot, "planned": rid in planned_of, "dispatched": dispatched,
+                        "accepted": accepted, "answered": answered, "received": received}
+                if any(not a["reply_written"] for a in ans):
+                    item["reply_not_written"] = True
+                if received == "ok":
+                    cat = "received_ok"
+                elif received == "failed":
+                    cat = "received_failed"
+                    item["detail"] = ("not_reached" if accepted is False else "reached_no_answer" if answered is False
+                                      else "answered_late" if answered else None)
+                elif dispatched is False and not accepted:
+                    cat = "not_dispatched"
+                    item["injected"] = rid in suppressed
+                elif dispatched is True:
+                    cat = "meter_record_lost" if bc is not None else "meter_record_unknown"
+                    if bc is not None:
+                        fnd.add(mclock, "dispatch", f"request {rid} dispatched in slot {slot} but not recorded before "
+                                "block_close", _eid(d))
+                elif dispatched is None and not accepted:
+                    cat = "slot_not_reached"
+                else:
+                    cat = "dispatch_record_lost"
+                    lost = dispatched is False or (mclock is not None and is_known(mclock, b) and (
+                        bc is not None or any(s > (slot or 0) for s in later)))
+                    item["failure"] = lost
+                    if lost:
+                        fnd.add(mclock, "dispatch", f"request {rid} accepted by the service, but the dispatch of slot "
+                                f"{slot} does not list it", _eid(acc[0]))
+                item["category"] = cat
+                counts[cat] += 1
+                for f in ("dispatched", "accepted", "answered"):
+                    counts[f] += item[f] is True
+                if cat == "received_ok" and dispatched is True and accepted is True and answered is True:
+                    counts["ok_full"] += 1
+                if rid in planned_of and cat != "received_ok":
+                    missing_reasons[rid] = cat
+                if cat != "received_ok":
+                    rows.append(item)
+            sides[side] = {"requests_known": len(seen), "dispatched": counts["dispatched"],
+                           "accepted": counts["accepted"], "answered": counts["answered"],
+                           "received_ok": counts["received_ok"], "received_failed": counts["received_failed"],
+                           "received_ok_dispatched_accepted_answered": counts["ok_full"],
+                           "categories": {c: counts[c] for c in sorted(counts) if c not in (
+                               "dispatched", "accepted", "answered", "ok_full")},
+                           "requests": sorted(rows, key=lambda x: (x["slot"] or 0, x["request_id"]))}
+        reg_blocks.append({"block": b, "control": blocks[b]["control"], "meter_clock_id": mclock,
+                           "accept_journals_known": svc_known, "sides": sides})
+        named = _meter_clocks_of_block(crecs, b)
+        if len(named) > 1:
+            changed[b] = named
+    return {"clock_sources": clock_sources(journals, placement),
+            "registration": {"rule": RULES_V34["registration"], "blocks": reg_blocks},
+            "missing_reasons": missing_reasons, "changed": changed}
+
+
+def _norm_v34(n: dict, clock_changed: bool, missing_reasons: dict) -> None:
+    """Version 3.4: reasons of an unknown norm, the rule meter_clock_changed and the category of each missing planned
+    request (the rule of the norm itself is unchanged)."""
+    pl, bg = n["planned"], n["background"]
+    base = ["meter_journal_integrity"] if not n["meter_journal_integrity"] else []
+    if n["meter_clock_id"] is None:
+        base.append("no_block_open")
+    elif not n["block_open_valid"]:
+        base.append("block_open_invalid")
+    reasons = list(base)
+    if pl["missing"]:
+        reasons.append("planned_missing")
+    if pl["sent_outside_window"]:
+        reasons.append("planned_sent_outside_window")
+    if pl["indeterminate"]:
+        reasons.append("indeterminate")
+    pl["unknown_reasons"] = reasons if pl["state"] == "unknown" else []
+    reasons = list(base)
+    if bg["incomplete"]:
+        reasons.append("observation_incomplete")
+    if bg["indeterminate"]:
+        reasons.append("indeterminate")
+    bg["unknown_reasons"] = reasons if bg["state"] == "unknown" else []
+    for x in (pl, bg):
+        if clock_changed and x["state"] != "violated":
+            x["state"] = "unknown"
+            x["unknown_reasons"].append("meter_clock_changed")
+    pl["missing_reasons"] = {rid: missing_reasons.get(rid, "unknown") for rid in pl["missing"]}
 
 
 def _task(k, decl, open_rec, recs, foreign, rclocks, clocks, digests, successors, restart_explained, fnd,
@@ -2117,6 +2971,303 @@ def _overlap(b, run_id, sides, coord, bo, bc, mchecks, opens, covered_rec, fnd, 
     return out
 
 
+# ------------------------------------------------------------------ block files (version 3.4)
+
+def _core(row) -> dict:
+    return {k: (row or {}).get(k) for k in BLOCK_CORE}
+
+
+def check_block_files(files: dict, journals: dict, raw: dict, res: dict) -> tuple[dict, list]:
+    """Version 3.4: each blocks/block-NNN.json checked on its own (see RULES_V34['block_file']).
+    files: "blocks/..." -> bytes; journals: the parsed final journals; raw: their bytes; res: the strict result
+    with its prefix. Returns (section block_files, failures of kind block_file).
+    The recount of block b reads only segments that a document of blocks 1..b names at their own path and that chain
+    from the previous stored segment of their journal to a digest the coordinator confirmed; any other file under
+    blocks/ is a failure (except the leftovers of a block whose block_file record says failed)."""
+    cname = next(n for n, recs in sorted(journals.items()) if (_first_at(recs, 1) or {}).get("role") == "coordinator")
+    crecs = [r for r in journals[cname] if isinstance(r, dict) and type(r.get("seq")) is int]
+    cclock = _journal_clock(journals[cname])
+    run_id = res["run_id"]
+    decls = sorted((r for r in crecs if r.get("event") == "declare_block" and r.get("run_id") == run_id),
+                   key=lambda r: r["order"])
+    ends = {r["block"]: r for r in crecs if r.get("event") == "block_end"}
+    recs_of = {r["block"]: r for r in crecs if r.get("event") == "block_file"}
+    boundary_seqs = [r["seq"] for r in crecs if r.get("event") in ("block_end", "seal")]
+    cpoints = chain_points(journals[cname])
+    ctx = {"by_eid": {_eid(r): r for r in crecs}, "cclock": cclock, "cpoints": cpoints,
+           "placement": res.get("placement"), "evidence_kind": res.get("evidence_kind"),
+           "final_rows": {x["block"]: x for x in res["prefix"]["blocks"]}, "crecs": crecs}
+    acc: dict[str, bytes] = {}           # journal name -> its verified stored bytes of blocks 1..b
+    tail: dict[str, tuple] = {}          # journal name -> (to_bytes, chain) of its last verified stored segment
+    referenced, leftover_dirs = set(), set()
+    out, failures, by_dir = [], [], {}
+    for decl in decls:
+        b, order = decl["block"], decl["order"]
+        rel = f"blocks/block-{order:03d}.json"
+        by_dir[f"blocks/block-{order:03d}/"] = by_dir[rel] = len(out)
+        end, rec, data = ends.get(b), recs_of.get(b), files.get(rel)
+        row = {"block": b, "control": decl.get("control"), "order": order, "status": None, "reason_codes": [],
+               "file": rel, "file_sha256": None if data is None else hashlib.sha256(data).hexdigest(),
+               "anchored": None, "prefix_status": None, "pair_outcome_prefix": None, "agrees_with_final_prefix": None,
+               "differences": [], "sources_not_stored": [], "bridged": [], "final_journals_differing": [],
+               "files_not_used": [], "failures": []}
+        out.append(row)
+        fails = row["failures"]
+        if end is None:
+            row["status"] = "block_not_closed"
+            row["reason_codes"] = ["block_not_closed"]
+            if data is not None or rec is not None:
+                fails.append("block file of a block without block_end")
+        elif rec is None and data is None:
+            row["status"], row["reason_codes"] = "absent", ["block_file_not_written"]
+        elif rec is not None and rec.get("status") == "failed":
+            row["status"], row["reason_codes"] = "not_written", ["block_file_failed"]
+            row["reason"] = rec.get("reason")
+            leftover_dirs.add(len(out) - 1)
+        elif data is None:
+            row["status"] = "missing"
+            fails.append("the block file recorded by the coordinator is missing")
+            row["segments_kept_for_later_blocks"] = _salvage_segments(b, order, rec, end, files, acc, tail, raw, ctx,
+                                                                      referenced)
+        else:
+            referenced.add(rel)
+            row["anchored"] = rec is not None and any(s > rec["seq"] for s in boundary_seqs)
+            differing = _check_one_block_file(row, decl, data, rec, end, files, acc, tail, raw, ctx, referenced,
+                                              fails, b)
+            row["final_journals_differing"] = differing
+            row["status"] = ("failed" if fails else "final_journal_differs" if differing else
+                             "unrecorded" if rec is None else "unanchored" if not row["anchored"] else "verified")
+            if row["status"] == "unanchored":
+                row["reason_codes"] = ["block_file_record_after_last_boundary"]
+    # every file under blocks/ must be named by a document (or lie in the directory of a block written as failed)
+    for path in sorted(set(files) - referenced):
+        name = path.rsplit("/", 1)[0] + "/" if path.count("/") > 1 else path
+        i = by_dir.get(name)
+        if i is not None and i in leftover_dirs:
+            out[i]["files_not_used"].append(path)
+        elif i is not None:
+            out[i]["failures"].append(f"unreferenced file {path}")
+        else:
+            failures.append({"clock_id": None, "event_id": None, "kind": "block_file",
+                             "detail": f"{path}: unreferenced file under blocks/"})
+    for row in out:
+        if row["failures"]:
+            row["status"] = "failed" if row["status"] not in ("missing", "block_not_closed") else row["status"]
+            rec = recs_of.get(row["block"])
+            for f in row["failures"]:
+                failures.append({"clock_id": None, "event_id": _eid(rec) if rec is not None else None,
+                                 "kind": "block_file", "detail": f"{row['file']}: {f}"})
+    return {"rule": RULES_V34["block_file"], "checked": True, "blocks": out}, failures
+
+
+def _journal_role(name: str):
+    return "coordinator" if name == "coordinator.jsonl" else name.split("-", 1)[0]
+
+
+def _take_segment(src, what, journal, role, seg_dir, files, raw, tail, staged, staged_tail, fails, differing, bridged,
+                  referenced) -> None:
+    """Verify the stored segment of one source (and its bridge) against its digest and the previous verified stored
+    segment of its journal; stage its bytes (committed to acc by the caller)."""
+    path = seg_dir + f"{journal}.segment"
+    if src.get("segment") != path:
+        fails.append(f"{what}: segment is not stored at {path}")
+        return
+    referenced.add(path)
+    seg = files.get(path)
+    if seg is None:
+        fails.append(f"{what}: stored segment file missing")
+        return
+    try:
+        a, z = int(src["from_bytes"]), int(src["to_bytes"])
+        prev, chain = str(src["previous_chain_sha256"]), str(src["chain_sha256"])
+        if len(seg) != z - a or sc.chain_step(prev, seg) != chain:
+            fails.append(f"{what}: segment does not give the confirmed chain digest")
+            return
+    except (KeyError, TypeError, ValueError):
+        fails.append(f"{what}: malformed digest fields")
+        return
+    p_to, p_chain = staged_tail.get(journal) or tail.get(journal) or (0, sc.ZERO_CHAIN)
+    out = b""
+    br = src.get("bridge")
+    if br is not None:
+        bpath = seg_dir + f"{journal}.bridge.segment"
+        ok = type(br) is dict and br.get("segment") == bpath
+        bseg = files.get(bpath) if ok else None
+        if ok:
+            referenced.add(bpath)
+        try:
+            ok = (bseg is not None and (br["from_bytes"], br["previous_chain_sha256"]) == (p_to, p_chain)
+                  and (br["to_bytes"], br["chain_sha256"]) == (a, prev) and len(bseg) == a - p_to
+                  and chain_over(p_chain, bseg, role) == prev)
+        except (KeyError, TypeError):
+            ok = False
+        if not ok:
+            fails.append(f"{what}: bridge does not chain the previous stored segment of its journal to this one")
+            return
+        bridged.append(journal)
+        if raw.get(journal, b"")[p_to:a] != bseg:
+            differing.append(journal)
+        out, p_to, p_chain = bseg, a, prev
+    if (prev, a) != (p_chain, p_to):
+        fails.append(f"{what}: segment does not continue the previous stored segment of its journal")
+        return
+    if raw.get(journal, b"")[a:z] != seg:
+        differing.append(journal)
+    staged[journal] = staged.get(journal, b"") + out + seg
+    staged_tail[journal] = (z, chain)
+
+
+def _salvage_segments(b, order, rec, end, files, acc, tail, raw, ctx, referenced) -> list:
+    """A recorded block file that is missing or unreadable: its segments are still tied to the coordinator's
+    records (block_file or the recount of block_end, and the confirmations of the block), so the files at their own
+    paths that verify are kept for the later blocks (this verifies nothing about the missing document). Returns the
+    journals salvaged."""
+    seg_dir = f"blocks/block-{order:03d}/"
+    staged, staged_tail, sink = {}, {}, []
+    pt = ctx["cpoints"].get(end["seq"])
+    items = []
+    if pt is not None and (rec is None or (rec["coordinator_from_bytes"], rec["coordinator_to_bytes"],
+                                           rec["coordinator_chain_sha256"]) == (pt[0], pt[1], pt[3])):
+        items.append(("coordinator.jsonl", "coordinator", dict(zip(DIGEST, pt))))
+    for r in ctx["crecs"]:
+        if r.get("block") != b or r.get("event") not in ("cut_ack", "client_cut", "restart_ack"):
+            continue
+        ev = r["event"]
+        role = r["node_role"] if ev == "cut_ack" else "recipient" if ev == "restart_ack" else "client"
+        journal = (f"client-{r['task']}.jsonl" if ev == "client_cut" else
+                   f"{r['node_clock_id'] if ev == 'cut_ack' else r['previous_clock_id']}.jsonl")
+        items.append((journal, role, {k: r[k] for k in DIGEST}))
+    for journal, role, d in items:
+        if seg_dir + f"{journal}.segment" not in files:
+            continue
+        src = dict(d, segment=seg_dir + f"{journal}.segment")
+        bpath = seg_dir + f"{journal}.bridge.segment"
+        if bpath in files:
+            p_to, p_chain = staged_tail.get(journal) or tail.get(journal) or (0, sc.ZERO_CHAIN)
+            src["bridge"] = {"from_bytes": p_to, "to_bytes": d["from_bytes"], "previous_chain_sha256": p_chain,
+                             "chain_sha256": d["previous_chain_sha256"], "segment": bpath}
+        _take_segment(src, journal, journal, role, seg_dir, files, raw, tail, staged, staged_tail, sink, [], [],
+                      referenced)
+    for j, x in staged.items():
+        acc[j] = acc.get(j, b"") + x
+        tail[j] = staged_tail[j]
+    return sorted(staged)
+
+
+def _check_one_block_file(row, decl, data, rec, end, files, acc, tail, raw, ctx, referenced, fails, b) -> list:
+    """Steps 3-8 of the check of one block file (stand/README.md, section 0.14.3); returns the journals whose final
+    bytes differ from a segment. Segments that verify are added to acc/tail even if another part of the document
+    fails (they are tied to the coordinator's confirmations, not to the document)."""
+    if rec is not None and hashlib.sha256(data).hexdigest() != rec.get("file_sha256"):
+        fails.append("block file changed after it was recorded (SHA-256 differs from block_file)")
+    try:
+        doc = json.loads(data.decode("utf-8"))
+        if type(doc) is not dict:
+            raise ValueError
+    except (ValueError, UnicodeDecodeError):
+        fails.append("block file is not a JSON object")
+        row["segments_kept_for_later_blocks"] = _salvage_segments(b, decl.get("order"), rec, end, files, acc, tail,
+                                                                  raw, ctx, referenced)
+        return []
+    order = decl.get("order")
+    want = {"format": "stand-v3.4-block", "label": "предварительно", "evidence_kind": ctx["evidence_kind"],
+            "run_id": decl.get("run_id"), "block": b, "order": order, "control": decl.get("control")}
+    if any(doc.get(k) != v for k, v in want.items()):
+        fails.append("format, label, evidence kind, run, block, order or control differ from the declaration")
+    prefix = doc.get("prefix") if type(doc.get("prefix")) is dict else {}
+    row["prefix_status"], row["pair_outcome_prefix"] = prefix.get("status"), prefix.get("pair_outcome_prefix")
+    differing, staged, staged_tail = [], {}, {}
+    seg_dir = f"blocks/block-{order:03d}/"
+    # every path the document names is referenced (whether it verifies is judged below), so a file is reported once
+    for x in [doc.get("coordinator")] + (doc.get("sources") if type(doc.get("sources")) is list else []):
+        if type(x) is dict:
+            for y in (x, x.get("bridge")):
+                if type(y) is dict and type(y.get("segment")) is str:
+                    referenced.add(y["segment"])
+
+    def take(src, what, journal, role):
+        _take_segment(src, what, journal, role, seg_dir, files, raw, tail, staged, staged_tail, fails, differing,
+                      row["bridged"], referenced)
+
+    # the coordinator's own segment: the digest of its block_end (the block_file record, else the recount)
+    co = doc.get("coordinator") if type(doc.get("coordinator")) is dict else {}
+    if (co.get("clock_id"), co.get("journal"), co.get("block_end_seq")) != (ctx["cclock"], "coordinator.jsonl",
+                                                                          end["seq"]):
+        fails.append("coordinator: clock, journal or block_end_seq differ")
+    if rec is not None:
+        ref = (rec["coordinator_from_bytes"], rec["coordinator_to_bytes"], rec["coordinator_chain_sha256"])
+    else:
+        pt = ctx["cpoints"].get(end["seq"])
+        ref = None if pt is None else (pt[0], pt[1], pt[3])
+    if (co.get("from_bytes"), co.get("to_bytes"), co.get("chain_sha256")) != ref:
+        fails.append("coordinator: digest differs from the block_file record" if rec is not None else
+                     "coordinator: digest differs from the recount of block_end")
+    else:
+        take(co, "coordinator", "coordinator.jsonl", "coordinator")
+    # the sources: one to one with the confirmations the coordinator recorded in this block
+    crecs = ctx["crecs"]
+    confs = {_eid(r): r for r in crecs if r.get("block") == b and r.get("event") in ("cut_ack", "client_cut",
+                                                                                     "restart_ack")}
+    srcs = doc.get("sources") if type(doc.get("sources")) is list else []
+    named = [s.get("confirmation_event_id") for s in srcs if type(s) is dict]
+    if sorted(named, key=str) != sorted(confs) or len(srcs) != len(named):
+        fails.append("sources do not match the confirmations of the block one to one")
+    for src in srcs:
+        if type(src) is not dict:
+            continue
+        what = f"{src.get('role')} {src.get('clock_id')}"
+        conf = confs.get(src.get("confirmation_event_id"))
+        ev = (conf or {}).get("event")
+        field = {"cut_ack": ("node_clock_id", "cut_seq"), "client_cut": ("client_clock_id", "last_seq"),
+                 "restart_ack": ("previous_clock_id", "close_seq")}.get(ev)
+        if conf is not None:
+            role = conf["node_role"] if ev == "cut_ack" else "recipient" if ev == "restart_ack" else "client"
+            journal = f"client-{conf['task']}.jsonl" if ev == "client_cut" else f"{conf[field[0]]}.jsonl"
+        if conf is None or ev != src.get("confirmed_by") or (conf[field[0]], conf[field[1]]) != (
+                src.get("clock_id"), src.get("boundary_seq")) or (src.get("role"), src.get("journal")) != (
+                role, journal) or any(conf.get(k) != src.get(k) for k in DIGEST):
+            fails.append(f"{what}: differs from the confirmation record it names")
+            continue
+        if src.get("segment_status") != "stored":
+            row["sources_not_stored"].append({"source": what, "segment_status": src.get("segment_status")})
+            if src.get("segment") is not None or src.get("bridge") is not None:
+                fails.append(f"{what}: a segment not stored names a file")
+            continue
+        take(src, what, journal, role)
+    unconf = sorted([(r["node_role"] if r["event"] == "cut_unconfirmed" else f"client of task {r['task']}", _eid(r),
+                      r["reason"]) for r in crecs if r.get("block") == b
+                     and r.get("event") in ("cut_unconfirmed", "client_cut_unconfirmed")])
+    got = doc.get("unconfirmed") if type(doc.get("unconfirmed")) is list else None
+    if got is None or sorted((x.get("source"), x.get("event_id"), x.get("reason")) if type(x) is dict else (None,) * 3
+                             for x in got) != unconf:
+        fails.append("unconfirmed differs from the unconfirmed records of the block")
+    cut_id = next((r["cut_id"] for r in crecs if r.get("block") == b
+                   and r.get("event") in ("cut_ack", "cut_unconfirmed")), None)
+    decl_of = {r["side"]: r for r in crecs if r.get("event") == "declare" and r.get("block") == b}
+    keys = {"cut_id": cut_id, "tasks": [{"side": s, **{k: decl_of[s][k] for k in ("session", "task", "operation")},
+                                         "request_ids": list(decl_of[s]["request_ids"])} for s in SIDES
+                                        if s in decl_of]}
+    if doc.get("keys") != keys:
+        fails.append("keys differ from the declaration and the cut round of the block")
+    for j, x in staged.items():
+        acc[j] = acc.get(j, b"") + x
+        tail[j] = staged_tail[j]
+    # the stored preliminary outcome and clock sources against their recount from the stored segments of blocks 1..b
+    try:
+        parsed = {n: parse_journal_bytes(x) for n, x in sorted(acc.items())}
+        again = next((x for x in prefix_outcomes(parsed, only=b)["blocks"] if x["block"] == b), None)
+        if _core(again) != _core(prefix):
+            fails.append("stored preliminary outcome differs from its recount from the stored segments")
+        if doc.get("clock_sources") != json.loads(json.dumps(clock_sources(parsed, ctx["placement"]))):
+            fails.append("clock_sources differ from their recount from the stored segments")
+    except (JoinError, ValueError, KeyError, TypeError, UnicodeDecodeError) as exc:
+        fails.append(f"recount of the stored segments failed ({type(exc).__name__})")
+    final = _core(ctx["final_rows"].get(b))
+    row["agrees_with_final_prefix"] = final == _core(prefix)
+    row["differences"] = sorted(k for k in BLOCK_CORE if final[k] != _core(prefix)[k])
+    return sorted(set(differing))
+
+
 # ------------------------------------------------------------------ files
 
 def _rel(evdir: Path) -> str:
@@ -2127,19 +3278,35 @@ def _rel(evdir: Path) -> str:
         return "<outside repository>/" + p.name
 
 
+def read_blocks(evdir) -> dict:
+    """Version 3.4: every file under <evidence dir>/blocks, keyed by its path relative to the evidence dir."""
+    root = Path(evdir)
+    bdir = root / "blocks"
+    if not bdir.is_dir():
+        return {}
+    return {PurePosixPath(*p.relative_to(root).parts).as_posix(): p.read_bytes()
+            for p in sorted(bdir.rglob("*")) if p.is_file()}
+
+
 def evaluate_dir(evdir) -> dict:
-    journals, meta = load_dir(Path(evdir))
-    core = evaluate_journals(journals)
+    journals, meta, raw, tails = load_dir(Path(evdir), with_raw=True)
+    core = evaluate_journals(journals, archive={"raw": raw, "blocks": read_blocks(evdir), "tails": tails})
     rel = _rel(Path(evdir))
     for m in meta:
-        recs = journals[Path(m["file"]).name]
+        recs = journals.get(Path(m["file"]).name) or [{}]
         m["role"], m["clock_id"] = recs[0].get("role"), recs[0].get("clock_id")
+    extra = {}
+    if core["journal_format"] == "stand-v3.4":
+        extra["torn_tails"] = [{"journal": m["file"], "bytes": m["torn_tail_bytes"],
+                                **({"not_joined": True} if m.get("not_joined") else {})} for m in meta
+                               if "torn_tail_bytes" in m]
+    rules = {**RULES, **RULES_V34} if core["journal_format"] == "stand-v3.4" else RULES
     return {"evidence_dir": rel,
             "recount_command": f"python -X utf8 -B analyses/claude_validation/common/stand/evaluate_v3.py {rel}",
             "constants": {"deadline_ns": DEADLINE_NS, "observation_gap_ns": GAP_NS, "norm_latency_ns": NORM_NS,
                           "modes_window_ms": sc.MODES, "planned_slots_of_order_1_4": list(sc.PLANNED_SLOTS)},
             "negative_outcome_conditions": list(NEG_CONDITIONS),
-            "rules": RULES, "journals": meta, **core}
+            "rules": rules, "journals": meta, **extra, **core}
 
 
 def dumps(result: dict) -> str:

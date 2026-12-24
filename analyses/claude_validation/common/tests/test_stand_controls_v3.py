@@ -13,6 +13,12 @@ network).  Classes StoredV3 and StoredV31 re-evaluate stand/controls_run_v3 and 
 stored files.  Classes ProcessesV3 and ProcessesV31 start the programs as separate processes on
 127.0.0.1 only; they are skipped with a message when 127.0.0.1 cannot be bound, and a skip is not a
 pass.  Evidence kind: проверка программ на 127.0.0.1 (не опыт).
+
+Version 3.4 (Codex message 52): Baseline34, Compat34, Clock34, Digest34, BlockFile34, Interrupt34 and
+Registration34 work on invented journals (build34) or on copies of the stored run controls_run_v34 (no
+processes); Service34 and ProcessesV34 start programs on 127.0.0.1; StoredV34 re-evaluates
+controls_run_v34.  Invented journals of the earlier classes are written in format stand-v3.3
+(INVENTED_FORMAT), so they keep checking the common rules unchanged.
 """
 import copy
 import hashlib
@@ -20,12 +26,14 @@ import io
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
 import tempfile
 import unittest
 import uuid
+from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
@@ -88,13 +96,18 @@ def clocks(u_perf, u_mono):
     return {"monotonic": c(u_mono), "perf_counter": c(u_perf), "time": dict(c(100), adjustable=True, monotonic=False)}
 
 
+# Invented journals of the classes before version 3.4 check the common rules in format stand-v3.3 (the programs write
+# stand-v3.4 since then; invented stand-v3.4 journals are built by build34).
+INVENTED_FORMAT = "stand-v3.3"
+
+
 def numbered(role, clock, items, start_fields, u_perf=100, u_mono=100, mode=MODE):
     """items: (reading, event, fields); sorted by reading (stable), numbered after a start record;
     perf_ns = mono_ns = reading."""
     items = sorted(items, key=lambda x: x[0])
     t0 = (items[0][0] if items else 1) - 1
     base = {"clocks": clocks(u_perf, u_mono), "python": "3.12.3", "implementation": "cpython", "platform": "linux",
-            "machine": "x86_64", "journal_format": SC.FORMAT, "host_label": SC.LOOPBACK_LABEL}
+            "machine": "x86_64", "journal_format": INVENTED_FORMAT, "host_label": SC.LOOPBACK_LABEL}
     out = [{"event": "start", "role": role, "clock_id": clock, "seq": 1, "perf_ns": t0, "mono_ns": t0,
             "wall_utc_ns": 1_800_000_000_000_000_000 + t0, "mode": mode, **base, **start_fields}]
     for n, (t, ev, f) in enumerate(items, 2):
@@ -792,7 +805,7 @@ class StoredV3(unittest.TestCase):
         for sub in SUBRUNS:
             with self.subTest(sub=sub):
                 d = RUN_DIR / sub
-                self.assertEqual(E.dumps(E.evaluate_dir(d)), (d / "evaluation.json").read_text(encoding="utf-8"))
+                self.assertEqual(E.dumps(E.evaluate_dir(d)).encode("utf-8"), (d / "evaluation.json").read_bytes())
 
     def test_recount_command_reproduces_stored_bytes(self):
         for sub, code in zip(SUBRUNS, (0, 0, 3, 3)):
@@ -917,10 +930,11 @@ class StoredV3(unittest.TestCase):
     def test_earlier_versions_still_reproduce(self):
         import evaluate as E1
         import evaluate_v2 as E2
-        self.assertEqual(E1.dumps(E1.evaluate_dir(STAND / "controls_run")),
-                         (STAND / "controls_run" / "evaluation.json").read_text(encoding="utf-8"))
-        self.assertEqual(E2.dumps(E2.evaluate_dir(STAND / "controls_run_v2")),
-                         (STAND / "controls_run_v2" / "evaluation.json").read_text(encoding="utf-8"))
+        # bytes, not text: a newline translation would hide a stored CRLF
+        self.assertEqual(E1.dumps(E1.evaluate_dir(STAND / "controls_run")).encode("utf-8"),
+                         (STAND / "controls_run" / "evaluation.json").read_bytes())
+        self.assertEqual(E2.dumps(E2.evaluate_dir(STAND / "controls_run_v2")).encode("utf-8"),
+                         (STAND / "controls_run_v2" / "evaluation.json").read_bytes())
 
 
 # ------------------------------------------------------------------ live processes
@@ -1039,6 +1053,9 @@ class ProcessesV3(unittest.TestCase):
                               "C5": ("delivered", "not_delivered", "confirmed", "not_successful"),
                               "C6": ("delivered", "unknown", "confirmed", "unknown"),
                               "C7": ("delivered", "unknown", "gap", "unknown")})
+            # version 3.4: every closed block has its block file, verified on its own
+            self.assertEqual([p["block_file_status"] for p in ev_["pairs"]], ["verified"] * 7)
+            self.assertEqual(ev_["journal_format"], "stand-v3.4")
             t = Path(d) / "tamper"
             with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
                 self.assertEqual(TV.main([str(out), str(t)]), 0)
@@ -1227,7 +1244,23 @@ class Marks31(unittest.TestCase):
         self.assertEqual(set(E.SCHEMA_V31["recipient"]), set(E.SCHEMA["recipient"]) - {"alive_probe"})
         self.assertEqual(set(E.SCHEMA["coordinator"]) - set(E.SCHEMA_V31["coordinator"]), {"alive_sent", "alive_reply"})
         self.assertEqual(set(E.SCHEMA_V31["coordinator"]) - set(E.SCHEMA["coordinator"]), {"recipient_alive"})
-        self.assertEqual(E.FORMATS, ("stand-v3.1", "stand-v3.2", "stand-v3.3"))
+        self.assertEqual(E.FORMATS, ("stand-v3.1", "stand-v3.2", "stand-v3.3", "stand-v3.4"))
+        # stand-v3.4 (Codex message 52): dispatch of the meter, accept of the service, block_file of the coordinator
+        self.assertEqual({r: set(E.SCHEMA_V34[r]) - set(E.SCHEMA_V33[r]) for r in E.SCHEMA_V34},
+                         {"recipient": set(), "meter": {"dispatch"}, "service": {"accept"}, "client": set(),
+                          "coordinator": {"block_file", "seal"}})
+        for role in E.SCHEMA_V34:
+            self.assertEqual(E.SCHEMA_V34[role]["start"][0]["clock_source"], E.CLOCKSRC)
+        self.assertEqual(set(E.SCHEMA_V34["service"]["answer"][0]) - set(E.SCHEMA_V33["service"]["answer"][0]),
+                         {"run_id", "block", "session", "task", "operation", "accept_seq", "reply_written",
+                          "replied_perf_ns"})
+        for ev_ in ("cut_ack", "client_cut", "restart_ack"):
+            self.assertEqual(set(E.SCHEMA_V34["coordinator"][ev_][0]) - set(E.SCHEMA_V33["coordinator"][ev_][0]),
+                             set(E.DIGEST))
+        self.assertEqual(set(E.SCHEMA_V34["meter"]["request"][0]) - set(E.SCHEMA_V33["meter"]["request"][0]),
+                         {"dispatch_seq"})
+        self.assertEqual(set(E.SCHEMA_V34["coordinator"]["run_end"][0]) - set(E.SCHEMA_V33["coordinator"]["run_end"][0]),
+                         {"seal_from_bytes", "seal_to_bytes", "seal_chain_sha256"})
         # stand-v3.3 (Codex message 38): boundaries of every journal before block_end
         for role in ("recipient", "meter", "service"):
             self.assertEqual(set(E.SCHEMA_V33[role]) - set(E.SCHEMA[role]), {"cut"})
@@ -3108,6 +3141,1572 @@ class Prefix46(_StoredV33):
         rows = self.rows(E.evaluate_journals(self.copy()))
         for c in ("C1", "C3", "C4", "C5", "C6"):
             self.assertNotIn("open_confirmation", rows[c]["failure_kinds"], c)
+
+
+# ------------------------------------------------------------------ version 3.4 (Codex message 52)
+
+V34 = STAND / "controls_run_v34"
+RUN34 = V34 / "controls-3500"
+INT34 = V34 / "interrupt-3500"
+PRE34 = [RUN_DIR / x for x in ("controls-3500", "sends-3500", "wire56-3300", "tamper/a", "tamper/b", "tamper/c1",
+                               "tamper/c2", "tamper/d")] + [STAND / "controls_run_v32" / "controls-3500",
+                                                            STAND / "controls_run_v33" / "controls-3500"]
+NEW_SECTIONS = ("clock_sources", "block_files", "request_registration", "meter_clock_changes", "torn_tails")
+
+
+def cs34(boot=None, source="tsc"):
+    """A clock_source dictionary as stand_common_v3.clock_source writes it (boot None: files absent)."""
+    why = None if boot else "no such file on platform linux"
+    return {"boot_id": boot, "boot_id_path": SC.BOOT_ID_PATH, "boot_id_absent": why,
+            "clocksource": source if boot else None, "clocksource_path": SC.CLOCKSOURCE_PATH,
+            "clocksource_absent": why, "functions": dict(SC.CLOCK_FUNCTIONS)}
+
+
+def boot(n):
+    return f"{n:08x}-0000-4000-8000-{n:012x}"
+
+
+def add_service34(j, skip=()):
+    """The service journal of version 3.4: accept at read and answer after the reply, with the five keys."""
+    items, t = [], 1
+    for r in j["meter-m.jsonl"]:
+        if r["event"] not in ("request", "request_outside_window") or r["request_id"] in skip:
+            continue
+        keys = {k: r[k] for k in E.KEY}
+        items.append((t, "accept", {"request_id": r["request_id"], **keys, "read_perf_ns": t}))
+        items.append((t + 1, "answer", {"request_id": r["request_id"], "delay_ms": 0, "held_ns": 1000, **keys,
+                                        "accept_seq": 1, "reply_written": True, "replied_perf_ns": t + 1}))
+        t += 3
+    items.append((t, "close", {}))           # a service that stopped normally: every owed record is written
+    js = numbered("service", "service-s", items, {}, mode=j["meter-m.jsonl"][0]["mode"])
+    acc = {}
+    for r in js:
+        if r["event"] == "accept":
+            acc[r["request_id"]] = r["seq"]
+        elif r["event"] == "answer":
+            r["accept_seq"] = acc[r["request_id"]]
+    j["service-s.jsonl"] = js
+    return js
+
+
+def build34(boots=None, service_skip=(), **kw):
+    """build() turned into stand-v3.4 journals: clock_source in every start record and role_hello, a dispatch record
+    per slot before its requests (dispatch_seq), previous_clock_id of the meter, accept/answer of the service. No cut
+    round is added (the digests are checked on copies of the stored run)."""
+    j = build(**kw)
+    boots = boots or {}
+    m = j["meter-m.jsonl"]
+    bo = next(r for r in m if r["event"] == "block_open")
+    w = bo["window_slots"]
+    disp = []
+    for slot in range(1, w + 2):
+        sched = bo["perf_ns"] + (slot - 1) * 100 * MS
+        rids = [r["request_id"] for s in E.SIDES for r in m if r["event"] in ("request", "request_outside_window")
+                and r["req_seq"] == slot and r["task"] == IDS[s]["task"]]
+        disp.append({"event": "dispatch", "role": "meter", "clock_id": "meter-m", "seq": 0, "perf_ns": sched + 1,
+                     "mono_ns": sched + 1, "wall_utc_ns": 1_800_000_000_000_000_000 + sched + 1, "mode": m[0]["mode"],
+                     "run_id": RUN, "block": BLK, "slot": slot, "scheduled_perf_ns": sched, "request_ids": rids})
+    merged = [m[0]]
+    rest = m[1:]
+    for d in disp:
+        while rest and rest[0]["perf_ns"] <= d["perf_ns"]:
+            merged.append(rest.pop(0))
+        merged.append(d)
+    merged += rest
+    old_seq = {id(r): r["seq"] for r in m}
+    seq_map = {}
+    for n, r in enumerate(merged, 1):
+        if id(r) in old_seq:
+            seq_map[old_seq[id(r)]] = n
+        r["seq"] = n
+    by_slot = {d["slot"]: d["seq"] for d in disp}
+    for r in merged:
+        if r["event"] in ("request", "request_outside_window"):
+            r["dispatch_seq"] = by_slot[r["req_seq"]]
+    merged[0]["previous_clock_id"] = None
+    j["meter-m.jsonl"] = merged
+    for r in j["coordinator.jsonl"]:
+        if r["event"] == "session_check_reply" and r["check_seq"] in seq_map:
+            r["check_seq"] = seq_map[r["check_seq"]]
+        if r["event"] == "meter_session_end" and r["close_seq"] in seq_map:
+            r["close_seq"] = seq_map[r["close_seq"]]
+    if "service-s.jsonl" in j:
+        add_service34(j, service_skip)
+    for name, recs in j.items():
+        recs[0]["journal_format"] = "stand-v3.4"
+        recs[0]["clock_source"] = cs34(boots.get(recs[0]["clock_id"]))
+    for r in j["coordinator.jsonl"]:
+        if r["event"] == "role_hello":
+            r["clock_source"] = cs34(boots.get(r["node_clock_id"]))
+    seal_coordinator(j["coordinator.jsonl"])
+    return j
+
+
+def seal_coordinator(co):
+    """Version 3.4: the seal boundary before run_end and its digest in run_end (as Coordinator.seal_and_end)."""
+    end = co[-1]
+    assert end["event"] == "run_end"
+    seal = dict(end, event="seal", perf_ns=end["perf_ns"] - 1, mono_ns=end["mono_ns"] - 1,
+                wall_utc_ns=end["wall_utc_ns"] - 1)
+    del seal["completed"]
+    co.insert(len(co) - 1, seal)
+    end["seq"] += 1
+    a, b, _, chain = E.chain_points(co)[seal["seq"]]
+    end.update(seal_from_bytes=a, seal_to_bytes=b, seal_chain_sha256=chain)
+
+
+def lines_of(path: Path) -> list[bytes]:
+    return path.read_bytes().splitlines(keepends=True)
+
+
+def rewrite(path: Path, pred, change) -> dict:
+    """Change the first record of a journal file matching pred; the line is written in the writer's canonical form."""
+    out, hit = [], None
+    for line in lines_of(path):
+        r = json.loads(line)
+        if hit is None and pred(r):
+            change(r)
+            hit = r
+            line = SC.canonical_line(r)
+        out.append(line)
+    assert hit is not None
+    path.write_bytes(b"".join(out))
+    return hit
+
+
+def keep_through(path: Path, pred) -> None:
+    """Keep the lines of a journal file up to and including the first record matching pred (a cut at a line end)."""
+    out = []
+    for line in lines_of(path):
+        out.append(line)
+        if pred(json.loads(line)):
+            path.write_bytes(b"".join(out))
+            return
+    raise AssertionError(f"no record to cut at in {path.name}")
+
+
+def pair_of(res, control):
+    return next(p for p in res["pairs"] if p["control"] == control)
+
+
+class Baseline34(unittest.TestCase):
+    def test_build34_gives_success_without_findings(self):
+        res = ev(build34())
+        self.assertEqual((res["version"], res["journal_format"]), ("stand-v3.4", "stand-v3.4"))
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        self.assertEqual(pair(res)["pair_outcome"], "success")
+        side = res["request_registration"]["blocks"][0]["sides"]["regular"]
+        self.assertEqual((side["received_ok"], side["received_ok_dispatched_accepted_answered"], side["requests"]),
+                         (36, 36, []))
+        self.assertEqual(pair(res)["block_file_status"], "not_checked")
+
+
+class Compat34(unittest.TestCase):
+    """Every stored evaluation of versions 3.1-3.3 (and the five tamper copies) is reproduced byte for byte by the
+    version-3.4 recount; their version string, rules and sections are those of before."""
+
+    def test_all_pre34_evaluations_reproduce_byte_for_byte(self):
+        for d in PRE34:
+            with self.subTest(d=str(d.relative_to(STAND))):
+                self.assertEqual(E.dumps(E.evaluate_dir(d)).encode("utf-8"), (d / "evaluation.json").read_bytes())
+
+    def test_pre34_expectations_reproduce(self):
+        for d in (RUN_DIR / "controls-3500", RUN_DIR / "sends-3500", RUN_DIR / "wire56-3300",
+                  STAND / "controls_run_v32" / "controls-3500", STAND / "controls_run_v33" / "controls-3500"):
+            with self.subTest(d=str(d.relative_to(STAND))):
+                ev_ = json.loads((d / "evaluation.json").read_text(encoding="utf-8"))
+                scen = json.loads((d / "scenario.json").read_text(encoding="utf-8"))
+                stored = json.loads((d / "expectations.json").read_text(encoding="utf-8"))
+                self.assertEqual(stored["checks"], json.loads(json.dumps(RC.check_expectations(ev_, scen))))
+
+    def test_old_formats_keep_version_rules_and_sections(self):
+        for d in PRE34:
+            ev_ = json.loads((d / "evaluation.json").read_text(encoding="utf-8"))
+            self.assertEqual(ev_["version"], "stand-v3.3")
+            self.assertEqual(set(ev_["rules"]), set(E.RULES))
+            for k in NEW_SECTIONS:
+                self.assertNotIn(k, ev_, (d, k))
+            for p in ev_["pairs"]:
+                self.assertNotIn("block_steps", p)
+                self.assertNotIn("block_file_status", p)
+        self.assertEqual(E.RECOUNT_VERSION["stand-v3.4"], E.VERSION)
+        self.assertFalse(set(E.RULES) & set(E.RULES_V34))
+
+
+class Clock34(unittest.TestCase):
+    def test_clock_source_on_this_platform(self):
+        cs = SC.clock_source()
+        self.assertEqual(set(cs), {"boot_id", "boot_id_path", "boot_id_absent", "clocksource", "clocksource_path",
+                                   "clocksource_absent", "functions"})
+        self.assertEqual(cs["functions"], {"perf_ns": "time.perf_counter_ns", "mono_ns": "time.monotonic_ns",
+                                           "wall_utc_ns": "time.time_ns"})
+        if Path(SC.BOOT_ID_PATH).is_file():
+            self.assertRegex(cs["boot_id"], E.BOOT_ID_RE)
+            self.assertIsNone(cs["boot_id_absent"])
+        else:
+            self.assertEqual((cs["boot_id"], cs["clocksource"]), (None, None))
+            self.assertEqual(cs["boot_id_absent"], f"no such file on platform {sys.platform}")
+        self.assertTrue(E._clocksrc_ok(cs))
+        with tempfile.TemporaryDirectory() as d:
+            b, c = Path(d) / "boot_id", Path(d) / "clocksource"
+            b.write_text(boot(7) + "\n", encoding="ascii")
+            c.write_text("", encoding="ascii")
+            got = SC.clock_source(paths=(("boot_id", str(b)), ("clocksource", str(c))))
+            self.assertEqual((got["boot_id"], got["boot_id_absent"], got["clocksource"], got["clocksource_absent"]),
+                             (boot(7), None, None, "empty file"))
+
+    def test_start_hello_and_role_hello_carry_equal_clock_source(self):
+        logs, _ = E.load_dir(RUN34)
+        starts = {recs[0]["clock_id"]: recs[0] for recs in logs.values()}
+        self.assertTrue(all(E._clocksrc_ok(s["clock_source"]) for s in starts.values()))
+        hellos = [r for r in logs["coordinator.jsonl"] if r["event"] == "role_hello"]
+        # the service, the meter and every recipient clock (the first and three successors) answered hello once
+        self.assertEqual(len(hellos), 2 + sum(1 for n in logs if n.startswith("recipient-")))
+        for r in hellos:
+            self.assertEqual(r["clock_source"], starts[r["node_clock_id"]]["clock_source"])
+        ev_ = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        ks = ev_["clock_sources"]["kernel_separation"]
+        self.assertEqual(ks["status"], "not_shown")
+        self.assertIn("placement_local", ks["reason_codes"])
+        if sys.platform == "win32" or not Path(SC.BOOT_ID_PATH).is_file():
+            self.assertEqual(ev_["clock_sources"]["shared_boot_groups"], [])
+            self.assertEqual(len(ev_["clock_sources"]["journals_without_boot_id"]), len(logs))
+
+    def test_hello_mismatch_is_clock_source_failure(self):
+        logs, _ = E.load_dir(RUN34)
+        h = next(r for r in logs["coordinator.jsonl"] if r["event"] == "role_hello" and r["node_role"] == "meter")
+        h["clock_source"] = dict(h["clock_source"], boot_id=boot(9), boot_id_absent=None)
+        res = E.evaluate_journals(logs)
+        f = [x for x in res["integrity"]["failures"] if x["kind"] == "clock_source"]
+        self.assertEqual([x["clock_id"] for x in f], [h["node_clock_id"]])
+        self.assertFalse(res["integrity"]["accepted"])
+        self.assertEqual(pair_of(res, "C3")["pair_outcome"], "unknown")
+
+    def test_shared_groups_and_kernel_separation(self):
+        remote = {"deployment": "remote", "hosts": {"coordinator": "C", "recipient": "I", "meter": "M", "service": "D"}}
+        same = {c: boot(1) for c in ("recipient-r", "meter-m", "service-s")}
+        out = E.clock_sources(build34(boots=same), remote)
+        self.assertEqual([(g["boot_id"], g["roles"]) for g in out["shared_boot_groups"]],
+                         [(boot(1), ["meter", "recipient", "service"])])
+        self.assertEqual((out["kernel_separation"]["status"], out["kernel_separation"]["reason_codes"]),
+                         ("not_shown", ["shared_boot_id"]))
+        apart = {"recipient-r": boot(1), "meter-m": boot(2), "service-s": boot(3), "coordinator-c": boot(4)}
+        out = E.clock_sources(build34(boots=apart), remote)
+        self.assertEqual((out["kernel_separation"]["status"], out["shared_boot_groups"]), ("shown", []))
+        out = E.clock_sources(build34(boots={"recipient-r": boot(1), "meter-m": boot(2)}), remote)
+        self.assertEqual(out["kernel_separation"]["reason_codes"], ["boot_id_unavailable"])
+        self.assertEqual([x["clock_id"] for x in out["journals_without_boot_id"]], ["coordinator-c", "service-s"])
+        out = E.clock_sources(build34(boots=apart), {"deployment": "local-loopback", "hosts": {}})
+        self.assertEqual(out["kernel_separation"]["reason_codes"], ["placement_local"])
+        self.assertIn("не независимость физических генераторов", out["note"])
+        # through the recount: a remote run whose nodes share one boot is not shown as separated
+        res = ev(build34(boots=same))
+        self.assertEqual(res["clock_sources"]["kernel_separation"]["status"], "not_shown")
+
+    def test_malformed_clock_source_is_refused_by_schema(self):
+        good = cs34(boot(1))
+        for bad in (dict(good, extra=1), dict(good, boot_id_absent="no file"), dict(cs34(), boot_id_absent=None),
+                    dict(good, boot_id="not-a-boot-id"), dict(good, functions={}), dict(good, boot_id_path="/x")):
+            with self.subTest(bad=bad):
+                j = build34()
+                j["meter-m.jsonl"][0]["clock_source"] = bad
+                with self.assertRaises(E.JoinError):          # a start record refused by the schema
+                    ev(j)
+                j = build34()
+                next(r for r in j["coordinator.jsonl"] if r["event"] == "role_hello")["clock_source"] = bad
+                with self.assertRaises(E.JoinError):          # a coordinator record refused by the schema
+                    ev(j)
+
+
+class Digest34(unittest.TestCase):
+    def test_journal_boundary_chain_unit(self):
+        with tempfile.TemporaryDirectory() as d:
+            j = SC.Journal(Path(d) / "x.jsonl", "recipient", MODE)   # its planned-restart close is a boundary
+            j.write("delay_set", request_id="a", delay_ms=1)
+            j.write("delay_set", request_id="b", delay_ms=2)
+            r1, b1 = j.write_boundary("cut", run_id=RUN, block=BLK, cut_id=h("c1"))
+            j.write("delay_set", request_id="c", delay_ms=3)
+            j.write("delay_set", request_id="d", delay_ms=4)
+            r2, b2 = j.write_boundary("cut", run_id=RUN, block=BLK, cut_id=h("c2"))
+            rec, b3 = j.finish_boundary(reason="planned restart")
+            self.assertEqual(j.finish_boundary(), (None, None))
+            data = (Path(d) / "x.jsonl").read_bytes()
+        lines = data.splitlines(keepends=True)
+        n1, n2 = sum(map(len, lines[:4])), sum(map(len, lines[:7]))
+        self.assertEqual((b1["from_bytes"], b1["to_bytes"], b2["from_bytes"], b2["to_bytes"], b3["to_bytes"]),
+                         (0, n1, n1, n2, len(data)))
+        self.assertEqual(b1["previous_chain_sha256"], SC.ZERO_CHAIN)
+        self.assertEqual(b1["chain_sha256"], SC.chain_step(SC.ZERO_CHAIN, data[:n1]))
+        self.assertEqual(b2["chain_sha256"], SC.chain_step(b1["chain_sha256"], data[n1:n2]))
+        self.assertEqual(b3["chain_sha256"], SC.chain_step(b2["chain_sha256"], data[n2:]))
+        self.assertEqual(data, E.canonical_bytes(E.parse_journal_bytes(data)))
+        self.assertEqual(E.chain_points(E.parse_journal_bytes(data)),
+                         {r1["seq"]: tuple(b1.values()), r2["seq"]: tuple(b2.values()), rec["seq"]: tuple(b3.values())})
+        self.assertEqual((rec["event"], rec["reason"]), ("close", "planned restart"))
+
+    def test_every_confirmation_recomputes(self):
+        logs, _ = E.load_dir(RUN34)
+        clock_of = {recs[0]["clock_id"]: name for name, recs in logs.items()}
+        files = {name: (RUN34 / "journals" / name).read_bytes() for name in logs}
+        co = logs["coordinator.jsonl"]
+        n = Counter()
+        prev = {}
+        for r in co:
+            if r["event"] in ("cut_ack", "client_cut", "restart_ack"):
+                clock = r.get("node_clock_id") or r.get("client_clock_id") or r.get("previous_clock_id")
+                data = files[clock_of[clock]]
+                self.assertEqual(r["previous_chain_sha256"], prev.get(clock, SC.ZERO_CHAIN))
+                self.assertEqual(SC.chain_step(r["previous_chain_sha256"], data[r["from_bytes"]:r["to_bytes"]]),
+                                 r["chain_sha256"])
+                prev[clock] = r["chain_sha256"]
+                n[r["event"]] += 1
+            elif r["event"] == "block_file":
+                n["block_file"] += 1
+        self.assertEqual(dict(n), {"cut_ack": 21, "client_cut": 14, "restart_ack": 1, "block_file": 7})
+        # the seal: the last coordinator boundary, its digest in run_end (the block_file record of C7 lies before it)
+        seal, end = co[-2], co[-1]
+        self.assertEqual((seal["event"], end["event"]), ("seal", "run_end"))
+        cdata = files["coordinator.jsonl"]
+        self.assertEqual(end["seal_to_bytes"], len(cdata) - len(SC.canonical_line(end)))
+        last_bf = [r for r in co if r["event"] == "block_file"][-1]
+        self.assertEqual(SC.chain_step(last_bf["coordinator_chain_sha256"],
+                                       cdata[last_bf["coordinator_to_bytes"]:end["seal_to_bytes"]]),
+                         end["seal_chain_sha256"])
+        ev_ = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        self.assertFalse([f for f in ev_["integrity"]["failures"] if f["kind"] in ("boundary_digest", "journal_bytes")])
+
+    def service_answer(self, logs, control, last=False):
+        (sname,) = [k for k in logs if k.startswith("service-")]
+        b = next(r["block"] for r in logs["coordinator.jsonl"] if r["event"] == "declare_block"
+                 and r["control"] == control)
+        if last:
+            return sname, logs[sname][-1]
+        return sname, next(r for r in logs[sname] if r["event"] == "answer" and r["run_id"] is not None
+                           and r["block"] == b)
+
+    def test_change_before_a_boundary_is_boundary_digest(self):
+        logs, _ = E.load_dir(RUN34)
+        sname, r = self.service_answer(logs, "C1")
+        r["held_ns"] += 1
+        res = E.evaluate_journals(logs)
+        f = [x for x in res["integrity"]["failures"] if x["kind"] == "boundary_digest"]
+        self.assertEqual({x["clock_id"] for x in f}, {logs[sname][0]["clock_id"]})
+        self.assertEqual(len(f), 7)                       # the cut of C1 and every later cut of that clock
+        self.assertNotEqual(pair_of(res, "C3")["pair_outcome"], "success")
+        self.assertFalse(res["integrity"]["accepted"])
+
+    def test_change_after_the_last_boundary_is_not_a_digest_failure(self):
+        logs, _ = E.load_dir(RUN34)
+        sname, r = self.service_answer(logs, "C7", last=True)
+        self.assertEqual(r["event"], "close")
+        r["wall_utc_ns"] += 1
+        res = E.evaluate_journals(logs)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        self.assertEqual(pair_of(res, "C3")["pair_outcome"], "success")
+
+    def test_non_canonical_line_is_journal_bytes(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "run"
+            shutil.copytree(RUN34, d)
+            (p,) = (d / "journals").glob("service-*.jsonl")
+            lines = lines_of(p)
+            lines[5] = lines[5].replace(b'", "', b'",  "', 1)
+            p.write_bytes(b"".join(lines))
+            res = E.evaluate_dir(d)
+            self.assertEqual(sorted({f["kind"] for f in res["integrity"]["failures"]}), ["journal_bytes"])
+            self.assertEqual(pair_of(res, "C3")["pair_outcome"], "unknown")
+            logs, _ = E.load_dir(d)
+            self.assertTrue(E.evaluate_journals(logs)["integrity"]["accepted"])   # the records themselves are equal
+
+    def test_coordinator_change_is_failure_not_refusal(self):
+        logs, _ = E.load_dir(RUN34)
+        co = logs["coordinator.jsonl"]
+        fi = next(r for r in co if r["event"] == "fault_injected" and r["kind"] == "service_delay")
+        fi["delay_ms"] += 1
+        res = E.evaluate_journals(logs)
+        f = [x for x in res["integrity"]["failures"] if x["kind"] == "boundary_digest"]
+        self.assertEqual({x["clock_id"] for x in f}, {co[0]["clock_id"]})
+        self.assertEqual(len(f), 8)       # every block_file record from the block of the change on, and run_end (seal)
+        self.assertNotIn(co[0]["clock_id"], res["integrity"]["journals_without_integrity"])
+        self.assertEqual(pair_of(res, "C3")["pair_outcome"], "unknown")
+
+
+class BlockFile34(unittest.TestCase):
+    def copy(self, t):
+        d = Path(t) / "run"
+        shutil.copytree(RUN34, d)
+        return d
+
+    def test_every_closed_block_has_a_verified_file(self):
+        ev_ = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        rows = {x["control"]: x for x in ev_["block_files"]["blocks"]}
+        self.assertEqual({c: x["status"] for c, x in rows.items()}, {f"C{i}": "verified" for i in range(1, 8)})
+        self.assertTrue(all(x["agrees_with_final_prefix"] and not x["failures"] for x in rows.values()))
+        self.assertEqual((rows["C2"]["prefix_status"], rows["C7"]["prefix_status"]),
+                         ("boundary_not_confirmed", "boundary_not_confirmed"))
+        self.assertEqual(pair_of(ev_, "C3")["pair_outcome_block_file"], "success")
+        for i in range(1, 8):
+            doc = json.loads((RUN34 / "blocks" / f"block-{i:03d}.json").read_text(encoding="utf-8"))
+            self.assertEqual((doc["format"], doc["label"], doc["order"]), ("stand-v3.4-block", "предварительно", i))
+            self.assertTrue(all(s["segment_status"] == "stored" for s in doc["sources"]))
+
+    def test_layout_without_paths_or_addresses(self):
+        names = sorted(p.name for p in (RUN34 / "blocks").iterdir())
+        self.assertEqual([n for n in names if n.endswith(".json")], [f"block-{i:03d}.json" for i in range(1, 8)])
+        for d in (RUN34 / "blocks").iterdir():
+            if d.is_dir():
+                self.assertTrue(all(p.name.endswith(".jsonl.segment") for p in d.iterdir()), d.name)
+        paths = re.compile(r"[A-Za-z]:[\\/]|/home/|/Users/|\\\\Users\\\\")
+        addrs = re.compile(r"\b\d{1,3}(\.\d{1,3}){3}:\d+|localhost:\d+")
+        for p in V34.rglob("*"):
+            if p.is_file():
+                text = p.read_text(encoding="utf-8")
+                self.assertIsNone(paths.search(text), p.name)
+                self.assertIsNone(addrs.search(text), p.name)
+                self.assertNotIn(b"\r", p.read_bytes(), p.name)
+
+    def test_file_changed_after_recorded(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.copy(t)
+            p = d / "blocks" / "block-003.json"
+            p.write_bytes(p.read_bytes().replace(b'"label": "', b'"label":  "', 1))
+            res = E.evaluate_dir(d)
+            rows = {x["control"]: x for x in res["block_files"]["blocks"]}
+            self.assertEqual(rows["C3"]["status"], "failed")
+            self.assertIn("SHA-256", rows["C3"]["failures"][0])
+            self.assertEqual(sorted({f["kind"] for f in res["integrity"]["failures"]}), ["block_file"])
+            self.assertEqual((pair_of(res, "C3")["pair_outcome_block_file"], pair_of(res, "C3")["pair_outcome"]),
+                             ("unknown", "unknown"))
+            self.assertEqual(rows["C4"]["status"], "verified")
+
+    def test_segment_changed(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.copy(t)
+            (p,) = (d / "blocks" / "block-003").glob("meter-*.segment")
+            p.write_bytes(p.read_bytes().replace(b'"status": "ok"', b'"status": "OK"', 1))
+            res = E.evaluate_dir(d)
+            row = next(x for x in res["block_files"]["blocks"] if x["control"] == "C3")
+            self.assertEqual(row["status"], "failed")
+            self.assertTrue(any("chain digest" in f for f in row["failures"]), row["failures"])
+            self.assertIn("block_file", {f["kind"] for f in res["integrity"]["failures"]})
+
+    def test_stored_outcome_changed_with_matching_digest(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.copy(t)
+            p = d / "blocks" / "block-003.json"
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            self.assertEqual(doc["prefix"]["pair_outcome_prefix"], "success")
+            doc["prefix"]["pair_outcome_prefix"] = "not_successful"
+            data = (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode("utf-8")
+            p.write_bytes(data)
+            rewrite(d / "journals" / "coordinator.jsonl",
+                    lambda r: r["event"] == "block_file" and r["file"] == "blocks/block-003.json",
+                    lambda r: r.update(file_sha256=hashlib.sha256(data).hexdigest()))
+            res = E.evaluate_dir(d)
+            row = next(x for x in res["block_files"]["blocks"] if x["control"] == "C3")
+            self.assertEqual(row["status"], "failed")
+            self.assertTrue(any("differs from its recount" in f for f in row["failures"]), row["failures"])
+            self.assertEqual(sorted({f["kind"] for f in res["integrity"]["failures"]}), ["block_file", "boundary_digest"])
+            coordinator = next(c for c, x in res["clocks"].items() if x["role"] == "coordinator")
+            self.assertEqual({f["clock_id"] for f in res["integrity"]["failures"] if f["kind"] == "boundary_digest"},
+                             {coordinator})
+            self.assertEqual(row["pair_outcome_prefix"], "not_successful")
+            self.assertEqual(pair_of(res, "C3")["pair_outcome_block_file"], "unknown")
+
+    def test_recorded_file_missing(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.copy(t)
+            (d / "blocks" / "block-003.json").unlink()
+            res = E.evaluate_dir(d)
+            rows = {x["control"]: x["status"] for x in res["block_files"]["blocks"]}
+            self.assertEqual(rows["C3"], "missing")
+            self.assertEqual({c: s for c, s in rows.items() if c != "C3"}, {c: "verified" for c in rows if c != "C3"})
+            self.assertEqual([f["kind"] for f in res["integrity"]["failures"]], ["block_file"])
+            # its verified segments are kept for the recount of the later blocks
+            self.assertEqual(len(next(x for x in res["block_files"]["blocks"] if x["control"] == "C3")[
+                "segments_kept_for_later_blocks"]), 6)
+
+    def test_final_journal_lost_block_file_keeps_its_outcome(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = self.copy(t)
+            (p,) = (d / "journals").glob("meter-*.jsonl")
+            p.unlink()
+            res = E.evaluate_dir(d)
+            self.assertIn("confirmed_record_missing", {f["kind"] for f in res["integrity"]["failures"]})
+            self.assertNotIn("block_file", {f["kind"] for f in res["integrity"]["failures"]})
+            rows = {x["control"]: x for x in res["block_files"]["blocks"]}
+            self.assertEqual({x["status"] for x in rows.values()}, {"final_journal_differs"})
+            self.assertEqual(rows["C3"]["final_journals_differing"], [p.name])
+            self.assertEqual((pair_of(res, "C3")["pair_outcome_block_file"], pair_of(res, "C3")["pair_outcome"]),
+                             ("success", "unknown"))
+
+
+class Interrupt34(unittest.TestCase):
+    """Copies of controls_run_v34/controls-3500 cut as if the coordinator had stopped (Codex message 52, item 5)."""
+
+    def setUp(self):
+        logs, _ = E.load_dir(RUN34)
+        co = logs["coordinator.jsonl"]
+        self.blk = {r["order"]: r["block"] for r in co if r["event"] == "declare_block"}
+        self.order = {b: o for o, b in self.blk.items()}
+        self.task_order = {r["task"]: self.order[r["block"]] for r in co if r["event"] == "declare"}
+
+    def cut(self, t, points, clients_from):
+        """points: role -> predicate of the last record kept; client journals of blocks >= clients_from and the block
+        files of blocks >= 4 are removed; recipient journals that serve only blocks after C4 are removed."""
+        d = Path(t) / "run"
+        shutil.copytree(RUN34, d)
+        jd = d / "journals"
+        for p in sorted(jd.glob("*.jsonl")):
+            recs = [json.loads(x) for x in lines_of(p)]
+            role = recs[0]["role"]
+            orders = {self.order[r["block"]] for r in recs if r.get("block") in self.order}
+            if role == "client":
+                if self.task_order[recs[1]["task"]] >= clients_from:
+                    p.unlink()
+            elif role == "recipient" and 4 not in orders:
+                if orders and min(orders) > 4:
+                    p.unlink()
+            else:
+                keep_through(p, points[role]())
+        for x in (d / "blocks").iterdir():
+            if int(x.name[6:9]) >= 4:
+                shutil.rmtree(x) if x.is_dir() else x.unlink()
+        return d
+
+    def test_coordinator_stops_inside_c4(self):
+        b3, b4 = self.blk[3], self.blk[4]
+
+        def meter():
+            seen = {"open": False}
+
+            def m(r):
+                seen["open"] = seen["open"] or (r["event"] == "block_open" and r["block"] == b4)
+                return seen["open"] and r["event"] == "dispatch"
+            return m
+
+        def recipient():
+            seen = {"opens": 0}
+
+            def m(r):
+                seen["opens"] += r["event"] == "open" and r["block"] == b4
+                return seen["opens"] == 2
+            return m
+        points = {"coordinator": lambda: (lambda r: r["event"] == "clients_go" and r["block"] == b4),
+                  "meter": meter, "recipient": recipient,
+                  "service": lambda: (lambda r: r["event"] == "cut" and r["block"] == b3)}
+        src = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as t:
+            res = E.evaluate_dir(self.cut(t, points, 4))
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        # C3's block_file record lies after the last coordinator boundary (block_end C3): unanchored, outcome kept
+        for c, status in (("C1", "verified"), ("C2", "verified"), ("C3", "unanchored")):
+            self.assertEqual((pair_of(res, c)["block_file_status"], pair_of(res, c)["pair_outcome_block_file"]),
+                             (status, pair_of(src, c)["pair_outcome_block_file"]), c)
+        p4 = pair_of(res, "C4")
+        self.assertEqual((p4["prefix_status"], p4["block_file_status"], p4["pair_outcome"]),
+                         ("block_not_closed", "block_not_closed", "unknown"))
+        self.assertFalse(p4["block_steps"]["closed"])
+        for step in ("coverage_confirmed:regular", "session_check_sent", "cut_sent", "block_end", "block_file"):
+            self.assertIn(step, p4["block_steps"]["missing"])
+        self.assertNotIn("clients_go", p4["block_steps"]["missing"])
+        reg = next(x for x in res["request_registration"]["blocks"] if x["control"] == "C4")
+        lost = [x for s in E.SIDES for x in reg["sides"][s]["requests"] if x["category"] == "meter_record_unknown"]
+        self.assertEqual([x["slot"] for x in lost], [1, 1])
+        for c in ("C5", "C6", "C7"):
+            self.assertEqual({t_["reason_code"] for t_ in res["tasks"] if t_["control"] == c}, {"no_open"}, c)
+            self.assertEqual(pair_of(res, c)["block_file_status"], "block_not_closed", c)
+
+    def test_coordinator_stops_between_block_end_and_block_file(self):
+        b4 = self.blk[4]
+        cut4 = lambda: (lambda r: r["event"] == "cut" and r["block"] == b4)    # noqa: E731
+        points = {"coordinator": lambda: (lambda r: r["event"] == "block_end" and r["block"] == b4),
+                  "meter": cut4, "recipient": cut4, "service": cut4}
+        with tempfile.TemporaryDirectory() as t:
+            res = E.evaluate_dir(self.cut(t, points, 5))
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        row = next(x for x in res["block_files"]["blocks"] if x["control"] == "C4")
+        self.assertEqual((row["status"], row["reason_codes"], row["failures"]), ("absent", ["block_file_not_written"], []))
+        self.assertEqual((pair_of(res, "C4")["prefix_status"], pair_of(res, "C4")["block_steps"]["missing"]),
+                         ("confirmed", ["block_file"]))
+        self.assertEqual(pair_of(res, "C3")["pair_outcome_block_file"], "success")
+
+    def test_torn_tail_is_listed_not_refused(self):
+        src = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "run"
+            shutil.copytree(RUN34, d)
+            p = d / "journals" / "coordinator.jsonl"
+            p.write_bytes(p.read_bytes() + lines_of(p)[3][:40])
+            res = E.evaluate_dir(d)
+            self.assertEqual(res["torn_tails"], [{"journal": "journals/coordinator.jsonl", "bytes": 40}])
+            self.assertTrue(res["integrity"]["accepted"])
+            self.assertEqual([p_["pair_outcome"] for p_ in res["pairs"]], [p_["pair_outcome"] for p_ in src["pairs"]])
+            self.assertEqual([p_["block_file_status"] for p_ in res["pairs"]], ["verified"] * 7)
+
+
+class Registration34(unittest.TestCase):
+    def test_stored_counts(self):
+        ev_ = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        for b in ev_["request_registration"]["blocks"]:
+            for side, x in b["sides"].items():
+                with self.subTest(control=b["control"], side=side):
+                    if (b["control"], side) == ("C4", "additional"):
+                        self.assertEqual((x["received_ok"], x["categories"]), (35, {"not_dispatched": 1,
+                                                                                    "received_ok": 35}))
+                        (r,) = x["requests"]
+                        self.assertEqual((r["slot"], r["planned"], r["injected"], r["dispatched"], r["accepted"]),
+                                         (10, True, True, False, False))
+                    else:
+                        self.assertEqual((x["received_ok"], x["categories"], x["requests"]),
+                                         (36, {"received_ok": 36}, []))
+                    self.assertEqual(x["received_ok_dispatched_accepted_answered"], x["received_ok"])
+        t4 = next(t for t in ev_["tasks"] if t["control"] == "C4" and t["side"] == "additional")
+        self.assertEqual(list(t4["norm"]["planned"]["missing_reasons"].values()), ["not_dispatched"])
+        self.assertEqual(t4["norm"]["planned"]["unknown_reasons"], ["planned_missing"])
+
+    def test_missing_dispatch_entry_is_failure(self):
+        j = build34()
+        d = find(j, "meter-m.jsonl", lambda r: r["event"] == "dispatch" and r["slot"] == 5)
+        d["request_ids"] = d["request_ids"][:1]
+        res = ev(j)
+        f = [x for x in res["integrity"]["failures"] if x["kind"] == "dispatch"]
+        self.assertTrue(f and all(x["clock_id"] == "meter-m" for x in f))
+        self.assertEqual(pair(res)["pair_outcome"], "unknown")
+        self.assertEqual(pair(res)["planned_norm_block"], "unknown")
+
+    def test_dispatched_without_record_before_block_close_is_failure(self):
+        j = build34()
+        r = meter_req(j, "additional", 5)
+        j["meter-m.jsonl"].remove(r)
+        res = ev(j)
+        reg = res["request_registration"]["blocks"][0]["sides"]["additional"]
+        self.assertEqual([(x["request_id"], x["category"]) for x in reg["requests"]],
+                         [(r["request_id"], "meter_record_lost")])
+        self.assertIn("dispatch", kinds(res))
+
+    def test_dispatched_without_record_and_without_block_close_is_unknown(self):
+        j = build34()
+        cut_at = M0 + 1500 * MS + 5000
+        j["meter-m.jsonl"] = [r for r in j["meter-m.jsonl"] if r["perf_ns"] <= cut_at]
+        kept = {r["request_id"] for r in j["meter-m.jsonl"] if r["event"] == "request"}
+        disp = {x for r in j["meter-m.jsonl"] if r["event"] == "dispatch" for x in r["request_ids"]}
+        add_service34(j, skip=())
+        svc = j["service-s.jsonl"]
+        j["service-s.jsonl"] = [r for r in svc if r["seq"] == 1 or r["event"] == "close" or r["request_id"] in kept]
+        acc = {}
+        for n, r in enumerate(j["service-s.jsonl"], 1):
+            r["seq"] = n
+            if r["event"] == "accept":
+                acc[r["request_id"]] = n
+            elif r["event"] == "answer":
+                r["accept_seq"] = acc[r["request_id"]]
+        j["service-s.jsonl"][0].update(journal_format="stand-v3.4", clock_source=cs34())
+        res = ev(j)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        cats = Counter(x["category"] for s in E.SIDES
+                       for x in res["request_registration"]["blocks"][0]["sides"][s]["requests"])
+        self.assertEqual(dict(cats), {"meter_record_unknown": 2, "slot_not_reached": 4})
+        self.assertEqual(len(disp - kept), 2)
+        self.assertEqual(pair(res)["planned_norm_block"], "unknown")
+
+    def test_not_reached_and_reached_no_answer(self):
+        for keep_accept, detail in ((False, "not_reached"), (True, "reached_no_answer")):
+            with self.subTest(detail=detail):
+                j = build34(status={("additional", 5): "timeout"})
+                rid = meter_req(j, "additional", 5)["request_id"]
+                svc = j["service-s.jsonl"]
+                drop = {r["seq"] for r in svc if r.get("request_id") == rid
+                        and (r["event"] == "answer" or not keep_accept)}
+                j["service-s.jsonl"] = [r for r in svc if r["seq"] not in drop]
+                acc = {}
+                for n, r in enumerate(j["service-s.jsonl"], 1):
+                    r["seq"] = n
+                    if r["event"] == "accept":
+                        acc[r["request_id"]] = n
+                    elif r["event"] == "answer":
+                        r["accept_seq"] = acc[r["request_id"]]
+                res = ev(j)
+                (x,) = res["request_registration"]["blocks"][0]["sides"]["additional"]["requests"]
+                self.assertEqual((x["request_id"], x["category"], x["detail"], x["accepted"], x["answered"]),
+                                 (rid, "received_failed", detail, keep_accept, False))
+                self.assertNotIn("service_accept", kinds(res))
+
+    def svc_change(self, change):
+        j = build34()
+        rid = meter_req(j, "regular", 7)["request_id"]
+        change(j, rid)
+        res = ev(j)
+        f = [x for x in res["integrity"]["failures"] if x["kind"] == "service_accept"]
+        self.assertEqual([x["clock_id"] for x in f], ["meter-m"], res["integrity"]["failures"])
+        self.assertEqual(pair(res)["planned_norm_block"], "unknown")
+        self.assertEqual(pair(res)["pair_outcome"], "unknown")
+        return f
+
+    def test_answer_without_its_accept_is_service_accept(self):
+        def change(j, rid):
+            a = find(j, "service-s.jsonl", lambda r: r["event"] == "answer" and r["request_id"] == rid)
+            a["accept_seq"] = a["seq"] - 2            # the answer record of the previous request
+        self.assertIn("names no earlier accept", self.svc_change(change)[0]["detail"])
+
+    def test_accept_keys_differ_from_declaration_is_service_accept(self):
+        def change(j, rid):
+            for r in j["service-s.jsonl"]:
+                if r.get("request_id") == rid:
+                    r["task"] = IDS["additional"]["task"]
+        self.assertIn("keys differ", self.svc_change(change)[0]["detail"])
+
+    def test_answer_marks_out_of_order_is_service_accept(self):
+        def change(j, rid):
+            a = find(j, "service-s.jsonl", lambda r: r["event"] == "answer" and r["request_id"] == rid)
+            a["replied_perf_ns"] = a["perf_ns"] + 1
+        self.assertIn("marks out of order", self.svc_change(change)[0]["detail"])
+
+    def test_two_accepts_of_one_request_are_service_accept(self):
+        def change(j, rid):
+            svc = j["service-s.jsonl"]
+            acc = find(j, "service-s.jsonl", lambda r: r["event"] == "accept" and r["request_id"] == rid)
+            svc.append(dict(acc, seq=len(svc) + 1, perf_ns=svc[-1]["perf_ns"] + 1, mono_ns=svc[-1]["mono_ns"] + 1))
+        self.assertIn("2 accept records", self.svc_change(change)[0]["detail"])
+
+    def test_meter_clock_changed_makes_held_unknown(self):
+        j = build34(lat={("additional", 17): 150 * MS})
+        res0 = ev(j)
+        self.assertEqual((pair(res0)["planned_norm_regular"], pair(res0)["planned_norm_additional"]),
+                         ("held", "violated"))
+        find(j, "coordinator.jsonl", lambda r: r["event"] == "session_check_reply")["meter_clock_id"] = "meter-x"
+        res = ev(j)
+        p = pair(res)
+        self.assertEqual((p["planned_norm_regular"], p["planned_norm_additional"], p["background_norm_regular"]),
+                         ("unknown", "violated", "unknown"))
+        self.assertIn("meter_clock_changed", task(res, "regular")["norm"]["planned"]["unknown_reasons"])
+        self.assertEqual(task(res, "additional")["norm"]["planned"]["unknown_reasons"], [])
+        self.assertEqual(res["meter_clock_changes"], [{"block": BLK, "control": "C9", "clocks": ["meter-m", "meter-x"]}])
+
+
+class Service34(unittest.TestCase):
+    def setUp(self):
+        if not can_bind():
+            self.skipTest("cannot bind 127.0.0.1 here; live runs not executed")
+
+    def node(self, d, role="service", env=None):
+        p, addr = start_node(role, d, MODE, env)
+        self.addCleanup(end, p)
+        return p, SC.parse_addr(addr)
+
+    def test_accept_then_answer_after_reply(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, a = self.node(d)
+            rids = [h("x1"), h("x2")]
+            self.assertEqual(SC.call(a, {"type": "delay", "request_id": rids[1], "delay_ms": 150})["status"], "ok")
+            for rid in rids:
+                self.assertEqual(SC.call(a, {"type": "bg", "request_id": rid, **IDS["regular"]})["status"], "ok")
+            cut = SC.call(a, {"type": "cut", "run_id": RUN, "block": BLK, "cut_id": h("cut")})
+            self.assertEqual(cut["status"], "cut")
+            SC.call(a, {"type": "stop"})
+            p.wait(timeout=15)
+            (jp,) = Path(d).glob("service-*.jsonl")
+            recs = [json.loads(x) for x in jp.read_text(encoding="utf-8").splitlines()]
+        self.assertIsNone(next((E.schema_problem(r, E.SCHEMA_V34) for r in recs if E.schema_problem(r, E.SCHEMA_V34)),
+                               None))
+        at = {r["seq"]: r for r in recs}
+        answers = [r for r in recs if r["event"] == "answer"]
+        self.assertEqual([r["request_id"] for r in answers], rids)
+        for r in answers:
+            a_ = at[r["accept_seq"]]
+            self.assertEqual((a_["event"], a_["request_id"]), ("accept", r["request_id"]))
+            self.assertEqual({k: a_[k] for k in E.KEY}, IDS["regular"])
+            self.assertEqual({k: r[k] for k in E.KEY}, IDS["regular"])
+            self.assertLess(a_["seq"], r["seq"])
+            self.assertLessEqual(a_["read_perf_ns"], r["replied_perf_ns"])
+            self.assertLessEqual(r["replied_perf_ns"], r["perf_ns"])
+            self.assertTrue(r["reply_written"])
+            self.assertLess(r["seq"], cut["cut_seq"])
+        self.assertGreaterEqual(answers[1]["held_ns"], 150 * MS)
+
+    def test_cut_reply_carries_chain(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, a = self.node(d)
+            replies = []
+            for n in range(2):
+                SC.call(a, {"type": "bg", "request_id": h(f"r{n}"), **IDS["additional"]})
+                replies.append(SC.call(a, {"type": "cut", "run_id": RUN, "block": BLK, "cut_id": h(f"c{n}")}))
+            (jp,) = Path(d).glob("service-*.jsonl")
+            data = jp.read_bytes()
+            SC.call(a, {"type": "stop"})
+            p.wait(timeout=15)
+        prev, start = SC.ZERO_CHAIN, 0
+        for r in replies:
+            self.assertEqual((r["previous_chain_sha256"], r["from_bytes"]), (prev, start))
+            self.assertEqual(SC.chain_step(prev, data[start:r["to_bytes"]]), r["chain_sha256"])
+            prev, start = r["chain_sha256"], r["to_bytes"]
+
+    def test_segment_message(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, a = self.node(d)
+            cut = SC.call(a, {"type": "cut", "run_id": RUN, "block": BLK, "cut_id": h("c")})
+            clock = cut["clock_id"]
+            seg = SC.call(a, {"type": "segment", "clock_id": clock, "from_bytes": 0, "to_bytes": cut["to_bytes"]})
+            (jp,) = Path(d).glob("service-*.jsonl")
+            self.assertEqual(seg["text"].encode("utf-8"), jp.read_bytes()[:cut["to_bytes"]])
+            self.assertEqual(SC.chain_step(SC.ZERO_CHAIN, seg["text"].encode("utf-8")), cut["chain_sha256"])
+            other = "meter" + clock[len("service"):]
+            for msg, status in (({"clock_id": other, "from_bytes": 0, "to_bytes": 10}, "error"),
+                                ({"clock_id": clock, "from_bytes": 10, "to_bytes": 10}, "error"),
+                                ({"clock_id": clock, "from_bytes": -1, "to_bytes": 10}, "error"),
+                                ({"clock_id": "service-000000000000", "from_bytes": 0, "to_bytes": 10}, 404),
+                                ({"clock_id": clock, "from_bytes": 0, "to_bytes": 10 ** 9}, 416)):
+                with self.subTest(msg=msg):
+                    self.assertEqual(SC.call(a, {"type": "segment", **msg})["status"], status)
+            SC.call(a, {"type": "stop"})
+            p.wait(timeout=15)
+
+    def test_meter_successor_needs_predecessor_journal(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run(PY + [str(STAND / "node_v3.py"), "--role", "meter", "--mode", MODE, "--journal-dir", d,
+                                     "--service", "127.0.0.1:9", "--successor-of", "meter-000000000000"],
+                               capture_output=True, text=True, encoding="utf-8", timeout=30)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("--successor-of", r.stderr)
+            self.assertEqual(os.listdir(d), [])
+            r = subprocess.run(PY + [str(STAND / "node_v3.py"), "--role", "meter", "--mode", MODE, "--check"],
+                               capture_output=True, text=True, encoding="utf-8", timeout=30)
+            self.assertEqual(json.loads(r.stdout)["clock_source"]["functions"], SC.CLOCK_FUNCTIONS)
+
+
+class ProcessesV34(unittest.TestCase):
+    def setUp(self):
+        if not can_bind():
+            self.skipTest("cannot bind 127.0.0.1 here; live runs not executed")
+
+    def test_runner_refuses_interrupt_faults_where_they_do_not_belong(self):
+        scen = json.loads((STAND / "scenario_interrupt_v3.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            cases = {"remote": None, "stop_not_last": [scen["blocks"][3], scen["blocks"][0]],
+                     "two_faults": [dict(scen["blocks"][1], coordinator_stop={"after_go_ms": 1200})]}
+            for name, blocks in cases.items():
+                with self.subTest(case=name):
+                    f = Path(d) / f"{name}.json"
+                    f.write_text(json.dumps(dict(scen, blocks=blocks or scen["blocks"])), encoding="utf-8")
+                    args = [str(Path(d) / f"out-{name}"), "--mode", MODE, "--scenario", str(f)]
+                    if name == "remote":
+                        args += ["--remote", "--placement", "coordinator=A,recipient=B,meter=C,service=D"]
+                    with redirect_stderr(io.StringIO()):
+                        self.assertEqual(RC.main(args), 2)
+                    self.assertFalse((Path(d) / f"out-{name}").exists())
+
+    def test_live_interrupt_run(self):
+        made, ports = [], []
+        real_popen, real_start = subprocess.Popen, RC._start_node
+
+        class Recorded(real_popen):
+            def __init__(self, *a, **k):
+                super().__init__(*a, **k)
+                made.append(self)
+
+        def start(*a, **k):
+            p, addr = real_start(*a, **k)
+            ports.append(addr)
+            return p, addr
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "run"
+            with mock.patch.object(subprocess, "Popen", Recorded), mock.patch.object(RC, "_start_node", start), \
+                    redirect_stdout(io.StringIO()):
+                code = RC.main([str(out), "--mode", MODE, "--scenario", str(STAND / "scenario_interrupt_v3.json")])
+            self.assertEqual(code, 0)
+            self.assertTrue(json.loads((out / "expectations.json").read_text(encoding="utf-8"))["all_reproduced"])
+            ev_ = json.loads((out / "evaluation.json").read_text(encoding="utf-8"))
+            self.assertEqual({p["control"]: (p["regular"], p["additional"], p["planned_norm_block"],
+                                             p["background_norm_block"], p["overlap"]["state"], p["pair_outcome"],
+                                             p["prefix_status"], p["block_file_status"]) for p in ev_["pairs"]},
+                             {"K1": ("delivered", "not_delivered", "held", "held", "confirmed", "success",
+                                     "confirmed", "verified"),
+                              "K2": ("delivered", "not_delivered", "unknown", "unknown", "gap", "unknown",
+                                     "boundary_not_confirmed", "verified"),
+                              "K3": ("delivered", "not_delivered", "held", "held", "confirmed", "success",
+                                     "confirmed", "unanchored"),
+                              "K4": ("delivered", "not_delivered", "held", "held", "gap", "unknown",
+                                     "block_not_closed", "block_not_closed")})
+            self.assertEqual([len(p["outside_window_records"]) for p in ev_["pairs"]], [2, 0, 2, 2])
+            self.assertEqual(len(ev_["meter_clock_changes"]), 1)
+            text = (out / "journals" / "coordinator.jsonl").read_text(encoding="utf-8")
+            self.assertNotIn('"run_end"', text)
+            self.assertNotIn('"seal"', text)
+        self.assertTrue(made and ports)
+        self.assertEqual([p.args for p in made if p.poll() is None], [])
+        for addr in ports:                 # nobody listens on a port of the run any more
+            with self.assertRaises(OSError):
+                socket.create_connection(addr, timeout=1.0).close()
+
+
+class StoredV34(unittest.TestCase):
+    def setUp(self):
+        if not (RUN34 / "evaluation.json").is_file():
+            self.skipTest("stand/controls_run_v34 is not present")
+
+    def test_reevaluation_equals_stored_bytes(self):
+        for d in (RUN34, INT34):
+            with self.subTest(d=d.name), tempfile.TemporaryDirectory() as t:
+                self.assertEqual(E.dumps(E.evaluate_dir(d)).encode("utf-8"), (d / "evaluation.json").read_bytes())
+                out = Path(t) / "ev.json"
+                r = subprocess.run(PY + [str(STAND / "evaluate_v3.py"), str(d), "--out", str(out)],
+                                   capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(out.read_bytes(), (d / "evaluation.json").read_bytes())
+
+    def test_expectations_reproduced(self):
+        for d, n in ((RUN34, 7), (INT34, 4)):
+            ev_ = json.loads((d / "evaluation.json").read_text(encoding="utf-8"))
+            scen = json.loads((d / "scenario.json").read_text(encoding="utf-8"))
+            checks = RC.check_expectations(ev_, scen)
+            self.assertTrue(checks and all(c["ok"] for c in checks), [c for c in checks if not c["ok"]])
+            stored = json.loads((d / "expectations.json").read_text(encoding="utf-8"))
+            self.assertEqual(stored["checks"], json.loads(json.dumps(checks)))
+            self.assertEqual(len(ev_["pairs"]), n)
+            self.assertEqual((ev_["version"], ev_["journal_format"], ev_["integrity"]["accepted"]),
+                             ("stand-v3.4", "stand-v3.4", True))
+
+    def test_scenario_copies_equal_inputs(self):
+        self.assertEqual((RUN34 / "scenario.json").read_bytes(), (STAND / "scenario_controls_v3.json").read_bytes())
+        self.assertEqual((INT34 / "scenario.json").read_bytes(), (STAND / "scenario_interrupt_v3.json").read_bytes())
+
+    def test_tamper_v34_reproduced(self):
+        rep = json.loads((V34 / "tamper" / "tamper_results.json").read_text(encoding="utf-8"))
+        self.assertTrue(rep["all_checks_hold"])
+        for name, v in rep["variants"].items():
+            self.assertTrue(any(c["check"].startswith("boundary_digest on every changed clock") and c["ok"]
+                                for c in v["checks"]), name)
+            self.assertTrue(any(f["kind"] == "boundary_digest" for f in v["integrity_failures"]), name)
+            d = V34 / "tamper" / name
+            self.assertEqual(E.dumps(E.evaluate_dir(d)).encode("utf-8"), (d / "evaluation.json").read_bytes(), name)
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "tamper"
+            with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+                self.assertEqual(TV.main([str(RUN34), str(out)]), 0)
+            again = json.loads((out / "tamper_results.json").read_text(encoding="utf-8"))
+            for name in rep["variants"]:
+                self.assertEqual(again["variants"][name]["checks"], rep["variants"][name]["checks"], name)
+                for p in (V34 / "tamper" / name / "journals").glob("*.jsonl"):
+                    self.assertEqual(p.read_bytes(), (out / name / "journals" / p.name).read_bytes())
+
+    def test_dispatch_cost_reproduced(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "cost.json"
+            r = subprocess.run(PY + [str(STAND / "dispatch_cost_v34.py"),
+                                     str(STAND / "controls_run_v33" / "controls-3500"), str(RUN34), "--out", str(out)],
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(out.read_bytes(), (V34 / "dispatch_cost.json").read_bytes())
+        doc = json.loads((V34 / "dispatch_cost.json").read_text(encoding="utf-8"))
+        self.assertIn("не опыт", doc["evidence_kind"])
+        self.assertEqual(doc["v34"]["dispatch_lag_ns"]["n"], 7 * 35 - 2)    # window slots without injected delays
+
+    def test_nodes_never_saw_side_or_control(self):
+        files = [p for d in (RUN34, INT34) for p in (d / "journals").glob("*.jsonl")
+                 if p.name.split("-")[0] in ("recipient", "meter", "service", "client")]
+        files += [p for d in (RUN34, INT34) for p in (d / "blocks").rglob("*.segment")
+                  if p.name.split("-")[0] in ("recipient", "meter", "service", "client")]
+        self.assertTrue(files)
+        for p in files:
+            text = p.read_text(encoding="utf-8")
+            for word in ("regular", "additional", '"side"', '"control"', '"order"', '"open_order"'):
+                self.assertNotIn(word, text, p.name)
+            for c in ("C1", "C2", "C3", "C4", "C5", "C6", "C7", "K1", "K2", "K3", "K4"):
+                self.assertNotIn(f'"{c}"', text, p.name)
+
+
+# ------------------------------------------------------------------ version 3.4: review fixes (fixer F)
+
+def copy34(t, src=None):
+    d = Path(t) / "run"
+    shutil.copytree(src or RUN34, d, ignore=shutil.ignore_patterns("evaluation.json", "expectations.json"))
+    return d
+
+
+def doc34(d, order):
+    p = d / "blocks" / f"block-{order:03d}.json"
+    return p, json.loads(p.read_text(encoding="utf-8"))
+
+
+def write_doc34(d, order, doc, record=True):
+    """Write a block file in the coordinator's form; record=True also puts its SHA-256 into the block_file record
+    (the coordinator journal changes, so its later digests no longer recount)."""
+    p = d / "blocks" / f"block-{order:03d}.json"
+    data = (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode("utf-8")
+    p.write_bytes(data)
+    if record:
+        rewrite(d / "journals" / "coordinator.jsonl",
+                lambda r: r["event"] == "block_file" and r["file"] == f"blocks/block-{order:03d}.json",
+                lambda r: r.update(file_sha256=hashlib.sha256(data).hexdigest()))
+
+
+def freeze34(logs, wall, files, keep_files=False):
+    """The whole stand stopped at one wall moment (one computer): every journal cut at it, the block files kept only
+    if the cut coordinator journal records them; recounted in memory with the canonical bytes."""
+    cut = {n: [r for r in recs if r["wall_utc_ns"] <= wall] for n, recs in logs.items()}
+    cut = {n: recs for n, recs in cut.items() if recs}
+    co = cut["coordinator.jsonl"]
+    orders = {r["block"]: r["order"] for r in co if r["event"] == "declare_block"}
+    allowed = {f"blocks/block-{orders[r['block']]:03d}" for r in co if r["event"] == "block_file"}
+    blocks = {p: x for p, x in files.items() if keep_files or p[:16] in allowed}
+    raw = {n: E.canonical_bytes(r) for n, r in cut.items()}
+    return E.evaluate_journals(json.loads(json.dumps(cut)), archive={"raw": raw, "blocks": blocks, "tails": {}})
+
+
+def rows34(res):
+    return {x["control"]: x for x in res["block_files"]["blocks"]}
+
+
+def details(res, kind=None):
+    return [f["detail"] for f in res["integrity"]["failures"] if kind is None or f["kind"] == kind]
+
+
+class Anchor34(unittest.TestCase):
+    """Review finding 1: the block_file record of the last block lies in the segment of the coordinator's seal."""
+
+    def test_edit_of_the_last_block_file_with_its_record_is_found(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            _, doc = doc34(d, 7)
+            doc["clock_sources"]["kernel_separation"] = {"status": "shown", "reason_codes": [], "reasons": []}
+            doc["keys"]["cut_id"] = "f" * 32
+            write_doc34(d, 7, doc)
+            res = E.evaluate_dir(d)
+        self.assertFalse(res["integrity"]["accepted"])
+        self.assertTrue(any("run_end" in x for x in details(res, "boundary_digest")), details(res))
+        row = rows34(res)["C7"]
+        self.assertEqual(row["status"], "failed")
+        self.assertIn("keys differ from the declaration and the cut round of the block", row["failures"])
+        self.assertIn("clock_sources differ from their recount from the stored segments", row["failures"])
+
+    def test_every_stored_block_file_is_anchored(self):
+        ev_ = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        self.assertEqual({x["control"]: (x["status"], x["anchored"]) for x in ev_["block_files"]["blocks"]},
+                         {f"C{i}": ("verified", True) for i in range(1, 8)})
+        ev_ = json.loads((INT34 / "evaluation.json").read_text(encoding="utf-8"))
+        self.assertEqual({x["control"]: (x["status"], x["anchored"]) for x in ev_["block_files"]["blocks"]},
+                         {"K1": ("verified", True), "K2": ("verified", True), "K3": ("unanchored", False),
+                          "K4": ("block_not_closed", None)})
+        self.assertEqual(pair_of(ev_, "K3")["pair_outcome_block_file"], "success")
+
+    def test_seal_and_run_end_structure(self):
+        logs, _ = E.load_dir(RUN34)
+        co = logs["coordinator.jsonl"]
+        bad = copy.deepcopy(logs)
+        bc = bad["coordinator.jsonl"]
+        bad["coordinator.jsonl"] = bc[:-2] + [bc[-1]]          # run_end without its seal
+        bc[-1]["seq"] -= 1
+        with self.assertRaises(E.JoinError):
+            E.evaluate_journals(bad)
+        changed = copy.deepcopy(logs)
+        changed["coordinator.jsonl"][-1]["seal_chain_sha256"] = "0" * 64
+        res = E.evaluate_journals(changed)
+        self.assertEqual([f["event_id"] for f in res["integrity"]["failures"]], [_eid34(co[-1])])
+        self.assertEqual(res["integrity"]["failures"][0]["kind"], "boundary_digest")
+        self.assertNotIn(co[0]["clock_id"], res["integrity"]["journals_without_integrity"])
+
+
+def _eid34(r):
+    return f"{r['clock_id']}:{r['seq']}"
+
+
+class Segments34(unittest.TestCase):
+    """Review findings 2 and 15: the recount of a block file reads only the segments its documents name and
+    verify; every field of a document that can be recounted is."""
+
+    def test_unreferenced_segment_file_is_a_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            (seg,) = (d / "blocks" / "block-003").glob("meter-*.segment")
+            (d / "blocks" / "block-003" / "meter-0000000000ff.jsonl.segment").write_bytes(seg.read_bytes())
+            res = E.evaluate_dir(d)
+        row = rows34(res)["C3"]
+        self.assertEqual(row["status"], "failed")
+        self.assertEqual(row["failures"], ["unreferenced file blocks/block-003/meter-0000000000ff.jsonl.segment"])
+        self.assertEqual(kinds(res), ["block_file"])
+
+    def test_segment_path_elsewhere_is_a_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            _, doc = doc34(d, 3)
+            src = next(s for s in doc["sources"] if s["role"] == "service")
+            keep = d / "blocks" / "block-003" / "keep"
+            keep.mkdir()
+            (keep / "svc.bin").write_bytes((d / src["segment"]).read_bytes())
+            src["segment"] = "blocks/block-003/keep/svc.bin"
+            write_doc34(d, 3, doc)
+            res = E.evaluate_dir(d)
+        row = rows34(res)["C3"]
+        self.assertTrue(any("segment is not stored at blocks/block-003/" in f for f in row["failures"]), row)
+        self.assertIn(f"unreferenced file blocks/block-003/{src['journal']}.segment", row["failures"])
+
+    def test_unrecorded_block_file_reports_no_outcome(self):
+        """The stand stops between block_end of K3 and its block_file record (every journal cut at that wall moment);
+        the file of K3 is on disk but no record fixes its SHA-256."""
+        logs, _ = E.load_dir(INT34)
+        src = json.loads((INT34 / "evaluation.json").read_text(encoding="utf-8"))
+        k3 = pair_of(src, "K3")["block"]
+        wall = next(r for r in logs["coordinator.jsonl"] if r["event"] == "block_end" and r["block"] == k3)["wall_utc_ns"]
+        res = freeze34(logs, wall, E.read_blocks(INT34), keep_files=True)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        row = rows34(res)["K3"]
+        self.assertEqual((row["status"], row["pair_outcome_prefix"], row["failures"]), ("unrecorded", "success", []))
+        self.assertEqual(pair_of(res, "K3")["pair_outcome_block_file"], "unknown")
+        self.assertEqual(pair_of(res, "K1")["pair_outcome_block_file"], "success")
+
+    def test_source_with_another_chain_than_its_confirmation(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            _, doc = doc34(d, 3)
+            src = next(s for s in doc["sources"] if s["role"] == "meter")
+            seg = (d / src["segment"]).read_bytes() + b"{}\n"       # a segment and digest consistent with each other
+            (d / src["segment"]).write_bytes(seg)
+            src["to_bytes"] += 3
+            src["chain_sha256"] = SC.chain_step(src["previous_chain_sha256"], seg)
+            write_doc34(d, 3, doc)
+            res = E.evaluate_dir(d)
+        self.assertIn(f"meter {src['clock_id']}: differs from the confirmation record it names", rows34(res)["C3"]["failures"])
+
+    def test_coordinator_entry_with_another_digest_than_its_record(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            _, doc = doc34(d, 3)
+            doc["coordinator"]["chain_sha256"] = "1" * 64
+            write_doc34(d, 3, doc)
+            res = E.evaluate_dir(d)
+        self.assertIn("coordinator: digest differs from the block_file record", rows34(res)["C3"]["failures"])
+
+    def test_segment_that_skips_the_previous_stored_segment(self):
+        """C2's meter segment marked as not stored: C3's meter segment chains to its own confirmation, but does not
+        continue the last stored segment of the meter journal (C1's)."""
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            _, doc = doc34(d, 2)
+            src = next(s for s in doc["sources"] if s["role"] == "meter")
+            (d / src["segment"]).unlink()
+            src.update(segment=None, segment_status="fetch_failed")
+            write_doc34(d, 2, doc, record=False)
+            res = E.evaluate_dir(d)
+        self.assertTrue(any("does not continue the previous stored segment of its journal" in f
+                            for f in rows34(res)["C3"]["failures"]), rows34(res)["C3"]["failures"])
+
+    def test_sources_must_match_the_confirmations_one_to_one(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            _, doc = doc34(d, 3)
+            gone = next(s for s in doc["sources"] if s["role"] == "client")
+            doc["sources"].remove(gone)
+            (d / gone["segment"]).unlink()
+            write_doc34(d, 3, doc)
+            res = E.evaluate_dir(d)
+        self.assertIn("sources do not match the confirmations of the block one to one", rows34(res)["C3"]["failures"])
+
+    def test_dispatch_after_its_request_thread_is_dispatch(self):
+        j = build34()
+        r = meter_req(j, "regular", 5)
+        r["thread_perf_ns"] = r["scheduled_perf_ns"]      # before its dispatch record (scheduled + 1), not before schedule
+        res = ev(j)
+        self.assertEqual(kinds(res), ["dispatch"])
+        self.assertTrue(any("dispatch_seq" in x for x in details(res, "dispatch")))
+
+    def test_confirmation_naming_a_record_that_is_no_boundary(self):
+        logs, _ = E.load_dir(RUN34)
+        co = logs["coordinator.jsonl"]
+        ack = next(r for r in co if r["event"] == "cut_ack" and r["node_role"] == "service")
+        ack["cut_seq"] -= 1
+        res = E.evaluate_journals(logs)
+        self.assertTrue(any(f"names {ack['node_clock_id']}:{ack['cut_seq']}, which is not a boundary record" in x
+                            for x in details(res, "boundary_digest")), details(res))
+
+
+class Bridge34(unittest.TestCase):
+    """Review finding 6: an earlier boundary written but not stored is bridged, never ends segment storage."""
+
+    def fake(self, path, fail_first=False):
+        calls = {"n": 0}
+
+        def fetch(role, name, clock, a, b):
+            calls["n"] += 1
+            if fail_first and calls["n"] == 1:
+                raise ValueError("malformed reply")
+            data = Path(path).read_bytes()[a:b]
+            if len(data) != b - a:
+                raise OSError("short")
+            return data
+        return type("Fake", (), {"assembled": {}, "chain_of": {}, "fetch": staticmethod(fetch),
+                                 "_write_new": staticmethod(RC.Coordinator._write_new)})()
+
+    def test_store_bridges_an_unacknowledged_boundary(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "meter-aaaaaaaaaaaa.jsonl"
+            j = SC.Journal(p, "meter", MODE, clock_id="meter-aaaaaaaaaaaa")
+            j.write("session_check", run_id=RUN, block=BLK, in_window=True)
+            _, b1 = j.write_boundary("cut", run_id=RUN, block=BLK, cut_id=h("1"))
+            j.write("session_check", run_id=RUN, block=BLK, in_window=True)
+            _, b2 = j.write_boundary("cut", run_id=RUN, block=BLK, cut_id=h("2"))     # its reply is lost
+            j.write("session_check", run_id=RUN, block=BLK, in_window=True)
+            _, b3 = j.write_boundary("cut", run_id=RUN, block=BLK, cut_id=h("3"))
+            _, b4 = j.write_boundary("cut", run_id=RUN, block=BLK, cut_id=h("4"))      # lost as well
+            _, b5 = j.write_boundary("cut", run_id=RUN, block=BLK, cut_id=h("5"))
+            j.finish()
+            data = p.read_bytes()
+            bdir = Path(d) / "block"
+            bdir.mkdir()
+            co = self.fake(p, fail_first=True)
+            self.assertEqual(RC.Coordinator.store(co, bdir, p.name, "meter", "meter-aaaaaaaaaaaa", b1),
+                             ("fetch_failed", None, None))                 # a malformed reply is a status
+            self.assertEqual(RC.Coordinator.store(co, bdir, p.name, "meter", "meter-aaaaaaaaaaaa", b1)[0], "stored")
+            bdir = Path(d) / "block1"
+            bdir.mkdir()
+            status, seg, bridge = RC.Coordinator.store(co, bdir, p.name, "meter", "meter-aaaaaaaaaaaa", b3)
+            self.assertEqual((status, bridge["from_bytes"], bridge["to_bytes"]), ("stored", b1["to_bytes"],
+                                                                                  b3["from_bytes"]))
+            self.assertEqual((bridge["previous_chain_sha256"], bridge["chain_sha256"]),
+                             (b1["chain_sha256"], b2["chain_sha256"]))
+            self.assertEqual((bdir / f"{p.name}.bridge.segment").read_bytes(), data[b1["to_bytes"]:b3["from_bytes"]])
+            bdir2 = Path(d) / "block2"
+            bdir2.mkdir()
+            status, _, bridge = RC.Coordinator.store(co, bdir2, p.name, "meter", "meter-aaaaaaaaaaaa", b5)
+            self.assertEqual((status, bridge["chain_sha256"]), ("stored", b4["chain_sha256"]))
+            self.assertEqual(co.assembled[p.name], data[:b5["to_bytes"]])
+            # a confirmation whose previous chain the bytes in between do not give is not contiguous
+            bad = dict(b5, previous_chain_sha256="0" * 64)
+            co2 = self.fake(p)
+            co2.assembled, co2.chain_of = {p.name: data[:b1["to_bytes"]]}, {p.name: b1["chain_sha256"]}
+            bdir3 = Path(d) / "block3"
+            bdir3.mkdir()
+            self.assertEqual(RC.Coordinator.store(co2, bdir3, p.name, "meter", "meter-aaaaaaaaaaaa", bad)[0],
+                             "not_contiguous")
+            self.assertEqual(list(bdir3.iterdir()), [])
+        self.assertEqual(E.chain_over(b1["chain_sha256"], data[b1["to_bytes"]:b1["to_bytes"] + 5], "meter"), None)
+
+    def test_live_run_with_a_lost_segment_reply(self):
+        if not can_bind():
+            self.skipTest("cannot bind 127.0.0.1 here; live runs not executed")
+        real = RC.Coordinator.fetch
+        state = {"failed": 0}
+
+        def fetch(self_, role, name, clock, a, b):
+            if role == "meter" and a == 0 and not state["failed"]:
+                state["failed"] = 1
+                raise OSError("reply lost")
+            return real(self_, role, name, clock, a, b)
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "run"
+            with mock.patch.object(RC.Coordinator, "fetch", fetch), redirect_stdout(io.StringIO()):
+                RC.main([str(out), "--mode", MODE, "--only", "C3,C5"])
+            res = json.loads((out / "evaluation.json").read_text(encoding="utf-8"))
+            names = sorted(p.name for p in (out / "blocks" / "block-005").iterdir())
+        self.assertTrue(state["failed"])
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        rows = rows34(res)
+        self.assertEqual([x["segment_status"] for x in rows["C3"]["sources_not_stored"]], ["fetch_failed"])
+        self.assertEqual(rows["C3"]["status"], "verified")
+        self.assertEqual((rows["C5"]["status"], len(rows["C5"]["bridged"])), ("verified", 1))
+        self.assertTrue(rows["C5"]["bridged"][0].startswith("meter-"))
+        self.assertIn(rows["C5"]["bridged"][0] + ".bridge.segment", names)
+
+
+class Freeze34(unittest.TestCase):
+    """Review finding 3: the whole stand stops at any coordinator record of C4 (every journal cut at that wall moment,
+    one computer, one wall clock): never a failure; earlier blocks keep their outcomes."""
+
+    def test_freeze_at_every_coordinator_record_of_c4(self):
+        logs, _ = E.load_dir(RUN34)
+        files = E.read_blocks(RUN34)
+        src = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        co = logs["coordinator.jsonl"]
+        b4 = pair_of(src, "C4")["block"]
+        b5 = pair_of(src, "C5")["block"]
+        i0 = next(i for i, r in enumerate(co) if r["event"] == "block_start" and r["block"] == b4)
+        i1 = next(i for i, r in enumerate(co) if r["event"] == "block_start" and r["block"] == b5)
+        seen = Counter()
+        for k in range(i0, i1):
+            res = freeze34(logs, co[k]["wall_utc_ns"], files)
+            with self.subTest(point=k - i0, event=co[k]["event"]):
+                self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+                for c in ("C1", "C2", "C3"):
+                    self.assertEqual((pair_of(res, c)["pair_outcome"], pair_of(res, c)["pair_outcome_block_file"]),
+                                     (pair_of(src, c)["pair_outcome"], pair_of(src, c)["pair_outcome_block_file"]), c)
+                self.assertEqual(pair_of(res, "C4")["pair_outcome"], "unknown")
+            seen[co[k]["event"]] += 1
+        self.assertGreaterEqual(seen["open_sent"], 2)
+        self.assertEqual(seen["block_file"], 1)
+
+    def test_coordinator_cut_after_open_sent_with_the_other_journals_whole(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t, INT34)
+            src = json.loads((INT34 / "evaluation.json").read_text(encoding="utf-8"))
+            k4 = pair_of(src, "K4")["block"]
+            n = {"open_sent": 0}
+
+            def second_open(r):
+                n["open_sent"] += r["event"] == "open_sent" and r["block"] == k4
+                return n["open_sent"] == 2
+            keep_through(d / "journals" / "coordinator.jsonl", second_open)
+            res = E.evaluate_dir(d)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        for c in ("K1", "K3"):
+            self.assertEqual(pair_of(res, c)["pair_outcome"], pair_of(src, c)["pair_outcome"])
+        self.assertTrue(any(x.startswith("open_confirmed:") for x in pair_of(res, "K4")["block_steps"]["missing"]))
+        self.assertNotIn("open_confirmation", kinds(res))
+
+    def test_service_journal_ending_without_close_leaves_answers_unknown(self):
+        full, _ = E.load_dir(RUN34)
+        src = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        (sname,) = [n for n in full if n.startswith("service-")]
+        b3, b4 = pair_of(src, "C3")["block"], pair_of(src, "C4")["block"]
+        co = full["coordinator.jsonl"]
+        # the stand stops at session_check_sent of C4; the service journal lost the answers its writer still owed
+        # (it ends at its first answer of C4), while the meter recorded those replies as 'ok'
+        wall = next(r for r in co if r["event"] == "session_check_sent" and r["block"] == b4)["wall_utc_ns"]
+        logs = {n: [r for r in recs if r["wall_utc_ns"] <= wall] for n, recs in full.items()}
+        logs = {n: recs for n, recs in logs.items() if recs}
+        svc = logs[sname]
+        first4 = next(i for i, r in enumerate(svc) if r["event"] == "answer" and r["block"] == b4)
+        logs[sname] = svc[:first4 + 1]
+        res = E.evaluate_journals(logs)
+        self.assertNotIn("service_answer", kinds(res))
+        self.assertIn(b4, res["service_confirmation"]["blocks_with_answers_not_known"])
+        reg = next(x for x in res["request_registration"]["blocks"] if x["block"] == b4)
+        self.assertFalse(reg["accept_journals_known"])
+        self.assertEqual(pair_of(res, "C3")["pair_outcome"], pair_of(src, "C3")["pair_outcome"])
+        self.assertNotIn(b3, res["service_confirmation"]["blocks_with_answers_not_known"])
+
+
+class Registration34Fix(unittest.TestCase):
+    """Review findings 4, 7 and 10."""
+
+    def test_truncated_service_journal_is_not_known(self):
+        logs, _ = E.load_dir(RUN34)
+        src = json.loads((RUN34 / "evaluation.json").read_text(encoding="utf-8"))
+        (sname,) = [n for n in logs if n.startswith("service-")]
+        b3 = pair_of(src, "C3")["block"]
+        i = next(i for i, r in enumerate(logs[sname]) if r["event"] == "cut" and r["block"] == b3)
+        logs[sname] = logs[sname][:i + 1]
+        res = E.evaluate_journals(logs)
+        self.assertIn("confirmed_record_missing", kinds(res))
+        self.assertNotIn("service_answer", kinds(res))
+        reg = {x["control"]: x for x in res["request_registration"]["blocks"]}
+        self.assertTrue(reg["C3"]["accept_journals_known"])
+        self.assertFalse(reg["C4"]["accept_journals_known"])
+        side = reg["C4"]["sides"]["regular"]
+        self.assertEqual((side["accepted"], side["answered"], side["received_ok"]), (0, 0, 36))
+        self.assertEqual(side["requests"], [])                     # received ok: no row; accepted/answered unknown
+        res2 = ev(build34(status={("additional", 5): "timeout"}))
+        j = build34(status={("additional", 5): "timeout"})
+        j["service-s.jsonl"] = [r for r in j["service-s.jsonl"] if r["event"] != "close"]
+        rid = meter_req(j, "additional", 5)["request_id"]
+        j["service-s.jsonl"] = [r for r in j["service-s.jsonl"] if r.get("request_id") != rid]
+        renumber_service(j)
+        (x,) = ev(j)["request_registration"]["blocks"][0]["sides"]["additional"]["requests"]
+        self.assertEqual((x["accepted"], x["answered"], x["detail"]), (None, None, None))
+        (x,) = res2["request_registration"]["blocks"][0]["sides"]["additional"]["requests"]
+        self.assertEqual((x["accepted"], x["answered"]), (True, True))
+
+    def test_accept_of_an_unknown_request_id_is_service_accept_on_the_service(self):
+        for slot in ("000", "017", "999"):
+            with self.subTest(slot=slot):
+                j = build34()
+                svc = j["service-s.jsonl"]
+                acc = find(j, "service-s.jsonl", lambda r: r["event"] == "accept")
+                svc.insert(len(svc) - 1, dict(acc, request_id=f"{IDS['regular']['task']}:{slot}",
+                                              perf_ns=svc[-1]["perf_ns"], mono_ns=svc[-1]["mono_ns"]))
+                renumber_service(j)
+                res = ev(j)
+                f = [x for x in res["integrity"]["failures"] if x["kind"] == "service_accept"]
+                self.assertEqual([(x["clock_id"], "unknown request_id" in x["detail"]) for x in f],
+                                 [("service-s", True)])
+                self.assertNotIn("dispatch", kinds(res))
+
+    def test_two_answers_of_one_accept_are_service_accept(self):
+        j = build34(status={("additional", 5): "timeout"})        # caught whatever the meter recorded
+        rid = meter_req(j, "additional", 5)["request_id"]
+        svc = j["service-s.jsonl"]
+        a = find(j, "service-s.jsonl", lambda r: r["event"] == "answer" and r["request_id"] == rid)
+        svc.insert(len(svc) - 1, dict(a, perf_ns=svc[-1]["perf_ns"], mono_ns=svc[-1]["mono_ns"]))
+        renumber_service(j, keep_accept_seq=True)
+        res = ev(j)
+        self.assertTrue(any("2 answer records name the accept" in x for x in details(res, "service_accept")),
+                        details(res))
+
+    def test_reply_not_written_for_a_received_reply_is_service_accept(self):
+        j = build34()
+        rid = meter_req(j, "regular", 7)["request_id"]
+        find(j, "service-s.jsonl", lambda r: r["event"] == "answer" and r["request_id"] == rid)["reply_written"] = False
+        res = ev(j)
+        self.assertTrue(any("says the reply was not written" in x for x in details(res, "service_accept")))
+        self.assertEqual(pair(res)["pair_outcome"], "unknown")
+
+
+def renumber_service(j, keep_accept_seq=False):
+    acc = {}
+    for n, r in enumerate(j["service-s.jsonl"], 1):
+        old, r["seq"] = r["seq"], n
+        if r["event"] == "accept":
+            acc[old] = n
+            acc.setdefault(("rid", r["request_id"]), n)
+        elif r["event"] == "answer":
+            r["accept_seq"] = acc.get(r["accept_seq"], r["accept_seq"]) if keep_accept_seq else acc[("rid", r["request_id"])]
+
+
+class ClockFix34(unittest.TestCase):
+    """Review findings 5 and 9."""
+    REMOTE = {"deployment": "remote", "hosts": {"coordinator": "C", "recipient": "I", "meter": "M", "service": "D"}}
+
+    def test_separation_needs_every_node_journal(self):
+        apart = {"recipient-r": boot(1), "meter-m": boot(2), "service-s": boot(3), "coordinator-c": boot(4)}
+        j = build34(boots=apart)
+        out = E.clock_sources({"coordinator.jsonl": j["coordinator.jsonl"]}, self.REMOTE)
+        self.assertEqual((out["kernel_separation"]["status"], out["kernel_separation"]["reason_codes"]),
+                         ("not_shown", ["journal_missing"]))
+        del j["service-s.jsonl"]
+        out = E.clock_sources(j, self.REMOTE)
+        self.assertEqual(out["kernel_separation"]["reason_codes"], ["journal_missing"])
+        self.assertIn("role service", out["kernel_separation"]["reasons"][0])
+
+    def test_one_boot_is_one_group_whatever_clocksource(self):
+        j = build34(boots={"recipient-r": boot(1), "meter-m": boot(1), "service-s": boot(2)})
+        j["meter-m.jsonl"][0]["clock_source"]["clocksource"] = "hpet"
+        out = E.clock_sources(j, self.REMOTE)
+        (g,) = out["shared_boot_groups"]
+        self.assertEqual((g["boot_id"], g["clocks"], g["clocksources_differ"]),
+                         (boot(1), ["meter-m", "recipient-r"], True))
+        self.assertEqual(out["kernel_separation"]["reason_codes"], ["shared_boot_id"])
+
+
+class TornTail34(unittest.TestCase):
+    """Review finding 8."""
+
+    def svc(self, d):
+        (p,) = (d / "journals").glob("service-*.jsonl")
+        return p
+
+    def test_whole_record_without_its_lf_is_a_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            p = self.svc(d)
+            p.write_bytes(p.read_bytes()[:-1])
+            res = E.evaluate_dir(d)
+        self.assertTrue(any("a complete record without its LF" in x for x in details(res, "journal_bytes")))
+
+    def test_bytes_after_close_are_a_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            p = self.svc(d)
+            p.write_bytes(p.read_bytes() + b'{"event": "acc')
+            res = E.evaluate_dir(d)
+        self.assertTrue(any("bytes after the close record" in x for x in details(res, "journal_bytes")))
+
+    def test_journal_without_any_lf_is_listed_not_joined(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            (d / "journals" / "meter-0000000000aa.jsonl").write_bytes(b'{"clock_id": "meter-0000000000aa", "ev')
+            res = E.evaluate_dir(d)
+        self.assertTrue(res["integrity"]["accepted"], res["integrity"]["failures"])
+        self.assertIn({"journal": "journals/meter-0000000000aa.jsonl", "bytes": 38, "not_joined": True},
+                      res["torn_tails"])
+
+    def test_non_utf8_journal_is_refused_not_a_traceback(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = copy34(t)
+            p = self.svc(d)
+            data = p.read_bytes()
+            p.write_bytes(data[:200] + b"\xff" + data[201:])
+            with self.assertRaises(E.JoinError):
+                E.evaluate_dir(d)
+
+
+class JournalSeq34(unittest.TestCase):
+    """Review finding 11."""
+
+    def test_unencodable_field_leaves_no_seq_gap(self):
+        with tempfile.TemporaryDirectory() as d:
+            j = SC.Journal(Path(d) / "service-aaaaaaaaaaaa.jsonl", "service", MODE)
+            with self.assertRaises(UnicodeEncodeError):
+                j.write("delay_set", request_id="\ud800", delay_ms=1)
+            self.assertEqual(j.write("delay_set", request_id="a", delay_ms=1)["seq"], 2)
+            j.finish()
+            seqs = [json.loads(x)["seq"] for x in (Path(d) / "service-aaaaaaaaaaaa.jsonl").read_text(
+                encoding="utf-8").splitlines()]
+        self.assertEqual(seqs, [1, 2, 3])
+
+
+class ReplyOrder34(unittest.TestCase):
+    """Review finding 12: 'the reply is sent, then the answer is recorded' is checked, not only claimed."""
+
+    def setUp(self):
+        if not can_bind():
+            self.skipTest("cannot bind 127.0.0.1 here; live runs not executed")
+
+    def test_after_runs_once_the_reply_is_readable(self):
+        import select
+        import threading
+        seen, box = {}, {}
+        done = threading.Event()
+
+        def after(written, perf_ns):
+            r, _, _ = select.select([box["client"]], [], [], 1.0)
+            seen["readable"] = bool(r) and b"after-reply" in box["client"].recv(4096, socket.MSG_PEEK)
+            seen["written"] = written
+            done.set()
+
+        def handle(msg, raw, server):
+            return SC.AfterReply({"status": "ok", "tag": "after-reply"}, after)
+        with redirect_stdout(io.StringIO()):
+            server = SC.serve(("127.0.0.1", 0), handle)
+        th = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        th.start()
+        try:
+            with socket.create_connection(server.server_address, timeout=5) as c:
+                box["client"] = c
+                c.sendall(b'{"type": "x"}\n')
+                self.assertTrue(done.wait(5))
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(seen, {"readable": True, "written": True})
+
+    def test_reply_to_a_closed_client_is_recorded_as_not_written(self):
+        import struct
+        import time
+        with tempfile.TemporaryDirectory() as d:
+            p, addr = start_node("service", d, MODE)
+            self.addCleanup(end, p)
+            a = SC.parse_addr(addr)
+            rid = h("closed")
+            SC.call(a, {"type": "delay", "request_id": rid, "delay_ms": 2000})
+            c = socket.create_connection(a, timeout=5)
+            c.sendall((json.dumps({"type": "bg", "request_id": rid, **IDS["regular"]}) + "\n").encode("utf-8"))
+            # reset only once the service has read the line (its accept record is written): a reset before the read
+            # would discard the line itself on some platforms
+            (jp,) = Path(d).glob("service-*.jsonl")
+            end_at = time.monotonic() + 1.5
+            while f'"request_id": "{rid}"' not in jp.read_text(encoding="utf-8") and time.monotonic() < end_at:
+                time.sleep(0.01)
+            c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            c.close()                                  # reset: the reply cannot be written
+            end_at = time.monotonic() + 5.0
+            while '"event": "answer"' not in jp.read_text(encoding="utf-8") and time.monotonic() < end_at:
+                time.sleep(0.02)
+            # a request_id that cannot be written as received (a lone surrogate) is recorded as a replacement
+            with socket.create_connection(a, timeout=5) as c2:
+                c2.sendall(b'{"type": "bg", "request_id": "\\ud800"}\n')
+                c2.makefile("rb").readline()
+            cut = SC.call(a, {"type": "cut", "run_id": RUN, "block": BLK, "cut_id": h("cut")})
+            self.assertEqual(cut["status"], "cut")
+            SC.call(a, {"type": "stop"})
+            p.wait(timeout=15)
+            (jp,) = Path(d).glob("service-*.jsonl")
+            recs = [json.loads(x) for x in jp.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([r["seq"] for r in recs], list(range(1, len(recs) + 1)))
+        self.assertIsNone(next((E.schema_problem(r, E.SCHEMA_V34) for r in recs if E.schema_problem(r, E.SCHEMA_V34)),
+                               None))
+        (ans,) = [r for r in recs if r["event"] == "answer" and r["request_id"] == rid]
+        self.assertFalse(ans["reply_written"])
+        self.assertGreaterEqual(ans["held_ns"], 2000 * MS)
+        bad = [r for r in recs if r["event"] == "accept" and r["request_id"].startswith("invalid:")]
+        self.assertEqual([r["request_id"] for r in bad], ['invalid:"\\ud800"'])
 
 
 if __name__ == "__main__":

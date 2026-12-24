@@ -1,0 +1,1387 @@
+{
+ "all_checks_hold": true,
+ "evidence_kind": "проверка программ на одном компьютере через петлевой интерфейс 127.0.0.1; режим controls-3500 (репетиция контролей, окно 3500 мс) (не опыт); отрицательные контроли на копиях журналов",
+ "source": "analyses/claude_validation/common/stand/controls_run_v34/controls-3500",
+ "source_run_id": "8f93fa36fd957caea180eaa630717051",
+ "variants": {
+  "a": {
+   "C1": {
+    "additional": "delivered",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_block": "unknown",
+    "regular": "delivered"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2946809100,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-2af9a5a7b146:20",
+     "latency_ns": 150853600,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": false,
+     "request_id": "43eb402fa89c87f5bc36efd9a7f7e381:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 2337300,
+     "sent_after_window_end_ns": -3097662700,
+     "sent_since_window_start_ns": 402337300,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "43eb402fa89c87f5bc36efd9a7f7e381",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "meter-2af9a5a7b146:20",
+     "fields": {
+      "latency_ns": {
+       "original": 150853600,
+       "tampered": 0
+      },
+      "violation": {
+       "original": true,
+       "tampered": false
+      }
+     },
+     "journal": "journals/meter-2af9a5a7b146.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "violation found from the raw marks (request id)",
+     "expected": [
+      "43eb402fa89c87f5bc36efd9a7f7e381:005"
+     ],
+     "got": [
+      "43eb402fa89c87f5bc36efd9a7f7e381:005"
+     ],
+     "ok": true
+    },
+    {
+     "check": "recomputed latency equals answered - sent",
+     "expected": 150853600,
+     "got": 150853600,
+     "ok": true
+    },
+    {
+     "check": "background norm of the C1 additional side",
+     "expected": "violated",
+     "got": "violated",
+     "ok": true
+    },
+    {
+     "check": "tampered fields reported",
+     "expected": [
+      "latency_ns",
+      "violation"
+     ],
+     "got": [
+      "latency_ns",
+      "violation"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome (recipient journal untouched)",
+     "expected": "delivered",
+     "got": "delivered",
+     "ok": true
+    },
+    {
+     "check": "boundary_digest on every changed clock (the change lies before a confirmed boundary)",
+     "expected": [
+      "meter-2af9a5a7b146"
+     ],
+     "got": [
+      "meter-2af9a5a7b146"
+     ],
+     "ok": true
+    },
+    {
+     "check": "block file of C1 keeps the outcome recorded before the change",
+     "expected": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "got": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v34/tamper/a",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "request 43eb402fa89c87f5bc36efd9a7f7e381:005: recorded fields differ from the raw marks",
+     "event_id": "meter-2af9a5a7b146:20",
+     "fields": {
+      "latency_ns": {
+       "recomputed": 150853600,
+       "recorded": 0
+      },
+      "violation": {
+       "recomputed": true,
+       "recorded": false
+      }
+     },
+     "kind": "recomputation"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:48: digest of meter-2af9a5a7b146:113 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:48",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "a6dc03ce44e5134a6f86b029189edcb52334199345b95779e59126a1eaadee58",
+       "recorded": "03b1a2cb039226b6d0f867811bc87ce58e47f5a6ec9980f1b826facc2c18042c"
+      },
+      "to_bytes": {
+       "recomputed": 83112,
+       "recorded": 83119
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:74: digest of meter-2af9a5a7b146:225 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:74",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "5bc8bc8081f5d8b835ab55f45910e9713b67863f0345e001fe1c594a0ba33794",
+       "recorded": "03bd8941286e721c6b2aa636065f02bc81f462b5dd672ae085136a05164c0148"
+      },
+      "from_bytes": {
+       "recomputed": 83112,
+       "recorded": 83119
+      },
+      "previous_chain_sha256": {
+       "recomputed": "a6dc03ce44e5134a6f86b029189edcb52334199345b95779e59126a1eaadee58",
+       "recorded": "03b1a2cb039226b6d0f867811bc87ce58e47f5a6ec9980f1b826facc2c18042c"
+      },
+      "to_bytes": {
+       "recomputed": 165011,
+       "recorded": 165018
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:97: digest of meter-2af9a5a7b146:337 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:97",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "703e08ab42b82fde719abfd9994e8caee8a2f61611c2d56edbcdd61637f61044",
+       "recorded": "f6dc30a767f4be37aac092dfae23a13902685294d3160fdb58db46ada1c7fa70"
+      },
+      "from_bytes": {
+       "recomputed": 165011,
+       "recorded": 165018
+      },
+      "previous_chain_sha256": {
+       "recomputed": "5bc8bc8081f5d8b835ab55f45910e9713b67863f0345e001fe1c594a0ba33794",
+       "recorded": "03bd8941286e721c6b2aa636065f02bc81f462b5dd672ae085136a05164c0148"
+      },
+      "to_bytes": {
+       "recomputed": 246908,
+       "recorded": 246915
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:121: digest of meter-2af9a5a7b146:448 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:121",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "b9ad8400bf494b3f63a33a780933f7ce7c321bd33c31d018cc170c8b9eed553c",
+       "recorded": "a9b18db68de19589d00efc792a9952de52fe4eca713218be975a2a52a4a4f2d6"
+      },
+      "from_bytes": {
+       "recomputed": 246908,
+       "recorded": 246915
+      },
+      "previous_chain_sha256": {
+       "recomputed": "703e08ab42b82fde719abfd9994e8caee8a2f61611c2d56edbcdd61637f61044",
+       "recorded": "f6dc30a767f4be37aac092dfae23a13902685294d3160fdb58db46ada1c7fa70"
+      },
+      "to_bytes": {
+       "recomputed": 327886,
+       "recorded": 327893
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:145: digest of meter-2af9a5a7b146:560 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:145",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "3c86f1e773d8ceffc760fae9051bc4612865c61286c9925ebcb5119885687087",
+       "recorded": "8c908418573ca71252d9fb1374aca7cf6783a4a14ad43ccf9c240eace5c0dfe7"
+      },
+      "from_bytes": {
+       "recomputed": 327886,
+       "recorded": 327893
+      },
+      "previous_chain_sha256": {
+       "recomputed": "b9ad8400bf494b3f63a33a780933f7ce7c321bd33c31d018cc170c8b9eed553c",
+       "recorded": "a9b18db68de19589d00efc792a9952de52fe4eca713218be975a2a52a4a4f2d6"
+      },
+      "to_bytes": {
+       "recomputed": 409778,
+       "recorded": 409785
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:168: digest of meter-2af9a5a7b146:672 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:168",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "c70860e5512622db8fa8bb0bcd9ca6ccb5ca118bd09e358eec545c20c9d5b103",
+       "recorded": "4254db9a602ba4eb5c564ee30397cc4ae5ebcc4c9527b2ee8aba01ae8f8377be"
+      },
+      "from_bytes": {
+       "recomputed": 409778,
+       "recorded": 409785
+      },
+      "previous_chain_sha256": {
+       "recomputed": "3c86f1e773d8ceffc760fae9051bc4612865c61286c9925ebcb5119885687087",
+       "recorded": "8c908418573ca71252d9fb1374aca7cf6783a4a14ad43ccf9c240eace5c0dfe7"
+      },
+      "to_bytes": {
+       "recomputed": 491674,
+       "recorded": 491681
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:196: digest of meter-2af9a5a7b146:784 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:196",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "28b146fe2f23a7b6dec0e62576db4c696a30bf7f5392cf45491b318350cb1f9d",
+       "recorded": "1f954bb5256625e8569af21bbc13478020e6a9d7572ca1161309feb7e65b03b5"
+      },
+      "from_bytes": {
+       "recomputed": 491674,
+       "recorded": 491681
+      },
+      "previous_chain_sha256": {
+       "recomputed": "c70860e5512622db8fa8bb0bcd9ca6ccb5ca118bd09e358eec545c20c9d5b103",
+       "recorded": "4254db9a602ba4eb5c564ee30397cc4ae5ebcc4c9527b2ee8aba01ae8f8377be"
+      },
+      "to_bytes": {
+       "recomputed": 573571,
+       "recorded": 573578
+      }
+     },
+     "kind": "boundary_digest"
+    }
+   ],
+   "meter_records_not_used": [],
+   "pairs": {
+    "C1": "not_successful",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": []
+  },
+  "b": {
+   "C1": {
+    "additional": "unknown",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_block": "unknown",
+    "regular": "unknown"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2946809100,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-2af9a5a7b146:20",
+     "latency_ns": 150853600,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": false,
+     "request_id": "43eb402fa89c87f5bc36efd9a7f7e381:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 2337300,
+     "sent_after_window_end_ns": -3097662700,
+     "sent_since_window_start_ns": 402337300,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "43eb402fa89c87f5bc36efd9a7f7e381",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "meter-2af9a5a7b146:20",
+     "fields": {
+      "latency_ns": {
+       "original": 150853600,
+       "tampered": 0
+      },
+      "violation": {
+       "original": true,
+       "tampered": false
+      }
+     },
+     "journal": "journals/meter-2af9a5a7b146.jsonl"
+    },
+    {
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "fields": {
+      "event": {
+       "original": "part",
+       "tampered": "part_unrecognized"
+      }
+     },
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "violation found from the raw marks (request id)",
+     "expected": [
+      "43eb402fa89c87f5bc36efd9a7f7e381:005"
+     ],
+     "got": [
+      "43eb402fa89c87f5bc36efd9a7f7e381:005"
+     ],
+     "ok": true
+    },
+    {
+     "check": "recomputed latency equals answered - sent",
+     "expected": 150853600,
+     "got": 150853600,
+     "ok": true
+    },
+    {
+     "check": "background norm of the C1 additional side",
+     "expected": "violated",
+     "got": "violated",
+     "ok": true
+    },
+    {
+     "check": "tampered fields reported",
+     "expected": [
+      "latency_ns",
+      "violation"
+     ],
+     "got": [
+      "latency_ns",
+      "violation"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "record refused by the schema check",
+     "expected": [
+      "unknown event type 'part_unrecognized' for role recipient"
+     ],
+     "got": [
+      "unknown event type 'part_unrecognized' for role recipient"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "tasks declared delivered on the tampered recipient clock",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "boundary_digest on every changed clock (the change lies before a confirmed boundary)",
+     "expected": [
+      "meter-2af9a5a7b146",
+      "recipient-5e5ae163a2ab"
+     ],
+     "got": [
+      "meter-2af9a5a7b146",
+      "recipient-5e5ae163a2ab"
+     ],
+     "ok": true
+    },
+    {
+     "check": "block file of C1 keeps the outcome recorded before the change",
+     "expected": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "got": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v34/tamper/b",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "unknown event type 'part_unrecognized' for role recipient",
+     "event": "part_unrecognized",
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl",
+     "kind": "schema"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "request 43eb402fa89c87f5bc36efd9a7f7e381:005: recorded fields differ from the raw marks",
+     "event_id": "meter-2af9a5a7b146:20",
+     "fields": {
+      "latency_ns": {
+       "recomputed": 150853600,
+       "recorded": 0
+      },
+      "violation": {
+       "recomputed": true,
+       "recorded": false
+      }
+     },
+     "kind": "recomputation"
+    },
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "cut_ack coordinator-d525693c53d2:47: digest of recipient-5e5ae163a2ab:66 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:47",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "c18e35a5d86cd5df305ca40dc6a1746b9dc83b6ccccd9588c0e7e9ab62a2ba6b",
+       "recorded": "c162cb8fb4061fd6590975b5e3fdedec481d4f57107a31bdf720bed9b78e1faf"
+      },
+      "to_bytes": {
+       "recomputed": 25768,
+       "recorded": 25755
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:48: digest of meter-2af9a5a7b146:113 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:48",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "a6dc03ce44e5134a6f86b029189edcb52334199345b95779e59126a1eaadee58",
+       "recorded": "03b1a2cb039226b6d0f867811bc87ce58e47f5a6ec9980f1b826facc2c18042c"
+      },
+      "to_bytes": {
+       "recomputed": 83112,
+       "recorded": 83119
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:74: digest of meter-2af9a5a7b146:225 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:74",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "5bc8bc8081f5d8b835ab55f45910e9713b67863f0345e001fe1c594a0ba33794",
+       "recorded": "03bd8941286e721c6b2aa636065f02bc81f462b5dd672ae085136a05164c0148"
+      },
+      "from_bytes": {
+       "recomputed": 83112,
+       "recorded": 83119
+      },
+      "previous_chain_sha256": {
+       "recomputed": "a6dc03ce44e5134a6f86b029189edcb52334199345b95779e59126a1eaadee58",
+       "recorded": "03b1a2cb039226b6d0f867811bc87ce58e47f5a6ec9980f1b826facc2c18042c"
+      },
+      "to_bytes": {
+       "recomputed": 165011,
+       "recorded": 165018
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:97: digest of meter-2af9a5a7b146:337 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:97",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "703e08ab42b82fde719abfd9994e8caee8a2f61611c2d56edbcdd61637f61044",
+       "recorded": "f6dc30a767f4be37aac092dfae23a13902685294d3160fdb58db46ada1c7fa70"
+      },
+      "from_bytes": {
+       "recomputed": 165011,
+       "recorded": 165018
+      },
+      "previous_chain_sha256": {
+       "recomputed": "5bc8bc8081f5d8b835ab55f45910e9713b67863f0345e001fe1c594a0ba33794",
+       "recorded": "03bd8941286e721c6b2aa636065f02bc81f462b5dd672ae085136a05164c0148"
+      },
+      "to_bytes": {
+       "recomputed": 246908,
+       "recorded": 246915
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:121: digest of meter-2af9a5a7b146:448 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:121",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "b9ad8400bf494b3f63a33a780933f7ce7c321bd33c31d018cc170c8b9eed553c",
+       "recorded": "a9b18db68de19589d00efc792a9952de52fe4eca713218be975a2a52a4a4f2d6"
+      },
+      "from_bytes": {
+       "recomputed": 246908,
+       "recorded": 246915
+      },
+      "previous_chain_sha256": {
+       "recomputed": "703e08ab42b82fde719abfd9994e8caee8a2f61611c2d56edbcdd61637f61044",
+       "recorded": "f6dc30a767f4be37aac092dfae23a13902685294d3160fdb58db46ada1c7fa70"
+      },
+      "to_bytes": {
+       "recomputed": 327886,
+       "recorded": 327893
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:145: digest of meter-2af9a5a7b146:560 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:145",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "3c86f1e773d8ceffc760fae9051bc4612865c61286c9925ebcb5119885687087",
+       "recorded": "8c908418573ca71252d9fb1374aca7cf6783a4a14ad43ccf9c240eace5c0dfe7"
+      },
+      "from_bytes": {
+       "recomputed": 327886,
+       "recorded": 327893
+      },
+      "previous_chain_sha256": {
+       "recomputed": "b9ad8400bf494b3f63a33a780933f7ce7c321bd33c31d018cc170c8b9eed553c",
+       "recorded": "a9b18db68de19589d00efc792a9952de52fe4eca713218be975a2a52a4a4f2d6"
+      },
+      "to_bytes": {
+       "recomputed": 409778,
+       "recorded": 409785
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:168: digest of meter-2af9a5a7b146:672 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:168",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "c70860e5512622db8fa8bb0bcd9ca6ccb5ca118bd09e358eec545c20c9d5b103",
+       "recorded": "4254db9a602ba4eb5c564ee30397cc4ae5ebcc4c9527b2ee8aba01ae8f8377be"
+      },
+      "from_bytes": {
+       "recomputed": 409778,
+       "recorded": 409785
+      },
+      "previous_chain_sha256": {
+       "recomputed": "3c86f1e773d8ceffc760fae9051bc4612865c61286c9925ebcb5119885687087",
+       "recorded": "8c908418573ca71252d9fb1374aca7cf6783a4a14ad43ccf9c240eace5c0dfe7"
+      },
+      "to_bytes": {
+       "recomputed": 491674,
+       "recorded": 491681
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:196: digest of meter-2af9a5a7b146:784 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:196",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "28b146fe2f23a7b6dec0e62576db4c696a30bf7f5392cf45491b318350cb1f9d",
+       "recorded": "1f954bb5256625e8569af21bbc13478020e6a9d7572ca1161309feb7e65b03b5"
+      },
+      "from_bytes": {
+       "recomputed": 491674,
+       "recorded": 491681
+      },
+      "previous_chain_sha256": {
+       "recomputed": "c70860e5512622db8fa8bb0bcd9ca6ccb5ca118bd09e358eec545c20c9d5b103",
+       "recorded": "4254db9a602ba4eb5c564ee30397cc4ae5ebcc4c9527b2ee8aba01ae8f8377be"
+      },
+      "to_bytes": {
+       "recomputed": 573571,
+       "recorded": 573578
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "client acknowledgement recipient-5e5ae163a2ab:26 (attempt status 200) names no valid recipient record",
+     "event_id": "client-b3877534cb24:19",
+     "kind": "acknowledgement"
+    }
+   ],
+   "meter_records_not_used": [],
+   "pairs": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": [
+    {
+     "event": "part_unrecognized",
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl",
+     "reason": "unknown event type 'part_unrecognized' for role recipient"
+    }
+   ]
+  },
+  "c1": {
+   "C1": {
+    "additional": "unknown",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_block": "held",
+    "regular": "unknown"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2946809100,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-2af9a5a7b146:20",
+     "latency_ns": 150853600,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": true,
+     "request_id": "43eb402fa89c87f5bc36efd9a7f7e381:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 2337300,
+     "sent_after_window_end_ns": -3097662700,
+     "sent_since_window_start_ns": 402337300,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "43eb402fa89c87f5bc36efd9a7f7e381",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "fields": {
+      "event": {
+       "original": "part",
+       "tampered": "part_typo"
+      }
+     },
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "record refused by the schema check",
+     "expected": [
+      "unknown event type 'part_typo' for role recipient"
+     ],
+     "got": [
+      "unknown event type 'part_typo' for role recipient"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "tasks declared delivered on the tampered recipient clock",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "client acknowledgement names a record that is no longer a valid part",
+     "expected": 1,
+     "got": 1,
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome of the source run",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    },
+    {
+     "check": "boundary_digest on every changed clock (the change lies before a confirmed boundary)",
+     "expected": [
+      "recipient-5e5ae163a2ab"
+     ],
+     "got": [
+      "recipient-5e5ae163a2ab"
+     ],
+     "ok": true
+    },
+    {
+     "check": "block file of C1 keeps the outcome recorded before the change",
+     "expected": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "got": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v34/tamper/c1",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "unknown event type 'part_typo' for role recipient",
+     "event": "part_typo",
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl",
+     "kind": "schema"
+    },
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "cut_ack coordinator-d525693c53d2:47: digest of recipient-5e5ae163a2ab:66 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:47",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "e1106c5f5724a095c6645759cf39005193c084c07bdba11134ee6391364bc9a3",
+       "recorded": "c162cb8fb4061fd6590975b5e3fdedec481d4f57107a31bdf720bed9b78e1faf"
+      },
+      "to_bytes": {
+       "recomputed": 25760,
+       "recorded": 25755
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "client acknowledgement recipient-5e5ae163a2ab:26 (attempt status 200) names no valid recipient record",
+     "event_id": "client-b3877534cb24:19",
+     "kind": "acknowledgement"
+    }
+   ],
+   "meter_records_not_used": [],
+   "pairs": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": [
+    {
+     "event": "part_typo",
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl",
+     "reason": "unknown event type 'part_typo' for role recipient"
+    }
+   ]
+  },
+  "c2": {
+   "C1": {
+    "additional": "unknown",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_block": "held",
+    "regular": "unknown"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2946809100,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-2af9a5a7b146:20",
+     "latency_ns": 150853600,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": true,
+     "request_id": "43eb402fa89c87f5bc36efd9a7f7e381:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 2337300,
+     "sent_after_window_end_ns": -3097662700,
+     "sent_since_window_start_ns": 402337300,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "43eb402fa89c87f5bc36efd9a7f7e381",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_additional": "violated",
+    "planned_norm_block": "violated",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "fields": {
+      "event": {
+       "original": "part",
+       "tampered": "heartbeat"
+      }
+     },
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "record refused by the schema check",
+     "expected": [
+      "missing field hb"
+     ],
+     "got": [
+      "missing field hb"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C1 additional outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "tasks declared delivered on the tampered recipient clock",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "client acknowledgement names a record that is no longer a valid part",
+     "expected": 1,
+     "got": 1,
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C1 pair outcome of the source run",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    },
+    {
+     "check": "boundary_digest on every changed clock (the change lies before a confirmed boundary)",
+     "expected": [
+      "recipient-5e5ae163a2ab"
+     ],
+     "got": [
+      "recipient-5e5ae163a2ab"
+     ],
+     "ok": true
+    },
+    {
+     "check": "block file of C1 keeps the outcome recorded before the change",
+     "expected": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "got": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v34/tamper/c2",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "missing field hb",
+     "event": "heartbeat",
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl",
+     "kind": "schema"
+    },
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "cut_ack coordinator-d525693c53d2:47: digest of recipient-5e5ae163a2ab:66 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:47",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "63488b793332aa7f7797f27e34ee4332cf69ce71ab988afa31da86cba453dc54",
+       "recorded": "c162cb8fb4061fd6590975b5e3fdedec481d4f57107a31bdf720bed9b78e1faf"
+      },
+      "to_bytes": {
+       "recomputed": 25760,
+       "recorded": 25755
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "recipient-5e5ae163a2ab",
+     "detail": "client acknowledgement recipient-5e5ae163a2ab:26 (attempt status 200) names no valid recipient record",
+     "event_id": "client-b3877534cb24:19",
+     "kind": "acknowledgement"
+    }
+   ],
+   "meter_records_not_used": [],
+   "pairs": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "not_successful",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": [
+    {
+     "event": "heartbeat",
+     "event_id": "recipient-5e5ae163a2ab:26",
+     "journal": "journals/recipient-5e5ae163a2ab.jsonl",
+     "reason": "missing field hb"
+    }
+   ]
+  },
+  "d": {
+   "C1": {
+    "additional": "delivered",
+    "background_norm_additional": "violated",
+    "background_norm_block": "violated",
+    "pair_outcome": "not_successful",
+    "pair_outcome_before_integrity": "not_successful",
+    "planned_norm_block": "unknown",
+    "regular": "delivered"
+   },
+   "C1_violation_from_raw_marks": [
+    {
+     "answered_after_window_end_ns": -2946809100,
+     "class": "exceeded",
+     "event": "request",
+     "event_id": "meter-2af9a5a7b146:20",
+     "latency_ns": 150853600,
+     "planned": false,
+     "planned_order": null,
+     "recorded_fields_match": true,
+     "request_id": "43eb402fa89c87f5bc36efd9a7f7e381:005",
+     "scheduled_inside": true,
+     "sent_after_scheduled_ns": 2337300,
+     "sent_after_window_end_ns": -3097662700,
+     "sent_since_window_start_ns": 402337300,
+     "side": "additional",
+     "slot": 5,
+     "status": "ok",
+     "task": "43eb402fa89c87f5bc36efd9a7f7e381",
+     "uncertainty_ns": 100
+    }
+   ],
+   "C5": {
+    "additional": "not_delivered",
+    "background_norm_block": "unknown",
+    "pair_outcome": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "planned_norm_additional": "unknown",
+    "planned_norm_block": "unknown",
+    "regular": "delivered"
+   },
+   "changes": [
+    {
+     "event_id": "meter-2af9a5a7b146:503",
+     "fields": {
+      "answered_perf_ns": {
+       "original": 232492242974700,
+       "tampered": 232492079056000
+      },
+      "class": {
+       "original": "exceeded",
+       "tampered": "within"
+      },
+      "latency_ns": {
+       "original": 163918600,
+       "tampered": -100
+      },
+      "violation": {
+       "original": true,
+       "tampered": false
+      }
+     },
+     "journal": "journals/meter-2af9a5a7b146.jsonl"
+    }
+   ],
+   "checks": [
+    {
+     "check": "evaluator exit code 3 (integrity failures, evaluation written)",
+     "expected": 3,
+     "got": 3,
+     "ok": true
+    },
+    {
+     "check": "integrity accepted",
+     "expected": false,
+     "got": false,
+     "ok": true
+    },
+    {
+     "check": "pairs declared success",
+     "expected": [],
+     "got": [],
+     "ok": true
+    },
+    {
+     "check": "boundary_digest on every changed clock (the change lies before a confirmed boundary)",
+     "expected": [
+      "meter-2af9a5a7b146"
+     ],
+     "got": [
+      "meter-2af9a5a7b146"
+     ],
+     "ok": true
+    },
+    {
+     "check": "block file of C5 keeps the outcome recorded before the change",
+     "expected": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "got": [
+      "final_journal_differs",
+      "not_successful"
+     ],
+     "ok": true
+    },
+    {
+     "check": "meter record with marks out of order is not used",
+     "expected": 1,
+     "got": 1,
+     "ok": true
+    },
+    {
+     "check": "marks out of order reported",
+     "expected": true,
+     "got": true,
+     "ok": true
+    },
+    {
+     "check": "fields reported",
+     "expected": [
+      "answered_perf_ns",
+      "latency_ns"
+     ],
+     "got": [
+      "answered_perf_ns",
+      "latency_ns"
+     ],
+     "ok": true
+    },
+    {
+     "check": "the planned request counts as missing",
+     "expected": [
+      "0b6c884a3676ef315d2869e3d01f9a1c"
+     ],
+     "got": [
+      "0b6c884a3676ef315d2869e3d01f9a1c"
+     ],
+     "ok": true
+    },
+    {
+     "check": "C5 planned norm of the additional side",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C5 pair outcome",
+     "expected": "unknown",
+     "got": "unknown",
+     "ok": true
+    },
+    {
+     "check": "C5 pair outcome of the source run",
+     "expected": "not_successful",
+     "got": "not_successful",
+     "ok": true
+    }
+   ],
+   "dir": "analyses/claude_validation/common/stand/controls_run_v34/tamper/d",
+   "evaluator_exit_code": 3,
+   "integrity_failures": [
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "request 0b6c884a3676ef315d2869e3d01f9a1c: marks out of order (answered_perf_ns < request_line_perf_ns; latency_ns < 0); the record is not used",
+     "event_id": "meter-2af9a5a7b146:503",
+     "fields": {
+      "answered_perf_ns": {
+       "recomputed": "not before sent_perf_ns",
+       "recorded": 232492079056000
+      },
+      "latency_ns": {
+       "recomputed": "answered - sent must be >= 0",
+       "recorded": -100
+      }
+     },
+     "kind": "recomputation"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:145: digest of meter-2af9a5a7b146:560 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:145",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "46596c976463d87f546d01dd3927b59a8f1cd79179fa1aba1f41a71478720926",
+       "recorded": "8c908418573ca71252d9fb1374aca7cf6783a4a14ad43ccf9c240eace5c0dfe7"
+      },
+      "to_bytes": {
+       "recomputed": 409779,
+       "recorded": 409785
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:168: digest of meter-2af9a5a7b146:672 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:168",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "27fec7c3fc2836333a9a2c8351c9b02dc55500a70057e0e27e7d114f61d25eb0",
+       "recorded": "4254db9a602ba4eb5c564ee30397cc4ae5ebcc4c9527b2ee8aba01ae8f8377be"
+      },
+      "from_bytes": {
+       "recomputed": 409779,
+       "recorded": 409785
+      },
+      "previous_chain_sha256": {
+       "recomputed": "46596c976463d87f546d01dd3927b59a8f1cd79179fa1aba1f41a71478720926",
+       "recorded": "8c908418573ca71252d9fb1374aca7cf6783a4a14ad43ccf9c240eace5c0dfe7"
+      },
+      "to_bytes": {
+       "recomputed": 491675,
+       "recorded": 491681
+      }
+     },
+     "kind": "boundary_digest"
+    },
+    {
+     "clock_id": "meter-2af9a5a7b146",
+     "detail": "cut_ack coordinator-d525693c53d2:196: digest of meter-2af9a5a7b146:784 differs from the recount over the journal",
+     "event_id": "coordinator-d525693c53d2:196",
+     "fields": {
+      "chain_sha256": {
+       "recomputed": "e6d5e0f0974d953b41dd50adcefd78c21a86f2f60d60e0fdbde50fb3f6502db0",
+       "recorded": "1f954bb5256625e8569af21bbc13478020e6a9d7572ca1161309feb7e65b03b5"
+      },
+      "from_bytes": {
+       "recomputed": 491675,
+       "recorded": 491681
+      },
+      "previous_chain_sha256": {
+       "recomputed": "27fec7c3fc2836333a9a2c8351c9b02dc55500a70057e0e27e7d114f61d25eb0",
+       "recorded": "4254db9a602ba4eb5c564ee30397cc4ae5ebcc4c9527b2ee8aba01ae8f8377be"
+      },
+      "to_bytes": {
+       "recomputed": 573572,
+       "recorded": 573578
+      }
+     },
+     "kind": "boundary_digest"
+    }
+   ],
+   "meter_records_not_used": [
+    {
+     "event_id": "meter-2af9a5a7b146:503",
+     "problems": [
+      "answered_perf_ns < request_line_perf_ns",
+      "latency_ns < 0"
+     ],
+     "request_id": "0b6c884a3676ef315d2869e3d01f9a1c"
+    }
+   ],
+   "pairs": {
+    "C1": "not_successful",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "refused_records": []
+  }
+ }
+}

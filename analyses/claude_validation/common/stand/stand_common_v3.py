@@ -41,6 +41,23 @@ Boundaries (version 3.3, Codex message 38)
   records the answer ('cut_ack'); a client reports the seq of its last record when it ends
   ('client_cut').  Only what lies at or below such a confirmed seq counts as known at block_end
   for the preliminary per-block outcome of the recount.
+
+Version 3.4 (Codex message 52)
+* Clock source: every start record carries clock_source: the kernel boot id
+  (/proc/sys/kernel/random/boot_id) and the kernel clocksource
+  (/sys/devices/system/clocksource/clocksource0/current_clocksource), each either read or null with
+  the reason why it is absent, and the Python function of each mark (functions).  'hello' returns the
+  same dictionary.  Nothing is substituted when a file is absent (e.g. on Windows).
+* Boundary digests: a journal keeps a running SHA-256 chain over its own bytes.  A boundary record
+  (cut; the close of a planned restart; a client's done/abort; the coordinator's block_end and seal)
+  closes a segment: chain_k = SHA-256(bytes of chain_{k-1} + journal bytes after boundary k-1 up to
+  and including the line of boundary k), chain_0 = 64 zeros.  The reply naming a node's or a client's
+  boundary carries from_bytes, to_bytes, previous_chain_sha256 and chain_sha256 (the coordinator
+  records its own in block_file and run_end).  'segment' returns the bytes of one
+  closed segment of a journal of this role (not recorded).
+* AfterReply: a handler may return AfterReply(reply, after); serve() writes and flushes the reply
+  first and only then calls after(written, perf_ns) (used by the test service to record an answer
+  after it was sent).
 """
 from __future__ import annotations
 
@@ -59,7 +76,7 @@ import time
 from pathlib import Path
 
 LOCAL_HOST = "127.0.0.1"
-FORMAT = "stand-v3.3"
+FORMAT = "stand-v3.4"
 _ID = re.compile(r"[0-9a-f]{32}")
 MODES = {"controls-3500": 3500, "wire56-3300": 3300}
 # controls-3500: rehearsal of the controls; wire56-3300: the settings fixed for the joint series
@@ -114,6 +131,41 @@ def parse_placement(text: str | None) -> dict:
     return {r: out[r] for r in PLACEMENT_ROLES}
 
 
+BOOT_ID_PATH = "/proc/sys/kernel/random/boot_id"
+CLOCKSOURCE_PATH = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
+# the Python function that takes each mark of every record (Journal.write)
+CLOCK_FUNCTIONS = {"perf_ns": "time.perf_counter_ns", "mono_ns": "time.monotonic_ns", "wall_utc_ns": "time.time_ns"}
+ZERO_CHAIN = "0" * 64
+_SOURCE_PATHS = (("boot_id", BOOT_ID_PATH), ("clocksource", CLOCKSOURCE_PATH))
+
+
+def clock_source(paths=_SOURCE_PATHS) -> dict:
+    """Version 3.4: the kernel boot and clock source of this host as far as they can be read, never
+    substituted.  Exactly one of a value and the reason of its absence is not None."""
+    out = {"functions": dict(CLOCK_FUNCTIONS)}
+    for key, path in paths:
+        value, why = None, None
+        try:
+            value = Path(path).read_text(encoding="ascii").strip() or None
+            why = None if value else "empty file"
+        except FileNotFoundError:
+            why = f"no such file on platform {sys.platform}"
+        except (OSError, UnicodeDecodeError) as exc:
+            why = f"unreadable: {type(exc).__name__}"
+        out[key], out[key + "_path"], out[key + "_absent"] = value, path, why
+    return out
+
+
+def chain_step(previous_hex: str, data: bytes) -> str:
+    """One link of the boundary chain: SHA-256 of the 32 bytes of the previous chain and the segment."""
+    return hashlib.sha256(bytes.fromhex(previous_hex) + data).hexdigest()
+
+
+def canonical_line(rec: dict) -> bytes:
+    """The bytes Journal.write produces for one record (sort_keys, ensure_ascii false, LF)."""
+    return (json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+
+
 def clock_info() -> dict:
     out = {}
     for name in ("monotonic", "perf_counter", "time"):
@@ -144,6 +196,11 @@ class Journal:
         self._lock = threading.Lock()
         self._seq = 0
         self._finished = False
+        # version 3.4: bytes written, end of the last boundary, its chain and the running hash after it
+        self._bytes = 0
+        self._from = 0
+        self._chain = ZERO_CHAIN
+        self._h = hashlib.sha256(bytes(32))
         try:
             self._fh = open(self.path, "x", encoding="utf-8", newline="\n")
         except FileExistsError:
@@ -151,16 +208,16 @@ class Journal:
         self.clocks = clock_info()
         self.perf_resolution_ns = self.clocks["perf_counter"]["resolution_ns"]
         self.mono_resolution_ns = self.clocks["monotonic"]["resolution_ns"]
-        self.write("start", clocks=self.clocks, python=sys.version.split()[0],
+        self.clock_source = clock_source()
+        self.write("start", clock_source=self.clock_source, clocks=self.clocks, python=sys.version.split()[0],
                    implementation=sys.implementation.name, platform=sys.platform,
                    machine=platform.machine(), journal_format=FORMAT, **start_fields)
 
-    def write(self, event: str, derive=None, **fields) -> dict:
-        """Append one record.  derive(rec) -> dict adds fields computed from this record's own
-        clock readings (used where a recorded flag must agree exactly with the record's perf_ns)."""
+    def _append(self, event: str, derive, fields: dict, boundary: bool):
         with self._lock:
-            self._seq += 1
-            rec = {"event": event, "role": self.role, "clock_id": self.clock_id, "seq": self._seq,
+            # the seq is taken only once the line is built and encoded: a field that cannot be written (e.g. a
+            # lone surrogate received from a peer) raises before any state changes, so it leaves no seq gap
+            rec = {"event": event, "role": self.role, "clock_id": self.clock_id, "seq": self._seq + 1,
                    "perf_ns": time.perf_counter_ns(), "mono_ns": time.monotonic_ns(),
                    "wall_utc_ns": time.time_ns(), "mode": self.mode}
             if derive is not None:
@@ -169,26 +226,62 @@ class Journal:
                 if k in rec:
                     raise ValueError(f"reserved field {k}")
                 rec[k] = v
-            self._fh.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
+            line = json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n"
+            data = line.encode("utf-8")       # the file is UTF-8 with newline="\n": exactly these bytes
+            if self._fh.closed:
+                raise ValueError("I/O operation on closed file")
+            self._seq += 1
+            self._fh.write(line)
             self._fh.flush()
             os.fsync(self._fh.fileno())
-            return rec
+            self._bytes += len(data)
+            self._h.update(data)
+            if not boundary:
+                return rec, None
+            chain = self._h.hexdigest()
+            b = {"from_bytes": self._from, "to_bytes": self._bytes, "previous_chain_sha256": self._chain,
+                 "chain_sha256": chain}
+            self._from, self._chain = self._bytes, chain
+            self._h = hashlib.sha256(bytes.fromhex(chain))
+            return rec, b
+
+    def write(self, event: str, derive=None, **fields) -> dict:
+        """Append one record.  derive(rec) -> dict adds fields computed from this record's own
+        clock readings (used where a recorded flag must agree exactly with the record's perf_ns)."""
+        return self._append(event, derive, fields, False)[0]
+
+    def write_boundary(self, event: str, derive=None, **fields):
+        """Version 3.4: append a boundary record; returns (record, digest of the segment it closes)."""
+        return self._append(event, derive, fields, True)
 
     def close(self) -> None:
         with self._lock:
             if not self._fh.closed:
                 self._fh.close()
 
+    def abandon(self) -> None:
+        """Version 3.4 (interruption control): close the file without a close record; a later write
+        raises ValueError as on any closed file."""
+        with self._lock:
+            self._finished = True
+            if not self._fh.closed:
+                self._fh.close()
+
     def finish(self, **fields) -> dict | None:
         """Write the single 'close' record and close the file; later calls do nothing.  Returns the
         close record (None on a later call)."""
+        return self.finish_boundary(**fields)[0]
+
+    def finish_boundary(self, **fields):
+        """As finish, but the close record is a boundary (version 3.4: a planned restart of the
+        recipient); returns (record, digest) or (None, None) on a later call."""
         with self._lock:
             if self._finished:
-                return None
+                return None, None
             self._finished = True
-        rec = self.write("close", **fields)
+        out = self.write_boundary("close", **fields)
         self.close()
-        return rec
+        return out
 
 
 def cut(j: Journal, msg: dict, settle=None) -> dict:
@@ -202,10 +295,43 @@ def cut(j: Journal, msg: dict, settle=None) -> dict:
     if settle is not None and not settle():
         return {"status": "busy", "clock_id": j.clock_id, "cut_id": cut_id}
     try:
-        rec = j.write("cut", run_id=run_id, block=block, cut_id=cut_id)
+        rec, b = j.write_boundary("cut", run_id=run_id, block=block, cut_id=cut_id)
     except ValueError:            # journal closed (stop or planned restart)
         return {"status": "closed", "clock_id": j.clock_id, "cut_id": cut_id}
-    return {"status": "cut", "clock_id": j.clock_id, "cut_id": cut_id, "cut_seq": rec["seq"]}
+    # version 3.4: the reply carries the chain digest of the segment closed by this cut record
+    return {"status": "cut", "clock_id": j.clock_id, "cut_id": cut_id, "cut_seq": rec["seq"], **b}
+
+
+_CLOCK_NAME = re.compile(r"[a-z]+-[0-9a-f]{12}")
+
+
+def segment(directory, role: str, msg: dict) -> dict:
+    """Version 3.4: the bytes [from_bytes, to_bytes) of the journal <clock_id>.jsonl of this role in
+    directory (a closed segment, fixed once written).  Not recorded."""
+    clock, a, b = msg.get("clock_id"), msg.get("from_bytes"), msg.get("to_bytes")
+    if (type(clock) is not str or _CLOCK_NAME.fullmatch(clock) is None or not clock.startswith(role + "-")
+            or type(a) is not int or type(b) is not int or a < 0 or b <= a):
+        return {"status": "error", "error": "segment needs clock_id of this role and 0 <= from_bytes < to_bytes"}
+    p = Path(directory) / f"{clock}.jsonl"
+    if not p.is_file():
+        return {"status": 404, "error": "no such journal"}
+    with open(p, "rb") as f:
+        f.seek(a)
+        data = f.read(b - a)
+    if len(data) != b - a:
+        return {"status": 416, "error": "journal shorter than to_bytes"}
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return {"status": 422, "error": "segment is not UTF-8"}
+    return {"status": "segment", "clock_id": clock, "from_bytes": a, "to_bytes": b, "text": text}
+
+
+class AfterReply:
+    """A reply whose follow-up runs only after the reply line was written to the socket (version 3.4)."""
+
+    def __init__(self, reply: dict, after):
+        self.reply, self.after = reply, after
 
 
 # ---------------------------------------------------------------- addresses
@@ -293,12 +419,19 @@ def serve(bind: tuple[str, int], handle, on_ready=None, retry_s: float = 0.0):
                 reply = handle(msg, raw, self.server)
             except Exception as exc:  # a malformed request must not stop the process
                 reply = {"status": 500, "error": type(exc).__name__}
+            after = None
+            if isinstance(reply, AfterReply):
+                reply, after = reply.reply, reply.after
+            written = False
             if reply is not None:
                 try:
                     self.wfile.write((dumps_line(reply) + "\n").encode("utf-8"))
                     self.wfile.flush()
-                except OSError:
+                    written = True
+                except (OSError, ValueError):   # peer gone, or a reply field that cannot be encoded
                     pass
+            if after is not None:             # version 3.4: only after the reply left (or failed)
+                after(written, time.perf_counter_ns())
 
     _Server.address_family = _family(bind[0])
     end = time.perf_counter() + retry_s
@@ -347,4 +480,5 @@ def require_fresh_dir(directory: Path, role: str) -> None:
 def hello(journal: Journal, role: str, host_label: str | None = None) -> dict:
     return {"status": 200, "role": role, "clock_id": journal.clock_id, "pid": os.getpid(),
             "python": sys.version.split()[0], "clocks": journal.clocks, "format": FORMAT,
-            "mode": journal.mode, "window_ms": MODES[journal.mode], "host_label": host_label}
+            "mode": journal.mode, "window_ms": MODES[journal.mode], "host_label": host_label,
+            "clock_source": journal.clock_source}

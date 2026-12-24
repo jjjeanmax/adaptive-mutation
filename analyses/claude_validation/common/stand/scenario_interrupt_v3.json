@@ -1,0 +1,78 @@
+{
+ "scenario_id": "stand-interrupt-v34",
+ "mode": "controls-3500",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "probe_late_tick": 32,
+ "blocks": [
+  {
+   "control": "K1",
+   "note": "as C3: an ordinary block before the interruption",
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "held",
+                "background_norm": "held", "overlap": "confirmed", "pair": "success", "additional_parts_matching": [1, 2],
+                "additional_all_conditions_hold": true, "block_file": "verified", "prefix_status": "confirmed"}
+  },
+  {
+   "control": "K2",
+   "note": "as C3; 1200 ms after GO the meter ends without a close record (test fault crash) and a successor meter starts at once: two meter clocks in one block; slots 17 and 24 of both sides are never sent",
+   "meter_crash": {"after_go_ms": 1200},
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "unknown",
+                "background_norm": "unknown", "overlap": "gap", "pair": "unknown", "additional_parts_matching": [1, 2],
+                "additional_all_conditions_hold": true, "outside_window_records": 0,
+                "planned_unknown_reason": "meter_clock_changed", "block_file": "verified",
+                "prefix_status": "boundary_not_confirmed"}
+  },
+  {
+   "control": "K3",
+   "note": "as C3; the first block of the successor meter (a meter restart between blocks); its block_file record is the last record before the interruption, after the last coordinator boundary: the file is unanchored",
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "held",
+                "background_norm": "held", "overlap": "confirmed", "pair": "success", "additional_parts_matching": [1, 2],
+                "additional_all_conditions_hold": true, "block_file": "unanchored", "prefix_status": "confirmed"}
+  },
+  {
+   "control": "K4",
+   "note": "as C3; 1200 ms after GO the coordinator journal is closed without any further record (interrupted coordinator); the nodes and clients finish, the block is never closed",
+   "coordinator_stop": {"after_go_ms": 1200},
+   "tasks": [
+    {"side": "regular", "initial_lease": "current", "schedule": [
+     {"tick": 1, "action": "attempt", "part": 1},
+     {"tick": 2, "action": "attempt", "part": 2},
+     {"tick": 3, "action": "attempt", "part": 3}]},
+    {"side": "additional", "initial_lease": "current", "schedule": [
+     {"tick": 3, "action": "attempt", "part": 1},
+     {"tick": 4, "action": "attempt", "part": 2}]}
+   ],
+   "expected": {"regular": "delivered", "additional": "not_delivered", "planned_norm": "held",
+                "background_norm": "held", "overlap": "gap", "pair": "unknown", "additional_parts_matching": [1, 2],
+                "additional_all_conditions_hold": true, "block_file": "block_not_closed",
+                "prefix_status": "block_not_closed"}
+  }
+ ]
+}

@@ -31,6 +31,10 @@ is 3000 ms.  Journal <clock_id>.jsonl in DIR.  Events:
 Requests that are not recorded: hello, journals, stop, restart (test fault, as in version 2; a
 graceful restart writes its close record first and its reply carries close_seq) and
 await_coverage (waits until the deadline_covered record of a task exists and replies with it).
+Version 3.4: the start record carries clock_source (stand_common_v3); a cut and the close record of a
+planned graceful restart are boundaries, their replies carry the chain digest (from_bytes,
+to_bytes, previous_chain_sha256, chain_sha256); 'segment' returns the bytes of a closed segment of a
+recipient journal in DIR (also of a predecessor's journal) and is not recorded.
 """
 from __future__ import annotations
 
@@ -175,9 +179,10 @@ def main(argv=None) -> int:
                 # version 3.3: a planned graceful restart writes its close record before the reply, and the
                 # reply names that record: the boundary of this journal, confirmed to the coordinator
                 stop.set()
-                rec = j.finish(reason="planned restart")
+                rec, b = j.finish_boundary(reason="planned restart")
                 if rec is not None:
                     out["close_seq"] = rec["seq"]
+                    out.update(b)     # version 3.4: digest of the segment closed by this close record
             threading.Thread(target=do_restart, args=(graceful, int(msg.get("successor_delay_ms", 0))),
                              daemon=True).start()
             return out
@@ -185,6 +190,8 @@ def main(argv=None) -> int:
             return sc.cut(j, msg)
         if kind == "await_coverage":
             return await_coverage(msg)
+        if kind == "segment":   # version 3.4: bytes of a closed segment (not recorded)
+            return sc.segment(jdir, ROLE, msg)
         if kind == "alive":
             # causal liveness (Codex message 34): the coordinator sends a fresh probe_id after the coverage
             # confirmations; the record on this clock and the reply both carry it
