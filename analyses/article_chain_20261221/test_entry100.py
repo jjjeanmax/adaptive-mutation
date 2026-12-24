@@ -10,6 +10,7 @@ import why100
 import score100
 import fresh100
 import sensitivity100
+import delivery100
 from phase_entry import Entry, MODES
 from test_live98 import row
 
@@ -25,6 +26,34 @@ def consume(log,mode):
 
 
 class EntryTest(unittest.TestCase):
+    def test_completion_expiry(self):
+        step = live100.STEP
+        ack = dict(session='s'*12,task='t'*12,kind='decision',decision=True,
+                   final=False,tick=4,cut_ns=4*step,source_status='observed',
+                   current=4,interval=4,possible=[4],request_ns=4*step,
+                   deadline_ns=9*step,reason='immediate')
+        for done,expected in [(9*step,[4]),(9*step+1,list(range(6)))]:
+            receiver = delivery100.Consumer()
+            def clock():
+                self.assertIn(('s'*12,'t'*12),receiver.receiver.last)
+                return done
+            result = receiver.update(ack,4*step+1,clock)
+            self.assertEqual(result['possible'],expected)
+            self.assertEqual(result['checked_ns'],done)
+            self.assertEqual(ack['possible'],[4])
+        with self.assertRaises(ValueError):
+            delivery100.Consumer().update(ack,5*step,lambda:4*step)
+
+    def test_terminal_unequivocal_and_status(self):
+        c = delivery100.Consumer()
+        s = live100.Stream()
+        for t in range(4,8):
+            done = t*live100.STEP+10
+            result = c.update(s.update(row(t,final=t==7)),done-1,lambda:done)
+            if t==7:
+                self.assertEqual(result['possible'],list(range(6)))
+        self.assertFalse(s.policy.active)
+
     def test_receipt_offsets_separate(self):
         log = [[1,0,0,1,1] for _ in range(477)]
         raw = [[1,2,1 if i%4==0 else -1] for i in range(477)]
