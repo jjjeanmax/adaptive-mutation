@@ -114,11 +114,51 @@ def audit(n,pair,mode,saved,ref,clocks,counts):
     return rebuild(rows,pins,common)
 
 
+def joint(n,pair,saved,ref,clocks,counts,ledger_hash):
+    from phase_order_match import Order
+    from orders110 import pin
+    require(len(saved)==9 and saved[7]==0,'mirror')
+    marks=p.decode(saved[8])
+    records=unpack(saved[6])
+    require(len(marks)==477,'gates')
+    actual,moved=keys(n,pair,'upstream')
+    planned,_=keys(n,pair,'free')
+    ledger=[]
+    seen=set()
+    for i,(real,expected,clock,gate) in enumerate(zip(actual,planned,records,marks,strict=True)):
+        base,*lanes=clock
+        require(type(gate) is int and max(x[0] for x in lanes)<=gate<=min(x[1] for x in lanes),'gate clock')
+        claims={call:j for j,keys0 in enumerate(expected) for call in keys0}
+        ledger.append([Order(f's{n:011d}',p.LANES[claims[k]],1,i+4,k)
+                       for k in sorted(claims,key=int)])
+        for j,(_,_,times) in enumerate(lanes):
+            for key,(_,start,_) in zip(real[j],times,strict=True):
+                require(start>gate and key in claims and key not in seen,'gate')
+                seen.add(key)
+                counts.update(prechecked=1,retained=int(claims[key]==j))
+                clocks['joint_lead'].append(start-gate)
+        clocks['match_complete'].append(gate)
+    require(pin(ledger)==ledger_hash and moved==saved[1]==ref[1]['omitted']
+            and len(seen)==ref[1]['seen'],'precommit')
+    # The stored executor proof names the actual, possibly misrouted channels.
+    # Their decision hash must instead match the omitted-event control.
+    row=saved[:7]
+    row[1]=0
+    return audit(n,pair,'upstream',row,ref,clocks,counts)
+
+
 def compare(folder,mode):
     name=mode+'110_trace'
     raw=read(name)
-    require(raw['mode']==mode and raw['files']=={k:sha(HERE/k) for k in exp.PINS},'source')
-    old='shared' if mode=='upstream' else 'split'
+    if mode=='barrier':
+        from barrier110 import FILES
+        ledger=read('orders110_result')
+        require(len(ledger)==108,'ledger count')
+        old='conflict'
+    else:
+        FILES=exp.PINS
+        old='shared' if mode=='upstream' else 'split'
+    require(raw['mode']==mode and raw['files']=={k:sha(HERE/k) for k in FILES},'source')
     require(sha(HERE/(old+'109_trace.json'))==read('verify109_result')['traces'][old],'control')
     control=read(old+'109_trace')
     prev=read(old+'109_result')
@@ -126,7 +166,16 @@ def compare(folder,mode):
     counts=Counter()
     values=[]
     for i,(pair,a,b) in enumerate(zip(ordered(folder),raw['runs'],control['runs'],strict=True)):
-        values.append((pair,audit(i,pair,mode,a,b,clocks,counts)))
+        if mode=='barrier':
+            obs=joint(i,pair,a,b,clocks,counts,ledger[i])
+        else:
+            obs=audit(i,pair,mode,a,b,clocks,counts)
+        values.append((pair,obs))
+    if mode=='barrier':
+        require(counts['prechecked']==counts['calls']==counts['retained']+counts['wrong_channel']
+                and counts['dual']==counts['dual_early'],'joint coverage')
+        counts['mirror_disagreements']=counts.pop('disagreed')
+        counts['order_disagreements']=counts['wrong_channel']
     require(len(values)==108 and counts['calls']==254931,'population')
     outputs={}
     for m in p.METHODS:
@@ -144,7 +193,7 @@ def compare(folder,mode):
 
 if __name__=='__main__':
     folder,mode,*flags=sys.argv[1:]
-    require(mode in exp.MODES,'mode')
+    require(mode in exp.MODES+('barrier',),'mode')
     result=compare(Path(folder),mode)
     print(mode,result['counts'])
     for rule,views in result['results'].items():

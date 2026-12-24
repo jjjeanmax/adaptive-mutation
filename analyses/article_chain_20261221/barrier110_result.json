@@ -1,0 +1,1558 @@
+{
+ "clocks": {
+  "before": {
+   "max_ns": 571100,
+   "median_twice_ns": 143600,
+   "min_ns": 25200,
+   "n": 254931,
+   "p99_ns": 188000
+  },
+  "joint_lead": {
+   "max_ns": 529300,
+   "median_twice_ns": 54600,
+   "min_ns": 10500,
+   "n": 254931,
+   "p99_ns": 76500
+  },
+  "match_complete": {
+   "max_ns": 3392400,
+   "median_twice_ns": 262800,
+   "min_ns": 45300,
+   "n": 51516,
+   "p99_ns": 300900
+  },
+  "return": {
+   "max_ns": 220176800,
+   "median_twice_ns": 372200,
+   "min_ns": 60300,
+   "n": 254931,
+   "p99_ns": 455800
+  },
+  "round": {
+   "max_ns": 230040500,
+   "median_twice_ns": 7734200,
+   "min_ns": 346200,
+   "n": 51516,
+   "p99_ns": 7810200
+  },
+  "wait": {
+   "max_ns": 3433200,
+   "median_twice_ns": 251400,
+   "min_ns": 44200,
+   "n": 254931,
+   "p99_ns": 298900
+  }
+ },
+ "control": "conflict",
+ "counts": {
+  "calls": 254931,
+  "dual": 26795,
+  "dual_early": 26795,
+  "early": 254931,
+  "equal": 0,
+  "mirror_disagreements": 0,
+  "order_disagreements": 25514,
+  "prechecked": 254931,
+  "retained": 229417,
+  "wrong_channel": 25514
+ },
+ "results": {
+  "agree": {
+   "common": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      178,
+      7,
+      219,
+      178,
+      11
+     ],
+     [
+      "slower_agent",
+      5,
+      100,
+      213,
+      183,
+      4,
+      223,
+      183,
+      12
+     ],
+     [
+      "slower_agent",
+      5,
+      150,
+      216,
+      177,
+      6,
+      220,
+      177,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4819,
+      "any_wrong": 827,
+      "both_hit": 27915,
+      "both_wrong": 3,
+      "n": 33919,
+      "one_hit": 5635,
+      "same_call": 309,
+      "wrong_as_neighbor": 338
+     },
+     "q0q3": {
+      "any_unknown": 576,
+      "any_wrong": 66,
+      "both_hit": 2213,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 613,
+      "same_call": 36,
+      "wrong_as_neighbor": 40
+     },
+     "q0q5": {
+      "any_unknown": 117,
+      "any_wrong": 27,
+      "both_hit": 444,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 140,
+      "same_call": 11,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2023,
+      "any_wrong": 457,
+      "both_hit": 15007,
+      "both_wrong": 13,
+      "n": 17597,
+      "one_hit": 2324,
+      "same_call": 15168,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 0,
+      "hit": 25263,
+      "late": 117,
+      "n": 27583,
+      "unknown": 1678,
+      "use_hit": 25273,
+      "use_n": 28035,
+      "use_unknown": 2235,
+      "use_wrong": 527,
+      "wrong": 525
+     },
+     {
+      "deadline": 0,
+      "hit": 32507,
+      "late": 310,
+      "n": 35656,
+      "unknown": 2631,
+      "use_hit": 32740,
+      "use_n": 34762,
+      "use_unknown": 1813,
+      "use_wrong": 209,
+      "wrong": 208
+     },
+     {
+      "deadline": 2,
+      "hit": 19274,
+      "late": 70,
+      "n": 19943,
+      "unknown": 288,
+      "use_hit": 19337,
+      "use_n": 20495,
+      "use_unknown": 716,
+      "use_wrong": 442,
+      "wrong": 311
+     },
+     {
+      "deadline": 1,
+      "hit": 9580,
+      "late": 137,
+      "n": 11457,
+      "unknown": 1567,
+      "use_hit": 9583,
+      "use_late": 1,
+      "use_n": 10984,
+      "use_unknown": 1232,
+      "use_wrong": 168,
+      "wrong": 173
+     },
+     {
+      "deadline": 0,
+      "hit": 4973,
+      "late": 84,
+      "n": 5886,
+      "unknown": 785,
+      "use_hit": 4974,
+      "use_n": 5868,
+      "use_unknown": 790,
+      "use_wrong": 104,
+      "wrong": 44
+     },
+     {
+      "deadline": 0,
+      "hit": 2206,
+      "late": 18,
+      "n": 2507,
+      "unknown": 244,
+      "use_hit": 2206,
+      "use_n": 2574,
+      "use_unknown": 304,
+      "use_wrong": 64,
+      "wrong": 39
+     }
+    ],
+    "totals": {
+     "deadline": 3,
+     "hit": 93803,
+     "late": 736,
+     "n": 103032,
+     "unknown": 7193,
+     "use_hit": 94113,
+     "use_late": 1,
+     "use_n": 102718,
+     "use_unknown": 7090,
+     "use_wrong": 1514,
+     "wrong": 1300
+    }
+   },
+   "delay5": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      0,
+      217,
+      180,
+      7,
+      218,
+      180,
+      11
+     ],
+     [
+      "slower_agent",
+      5,
+      100,
+      213,
+      183,
+      4,
+      223,
+      183,
+      12
+     ],
+     [
+      "slower_agent",
+      5,
+      150,
+      216,
+      177,
+      6,
+      220,
+      177,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4819,
+      "any_wrong": 827,
+      "both_hit": 27813,
+      "both_wrong": 3,
+      "n": 33919,
+      "one_hit": 5726,
+      "same_call": 309,
+      "wrong_as_neighbor": 338
+     },
+     "q0q3": {
+      "any_unknown": 576,
+      "any_wrong": 66,
+      "both_hit": 2203,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 623,
+      "same_call": 36,
+      "wrong_as_neighbor": 40
+     },
+     "q0q5": {
+      "any_unknown": 117,
+      "any_wrong": 27,
+      "both_hit": 441,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 143,
+      "same_call": 11,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2023,
+      "any_wrong": 457,
+      "both_hit": 14967,
+      "both_wrong": 13,
+      "n": 17597,
+      "one_hit": 2360,
+      "same_call": 15168,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 2,
+      "hit": 25186,
+      "late": 194,
+      "n": 27583,
+      "unknown": 1678,
+      "use_hit": 25196,
+      "use_n": 28006,
+      "use_unknown": 2257,
+      "use_wrong": 553,
+      "wrong": 525
+     },
+     {
+      "deadline": 1,
+      "hit": 32482,
+      "late": 335,
+      "n": 35656,
+      "unknown": 2631,
+      "use_hit": 32715,
+      "use_late": 1,
+      "use_n": 34778,
+      "use_unknown": 1771,
+      "use_wrong": 291,
+      "wrong": 208
+     },
+     {
+      "deadline": 0,
+      "hit": 19246,
+      "late": 98,
+      "n": 19943,
+      "unknown": 288,
+      "use_hit": 19309,
+      "use_n": 20511,
+      "use_unknown": 743,
+      "use_wrong": 459,
+      "wrong": 311
+     },
+     {
+      "deadline": 3,
+      "hit": 9569,
+      "late": 148,
+      "n": 11457,
+      "unknown": 1567,
+      "use_hit": 9572,
+      "use_late": 3,
+      "use_n": 10976,
+      "use_unknown": 1221,
+      "use_wrong": 180,
+      "wrong": 173
+     },
+     {
+      "deadline": 2,
+      "hit": 4959,
+      "late": 98,
+      "n": 5886,
+      "unknown": 785,
+      "use_hit": 4960,
+      "use_late": 2,
+      "use_n": 5867,
+      "use_unknown": 792,
+      "use_wrong": 113,
+      "wrong": 44
+     },
+     {
+      "deadline": 0,
+      "hit": 2204,
+      "late": 20,
+      "n": 2507,
+      "unknown": 244,
+      "use_hit": 2204,
+      "use_n": 2576,
+      "use_unknown": 306,
+      "use_wrong": 66,
+      "wrong": 39
+     }
+    ],
+    "totals": {
+     "deadline": 8,
+     "hit": 93646,
+     "late": 893,
+     "n": 103032,
+     "unknown": 7193,
+     "use_hit": 93956,
+     "use_late": 6,
+     "use_n": 102714,
+     "use_unknown": 7090,
+     "use_wrong": 1662,
+     "wrong": 1300
+    }
+   },
+   "raw": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      0,
+      217,
+      180,
+      7,
+      218,
+      180,
+      11
+     ],
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      178,
+      7,
+      219,
+      178,
+      11
+     ],
+     [
+      "slower_agent",
+      5,
+      100,
+      213,
+      183,
+      4,
+      223,
+      183,
+      12
+     ],
+     [
+      "slower_agent",
+      5,
+      150,
+      216,
+      177,
+      6,
+      220,
+      177,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4819,
+      "any_wrong": 827,
+      "both_hit": 27908,
+      "both_wrong": 3,
+      "n": 33919,
+      "one_hit": 5638,
+      "same_call": 309,
+      "wrong_as_neighbor": 338
+     },
+     "q0q3": {
+      "any_unknown": 576,
+      "any_wrong": 66,
+      "both_hit": 2213,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 613,
+      "same_call": 36,
+      "wrong_as_neighbor": 40
+     },
+     "q0q5": {
+      "any_unknown": 117,
+      "any_wrong": 27,
+      "both_hit": 443,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 141,
+      "same_call": 11,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2023,
+      "any_wrong": 457,
+      "both_hit": 15009,
+      "both_wrong": 13,
+      "n": 17597,
+      "one_hit": 2323,
+      "same_call": 15168,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 2,
+      "hit": 25260,
+      "late": 120,
+      "n": 27583,
+      "unknown": 1678,
+      "use_hit": 25270,
+      "use_n": 28031,
+      "use_unknown": 2232,
+      "use_wrong": 529,
+      "wrong": 525
+     },
+     {
+      "deadline": 1,
+      "hit": 32505,
+      "late": 312,
+      "n": 35656,
+      "unknown": 2631,
+      "use_hit": 32738,
+      "use_late": 1,
+      "use_n": 34771,
+      "use_unknown": 1820,
+      "use_wrong": 212,
+      "wrong": 208
+     },
+     {
+      "deadline": 0,
+      "hit": 19279,
+      "late": 65,
+      "n": 19943,
+      "unknown": 288,
+      "use_hit": 19342,
+      "use_n": 20496,
+      "use_unknown": 712,
+      "use_wrong": 442,
+      "wrong": 311
+     },
+     {
+      "deadline": 3,
+      "hit": 9576,
+      "late": 141,
+      "n": 11457,
+      "unknown": 1567,
+      "use_hit": 9579,
+      "use_late": 3,
+      "use_n": 10977,
+      "use_unknown": 1232,
+      "use_wrong": 163,
+      "wrong": 173
+     },
+     {
+      "deadline": 2,
+      "hit": 4969,
+      "late": 88,
+      "n": 5886,
+      "unknown": 785,
+      "use_hit": 4970,
+      "use_late": 2,
+      "use_n": 5867,
+      "use_unknown": 791,
+      "use_wrong": 104,
+      "wrong": 44
+     },
+     {
+      "deadline": 0,
+      "hit": 2206,
+      "late": 18,
+      "n": 2507,
+      "unknown": 244,
+      "use_hit": 2206,
+      "use_n": 2574,
+      "use_unknown": 303,
+      "use_wrong": 65,
+      "wrong": 39
+     }
+    ],
+    "totals": {
+     "deadline": 8,
+     "hit": 93795,
+     "late": 744,
+     "n": 103032,
+     "unknown": 7193,
+     "use_hit": 94105,
+     "use_late": 6,
+     "use_n": 102716,
+     "use_unknown": 7090,
+     "use_wrong": 1515,
+     "wrong": 1300
+    }
+   }
+  },
+  "confirm": {
+   "common": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      184,
+      8,
+      216,
+      184,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4910,
+      "any_wrong": 778,
+      "both_hit": 27892,
+      "both_wrong": 1,
+      "n": 33919,
+      "one_hit": 5637,
+      "same_call": 269,
+      "wrong_as_neighbor": 305
+     },
+     "q0q3": {
+      "any_unknown": 497,
+      "any_wrong": 74,
+      "both_hit": 2286,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 549,
+      "same_call": 42,
+      "wrong_as_neighbor": 46
+     },
+     "q0q5": {
+      "any_unknown": 102,
+      "any_wrong": 24,
+      "both_hit": 458,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 129,
+      "same_call": 12,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2235,
+      "any_wrong": 406,
+      "both_hit": 14847,
+      "both_wrong": 13,
+      "n": 17597,
+      "one_hit": 2454,
+      "same_call": 15007,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 0,
+      "hit": 25263,
+      "late": 117,
+      "n": 27583,
+      "unknown": 1722,
+      "use_hit": 25273,
+      "use_n": 28006,
+      "use_unknown": 2265,
+      "use_wrong": 468,
+      "wrong": 481
+     },
+     {
+      "deadline": 0,
+      "hit": 31692,
+      "late": 338,
+      "n": 35656,
+      "unknown": 3413,
+      "use_hit": 31925,
+      "use_n": 34608,
+      "use_unknown": 2474,
+      "use_wrong": 209,
+      "wrong": 213
+     },
+     {
+      "deadline": 2,
+      "hit": 19285,
+      "late": 70,
+      "n": 19943,
+      "unknown": 359,
+      "use_hit": 19348,
+      "use_n": 20600,
+      "use_unknown": 873,
+      "use_wrong": 379,
+      "wrong": 229
+     },
+     {
+      "deadline": 0,
+      "hit": 9954,
+      "late": 123,
+      "n": 11457,
+      "unknown": 1205,
+      "use_hit": 9959,
+      "use_n": 11060,
+      "use_unknown": 933,
+      "use_wrong": 168,
+      "wrong": 175
+     },
+     {
+      "deadline": 0,
+      "hit": 5128,
+      "late": 40,
+      "n": 5886,
+      "unknown": 662,
+      "use_hit": 5131,
+      "use_n": 5925,
+      "use_unknown": 676,
+      "use_wrong": 118,
+      "wrong": 56
+     },
+     {
+      "deadline": 0,
+      "hit": 2247,
+      "late": 36,
+      "n": 2507,
+      "unknown": 180,
+      "use_hit": 2247,
+      "use_n": 2547,
+      "use_unknown": 249,
+      "use_wrong": 51,
+      "wrong": 44
+     }
+    ],
+    "totals": {
+     "deadline": 2,
+     "hit": 93569,
+     "late": 724,
+     "n": 103032,
+     "unknown": 7541,
+     "use_hit": 93883,
+     "use_n": 102746,
+     "use_unknown": 7470,
+     "use_wrong": 1393,
+     "wrong": 1198
+    }
+   },
+   "delay5": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      184,
+      8,
+      216,
+      184,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4910,
+      "any_wrong": 778,
+      "both_hit": 27799,
+      "both_wrong": 1,
+      "n": 33919,
+      "one_hit": 5719,
+      "same_call": 269,
+      "wrong_as_neighbor": 305
+     },
+     "q0q3": {
+      "any_unknown": 497,
+      "any_wrong": 74,
+      "both_hit": 2276,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 559,
+      "same_call": 42,
+      "wrong_as_neighbor": 46
+     },
+     "q0q5": {
+      "any_unknown": 102,
+      "any_wrong": 24,
+      "both_hit": 455,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 132,
+      "same_call": 12,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2235,
+      "any_wrong": 406,
+      "both_hit": 14809,
+      "both_wrong": 13,
+      "n": 17597,
+      "one_hit": 2488,
+      "same_call": 15007,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 2,
+      "hit": 25186,
+      "late": 194,
+      "n": 27583,
+      "unknown": 1722,
+      "use_hit": 25196,
+      "use_n": 27976,
+      "use_unknown": 2288,
+      "use_wrong": 492,
+      "wrong": 481
+     },
+     {
+      "deadline": 1,
+      "hit": 31670,
+      "late": 360,
+      "n": 35656,
+      "unknown": 3413,
+      "use_hit": 31903,
+      "use_late": 1,
+      "use_n": 34623,
+      "use_unknown": 2428,
+      "use_wrong": 291,
+      "wrong": 213
+     },
+     {
+      "deadline": 0,
+      "hit": 19257,
+      "late": 98,
+      "n": 19943,
+      "unknown": 359,
+      "use_hit": 19320,
+      "use_n": 20615,
+      "use_unknown": 902,
+      "use_wrong": 393,
+      "wrong": 229
+     },
+     {
+      "deadline": 0,
+      "hit": 9945,
+      "late": 132,
+      "n": 11457,
+      "unknown": 1205,
+      "use_hit": 9950,
+      "use_n": 11053,
+      "use_unknown": 923,
+      "use_wrong": 180,
+      "wrong": 175
+     },
+     {
+      "deadline": 0,
+      "hit": 5120,
+      "late": 48,
+      "n": 5886,
+      "unknown": 662,
+      "use_hit": 5123,
+      "use_n": 5928,
+      "use_unknown": 678,
+      "use_wrong": 127,
+      "wrong": 56
+     },
+     {
+      "deadline": 0,
+      "hit": 2245,
+      "late": 38,
+      "n": 2507,
+      "unknown": 180,
+      "use_hit": 2245,
+      "use_n": 2548,
+      "use_unknown": 251,
+      "use_wrong": 52,
+      "wrong": 44
+     }
+    ],
+    "totals": {
+     "deadline": 3,
+     "hit": 93423,
+     "late": 870,
+     "n": 103032,
+     "unknown": 7541,
+     "use_hit": 93737,
+     "use_late": 1,
+     "use_n": 102743,
+     "use_unknown": 7470,
+     "use_wrong": 1535,
+     "wrong": 1198
+    }
+   },
+   "raw": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      184,
+      8,
+      216,
+      184,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4910,
+      "any_wrong": 778,
+      "both_hit": 27888,
+      "both_wrong": 1,
+      "n": 33919,
+      "one_hit": 5639,
+      "same_call": 269,
+      "wrong_as_neighbor": 305
+     },
+     "q0q3": {
+      "any_unknown": 497,
+      "any_wrong": 74,
+      "both_hit": 2286,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 549,
+      "same_call": 42,
+      "wrong_as_neighbor": 46
+     },
+     "q0q5": {
+      "any_unknown": 102,
+      "any_wrong": 24,
+      "both_hit": 457,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 130,
+      "same_call": 12,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2235,
+      "any_wrong": 406,
+      "both_hit": 14849,
+      "both_wrong": 13,
+      "n": 17597,
+      "one_hit": 2453,
+      "same_call": 15007,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 2,
+      "hit": 25260,
+      "late": 120,
+      "n": 27583,
+      "unknown": 1722,
+      "use_hit": 25270,
+      "use_n": 28003,
+      "use_unknown": 2263,
+      "use_wrong": 470,
+      "wrong": 481
+     },
+     {
+      "deadline": 1,
+      "hit": 31689,
+      "late": 341,
+      "n": 35656,
+      "unknown": 3413,
+      "use_hit": 31922,
+      "use_late": 1,
+      "use_n": 34617,
+      "use_unknown": 2482,
+      "use_wrong": 212,
+      "wrong": 213
+     },
+     {
+      "deadline": 0,
+      "hit": 19290,
+      "late": 65,
+      "n": 19943,
+      "unknown": 359,
+      "use_hit": 19353,
+      "use_n": 20600,
+      "use_unknown": 867,
+      "use_wrong": 380,
+      "wrong": 229
+     },
+     {
+      "deadline": 0,
+      "hit": 9952,
+      "late": 125,
+      "n": 11457,
+      "unknown": 1205,
+      "use_hit": 9957,
+      "use_n": 11053,
+      "use_unknown": 933,
+      "use_wrong": 163,
+      "wrong": 175
+     },
+     {
+      "deadline": 0,
+      "hit": 5128,
+      "late": 40,
+      "n": 5886,
+      "unknown": 662,
+      "use_hit": 5131,
+      "use_n": 5925,
+      "use_unknown": 676,
+      "use_wrong": 118,
+      "wrong": 56
+     },
+     {
+      "deadline": 0,
+      "hit": 2247,
+      "late": 36,
+      "n": 2507,
+      "unknown": 180,
+      "use_hit": 2247,
+      "use_n": 2547,
+      "use_unknown": 249,
+      "use_wrong": 51,
+      "wrong": 44
+     }
+    ],
+    "totals": {
+     "deadline": 3,
+     "hit": 93566,
+     "late": 727,
+     "n": 103032,
+     "unknown": 7541,
+     "use_hit": 93880,
+     "use_late": 1,
+     "use_n": 102745,
+     "use_unknown": 7470,
+     "use_wrong": 1394,
+     "wrong": 1198
+    }
+   }
+  },
+  "repeated": {
+   "common": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      178,
+      8,
+      216,
+      178,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4636,
+      "any_wrong": 841,
+      "both_hit": 28153,
+      "both_wrong": 2,
+      "n": 33919,
+      "one_hit": 5402,
+      "same_call": 303,
+      "wrong_as_neighbor": 336
+     },
+     "q0q3": {
+      "any_unknown": 497,
+      "any_wrong": 74,
+      "both_hit": 2286,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 549,
+      "same_call": 42,
+      "wrong_as_neighbor": 46
+     },
+     "q0q5": {
+      "any_unknown": 118,
+      "any_wrong": 24,
+      "both_hit": 445,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 140,
+      "same_call": 12,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2067,
+      "any_wrong": 441,
+      "both_hit": 15000,
+      "both_wrong": 14,
+      "n": 17597,
+      "one_hit": 2344,
+      "same_call": 15141,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 0,
+      "hit": 25263,
+      "late": 117,
+      "n": 27583,
+      "unknown": 1685,
+      "use_hit": 25273,
+      "use_n": 27974,
+      "use_unknown": 2231,
+      "use_wrong": 470,
+      "wrong": 518
+     },
+     {
+      "deadline": 0,
+      "hit": 32211,
+      "late": 276,
+      "n": 35656,
+      "unknown": 2956,
+      "use_hit": 32444,
+      "use_n": 34748,
+      "use_unknown": 2095,
+      "use_wrong": 209,
+      "wrong": 213
+     },
+     {
+      "deadline": 2,
+      "hit": 19285,
+      "late": 70,
+      "n": 19943,
+      "unknown": 296,
+      "use_hit": 19348,
+      "use_n": 20495,
+      "use_unknown": 747,
+      "use_wrong": 400,
+      "wrong": 292
+     },
+     {
+      "deadline": 0,
+      "hit": 9954,
+      "late": 123,
+      "n": 11457,
+      "unknown": 1205,
+      "use_hit": 9959,
+      "use_n": 11060,
+      "use_unknown": 933,
+      "use_wrong": 168,
+      "wrong": 175
+     },
+     {
+      "deadline": 0,
+      "hit": 5128,
+      "late": 40,
+      "n": 5886,
+      "unknown": 662,
+      "use_hit": 5131,
+      "use_n": 5925,
+      "use_unknown": 676,
+      "use_wrong": 118,
+      "wrong": 56
+     },
+     {
+      "deadline": 0,
+      "hit": 2211,
+      "late": 18,
+      "n": 2507,
+      "unknown": 234,
+      "use_hit": 2211,
+      "use_n": 2548,
+      "use_unknown": 285,
+      "use_wrong": 52,
+      "wrong": 44
+     }
+    ],
+    "totals": {
+     "deadline": 2,
+     "hit": 94052,
+     "late": 644,
+     "n": 103032,
+     "unknown": 7038,
+     "use_hit": 94366,
+     "use_n": 102750,
+     "use_unknown": 6967,
+     "use_wrong": 1417,
+     "wrong": 1298
+    }
+   },
+   "delay5": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      178,
+      8,
+      216,
+      178,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4636,
+      "any_wrong": 841,
+      "both_hit": 28058,
+      "both_wrong": 2,
+      "n": 33919,
+      "one_hit": 5487,
+      "same_call": 303,
+      "wrong_as_neighbor": 336
+     },
+     "q0q3": {
+      "any_unknown": 497,
+      "any_wrong": 74,
+      "both_hit": 2276,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 559,
+      "same_call": 42,
+      "wrong_as_neighbor": 46
+     },
+     "q0q5": {
+      "any_unknown": 118,
+      "any_wrong": 24,
+      "both_hit": 442,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 143,
+      "same_call": 12,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2067,
+      "any_wrong": 441,
+      "both_hit": 14962,
+      "both_wrong": 14,
+      "n": 17597,
+      "one_hit": 2376,
+      "same_call": 15141,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 2,
+      "hit": 25186,
+      "late": 194,
+      "n": 27583,
+      "unknown": 1685,
+      "use_hit": 25196,
+      "use_n": 27942,
+      "use_unknown": 2252,
+      "use_wrong": 494,
+      "wrong": 518
+     },
+     {
+      "deadline": 1,
+      "hit": 32186,
+      "late": 301,
+      "n": 35656,
+      "unknown": 2956,
+      "use_hit": 32419,
+      "use_late": 1,
+      "use_n": 34764,
+      "use_unknown": 2053,
+      "use_wrong": 291,
+      "wrong": 213
+     },
+     {
+      "deadline": 0,
+      "hit": 19257,
+      "late": 98,
+      "n": 19943,
+      "unknown": 296,
+      "use_hit": 19320,
+      "use_n": 20511,
+      "use_unknown": 774,
+      "use_wrong": 417,
+      "wrong": 292
+     },
+     {
+      "deadline": 0,
+      "hit": 9945,
+      "late": 132,
+      "n": 11457,
+      "unknown": 1205,
+      "use_hit": 9950,
+      "use_n": 11053,
+      "use_unknown": 923,
+      "use_wrong": 180,
+      "wrong": 175
+     },
+     {
+      "deadline": 0,
+      "hit": 5120,
+      "late": 48,
+      "n": 5886,
+      "unknown": 662,
+      "use_hit": 5123,
+      "use_n": 5928,
+      "use_unknown": 678,
+      "use_wrong": 127,
+      "wrong": 56
+     },
+     {
+      "deadline": 0,
+      "hit": 2209,
+      "late": 20,
+      "n": 2507,
+      "unknown": 234,
+      "use_hit": 2209,
+      "use_n": 2549,
+      "use_unknown": 287,
+      "use_wrong": 53,
+      "wrong": 44
+     }
+    ],
+    "totals": {
+     "deadline": 3,
+     "hit": 93903,
+     "late": 793,
+     "n": 103032,
+     "unknown": 7038,
+     "use_hit": 94217,
+     "use_late": 1,
+     "use_n": 102747,
+     "use_unknown": 6967,
+     "use_wrong": 1562,
+     "wrong": 1298
+    }
+   },
+   "raw": {
+    "alerts": {
+     "alarm": 0,
+     "routine": 36
+    },
+    "failed": [
+     [
+      "slower_agent",
+      5,
+      50,
+      213,
+      178,
+      8,
+      216,
+      178,
+      12
+     ]
+    ],
+    "pairs": {
+     "different": {
+      "any_unknown": 4636,
+      "any_wrong": 841,
+      "both_hit": 28150,
+      "both_wrong": 2,
+      "n": 33919,
+      "one_hit": 5403,
+      "same_call": 303,
+      "wrong_as_neighbor": 336
+     },
+     "q0q3": {
+      "any_unknown": 497,
+      "any_wrong": 74,
+      "both_hit": 2286,
+      "both_wrong": 0,
+      "n": 2873,
+      "one_hit": 549,
+      "same_call": 42,
+      "wrong_as_neighbor": 46
+     },
+     "q0q5": {
+      "any_unknown": 118,
+      "any_wrong": 24,
+      "both_hit": 444,
+      "both_wrong": 0,
+      "n": 591,
+      "one_hit": 141,
+      "same_call": 12,
+      "wrong_as_neighbor": 12
+     },
+     "same": {
+      "any_unknown": 2067,
+      "any_wrong": 441,
+      "both_hit": 15002,
+      "both_wrong": 14,
+      "n": 17597,
+      "one_hit": 2343,
+      "same_call": 15141,
+      "wrong_as_neighbor": 0
+     }
+    },
+    "passed": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     2
+    ],
+    "phase": [
+     {
+      "deadline": 2,
+      "hit": 25260,
+      "late": 120,
+      "n": 27583,
+      "unknown": 1685,
+      "use_hit": 25270,
+      "use_n": 27970,
+      "use_unknown": 2228,
+      "use_wrong": 472,
+      "wrong": 518
+     },
+     {
+      "deadline": 1,
+      "hit": 32209,
+      "late": 278,
+      "n": 35656,
+      "unknown": 2956,
+      "use_hit": 32442,
+      "use_late": 1,
+      "use_n": 34757,
+      "use_unknown": 2102,
+      "use_wrong": 212,
+      "wrong": 213
+     },
+     {
+      "deadline": 0,
+      "hit": 19290,
+      "late": 65,
+      "n": 19943,
+      "unknown": 296,
+      "use_hit": 19353,
+      "use_n": 20496,
+      "use_unknown": 743,
+      "use_wrong": 400,
+      "wrong": 292
+     },
+     {
+      "deadline": 0,
+      "hit": 9952,
+      "late": 125,
+      "n": 11457,
+      "unknown": 1205,
+      "use_hit": 9957,
+      "use_n": 11053,
+      "use_unknown": 933,
+      "use_wrong": 163,
+      "wrong": 175
+     },
+     {
+      "deadline": 0,
+      "hit": 5128,
+      "late": 40,
+      "n": 5886,
+      "unknown": 662,
+      "use_hit": 5131,
+      "use_n": 5925,
+      "use_unknown": 676,
+      "use_wrong": 118,
+      "wrong": 56
+     },
+     {
+      "deadline": 0,
+      "hit": 2211,
+      "late": 18,
+      "n": 2507,
+      "unknown": 234,
+      "use_hit": 2211,
+      "use_n": 2548,
+      "use_unknown": 285,
+      "use_wrong": 52,
+      "wrong": 44
+     }
+    ],
+    "totals": {
+     "deadline": 3,
+     "hit": 94050,
+     "late": 646,
+     "n": 103032,
+     "unknown": 7038,
+     "use_hit": 94364,
+     "use_late": 1,
+     "use_n": 102749,
+     "use_unknown": 6967,
+     "use_wrong": 1417,
+     "wrong": 1298
+    }
+   }
+  }
+ },
+ "trace": "2070118db8fc9b0a2d24e0c20f6b87e4918567eff2cdc10b1c1968ffb11fdde0"
+}
