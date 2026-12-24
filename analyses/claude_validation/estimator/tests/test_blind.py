@@ -33,17 +33,31 @@ class Stored(unittest.TestCase):
         plan = (B / "BLIND_SET_PLAN.md").read_text(encoding="utf-8")
         for text in ("7eb58d93", "0c493f77", "bc7c054a", "02c0d010"):
             self.assertIn(text, plan)
-        for text in ("319", "1290", "HTTP-вариант", "Время фактического изменения и первое наблюдение"):
+        for text in ("319", "1290", "HTTP-вариант", "Время фактического изменения и первое наблюдение",
+                     "t_prev_end_ns", "t_new_start_ns", "13dc0c2"):
             self.assertIn(text, rules)
+        for text in ("13dc0c2", "166e1946", "К1", "К2", "К3", "К4"):
+            self.assertIn(text, plan)
         self.assertNotIn("вариантом background на проекции", rules)
         for doc in (rules, plan):
-            self.assertIsNone(re.search(r"(\bE2/|\bP2/|\bCR/|m53/|\bV/run)", doc))
+            self.assertIsNone(re.search(r"(\bE2/|\bE3/|\bP2/|\bCR/|m53/|\bV/run)", doc))
 
     def test_recount_of_pairs84_matches_codex(self):
         ours = json.loads((B / "verify53" / "out" / "recount84.json").read_text(encoding="utf-8"))
         text = json.dumps(ours)
         for number in ("1305", "1290", "319", "327"):
             self.assertIn(number, text)
+
+
+class Examples(unittest.TestCase):
+    def test_worked_examples_are_recomputed(self):
+        r = run([B / "verify56" / "example137_check.py"])
+        self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace")[-2000:])
+        self.assertEqual(json.loads(r.stdout), json.loads((B / "verify56" / "example137_check.json").read_text(encoding="utf-8")))
+        r = run([B / "verify53" / "scripts" / "example66_check.py"])
+        self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace")[-2000:])
+        out = r.stdout.decode("utf-8")
+        self.assertIn("boundaries 7 known changes 5", out)
 
 
 class Rerun(unittest.TestCase):
