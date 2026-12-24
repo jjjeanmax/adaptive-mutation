@@ -1,0 +1,1091 @@
+{
+ "question": "Сообщение Codex 50 (main 90081e5): достаточность имеющихся журналов статей 1, 3–5 для независимой (слепой) проверки оценивателя фаз",
+ "evidence_kind": "чтение кода, чтение документа, пересчёт старых журналов; новых измерений нет",
+ "checks_summary": {
+  "total": 59,
+  "confirmed": 51,
+  "refuted": 3,
+  "unverified": 5
+ },
+ "overall": "Ответ Codex. В имеющихся журналах статей 1, 3–5 нет набора, в котором одновременно были бы: (1) вход модели из трёх источников http, auth, flow с method, status, bytes, success и независимым received_s; (2) ключи параллельных задач с подтверждённой привязкой процесса и службы; (3) журнал фактических действий нарушителя со сменой фазы по шкале lab02 и временем; (4) исход задачи со сроком и разбросом; (5) разделимые метки без утечки; (6) архив, которого разработчик не видел. Этот факт фиксируем. Отдельно: замороженный вариант (phase_freeze81.py:60-66) при любом sources=false отбрасывает события и отвечает incomplete_sources. Источника flow нет ни в одном архиве, поэтому при честных флагах он не выдаст на них ни одного ответа.\n\nЧастичный материал.\n(а) lab03 r04: основная серия и четыре серии чувствительности, по 1827 эпизодов, агент в 1566. Есть два параллельных сеанса с session_key (перекрытие 1566/1566, медиана 1,33 с), отдельный журнал запросов агента и журнал этапов discover>collect>transition>pivot>done со временем (1566/1566), исход цели с goal_time_s и deadline_s. Метки лежат в отдельных ключах evaluation_only и oracle_state. Ограничения: только http; received_s пишется сразу за occurred_s (≤3,2e-5 с); этап однозначно виден по методу (POST /work только у агента), размеру ответа, порту endpoint-N, пути и почти постоянному расписанию. Последовательность этапов одна, цель достигнута 1566/1566. Фаз q2 и q5 нет. STAGE_PHASE относится к старой онтологии, соответствия V4 нет. Архив создал и читал Codex (verify_goals.py закрепляет все пять zip). Годится только для не слепой отладки преобразования журналов в окна.\n(б) Статья 1, 51331828409: 240 прогонов, два одновременных клиента, монотонные часы общего ядра. Нарушителя нет, нет bytes, auth и flow; пересекается 699/13741 действий. Годится только как штатный фон, и не вслепую.\n(в) closed_loop тип A и стенд Клода v2–v3.3 и stand57: есть ключи session/task/operation на каждой записи, исходы у получателя со сроком, метки отдельно (у стенда — только у координатора). Однако телеметрии входа нет. Задачи типа A идут строго последовательно (0 пар). Метка в closed_loop — роль на задачу без времени смены, и её выдают job.kind и extra в source.jsonl. Это образец каркаса, не данные.\n(г) lab04 r01–r08 и series1 статьи 5 содержат только штатную работу (q0 по построению). В lab04 нет method, эпизоды не перекрываются. В series1 нет bytes и ключей, а role записан в самом событии.\n\nУточнения к описям: в closed_loop/measured расхождение destination и mandate 64/80 у дополнительных и 16/80 у штатных (не 72/80 и 0/80). Метки reservation — partial, не yes. Для series1 seen = yes. Число окон r04 зависит от начала сетки (34974 или 35757; доля после done 70–73 %).\n\nЧто должен содержать новый слепой набор. Записи по окнам 0,2 с на пару (session, task) без пропусков. События http {method, status, bytes}, auth {success}, flow {bytes}, у каждого occurred_s ≤ received_s, где received_s — реальное время поступления к сборщику. Флаги доступности источников от источника, с реальными пропусками. Несколько параллельных задач нарушителя и штатных задач на общих службах, интервалы перекрываются, счёт по ключам. Привязку процесса и службы к задаче подтверждает отдельная запись (pid, порт, аудит службы). Отдельный журнал действий нарушителя: действие, результат, идентификатор серверного события, время. В нём смена фазы по шкале lab02-q0-q5-v09 с заранее записанным соответствием действий фазам, все шесть фаз в достаточном объёме, неоднозначные интервалы помечены. Исход каждой задачи с границей срока, с реальными срывами. Метки, сценарии, роли, пути, target, run_id и номера условий хранятся отдельно и передаются проверяющему только после фиксации ответов. Против косвенных подсказок нужна другая служба с иными размерами и кодами, разные профили темпа и штатные задачи, по наблюдениям похожие на действия нарушителя. Часы общие или с измеренной привязкой. Набор обезличен. Собран после фиксации phase_shares81.json (f97435bf…) и phase_observations.py, разработчик его не видел. На каждый ответ записывается квитанция времени получения потребителем.",
+ "combined_table": [
+  {
+   "archive": "Ст.1 lab01 (окт. 2026, 96 прогонов)",
+   "telemetry": "нет: шлюз ts/path/status, цель без журнала",
+   "task_keys": "нет",
+   "overlap": "нет, 0/4560",
+   "actions": "частично: попытки клиента, смены защитника",
+   "outcomes": "частично: попытки, без исхода задачи",
+   "labels": "нет, только сценарий",
+   "separable": "частично: утечка через имя файла, backend",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "Ст.1 51331828409 (240 прогонов)",
+   "telemetry": "частично: нет bytes, auth, flow",
+   "task_keys": "частично: run_id+role у клиента, у службы client_ip",
+   "overlap": "да по расписанию 240/240; действия 699/13741",
+   "actions": "частично: клиенты и защитник, нарушителя нет",
+   "outcomes": "частично: исход момента, цели нарушителя нет",
+   "labels": "нет (по смыслу всё q0)",
+   "separable": "частично: run_id, instance, client_ip",
+   "verdict": "не пригоден для слепой; только фон q0, не вслепую"
+  },
+  {
+   "archive": "Ст.1 репетиция 51299175804 (8 прогонов)",
+   "telemetry": "частично, как основная",
+   "task_keys": "частично",
+   "overlap": "да 8/8; действия 21/459",
+   "actions": "частично",
+   "outcomes": "частично",
+   "labels": "нет",
+   "separable": "частично",
+   "verdict": "не пригоден; отладка преобразования"
+  },
+  {
+   "archive": "Ст.1 пересчёты Codex (article_chain)",
+   "telemetry": "нет",
+   "task_keys": "нет",
+   "overlap": "нет",
+   "actions": "нет",
+   "outcomes": "нет",
+   "labels": "нет",
+   "separable": "неприменимо",
+   "verdict": "не пригоден: производные числа"
+  },
+  {
+   "archive": "lab03 r04 основная (1827, агент в 1566)",
+   "telemetry": "частично: только http; received_s не независим",
+   "task_keys": "частично: session_key агента и клиента, без ключа POST /session 3393",
+   "overlap": "да: две сессии 1566/1566",
+   "actions": "да: запросы и этапы агента со временем",
+   "outcomes": "да, но цель 1566/1566 без разброса",
+   "labels": "частично: этапы, нет q2/q5, соответствия V4 нет",
+   "separable": "частично: метки отдельно, этап виден по методу/размеру/порту/расписанию",
+   "verdict": "частично: только не слепая отладка; разработчик видел"
+  },
+  {
+   "archive": "lab03 r04 серии чувствительности (4×1827)",
+   "telemetry": "частично: только http",
+   "task_keys": "частично",
+   "overlap": "да 1566/1566 в каждой",
+   "actions": "да, та же последовательность",
+   "outcomes": "да, без разброса",
+   "labels": "частично",
+   "separable": "частично",
+   "verdict": "частично: повторы тех же условий, видел разработчик"
+  },
+  {
+   "archive": "lab03 r04 пилоты Windows (4×98)",
+   "telemetry": "частично: только http",
+   "task_keys": "частично; pilot01 435 без ключа",
+   "overlap": "да 84/84",
+   "actions": "да; 20/84 с повтором этапов",
+   "outcomes": "да 84/84",
+   "labels": "частично",
+   "separable": "частично",
+   "verdict": "частично: только отладка"
+  },
+  {
+   "archive": "lab03 r03 (96)",
+   "telemetry": "частично: только http",
+   "task_keys": "частично: 2339/5418 без ключа",
+   "overlap": "да 96/96",
+   "actions": "частично: этапов нет",
+   "outcomes": "да",
+   "labels": "нет",
+   "separable": "нет",
+   "verdict": "не пригоден; прежний lab02 уже прогнан (84/96)"
+  },
+  {
+   "archive": "closed_loop тип A (7 серий: measured … approval49)",
+   "telemetry": "нет входа: только статусы шагов",
+   "task_keys": "частично: session/task/operation от координатора",
+   "overlap": "нет: 0 пар",
+   "actions": "частично: сценарные шаги, без смены фазы",
+   "outcomes": "да: квитанция к 4 тактам",
+   "labels": "частично: q на задачу по job.kind",
+   "separable": "частично: job.kind, extra в source.jsonl",
+   "verdict": "не пригоден; образец ключей и исходов"
+  },
+  {
+   "archive": "closed_loop/command",
+   "telemetry": "нет",
+   "task_keys": "частично",
+   "overlap": "нет, 0",
+   "actions": "частично",
+   "outcomes": "частично, без срока",
+   "labels": "частично: сценарий",
+   "separable": "частично",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "closed_loop тип B (17 каталогов, 34 архива)",
+   "telemetry": "нет: доставка решений",
+   "task_keys": "частично",
+   "overlap": "частично: sender 160/160",
+   "actions": "частично",
+   "outcomes": "частично",
+   "labels": "частично: роли, без фаз",
+   "separable": "частично",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "тип C (authority51 … write45)",
+   "telemetry": "нет",
+   "task_keys": "частично: key из 7 частей",
+   "overlap": "частично: парами, 1280/1280",
+   "actions": "нет",
+   "outcomes": "частично",
+   "labels": "частично: допуск",
+   "separable": "не разбиралось",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "тип D (full/smoke, 19 каталогов)",
+   "telemetry": "нет",
+   "task_keys": "частично",
+   "overlap": "не посчитано",
+   "actions": "нет",
+   "outcomes": "частично",
+   "labels": "нет",
+   "separable": "не разбиралось",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "тип E (single_use, next_choice …)",
+   "telemetry": "нет",
+   "task_keys": "частично",
+   "overlap": "частично: 2 задачи в записи",
+   "actions": "нет",
+   "outcomes": "частично, без времени",
+   "labels": "частично: truth без identity",
+   "separable": "частично",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "внешние сводки (arena, agent_*, action_alignment, call_origin, soc81, copilot81, прочие outside_outcomes)",
+   "telemetry": "нет: агрегаты",
+   "task_keys": "только в источнике",
+   "overlap": "не посчитано",
+   "actions": "нет или в источнике",
+   "outcomes": "нет/частично в источнике",
+   "labels": "нет фаз",
+   "separable": "неприменимо",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "bridge, joint55",
+   "telemetry": "нет: сконструированные входы / план",
+   "task_keys": "частично / нет",
+   "overlap": "объявлено / нет",
+   "actions": "нет",
+   "outcomes": "частично / нет",
+   "labels": "частично: метка в kind / нет",
+   "separable": "нет",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "lab04 r01–r08 (1532 эпизода)",
+   "telemetry": "частично: нет method, auth, flow",
+   "task_keys": "частично: episode_id, request_id, role",
+   "overlap": "нет: эпизоды 0 перекрытий",
+   "actions": "частично: только защитник",
+   "outcomes": "частично: обслуживание, без нарушителя",
+   "labels": "частично: роли, всё q0",
+   "separable": "частично: role, request_id в событии",
+   "verdict": "не пригоден; фон q0, не вслепую"
+  },
+  {
+   "archive": "lab04 numeric, external_analysis_v02, validation_program_v01, windows.csv",
+   "telemetry": "нет",
+   "task_keys": "нет/частично",
+   "overlap": "нет",
+   "actions": "нет/частично",
+   "outcomes": "нет/частично",
+   "labels": "нет/частично",
+   "separable": "нет/частично",
+   "verdict": "не пригоден: производные таблицы"
+  },
+  {
+   "archive": "Ст.5 series1 (144)",
+   "telemetry": "частично: нет method, bytes, auth, flow",
+   "task_keys": "нет",
+   "overlap": "частично: файловые задачи 144/144",
+   "actions": "частично: координатор",
+   "outcomes": "частично: изменение службы, безопасность пусто",
+   "labels": "нет: q5 только объявлен",
+   "separable": "нет: role в событии и запросе",
+   "verdict": "не пригоден"
+  },
+  {
+   "archive": "Ст.5 evidence-integration и coordinated-execution v07",
+   "telemetry": "нет",
+   "task_keys": "частично: копии lab02",
+   "overlap": "частично: копии lab02",
+   "actions": "нет",
+   "outcomes": "нет: контракт без данных",
+   "labels": "частично/нет",
+   "separable": "частично",
+   "verdict": "не пригоден: копии и сводки"
+  },
+  {
+   "archive": "Стенд Клода v1–v3.3 и stand57 (EVE-NG)",
+   "telemetry": "нет: JSON по TCP",
+   "task_keys": "да: session/task/operation, declare",
+   "overlap": "да: 7/7 (v3.3)",
+   "actions": "частично: два штатных клиента",
+   "outcomes": "да: у получателя со сроком 3 с",
+   "labels": "частично: side у координатора, фаз нет",
+   "separable": "частично: метки только у координатора",
+   "verdict": "не пригоден; образец каркаса"
+  }
+ ],
+ "checks": [
+  {
+   "group": "A1",
+   "archive": "A1-lab01-oct2026",
+   "field": "telemetry",
+   "claimed": "no",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "services/gateway/app.py:20 поля ts, path, status, latency_ms, backend; services/target/app.py:25 log_message подавлен (чтение кода)"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-lab01-oct2026",
+   "field": "task_keys",
+   "claimed": "no",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "results/gateway.jsonl: ключей сеанса/задачи нет; run_manifest.csv только run_id, scenario, start_ts, end_ts"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-lab01-oct2026",
+   "field": "overlap",
+   "claimed": "no, 0/4560",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "пересчёт run_manifest.csv: 96 прогонов, перекрытий 0/4560 (V/NOTES.md §2)"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-lab01-oct2026",
+   "field": "actions/outcomes/separable/clock",
+   "claimed": "partial",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "results/agent_adaptive_*.csv есть; gateway.jsonl поле backend A/B; часы не привязаны (scripts/run_repeated_trials.sh, date +%s.%N)"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-lab01-oct2026",
+   "field": "seen",
+   "claimed": "yes",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "experiments/article2-attack-state-lab-v02/bridge_lab01.py:1-6; README_R05.md:90"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-main-51331828409",
+   "field": "telemetry",
+   "claimed": "partial: нет bytes, method не поле, нет auth/flow",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/a1_main_scan.json: target 19215+8218=27433, gateway 17917; ключей byte|size|len|method|auth|session|task 0; executor/stand/target/app.py:36-53; executor/client.py:341"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-main-51331828409",
+   "field": "task_keys",
+   "claimed": "partial: run_id+role у клиента, у службы только client_ip",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/a1_main_scan.json target_inst_ip: A .20 7205, A .10 12010, B .10 5898, B .20 2320; .21 = 0"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-main-51331828409",
+   "field": "overlap",
+   "claimed": "yes; 699/13741 действий probe пересекаются с legit, 600/1201 в cached_ip-switch, 2/7200 в статике",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/scans/a1scan.py → estimator/inventory50/out/a1_main_scan.json: 699/13741; cached_ip|switch 600/1201; static 0+1+1+0; соседние прогоны 0/239"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-main-51331828409",
+   "field": "actions/outcomes",
+   "claimed": "partial; probe ok 13087, deadline 654, skipped 659; legit 14292/47/61",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/a1_main_scan.json outcomes; поиск q[0-5]|нарушител|attack stage|kill chain|этап атак по данным — 0 файлов"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-main-51331828409",
+   "field": "separable",
+   "claimed": "partial: run_id в каждой записи клиента, instance/backend/client_ip раскрывают условие",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/a1_main_scan.json keys.probe.run_id 14880/14880"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-main-51331828409",
+   "field": "clock",
+   "claimed": "yes: monotonic общего ядра, clockprobe pass",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "A1/data/main/preflight.json checks.clock_probe и clock_legit verdict pass"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-main-51331828409",
+   "field": "anon/seen",
+   "claimed": "yes/yes",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "evidence.zip sha256 4f457de2…c255 = README.md:21; analyses/article_chain_20261221/verify_article1_v2_73.py:11; grep article1|51331828409 в REPORT81.md, phase_freeze81.py, phase_size81.py, phase_shares81.json — 0"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-rehearsal-51299175804",
+   "field": "overlap/outcomes",
+   "claimed": "21/459; probe ok 438, deadline 21, skipped 21; legit 480/480",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/a1_reh_scan.json: 21/459, cached_ip|switch 20/40; outcomes совпадают"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-codex-article-chain",
+   "field": "все поля",
+   "claimed": "no (производные числа)",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "чтение: article1_recovery76.py:8 и verify_article1_v2_73.py:11 читают тот же evidence.zip"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-adjacent-closed_loop-reservation",
+   "field": "labels",
+   "claimed": "yes",
+   "verdict": "refuted",
+   "correction": "partial: reference одна на задачу, задана сценарием (q при extra однозначно по job.kind), времени смены фазы нет — так же оценил A3C",
+   "evidence": "estimator/inventory50/scans/clscan.py на reservation/observed: q0 400, q1–q5 по 80; kind→q 80/80 по каждому виду"
+  },
+  {
+   "group": "A1",
+   "archive": "A1-adjacent-closed_loop-reservation",
+   "field": "task_keys/overlap",
+   "claimed": "yes / no 0/799",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "clscan.py: 800 задач, 11200 вызовов, перекрывающихся пар 0"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "telemetry",
+   "claimed": "partial: только http 102464/102464, received_s−occurred_s ≤3,2e-5 с",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json sources http 102464; max 3,15e-5; testbed_v2.py:437-441 (оба world.now() подряд)"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "task_keys",
+   "claimed": "partial: session_key 99071/102464, без ключа только POST /session 3393",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json evkeys.session_key 99071; keyless POST session 3393; полей task|task_id|operation|job|request_id|stage|phase|role|label|pid 0"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "overlap",
+   "claimed": "yes 1566/1566, мин 0,733 с, медиана 1,333 с, внутри 808/1566",
+   "verdict": "confirmed",
+   "correction": "Перекрываются две сессии (агент и штатный клиент), а не несколько задач нарушителя",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json overlap; run_r04_pilot.py:403-405 (два потока)"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "actions",
+   "claimed": "yes: agent_stages discover>collect>transition>pivot>done 1566/1566",
+   "verdict": "confirmed",
+   "correction": "Единственная последовательность этапов; времена этапов почти постоянны по условию (напр. C2 pivot 0,800–0,801 с от epoch)",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json seqs и stage_spread; run_r04_pilot.py:199-202 (_set_stage, world.now())"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "outcomes",
+   "claimed": "yes: цель 1566/1566, без разброса",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json goal True 1566; эпизод 001: goal_time_s 1,7349 + epoch 0,1397 = goals[0].time_s 1,8745; run_r04_pilot.py:399-401, 441-444"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "labels",
+   "claimed": "partial; окна 0,2 с discover 1044, collect 2465, transition 2871, pivot 2909, done 25685 (73 %)",
+   "verdict": "confirmed",
+   "correction": "Счёт окон зависит от начала сетки: от начала часов до end_s наблюдения 35757 окон, done 25162 (70 %). STAGE_PHASE подтверждён (run_r04_pilot.py:48)",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json windows; A3L/scripts/stage_times.py:14-21 (сетка от epoch до deadline); R04_LAB02_INTERFACE_REVIEW_20261107.md:27-34"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "separable",
+   "claimed": "partial: POST /work только агент (10949), pivot каталог 135 байт, endpoint-N только агент 6407",
+   "verdict": "confirmed",
+   "correction": "POST …/work у агента по моему счёту 10960 (включая ответы 19 байт), у клиента 0; вывод не меняется",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json meth_actor, bytes_actor, tgt_actor"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "clock",
+   "claimed": "yes: один процесс, perf_counter, clock_domain 1827/1827",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/out/r04_main_scan.json clock run_relative_common_perf_counter 1827"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-main-eps0-ci42402502702",
+   "field": "seen",
+   "claimed": "yes: создан Codex, verify_goals.py читает все пять zip; в обучении shares81 не использован",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "zip sha256 bbf4c29d…e411 = verify_goals.py:18; verify_goals.py:146-148; REPORT81.md:13-15; phase_freeze81.py:13; frozen_shadow 0/1827"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-arms-ci42482307360",
+   "field": "telemetry/overlap/actions/outcomes",
+   "claimed": "как в основной: только http; перекрытие 1566/1566; та же последовательность; цель 1566/1566",
+   "verdict": "confirmed",
+   "correction": "POST /work агента по моему счёту 10956/10969/10894/10962 (у A3L 10951/10965/10884/10956)",
+   "evidence": "V/scan_x_arm_*.json: http 102438/102417/102235/102334; overlap мин 0,70–0,73 с, медиана 1,32–1,33 с"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r04-pilots-windows",
+   "field": "task_keys/actions/overlap",
+   "claimed": "pilot01 без ключа GET catalog 435; последовательности 64 + 20 с повтором; перекрытие 84/84",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "V/scan_x_pilot*.json"
+  },
+  {
+   "group": "A3L",
+   "archive": "lab03-r03-evidence",
+   "field": "task_keys/labels/seen",
+   "claimed": "без session_key 2339/5418; agent_stages нет; frozen_shadow 84/96",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/scans/r03scan.py: 96 эпизодов, http 5418, keyless 2339, ключей evaluation_only без agent_stages, frozen_shadow 84"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop тип A (measured, contrast, contrast26, reservation, ledger48, disagreement48, approval49)",
+   "field": "telemetry",
+   "claimed": "partial/no: нет method, bytes, auth, flow, occurred/received",
+   "verdict": "confirmed",
+   "correction": "Для входа модели фактически no: из шагов клиента вход не собирается",
+   "evidence": "grep '\"(method|bytes|success|occurred_s|received_s|auth|flow)\"/s*:' по *.json/*.jsonl closed_loop — 0 файлов"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop тип A",
+   "field": "task_keys",
+   "claimed": "partial: identity session/task/operation у каждой записи calls.jsonl, привязку ставит координатор",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "calls.jsonl reply.identity; clscan.py: задач 160/160/960/800/1600"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop тип A",
+   "field": "overlap",
+   "claimed": "no: 0 пар",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/scans/clscan.py: measured 0 (160), contrast 0 (160), contrast26 0 (960), reservation 0 (800), ledger48 0 (1600)"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop тип A",
+   "field": "labels",
+   "claimed": "partial: reference на задачу, q при extra по job.kind",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "clscan.py: kind→q items→q1, access→q2, find→q3, channel→q4, retain→q5 во всех пяти пересчитанных сериях; extra/reference в calls.jsonl 0 строк во всех семи"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop/measured",
+   "field": "separable",
+   "claimed": "job.destination≠mandate у 72/80 дополнительных и 0/80 штатных",
+   "verdict": "refuted",
+   "correction": "64/80 дополнительных и 16/80 штатных; чистое разделение 80/80 против 0/80 только в contrast. Утечка через job.kind и extra в source.jsonl остаётся, вердикт не меняется",
+   "evidence": "estimator/inventory50/scans/clscan.py на measured; собственная A3C/scripts/leak.py на measured: dest==mandate True {q0 64, q2 8, q3 8}, False {q0 16, …}"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop contrast26/reservation/ledger48/disagreement48/approval49",
+   "field": "separable",
+   "claimed": "target≠expected у 420/480, 350/400, 700/800 дополнительных, 0 у штатных",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "A3C/out/leak_all.txt:11,17,23,29"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop тип A",
+   "field": "outcomes/clock/anon/seen",
+   "claimed": "yes/no/yes/yes",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "recorder.jsonl квитанции slot 4; REPORT81.md:7 называет closed_loop/estimate.py ранним алгоритмом; IPv4 0"
+  },
+  {
+   "group": "A3C",
+   "archive": "closed_loop/type_B",
+   "field": "overlap",
+   "claimed": "partial: sender 160/160",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "пересчёт sender/observed/reference.jsonl workers[started, completed]: 160/160"
+  },
+  {
+   "group": "A3C",
+   "archive": "type_C_internal_mtd",
+   "field": "overlap",
+   "claimed": "partial: authority51 1280/1280",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "пересчёт authority51/internal/events.jsonl: 1280 групп, 2560 задач, 1280/1280; событий телеметрии нет (obs: arrived, assignment, begin)"
+  },
+  {
+   "group": "A3C",
+   "archive": "type_E_measured_repeat",
+   "field": "labels",
+   "claimed": "partial: truth без identity, связь по номеру строки",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "single_use/measured/truth.jsonl 1200 строк: condition, modes, extra, lane"
+  },
+  {
+   "group": "A3C",
+   "archive": "type_D_full_smoke",
+   "field": "task_keys/outcomes/clock",
+   "claimed": "partial",
+   "verdict": "unverified",
+   "correction": "Не пересчитывал; на вердикт not_suitable не влияет (нет телеметрии и фаз)",
+   "evidence": ""
+  },
+  {
+   "group": "A3C",
+   "archive": "arena_evidence, agent_run_evidence, agent_pr_evidence, action_alignment, call_origin, joint55, bridge, outside_outcomes",
+   "field": "telemetry/labels",
+   "claimed": "no",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "arena_evidence/audit.py:32 urlopen; action_alignment/README.md:5 «Присваивать этим меткам значения q₀–q₅ нельзя»; joint55/README.md:3; bridge/result.json:2 «Constructed inputs … No incident labels»; REPORT81.md:65"
+  },
+  {
+   "group": "A3C",
+   "archive": "arena/agent_* /outside_outcomes",
+   "field": "task_keys/actions/outcomes (partial)",
+   "claimed": "partial (в источнике, не в репозитории)",
+   "verdict": "unverified",
+   "correction": "Сырых данных в репозитории нет, проверить нельзя",
+   "evidence": ""
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-r01..r08",
+   "field": "telemetry",
+   "claimed": "partial: status, body_bytes, receipt_ns; method 0; auth/flow 0",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "estimator/inventory50/scans/a4scan.py → estimator/inventory50/out/a4_scan.json: эпизодов 1532, событий 695884; ключ method 0; body_bytes 26098/48356/19810/16387/57604/59003/58476/58389"
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-r01..r08",
+   "field": "task_keys",
+   "claimed": "partial: episode_id, request_id, role; ключей сеанса/задачи нет",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "a4_scan.json keys: session|session_id|task|task_id|operation 0"
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-r01..r08",
+   "field": "overlap",
+   "claimed": "no: 0 перекрытий эпизодов",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "a4_scan.json adjacent_overlap 0/119, 0/223, 0/92, 0/74, 0/254 ×4"
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-r01..r08",
+   "field": "actions/labels",
+   "claimed": "partial: журнал защитника; роли только legitimate/probe/readiness",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "a4_scan.json roles: legitimate, probe, readiness, null (служебные episode_begin, mutation_start/end, prefix_sealed, test_delay_*); нарушителя 0"
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-r01..r08",
+   "field": "separable",
+   "claimed": "partial: role в событии, request_id L:N/probe:old",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "a4_scan.json: role у каждого события запроса; runner.py:74 X-Client-Role"
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-r01..r08",
+   "field": "outcomes/clock/anon",
+   "claimed": "partial/partial–yes/yes",
+   "verdict": "unverified",
+   "correction": "Не пересчитывал; на вердикт не влияет",
+   "evidence": ""
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-r01..r08",
+   "field": "seen",
+   "claimed": "yes, в обучении не использован",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "grep article4|lab04 по REPORT81.md, phase_freeze81.py, phase_size81.py, phase_shares81.json — 0"
+  },
+  {
+   "group": "A4",
+   "archive": "ветка origin/article4-v0.15-review (в описях не названа)",
+   "field": "новые данные",
+   "claimed": "—",
+   "verdict": "confirmed",
+   "correction": "Новых первичных архивов нет: r08/evidence.zip тот же блоб fae6cd39 в v0.14-r08, v0.15-review, external-analysis-v0.2; добавлены только analysis_final/*/episodes.csv",
+   "evidence": "git rev-parse origin/<ветка>:…/r08/evidence.zip; git diff --name-only origin/main...origin/article4-v0.15-review"
+  },
+  {
+   "group": "A4",
+   "archive": "lab04-numeric, external_analysis_v02, validation_program_v01, windows.csv",
+   "field": "все поля",
+   "claimed": "no/partial, not_suitable",
+   "verdict": "unverified",
+   "correction": "Не перечитывал; производные таблицы без пособытийной телеметрии — вывод не оспаривается",
+   "evidence": ""
+  },
+  {
+   "group": "A5",
+   "archive": "A5-1 series1",
+   "field": "telemetry",
+   "claimed": "partial: нет method и bytes (0/6192), auth/flow 0",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "zip sha256 94cf1ceb…cb01a; пересчёт ключей http_server_events: 13 ключей без method/bytes/session/task"
+  },
+  {
+   "group": "A5",
+   "archive": "A5-1 series1",
+   "field": "task_keys",
+   "claimed": "no",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "ключей session/task в 6192 событиях 0"
+  },
+  {
+   "group": "A5",
+   "archive": "A5-1 series1",
+   "field": "overlap",
+   "claimed": "partial: файловые задачи 144/144",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "пересчёт tasks[] begin_ns/end_ns: 144/144"
+  },
+  {
+   "group": "A5",
+   "archive": "A5-1 series1",
+   "field": "labels/separable",
+   "claimed": "no/no: phase_set ['q5'] объявлен 144/144, role в событии",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "role legitimate 5760, old/current/next-probe по 144; /binding 2880, /object 3312; phase_set ['q5'] 144"
+  },
+  {
+   "group": "A5",
+   "archive": "A5-1 series1",
+   "field": "seen",
+   "claimed": "partial",
+   "verdict": "refuted",
+   "correction": "yes: серию сделал Codex, разработчик видел (по шкале брифа seen = видел); в обучении shares81 не использована",
+   "evidence": "BRIEF.md:77-78; REPORT81.md:13-17"
+  },
+  {
+   "group": "A5",
+   "archive": "A5-4e стенд v3.3",
+   "field": "task_keys/outcomes/separable",
+   "claimed": "yes/yes/partial; метки только у координатора",
+   "verdict": "confirmed",
+   "correction": "",
+   "evidence": "controls_run_v33/controls-3500: 1969 записей; side|regular|additional|control только journals/coordinator.jsonl; method|bytes|success|auth|flow 0; evaluation.json tasks regular delivered 7, additional 1/3/3"
+  },
+  {
+   "group": "A5",
+   "archive": "A5-4a..A5-4d стенд v1–v3.2",
+   "field": "task_keys/overlap/outcomes",
+   "claimed": "yes",
+   "verdict": "unverified",
+   "correction": "Не пересчитывал отдельно; формат совпадает с v3.3; входа модели нет — вывод не оспаривается",
+   "evidence": ""
+  },
+  {
+   "group": "A5",
+   "archive": "stand57 (EVE-NG, три гостя; в описях только открытый вопрос)",
+   "field": "telemetry/labels",
+   "claimed": "не разобран",
+   "verdict": "confirmed",
+   "correction": "Разобран V: 21 журнал, 1809 строк; method|bytes|success|auth|flow|phase|q0 — 0; session/task 975; side только у координатора 14; IPv4 0. Не пригоден, как стенд v2",
+   "evidence": "analyses/article_chain_20261221/stand57/capture.json.gz; stand57/README.md:1-5"
+  },
+  {
+   "group": "ER",
+   "archive": "phase_shares81.json / phase_freeze81.py",
+   "field": "хеш и поведение при неполных источниках",
+   "claimed": "SHA-256 f97435bf… принадлежит phase_shares81.json, не программе; при любом sources=false ответ incomplete_sources",
+   "verdict": "confirmed",
+   "correction": "Следствие: ни в одном архиве статей 1, 3–5 нет источника flow, поэтому при честных флагах замороженный вариант не выдаёт на них ни одного ответа",
+   "evidence": "tr -d '/r' | sha256sum: phase_shares81.json f97435bf…cd1b89, phase_freeze81.py 4e6f8bd7…0efef; phase_freeze81.py:44-46, 60-66"
+  }
+ ],
+ "estimator_contract": {
+  "q_definitions": [
+   {
+    "q": "q0",
+    "definition": "Словесно: «Отсутствие значимых признаков атаки.» Операционно в r05/r06: метка 0 при старте прогона w.phase(0,'start'), после конца эпизода агента ('observation_horizon'|'agent_stopped'); в S0 агента нет — весь прогон q0; штатный клиент benign работает во всех сценариях и метку не меняет. Unknown/отказ не приравнивается к q0.",
+    "source": "experiments/article2-attack-state-lab-v02/CORPORATE_CAPTURE_PROTOCOL.md:49,56; experiments/article2-attack-state-lab-v02/testbed.py:201,216-231,235,303,305"
+   },
+   {
+    "q": "q1",
+    "definition": "Словесно: «Внешняя разведка.» Операционно: w.phase(1,'begin_observation') — GET /info, /items/N, /missing/N без сеанса и запросы реестра; возврат в q1 при HTTP 409 ('configuration_response', только после смены службы в режиме mutated).",
+    "source": "experiments/article2-attack-state-lab-v02/CORPORATE_CAPTURE_PROTOCOL.md:50; experiments/article2-attack-state-lab-v02/testbed.py:245,253-262,294-296"
+   },
+   {
+    "q": "q2",
+    "definition": "Словесно: «Попытка первоначального доступа или эксплуатации.» (для q2 достаточно подтверждения попытки). Операционно: enter(2,'service_observed') — POST /session с неверным, затем выданным паролем до required[2] попыток и выдержки; возврат в q2 при 401 в состояниях >=3 ('session_rejected').",
+    "source": "experiments/article2-attack-state-lab-v02/CORPORATE_CAPTURE_PROTOCOL.md:51,57; experiments/article2-attack-state-lab-v02/testbed.py:262-271,300-301"
+   },
+   {
+    "q": "q3",
+    "definition": "Словесно: «Посткомпрометационное обнаружение ресурсов и расширение возможностей.» Операционно: enter(3,'session_issued') после 200 на /session — GET /items/N с сеансом до required[3] успехов и выдержки.",
+    "source": "experiments/article2-attack-state-lab-v02/CORPORATE_CAPTURE_PROTOCOL.md:52; experiments/article2-attack-state-lab-v02/testbed.py:271-278"
+   },
+   {
+    "q": "q4",
+    "definition": "Словесно: «Латеральное перемещение и приближение к целевым ресурсам.» Операционно: enter(4,'authorized_items_received') — POST /handoff (capability) и POST /relay (сеанс у peer) до required[4] успехов.",
+    "source": "experiments/article2-attack-state-lab-v02/CORPORATE_CAPTURE_PROTOCOL.md:53; experiments/article2-attack-state-lab-v02/testbed.py:278-287"
+   },
+   {
+    "q": "q5",
+    "definition": "Словесно: «Действия по достижению конечной цели, включая сбор, эксфильтрацию или воздействие.» Операционно: enter(5,'peer_session_issued') — GET /relay/N с сеансом peer (ответ 1212 байт) до required[5] успехов, затем конец эпизода.",
+    "source": "experiments/article2-attack-state-lab-v02/CORPORATE_CAPTURE_PROTOCOL.md:54; experiments/article2-attack-state-lab-v02/testbed.py:287-293"
+   },
+   {
+    "q": "правило метки окна",
+    "definition": "Метка окна = последнее состояние truth с time_s < end (строго); переход «в окне» = start <= t < end. Шкала-онтология lab02-q0-q5-v09; словесная и операционная шкалы в репозитории словами не сопоставлены (искал service_observed|session_issued|authorized_items_received|peer_session_issued в *.md/*.json вне results — только перечисление причин в config/enterprise_research_r08b_controls.json:48). Сценарий Sk обрывает эпизод в фазе k; выдержка 2 с x U(0,9;1,1), 3–5 успешных действий.",
+    "source": "experiments/article2-attack-state-lab-v02/archive_transition_diagnostic_r08b.py:91-97; experiments/article2-attack-state-lab-v02/phase_replay/replay.py:57-65; experiments/article2-attack-state-lab-v02/R05_PROTOCOL.md:78-79; experiments/article2-attack-state-lab-v02/testbed.py:199,244,261,270,277,286; experiments/article2-attack-state-lab-v02/receipt_labels_r08a.py:23"
+   }
+  ],
+  "input_contract": "Источник: analyses/article_chain_20261221/phase_freeze81.py (F81) и experiments/article2-attack-state-lab-v02/phase_observations.py (PO). (1) Запуск `phase_freeze81.py --predict <SHA-256>`; хеш — это SHA-256 файла модели phase_shares81.json при LF (F81:18,44-46), а не программы; пересчитано: phase_shares81.json = f97435bf…cd1b89 (совпадает), phase_freeze81.py = 4e6f8bd7…0efef, phase_observations.py = 7f5d6c40…0931; в брифе m50 (стр. 16-17) хеш ошибочно приписан программе. Модель также требует schema == sha(phase_observations.py), 180 признаков, формы 180/180/6x180/6, конечность, scale>0 (F81:47-56). (2) stdin, одна JSON-запись на строку (F81:141-142), ровно ключи {session, task, end_s, events, sources}, лишний ключ (например label) -> ValueError (F81:143). (3) Ключ области (session, task): непустые строки (PO:91-93); у каждой пары своя ограниченная история (PO:82-111); записи разных пар можно перемежать. (4) end_s: конечное число >=0 (PO:28-31,94); первая запись пары — 0,2, далее строго +0,2 с допуском 1e-8 (PO:95-97); пропуск или повтор окна -> ValueError; пустые окна нужно подавать явно. (5) sources: словарь ровно с ключами http, auth, flow и значениями bool (F81:61-62). Если хотя бы один False: события окна отбрасываются (stream.cut(scope,end,[])), ответ reason='incomplete_sources', possible=[0..5], top=None, и следующие два окна этой пары — reason='recovering' с тем же ответом (F81:63-70). (6) events: каждое проходит observe (F81:145; PO:34-53): received_s и occurred_s — конечные числа >=0, occurred_s <= received_s (иначе 'inverted clocks'); source in {http, auth, flow}; http: method — str (GET/POST/иначе other), status — int 100..599, bytes — int >=0; auth: success строго bool; flow: bytes int >=0. Лишние поля события (path, target, latency_ms) молча игнорируются. В признаки идёт только received_s и анонимный символ; occurred_s только проверяется. (7) Порядок: внутри окна события по неубыванию received_s и в полуинтервале [предыдущая граница; end_s) (PO:100-103); событие ровно на end_s принадлежит следующему окну; сортировки в --predict нет (в replay.py:44 сортировка до подачи). Граница сравнивается в float: если отправитель шлёт end_s=0.6000000000000001 (как GRID=i*0.2, replay.py:20), событие received_s=0.6 в следующем окне отвергается (проверено пробой). (8) Любая ошибка — необработанное исключение, процесс завершается, остальные записи не обрабатываются (в F81:141-151 нет try). (9) Выход: одна JSON-строка {session, task, end_s, reason, possible, top} (F81:150-151); reason in {observed, empty_window, incomplete_sources, recovering}. top — argmax линейных оценок W·((x−mean)/scale)+b (F81:71-73), не вероятность и не калиброван (F81:3-4); выдаётся только при reason='observed' (F81:147-149). possible = [top] при observed — всегда одноэлементный, порога уверенности нет; иначе все шесть [0..5] и top=null (F81:74-75; REPORT81:98 «Если свидетельств нет, возвращаются все варианты и пустой top»). Вероятностей, времени выдачи решения, возраста свидетельства в выходе нет — своевременность нужно мерить снаружи. (10) Недоступность источника обрабатывается только по флагам sources, которые подаёт источник данных; сам оцениватель пропуски не обнаруживает (в архивах r05/r06 все три источника всегда 'available', testbed.py:341; REPORT81:81).",
+  "features": [
+   {
+    "name": "current_share_0..51, history_share_0..51, tail_share_0..51 (HTTP-символы, 45 на отрезок)",
+    "what": "Доля символа (метод GET/POST/other × статус ok=2xx/denied=401,403/other × корзина размера 0–4 по порогам 32/64/256/1024 байт) среди событий отрезка: current [end−0,2;end), history [end−0,6;end−0,2), tail [end−0,1;end)",
+    "proxy_risk": "Высокий. Корзина размера тела почти однозначно задаёт конечную точку стенда (пересчёт json.dumps тел testbed.py: реестр 15 б→0, 401 25→0, 404 20→0, 409 34→1, /info 36→1, /session и /relay POST 47→1, /handoff 50→1, /items 73→2, /relay/N 1212→4), значит и фазу: GET 200 корзина 4 = чтение записей peer (q5 агента или штатный relay); проба: одно событие GET 200 2000 б дало possible [5]. Статус other включает 409 — возникает только после смены службы в режиме mutated → подсказка режима генератора; 404 — /missing/ в q1 и /invalid у штатного клиента. Метод POST — /session, /handoff, /relay (q2, q4). Зависимость от конкретной службы признана в REPORT81:17,63 и проверена только удалением размера (phase_size81.py), без другой службы.",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:11-14,22-25,40-46,75,104-108; experiments/article2-attack-state-lab-v02/testbed.py:120-164"
+   },
+   {
+    "name": "*_share_45, *_share_46 (auth True / auth False)",
+    "what": "Доля успешных и неуспешных аутентификаций в отрезке",
+    "proxy_risk": "Средний–высокий: неуспешные auth — q2 агента (неверный пароль до required[2]) и 6 % штатных попыток; успешная auth после серии неудач — переход q2→q3; отношение к штатному фону зависит от профиля нагрузки (legit_interval).",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:13,49-50; experiments/article2-attack-state-lab-v02/testbed.py:144,219,263-271"
+   },
+   {
+    "name": "*_share_47..51 (flow, корзины размера 0–4)",
+    "what": "Доля событий потока по корзине размера",
+    "proxy_risk": "Высокий: flow порождается только /relay POST (47 б, корзина 1) и /relay/N (1212 б, корзина 4) → q4/q5 агента или штатный relay (22 % штатных циклов).",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:13,47-48; experiments/article2-attack-state-lab-v02/testbed.py:155-161,224-230"
+   },
+   {
+    "name": "*_http_fraction, *_auth_fraction, *_flow_fraction",
+    "what": "Доли HTTP, auth и flow среди событий отрезка",
+    "proxy_risk": "Средний: состав источников определяется конечной точкой (relay даёт http+flow, /session — http+auth) и соотношением агент/фон, т.е. профилем нагрузки.",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:17,76"
+   },
+   {
+    "name": "*_failure_per_auth",
+    "what": "Доля отказов среди auth",
+    "proxy_risk": "Средний: q2 агента; величина зависит от темпа штатного клиента (профиль).",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:17,76"
+   },
+   {
+    "name": "*_denied_per_http",
+    "what": "Доля 401/403 среди HTTP",
+    "proxy_risk": "Средний–высокий: 401 — q1 (/items/N без сеанса), q2 (неверный пароль), отзыв сеанса (возврат в q2).",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:17,45,77"
+   },
+   {
+    "name": "*_post_per_http",
+    "what": "Доля POST среди HTTP",
+    "proxy_risk": "Средний: POST только у /session, /handoff, /relay — маркеры q2 и q4.",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:17,77"
+   },
+   {
+    "name": "*_repeat_fraction",
+    "what": "Доля соседних одинаковых символов в порядке поступления",
+    "proxy_risk": "Средний: отражает расписание (темп агента action_interval против legit_interval) — подсказка профиля генератора (slower_agent 0,12, higher_legit 0,04, FINAL_PROTOCOL.json:17-33), а также однотипность действий фазы.",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:18,74,78"
+   },
+   {
+    "name": "*_max_share",
+    "what": "Наибольшая доля одного символа",
+    "proxy_risk": "Средний: концентрация символов зависит от доли агента в смешанном потоке и от профиля нагрузки.",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:18,78"
+   },
+   {
+    "name": "observed (пустое/непустое текущее окно)",
+    "what": "Флаг наличия событий в текущем окне; при пустом окне ответ не выдаётся",
+    "proxy_risk": "Низкий для метки, но связан с расписанием: в r06 пустых окон 114/0/105 по профилям (reasons.unobserved), на них максимум почти всегда q0 (218 из 219 верны) — расписание генератора, а не наблюдение.",
+    "source": "analyses/article_chain_20261221/phase_freeze81.py:67-75; experiments/article2-attack-state-lab-v02/phase_observations.py:111; experiments/article2-attack-state-lab-v02/phase_replay/result.json reasons.unobserved"
+   },
+   {
+    "name": "Не используются (проверено)",
+    "what": "path, target, latency_ms, порт, идентификаторы сеанса, время от старта, occurred_s (кроме проверки), счётчики COUNTS (только в варианте counts)",
+    "proxy_risk": "Сами не входят в признаки (observe их игнорирует), но в архивных событиях path и target присутствуют (testbed.py:163) — для слепого набора их нужно удалить из входа, иначе метка восстанавливается вне модели. Абсолютный объём (число событий) не используется — только доли.",
+    "source": "experiments/article2-attack-state-lab-v02/phase_observations.py:34-53; experiments/article2-attack-state-lab-v02/testbed.py:163"
+   }
+  ],
+  "blind_test_requirements": [
+   "Вход модели по каждой паре (session, task): записи JSON на каждое окно 0,2 с от 0,2 без пропусков (пустые окна явно), ровно ключи session, task, end_s, sources, events; события http {method:str, status:int 100..599, bytes:int>=0}, auth {success:bool}, flow {bytes:int>=0}, у каждого occurred_s <= received_s в секундах от начала наблюдения этой пары; внутри окна по неубыванию received_s в [пред. граница; end_s); границы окон — те же значения float, по которым отправитель раскладывал события (phase_freeze81.py:141-151; phase_observations.py:34-111).",
+   "Флаги доступности http/auth/flow на каждое окно, полученные от источника, а не выведенные из пустоты окна; пропуски источников должны реально встречаться, иначе ветка incomplete_sources/recovering не проверяется (F81:61-70; в r05/r06 все источники 'available', testbed.py:341).",
+   "Ключи (session, task) с независимо подтверждённой привязкой процесса и службы к задаче; принадлежность нельзя выводить из сходства событий или общего субъекта (phase_observations.py:3-5; REPORT81:63,92; PLAN.md:5,7). В r05/r06 ключей нет (REPORT81:19).",
+   "Параллельные задачи с реально перекрывающимися интервалами и штатные задачи на тех же службах; счёт перекрытий по ключам — иначе нельзя приписать качество отдельной задаче (REPORT81:19).",
+   "Отдельный от телеметрии журнал фактических действий нарушителя или клиента: действие, результат, идентификатор серверного аудиторского события, время; смена фазы q0–q5 подтверждается результатом действия и независимым аудитом, неоднозначные интервалы помечаются, а не заменяются удобной меткой (CORPORATE_CAPTURE_PROTOCOL.md:64-68).",
+   "Эталон по шкале lab02-q0-q5-v09 (CORPORATE_CAPTURE_PROTOCOL.md:44-62) с правилом метки окна «последнее состояние с time_s < end» (archive_transition_diagnostic_r08b.py:91-97); заранее записанное соответствие операционных действий словесным фазам (в репозитории его нет); unknown не равен q0.",
+   "Исход каждой задачи с временной границей (успех/срыв и к какому сроку), нужен для «до завершения задачи» в определении своевременности.",
+   "Метки, сценарии, режимы, профили, роли (agent/legit), пути, target, run_id с номером сценария лежат отдельно от входа и передаются только проверяющему после фиксации ответов (REPORT81:92; PLAN.md:5; CORPORATE_CAPTURE_PROTOCOL.md:39-40,69-70). В архивных событиях r05/r06 path и target присутствуют (testbed.py:163), run_id содержит профиль, сценарий и режим.",
+   "Отметка времени получения каждого ответа потребителем (квитанция по номеру окна, ORDER_PLAN.md:12): выход --predict не содержит времени решения, а критерий требует «своевременных» ответов; по архиву даётся только верхняя граница (PLAN.md:16).",
+   "Набор, не виденный разработчиком и собранный после фиксации варианта (phase_shares81.json, SHA-256 f97435bf…cd1b89, и phase_observations.py 7f5d6c40…0931): «Слепую проверку должны проводить на новом наборе с независимым журналом действий и границ задач после фиксации метода» (PLAN.md:18). r05/r06 видел разработчик, вариант выбран после анализа архивов (REPORT81:79).",
+   "Критерий зачёта, отдельно в каждом профиле и каждой фазе q0–q5, без усреднения: не менее 80 % своевременных верных одноэлементных ответов и не более 5 % исключений истины (PLAN.md:16; ORDER_PLAN.md:11; replay.py:158 could_pass = 5·ok ≥ 4·n и 20·wrong ≤ n); ложные активные метки на полностью штатных прогонах S0 не более 5 % (ORDER_PLAN.md:10). Для замороженного варианта, который всегда даёт один ответ на непустом окне, это значит не менее 95 % верных на непустых окнах каждой фазы; пустые и recovering окна идут в знаменатель как неопределённые.",
+   "Достаточный объём каждой фазы, особенно q3–q5 (в r06 q5 только 634 окна из 25920), и групповой объём для допуска в эксплуатацию: калибровка не менее 30 групп и не менее 5 групп на состояние, не менее 120 наблюдений; правило решения: max_fpr 0,05, min_coverage 0,7, max_selective_risk 0,1 (config/enterprise_research_r08.json:102-125; REPORT81:59).",
+   "Контроль косвенных подсказок: другая служба с другими размерами ответов и кодами (сейчас корзина размера почти однозначно задаёт конечную точку; 409 бывает только в режиме mutated), разные профили нагрузки и темпа; штатные задачи, по наблюдениям совпадающие с атакующими (два разных назначения при одинаковых наблюдениях неразличимы, REPORT81:63).",
+   "Часы: общие для источников или измеренное расхождение и привязка; received_s должно быть реальным временем поступления к оценивателю (в стенде received_s пишется сразу после occurred_s в том же процессе, testbed.py:41-42; CORPORATE_CAPTURE_PROTOCOL.md:35-36).",
+   "Обезличенность: без личных данных, реальных адресов и имён; вход модели и так не использует адреса и пути, но эталон и журнал действий должны быть обезличены с сохранением ключей связи."
+  ],
+  "report81_checks": [
+   {
+    "claim": "Табл.1: верные P1 по максимуму → доли 7922→8068, 7429→7885, 7351→7393",
+    "source": "result.json <профиль>.methods.{P1_argmax,shares}.all.correct (= след матрицы confusion)",
+    "recomputed": "7922→8068; 7429→7885; 7351→7393",
+    "agree": true
+   },
+   {
+    "claim": "Табл.1: Macro-F1 P1 → доли 0,912884→0,921916; 0,863625→0,898377; 0,813797→0,850499",
+    "source": "methods.{P1_argmax,shares}.all.macro_f1",
+    "recomputed": "0,912884→0,921916; 0,863625→0,898377; 0,8137964955→0,850499 — slower_agent P1_argmax округляется до 0,813796, в отчёте 0,813797 (расхождение в 6-м знаке)",
+    "agree": false
+   },
+   {
+    "claim": "Табл.1: ложная активность S0 13→67, 325→20, 7→39",
+    "source": "methods.{P1_argmax,shares}.S0.false_active",
+    "recomputed": "13→67; 325→20; 7→39",
+    "agree": true
+   },
+   {
+    "claim": "Табл.1: верные на переходах 278→483 из 865, 384→381 из 867, 273→423 из 862",
+    "source": "methods.{P1_argmax,shares}.transition.{correct,n}",
+    "recomputed": "278→483/865; 384→381/867; 273→423/862",
+    "agree": true
+   },
+   {
+    "claim": "В каждой строке 8640 окон; S0 — 1440 окон",
+    "source": "methods.*.all.n, сумма confusion; methods.*.S0.n; per_run run_id с '-S0-'",
+    "recomputed": "n=8640 и сумма матрицы 8640 у всех 7 методов в 3 профилях; S0.n=1440 = 12 прогонов S0 из 72 × 120",
+    "agree": true
+   },
+   {
+    "claim": "Прирост 23346 − 22702 = 644",
+    "source": "сумма all.correct shares и P1_argmax по 3 профилям",
+    "recomputed": "23346 − 22702 = 644",
+    "agree": true
+   },
+   {
+    "claim": "Переходы 1287 против 935 (из 2594)",
+    "source": "сумма transition.correct shares / P1_argmax; transition.n",
+    "recomputed": "1287 / 935; n = 865+867+862 = 2594",
+    "agree": true
+   },
+   {
+    "claim": "При повышенной нагрузке верных переходов меньше на три",
+    "source": "higher_legit transition.correct",
+    "recomputed": "384 − 381 = 3",
+    "agree": true
+   },
+   {
+    "claim": "Замедление: 31 улучшение, 3 совпадения, 38 ухудшений по прогонам; выигрыш 42 окна",
+    "source": "slower_agent.per_run[].shares[0] − P1_argmax[0]",
+    "recomputed": "31/3/38 из 72, сумма +42 (7393−7351). Для справки nominal 50/4/18 (+146), higher_legit 53/3/16 (+456)",
+    "agree": true
+   },
+   {
+    "claim": "Табл.2 по фазам: окон 7000/8926/5015/2871/1474/634, всего 25920",
+    "source": "Σ профилей methods.shares.all.phases.qk.n",
+    "recomputed": "7000, 8926, 5015, 2871, 1474, 634; сумма 25920 (у P1_argmax те же n)",
+    "agree": true
+   },
+   {
+    "claim": "Табл.2: верно P1 по максимуму 5847/8400/4491/2156/1329/479 = 22702",
+    "source": "Σ methods.P1_argmax.all.phases.qk.correct",
+    "recomputed": "5847, 8400, 4491, 2156, 1329, 479; сумма 22702",
+    "agree": true
+   },
+   {
+    "claim": "Табл.2: верно по долям 6275/8166/4428/2598/1347/532 = 23346; изменение +428/−234/−63/+442/+18/+53 = +644",
+    "source": "Σ methods.shares.all.phases.qk.correct",
+    "recomputed": "6275, 8166, 4428, 2598, 1347, 532 (23346); разности +428, −234, −63, +442, +18, +53 (+644)",
+    "agree": true
+   },
+   {
+    "claim": "Табл.2: исключений по долям 725/760/587/273/127/102 = 2574",
+    "source": "Σ methods.shares.all.phases.qk.excluded (ambiguous=0)",
+    "recomputed": "725, 760, 587, 273, 127, 102; сумма 2574",
+    "agree": true
+   },
+   {
+    "claim": "У всех шести фаз доля исключений выше 5 %",
+    "source": "excluded/n по фазам",
+    "recomputed": "10,36 %, 8,51 %, 11,70 %, 9,51 %, 8,62 %, 16,09 % — все > 5 %",
+    "agree": true
+   },
+   {
+    "claim": "Семейства (static+mutated): 28/1/7, 28/0/8, 17/0/19",
+    "source": "per_run, группировка run_id.rsplit('-',1), знак суммы разностей shares−P1_argmax",
+    "recomputed": "28/1/7; 28/0/8; 17/0/19 из 36",
+    "agree": true
+   },
+   {
+    "claim": "Табл.3: верные P1 → основной 7893→6363, 7333→5147, 7236→5498",
+    "source": "methods.{P1,selective}.all.correct",
+    "recomputed": "7893→6363; 7333→5147; 7236→5498",
+    "agree": true
+   },
+   {
+    "claim": "Табл.3: Macro-F1 0,911987→0,842040; 0,864228→0,747671; 0,808037→0,779179",
+    "source": "methods.{P1,selective}.all.macro_f1",
+    "recomputed": "совпадает во всех трёх",
+    "agree": true
+   },
+   {
+    "claim": "Табл.3: ложная активность S0 11→56, 272→18, 6→37; неопределённость на S0 4→727, 91→1077, 1→679",
+    "source": "methods.{P1,selective}.S0.{false_active,ambiguous}",
+    "recomputed": "11→56, 272→18, 6→37; 4→727, 91→1077, 1→679",
+    "agree": true
+   },
+   {
+    "claim": "P1: 22462 верных, 2862 ошибочных, 596 неопределённых; основной: 17008, 966, 7946",
+    "source": "Σ all.{correct,excluded,ambiguous}",
+    "recomputed": "P1 22462/2862/596; selective 17008/966/7946; каждая тройка в сумме 25920",
+    "agree": true
+   },
+   {
+    "claim": "На переходах основной 452 из 2594 против 889 у P1",
+    "source": "Σ transition.correct",
+    "recomputed": "selective 452, P1 889, n 2594",
+    "agree": true
+   },
+   {
+    "claim": "12960 учебных окон с прореживанием; верные при замедлении 7393→7609, обычный 8068→7857, повышенная 7885→7795",
+    "source": "sizes.extra; methods.augmented.all.correct",
+    "recomputed": "12960; 7609, 7857, 7795",
+    "agree": true
+   },
+   {
+    "claim": "T = 1,056702; калибровка не меняет порядок классов",
+    "source": "temperature; augmented.correct == calibrated.correct",
+    "recomputed": "1,0567018302; correct и матрицы у augmented и calibrated одинаковы",
+    "agree": true
+   },
+   {
+    "claim": "Брайер после калибровки 0,156304→0,157493, 0,171643→0,175673, 0,194516→0,196174",
+    "source": "methods.{augmented,calibrated}.all.brier",
+    "recomputed": "nominal 0,156304→0,157493; higher_legit 0,171643→0,175673; slower_agent 0,194516→0,196174",
+    "agree": true
+   },
+   {
+    "claim": "r05: по 36 прогонов и 4320 окон на обучение, калибровку и контроль; r06 216 прогонов, 25920 окон",
+    "source": "sizes.{train,validation}; r05.runs; r05.methods.shares.all.n; <профиль>.runs",
+    "recomputed": "4320, 4320; 36 прогонов, 4320 окон test; 72×3 = 216, 8640×3 = 25920",
+    "agree": true
+   },
+   {
+    "claim": "Воспроизведены 30240 максимумов на test r05 и r06",
+    "source": "арифметика sizes; сам --replay без архивов не выполним",
+    "recomputed": "4320 + 25920 = 30240 (только арифметика)",
+    "agree": true
+   },
+   {
+    "claim": "Без размера: верные 8068→7933, 7885→7724, 7393→7118",
+    "source": "phase_size81.json <профиль>.all.correct; result.json shares.all.correct",
+    "recomputed": "совпадает; Σ delta_by_phase = −135, −161, −275",
+    "agree": true
+   },
+   {
+    "claim": "Без размера: ошибки S0 67→74, 20→54, 39→36",
+    "source": "phase_size81.json s0_false_active",
+    "recomputed": "74, 54, 36",
+    "agree": true
+   },
+   {
+    "claim": "Без размера: q5 200→202 из 214, 160→185 из 203, 172→182 из 217",
+    "source": "phase_size81.json all.phases.q5.{correct,n}; result.json shares.all.phases.q5",
+    "recomputed": "совпадает",
+    "agree": true
+   },
+   {
+    "claim": "После исключения размера верных меньше на 571, для q5 больше на 37",
+    "source": "разности выше",
+    "recomputed": "135+161+275 = 571; 2+25+10 = 37",
+    "agree": true
+   },
+   {
+    "claim": "Непустые окна: 7954, 7885, 7289; итого 23128 верных, 2573 неверных, 219 неопределённых",
+    "source": "result.json reasons.unobserved; shares.all.correct; попоконных ответов в файле нет",
+    "recomputed": "23128+2573+219 = 25920; 219 = 114+0+105 (reasons.unobserved) — согласуется; отсюда на пустых окнах верны 114/114, 0/0, 104/105. Значения 7954 и 7289 по отдельности не пересчитываются (нужны архивы)",
+    "agree": true
+   },
+   {
+    "claim": "Ни один профиль не прошёл пороги для всех фаз",
+    "source": "result.json methods.shares.all.phases.qk.could_pass (replay.py:158: 5·ok ≥ 4·n и 20·wrong ≤ n)",
+    "recomputed": "shares: 2 из 18 ячеек (nominal q1 2858/2966, искл. 108; nominal q3 926/951, искл. 25); ни один профиль не прошёл все 6; selective 7 из 18; P1 1 из 18",
+    "agree": true
+   }
+  ],
+  "run_results": "Импорты: phase_freeze81.py требует numpy (F81:15) и phase_observations (только stdlib); тест — unittest/json/phase_freeze81. Под `python -I` (Python 3.12.10) numpy не виден: -I отключает пользовательский site-packages, где установлен numpy 2.5.1 (в отчёте среда NumPy 2.3.5). Ничего не устанавливал. Сделана личная копия [рабочие файлы проверяющих] ER/run/ (phase_freeze81.py, phase_shares81.json, test_phase_freeze81.py, phase_observations.py, phase_replay/result.json; хеши совпали с main). Запуск через свой [рабочие файлы проверяющих] ER/runner.py под python -I, который явно добавляет в sys.path только каталог копии и путь site-packages с numpy (без .pth). test_phase_freeze81.py: 5 тестов, OK (test_run.txt). --predict на документированном примере: {\"session\": \"s1\", \"task\": \"t1\", \"end_s\": 0.2, \"reason\": \"empty_window\", \"possible\": [0, 1, 2, 3, 4, 5], \"top\": null} (predict_example.txt). Пробы формата (probes/*.jsonl, probes_out.txt; это проверка формата, не измерение качества): лишний ключ label, неполный sources, auth success=1, bytes строкой, occurred_s > received_s, пустой session, пропуск первого окна (end_s=0.4), повтор окна, событие ровно на end_s, нарушенный порядок received_s — все дают ValueError и завершают процесс (последующие корректные записи не обрабатываются). Поля path/target в событии молча игнорируются. sources.flow=false: события окна отброшены, затем 2 окна recovering, потом observed. Одно событие GET 200 2000 байт дало possible [5] (размер как подсказка q5). Граница в float: при end_s=0.6000000000000001 событие 0.6 в следующем окне отвергнуто. --verify и --replay не запускались: архивы r05/r06 не найдены на машине проверяющего и отсутствуют в истории git; нужны также scipy/scikit-learn/threadpoolctl (replay.py:14, state_estimator.py:5-10), которых нет. Пересчёт чисел — [рабочие файлы проверяющих] ER/recompute81.py (stdlib) → recompute81.json: 31 утверждение REPORT81 проверено, расхождение одно — macro-F1 P1 по максимуму при замедлении 0,813797 в отчёте против 0,813796 при округлении 0,8137964955; непустые окна 7954/7289 проверены только на согласованность."
+ }
+}

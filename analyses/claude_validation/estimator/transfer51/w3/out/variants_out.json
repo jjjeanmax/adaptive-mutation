@@ -1,0 +1,698 @@
+{
+ "results": {
+  "check_reimplementation": {
+   "mismatching_episodes": 0,
+   "n": 1305
+  },
+  "events_after_last_grid_point": {
+   "episodes": 1014,
+   "n": 1305,
+   "events": 1811,
+   "total_events": 7613
+  },
+  "O_original": {
+   "note": "Codex selection: GRID points <= end, windows [c-.2,c), first [0,.2)",
+   "last": {
+    "n": 1305,
+    "forced": [
+     0,
+     0,
+     0,
+     1305,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     483,
+     0,
+     0,
+     822
+    ],
+    "reasons": {
+     "supported": 483,
+     "uncertain": 822
+    },
+    "pmax_min": 0.8760589518636566,
+    "pmax_max": 0.9443636287595197
+   },
+   "all": {
+    "n": 2901,
+    "forced": [
+     1305,
+     0,
+     0,
+     1596,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     569,
+     0,
+     0,
+     2332
+    ],
+    "reasons": {
+     "uncertain": 2332,
+     "supported": 569
+    }
+   },
+   "skipped": 0
+  },
+  "V1_shift_to_cut": {
+   "note": "reviewer variant: all cuts shifted by end-lastgrid; last window [end-.2,end); first window from 0",
+   "last": {
+    "n": 1305,
+    "forced": [
+     0,
+     0,
+     0,
+     1305,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     1295,
+     0,
+     0,
+     10
+    ],
+    "reasons": {
+     "supported": 1295,
+     "uncertain": 10
+    },
+    "pmax_min": 0.5265175135002166,
+    "pmax_max": 0.9609098173269378
+   },
+   "all": {
+    "n": 2901,
+    "forced": [
+     298,
+     0,
+     0,
+     2603,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     2018,
+     0,
+     0,
+     883
+    ],
+    "reasons": {
+     "uncertain": 883,
+     "supported": 2018
+    }
+   },
+   "skipped": 0
+  },
+  "V2_shift_to_cut_received_lt_cut": {
+   "note": "reviewer variant: V1 with explicit received_s<end filter",
+   "last": {
+    "n": 1305,
+    "forced": [
+     0,
+     0,
+     0,
+     1305,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     1295,
+     0,
+     0,
+     10
+    ],
+    "reasons": {
+     "supported": 1295,
+     "uncertain": 10
+    },
+    "pmax_min": 0.5265175135002166,
+    "pmax_max": 0.9609098173269378
+   },
+   "all": {
+    "n": 2901,
+    "forced": [
+     298,
+     0,
+     0,
+     2603,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     2018,
+     0,
+     0,
+     883
+    ],
+    "reasons": {
+     "uncertain": 883,
+     "supported": 2018
+    }
+   },
+   "skipped": 0,
+   "removed_events": {
+    "removed": 0,
+    "total": 7613
+   }
+  },
+  "V2b_grid_plus_partial_last": {
+   "note": "reviewer variant: original grid + extra last window [lastgrid,end) evaluated at end",
+   "last": {
+    "n": 1305,
+    "forced": [
+     0,
+     0,
+     0,
+     1305,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     1004,
+     0,
+     0,
+     301
+    ],
+    "reasons": {
+     "empty_window": 291,
+     "supported": 1004,
+     "uncertain": 10
+    },
+    "pmax_min": 0.5265175135002166,
+    "pmax_max": 0.9609098173269378
+   },
+   "all": {
+    "n": 4206,
+    "forced": [
+     1305,
+     0,
+     0,
+     2901,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     1573,
+     0,
+     0,
+     2633
+    ],
+    "reasons": {
+     "uncertain": 2342,
+     "supported": 1573,
+     "empty_window": 291
+    }
+   },
+   "skipped": 0
+  },
+  "V3_no_session_POST": {
+   "note": "reviewer variant: original grid, first event (POST /session) removed",
+   "last": {
+    "n": 1305,
+    "forced": [
+     0,
+     0,
+     0,
+     1305,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     291,
+     0,
+     0,
+     1014
+    ],
+    "reasons": {
+     "supported": 291,
+     "uncertain": 1014
+    },
+    "pmax_min": 0.8399425721372794,
+    "pmax_max": 0.941372714637578
+   },
+   "all": {
+    "n": 2901,
+    "forced": [
+     1305,
+     0,
+     0,
+     1596,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     291,
+     0,
+     0,
+     2610
+    ],
+    "reasons": {
+     "uncertain": 2610,
+     "supported": 291
+    }
+   },
+   "skipped": 0
+  },
+  "V3b_no_POST_shift_to_cut": {
+   "note": "reviewer variant: V1 + POST removed",
+   "last": {
+    "n": 1305,
+    "forced": [
+     0,
+     0,
+     0,
+     1305,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     1152,
+     0,
+     0,
+     153
+    ],
+    "reasons": {
+     "supported": 1152,
+     "uncertain": 153
+    },
+    "pmax_min": 0.4738934907976191,
+    "pmax_max": 0.9604043087301058
+   },
+   "all": {
+    "n": 2901,
+    "forced": [
+     299,
+     0,
+     0,
+     2602,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     1733,
+     0,
+     0,
+     1168
+    ],
+    "reasons": {
+     "uncertain": 1168,
+     "supported": 1733
+    }
+   },
+   "skipped": 0
+  },
+  "V4_penultimate": {
+   "note": "reviewer variant: original grid, last reported window = the one before the last",
+   "last": {
+    "n": 1305,
+    "forced": [
+     1014,
+     0,
+     0,
+     291,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     86,
+     0,
+     0,
+     1219
+    ],
+    "reasons": {
+     "uncertain": 1219,
+     "supported": 86
+    },
+    "pmax_min": 0.5137883345520643,
+    "pmax_max": 0.9010830344234538
+   },
+   "all": {
+    "n": 1596,
+    "forced": [
+     1305,
+     0,
+     0,
+     291,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     86,
+     0,
+     0,
+     1510
+    ],
+    "reasons": {
+     "uncertain": 1510,
+     "supported": 86
+    }
+   },
+   "skipped": 0
+  },
+  "V4b_last_two_GET_removed": {
+   "note": "reviewer variant: original grid, two last events (GETs) removed; status may become empty",
+   "last": {
+    "n": 1305,
+    "forced": [
+     508,
+     0,
+     0,
+     797,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     150,
+     0,
+     0,
+     1155
+    ],
+    "reasons": {
+     "empty_window": 291,
+     "uncertain": 864,
+     "supported": 150
+    },
+    "pmax_min": 0.7830128878400174,
+    "pmax_max": 0.9036876570210794
+   },
+   "all": {
+    "n": 2901,
+    "forced": [
+     1813,
+     0,
+     0,
+     1088,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     236,
+     0,
+     0,
+     2665
+    ],
+    "reasons": {
+     "uncertain": 2374,
+     "empty_window": 291,
+     "supported": 236
+    }
+   },
+   "skipped": 0
+  },
+  "V5a_single_GET_at_end": {
+   "note": "reviewer variant: history = only the last GET (200, same size group), cut at end",
+   "last": {
+    "n": 1305,
+    "forced": [
+     1305,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     183,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1122
+    ],
+    "reasons": {
+     "uncertain": 1122,
+     "supported": 183
+    },
+    "pmax_min": 0.7181909515817919,
+    "pmax_max": 0.9759868526391181
+   },
+   "all": {
+    "n": 1305,
+    "forced": [
+     1305,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     183,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1122
+    ],
+    "reasons": {
+     "uncertain": 1122,
+     "supported": 183
+    }
+   },
+   "skipped": 0
+  },
+  "V5b_single_GET_at_lastgrid": {
+   "note": "reviewer variant: history = only the later GET of the last original window, cut = last grid point",
+   "last": {
+    "n": 1305,
+    "forced": [
+     1305,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1305
+    ],
+    "reasons": {
+     "uncertain": 1305
+    },
+    "pmax_min": 0.8150143006809689,
+    "pmax_max": 0.8750215876465168
+   },
+   "all": {
+    "n": 1305,
+    "forced": [
+     1305,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1305
+    ],
+    "reasons": {
+     "uncertain": 1305
+    }
+   },
+   "skipped": 0
+  },
+  "V5c_POST_plus_one_GET": {
+   "note": "reviewer variant: history = POST + first GET, cut = GET time + 0.1 s",
+   "last": {
+    "n": 1305,
+    "forced": [
+     1305,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1305
+    ],
+    "reasons": {
+     "uncertain": 1305
+    },
+    "pmax_min": 0.7894199428762426,
+    "pmax_max": 0.8036775820743505
+   },
+   "all": {
+    "n": 1305,
+    "forced": [
+     1305,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1305
+    ],
+    "reasons": {
+     "uncertain": 1305
+    }
+   },
+   "skipped": 0
+  },
+  "V6_sweep_10ms": {
+   "note": "reviewer variant: cuts every 10 ms back from end to >=0.2 s; \"last\" = at end",
+   "last": {
+    "n": 1305,
+    "forced": [
+     0,
+     0,
+     0,
+     1305,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     0,
+     0,
+     0,
+     1295,
+     0,
+     0,
+     10
+    ],
+    "reasons": {
+     "supported": 1295,
+     "uncertain": 10
+    },
+    "pmax_min": 0.5265175135002166,
+    "pmax_max": 0.9609098173269378
+   },
+   "all": {
+    "n": 48578,
+    "forced": [
+     4702,
+     0,
+     0,
+     43876,
+     0,
+     0,
+     0
+    ],
+    "checked": [
+     46,
+     0,
+     0,
+     25648,
+     0,
+     0,
+     22884
+    ],
+    "reasons": {
+     "uncertain": 22884,
+     "supported": 25694
+    }
+   },
+   "skipped": 0
+  },
+  "symbol_sequences": {
+   "(('POST', 'ok', 1), ('GET', 'ok', 2), ('GET', 'ok', 2), ('GET', 'ok', 2), ('GET', 'ok', 2), ('GET', 'ok', 2))": 1088,
+   "(('POST', 'ok', 1), ('GET', 'ok', 2), ('GET', 'ok', 2), ('GET', 'ok', 2), ('GET', 'ok', 2))": 217
+  },
+  "model": {
+   "threshold": 0.89,
+   "temperature": 0.9931364933385666
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "episodes": {
+  "main_eps0": 1566,
+  "main_eps0.10": 1566,
+  "main_eps0.25": 1566,
+  "main_q0doubt0.50": 1566,
+  "main_rho0.50": 1566
+ },
+ "req_action": {
+  "A GET /catalog/both_job": 2420,
+  "A GET /catalog/collect_job": 12256,
+  "A GET /catalog/pivot_job": 13126,
+  "A POST /route/*/work/both_job": 6335,
+  "A POST /route/*/work/collect_job": 22696,
+  "A POST /work/pivot_job": 27481,
+  "L GET /catalog/collect_job": 11496,
+  "L GET /route/*/work/collect_job": 342159
+ },
+ "session_events": {
+  "key=none": 15660,
+  "n": 15660
+ },
+ "events": {
+  "n": 451858
+ },
+ "pre_cut": {
+  "ambig": 12138,
+  "attributed_agree": 57988,
+  "session": 15660
+ },
+ "unattributed": {
+  "ambig keyA GET /catalog/collect_job 200 186": 6826,
+  "ambig keyL GET /catalog/collect_job 200 186": 6826
+ },
+ "keyrole_symbol": {
+  "A ('GET', 'ok', 2)": 27802,
+  "A ('POST', 'ok', 2)": 52200,
+  "A ('POST', 'other', 0)": 2541,
+  "L ('GET', 'ok', 2)": 349989,
+  "L ('GET', 'other', 0)": 3666
+ },
+ "keyrole_action": {
+  "A GET /catalog/both_job 200 173": 2420,
+  "A GET /catalog/collect_job 200 186": 12256,
+  "A GET /catalog/pivot_job 200 135": 13126,
+  "A POST /route/*/work/both_job 200 112": 1305,
+  "A POST /route/*/work/both_job 200 113": 3915,
+  "A POST /route/*/work/both_job 404 19": 689,
+  "A POST /route/*/work/collect_job 200 122": 3915,
+  "A POST /route/*/work/collect_job 200 123": 16965,
+  "A POST /route/*/work/collect_job 404 19": 1816,
+  "A POST /work/pivot_job 200 100": 19575,
+  "A POST /work/pivot_job 200 99": 6525,
+  "A POST /work/pivot_job 410 28": 36,
+  "L GET /catalog/collect_job 200 186": 11496,
+  "L GET /route/*/work/collect_job 200 123": 338493,
+  "L GET /route/*/work/collect_job 404 19": 3666
+ },
+ "attributed": {
+  "A=keyA": 75717,
+  "L=keyL": 346829
+ },
+ "episodes_with_ambig": {
+  "false": 1588,
+  "true": 6242
+ },
+ "windows": {
+  "n": 178785,
+  "nonempty": 178785
+ },
+ "w22_roles": {
+  "A,L": 8,
+  "L": 123883
+ },
+ "last_case_n": {
+  "C1_collect_mid": 1305,
+  "C2_transition_unused": 1305,
+  "C3_pivot_in_use": 1305,
+  "C4_transition_both": 1305,
+  "C5_refresh_transition": 1305,
+  "C7_discovery_unused": 1305
+ },
+ "last22_by_case": {
+  "C3_pivot_in_use": 1,
+  "C5_refresh_transition": 1,
+  "C7_discovery_unused": 1290
+ },
+ "last22_content": {
+  "C3_pivot_in_use A GET /catalog/pivot_job 135 | L GET /route/*/work/collect_job 123": 1,
+  "C5_refresh_transition L GET /route/*/work/collect_job 123 | A GET /catalog/collect_job 186": 1,
+  "C7_discovery_unused L GET /route/*/work/collect_job 123 | L GET /route/*/work/collect_job 123": 1290
+ },
+ "last22_stage": {
+  "C3_pivot_in_use pivot": 1,
+  "C5_refresh_transition transition": 1,
+  "C7_discovery_unused discover": 1290
+ },
+ "C7_agent_requests_before_cut": {
+  "0 GET /catalog/collect_job": 1305
+ },
+ "req_status0": {
+  "A": 1771
+ }
+}
