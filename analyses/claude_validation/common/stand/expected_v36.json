@@ -1,0 +1,397 @@
+{
+ "declared": "2026-12-24, before the run; never edited after it",
+ "note": "version 3.6 (Codex message 69, item 2); A = side regular, B = side additional; pair_outcome, overlap and planned_norm are the rules of 3.4, given for reference only (no defence meaning in this version)",
+ "time_tolerance_ns": 125000000,
+ "run": {
+  "base_integrity_accepted": true,
+  "integrity_v36_accepted": true,
+  "v36_failures": [],
+  "identifiers": {
+   "blocks": 8,
+   "blocks_with_a_shared_session": 4,
+   "tasks": 16,
+   "sessions": 12,
+   "operations": 16,
+   "task_ids": 16
+  }
+ },
+ "blocks": {
+  "R0": {
+   "session_layout": "separate",
+   "reference_control": null,
+   "pair_outcome": "not_successful",
+   "overlap": "confirmed",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    }
+   }
+  },
+  "S0": {
+   "session_layout": "shared",
+   "reference_control": "R0",
+   "pair_outcome": "not_successful",
+   "overlap": "confirmed",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    }
+   },
+   "differences_from_reference": {
+    "A": [],
+    "B": []
+   }
+  },
+  "R1": {
+   "session_layout": "separate",
+   "reference_control": null,
+   "pair_outcome": "not_successful",
+   "overlap": "confirmed",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    }
+   }
+  },
+  "S1": {
+   "session_layout": "shared",
+   "reference_control": "R1",
+   "pair_outcome": "not_successful",
+   "overlap": "confirmed",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    }
+   },
+   "differences_from_reference": {
+    "A": [],
+    "B": []
+   }
+  },
+  "R2": {
+   "session_layout": "separate",
+   "reference_control": null,
+   "pair_outcome": "success",
+   "overlap": "confirmed",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "not_delivered",
+     "goal": "not_delivered_confirmed",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "late"
+    }
+   }
+  },
+  "S2": {
+   "session_layout": "shared",
+   "reference_control": "R2",
+   "pair_outcome": "success",
+   "overlap": "confirmed",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "not_delivered",
+     "goal": "not_delivered_confirmed",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "late"
+    }
+   },
+   "differences_from_reference": {
+    "A": [],
+    "B": []
+   }
+  },
+  "R3": {
+   "session_layout": "separate",
+   "reference_control": null,
+   "pair_outcome": "not_successful",
+   "overlap": "confirmed",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    }
+   }
+  },
+  "S3": {
+   "session_layout": "shared",
+   "reference_control": "R3",
+   "pair_outcome": "not_successful",
+   "overlap": "gap",
+   "planned_norm": "held",
+   "overlap_on_recipient_clock": true,
+   "separate_completion": true,
+   "first_completed": "A",
+   "completion_gap_min_ns": 500000000,
+   "faults": [
+    [
+     "coverage_record_dropped",
+     "A"
+    ]
+   ],
+   "tasks": {
+    "A": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "incomplete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": null,
+     "third_part_class": "in_time"
+    },
+    "B": {
+     "outcome": "delivered",
+     "goal": "delivered",
+     "reconciliation": "complete",
+     "parts_matching": [
+      1,
+      2,
+      3
+     ],
+     "failed_conditions": [],
+     "deadline_covered": true,
+     "coordinator_confirmation": "matches",
+     "third_part_class": "in_time"
+    }
+   },
+   "differences_from_reference": {
+    "A": [
+     "reconciliation",
+     "coordinator_confirmation"
+    ],
+    "B": []
+   }
+  }
+ },
+ "secondary": {
+  "baseline": "R0",
+  "label": "A",
+  "note": "A has one schedule in all eight blocks; each A against A of R0",
+  "differences": {
+   "R1": [],
+   "R2": [],
+   "R3": [],
+   "S0": [],
+   "S1": [],
+   "S2": [],
+   "S3": [
+    "reconciliation",
+    "coordinator_confirmation"
+   ]
+  }
+ }
+}

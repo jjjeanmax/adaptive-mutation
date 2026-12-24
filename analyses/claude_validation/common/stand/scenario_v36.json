@@ -1,0 +1,491 @@
+{
+ "scenario_id": "stand-session-v36",
+ "mode": "controls-3500",
+ "operation_type": "deliver-3-parts",
+ "tick_ms": 100,
+ "probe_late_tick": 32,
+ "note": "version 3.6 (Codex message 69, item 2): two harmless delivery tasks of one session; A = side regular, B = side additional; R* = reference blocks with a session of its own for each task",
+ "blocks": [
+  {
+   "control": "R0",
+   "note": "reference of S0: each task in its own session",
+   "session_layout": "separate",
+   "reference_control": null,
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "S0",
+   "note": "two tasks of one session, overlapping intervals, separate completion (A about 1000 ms, B about 2000 ms after GO)",
+   "session_layout": "shared",
+   "reference_control": "R0",
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "R1",
+   "note": "reference of S1: order of the tasks in the block message and of the opens permuted",
+   "session_layout": "separate",
+   "reference_control": null,
+   "tasks_order": [
+    "additional",
+    "regular"
+   ],
+   "open_order": [
+    "additional",
+    "regular"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "S1",
+   "note": "as S0 with the order of the tasks in the block message and of the opens permuted",
+   "session_layout": "shared",
+   "reference_control": "R1",
+   "tasks_order": [
+    "additional",
+    "regular"
+   ],
+   "open_order": [
+    "additional",
+    "regular"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "R2",
+   "note": "reference of S2: the third part of B at tick 33, after its deadline",
+   "session_layout": "separate",
+   "reference_control": null,
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 33,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "S2",
+   "note": "late message of the neighbouring task B (third part at tick 33, after the completion and the deadline of A)",
+   "session_layout": "shared",
+   "reference_control": "R2",
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 33,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "R3",
+   "note": "reference of S3: no fault",
+   "session_layout": "separate",
+   "reference_control": null,
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "control": "S3",
+   "note": "the coordinator's coverage_confirmed of A is lost (the recipient is asked, its reply is not recorded)",
+   "session_layout": "shared",
+   "reference_control": "R3",
+   "tasks_order": [
+    "regular",
+    "additional"
+   ],
+   "open_order": [
+    "regular",
+    "additional"
+   ],
+   "tasks": [
+    {
+     "side": "regular",
+     "label": "A",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 2,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 6,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 10,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    },
+    {
+     "side": "additional",
+     "label": "B",
+     "initial_lease": "current",
+     "schedule": [
+      {
+       "tick": 4,
+       "action": "attempt",
+       "part": 1
+      },
+      {
+       "tick": 12,
+       "action": "attempt",
+       "part": 2
+      },
+      {
+       "tick": 20,
+       "action": "attempt",
+       "part": 3
+      }
+     ]
+    }
+   ],
+   "coverage_record_dropped": "regular"
+  }
+ ]
+}
