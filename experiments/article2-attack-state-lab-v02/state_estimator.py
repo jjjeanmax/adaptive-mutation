@@ -141,6 +141,51 @@ class CalibratedStateEstimator(SupervisedStateEstimator):
         return results
 
 
+class SequenceStateEstimator:
+    """Frozen numeric head for causal symbol counts. Does not read reference labels."""
+    def __init__(self, parameters):
+        names = parameters['terms']
+        if (type(names) is not list or not names or
+                not all(isinstance(s, str) and s for s in names) or len(names) != len(set(names))):
+            raise ValueError('invalid symbol vocabulary')
+        self.index = {term: i for i, term in enumerate(names)}
+        self.weights = np.array(parameters['weights'], dtype=float)
+        self.bias = np.array(parameters['bias'], dtype=float)
+        self.temp = parameters['temperature']
+        self.threshold = parameters['threshold']
+        if not (self.weights.shape == (6, len(names)) and self.bias.shape == (6,)
+                and np.isfinite(self.weights).all() and np.isfinite(self.bias).all()
+                and type(self.temp) is float and .05 <= self.temp <= 20.
+                and type(self.threshold) is float and 0 <= self.threshold <= 1):
+            raise ValueError('invalid six-state parameters')
+        self.weights.setflags(write=False)
+        self.bias.setflags(write=False)
+
+    def score(self, row, status):
+        if status not in ('observed', 'empty_window', 'missing_source', 'recovering'):
+            raise ValueError('missing observation quality')
+        if status in ('missing_source', 'recovering'):
+            return StateDecision((), tuple(range(6)), status)
+        scores = self.bias.copy()
+        known = False
+        for token, value in row.items():
+            if not isinstance(token, str) or not np.isfinite(value) or value < 0:
+                raise ValueError('invalid sequence projection')
+            j = self.index.get(token)
+            if j is not None and value > 0:
+                scores += self.weights[:, j] * value
+                known = True
+        if not np.isfinite(scores).all():
+            raise ValueError('unrepresentable score')
+        p = np.exp((scores - scores.max()) / self.temp)
+        p /= p.sum()
+        winner = int(p.argmax())
+        reason = (status if status != 'observed' else 'unseen' if not known else
+                  'uncertain' if p[winner] < self.threshold else 'supported')
+        phases = (winner,) if reason == 'supported' else tuple(range(6))
+        return StateDecision(tuple(map(float, p)), phases, reason)
+
+
 def estimate_state(technique_scores, anomaly_score=0.0, min_evidence=.35):
     """Legacy heuristic adapter retained for compatibility; not used for r07 model fitting."""
     evidence=np.zeros(6,float);matched=[]
