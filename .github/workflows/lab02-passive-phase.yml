@@ -11,6 +11,7 @@ on:
       - "analyses/article_chain_20261221/manifest87.json"
       - "analyses/article_chain_20261221/*92.py"
       - "analyses/article_chain_20261221/*93.py"
+      - "analyses/article_chain_20261221/*94.py"
       - "analyses/article_chain_20261221/diagnostic93.json"
       - "analyses/article_chain_20261221/alerts92.json"
       - "analyses/article_chain_20261221/*bari91.py"
@@ -43,4 +44,6 @@ jobs:
         working-directory: analyses/article_chain_20261221
         run: |
           python -B -m unittest -v test_group_check87 test_score91 test_score92 test_live92 test_bari91 test_alerts92 test_diagnostic93 test_score93 test_matched93
+          python -B -m unittest -v test_horizon94 test_audit94 test_score94
+          python -B -c "import measure94 as m; m.load(m.PIN)"
           python -I -B check_passive92.py
