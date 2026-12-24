@@ -11,6 +11,7 @@ from copy import deepcopy
 from hashlib import sha256
 import io
 import json
+import sys
 from pathlib import Path, PurePosixPath
 import subprocess
 import tarfile
@@ -20,6 +21,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 REV = 'e3befb6dcc7153bec93e9fd3600b317227542717'
+FIX = 'ef1fc85b365710eb39a2e8fa834b7a34492de880'
+FIXED = __name__ == '__main__' and sys.argv[1:] == ['--reply14']
+if FIXED:
+    REV = FIX
 PARENT = '1e4e4fbcf07d868e224a9972d38f6b44cb29d3b5'
 BASE = 'analyses/claude_validation/common/'
 STAND = BASE + 'stand/'
@@ -63,6 +68,7 @@ def scorer():
     constants = source('stand/stand_common_v3.py',
                        '867969088373574272fac7572bcb4210ddb63af35603e366c92f66c1f4507f46')
     code = source('stand/evaluate_v3.py',
+                  '23b5cffa8635e6e21796d40cf1322363d5279749bb9a37dcfa698e359eae9b4a' if FIXED else
                   '17438501a7753a1fd42321d24e530d960727e96af90f0d334964af55f58ac749')
     names = {node.attr for node in ast.walk(code) if isinstance(node, ast.Attribute)
              and isinstance(node.value, ast.Name) and node.value.id == 'sc'}
@@ -99,12 +105,17 @@ def compare_archives(files, evaluator):
 
 def table_checks(files, evaluator):
     tests = source('tests/test_stand_controls_v3.py',
+                   '97a7d1348a9f1b98980733d456320144cbdd8a998ba53dd9dc8dfef1db3867e4' if FIXED else
                    '897a500c0f6dbf52ddea4534501332b55c4c52b22a296dabb99db8ec2f9294d1')
     classes = {n.name: n for n in tests.body if isinstance(n, ast.ClassDef)}
     helper = classes['Registration35']
     helper.body = [f for f in helper.body if isinstance(f, ast.FunctionDef) and f.name == 'move_after']
     kinds = next(n for n in tests.body if isinstance(n, ast.FunctionDef) and n.name == 'kinds')
     tests.body = [kinds, helper, classes['_StoredV33'], classes['Prefix38'], classes['Prefix40']]
+    cases = [('Prefix38', 8), ('Prefix40', 34)]
+    if FIXED:
+        tests.body.append(classes['Prefix46'])
+        cases.append(('Prefix46', 3))
     # The archive census above replaces the two is_file checks and the one
     # temporary-directory CLI comparison. Leave all numerical assertions intact.
     for cls in tests.body:
@@ -117,7 +128,7 @@ def table_checks(files, evaluator):
     evaluator.load_dir = lambda folder: (load(files, folder), None)
     scope = dict(E=evaluator, STAND=PurePosixPath('.'), json=json, unittest=unittest)
     exec(compile(tests, 'offline_prefix_tests', 'exec'), scope)
-    for case, n in (('Prefix38', 8), ('Prefix40', 34)):
+    for case, n in cases:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(scope[case])
         result = unittest.TextTestRunner().run(suite)
         require(result.wasSuccessful() and not result.skipped and result.testsRun == n, case)
@@ -147,12 +158,17 @@ def check_links(files, evaluator):
     opens = [r for r in logs[CO] if r['event'] == 'open_sent' and r['block'] == blocks['C2']]
     require(len(opens) == 2, 'C2 openings')
     for sent in opens:
-        for kind, wrong_digest in (('open_sent', False), ('open_confirmed', False), ('open_confirmed', True)):
+        variants = [('open_sent', False), ('open_confirmed', False), ('open_confirmed', True)]
+        if FIXED:
+            variants.append((None, True))
+        for kind, wrong_digest in variants:
             copy = deepcopy(logs)
             co = copy[CO]
-            row, = [r for r in co if r['event'] == kind and r['task'] == sent['task']]
-            removed = row['seq']
-            co.remove(row)
+            removed = None
+            if kind:
+                row, = [r for r in co if r['event'] == kind and r['task'] == sent['task']]
+                removed = row['seq']
+                co.remove(row)
             if wrong_digest:
                 # Even if the missing confirmation is treated as unknown, the
                 # surviving sent digest can be compared with its declaration.
@@ -169,7 +185,7 @@ def check_links(files, evaluator):
             c2, c3 = current['C2']['known_links'], current['C3']
             require(not strict['accepted'] and {r['kind'] for r in strict['failures']} == {'open_confirmation'},
                     'full report')
-            expected = ['open_confirmation'] if kind == 'open_sent' else []
+            expected = ['open_confirmation'] if FIXED or kind == 'open_sent' else []
             require(c3['failure_kinds'] == c2['failure_kinds'] == expected, 'open consistency')
             require(c3['pair_outcome_prefix'] == ('unknown' if expected else 'success'), 'C3 outcome')
             print('C2 omitted', kind, removed, 'wrong sent digest:', wrong_digest, 'full: open_confirmation, C2 known and C3:',
@@ -177,6 +193,8 @@ def check_links(files, evaluator):
 
 
 if __name__ == '__main__':
+    require(not sys.argv[1:] or FIXED, 'use --reply14 for the repaired scorer')
+    print('Offline check of', REV)
     data = archive()
     offline = scorer()
     compare_archives(data, offline)
