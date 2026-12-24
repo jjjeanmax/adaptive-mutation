@@ -51,6 +51,28 @@ def verify(records,root):
                 unique_seeds=len({r['seed'] for r in records}), shared_seeds=0, identical_raw_events=0)
 
 
+def by_age(root):
+    """Diagnostic only. Elapsed time since a true change is never a feature."""
+    data = json.loads((LAB/'phase_replay'/'delivery_trace.json').read_bytes())['runs']
+    ordered = runs(root,'r06')
+    check(len(data)==len(ordered)==216, 'trace population')
+    groups = {}
+    for (rid,trace),record in zip(data,ordered):
+        check(rid==record['run_id'] and len(trace)==120, 'unexpected trace')
+        timeline = sorted((t['time_s'], t['state']) for t in record['truth'])
+        for end,(_,call) in zip(GRID,trace):
+            begin,q = next(v for v in reversed(timeline) if v[0]<end)
+            period = 'after_600ms' if end-begin>.6 else 'first_600ms'
+            profile = groups.setdefault(record['profile'],{})
+            counts = profile.setdefault(period,{}).setdefault('q'+str(q),[0,0,0])
+            counts[0 if call==q else 1 if call!=6 else 2] += 1
+    for p,periods in groups.items():
+        for values in periods.values():
+            values['active'] = list(map(sum,zip(*(values['q'+str(q)] for q in range(1,6)))))
+        check(sum(sum(v['active'])+sum(v['q0']) for v in periods.values())==8640,p)
+    return groups
+
+
 def study(root):
     from phase_replay.replay import project
     records = read(root)
@@ -81,7 +103,9 @@ def study(root):
     return dict(provenance=checks,methods=results)
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and len(sys.argv)==3 and sys.argv[2]=='--age':
+    print(json.dumps(by_age(Path(sys.argv[1])),sort_keys=True,indent=2))
+elif __name__ == '__main__':
     with threadpool_limits(limits=1):
         output=study(Path(sys.argv[1]))
     if len(sys.argv)>2:
