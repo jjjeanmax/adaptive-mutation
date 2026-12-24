@@ -114,9 +114,9 @@ def score(folder,mode):
 
 
 if __name__=='__main__':
-    folder,mode,*flags=sys.argv[1:]
+    folder,mode,*options=sys.argv[1:]
     with localcontext() as ctx:
         ctx.prec=60
         output=score(Path(folder),mode)
-    stats.write(mode+'120_result',output,flags)
+    stats.write(mode+'120_result',output,options)
     print(mode,output['gate'],output['results']['cadence']['from_three'][0])
