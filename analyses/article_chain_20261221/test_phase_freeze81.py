@@ -49,6 +49,26 @@ class FrozenTests(unittest.TestCase):
                 correct += data['all']['correct']
             self.assertEqual(correct, expected)
 
+    def test_phase_breakdown_and_paired_runs(self):
+        data = json.loads((LAB/'phase_replay'/'result.json').read_bytes())
+        delta = [0]*6
+        for profile, expected in (('nominal', [28, 1, 7]), ('higher_legit', [28, 0, 8]),
+                                  ('slower_agent', [17, 0, 19])):
+            m = data[profile]['methods']
+            for q in range(6):
+                def hits(method):
+                    return m[method]['all']['confusion'][q][q]
+                delta[q] += hits('shares') - hits('P1_argmax')
+            families = {}
+            for row in data[profile]['per_run']:
+                family, mode = row['run_id'].rsplit('-', 1)
+                families.setdefault(family, {})[mode] = row['shares'][0] - row['P1_argmax'][0]
+            self.assertTrue(all(set(pair) == {'static','mutated'} for pair in families.values()))
+            counts = [sum((int(sum(pair.values()) > 0) - int(sum(pair.values()) < 0)) == sign
+                          for pair in families.values()) for sign in (1, 0, -1)]
+            self.assertEqual(counts, expected)
+        self.assertEqual(delta, [428, -234, -63, 442, 18, 53])
+
 
 if __name__ == '__main__':
     unittest.main()
