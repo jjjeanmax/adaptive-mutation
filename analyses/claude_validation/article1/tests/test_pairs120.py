@@ -2,7 +2,7 @@
 
 The test extracts evidence/main_51331828409/evidence.zip into a temporary directory, runs
 analysis/pairs120.py and checks that the result equals the stored
-evidence/main_51331828409/pairs120.json, that every served count, status, T_b, T_f and censored
+evidence/main_51331828409/pairs120.json and its summary table PAIRS120.md, that every served count, status, T_b, T_f and censored
 bound equals the frozen analysis of the run (main/metrics.json), and the denominators sent to
 Codex in message 11. Nothing here is a new measurement.
 """
@@ -92,6 +92,9 @@ class Pairs120(unittest.TestCase):
             "resolve_each_request/legit": 34, "gateway/legit": 37})
         self.assertEqual(sorted(set(r["rule_checks"].values())), [0])
         self.assertEqual(sum(1 for d in r["C_by_block_of_40"] if d == 38), 29)
+
+    def test_summary_table_reproduces_the_stored_file(self):
+        self.assertEqual(pairs120.to_markdown(self.result), (EVID / "PAIRS120.md").read_text(encoding="utf-8"))
 
     def test_three_durations_of_refresh_after_failure(self):
         g = self.result["groups"]["refresh_after_failure/switch/probe"]

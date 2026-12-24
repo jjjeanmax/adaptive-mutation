@@ -1,6 +1,6 @@
 """Strict table of the 120 pairs of the main series of article 1, both clients (Codex message 42).
 
-    python -B analysis/pairs120.py --series-dir <evidence>/main [--out FILE]
+    python -B analysis/pairs120.py --series-dir <evidence>/main [--out FILE] [--markdown-out FILE]
 
 Written on 24 December 2026 AFTER the main series was collected (GitHub Actions run
 51331828409), because Codex asked for it in message 42. Evidence kind: recount of the journals of
@@ -51,7 +51,8 @@ D9 Groups: per strategy, client and mode the number of runs, no_disruption / rec
    by outcome, skipped_busy, skipped_late). Denominators: T_b and T_f - recovered runs; T_e -
    recovered runs whose first failure is an admitted action.
 
-Only the standard library; reads the series directory and writes one JSON file.
+Only the standard library; reads the series directory and writes one JSON file and, on request, the
+readable summary table PAIRS120.md (to_markdown; Codex message 44 asked for it).
 """
 from __future__ import annotations
 
@@ -225,18 +226,120 @@ def analyse(series_dir: Path) -> dict:
             "rows": sorted(rows, key=lambda r: (r["block"], r["strategy"], r["mode"], r["client"]))}
 
 
+STRATEGY_NAMES = {"cached_ip": "сохранение адреса (πcache)", "refresh_after_failure": "обновление после неудачи (πrefresh)",
+                  "resolve_each_request": "разрешение перед каждым обращением (πeach)", "gateway": "через шлюз (πgw)"}
+CLIENT_NAMES = {"probe": "исследуемый", "legit": "штатный"}
+STATUS_SHORT = {"no_disruption": "нет", "recovered": "восст.", "censored": "ценз."}
+
+
+def _ms(ns) -> str:
+    return "нет" if ns is None else "%.3f" % (ns / 1e6)
+
+
+def _spread_text(s: dict) -> str:
+    if not s["n"]:
+        return "0"
+    return "%d: %.3f / %.3f / %.3f" % (s["n"], s["min_ms"], s["median_ms"], s["max_ms"])
+
+
+def _first_fail(row: dict) -> str:
+    if row["first_fail_slot"] is None:
+        return "нет"
+    kind = row["first_fail_outcome"] if row["first_fail_kind"] == "admitted" else "пропуск: " + row["first_fail_kind"]
+    return "k=%d, %s" % (row["first_fail_slot"], kind)
+
+
+def _durations(row: dict) -> tuple:
+    if row["status"] == "recovered":
+        return _ms(row["T_b_ns"]), _ms(row["T_f_ns"]), _ms(row["T_e_ns"])
+    if row["status"] == "censored":
+        return tuple("нет" if v is None else "≥ " + _ms(v) for v in (row["lower_b_ns"], row["lower_f_ns"], row["lower_e_ns"]))
+    return "нет", "нет", "нет"
+
+
+def to_markdown(result: dict) -> str:
+    """Readable summary of the stored result (Codex message 44); every number comes from `result`."""
+    groups, rows = result["groups"], result["rows"]
+    by = {(r["block"], r["strategy"], r["mode"], r["client"]): r for r in rows}
+    blocks = sorted({r["block"] for r in rows})
+    strategies = [s for s in STRATEGY_NAMES if any(r["strategy"] == s for r in rows)]
+    out = [
+        "# Таблица 120 пар основной серии статьи 1 (прогон GitHub Actions 51331828409)",
+        "",
+        "Вид свидетельства: %s." % result["evidence_kind"],
+        "Определения D1–D9 — в описании модуля `analysis/pairs120.py`; Codex подтвердил их в сообщении 44.",
+        "T_e — дополнительный расчёт после сбора. Статусы, T_b и T_f совпадают с `main/metrics.json` во всех 480 потоках.",
+        "Файл порождается программой: `python -B analysis/pairs120.py --series-dir <распакованный архив>/main --markdown-out <файл>`.",
+        "",
+        "Обозначения: потери — число необслуженных плановых моментов окна из 40 в прогоне без смены и со сменой; D — их",
+        "разность, числитель из 40; статус: нет — без нарушения, восст. — восстановлен, ценз. — цензурирован; первая неудача —",
+        "номер момента k и исход допущенного действия либо пропуск; T_b, T_f, T_e — мс от конца переключения, от начала и от",
+        "конца первой неудачной попытки; у цензурированных — нижняя граница «≥» до t0 + 30 с; «нет» — величина не определена.",
+        "",
+        "## Сводка по способам: прогоны со сменой, по 30 на способ и клиента",
+        "",
+        "| Способ исследуемого клиента | Клиент | Потери со сменой из 1200 | Сумма D из 1200 | Без нарушения / восст. / ценз. "
+        "| Первая неудача: действие / пропуск | T_b, мс: n: мин / медиана / макс | T_f, мс | T_e, мс | Нижняя граница от b у ценз., мс |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for st in strategies:
+        for role in ROLES:
+            g = groups["%s/switch/%s" % (st, role)]
+            st_ = g["status"]
+            fk = g["first_fail_kind"]
+            lb = g["censored_lower_b"]
+            out.append("| %s | %s | %d | %d | %d / %d / %d | %d / %d | %s | %s | %s | %s |" % (
+                STRATEGY_NAMES[st], CLIENT_NAMES[role], g["lost"], result["D_numerator_sums_of_1200"]["%s/%s" % (st, role)],
+                st_["no_disruption"], st_["recovered"], st_["censored"], fk["admitted"], fk["skipped_busy"] + fk["skipped_late"],
+                _spread_text(g["T_b"]), _spread_text(g["T_f"]), _spread_text(g["T_e"]),
+                "нет" if not lb["n"] else "%.3f / %.3f" % (lb["min_ms"], lb["max_ms"])))
+    static = [g for k, g in groups.items() if "/static/" in k]
+    out += ["",
+            "В прогонах без смены: %d потоков, все без нарушения, потерь %d; длительности не определены." % (
+                sum(g["runs"] for g in static), sum(g["lost"] for g in static)),
+            "",
+            "## C по блокам",
+            "",
+            "C = %d/1200. Cⱼ — числитель из 40: D_cache − D_refresh исследуемого клиента в блоке." % result["C_numerator_of_1200"],
+            "",
+            "| Блок | " + " | ".join(str(b) for b in blocks) + " |",
+            "|---|" + "---|" * len(blocks),
+            "| Cⱼ | " + " | ".join(str(c) for c in result["C_by_block_of_40"]) + " |",
+            ""]
+    for st in strategies:
+        out += ["## Пары: %s" % STRATEGY_NAMES[st], "",
+                "| Блок | Исслед.: потери без / со | D | Статус | Первая неудача | T_b | T_f | T_e "
+                "| Штатный: потери без / со | D | Статус | T_b | T_f | T_e |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for b in blocks:
+            cells = [str(b)]
+            for role in ROLES:
+                s0, s1 = by[(b, st, "static", role)], by[(b, st, "switch", role)]
+                cells += ["%d / %d" % (s0["lost"], s1["lost"]), str(s1["lost"] - s0["lost"]), STATUS_SHORT[s1["status"]]]
+                if role == "probe":
+                    cells.append(_first_fail(s1))
+                cells += list(_durations(s1))
+            out.append("| " + " | ".join(cells) + " |")
+        out.append("")
+    return "\n".join(out)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--series-dir", required=True, type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--markdown-out", type=Path)
     args = parser.parse_args(argv)
     result = analyse(args.series_dir)
     text = json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    for path, body in ((args.out, text), (args.markdown_out, to_markdown(result))):
+        if path is not None and path.exists():
+            raise SystemExit("refusing to overwrite %s" % path)
     if args.out:
-        if args.out.exists():
-            raise SystemExit("refusing to overwrite %s" % args.out)
         args.out.write_text(text, encoding="utf-8")
-    else:
+    if args.markdown_out:
+        args.markdown_out.write_bytes(to_markdown(result).encode("utf-8"))
+    if not args.out and not args.markdown_out:
         sys.stdout.write(text)
     return 0
 

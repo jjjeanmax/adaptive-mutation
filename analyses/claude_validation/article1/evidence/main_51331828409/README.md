@@ -34,7 +34,10 @@
   восстановления, вид первой неудачи, длительности от конца переключения (T_b), от начала (T_f) и
   от конца (T_e) первой неудачной попытки со знаменателями. Написана после сбора 24 декабря 2026 г.;
   T_e — новая величина; L, D и C не меняет. Статусы, T_b и T_f совпадают с `main/metrics.json` во
-  всех 480 потоках.
+  всех 480 потоках. Codex подтвердил определения в сообщении 44.
+- `PAIRS120.md` — сводная таблица того же результата для чтения (по сообщению 44): сводка по способам
+  и клиентам, Cⱼ по блокам и 120 пар с потерями, D, статусом, первой неудачей и тремя длительностями
+  обоих клиентов. Порождается той же программой (`--markdown-out`).
 
 ## Целостность и соблюдение плана
 
@@ -214,7 +217,7 @@ python3 -B -m unittest discover -s tests -p test_main_series.py -v
 python3 -B executor/a1exec.py verify --series-dir D/main --no-write
 python3 -B analysis/metrics.py --series-dir D/main --out-dir <другой новый каталог>
 python3 -B analysis/transitions.py --series-dir D/main --out <новый файл>
-python3 -B analysis/pairs120.py --series-dir D/main --out <новый файл>
+python3 -B analysis/pairs120.py --series-dir D/main --out <новый файл> --markdown-out <новый файл .md>
 ```
 
 Таблица 120 пар закреплена тестом `tests/test_pairs120.py`.
