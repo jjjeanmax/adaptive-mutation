@@ -2,6 +2,7 @@
 import unittest
 from unittest.mock import patch
 import score106 as score
+from audit106 import tally
 
 
 class ScoreChecks(unittest.TestCase):
@@ -46,3 +47,20 @@ class ScoreChecks(unittest.TestCase):
         with patch.object(score, 'read',return_value=dict(mode='drop',files={},runs=[])):
             with self.assertRaisesRegex(ValueError,'file commitment'):
                 score.checked('drop')
+
+    def test_only_newest_alert_is_held(self):
+        h = score.r.HORIZON
+        rows = [(100,300,3,2,3),(200,300,0,1,0),(h,h+1,6,0,6)]
+        counts = tally(rows,[0],[0],True)
+        self.assertEqual([counts[k] for k in ('n','use_n','held','routine_alert','held_alert')],
+                         [3,2,1,1,0])
+        self.assertEqual(counts['q3_at_q0'],1)
+        with self.assertRaisesRegex(ValueError,'invalid routine label'):
+            tally(rows,[0,101],[0,3],True)
+
+    def test_mixed_stream_does_not_count_as_routine(self):
+        rows = [(100,110,3,2,3),(300,310,0,0,0)]
+        counts = tally(rows,[0,110],[0,3],False)
+        self.assertEqual([counts[k] for k in ('routine_alert','false_active','q3_at_q0',
+                                              'q0_at_q3','held_hit_at_q3','held_q0_at_q3')],
+                         [0,1,1,1,1,1])
