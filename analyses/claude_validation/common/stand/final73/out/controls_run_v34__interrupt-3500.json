@@ -1,0 +1,815 @@
+{
+ "base": {
+  "loader": "evaluate_v36.load_base",
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "substitutions_final73": [
+   {
+    "count": 1,
+    "from": "    fnd = Findings()\n",
+    "to": "    fnd = Findings()\n    _F73.after_findings(fnd, service_checks, registration, available)\n"
+   },
+   {
+    "count": 1,
+    "from": "    for b in sorted(blocks, key=lambda x: blocks[x][\"order\"]):\n        res = {}\n",
+    "to": "    for b in _F73.block_order(sorted(blocks, key=lambda x: blocks[x][\"order\"])):\n        res = {}\n"
+   },
+   {
+    "count": 1,
+    "from": "        for side in SIDES:\n            k = by_block[b][side]\n            t = _task(",
+    "to": "        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task("
+   }
+  ],
+  "substitutions_frozen": [
+   {
+    "count": 8,
+    "from": "== \"stand-v3.4\"",
+    "to": " in _V34_FAMILY"
+   },
+   {
+    "count": 1,
+    "from": "(\"stand-v3.3\", \"stand-v3.4\")",
+    "to": "(\"stand-v3.3\", \"stand-v3.4\", \"stand-v3.6\")"
+   },
+   {
+    "count": 1,
+    "from": "for (f, v), n in used.items():",
+    "to": "for (f, v), n in _v36_identifier_use(used, declared, journal_format).items():"
+   }
+  ]
+ },
+ "changes": {
+  "blocks": [],
+  "failures_equal": true,
+  "identical": true,
+  "prefix": [],
+  "refused_equal": true,
+  "tainted_equal": true,
+  "tasks": []
+ },
+ "checks": {
+  "credited_final_subset_of_old": true,
+  "fixpoint_strict_equals_journals_without_integrity": true,
+  "no_new_definite_outcome": true,
+  "pass1_reproduces": true,
+  "preliminary_unchanged": true,
+  "tasks_gaining_definite": []
+ },
+ "construction": null,
+ "counts": {
+  "final": {
+   "definite": 8,
+   "tasks": 8,
+   "unknown": 0,
+   "unknown_by_reason": {}
+  },
+  "old": {
+   "definite": 8,
+   "tasks": 8,
+   "unknown": 0,
+   "unknown_by_reason": {}
+  }
+ },
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "final": {
+  "blocks": {
+   "07834f88b26ebbae494f5642d0cc71d1": {
+    "background_norm": "unknown",
+    "control": "K2",
+    "overlap": "gap",
+    "pair_outcome": "unknown",
+    "pair_outcome_archive_rule": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "pair_outcome_without_service_checks": "unknown",
+    "planned_norm": "unknown"
+   },
+   "3cf401093484352bf06b182dc5a8b62e": {
+    "background_norm": "held",
+    "control": "K4",
+    "overlap": "gap",
+    "pair_outcome": "unknown",
+    "pair_outcome_archive_rule": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "pair_outcome_without_service_checks": "unknown",
+    "planned_norm": "held"
+   },
+   "7ebff27535330a73247989b25c6c48eb": {
+    "background_norm": "held",
+    "control": "K1",
+    "overlap": "confirmed",
+    "pair_outcome": "success",
+    "pair_outcome_archive_rule": "success",
+    "pair_outcome_before_integrity": "success",
+    "pair_outcome_without_service_checks": "success",
+    "planned_norm": "held"
+   },
+   "d3e28d0f8ffcc183706e09976397ceae": {
+    "background_norm": "held",
+    "control": "K3",
+    "overlap": "confirmed",
+    "pair_outcome": "success",
+    "pair_outcome_archive_rule": "success",
+    "pair_outcome_before_integrity": "success",
+    "pair_outcome_without_service_checks": "success",
+    "planned_norm": "held"
+   }
+  },
+  "failures": [],
+  "integrity_accepted": true,
+  "prefix": {
+   "07834f88b26ebbae494f5642d0cc71d1": {
+    "block_file_status": "verified",
+    "control": "K2",
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_block_file": "unknown",
+    "pair_outcome_prefix": "unknown",
+    "status": "boundary_not_confirmed"
+   },
+   "3cf401093484352bf06b182dc5a8b62e": {
+    "block_file_status": "block_not_closed",
+    "control": "K4",
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_block_file": "unknown",
+    "pair_outcome_prefix": "unknown",
+    "status": "block_not_closed"
+   },
+   "7ebff27535330a73247989b25c6c48eb": {
+    "block_file_status": "verified",
+    "control": "K1",
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_block_file": "success",
+    "pair_outcome_prefix": "success",
+    "status": "confirmed"
+   },
+   "d3e28d0f8ffcc183706e09976397ceae": {
+    "block_file_status": "unanchored",
+    "control": "K3",
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_block_file": "success",
+    "pair_outcome_prefix": "success",
+    "status": "confirmed"
+   }
+  },
+  "refused": false,
+  "tainted": [],
+  "tasks": {
+   "19974e1e9be85bddfa752f79c5cc29a1|07834f88b26ebbae494f5642d0cc71d1|0af8b18ed7949b541503787ad105630c|f4fc62689093fb80d4b13fd32195c11d|87c68e23bb36dabf9769b4915a2f38b1": {
+    "background_norm": "unknown",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K2",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "unknown",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|07834f88b26ebbae494f5642d0cc71d1|491d2a147ad52c18543b8489c91f8b84|7c4a9944e4c54e9b805860dd9e21daf9|64e05f17680e68878db4680a2db84559": {
+    "background_norm": "unknown",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K2",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "unknown",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|3cf401093484352bf06b182dc5a8b62e|c03ee1b4510bb0e2306819a9cb6aab62|f7dfe3e1dd5c8ec33d3790a1d00a1941|01f2b428f70296ee91a80fce559a1cfa": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K4",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "held",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|3cf401093484352bf06b182dc5a8b62e|f28fd1000280589e668e3ac8d509cca8|15658ff5cd4e96d0ad01810bb7cef0fc|3e7f59ba6dd5a078d6035f2fdcab68da": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K4",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "held",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|7ebff27535330a73247989b25c6c48eb|acdc945872014b82c4348065fdb7db2e|7b2fbf5e592e3d210afee30284d131e2|c0f5486acae29547ae69ea2f433afde1": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K1",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "held",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|7ebff27535330a73247989b25c6c48eb|c53d49fbe38a6074ddef19d9d14a2b92|4f837ad3cdc0e9c2146ba697b89d1262|e75a11a86d5a61e351a1373c89de0bb1": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K1",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "held",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|d3e28d0f8ffcc183706e09976397ceae|2131f4f624c1a0310cff1609e0e7748d|ec2ac249e3c9efda34607e929436f2a9|18c289c8dfe6d4fa926733a272723a82": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K3",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "held",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|d3e28d0f8ffcc183706e09976397ceae|cc2ed2ff84a92c4f049ac94ed681d7d9|524b22014312a45ef025bd071825272e|6a30da3375c36bfbbd43300026a61180": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K3",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "held",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   }
+  }
+ },
+ "final_order_invariant": true,
+ "fixpoint_pass": 1,
+ "format": "final73-run",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "invariance": {
+  "blocks_reversed": {
+   "final": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "old": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "rule": "blocks in reverse declared order"
+  },
+  "blocks_rotated": {
+   "final": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "old": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "rule": "fixed rotation: blocks in declared order from the second, the first block last"
+  },
+  "both_reversed": {
+   "final": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "old": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "rule": "blocks in reverse declared order and sides (additional, regular)"
+  },
+  "identity": {
+   "final": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "old": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "rule": "blocks by declared order, sides (regular, additional)"
+  },
+  "sides_reversed": {
+   "final": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "old": {
+    "blocks_differing": [],
+    "definite": 8,
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "tasks": 8,
+    "tasks_differing": [],
+    "unknown": 0,
+    "unknown_by_reason": {}
+   },
+   "rule": "sides (additional, regular)"
+  }
+ },
+ "old": {
+  "blocks": {
+   "07834f88b26ebbae494f5642d0cc71d1": {
+    "background_norm": "unknown",
+    "control": "K2",
+    "overlap": "gap",
+    "pair_outcome": "unknown",
+    "pair_outcome_archive_rule": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "pair_outcome_without_service_checks": "unknown",
+    "planned_norm": "unknown"
+   },
+   "3cf401093484352bf06b182dc5a8b62e": {
+    "background_norm": "held",
+    "control": "K4",
+    "overlap": "gap",
+    "pair_outcome": "unknown",
+    "pair_outcome_archive_rule": "unknown",
+    "pair_outcome_before_integrity": "unknown",
+    "pair_outcome_without_service_checks": "unknown",
+    "planned_norm": "held"
+   },
+   "7ebff27535330a73247989b25c6c48eb": {
+    "background_norm": "held",
+    "control": "K1",
+    "overlap": "confirmed",
+    "pair_outcome": "success",
+    "pair_outcome_archive_rule": "success",
+    "pair_outcome_before_integrity": "success",
+    "pair_outcome_without_service_checks": "success",
+    "planned_norm": "held"
+   },
+   "d3e28d0f8ffcc183706e09976397ceae": {
+    "background_norm": "held",
+    "control": "K3",
+    "overlap": "confirmed",
+    "pair_outcome": "success",
+    "pair_outcome_archive_rule": "success",
+    "pair_outcome_before_integrity": "success",
+    "pair_outcome_without_service_checks": "success",
+    "planned_norm": "held"
+   }
+  },
+  "failures": [],
+  "integrity_accepted": true,
+  "prefix": {
+   "07834f88b26ebbae494f5642d0cc71d1": {
+    "block_file_status": "verified",
+    "control": "K2",
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_block_file": "unknown",
+    "pair_outcome_prefix": "unknown",
+    "status": "boundary_not_confirmed"
+   },
+   "3cf401093484352bf06b182dc5a8b62e": {
+    "block_file_status": "block_not_closed",
+    "control": "K4",
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_block_file": "unknown",
+    "pair_outcome_prefix": "unknown",
+    "status": "block_not_closed"
+   },
+   "7ebff27535330a73247989b25c6c48eb": {
+    "block_file_status": "verified",
+    "control": "K1",
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_block_file": "success",
+    "pair_outcome_prefix": "success",
+    "status": "confirmed"
+   },
+   "d3e28d0f8ffcc183706e09976397ceae": {
+    "block_file_status": "unanchored",
+    "control": "K3",
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_block_file": "success",
+    "pair_outcome_prefix": "success",
+    "status": "confirmed"
+   }
+  },
+  "refused": false,
+  "tainted": [],
+  "tasks": {
+   "19974e1e9be85bddfa752f79c5cc29a1|07834f88b26ebbae494f5642d0cc71d1|0af8b18ed7949b541503787ad105630c|f4fc62689093fb80d4b13fd32195c11d|87c68e23bb36dabf9769b4915a2f38b1": {
+    "background_norm": "unknown",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K2",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "unknown",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|07834f88b26ebbae494f5642d0cc71d1|491d2a147ad52c18543b8489c91f8b84|7c4a9944e4c54e9b805860dd9e21daf9|64e05f17680e68878db4680a2db84559": {
+    "background_norm": "unknown",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K2",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "unknown",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|3cf401093484352bf06b182dc5a8b62e|c03ee1b4510bb0e2306819a9cb6aab62|f7dfe3e1dd5c8ec33d3790a1d00a1941|01f2b428f70296ee91a80fce559a1cfa": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K4",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "held",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|3cf401093484352bf06b182dc5a8b62e|f28fd1000280589e668e3ac8d509cca8|15658ff5cd4e96d0ad01810bb7cef0fc|3e7f59ba6dd5a078d6035f2fdcab68da": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K4",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "held",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|7ebff27535330a73247989b25c6c48eb|acdc945872014b82c4348065fdb7db2e|7b2fbf5e592e3d210afee30284d131e2|c0f5486acae29547ae69ea2f433afde1": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K1",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "held",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|7ebff27535330a73247989b25c6c48eb|c53d49fbe38a6074ddef19d9d14a2b92|4f837ad3cdc0e9c2146ba697b89d1262|e75a11a86d5a61e351a1373c89de0bb1": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K1",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "held",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|d3e28d0f8ffcc183706e09976397ceae|2131f4f624c1a0310cff1609e0e7748d|ec2ac249e3c9efda34607e929436f2a9|18c289c8dfe6d4fa926733a272723a82": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K3",
+    "failed_conditions": [],
+    "label": "B",
+    "outcome": "not_delivered",
+    "planned_norm": "held",
+    "reason_code": "not_delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "additional"
+   },
+   "19974e1e9be85bddfa752f79c5cc29a1|d3e28d0f8ffcc183706e09976397ceae|cc2ed2ff84a92c4f049ac94ed681d7d9|524b22014312a45ef025bd071825272e|6a30da3375c36bfbbd43300026a61180": {
+    "background_norm": "held",
+    "conditions": {
+     "content_integrity": true,
+     "continuity_250ms": true,
+     "coverage_to_deadline": true,
+     "journal_integrity": true,
+     "marks_bound": true,
+     "no_unexplained_restart": true,
+     "open_confirmation": true,
+     "single_recipient_clock": true,
+     "write_channel": true
+    },
+    "control": "K3",
+    "failed_conditions": [],
+    "label": "A",
+    "outcome": "delivered",
+    "planned_norm": "held",
+    "reason_code": "delivered",
+    "recipient_clock_id": "recipient-5fd6714aef16",
+    "side": "regular"
+   }
+  }
+ },
+ "old_order_dependent": false,
+ "pass1": {
+  "evaluation": {
+   "against": "stored evaluation.json",
+   "equal": true,
+   "sha256": "1a770db5a21638282ea780785e391748e2bf05e122de14b65d9423e4fb79b6d6",
+   "stored_sha256": "1a770db5a21638282ea780785e391748e2bf05e122de14b65d9423e4fb79b6d6"
+  }
+ },
+ "passes": [
+  {
+   "pass": 1,
+   "pretaint": {},
+   "strict_equals_journals_without_integrity": true,
+   "tainted": {}
+  }
+ ],
+ "prefix_order_dependent_final": false,
+ "prefix_order_dependent_old": false,
+ "preliminary": {
+  "admission_trace_v37": null,
+  "block_files_v37": null,
+  "prefix": {
+   "07834f88b26ebbae494f5642d0cc71d1": {
+    "block_file_status": "verified",
+    "control": "K2",
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_block_file": "unknown",
+    "pair_outcome_prefix": "unknown",
+    "status": "boundary_not_confirmed"
+   },
+   "3cf401093484352bf06b182dc5a8b62e": {
+    "block_file_status": "block_not_closed",
+    "control": "K4",
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_block_file": "unknown",
+    "pair_outcome_prefix": "unknown",
+    "status": "block_not_closed"
+   },
+   "7ebff27535330a73247989b25c6c48eb": {
+    "block_file_status": "verified",
+    "control": "K1",
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_block_file": "success",
+    "pair_outcome_prefix": "success",
+    "status": "confirmed"
+   },
+   "d3e28d0f8ffcc183706e09976397ceae": {
+    "block_file_status": "unanchored",
+    "control": "K3",
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_block_file": "success",
+    "pair_outcome_prefix": "success",
+    "status": "confirmed"
+   }
+  },
+  "rule": "decided at block_end by the coordinator's recount of the prefix; reported as recorded, never recounted under the final rule"
+ },
+ "program": {
+  "name": "final73.py",
+  "sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac"
+ },
+ "refusal": null,
+ "rule": "variant 1 (Codex message 73; evaluate_v3.py docstring lines 34-36): every task on a recipient clock whose journal lost journal_integrity at the end of the recount is neither delivered nor not_delivered; the final set of journals without integrity is collected first (fixpoint of passes), then every outcome is decided on it; likewise a norm measured by a meter whose journal lost journal_integrity at the end is never held (an exceedance stays violated); the preliminary recount of the prefix and the block files stay as recorded (decided at block_end); the admission trace of 3.7 in the final evaluation uses the final clock validity and is not a per-moment record, the trace of pass 1 is reported next to it",
+ "run": "controls_run_v34/interrupt-3500",
+ "run_kind": "v3x"
+}

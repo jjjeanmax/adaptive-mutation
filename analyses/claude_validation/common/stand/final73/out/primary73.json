@@ -1,0 +1,1587 @@
+{
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "fields13": {
+  "a_code_reading": {
+   "citations": 22,
+   "citations_distinct": 20,
+   "citations_found": true,
+   "dependent": [
+    "outcome",
+    "reason_code",
+    "failed_conditions",
+    "conditions",
+    "goal"
+   ],
+   "independent": [
+    "parts_matching",
+    "foreign_parts",
+    "invalid_part_numbers",
+    "unexpected_parts",
+    "deadline_covered",
+    "third_part_class",
+    "records",
+    "times"
+   ],
+   "note": "the same for the owner and the neighbour: the taint is per recipient clock, both tasks of a block are on one recipient clock",
+   "rows": [
+    {
+     "depends_on_disputed_reference": true,
+     "field": "outcome",
+     "inputs": "decided in _task from integrity = clock not in fnd.tainted; under the final rule the set holds the recipient clock that _overlap taints with the coverage finding triggered by the coordinator's coverage_confirmed",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2757,
+       "text": "integrity = clock not in fnd.tainted"
+      },
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2770,
+       "text": "if not integrity:"
+      },
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2771,
+       "text": "outcome, code = \"unknown\", \"journal_integrity\""
+      },
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2929,
+       "text": "fnd.add(o[\"clock_id\"] if o is not None else None, \"coverage\","
+      },
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2930,
+       "text": "coverage confirmation differs from the recipient's deadline_covered record"
+      }
+     ],
+     "verdict": "independence cannot be confirmed"
+    },
+    {
+     "depends_on_disputed_reference": true,
+     "field": "reason_code",
+     "inputs": "the same branch of _task as outcome",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2770,
+       "text": "if not integrity:"
+      },
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2771,
+       "text": "outcome, code = \"unknown\", \"journal_integrity\""
+      }
+     ],
+     "verdict": "independence cannot be confirmed"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "parts_matching",
+     "inputs": "recipient part records of the task (task_recs: keys and open of the recipient journal) against the declared digests",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 1732,
+       "text": "task_recs.setdefault(k, []).append(r)"
+      },
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2714,
+       "text": "if r[\"part\"] in want and r[\"payload_sha256\"] == want[r[\"part\"]]:"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    },
+    {
+     "depends_on_disputed_reference": true,
+     "field": "failed_conditions",
+     "inputs": "the conditions that do not hold, including journal_integrity",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2769,
+       "text": "failed = [c for c in NEG_CONDITIONS if not conditions[c]]"
+      }
+     ],
+     "verdict": "independence cannot be confirmed"
+    },
+    {
+     "depends_on_disputed_reference": true,
+     "field": "conditions",
+     "inputs": "the nine conditions of _task, including journal_integrity = integrity",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2759,
+       "text": "\"journal_integrity\": integrity,"
+      }
+     ],
+     "verdict": "independence cannot be confirmed"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "foreign_parts",
+     "inputs": "recipient part records whose digest is declared for another task",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2716,
+       "text": "elif r[\"payload_sha256\"] in digests:"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "invalid_part_numbers",
+     "inputs": "recipient reject records with reason 'part number'",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2723,
+       "text": "elif r[\"event\"] == \"reject\" and r.get(\"reason\") == \"part number\":"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "unexpected_parts",
+     "inputs": "recipient part records with an undeclared digest",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2722,
+       "text": "unexpected.append({\"event_id\": _eid(r), \"part\": r[\"part\"]"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    },
+    {
+     "depends_on_disputed_reference": true,
+     "field": "goal",
+     "inputs": "evaluate_joint: from the outcome of the base (delivered / not_delivered with complete reconciliation)",
+     "lines": [
+      {
+       "file": "evaluate_v35.py",
+       "found": true,
+       "line": 694,
+       "text": "if outcome == \"delivered\":"
+      },
+      {
+       "file": "evaluate_v35.py",
+       "found": true,
+       "line": 699,
+       "text": "goal = \"unknown\""
+      }
+     ],
+     "verdict": "independence cannot be confirmed"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "deadline_covered",
+     "inputs": "presence of the recipient's own deadline_covered record of the task (recipient journal only)",
+     "lines": [
+      {
+       "file": "evaluate_v35.py",
+       "found": true,
+       "line": 678,
+       "text": "dcs = rec.get(k, [])"
+      },
+      {
+       "file": "evaluate_v36.py",
+       "found": true,
+       "line": 301,
+       "text": "\"deadline_covered\": side[\"recipient_reading\"][\"deadline_covered\"] is not None,"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "third_part_class",
+     "inputs": "mono_ns of the third matching part since the open, resolution of the recipient clock",
+     "lines": [
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2725,
+       "text": "third = max(first.values()"
+      },
+      {
+       "file": "evaluate_v3.py",
+       "found": true,
+       "line": 2726,
+       "text": "third_class = deadline_class(d(third), u)"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "records",
+     "inputs": "event, part, tick, status, reason of the task's recipient records",
+     "lines": [
+      {
+       "file": "evaluate_v36.py",
+       "found": true,
+       "line": 304,
+       "text": "\"records\": [[r.get(\"event\"), r.get(\"part\"), r.get(\"tick\"), r.get(\"status\"), r.get(\"reason\")] for r in recs],"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    },
+    {
+     "depends_on_disputed_reference": false,
+     "field": "times",
+     "inputs": "mono_ns of each recipient record minus the task's own open, one recipient clock",
+     "lines": [
+      {
+       "file": "evaluate_v36.py",
+       "found": true,
+       "line": 305,
+       "text": "\"times_since_open_ns\": [None if o is None or r.get(\"mono_ns\") is None else r[\"mono_ns\"] - o for r in recs],"
+      }
+     ],
+     "verdict": "computed without the disputed reference"
+    }
+   ]
+  },
+  "agreement": {
+   "all_agree": true,
+   "neighbour": {
+    "a_b_agree": true,
+    "a_c_agree": true,
+    "a_dependent": [
+     "conditions",
+     "failed_conditions",
+     "goal",
+     "outcome",
+     "reason_code"
+    ],
+    "b_changed": [
+     [
+      "conditions",
+      "failed_conditions",
+      "goal",
+      "outcome",
+      "reason_code"
+     ]
+    ],
+    "c_differing": [
+     [
+      "conditions",
+      "failed_conditions",
+      "goal",
+      "outcome",
+      "reason_code"
+     ]
+    ],
+    "computed_without_disputed_reference": [
+     "parts_matching",
+     "foreign_parts",
+     "invalid_part_numbers",
+     "unexpected_parts",
+     "deadline_covered",
+     "third_part_class",
+     "records",
+     "times"
+    ],
+    "independence_not_confirmed": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ]
+   },
+   "owner": {
+    "a_b_agree": true,
+    "a_c_agree": true,
+    "a_dependent": [
+     "conditions",
+     "failed_conditions",
+     "goal",
+     "outcome",
+     "reason_code"
+    ],
+    "b_changed": [
+     [
+      "conditions",
+      "failed_conditions",
+      "goal",
+      "outcome",
+      "reason_code"
+     ]
+    ],
+    "c_differing": [
+     [
+      "conditions",
+      "failed_conditions",
+      "goal",
+      "outcome",
+      "reason_code"
+     ]
+    ],
+    "computed_without_disputed_reference": [
+     "parts_matching",
+     "foreign_parts",
+     "invalid_part_numbers",
+     "unexpected_parts",
+     "deadline_covered",
+     "third_part_class",
+     "records",
+     "times"
+    ],
+    "independence_not_confirmed": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ]
+   }
+  },
+  "b_stored": [
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "F8",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "A",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "neighbour",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "F8",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "B",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "owner",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "G8",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "A",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "owner",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "G8",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "B",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "neighbour",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "F9",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "A",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "owner",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "F9",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "B",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "neighbour",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "G9",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "A",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "neighbour",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "G9",
+    "differing_vs_reference_final": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "differing_vs_reference_pass1": [],
+    "label": "B",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "owner",
+    "run": "controls_v37_run/binding-3500"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "S4",
+    "differing_vs_reference_final": [],
+    "differing_vs_reference_pass1": [],
+    "label": "A",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "owner",
+    "run": "copy_S4_staggered"
+   },
+   {
+    "changed_final_vs_pass1": [
+     "outcome",
+     "reason_code",
+     "failed_conditions",
+     "conditions",
+     "goal"
+    ],
+    "control": "S4",
+    "differing_vs_reference_final": [],
+    "differing_vs_reference_pass1": [],
+    "label": "B",
+    "outcome_final": "unknown",
+    "outcome_pass1": "delivered",
+    "role": "neighbour",
+    "run": "copy_S4_staggered"
+   }
+  ],
+  "c_invented": {
+   "F": {
+    "owner_label": "B",
+    "owner_record_after_neighbour": false,
+    "passes_present": 2,
+    "passes_removed": 1,
+    "sides": {
+     "neighbour": {
+      "differing_present_vs_removed_final": [
+       "outcome",
+       "reason_code",
+       "failed_conditions",
+       "conditions",
+       "goal"
+      ],
+      "differing_present_vs_removed_pass1": [],
+      "label": "A",
+      "outcome_present_final": "unknown",
+      "outcome_removed_final": "delivered"
+     },
+     "owner": {
+      "differing_present_vs_removed_final": [
+       "outcome",
+       "reason_code",
+       "failed_conditions",
+       "conditions",
+       "goal"
+      ],
+      "differing_present_vs_removed_pass1": [],
+      "label": "B",
+      "outcome_present_final": "unknown",
+      "outcome_removed_final": "delivered"
+     }
+    }
+   },
+   "G": {
+    "owner_label": "A",
+    "owner_record_after_neighbour": true,
+    "passes_present": 2,
+    "passes_removed": 1,
+    "sides": {
+     "neighbour": {
+      "differing_present_vs_removed_final": [
+       "outcome",
+       "reason_code",
+       "failed_conditions",
+       "conditions",
+       "goal"
+      ],
+      "differing_present_vs_removed_pass1": [],
+      "label": "B",
+      "outcome_present_final": "unknown",
+      "outcome_removed_final": "delivered"
+     },
+     "owner": {
+      "differing_present_vs_removed_final": [
+       "outcome",
+       "reason_code",
+       "failed_conditions",
+       "conditions",
+       "goal"
+      ],
+      "differing_present_vs_removed_pass1": [],
+      "label": "A",
+      "outcome_present_final": "unknown",
+      "outcome_removed_final": "delivered"
+     }
+    }
+   }
+  }
+ },
+ "final73": {
+  "name": "final73.py",
+  "sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac"
+ },
+ "format": "primary73",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "independent_fields": [
+  "outcome",
+  "reason_code",
+  "parts_matching",
+  "failed_conditions",
+  "conditions",
+  "foreign_parts",
+  "invalid_part_numbers",
+  "unexpected_parts",
+  "goal",
+  "deadline_covered",
+  "third_part_class",
+  "records",
+  "times"
+ ],
+ "program": {
+  "name": "primary73.py",
+  "sha256": "838e8e240fd3c2e85344054df13f7a371ae6a054663ce5c1821e3df17bff96e1"
+ },
+ "runs": {
+  "controls_v37_run/binding-3500": {
+   "fields13_stored": [
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "F8",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "A",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "neighbour"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "F8",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "B",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "owner"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "G8",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "A",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "owner"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "G8",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "B",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "neighbour"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "F9",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "A",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "owner"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "F9",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "B",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "neighbour"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "G9",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "A",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "neighbour"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "G9",
+     "differing_vs_reference_final": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "differing_vs_reference_pass1": [],
+     "label": "B",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "owner"
+    }
+   ],
+   "primary_marks": [
+    {
+     "against": {
+      "R8": {
+       "max_abs_dt_ms": 78.0,
+       "max_abs_dt_ns": 78000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S8": {
+       "max_abs_dt_ms": 78.0,
+       "max_abs_dt_ns": 78000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "F8",
+     "equal_to_all": true,
+     "label": "A",
+     "records": 11,
+     "role": "neighbour"
+    },
+    {
+     "against": {
+      "R8": {
+       "max_abs_dt_ms": 62.0,
+       "max_abs_dt_ns": 62000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S8": {
+       "max_abs_dt_ms": 61.0,
+       "max_abs_dt_ns": 61000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "F8",
+     "equal_to_all": true,
+     "label": "B",
+     "records": 11,
+     "role": "owner"
+    },
+    {
+     "against": {
+      "R8": {
+       "max_abs_dt_ms": 46.0,
+       "max_abs_dt_ns": 46000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S8": {
+       "max_abs_dt_ms": 48.0,
+       "max_abs_dt_ns": 48000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "G8",
+     "equal_to_all": true,
+     "label": "A",
+     "records": 11,
+     "role": "owner"
+    },
+    {
+     "against": {
+      "R8": {
+       "max_abs_dt_ms": 47.0,
+       "max_abs_dt_ns": 47000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S8": {
+       "max_abs_dt_ms": 46.0,
+       "max_abs_dt_ns": 46000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "G8",
+     "equal_to_all": true,
+     "label": "B",
+     "records": 11,
+     "role": "neighbour"
+    },
+    {
+     "against": {
+      "R9": {
+       "max_abs_dt_ms": 63.0,
+       "max_abs_dt_ns": 63000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S9": {
+       "max_abs_dt_ms": 31.0,
+       "max_abs_dt_ns": 31000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "F9",
+     "equal_to_all": true,
+     "label": "A",
+     "records": 11,
+     "role": "owner"
+    },
+    {
+     "against": {
+      "R9": {
+       "max_abs_dt_ms": 33.0,
+       "max_abs_dt_ns": 33000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S9": {
+       "max_abs_dt_ms": 32.0,
+       "max_abs_dt_ns": 32000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "F9",
+     "equal_to_all": true,
+     "label": "B",
+     "records": 11,
+     "role": "neighbour"
+    },
+    {
+     "against": {
+      "R9": {
+       "max_abs_dt_ms": 63.0,
+       "max_abs_dt_ns": 63000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S9": {
+       "max_abs_dt_ms": 32.0,
+       "max_abs_dt_ns": 32000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "G9",
+     "equal_to_all": true,
+     "label": "A",
+     "records": 11,
+     "role": "neighbour"
+    },
+    {
+     "against": {
+      "R9": {
+       "max_abs_dt_ms": 32.0,
+       "max_abs_dt_ns": 32000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      },
+      "S9": {
+       "max_abs_dt_ms": 46.0,
+       "max_abs_dt_ns": 46000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "G9",
+     "equal_to_all": true,
+     "label": "B",
+     "records": 11,
+     "role": "owner"
+    }
+   ],
+   "recipient_journals": [
+    {
+     "attached_counts": {
+      "coordinator_binding": 1,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [
+      {
+       "class": "coordinator_binding",
+       "detail": "coverage confirmation differs from the recipient's deadline_covered record",
+       "event_id": "coordinator-32cba6bf9e8a:199",
+       "kind": "coverage",
+       "triggering_record": "coverage_confirmed"
+      }
+     ],
+     "blocks": [
+      "F9"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 83,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-0fed33285284:1"
+     },
+     "clock_id": "recipient-0fed33285284",
+     "in_journals_without_integrity": true,
+     "journal": "journals/recipient-0fed33285284.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_counts": {
+      "coordinator_binding": 1,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [
+      {
+       "class": "coordinator_binding",
+       "detail": "coverage confirmation differs from the recipient's deadline_covered record",
+       "event_id": "coordinator-32cba6bf9e8a:120",
+       "kind": "coverage",
+       "triggering_record": "coverage_confirmed"
+      }
+     ],
+     "blocks": [
+      "G8"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 80,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-119feb248346:1"
+     },
+     "clock_id": "recipient-119feb248346",
+     "in_journals_without_integrity": true,
+     "journal": "journals/recipient-119feb248346.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_counts": {
+      "coordinator_binding": 1,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [
+      {
+       "class": "coordinator_binding",
+       "detail": "coverage confirmation differs from the recipient's deadline_covered record",
+       "event_id": "coordinator-32cba6bf9e8a:226",
+       "kind": "coverage",
+       "triggering_record": "coverage_confirmed"
+      }
+     ],
+     "blocks": [
+      "G9"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 84,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-293d55df1844:1"
+     },
+     "clock_id": "recipient-293d55df1844",
+     "in_journals_without_integrity": true,
+     "journal": "journals/recipient-293d55df1844.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_counts": {
+      "coordinator_binding": 0,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [],
+     "blocks": [
+      "R9"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 81,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-40cb9bb495f2:1"
+     },
+     "clock_id": "recipient-40cb9bb495f2",
+     "in_journals_without_integrity": false,
+     "journal": "journals/recipient-40cb9bb495f2.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_counts": {
+      "coordinator_binding": 0,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [],
+     "blocks": [
+      "S8"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 79,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-43778f4eb4b6:1"
+     },
+     "clock_id": "recipient-43778f4eb4b6",
+     "in_journals_without_integrity": false,
+     "journal": "journals/recipient-43778f4eb4b6.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_counts": {
+      "coordinator_binding": 0,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [],
+     "blocks": [
+      "S9"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 81,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-666b395f82e6:1"
+     },
+     "clock_id": "recipient-666b395f82e6",
+     "in_journals_without_integrity": false,
+     "journal": "journals/recipient-666b395f82e6.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_counts": {
+      "coordinator_binding": 1,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [
+      {
+       "class": "coordinator_binding",
+       "detail": "coverage confirmation differs from the recipient's deadline_covered record",
+       "event_id": "coordinator-32cba6bf9e8a:93",
+       "kind": "coverage",
+       "triggering_record": "coverage_confirmed"
+      }
+     ],
+     "blocks": [
+      "F8"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 80,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-9c2892cb5944:1"
+     },
+     "clock_id": "recipient-9c2892cb5944",
+     "in_journals_without_integrity": true,
+     "journal": "journals/recipient-9c2892cb5944.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_counts": {
+      "coordinator_binding": 0,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [],
+     "blocks": [
+      "R8"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 78,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-a8560defd0e3:1"
+     },
+     "clock_id": "recipient-a8560defd0e3",
+     "in_journals_without_integrity": false,
+     "journal": "journals/recipient-a8560defd0e3.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    }
+   ]
+  },
+  "controls_v37_run/undetermined-3500": {
+   "fields13_note": "the base refused the run: no field is computed under either rule (read refusal)",
+   "fields13_stored": null,
+   "primary_marks": [
+    {
+     "against": {
+      "R10": {
+       "max_abs_dt_ms": 109.0,
+       "max_abs_dt_ns": 109000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "U10",
+     "equal_to_all": true,
+     "label": "A",
+     "records": 11,
+     "role": "owner"
+    },
+    {
+     "against": {
+      "R10": {
+       "max_abs_dt_ms": 46.0,
+       "max_abs_dt_ns": 46000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "U10",
+     "equal_to_all": true,
+     "label": "B",
+     "records": 11,
+     "role": "neighbour"
+    }
+   ],
+   "recipient_journals": [
+    {
+     "attached_findings": null,
+     "attached_note": "the base refused the run (coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task); no finding is attached to a clock",
+     "blocks": [
+      "U10"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 80,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-0137bfe25ab8:1"
+     },
+     "clock_id": "recipient-0137bfe25ab8",
+     "journal": "journals/recipient-0137bfe25ab8.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    },
+    {
+     "attached_findings": null,
+     "attached_note": "the base refused the run (coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task); no finding is attached to a clock",
+     "blocks": [
+      "R10"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 78,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-e82db6f18392:1"
+     },
+     "clock_id": "recipient-e82db6f18392",
+     "journal": "journals/recipient-e82db6f18392.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 22,
+      "records_with_keys": 24,
+      "records_with_partial_keys": 2,
+      "tasks": 2,
+      "tasks_declared": 2,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    }
+   ]
+  },
+  "copy_S4_staggered": {
+   "construction": "records of controls_v36_run/staggered-3500 in memory (construction of the test BaseTaint37): the coverage_confirmed of task A of block S4 names the deadline_covered of task B of S4 (covered_seq, covering_seq, since_open_mono_ns of B), the coordinator seal recomputed; one recipient for all eight blocks",
+   "fields13_stored": [
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "S4",
+     "differing_vs_reference_final": [],
+     "differing_vs_reference_pass1": [],
+     "label": "A",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "owner"
+    },
+    {
+     "changed_final_vs_pass1": [
+      "outcome",
+      "reason_code",
+      "failed_conditions",
+      "conditions",
+      "goal"
+     ],
+     "control": "S4",
+     "differing_vs_reference_final": [],
+     "differing_vs_reference_pass1": [],
+     "label": "B",
+     "outcome_final": "unknown",
+     "outcome_pass1": "delivered",
+     "role": "neighbour"
+    }
+   ],
+   "primary_marks": [
+    {
+     "against": {
+      "R4": {
+       "max_abs_dt_ms": 31.0,
+       "max_abs_dt_ns": 31000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "S4",
+     "equal_to_all": true,
+     "label": "A",
+     "records": 11,
+     "role": "owner"
+    },
+    {
+     "against": {
+      "R4": {
+       "max_abs_dt_ms": 31.0,
+       "max_abs_dt_ns": 31000000,
+       "records": 11,
+       "records_equal": true,
+       "tolerance_ns": 125000000,
+       "within_tolerance": true
+      }
+     },
+     "control": "S4",
+     "equal_to_all": true,
+     "label": "B",
+     "records": 11,
+     "role": "neighbour"
+    }
+   ],
+   "recipient_journals": [
+    {
+     "attached_counts": {
+      "coordinator_binding": 1,
+      "other_process": 0,
+      "recipient_own": 0
+     },
+     "attached_findings": [
+      {
+       "class": "coordinator_binding",
+       "detail": "coverage confirmation differs from the recipient's deadline_covered record",
+       "event_id": "coordinator-043f865bfe62:62",
+       "kind": "coverage",
+       "triggering_record": "coverage_confirmed"
+      }
+     ],
+     "blocks": [
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "S4",
+      "S5",
+      "S6",
+      "S7"
+     ],
+     "check_journal": {
+      "findings": [],
+      "records": 619,
+      "refused_as_journal": null,
+      "schema_refused_records": 0,
+      "sequence_issues": [],
+      "start_record": "recipient-55b857e521cd:1"
+     },
+     "clock_id": "recipient-55b857e521cd",
+     "in_journals_without_integrity": true,
+     "journal": "journals/recipient-55b857e521cd.jsonl",
+     "keys": {
+      "every_task_one_open": true,
+      "records_with_five_keys": 176,
+      "records_with_keys": 192,
+      "records_with_partial_keys": 16,
+      "tasks": 16,
+      "tasks_declared": 16,
+      "tasks_not_declared": []
+     },
+     "own_findings": 0,
+     "records_naming_coordinator": []
+    }
+   ]
+  }
+ },
+ "tolerance_ns": 125000000
+}

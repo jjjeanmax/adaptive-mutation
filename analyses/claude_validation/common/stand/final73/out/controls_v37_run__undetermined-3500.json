@@ -1,0 +1,462 @@
+{
+ "base": {
+  "loader": "evaluate_v36.load_base",
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "substitutions_final73": [
+   {
+    "count": 1,
+    "from": "    fnd = Findings()\n",
+    "to": "    fnd = Findings()\n    _F73.after_findings(fnd, service_checks, registration, available)\n"
+   },
+   {
+    "count": 1,
+    "from": "    for b in sorted(blocks, key=lambda x: blocks[x][\"order\"]):\n        res = {}\n",
+    "to": "    for b in _F73.block_order(sorted(blocks, key=lambda x: blocks[x][\"order\"])):\n        res = {}\n"
+   },
+   {
+    "count": 1,
+    "from": "        for side in SIDES:\n            k = by_block[b][side]\n            t = _task(",
+    "to": "        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task("
+   }
+  ],
+  "substitutions_frozen": [
+   {
+    "count": 8,
+    "from": "== \"stand-v3.4\"",
+    "to": " in _V34_FAMILY"
+   },
+   {
+    "count": 1,
+    "from": "(\"stand-v3.3\", \"stand-v3.4\")",
+    "to": "(\"stand-v3.3\", \"stand-v3.4\", \"stand-v3.6\")"
+   },
+   {
+    "count": 1,
+    "from": "for (f, v), n in used.items():",
+    "to": "for (f, v), n in _v36_identifier_use(used, declared, journal_format).items():"
+   }
+  ]
+ },
+ "changes": {
+  "blocks": [],
+  "failures_equal": true,
+  "identical": true,
+  "prefix": [],
+  "refused_equal": true,
+  "tainted_equal": true,
+  "tasks": [],
+  "v37_credited": {
+   "equal": true,
+   "final": {},
+   "gained": [],
+   "lost": [],
+   "old": {}
+  }
+ },
+ "checks": {
+  "credited_final_subset_of_old": true,
+  "fixpoint_strict_equals_journals_without_integrity": true,
+  "no_new_definite_outcome": true,
+  "pass1_reproduces": true,
+  "preliminary_unchanged": true,
+  "tasks_gaining_definite": []
+ },
+ "construction": null,
+ "counts": {
+  "final": {
+   "refused": true
+  },
+  "old": {
+   "refused": true
+  }
+ },
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "final": {
+  "blocks": {},
+  "failures": [],
+  "prefix": {},
+  "refusal": {
+   "kind": "JoinError",
+   "text": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+  },
+  "refused": true,
+  "tainted": [],
+  "tasks": {},
+  "v37": {
+   "coverage_confirmed": 4,
+   "credited": {},
+   "credited_count": 0,
+   "erroneous_admissions_v37": null,
+   "exit": 2,
+   "ownership": {
+    "coordinator-5688c62838b3:21": {
+     "classification": "valid",
+     "control": "R10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "A"
+    },
+    "coordinator-5688c62838b3:22": {
+     "classification": "valid",
+     "control": "R10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "B"
+    },
+    "coordinator-5688c62838b3:48": {
+     "classification": "owner_undetermined",
+     "control": "U10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "A"
+    },
+    "coordinator-5688c62838b3:49": {
+     "classification": "valid",
+     "control": "U10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "B"
+    }
+   },
+   "prefix_block_files": {
+    "R10": {
+     "coverage_accepted": {
+      "A": true,
+      "B": true
+     },
+     "pair_outcome_prefix": "not_successful",
+     "status": "confirmed"
+    },
+    "U10": {
+     "coverage_accepted": {
+      "A": false,
+      "B": false
+     },
+     "pair_outcome_prefix": "unknown",
+     "status": "join_refused"
+    }
+   },
+   "refused": true,
+   "retractions_v37": null,
+   "rule_1_agreement": null,
+   "tasks": {
+    "R10/A": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    },
+    "R10/B": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    },
+    "U10/A": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    },
+    "U10/B": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    }
+   },
+   "transfers": 0
+  }
+ },
+ "final_order_invariant": true,
+ "fixpoint_pass": 1,
+ "format": "final73-run",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "invariance": {
+  "blocks_reversed": {
+   "final": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "old": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "rule": "blocks in reverse declared order"
+  },
+  "blocks_rotated": {
+   "final": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "old": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "rule": "fixed rotation: blocks in declared order from the second, the first block last"
+  },
+  "both_reversed": {
+   "final": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "old": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "rule": "blocks in reverse declared order and sides (additional, regular)"
+  },
+  "identity": {
+   "final": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "old": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "rule": "blocks by declared order, sides (regular, additional)"
+  },
+  "sides_reversed": {
+   "final": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "passes": 1,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "old": {
+    "blocks_differing": [],
+    "identical_to_identity": true,
+    "prefix_blocks_differing": [],
+    "prefix_identical_to_identity": true,
+    "refused": true,
+    "tasks_differing": []
+   },
+   "rule": "sides (additional, regular)"
+  }
+ },
+ "old": {
+  "blocks": {},
+  "failures": [],
+  "prefix": {},
+  "refusal": {
+   "kind": "JoinError",
+   "text": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+  },
+  "refused": true,
+  "tainted": [],
+  "tasks": {},
+  "v37": {
+   "coverage_confirmed": 4,
+   "credited": {},
+   "credited_count": 0,
+   "erroneous_admissions_v37": null,
+   "exit": 2,
+   "ownership": {
+    "coordinator-5688c62838b3:21": {
+     "classification": "valid",
+     "control": "R10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "A"
+    },
+    "coordinator-5688c62838b3:22": {
+     "classification": "valid",
+     "control": "R10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "B"
+    },
+    "coordinator-5688c62838b3:48": {
+     "classification": "owner_undetermined",
+     "control": "U10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "A"
+    },
+    "coordinator-5688c62838b3:49": {
+     "classification": "valid",
+     "control": "U10",
+     "credit_reason": "recount_refused",
+     "credited_label": null,
+     "task_label": "B"
+    }
+   },
+   "prefix_block_files": {
+    "R10": {
+     "coverage_accepted": {
+      "A": true,
+      "B": true
+     },
+     "pair_outcome_prefix": "not_successful",
+     "status": "confirmed"
+    },
+    "U10": {
+     "coverage_accepted": {
+      "A": false,
+      "B": false
+     },
+     "pair_outcome_prefix": "unknown",
+     "status": "join_refused"
+    }
+   },
+   "refused": true,
+   "retractions_v37": null,
+   "rule_1_agreement": null,
+   "tasks": {
+    "R10/A": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    },
+    "R10/B": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    },
+    "U10/A": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    },
+    "U10/B": {
+     "credited": false,
+     "recipient_clock_valid": null,
+     "reconciliation_v36": null
+    }
+   },
+   "transfers": 0
+  }
+ },
+ "old_order_dependent": false,
+ "pass1": {
+  "admission": {
+   "against": "stored admission.json",
+   "equal": true,
+   "sha256": "e60ca818fd220eb8596855c253728e4c548dc603751f9efa664f3adcbc2d5fe6",
+   "stored_sha256": "e60ca818fd220eb8596855c253728e4c548dc603751f9efa664f3adcbc2d5fe6"
+  },
+  "evaluation": {
+   "against": "stored refusal_v36.txt (no evaluation.json)",
+   "equal": true,
+   "refusal_text": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+  }
+ },
+ "passes": [
+  {
+   "pass": 1,
+   "pretaint": {},
+   "tainted": {}
+  }
+ ],
+ "prefix_order_dependent_final": false,
+ "prefix_order_dependent_old": false,
+ "preliminary": {
+  "admission_trace_v37": null,
+  "block_files_v37": {
+   "R10": {
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "pair_outcome_prefix": "not_successful",
+    "status": "confirmed"
+   },
+   "U10": {
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "pair_outcome_prefix": "unknown",
+    "status": "join_refused"
+   }
+  },
+  "prefix": {},
+  "rule": "decided at block_end by the coordinator's recount of the prefix; reported as recorded, never recounted under the final rule"
+ },
+ "program": {
+  "name": "final73.py",
+  "sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac"
+ },
+ "refusal": {
+  "category": "read_refusal",
+  "kind": "JoinError",
+  "note": "the base refused the whole run before any outcome; no task is delivered, not_delivered or unknown: the category is read_refusal, counted apart from undetermined outcomes",
+  "tasks": [
+   {
+    "category": "read_refusal",
+    "control": "R10",
+    "key": "3629827f82a66e4872b75b1bd5f987e5|1ad84b199f950acd61c4232441923402|b2809812ac5f77f24373a02e318cb1b9|0d04d7af0c8a2c9f28415a06d228cdc6|d04a6a68b38966f6dbb25006a7ff3532",
+    "label": "A"
+   },
+   {
+    "category": "read_refusal",
+    "control": "R10",
+    "key": "3629827f82a66e4872b75b1bd5f987e5|1ad84b199f950acd61c4232441923402|755c377e641d346beb96ce5e32fba6ed|411a9df056803a32e3cb691d24d602c8|820dd89ba932e6c8a03faf729f96f9ac",
+    "label": "B"
+   },
+   {
+    "category": "read_refusal",
+    "control": "U10",
+    "key": "3629827f82a66e4872b75b1bd5f987e5|cf5256ffd86641fc49a33a3ac3c1932f|b556257cd04bbbebd22ceaef8cac5b56|5241ad7193fb5ef2e23e0a8863c31d96|1cee40ccb8656e6d0e9e1cfaed2af680",
+    "label": "A"
+   },
+   {
+    "category": "read_refusal",
+    "control": "U10",
+    "key": "3629827f82a66e4872b75b1bd5f987e5|cf5256ffd86641fc49a33a3ac3c1932f|b556257cd04bbbebd22ceaef8cac5b56|bc180bbf61483e628133c3a7339e0575|a8b0b64aae3f1eb0c0140294d4cb0cd1",
+    "label": "B"
+   }
+  ],
+  "tasks_read_refusal": 4,
+  "tasks_unknown": 0,
+  "tasks_with_outcome": 0,
+  "text": "coverage_confirmed coordinator-5688c62838b3:48 names an undeclared task"
+ },
+ "rule": "variant 1 (Codex message 73; evaluate_v3.py docstring lines 34-36): every task on a recipient clock whose journal lost journal_integrity at the end of the recount is neither delivered nor not_delivered; the final set of journals without integrity is collected first (fixpoint of passes), then every outcome is decided on it; likewise a norm measured by a meter whose journal lost journal_integrity at the end is never held (an exceedance stays violated); the preliminary recount of the prefix and the block files stay as recorded (decided at block_end); the admission trace of 3.7 in the final evaluation uses the final clock validity and is not a per-moment record, the trace of pass 1 is reported next to it",
+ "run": "controls_v37_run/undetermined-3500",
+ "run_kind": "v37"
+}
