@@ -1,7 +1,7 @@
 {
  "consumer": {
-  "version": "score8-consumer/1",
-  "expiry_ns": 450000000,
+  "version": "score8-consumer/2",
+  "expiry_ns": 250000000,
   "windows": [
    {
     "session": "sessb1000000",
@@ -14,7 +14,7 @@
      500000000
     ],
     "after_return": false,
-    "deadline_ns": 450000000,
+    "deadline_ns": 449999999,
     "models": {
      "ordered": {
       "call": 2,
@@ -35,6 +35,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [],
        "outcomes": [
@@ -44,7 +48,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -57,7 +61,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -79,6 +83,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [],
        "outcomes": [
@@ -88,7 +96,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -101,7 +109,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -138,6 +146,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         1
@@ -149,7 +161,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -162,7 +174,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -184,6 +196,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         1
@@ -195,7 +211,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -208,7 +224,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -224,7 +240,7 @@
      2000000000
     ],
     "after_return": true,
-    "deadline_ns": 850000000,
+    "deadline_ns": 849999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -245,6 +261,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         2
@@ -256,7 +276,7 @@
         true,
         true
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -269,7 +289,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -291,6 +311,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         2
@@ -302,7 +326,7 @@
         true,
         true
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -315,7 +339,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -331,7 +355,7 @@
      2000000000
     ],
     "after_return": true,
-    "deadline_ns": 1050000000,
+    "deadline_ns": 1049999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -352,18 +376,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         2
        ],
        "outcomes": [
-        "wrong"
+        "expired"
        ],
        "stale": [
-        true,
-        true
+        false,
+        false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -376,7 +404,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -398,18 +426,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         2
        ],
        "outcomes": [
-        "wrong"
+        "expired"
        ],
        "stale": [
-        true,
-        true
+        false,
+        false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -422,7 +454,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -438,7 +470,7 @@
      2000000000
     ],
     "after_return": true,
-    "deadline_ns": 1250000000,
+    "deadline_ns": 1249999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -459,18 +491,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         3
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -483,7 +519,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -505,18 +541,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         3
        ],
        "outcomes": [
-        "wrong"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -529,7 +569,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -545,7 +585,7 @@
      2000000000
     ],
     "after_return": true,
-    "deadline_ns": 1450000000,
+    "deadline_ns": 1449999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -566,18 +606,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         4
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -590,7 +634,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -612,18 +656,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         4
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -636,7 +684,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -652,7 +700,7 @@
      2000000000
     ],
     "after_return": true,
-    "deadline_ns": 1650000000,
+    "deadline_ns": 1649999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -673,18 +721,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         5
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -697,7 +749,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -719,18 +771,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         5
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -743,7 +799,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -759,7 +815,7 @@
      2000000000
     ],
     "after_return": true,
-    "deadline_ns": 1850000000,
+    "deadline_ns": 1849999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -780,18 +836,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         6
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -804,7 +864,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -826,18 +886,22 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         6
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -850,7 +914,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -887,31 +951,35 @@
        true,
        true
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         7
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
         8
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -933,31 +1001,35 @@
        true,
        true
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         7
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
         8
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -994,31 +1066,35 @@
        true,
        true
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         8
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
         8
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1040,31 +1116,35 @@
        true,
        true
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         8
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
         8
        ],
        "outcomes": [
-        "correct"
+        "expired"
        ],
        "stale": [
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -1080,7 +1160,7 @@
      500000000
     ],
     "after_return": false,
-    "deadline_ns": 450000000,
+    "deadline_ns": 449999999,
     "models": {
      "ordered": {
       "call": 2,
@@ -1101,6 +1181,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [],
        "outcomes": [
@@ -1110,7 +1194,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1123,7 +1207,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1145,6 +1229,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [],
        "outcomes": [
@@ -1154,7 +1242,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1167,7 +1255,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -1204,6 +1292,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         1
@@ -1215,7 +1307,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1228,7 +1320,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1250,6 +1342,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         1
@@ -1261,7 +1357,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1274,7 +1370,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -1290,7 +1386,7 @@
      1400000000
     ],
     "after_return": true,
-    "deadline_ns": 850000000,
+    "deadline_ns": 849999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -1311,6 +1407,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         2
@@ -1322,7 +1422,7 @@
         true,
         true
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1335,7 +1435,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1357,6 +1457,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         2
@@ -1368,7 +1472,7 @@
         true,
         true
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1381,7 +1485,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -1397,7 +1501,7 @@
      1400000000
     ],
     "after_return": true,
-    "deadline_ns": 1050000000,
+    "deadline_ns": 1049999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -1418,6 +1522,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         3
@@ -1429,7 +1537,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1442,7 +1550,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1464,6 +1572,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         3
@@ -1475,7 +1587,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1488,7 +1600,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -1504,7 +1616,7 @@
      1400000000
     ],
     "after_return": true,
-    "deadline_ns": 1250000000,
+    "deadline_ns": 1249999999,
     "models": {
      "ordered": {
       "call": 0,
@@ -1525,6 +1637,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         4
@@ -1536,7 +1652,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1549,7 +1665,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1571,6 +1687,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         4
@@ -1582,7 +1702,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1595,7 +1715,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -1632,6 +1752,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         5
@@ -1643,7 +1767,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1656,7 +1780,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1678,6 +1802,10 @@
        false,
        false
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         5
@@ -1689,7 +1817,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1702,7 +1830,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      }
     }
@@ -1739,6 +1867,10 @@
        true,
        true
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         6
@@ -1750,7 +1882,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1763,7 +1895,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
      },
      "background": {
@@ -1785,6 +1917,10 @@
        true,
        true
       ],
+      "after_newer": [
+       false,
+       false
+      ],
       "at_cut": {
        "holders": [
         6
@@ -1796,7 +1932,7 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       },
       "at_deadline": {
        "holders": [
@@ -1809,8 +1945,82 @@
         false,
         false
        ],
-       "order_differs": false
+       "uncertain": false
       }
+     }
+    }
+   }
+  ],
+  "transitions": [
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "t_change_ns": 100000000,
+    "from": 0,
+    "to": 2,
+    "closure": false,
+    "models": {
+     "ordered": {
+      "status": "within",
+      "late_receipt": false
+     },
+     "background": {
+      "status": "within",
+      "late_receipt": false
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "t_change_ns": 500000000,
+    "from": 2,
+    "to": 0,
+    "closure": false,
+    "models": {
+     "ordered": {
+      "status": "late",
+      "late_receipt": false
+     },
+     "background": {
+      "status": "late",
+      "late_receipt": false
+     }
+    }
+   },
+   {
+    "session": "sessb2000000",
+    "task": "taskb0000000",
+    "t_change_ns": 100000000,
+    "from": 0,
+    "to": 2,
+    "closure": false,
+    "models": {
+     "ordered": {
+      "status": "within",
+      "late_receipt": false
+     },
+     "background": {
+      "status": "within",
+      "late_receipt": false
+     }
+    }
+   },
+   {
+    "session": "sessb2000000",
+    "task": "taskb0000000",
+    "t_change_ns": 500000000,
+    "from": 2,
+    "to": 0,
+    "closure": false,
+    "models": {
+     "ordered": {
+      "status": "within",
+      "late_receipt": false
+     },
+     "background": {
+      "status": "late",
+      "late_receipt": false
      }
     }
    }
@@ -1831,6 +2041,10 @@
         0,
         0
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -1861,7 +2075,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
@@ -1888,7 +2102,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       },
       "0": {
@@ -1903,6 +2117,10 @@
         0,
         0
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -1910,30 +2128,30 @@
        },
        "at_cut": {
         "correct": [
-         4,
-         4
+         1,
+         1
         ],
         "wrong": [
-         3,
-         3
+         2,
+         2
         ],
         "ambiguous": [
          0,
          0
         ],
         "expired": [
-         0,
-         0
+         4,
+         4
         ],
         "nothing": [
          0,
          0
         ],
         "stale": [
-         3,
-         3
+         2,
+         2
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
@@ -1960,7 +2178,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       }
      },
@@ -1977,6 +2195,10 @@
         3,
         3
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -1984,8 +2206,8 @@
        },
        "at_cut": {
         "correct": [
-         6,
-         6
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -1996,8 +2218,8 @@
          0
         ],
         "expired": [
-         0,
-         0
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2007,12 +2229,12 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
-         5,
-         5
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -2023,8 +2245,8 @@
          0
         ],
         "expired": [
-         1,
-         1
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2034,7 +2256,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       }
      },
@@ -2051,6 +2273,10 @@
         0,
         0
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -2058,30 +2284,30 @@
        },
        "at_cut": {
         "correct": [
-         4,
-         4
+         1,
+         1
         ],
         "wrong": [
-         3,
-         3
+         2,
+         2
         ],
         "ambiguous": [
          0,
          0
         ],
         "expired": [
-         0,
-         0
+         4,
+         4
         ],
         "nothing": [
          0,
          0
         ],
         "stale": [
-         3,
-         3
+         2,
+         2
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
@@ -2108,7 +2334,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       },
       "tail": {
@@ -2123,6 +2349,10 @@
         3,
         3
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -2130,8 +2360,8 @@
        },
        "at_cut": {
         "correct": [
-         6,
-         6
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -2142,8 +2372,8 @@
          0
         ],
         "expired": [
-         0,
-         0
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2153,12 +2383,12 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
-         5,
-         5
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -2169,8 +2399,8 @@
          0
         ],
         "expired": [
-         1,
-         1
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2180,9 +2410,26 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       }
+     },
+     "transitions": {
+      "2": {
+       "changes": 2,
+       "no_match": 0,
+       "late_receipt": 0
+      },
+      "0": {
+       "changes": 2,
+       "no_match": 0,
+       "late_receipt": 0
+      }
+     },
+     "closure": {
+      "changes": 0,
+      "no_match": 0,
+      "late_receipt": 0
      }
     },
     "background": {
@@ -2199,6 +2446,10 @@
         0,
         0
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -2229,7 +2480,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
@@ -2256,7 +2507,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       },
       "0": {
@@ -2271,6 +2522,10 @@
         0,
         0
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -2278,30 +2533,30 @@
        },
        "at_cut": {
         "correct": [
-         2,
-         2
+         0,
+         0
         ],
         "wrong": [
-         5,
-         5
+         3,
+         3
         ],
         "ambiguous": [
          0,
          0
         ],
         "expired": [
-         0,
-         0
+         4,
+         4
         ],
         "nothing": [
          0,
          0
         ],
         "stale": [
-         3,
-         3
+         2,
+         2
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
@@ -2328,7 +2583,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       }
      },
@@ -2345,6 +2600,10 @@
         3,
         3
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -2352,8 +2611,8 @@
        },
        "at_cut": {
         "correct": [
-         6,
-         6
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -2364,8 +2623,8 @@
          0
         ],
         "expired": [
-         0,
-         0
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2375,12 +2634,12 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
-         5,
-         5
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -2391,8 +2650,8 @@
          0
         ],
         "expired": [
-         1,
-         1
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2402,7 +2661,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       }
      },
@@ -2419,6 +2678,10 @@
         0,
         0
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -2426,30 +2689,30 @@
        },
        "at_cut": {
         "correct": [
-         2,
-         2
+         0,
+         0
         ],
         "wrong": [
-         5,
-         5
+         3,
+         3
         ],
         "ambiguous": [
          0,
          0
         ],
         "expired": [
-         0,
-         0
+         4,
+         4
         ],
         "nothing": [
          0,
          0
         ],
         "stale": [
-         3,
-         3
+         2,
+         2
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
@@ -2476,7 +2739,7 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       },
       "tail": {
@@ -2491,6 +2754,10 @@
         3,
         3
        ],
+       "after_newer": [
+        0,
+        0
+       ],
        "undelivered": {
         "no_receipt": 0,
         "receipt_mismatch": 0,
@@ -2498,8 +2765,8 @@
        },
        "at_cut": {
         "correct": [
-         6,
-         6
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -2510,8 +2777,8 @@
          0
         ],
         "expired": [
-         0,
-         0
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2521,12 +2788,12 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        },
        "at_deadline": {
         "correct": [
-         5,
-         5
+         3,
+         3
         ],
         "wrong": [
          0,
@@ -2537,8 +2804,8 @@
          0
         ],
         "expired": [
-         1,
-         1
+         3,
+         3
         ],
         "nothing": [
          0,
@@ -2548,9 +2815,26 @@
          0,
          0
         ],
-        "order_differs": 0
+        "uncertain": 0
        }
       }
+     },
+     "transitions": {
+      "2": {
+       "changes": 2,
+       "no_match": 0,
+       "late_receipt": 0
+      },
+      "0": {
+       "changes": 2,
+       "no_match": 0,
+       "late_receipt": 0
+      }
+     },
+     "closure": {
+      "changes": 0,
+      "no_match": 0,
+      "late_receipt": 0
      }
     }
    }

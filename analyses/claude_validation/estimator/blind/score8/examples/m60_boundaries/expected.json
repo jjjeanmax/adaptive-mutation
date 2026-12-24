@@ -1,0 +1,2709 @@
+{
+ "consumer": {
+  "version": "score8-consumer/2",
+  "expiry_ns": 250000000,
+  "windows": [
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 1,
+    "label": 2,
+    "tail": false,
+    "interval_ns": [
+     100000000,
+     500000000
+    ],
+    "after_return": false,
+    "deadline_ns": 449999999,
+    "models": {
+     "ordered": {
+      "call": 2,
+      "delivery": "clock",
+      "receipt_ns": [
+       349996000,
+       350000000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [],
+       "outcomes": [
+        "nothing"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        1
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 2,
+      "delivery": "clock",
+      "receipt_ns": [
+       349996000,
+       350000000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [],
+       "outcomes": [
+        "nothing"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        1
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 2,
+    "label": 2,
+    "tail": false,
+    "interval_ns": [
+     100000000,
+     500000000
+    ],
+    "after_return": false,
+    "deadline_ns": 499999999,
+    "models": {
+     "ordered": {
+      "call": 2,
+      "delivery": "clock",
+      "receipt_ns": [
+       499996000,
+       500000000
+      ],
+      "timely": [
+       false,
+       true
+      ],
+      "late": [
+       false,
+       true
+      ],
+      "after_end": [
+       false,
+       true
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        1
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        1,
+        2
+       ],
+       "outcomes": [
+        "correct",
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": true
+      }
+     },
+     "background": {
+      "call": 2,
+      "delivery": "clock",
+      "receipt_ns": [
+       499996000,
+       500000000
+      ],
+      "timely": [
+       false,
+       true
+      ],
+      "late": [
+       false,
+       true
+      ],
+      "after_end": [
+       false,
+       true
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        1
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        1,
+        2
+       ],
+       "outcomes": [
+        "correct",
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": true
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 3,
+    "label": 3,
+    "tail": false,
+    "interval_ns": [
+     500000000,
+     700000000
+    ],
+    "after_return": false,
+    "deadline_ns": 699999999,
+    "models": {
+     "ordered": {
+      "call": 3,
+      "delivery": "clock",
+      "receipt_ns": [
+       700000000,
+       700004000
+      ],
+      "timely": [
+       false,
+       false
+      ],
+      "late": [
+       true,
+       true
+      ],
+      "after_end": [
+       true,
+       true
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        2
+       ],
+       "outcomes": [
+        "wrong"
+       ],
+       "stale": [
+        true,
+        true
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        2
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 6,
+      "delivery": "clock",
+      "receipt_ns": [
+       700000000,
+       700004000
+      ],
+      "timely": [
+       false,
+       false
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       true,
+       true
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        2
+       ],
+       "outcomes": [
+        "wrong"
+       ],
+       "stale": [
+        true,
+        true
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        2
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 4,
+    "label": 1,
+    "tail": false,
+    "interval_ns": [
+     700000000,
+     1900000000
+    ],
+    "after_return": false,
+    "deadline_ns": 1049999999,
+    "models": {
+     "ordered": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1049996000,
+       1050000000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        3
+       ],
+       "outcomes": [
+        "wrong"
+       ],
+       "stale": [
+        true,
+        true
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        3,
+        4
+       ],
+       "outcomes": [
+        "correct",
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": true
+      }
+     },
+     "background": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1049996000,
+       1050000000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        3
+       ],
+       "outcomes": [
+        "ambiguous"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        3,
+        4
+       ],
+       "outcomes": [
+        "correct",
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": true
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 5,
+    "label": 1,
+    "tail": false,
+    "interval_ns": [
+     700000000,
+     1900000000
+    ],
+    "after_return": false,
+    "deadline_ns": 1249999999,
+    "models": {
+     "ordered": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1250000000,
+       1250004000
+      ],
+      "timely": [
+       false,
+       true
+      ],
+      "late": [
+       false,
+       true
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       true,
+       true
+      ],
+      "at_cut": {
+       "holders": [
+        3
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        6
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1250000000,
+       1250004000
+      ],
+      "timely": [
+       false,
+       true
+      ],
+      "late": [
+       false,
+       true
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       true,
+       true
+      ],
+      "at_cut": {
+       "holders": [
+        3
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        6
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 6,
+    "label": 1,
+    "tail": false,
+    "interval_ns": [
+     700000000,
+     1900000000
+    ],
+    "after_return": false,
+    "deadline_ns": 1449999999,
+    "models": {
+     "ordered": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1219998000,
+       1220002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        4
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1219998000,
+       1220002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        4
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 7,
+    "label": 1,
+    "tail": false,
+    "interval_ns": [
+     700000000,
+     1900000000
+    ],
+    "after_return": false,
+    "deadline_ns": 1649999999,
+    "models": {
+     "ordered": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1419998000,
+       1420002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        6
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1419998000,
+       1420002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        6
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 8,
+    "label": 1,
+    "tail": false,
+    "interval_ns": [
+     700000000,
+     1900000000
+    ],
+    "after_return": false,
+    "deadline_ns": 1849999999,
+    "models": {
+     "ordered": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1839998000,
+       1840002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       true,
+       true
+      ],
+      "at_cut": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        9
+       ],
+       "outcomes": [
+        "ambiguous"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 1,
+      "delivery": "clock",
+      "receipt_ns": [
+       1839998000,
+       1840002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       true,
+       true
+      ],
+      "at_cut": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        9
+       ],
+       "outcomes": [
+        "ambiguous"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 9,
+    "label": 1,
+    "tail": false,
+    "interval_ns": [
+     700000000,
+     1900000000
+    ],
+    "after_return": false,
+    "deadline_ns": 1899999999,
+    "models": {
+     "ordered": {
+      "call": 6,
+      "delivery": "clock",
+      "receipt_ns": [
+       1829998000,
+       1830002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        9
+       ],
+       "outcomes": [
+        "ambiguous"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 6,
+      "delivery": "clock",
+      "receipt_ns": [
+       1829998000,
+       1830002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        7
+       ],
+       "outcomes": [
+        "expired"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        9
+       ],
+       "outcomes": [
+        "ambiguous"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 10,
+    "label": 0,
+    "tail": false,
+    "interval_ns": [
+     1900000000,
+     2600000000
+    ],
+    "after_return": true,
+    "deadline_ns": 2249999999,
+    "models": {
+     "ordered": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2019998000,
+       2020002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        9
+       ],
+       "outcomes": [
+        "ambiguous"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        11
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2019998000,
+       2020002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        9
+       ],
+       "outcomes": [
+        "ambiguous"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        11
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 11,
+    "label": 0,
+    "tail": true,
+    "interval_ns": [
+     1900000000,
+     2600000000
+    ],
+    "after_return": true,
+    "deadline_ns": 2449999999,
+    "models": {
+     "ordered": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2219998000,
+       2220002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        10
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2219998000,
+       2220002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        10
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 12,
+    "label": 0,
+    "tail": true,
+    "interval_ns": [
+     1900000000,
+     2600000000
+    ],
+    "after_return": true,
+    "deadline_ns": 2599999999,
+    "models": {
+     "ordered": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2419998000,
+       2420002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        11
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2419998000,
+       2420002000
+      ],
+      "timely": [
+       true,
+       true
+      ],
+      "late": [
+       false,
+       false
+      ],
+      "after_end": [
+       false,
+       false
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        11
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "window": 13,
+    "label": 0,
+    "tail": true,
+    "interval_ns": [
+     1900000000,
+     2600000000
+    ],
+    "after_return": true,
+    "deadline_ns": 2599999999,
+    "models": {
+     "ordered": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2619998000,
+       2620002000
+      ],
+      "timely": [
+       false,
+       false
+      ],
+      "late": [
+       true,
+       true
+      ],
+      "after_end": [
+       true,
+       true
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     },
+     "background": {
+      "call": 0,
+      "delivery": "clock",
+      "receipt_ns": [
+       2619998000,
+       2620002000
+      ],
+      "timely": [
+       false,
+       false
+      ],
+      "late": [
+       true,
+       true
+      ],
+      "after_end": [
+       true,
+       true
+      ],
+      "after_newer": [
+       false,
+       false
+      ],
+      "at_cut": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      },
+      "at_deadline": {
+       "holders": [
+        12
+       ],
+       "outcomes": [
+        "correct"
+       ],
+       "stale": [
+        false,
+        false
+       ],
+       "uncertain": false
+      }
+     }
+    }
+   }
+  ],
+  "transitions": [
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "t_change_ns": 100000000,
+    "from": 0,
+    "to": 2,
+    "closure": false,
+    "models": {
+     "ordered": {
+      "status": "within",
+      "late_receipt": false
+     },
+     "background": {
+      "status": "within",
+      "late_receipt": false
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "t_change_ns": 500000000,
+    "from": 2,
+    "to": 3,
+    "closure": false,
+    "models": {
+     "ordered": {
+      "status": "no_match",
+      "late_receipt": true
+     },
+     "background": {
+      "status": "no_match",
+      "late_receipt": false
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "t_change_ns": 700000000,
+    "from": 3,
+    "to": 1,
+    "closure": false,
+    "models": {
+     "ordered": {
+      "status": "late",
+      "late_receipt": false
+     },
+     "background": {
+      "status": "late",
+      "late_receipt": false
+     }
+    }
+   },
+   {
+    "session": "sessb1000000",
+    "task": "taska0000000",
+    "t_change_ns": 1900000000,
+    "from": 1,
+    "to": 0,
+    "closure": true,
+    "models": {
+     "ordered": {
+      "status": "within",
+      "late_receipt": false
+     },
+     "background": {
+      "status": "within",
+      "late_receipt": false
+     }
+    }
+   }
+  ],
+  "conditions": {
+   "u1": {
+    "ordered": {
+     "cells": {
+      "2": {
+       "n": 2,
+       "timely_lower": 1,
+       "timely_upper": 2,
+       "late": [
+        0,
+        1
+       ],
+       "after_end": [
+        0,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         1,
+         1
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         1,
+         1
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         1,
+         2
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         1
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 1
+       }
+      },
+      "3": {
+       "n": 1,
+       "timely_lower": 0,
+       "timely_upper": 0,
+       "late": [
+        1,
+        1
+       ],
+       "after_end": [
+        1,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         1,
+         1
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         1,
+         1
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         1,
+         1
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      },
+      "1": {
+       "n": 6,
+       "timely_lower": 4,
+       "timely_upper": 5,
+       "late": [
+        0,
+        1
+       ],
+       "after_end": [
+        0,
+        0
+       ],
+       "after_newer": [
+        2,
+        2
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         2,
+         2
+        ],
+        "wrong": [
+         1,
+         1
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         3,
+         3
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         1,
+         1
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         3,
+         4
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         2,
+         2
+        ],
+        "expired": [
+         0,
+         1
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 1
+       }
+      },
+      "0": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "late": [
+        0,
+        0
+       ],
+       "after_end": [
+        0,
+        0
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         1,
+         1
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         1,
+         1
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      }
+     },
+     "tail": {
+      "0": {
+       "n": 3,
+       "timely_lower": 2,
+       "timely_upper": 2,
+       "late": [
+        1,
+        1
+       ],
+       "after_end": [
+        1,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      }
+     },
+     "return_q0": {
+      "non_tail": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "late": [
+        0,
+        0
+       ],
+       "after_end": [
+        0,
+        0
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         1,
+         1
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         1,
+         1
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      },
+      "tail": {
+       "n": 3,
+       "timely_lower": 2,
+       "timely_upper": 2,
+       "late": [
+        1,
+        1
+       ],
+       "after_end": [
+        1,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      }
+     },
+     "transitions": {
+      "2": {
+       "changes": 1,
+       "no_match": 0,
+       "late_receipt": 0
+      },
+      "3": {
+       "changes": 1,
+       "no_match": 1,
+       "late_receipt": 1
+      },
+      "1": {
+       "changes": 1,
+       "no_match": 0,
+       "late_receipt": 0
+      }
+     },
+     "closure": {
+      "changes": 1,
+      "no_match": 0,
+      "late_receipt": 0
+     }
+    },
+    "background": {
+     "cells": {
+      "2": {
+       "n": 2,
+       "timely_lower": 1,
+       "timely_upper": 2,
+       "late": [
+        0,
+        1
+       ],
+       "after_end": [
+        0,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         1,
+         1
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         1,
+         1
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         1,
+         2
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         1
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 1
+       }
+      },
+      "3": {
+       "n": 1,
+       "timely_lower": 0,
+       "timely_upper": 0,
+       "late": [
+        0,
+        0
+       ],
+       "after_end": [
+        1,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         1,
+         1
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         1,
+         1
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         1,
+         1
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      },
+      "1": {
+       "n": 6,
+       "timely_lower": 4,
+       "timely_upper": 5,
+       "late": [
+        0,
+        1
+       ],
+       "after_end": [
+        0,
+        0
+       ],
+       "after_newer": [
+        2,
+        2
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         2,
+         2
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         1,
+         1
+        ],
+        "expired": [
+         3,
+         3
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         3,
+         4
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         2,
+         2
+        ],
+        "expired": [
+         0,
+         1
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 1
+       }
+      },
+      "0": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "late": [
+        0,
+        0
+       ],
+       "after_end": [
+        0,
+        0
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         1,
+         1
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         1,
+         1
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      }
+     },
+     "tail": {
+      "0": {
+       "n": 3,
+       "timely_lower": 2,
+       "timely_upper": 2,
+       "late": [
+        1,
+        1
+       ],
+       "after_end": [
+        1,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      }
+     },
+     "return_q0": {
+      "non_tail": {
+       "n": 1,
+       "timely_lower": 1,
+       "timely_upper": 1,
+       "late": [
+        0,
+        0
+       ],
+       "after_end": [
+        0,
+        0
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         0,
+         0
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         1,
+         1
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         1,
+         1
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      },
+      "tail": {
+       "n": 3,
+       "timely_lower": 2,
+       "timely_upper": 2,
+       "late": [
+        1,
+        1
+       ],
+       "after_end": [
+        1,
+        1
+       ],
+       "after_newer": [
+        0,
+        0
+       ],
+       "undelivered": {
+        "no_receipt": 0,
+        "receipt_mismatch": 0,
+        "receipt_integrity": 0
+       },
+       "at_cut": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       },
+       "at_deadline": {
+        "correct": [
+         3,
+         3
+        ],
+        "wrong": [
+         0,
+         0
+        ],
+        "ambiguous": [
+         0,
+         0
+        ],
+        "expired": [
+         0,
+         0
+        ],
+        "nothing": [
+         0,
+         0
+        ],
+        "stale": [
+         0,
+         0
+        ],
+        "uncertain": 0
+       }
+      }
+     },
+     "transitions": {
+      "2": {
+       "changes": 1,
+       "no_match": 0,
+       "late_receipt": 0
+      },
+      "3": {
+       "changes": 1,
+       "no_match": 1,
+       "late_receipt": 0
+      },
+      "1": {
+       "changes": 1,
+       "no_match": 0,
+       "late_receipt": 0
+      }
+     },
+     "closure": {
+      "changes": 1,
+      "no_match": 0,
+      "late_receipt": 0
+     }
+    }
+   }
+  }
+ }
+}

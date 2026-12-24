@@ -18,6 +18,14 @@ MS = 1_000_000
 CUT = 200 * MS
 
 
+class Ns(int):
+    """A time given to the nanosecond in a spec whose other times are milliseconds (m60_exact)."""
+
+
+def ns(v):
+    return int(v) if isinstance(v, Ns) else v * MS
+
+
 def answer(q):
     if q == 6:
         return dict(possible=list(range(6)), reason='uncertain', probabilities=[.5, .5, 0., 0., 0., 0.])
@@ -42,8 +50,8 @@ def routine(tid, block, close_ms, **kw):
                 kw.pop('calls', [0] * n), **kw)
 
 
-def receipt(row, k, delay=20, gap=1000, res=1000, before=True, row_tamper=False, model_tamper=None):
-    after = k * CUT + delay * MS
+def receipt(row, k, delay=20, gap=1000, res=1000, before=True, row_tamper=False, model_tamper=None, at_ns=None):
+    after = k * CUT + delay * MS if at_ns is None else at_ns  # at_ns: receipt time to the nanosecond (message 60)
     fps = {m: sha(pack(dict(session=row['session'], task=row['task'], window=k, selection=MODELS[m],
                             answer=row['answers'][m]))) for m in MODELS}
     if model_tamper:
@@ -70,7 +78,7 @@ def build(name, tasks, batches, conditions=('u1',), topup=(1, 1, 0), limits=([1,
             for t in tasks for k in range(1, t['windows'] + 1)]
     answers = pack(dict(version='blind-decisions/1', plan_sha256=sha(plan), models=MODELS, rows=rows))
     labels = b''.join(pack(dict(session=t['session'], task=t['task'],
-                                intervals=[dict(start_ns=a * MS, stop_ns=b * MS, phase=q) for a, b, q in t['spans']]))
+                                intervals=[dict(start_ns=ns(a), stop_ns=ns(b), phase=q) for a, b, q in t['spans']]))
                       for t in tasks)
     pins, order = [], []
     for j, batch in enumerate(batches):
@@ -98,8 +106,8 @@ def build(name, tasks, batches, conditions=('u1',), topup=(1, 1, 0), limits=([1,
     changes = b''
     for t in tasks:
         for kind, rule, before, after, at, first in t['changes']:
-            row = dict(task=keys[t['id']], kind=kind, rule=rule, state_after=after, t_change_ns=at * MS,
-                       first_task_ns=None if first is None else first * MS)
+            row = dict(task=keys[t['id']], kind=kind, rule=rule, state_after=after, t_change_ns=ns(at),
+                       first_task_ns=None if first is None else ns(first))
             if before != '-':
                 row['state_before'] = before
             changes += pack(row)
@@ -348,6 +356,43 @@ def m59_missing_receipt():
                    receipts={2: [dict(model_tamper='ordered')], 3: [], 4: [dict(), dict(delay=30)],
                              5: [dict(delay=300)]})
     build('m59_missing_receipt', [a], [['a']])
+
+
+@case
+def m60_boundaries():
+    # Codex message 60: receipt exactly at the end of a phase (hi = stop: window 2; lo = stop: window 3), exactly at
+    # expiry cut + 250 ms (hi: window 4; lo: window 5), reverse order (window 8 after window 9, whose six-phase
+    # answer arrives first and stays held). No evaluation moment equals an expiry or an end of a receipt interval
+    # here: see m60_exact. Error 2000 ns: interval [after - 2000, after + 2000].
+    a = task('a', 'b1', 13, [(0, 100, 0), (100, 500, 2), (500, 700, 3), (700, 1900, 1), (1900, 2600, 0)],
+             [('open', 'И0', '-', 0, 0, None), ('change', 'И2', 0, 2, 100, 110), ('change', 'И3', 2, 3, 500, 505),
+              ('change', 'И1', 3, 1, 700, 705), ('close', 'З7', 1, 0, 1900, None)],
+             dict(ordered=[2, 2, 3, 1, 1, 1, 1, 1, 6, 0, 0, 0, 0], background=[2, 2, 6, 1, 1, 1, 1, 1, 6, 0, 0, 0, 0]),
+             role='incident',
+             receipts={1: [dict(at_ns=349_998_000)], 2: [dict(at_ns=499_998_000)], 3: [dict(at_ns=700_002_000)],
+                       4: [dict(at_ns=1_049_998_000)], 5: [dict(at_ns=1_250_002_000)], 8: [dict(delay=240)],
+                       9: [dict(delay=30)]})
+    build('m60_boundaries', [a], [['a']])
+
+
+@case
+def m60_exact():
+    # V3 review of message 60: evaluation moments that fall exactly on a boundary of the consumer rules.
+    # A: q1 ends at 1050 ms + 1 ns, so D_5 = 1050 ms exactly = expiry of window 4 (expired, exclusive);
+    # B: receipt of window 7 starts exactly at the cut of window 8 (1600): possible holder, uncertain;
+    # C: receipt of window 6 ends exactly at the cut of window 7 (1400): surely received, the only holder;
+    # D: window 8 correct and in force (1620 to 1850), the six-phase answer of window 9 arrives at 1820 in the
+    #    normal order and replaces it; E: q3 [500, 600) ends on the cut of window 3 (left label q3), answer 3 is
+    #    received at 620 after the end: no_match without the late-receipt flag (only cuts strictly inside count).
+    # Both models answer the same; error 2000 ns: interval [after - 2000, after + 2000].
+    edge = Ns(1_050_000_001)
+    a = task('a', 'b1', 13, [(0, 100, 0), (100, 500, 2), (500, 600, 3), (600, edge, 1), (edge, 1900, 4),
+                             (1900, 2600, 0)],
+             [('open', 'И0', '-', 0, 0, None), ('change', 'И2', 0, 2, 100, 110), ('change', 'И3', 2, 3, 500, 505),
+              ('change', 'И1', 3, 1, 600, 605), ('change', 'И4', 1, 4, edge, 1060), ('close', 'З7', 4, 0, 1900, None)],
+             [2, 2, 3, 1, 1, 4, 4, 4, 6, 0, 0, 0, 0], role='incident',
+             receipts={5: [dict(delay=60)], 6: [dict(at_ns=1_399_998_000)], 7: [dict(at_ns=1_600_002_000)]})
+    build('m60_exact', [a], [['a']])
 
 
 if __name__ == '__main__':
