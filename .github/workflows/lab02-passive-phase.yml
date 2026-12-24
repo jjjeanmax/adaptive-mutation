@@ -10,6 +10,8 @@ on:
       - "experiments/article2-attack-state-lab-v02/requirements*.txt"
       - "analyses/article_chain_20261221/manifest87.json"
       - "analyses/article_chain_20261221/*92.py"
+      - "analyses/article_chain_20261221/*93.py"
+      - "analyses/article_chain_20261221/diagnostic93.json"
       - "analyses/article_chain_20261221/alerts92.json"
       - "analyses/article_chain_20261221/*bari91.py"
       - "analyses/article_chain_20261221/bari91.json"
@@ -40,5 +42,5 @@ jobs:
       - name: Verify fitted models and synthetic two-task transport
         working-directory: analyses/article_chain_20261221
         run: |
-          python -B -m unittest -v test_group_check87 test_score91 test_score92 test_live92 test_bari91 test_alerts92
+          python -B -m unittest -v test_group_check87 test_score91 test_score92 test_live92 test_bari91 test_alerts92 test_diagnostic93 test_score93
           python -I -B check_passive92.py
