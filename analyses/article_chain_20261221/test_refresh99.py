@@ -6,6 +6,7 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import live99 as live
 import vote99
+import grid99
 from refresh99 import Refresh, STEP, ALL, MASK, replay
 from score99 import score, blank, passed
 from queued99 import receipt
@@ -16,6 +17,30 @@ KEY = ('session','task')
 
 
 class Selection(unittest.TestCase):
+    def test_grid_decisions_ignore_future(self):
+        log = [[3,6,6,q,prev] for q,prev in ((0,6),(3,3),(3,6),(3,6),(4,6))]
+        self.assertEqual(grid99.choose(log,1,'follow'),(3,3))
+        self.assertEqual(grid99.choose(log[:4],1,'follow'),(3,3))
+        self.assertEqual(grid99.choose(log,1,'control'),(1,3))
+        self.assertEqual(grid99.choose(log,4,'late_extra'),(4,6))
+
+    def test_grid_refuse_conflict_and_missing_current(self):
+        self.assertEqual(grid99.follow([3,5],[3,5],5),6)
+        self.assertEqual(grid99.follow([0,6,6],[6,6,0],6),0)
+        self.assertEqual(grid99.follow([4,6,6],[6,6,0],6),6)
+        self.assertEqual(grid99.follow([6,6],[6,6,6],6),6)
+        self.assertEqual(grid99.follow([3,4],[3,4,4],4),6)
+
+    def test_grid_accounting(self):
+        data = [[100,0,0,0,0]+[1_000_000,0,0,0,0,0]*3 for _ in range(477)]
+        tables = {name:grid99.group()['nominal'] for name in grid99.GRIDS}
+        grid99.replay(data,[0],[0],True,tables)
+        for g,group in tables.items():
+            for m,rows in group.items():
+                self.assertEqual(rows[0]['hit'],119)
+                self.assertEqual(rows[0]['n'],120 if g=='initial' else 119)
+                self.assertEqual(rows[0]['use_n'],119)
+
     def test_confirm_or_disagree(self):
         for result,third in [(4,4),(6,3),(6,5),(6,6)]:
             s = Refresh()
