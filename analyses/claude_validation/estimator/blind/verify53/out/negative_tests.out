@@ -1,0 +1,54 @@
+T00 example: ACCEPTED [(1, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T01 plan.models = hashes of message 53 (weights files): REJECTED ValueError: invalid blind window or plan
+T02 plan.models swapped: REJECTED ValueError: invalid blind window or plan
+T03 plan.models only ordered: REJECTED ValueError: invalid blind window or plan
+T04 plan.models upper-case hex: REJECTED ValueError: invalid blind window or plan
+T05 wrong plan pin: REJECTED ValueError: invalid blind window or plan
+T06 observation sha mismatch: REJECTED ValueError: invalid blind window or plan
+T07 received_ns = 200000000 in window 1: REJECTED ValueError: invalid blind window or plan
+T08 received_ns = 199999999 in window 1: ACCEPTED [(1, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T09 received_ns = 0, occurred 0 in window 1: ACCEPTED [(1, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T10 window2 event at 200000000: ACCEPTED [(1, {'background': ('all6', 'empty_window'), 'ordered': ('all6', 'empty_window')}), (2, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T11 window2 event at 199999999: REJECTED ValueError: invalid blind window or plan
+T12 occurred > received: REJECTED ValueError: invalid blind window or plan
+T13 occurred negative: REJECTED ValueError: invalid blind window or plan
+T14 extra field url: REJECTED ValueError: invalid blind window or plan
+T15 http without bytes: REJECTED ValueError: invalid blind window or plan
+T16 method PUT: REJECTED ValueError: invalid blind window or plan
+T17 status as string: REJECTED ValueError: invalid HTTP response
+T18 status 700: REJECTED ValueError: invalid HTTP response
+T19 bytes negative: REJECTED ValueError: invalid byte count
+T20 bytes float: REJECTED ValueError: invalid byte count
+T21 auth success int: REJECTED ValueError: unrecognized source or record
+T22 auth success bool: ACCEPTED [(1, {'background': ([0], 'supported'), 'ordered': ([0], 'supported')})]
+T23 flow with bytes: ACCEPTED [(1, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T24 http event while http flag false: REJECTED ValueError: invalid blind window or plan
+T25 http missing in window1, then 5 empty windows: ACCEPTED [(1, {'background': ('all6', 'missing_source'), 'ordered': ('all6', 'missing_source')}), (2, {'background': ('all6', 'recovering'), 'ordered': ('all6', 'recovering')}), (3, {'background': ('all6', 'recovering'), 'ordered': ('all6', 'recovering')}), (4, {'background': ('all6', 'recovering'), 'ordered': ('all6', 'recovering')}), (5, {'background': ('all6', 'empty_window'), 'ordered': ('all6', 'empty_window')}), (6, {'background': ('all6', 'empty_window'), 'ordered': ('all6', 'empty_window')})]
+T26 unordered events: REJECTED ValueError: invalid blind window or plan
+T27 equal receive times: ACCEPTED [(1, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T28 window gap 1,3: REJECTED ValueError: invalid blind window or plan
+T29 fewer windows than plan: REJECTED ValueError: invalid blind window or plan
+T30 BOM: REJECTED JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)
+T31 alias 11 chars: REJECTED ValueError: invalid blind window or plan
+T32 alias upper-case: REJECTED ValueError: invalid blind window or plan
+T33 sources missing flow: REJECTED ValueError: invalid blind window or plan
+T34 extra row field label: REJECTED ValueError: invalid blind window or plan
+T35 duplicate key: REJECTED ValueError: invalid blind window or plan
+T36 source flag as 1: REJECTED ValueError: invalid blind window or plan
+T37 occurred before window start (window 2): ACCEPTED [(1, {'background': ('all6', 'empty_window'), 'ordered': ('all6', 'empty_window')}), (2, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T38 CRLF line ending: ACCEPTED [(1, {'background': ('all6', 'uncertain'), 'ordered': ([0], 'supported')})]
+T39 empty trailing line: REJECTED JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+--- review (labels) ---
+R01 change exactly at 200000000 (1->2), 2 windows: ACCEPTED unlabelled=0 changes=1 without_opportunity=1 no_prior_cut=1 eligible=0 hits={'ordered': 0, 'background': 0} ordered_rows={1: [0, 0, 0, 0, 0, 0, 1], 2: [0, 0, 0, 0, 0, 0, 1]}
+R02 change at 150000000 (1->2), 2 windows: ACCEPTED unlabelled=0 changes=1 without_opportunity=0 no_prior_cut=1 eligible=0 hits={'ordered': 0, 'background': 0} ordered_rows={2: [0, 0, 0, 0, 0, 0, 2]}
+R03 change at 200000001 (1->2), 2 windows: ACCEPTED unlabelled=0 changes=1 without_opportunity=1 no_prior_cut=0 eligible=0 hits={'ordered': 0, 'background': 0} ordered_rows={1: [0, 0, 0, 0, 0, 0, 1], 2: [0, 0, 0, 0, 0, 0, 1]}
+R04 gap in labels: REJECTED ValueError: invalid blind window or plan
+R05 labels short of end: REJECTED ValueError: invalid blind window or plan
+R06 overlap: REJECTED ValueError: invalid blind window or plan
+R07 split same phase (merge): ACCEPTED unlabelled=0 changes=0 without_opportunity=0 no_prior_cut=0 eligible=0 hits={'ordered': 0, 'background': 0} ordered_rows={1: [0, 0, 0, 0, 0, 0, 2]}
+R08 phase 6: REJECTED ValueError: invalid blind window or plan
+R09 null between known (1,null,2): ACCEPTED unlabelled=1 changes=0 without_opportunity=0 no_prior_cut=0 eligible=0 hits={'ordered': 0, 'background': 0} ordered_rows={2: [0, 0, 0, 0, 0, 0, 1]}
+R10 change at 300 ms (0->2), 5 windows: ACCEPTED unlabelled=0 changes=1 without_opportunity=0 no_prior_cut=0 eligible=1 hits={'ordered': 0, 'background': 0} ordered_rows={0: [0, 0, 0, 0, 0, 0, 1], 2: [0, 0, 0, 0, 0, 0, 4]}
+R11 change at 900 ms (1->3), 5 windows (end): ACCEPTED unlabelled=0 changes=1 without_opportunity=1 no_prior_cut=0 eligible=0 hits={'ordered': 0, 'background': 0} ordered_rows={1: [0, 0, 0, 0, 0, 0, 4], 3: [0, 0, 0, 0, 0, 0, 1]}
+R12 change at 100 ms (0->2), no prior cut: ACCEPTED unlabelled=0 changes=1 without_opportunity=0 no_prior_cut=1 eligible=0 hits={'ordered': 0, 'background': 0} ordered_rows={2: [0, 0, 0, 0, 0, 0, 5]}
+R13 answers with two-phase set (consistent sha): REJECTED ValueError: invalid blind window or plan
