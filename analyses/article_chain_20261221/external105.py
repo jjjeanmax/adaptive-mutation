@@ -13,6 +13,8 @@ import re
 
 
 MODES = ('agree', 'sustained', 'access')
+CONTRACTS = {'external105/1': MODES,
+             'external107/1': ('agree', 'repeated', 'confirm')}
 FIRST, LAST = 4, 40_000_000
 STEP, LIMIT = 50_000_000, 250_000_000
 UNKNOWN = 6
@@ -78,11 +80,16 @@ def _uint(v):
     return v
 
 
+def artifact_version(plan, kind):
+    """All four artifacts and the report must share the sealed plan's version."""
+    return kind + plan['version'].removeprefix('external')
+
+
 def decode_plan(plan_bytes, pin):
     plan = _sealed(plan_bytes, pin)
     _fields(plan, 'version models observation_sha256 tasks')
-    require(plan['version'] == 'external105/1', 'plan version')
-    _fields(plan['models'], ' '.join(MODES))
+    require(type(plan['version']) is str and plan['version'] in CONTRACTS, 'plan version')
+    _fields(plan['models'], ' '.join(CONTRACTS[plan['version']]))
     for value in plan['models'].values():
         _hash(value)
     _hash(plan['observation_sha256'])
@@ -104,26 +111,27 @@ def _reason(q, why, mode, status, tick, request, final):
     elif q == UNKNOWN:
         require((why == 'uncertain' and request < tick)
                 or (why == 'no_followup' and final)
-                or (why == 'competing' and status == 'observed' and mode in MODES[1:]),
+                or (why == 'competing' and status == 'observed' and mode != 'agree'),
                 'unknown reason')
     else:
         require(status == why == 'observed', 'invalid singleton')
 
 
 def _predictions(plan, counts, pin, raw, sealed):
+    modes = CONTRACTS[plan['version']]
     data = _sealed(raw, sealed)
     _fields(data, 'version plan_sha256 observation_sha256 models rows')
-    require(data['version'] == 'predictions105/1' and data['plan_sha256'] == pin
+    require(data['version'] == artifact_version(plan, 'predictions') and data['plan_sha256'] == pin
             and data['models'] == plan['models']
             and data['observation_sha256'] == plan['observation_sha256'], 'prediction bindings')
-    n = sum(last - FIRST + 1 for last in counts.values()) * len(MODES)
+    n = sum(last - FIRST + 1 for last in counts.values()) * len(modes)
     require(type(data['rows']) is list and len(data['rows']) == n, 'incomplete stream')
     last_tick, states, calls = {}, {}, {}
     for row in data['rows']:
         _fields(row, 'session task mode tick final source responses')
         ids, mode, tick = _key(row), row['mode'], _uint(row['tick'])
         status, final = row['source'], row['final']
-        require(ids in counts and mode in MODES, 'unknown task or mode')
+        require(ids in counts and mode in modes, 'unknown task or mode')
         stream = (ids, mode)
         require(tick == last_tick.get(stream, FIRST - 1) + 1 and tick <= counts[ids]
                 and final is (tick == counts[ids]), 'missing, repeated or out-of-order tick')
@@ -196,10 +204,10 @@ class Reference:
         return 'absent' if row['phase'] is None else row['phase']
 
 
-def _labels(raw, reference_pin, pin, counts):
+def _labels(plan, raw, reference_pin, pin, counts):
     data = _sealed(raw, reference_pin)
     _fields(data, 'version plan_sha256 origin tasks')
-    require(data['version'] == 'labels105/1' and data['plan_sha256'] == pin
+    require(data['version'] == artifact_version(plan, 'labels') and data['plan_sha256'] == pin
             and data['origin'] in ('exercise', 'external', 'unknown')
             and type(data['tasks']) is list, 'reference header')
     tasks = {}
@@ -220,12 +228,12 @@ def _labels(raw, reference_pin, pin, counts):
     return data['origin'], tasks
 
 
-def _delivery(raw, receipt_pin, pin, sealed, calls):
+def _delivery(plan, raw, receipt_pin, pin, sealed, calls):
     data = _sealed(raw, receipt_pin)
     require(type(data) is dict)
     data.setdefault('clock', 'unverified')
     _fields(data, 'version plan_sha256 answers_sha256 clock observer_sha256 rows')
-    require(data['version'] == 'receipts105/1' and data['plan_sha256'] == pin
+    require(data['version'] == artifact_version(plan, 'receipts') and data['plan_sha256'] == pin
             and data['answers_sha256'] == sealed and type(data['rows']) is list
             and data['clock'] in ('receiver', 'replay', 'unverified'), 'receipt header')
     if data['observer_sha256'] is not None:
@@ -234,7 +242,7 @@ def _delivery(raw, receipt_pin, pin, sealed, calls):
     for item in data['rows']:
         _fields(item, 'session task mode request tick received_ns error_ns reply_sha256')
         ids, mode = _key(item), item['mode']
-        require(mode in MODES, 'receipt mode')
+        require(mode in CONTRACTS[plan['version']], 'receipt mode')
         ref = ids, mode, _uint(item['request'])
         require(ref in calls and ref not in times, 'unknown or duplicate receipt')
         row, answer = calls[ref]
@@ -243,9 +251,14 @@ def _delivery(raw, receipt_pin, pin, sealed, calls):
                 'receipt does not bind this response')
         at, err = _uint(item['received_ns']), _uint(item['error_ns'])
         require(at + err >= tick*STEP, 'receipt earlier than final input')
-        require(packets.setdefault((ids, mode, tick), (at, err)) == (at, err),
+        stamp = at, err, len(row['responses'])
+        require(packets.setdefault((ids, mode, tick), stamp) == stamp,
                 'inconsistent receipt time in one packet')
         times[ref] = max(tick*STEP, at - err), at + err
+    # Each receipt binds one distinct answer and its entire packet. A lost
+    # packet is possible, selective omission of answers in a received one isn't.
+    require(sum(size for _, _, size in packets.values()) == len(times),
+            'incomplete packet receipts')
     return data['clock'], data['observer_sha256'], times
 
 
@@ -358,22 +371,23 @@ def score(plan_bytes, pin, answers_bytes, sealed, labels_bytes, labels_pin,
           receipts_bytes, receipts_pin):
     """Only the holder opens all four artifacts. No prediction is recomputed."""
     plan, counts = decode_plan(plan_bytes, pin)
+    modes = CONTRACTS[plan['version']]
     _, calls = _predictions(plan, counts, pin, answers_bytes, sealed)
-    clock, observer, times = _delivery(receipts_bytes, receipts_pin, pin, sealed, calls)
-    origin, tasks = _labels(labels_bytes, labels_pin, pin, counts)
+    clock, observer, times = _delivery(plan, receipts_bytes, receipts_pin, pin, sealed, calls)
+    origin, tasks = _labels(plan, labels_bytes, labels_pin, pin, counts)
     summary, selections = _summary(tasks, counts, origin, clock, observer)
-    groups = {name:{mode:_metrics() for mode in MODES}
+    groups = {name:{mode:_metrics() for mode in modes}
               for name in ('all', 'routine', 'autonomous_incident')}
     for ids, last in counts.items():
         spans = tasks[ids][1]
         selected = [groups[name] for name in selections[ids]]
-        by_mode = {mode: Counter() for mode in MODES}
+        by_mode = {mode: Counter() for mode in modes}
         known = 0
         for request in range(FIRST, last+1):
             cut = request * STEP
             label = spans.at_cut(cut)
             known += int(type(label[0]) is int)
-            for mode in MODES:
+            for mode in modes:
                 ref = ids, mode, request
                 arrival = times.get(ref)
                 answer = calls[ref][1][1]
@@ -396,11 +410,11 @@ def score(plan_bytes, pin, answers_bytes, sealed, labels_bytes, labels_pin,
                 counters['tasks_with_wrong_cut'] += int(flags['wrong_cut'] > 0)
                 counters['tasks_with_wrong_receipt'] += int(flags['wrong_receipt'] > 0)
                 counters['tasks_with_any_timely_hit'] += int(flags['hit'] > 0)
-    return dict(version='diagnostic105/1', status='descriptive_only',
+    return dict(version=artifact_version(plan, 'diagnostic'), status='descriptive_only',
                 origin=origin, clock=clock, observer_record_supplied=observer is not None,
                 plan_sha256=pin, answers_sha256=sealed, labels_sha256=labels_pin,
                 receipts_sha256=receipts_pin, models=plan['models'], task_count=len(counts),
-                requests_per_mode=len(calls)//len(MODES), coverage=summary,
+                requests_per_mode=len(calls)//len(modes), coverage=summary,
                 all=groups.pop('all'), external_candidates=groups)
 
 

@@ -18,15 +18,16 @@ def interval(q, start=0, stop=600_000_000, left=0, right=0):
     return dict(start_ns=start, stop_ns=stop, start_error_ns=left, stop_error_ns=right, phase=q)
 
 
-def fixture():
+def fixture(version='105'):
     # The two jobs have the same local session and tick sequence.
     roster = [dict(session='pseudonym000', task=ch*12, last_tick=7) for ch in 'ab']
-    plan = dict(version='external105/1', models={m:fake(m) for m in ex.MODES},
+    modes = ex.CONTRACTS[f'external{version}/1']
+    plan = dict(version=f'external{version}/1', models={m:fake(m) for m in modes},
                 observation_sha256=fake('observations'), tasks=roster)
     pin = sealed(plan)[1]
-    result = dict(version='predictions105/1', models=plan['models'].copy(), plan_sha256=pin,
+    result = dict(version=f'predictions{version}/1', models=plan['models'].copy(), plan_sha256=pin,
                   observation_sha256=plan['observation_sha256'], rows=[])
-    labels = dict(version='labels105/1', origin='exercise', plan_sha256=pin, tasks=[])
+    labels = dict(version=f'labels{version}/1', origin='exercise', plan_sha256=pin, tasks=[])
     for task in roster:
         ident = dict(session=task['session'], task=task['task'])
         reg = task == roster[0]
@@ -37,7 +38,7 @@ def fixture():
                                     intervals=[interval(0 if reg else 2)]))
     for tick in range(4,8):
         for j,task in enumerate(roster):
-            for m in ex.MODES:
+            for m in modes:
                 resp = {4:[], 5:[[4,2*j,'observed'],[5,2*j,'observed']],
                         6:[[6,2*j,'observed']], 7:[[7,6,'no_followup']]}[tick]
                 result['rows'].append(dict(session=task['session'], task=task['task'], tick=tick,
@@ -52,7 +53,7 @@ def receipt(result):
             rows.append(dict(session=row['session'], task=row['task'], mode=row['mode'],
                              request=ans[0], tick=row['tick'], received_ns=row['tick']*ex.STEP,
                              error_ns=0, reply_sha256=ex.reply_digest(row, ans)))
-    return dict(version='receipts105/1', plan_sha256=result['plan_sha256'],
+    return dict(version=result['version'].replace('predictions','receipts'), plan_sha256=result['plan_sha256'],
                 answers_sha256=sealed(result)[1], observer_sha256=fake('synthetic-clock'),
                 clock='replay', rows=rows)
 
