@@ -8,6 +8,8 @@ import live100
 import choice100
 import why100
 import score100
+import fresh100
+import sensitivity100
 from phase_entry import Entry, MODES
 from test_live98 import row
 
@@ -23,6 +25,37 @@ def consume(log,mode):
 
 
 class EntryTest(unittest.TestCase):
+    def test_receipt_offsets_separate(self):
+        log = [[1,0,0,1,1] for _ in range(477)]
+        raw = [[1,2,1 if i%4==0 else -1] for i in range(477)]
+        raw[0] = [50_000_001,54_000_000,1]
+        replies,busy,clock = sensitivity100.replay(log,raw)
+        self.assertEqual(len(replies),120)
+        self.assertEqual(busy,[4_000_000])
+        self.assertEqual(clock[1],254_000_002)
+        self.assertEqual(replies[0],(0,1,250_000_001,254_000_000))
+
+    def test_reordered_and_repeated_times(self):
+        def ev(t,r):
+            return dict(occurred_s=t,received_s=r)
+        values = fresh100.latest([(.2,[ev(.18,.19)]),(.25,[ev(.10,.22)]),
+                                  (.30,[ev(.18,.28)]),(.35,[ev(.28,.31)])])
+        self.assertEqual(values,[.18,.18,.18,.28])
+        self.assertRaises(ValueError,fresh100.latest,[(.20,[ev(.12,.20)])])
+
+    def test_no_new_observation(self):
+        log = [[0,0,0,4,4]]*3
+        self.assertEqual(fresh100.select(log,[1,1,1],0,'both',(1,4)),(2,6))
+        self.assertEqual(fresh100.select(log,[1,1,2],0,'both',(1,4)),(2,4))
+        self.assertEqual(fresh100.select(log,[1,2],0,'both',(1,4)),(1,4))
+        self.assertEqual(fresh100.select(log,[1,1,1],0,'both',(0,4)),(0,4))
+
+    def test_advancing_time_for_continuation(self):
+        log = [[0,0,0,3,3]]*7
+        self.assertEqual(fresh100.select(log,[1]*7,4,'keep3',(5,3)),(5,3))
+        self.assertEqual(fresh100.select(log,[1]*4+[2],4,'keep3',(5,3)),(4,3))
+        self.assertEqual(fresh100.select(log,[1]*7,4,'repeat3',(5,3)),(4,3))
+
     def test_prefix_replay(self):
         for m in MODES:
             for h in ([],[4,3,6,0],[6,0,3,4],[4,4,0,4]):
