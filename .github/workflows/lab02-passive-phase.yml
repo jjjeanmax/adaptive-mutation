@@ -13,6 +13,7 @@ on:
       - "analyses/article_chain_20261221/*93.py"
       - "analyses/article_chain_20261221/*94.py"
       - "analyses/article_chain_20261221/*95.py"
+      - "analyses/article_chain_20261221/*96.py"
       - "analyses/article_chain_20261221/diagnostic93.json"
       - "analyses/article_chain_20261221/alerts92.json"
       - "analyses/article_chain_20261221/*bari91.py"
@@ -50,4 +51,6 @@ jobs:
           python -B -m unittest -v test_context95 test_audit95 test_score95 test_verify95 test_agreement95 test_adaptive95
           python -B -c "import measure95 as m; m.load(m.PIN)"
           python -I -B stream95.py
+          python -B -m unittest -v test_endpoint96 test_audit96 test_score96
+          python -B -c "import measure96 as m; m.setup()"
           python -I -B check_passive92.py
