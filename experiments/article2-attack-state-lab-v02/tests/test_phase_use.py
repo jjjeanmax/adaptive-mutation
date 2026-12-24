@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from phase_invocation import Invocation, DUE_NS
-from phase_use import Observation, Views, current, estimate
+from phase_use import Observation, Views, current, estimate, with_one_loss
 
 
 class TestPhaseUse(unittest.TestCase):
@@ -27,3 +27,7 @@ class TestPhaseUse(unittest.TestCase):
         wrong = packet._replace(reads=(0,)*15+(1,))
         self.assertEqual(estimate(key, 1, 1, wrong, 8).phases, (0,))
         self.assertEqual(estimate(key, 1, 1, wrong._replace(complete=False), 8), Views())
+        self.assertEqual(with_one_loss(key, 1, 1, wrong, 8), (0, 3, 5))
+        self.assertEqual(with_one_loss(key, 1, 1, packet, 8), (3,))
+        self.assertEqual(with_one_loss(key, 1, 1, wrong._replace(complete=False), 8),
+                         tuple(range(6)))

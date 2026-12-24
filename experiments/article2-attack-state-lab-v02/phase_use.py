@@ -26,6 +26,17 @@ def _key(k):
             and time_ok(k.serial) and valid(k.call))
 
 
+def _admitted(owner, width, repeats, observation, received):
+    return (_key(owner) and type(width) is int and width in (1, 4, 16)
+            and type(repeats) is int and repeats in (1, 2)
+            and type(observation) is Observation and observation.complete is True
+            and _key(observation.key) and observation.key == owner
+            and time_ok(observation.cut) and time_ok(received)
+            and observation.cut <= received < observation.cut + DUE_NS
+            and type(observation.reads) is tuple and len(observation.reads) == 16
+            and all(type(x) is int and 0 <= x <= repeats + 1 for x in observation.reads))
+
+
 def estimate(owner, width, repeats, observation, received):
     """Compare exact counts with presence alone, under identical permissions.
 
@@ -33,17 +44,9 @@ def estimate(owner, width, repeats, observation, received):
     No partial caching or silent undercounting is assumed. The caller must
     separately check that the owner is still current at the point of use.
     """
-    if not (_key(owner) and type(width) is int and width in (1, 4, 16)
-            and type(repeats) is int and repeats in (1, 2)
-            and type(observation) is Observation and observation.complete is True
-            and _key(observation.key) and observation.key == owner
-            and time_ok(observation.cut) and time_ok(received)
-            and observation.cut <= received < observation.cut + DUE_NS):
+    if not _admitted(owner, width, repeats, observation, received):
         return Views()
     counts = observation.reads
-    if not (type(counts) is tuple and len(counts) == 16
-            and all(type(x) is int and 0 <= x <= repeats + 1 for x in counts)):
-        return Views()
     base = tuple(repeats * (j == 15 if width == 1 else j < width) for j in range(16))
     exact, union = [], []
     for role, extra in ((0, 0), (3, 4), (5, 16)):
@@ -62,3 +65,40 @@ def current(views, cut, now):
             and cut <= now < cut + DUE_NS):
         return views
     return Views()
+
+
+def _loss_index():
+    """Enumerate possible wire counts, allowing at most one absent projection."""
+    columns = {1: {15}, 4: set(range(4)), 16: set(range(16))}
+    table = {}
+    for w, base in columns.items():
+        for r in (1, 2):
+            for role, extra in ((0, set()), (3, columns[4]), (5, columns[16])):
+                batches = [base] * r
+                if extra:
+                    batches.append(extra)
+                # When a projection reuses a full buffer it leaves no record
+                # of its own. A mandatory extraction can still be lost.
+                variants = [batches]
+                if extra and extra <= base:
+                    variants.append(batches[:-1])
+                for work in variants:
+                    for missing in range(-1, len(work)):
+                        counts = tuple(sum(j in part for i, part in enumerate(work)
+                                           if i != missing) for j in range(16))
+                        table.setdefault((w, r, counts), set()).add(role)
+    return {key: tuple(sorted(value)) for key, value in table.items()}
+
+
+_ONE_LOSS = _loss_index()
+
+
+def with_one_loss(owner, width, repeats, observation, received):
+    """Return all compatible roles under a hidden loss within one atomic packet.
+
+    An explicitly damaged or missing packet cannot certify this loss bound.
+    No ordering, previous decision or knowledge of the actual loss is used.
+    """
+    if not _admitted(owner, width, repeats, observation, received):
+        return ALL
+    return _ONE_LOSS.get((width, repeats, observation.reads), ALL)
