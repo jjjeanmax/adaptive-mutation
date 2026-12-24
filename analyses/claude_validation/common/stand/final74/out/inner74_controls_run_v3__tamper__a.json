@@ -1,0 +1,454 @@
+{
+ "base": {
+  "loader": "evaluate_v36.load_base",
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "substitution_s4": {
+   "count": 1,
+   "from": "        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task(k, declared[k], opens.get(k), task_recs.get(k, []), foreign_clock.get(k, []),\n                      rclocks, clocks, digests, successors, restart_explained, fnd, open_ok[k], bound,\n                      break_localised)\n            t[\"norm\"] = _norm(k, declared[k], bopen.get(k[:2]), bclose.get(k[:2]), bopen_ok.get(k[:2], False),\n                              window.get(k, []), outside.get(k, []), clocks, fnd, w_slots)\n            if v34:\n                _norm_v34(t[\"norm\"], b in v34_out[\"changed\"], v34_out[\"missing_reasons\"])\n            t = {\"control\": blocks[b][\"control\"], \"side\": side, \"key\": dict(zip(KEY, k)),\n                 \"parts_declared\": declared[k][\"parts\"], \"request_ids_declared\": declared[k][\"request_ids\"], **t}\n            tasks.append(t)\n            res[side] = t\n        ov = _overlap(b, run_id, by_block[b], coord, bopen.get((run_id, b)), bclose.get((run_id, b)), mchecks,\n                      opens, covered_rec, fnd, known, lambda c, s: rec_by_seq.get(c, {}).get(s))\n",
+   "to": "        if _F74.overlap_first:\n            ov = _overlap(b, run_id, by_block[b], coord, bopen.get((run_id, b)), bclose.get((run_id, b)), mchecks,\n                          opens, covered_rec, fnd, known, lambda c, s: rec_by_seq.get(c, {}).get(s))\n        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task(k, declared[k], opens.get(k), task_recs.get(k, []), foreign_clock.get(k, []),\n                      rclocks, clocks, digests, successors, restart_explained, fnd, open_ok[k], bound,\n                      break_localised)\n            t[\"norm\"] = _norm(k, declared[k], bopen.get(k[:2]), bclose.get(k[:2]), bopen_ok.get(k[:2], False),\n                              window.get(k, []), outside.get(k, []), clocks, fnd, w_slots)\n            if v34:\n                _norm_v34(t[\"norm\"], b in v34_out[\"changed\"], v34_out[\"missing_reasons\"])\n            t = {\"control\": blocks[b][\"control\"], \"side\": side, \"key\": dict(zip(KEY, k)),\n                 \"parts_declared\": declared[k][\"parts\"], \"request_ids_declared\": declared[k][\"request_ids\"], **t}\n            tasks.append(t)\n            res[side] = t\n        if not _F74.overlap_first:\n            ov = _overlap(b, run_id, by_block[b], coord, bopen.get((run_id, b)), bclose.get((run_id, b)), mchecks,\n                          opens, covered_rec, fnd, known, lambda c, s: rec_by_seq.get(c, {}).get(s))\n"
+  },
+  "substitutions_final73": [
+   {
+    "count": 1,
+    "from": "    fnd = Findings()\n",
+    "to": "    fnd = Findings()\n    _F73.after_findings(fnd, service_checks, registration, available)\n"
+   },
+   {
+    "count": 1,
+    "from": "    for b in sorted(blocks, key=lambda x: blocks[x][\"order\"]):\n        res = {}\n",
+    "to": "    for b in _F73.block_order(sorted(blocks, key=lambda x: blocks[x][\"order\"])):\n        res = {}\n"
+   },
+   {
+    "count": 1,
+    "from": "        for side in SIDES:\n            k = by_block[b][side]\n            t = _task(",
+    "to": "        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task("
+   }
+  ],
+  "substitutions_frozen": [
+   {
+    "count": 8,
+    "from": "== \"stand-v3.4\"",
+    "to": " in _V34_FAMILY"
+   },
+   {
+    "count": 1,
+    "from": "(\"stand-v3.3\", \"stand-v3.4\")",
+    "to": "(\"stand-v3.3\", \"stand-v3.4\", \"stand-v3.6\")"
+   },
+   {
+    "count": 1,
+    "from": "for (f, v), n in used.items():",
+    "to": "for (f, v), n in _v36_identifier_use(used, declared, journal_format).items():"
+   }
+  ]
+ },
+ "category": "stored_test_copy",
+ "checks": {
+  "pass1_of_each_fixpoint_equals_its_single_pass": true,
+  "single_tasks_then_overlap_equals_final73_old": true,
+  "variant1_identical_under_both_inner_orders": true,
+  "variant1_outcomes_identical_under_both_inner_orders": true,
+  "variant1_tasks_then_overlap_equals_final73_final": true
+ },
+ "code_reading": {
+  "answer": "_overlap of a block needs no result of _task or _norm of that block: its arguments are built before '# 4. outcomes', it never reads fnd and only adds findings; the reverse dependence is through fnd.tainted (read in the outcomes loop only by _task line 2757 and _norm line 2827; line 2356 reads it in the output after the loop; the callees _norm_v34, restart_explained, bound and break_localised neither add findings nor call known() nor read fnd.tainted); the pair (lines 2258-2274) uses both and is computed after both in either order. One substitution s4 suffices; no two-stage recount",
+  "checks": {
+   "callees_of_the_loop": {
+    "_norm_v34": {
+     "adds_findings": false,
+     "calls_known": false,
+     "lines": 31,
+     "reads_fnd_tainted": false
+    },
+    "bound": {
+     "adds_findings": false,
+     "calls_known": false,
+     "lines": 7,
+     "reads_fnd_tainted": false
+    },
+    "break_localised": {
+     "adds_findings": false,
+     "calls_known": false,
+     "lines": 21,
+     "reads_fnd_tainted": false
+    },
+    "restart_explained": {
+     "adds_findings": false,
+     "calls_known": false,
+     "lines": 4,
+     "reads_fnd_tainted": false
+    }
+   },
+   "fnd_tainted_read_in_file": [
+    2356,
+    2757,
+    2827
+   ],
+   "fnd_tainted_read_where": {
+    "2356": "output after the outcomes loop",
+    "2757": "_task",
+    "2827": "_norm"
+   },
+   "known_called_in_outcomes_loop_outside_overlap": false,
+   "norm_adds_findings": false,
+   "overlap_adds_findings": 4,
+   "overlap_arguments_assigned_in_outcomes_loop": [],
+   "overlap_reads_fnd_items": false,
+   "overlap_reads_fnd_tainted": false,
+   "overlap_reads_task_results": false,
+   "task_adds_findings": false
+  },
+  "citations": [
+   {
+    "found": true,
+    "line": 2237,
+    "text": "# 4. outcomes"
+   },
+   {
+    "found": true,
+    "line": 2198,
+    "text": "covered_rec = {}"
+   },
+   {
+    "found": true,
+    "line": 2214,
+    "text": "covered_rec[k] = r"
+   },
+   {
+    "found": true,
+    "line": 2243,
+    "text": "t = _task(k, declared[k], opens.get(k), task_recs.get(k, []), foreign_clock.get(k, []),"
+   },
+   {
+    "found": true,
+    "line": 2246,
+    "text": "t[\"norm\"] = _norm(k, declared[k], bopen.get(k[:2]), bclose.get(k[:2]), bopen_ok.get(k[:2], False),"
+   },
+   {
+    "found": true,
+    "line": 2254,
+    "text": "ov = _overlap(b, run_id, by_block[b], coord, bopen.get((run_id, b)), bclose.get((run_id, b)), mchecks,"
+   },
+   {
+    "found": true,
+    "line": 2255,
+    "text": "opens, covered_rec, fnd, known, lambda c, s: rec_by_seq.get(c, {}).get(s))"
+   },
+   {
+    "found": true,
+    "line": 2258,
+    "text": "comp = [tri[res[\"regular\"][\"outcome\"]],"
+   },
+   {
+    "found": true,
+    "line": 2274,
+    "text": "\"pair_outcome_before_integrity\": _and3(comp),"
+   },
+   {
+    "found": true,
+    "line": 2757,
+    "text": "integrity = clock not in fnd.tainted"
+   },
+   {
+    "found": true,
+    "line": 2827,
+    "text": "integrity = (mclock not in fnd.tainted) if mclock else True"
+   },
+   {
+    "found": true,
+    "line": 2889,
+    "text": "def _overlap(b, run_id, sides, coord, bo, bc, mchecks, opens, covered_rec, fnd, known=None, named=None):"
+   },
+   {
+    "found": true,
+    "line": 2901,
+    "text": "fnd.add(bo[\"clock_id\"], \"readiness\", \"readiness reply differs from the meter's block_open\", _eid(ready))"
+   },
+   {
+    "found": true,
+    "line": 2923,
+    "text": "and not known(conf[\"recipient_clock_id\"], b, \"coverage\", \"recipient deadline_covered record\", _eid(conf))):"
+   },
+   {
+    "found": true,
+    "line": 2929,
+    "text": "fnd.add(o[\"clock_id\"] if o is not None else None, \"coverage\","
+   },
+   {
+    "found": true,
+    "line": 2950,
+    "text": "fnd.add(m[\"clock_id\"], \"recomputation\", \"recorded in_window differs from the readings\", _eid(m))"
+   },
+   {
+    "found": true,
+    "line": 2958,
+    "text": "fnd.add(bc[\"clock_id\"], \"session_end\", \"session end reply differs from block_close\", _eid(end))"
+   }
+  ],
+  "citations_found": true,
+  "overlap_needs_task_results": false,
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "two_stage_recount_needed": false
+ },
+ "construction": null,
+ "counts": {
+  "single": {
+   "overlap_first": {
+    "definite": 11,
+    "tasks": 14,
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   },
+   "tasks_then_overlap": {
+    "definite": 11,
+    "tasks": 14,
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   }
+  },
+  "variant1": {
+   "overlap_first": {
+    "definite": 11,
+    "passes": 2,
+    "tasks": 14,
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   },
+   "tasks_then_overlap": {
+    "definite": 11,
+    "passes": 2,
+    "tasks": 14,
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   }
+  }
+ },
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "final73_program_sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac",
+ "format": "inner74-run",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "inner_orders": {
+  "overlap_first": "_overlap of the block before its side loop (substitution s4), everything else unchanged",
+  "tasks_then_overlap": "the base as frozen: both tasks of a block (and their norms), then _overlap"
+ },
+ "overlap_first_single_against_variant1": {
+  "credited_gained": [],
+  "credited_lost": [],
+  "failures_gained": [],
+  "failures_lost": [],
+  "identical": true,
+  "outcomes_identical": true,
+  "pairs": {},
+  "prefix_fields": [],
+  "prefix_rows": [],
+  "tasks": {}
+ },
+ "prefix74_program_sha256": "5319175719f5988c63571f45c7c7d62864914433eff8dd83f31933b40dae465c",
+ "program": {
+  "name": "inner74.py",
+  "sha256": "0947b11e746dde3215ddcd8963aa9a9e167341702f5db6a8d4a19fe97403e206"
+ },
+ "run": "controls_run_v3/tamper/a",
+ "run_kind": "v3x",
+ "single_pass": {
+  "detail": {
+   "blocks": [],
+   "failures_equal": true,
+   "failures_gained": [],
+   "failures_lost": [],
+   "identical": true,
+   "outcomes_identical": true,
+   "pair_components": [],
+   "prefix": [],
+   "refused_equal": true,
+   "tainted_equal": true,
+   "tasks": []
+  },
+  "overlap_first_against_tasks_then_overlap": {
+   "credited_gained": [],
+   "credited_lost": [],
+   "failures_gained": [],
+   "failures_lost": [],
+   "identical": true,
+   "outcomes_identical": true,
+   "pairs": {},
+   "prefix_fields": [],
+   "prefix_rows": [],
+   "tasks": {}
+  }
+ },
+ "supplement_traversal_orders_overlap_first": {
+  "note": "kept apart from the comparison of the inner orders: the overlap-first single pass under the five traversal orders of final73, against the overlap-first single pass in the identity order",
+  "order_dependent": false,
+  "orders": {
+   "blocks_reversed": {
+    "blocks_differing": [],
+    "definite": 11,
+    "identical_to_identity": true,
+    "rule": "blocks in reverse declared order",
+    "tasks": 14,
+    "tasks_differing": [],
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   },
+   "blocks_rotated": {
+    "blocks_differing": [],
+    "definite": 11,
+    "identical_to_identity": true,
+    "rule": "fixed rotation: blocks in declared order from the second, the first block last",
+    "tasks": 14,
+    "tasks_differing": [],
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   },
+   "both_reversed": {
+    "blocks_differing": [],
+    "definite": 11,
+    "identical_to_identity": true,
+    "rule": "blocks in reverse declared order and sides (additional, regular)",
+    "tasks": 14,
+    "tasks_differing": [],
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   },
+   "identity": {
+    "blocks_differing": [],
+    "definite": 11,
+    "identical_to_identity": true,
+    "rule": "blocks by declared order, sides (regular, additional)",
+    "tasks": 14,
+    "tasks_differing": [],
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   },
+   "sides_reversed": {
+    "blocks_differing": [],
+    "definite": 11,
+    "identical_to_identity": true,
+    "rule": "sides (additional, regular)",
+    "tasks": 14,
+    "tasks_differing": [],
+    "unknown": 3,
+    "unknown_by_reason": {
+     "negative_conditions_not_met": 2,
+     "unexplained_successor": 1
+    }
+   }
+  }
+ },
+ "variant1": {
+  "overlap_first_against_tasks_then_overlap": {
+   "credited_gained": [],
+   "credited_lost": [],
+   "failures_gained": [],
+   "failures_lost": [],
+   "identical": true,
+   "outcomes_identical": true,
+   "pairs": {},
+   "prefix_fields": [],
+   "prefix_rows": [],
+   "tasks": {}
+  },
+  "passes": {
+   "overlap_first": [
+    {
+     "pass": 1,
+     "pretaint": {},
+     "tainted": {
+      "service/archive": [
+       "meter-e6801087796d"
+      ],
+      "service/block": [
+       "meter-e6801087796d"
+      ]
+     }
+    },
+    {
+     "pass": 2,
+     "pretaint": {
+      "service/archive": [
+       "meter-e6801087796d"
+      ],
+      "service/block": [
+       "meter-e6801087796d"
+      ]
+     },
+     "tainted": {
+      "service/archive": [
+       "meter-e6801087796d"
+      ],
+      "service/block": [
+       "meter-e6801087796d"
+      ]
+     }
+    }
+   ],
+   "tasks_then_overlap": [
+    {
+     "pass": 1,
+     "pretaint": {},
+     "tainted": {
+      "service/archive": [
+       "meter-e6801087796d"
+      ],
+      "service/block": [
+       "meter-e6801087796d"
+      ]
+     }
+    },
+    {
+     "pass": 2,
+     "pretaint": {
+      "service/archive": [
+       "meter-e6801087796d"
+      ],
+      "service/block": [
+       "meter-e6801087796d"
+      ]
+     },
+     "tainted": {
+      "service/archive": [
+       "meter-e6801087796d"
+      ],
+      "service/block": [
+       "meter-e6801087796d"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

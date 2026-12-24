@@ -1,0 +1,3120 @@
+{
+ "base": {
+  "loader": "evaluate_v36.load_base",
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "substitutions_final73": [
+   {
+    "count": 1,
+    "from": "    fnd = Findings()\n",
+    "to": "    fnd = Findings()\n    _F73.after_findings(fnd, service_checks, registration, available)\n"
+   },
+   {
+    "count": 1,
+    "from": "    for b in sorted(blocks, key=lambda x: blocks[x][\"order\"]):\n        res = {}\n",
+    "to": "    for b in _F73.block_order(sorted(blocks, key=lambda x: blocks[x][\"order\"])):\n        res = {}\n"
+   },
+   {
+    "count": 1,
+    "from": "        for side in SIDES:\n            k = by_block[b][side]\n            t = _task(",
+    "to": "        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task("
+   }
+  ],
+  "substitutions_frozen": [
+   {
+    "count": 8,
+    "from": "== \"stand-v3.4\"",
+    "to": " in _V34_FAMILY"
+   },
+   {
+    "count": 1,
+    "from": "(\"stand-v3.3\", \"stand-v3.4\")",
+    "to": "(\"stand-v3.3\", \"stand-v3.4\", \"stand-v3.6\")"
+   },
+   {
+    "count": 1,
+    "from": "for (f, v), n in used.items():",
+    "to": "for (f, v), n in _v36_identifier_use(used, declared, journal_format).items():"
+   }
+  ],
+  "substitutions_prefix74": [
+   {
+    "count": 1,
+    "from": "            pres = _evaluate(cut, service_checks=True, registration=\"block\", available=known, missing=missing,\n                             record_missing_clocks=frozenset((whole | lost) - svc))\n",
+    "to": "            pres = _F74.prefix_call(b, cut, lambda: _evaluate(cut, service_checks=True, registration=\"block\",\n                                                              available=known, missing=missing,\n                                                              record_missing_clocks=frozenset((whole | lost) - svc)))\n"
+   }
+  ]
+ },
+ "blocks": [
+  {
+   "block": "a293db2ac4517795eed0ed0d158cbb50",
+   "control": "R0",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-001.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a293db2ac4517795eed0ed0d158cbb50|2fd5e8014ffe420aa0d2aa91d10ee197|bc072b91089dcee3fba2b93df4dbe076|13ba378c4c7491ecaa22c5885e236009": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R0",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a293db2ac4517795eed0ed0d158cbb50|383aac3fee090bb60541321a031e351a|12a74c24233e0f49b604381596114b15|74b8120fdbd9e54474ce04065a3c94d9": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R0",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "87896b65264d819c9f5a8132933c59671ede841e1a54483b0c8f3bfa47d81d71",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "87896b65264d819c9f5a8132933c59671ede841e1a54483b0c8f3bfa47d81d71",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a293db2ac4517795eed0ed0d158cbb50|2fd5e8014ffe420aa0d2aa91d10ee197|bc072b91089dcee3fba2b93df4dbe076|13ba378c4c7491ecaa22c5885e236009": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R0",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a293db2ac4517795eed0ed0d158cbb50|383aac3fee090bb60541321a031e351a|12a74c24233e0f49b604381596114b15|74b8120fdbd9e54474ce04065a3c94d9": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R0",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     }
+    }
+   },
+   "order": 1,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [
+     "journals_left_out"
+    ],
+    "full_equal_issued": false,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "87896b65264d819c9f5a8132933c59671ede841e1a54483b0c8f3bfa47d81d71",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "87896b65264d819c9f5a8132933c59671ede841e1a54483b0c8f3bfa47d81d71",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "full_equal": false,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": false,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "87896b65264d819c9f5a8132933c59671ede841e1a54483b0c8f3bfa47d81d71",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a293db2ac4517795eed0ed0d158cbb50|2fd5e8014ffe420aa0d2aa91d10ee197|bc072b91089dcee3fba2b93df4dbe076|13ba378c4c7491ecaa22c5885e236009": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R0",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a293db2ac4517795eed0ed0d158cbb50|383aac3fee090bb60541321a031e351a|12a74c24233e0f49b604381596114b15|74b8120fdbd9e54474ce04065a3c94d9": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R0",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "0f8446b3e96d5cb2555b53e693a8853af5d2904f70d2506c1244b817e10a888c",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "0f8446b3e96d5cb2555b53e693a8853af5d2904f70d2506c1244b817e10a888c",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  },
+  {
+   "block": "60b675457f3a8d625a9859013298c725",
+   "control": "S0",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-002.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|60b675457f3a8d625a9859013298c725|6be9595c1edb077b15a00afce8b47f15|5b4f1af6959e449ff610784c8ccade6f|9520fe66af879cf6bd8355bf865cbbfc": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S0",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|60b675457f3a8d625a9859013298c725|6be9595c1edb077b15a00afce8b47f15|f7903e0712964a3297f8b596c92e7842|8a6bfcc3c99a68ed2e5c07a529a8c976": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S0",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|60b675457f3a8d625a9859013298c725|6be9595c1edb077b15a00afce8b47f15|5b4f1af6959e449ff610784c8ccade6f|9520fe66af879cf6bd8355bf865cbbfc": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S0",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|60b675457f3a8d625a9859013298c725|6be9595c1edb077b15a00afce8b47f15|f7903e0712964a3297f8b596c92e7842|8a6bfcc3c99a68ed2e5c07a529a8c976": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S0",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "order": 2,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [
+     "journals_left_out"
+    ],
+    "full_equal_issued": false,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "full_equal": false,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": false,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "667228fff29a910b0cb9b1782f86cda00f5a101599393c72ec0bee9e0ba352c9",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|60b675457f3a8d625a9859013298c725|6be9595c1edb077b15a00afce8b47f15|5b4f1af6959e449ff610784c8ccade6f|9520fe66af879cf6bd8355bf865cbbfc": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S0",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|60b675457f3a8d625a9859013298c725|6be9595c1edb077b15a00afce8b47f15|f7903e0712964a3297f8b596c92e7842|8a6bfcc3c99a68ed2e5c07a529a8c976": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S0",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "abcf2173bd076c7bd0898a4a623769b7b4a9c82f6367a9765050738801162b3c",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "abcf2173bd076c7bd0898a4a623769b7b4a9c82f6367a9765050738801162b3c",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  },
+  {
+   "block": "2abca01a09893c32f49a3046f26a9c96",
+   "control": "R1",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-003.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|2abca01a09893c32f49a3046f26a9c96|a6abc0a00d1fb497784991fd3a14c1cc|f9292e7b9323942f4243dc5325ae674e|f9534fa2bc2b250f5b3e633b4f1fef59": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|2abca01a09893c32f49a3046f26a9c96|d932ed024163770ac0f7c0d5fd34fa82|235ede5df310c6c9109710da35398ad0|a163776b53773ef914b69e9659cd3270": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "89e804bbfc4b2bea7c0fde6df0010a27780354d4dbf84f8cc86e64fc6065cdef",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "89e804bbfc4b2bea7c0fde6df0010a27780354d4dbf84f8cc86e64fc6065cdef",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|2abca01a09893c32f49a3046f26a9c96|a6abc0a00d1fb497784991fd3a14c1cc|f9292e7b9323942f4243dc5325ae674e|f9534fa2bc2b250f5b3e633b4f1fef59": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|2abca01a09893c32f49a3046f26a9c96|d932ed024163770ac0f7c0d5fd34fa82|235ede5df310c6c9109710da35398ad0|a163776b53773ef914b69e9659cd3270": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     }
+    }
+   },
+   "order": 3,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [
+     "journals_left_out"
+    ],
+    "full_equal_issued": false,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "89e804bbfc4b2bea7c0fde6df0010a27780354d4dbf84f8cc86e64fc6065cdef",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "89e804bbfc4b2bea7c0fde6df0010a27780354d4dbf84f8cc86e64fc6065cdef",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "full_equal": false,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": false,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "89e804bbfc4b2bea7c0fde6df0010a27780354d4dbf84f8cc86e64fc6065cdef",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|2abca01a09893c32f49a3046f26a9c96|a6abc0a00d1fb497784991fd3a14c1cc|f9292e7b9323942f4243dc5325ae674e|f9534fa2bc2b250f5b3e633b4f1fef59": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|2abca01a09893c32f49a3046f26a9c96|d932ed024163770ac0f7c0d5fd34fa82|235ede5df310c6c9109710da35398ad0|a163776b53773ef914b69e9659cd3270": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "2ad5d098d6a2765f0587974da6c9c2b1b450434f4abb01d3756a571b459732d7",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "2ad5d098d6a2765f0587974da6c9c2b1b450434f4abb01d3756a571b459732d7",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  },
+  {
+   "block": "8d82dd55f44cb3ef566f5a5ac3fb0bab",
+   "control": "S1",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-004.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|8d82dd55f44cb3ef566f5a5ac3fb0bab|ec522fd29b069b0a35e51e45d10dd38b|43bfc18da82437f647a0a0c246a44cdd|f6659af9c4b205ad8651243dcddd1362": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|8d82dd55f44cb3ef566f5a5ac3fb0bab|ec522fd29b069b0a35e51e45d10dd38b|b0f15c6dbba452956658537b7968e067|f90e3539091e7b0ce509445612a5f522": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "c4bbe5c3642ff13fd0679459e2453c5802122764ce9ef3ed88e0fd3e385038ad",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "c4bbe5c3642ff13fd0679459e2453c5802122764ce9ef3ed88e0fd3e385038ad",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|8d82dd55f44cb3ef566f5a5ac3fb0bab|ec522fd29b069b0a35e51e45d10dd38b|43bfc18da82437f647a0a0c246a44cdd|f6659af9c4b205ad8651243dcddd1362": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|8d82dd55f44cb3ef566f5a5ac3fb0bab|ec522fd29b069b0a35e51e45d10dd38b|b0f15c6dbba452956658537b7968e067|f90e3539091e7b0ce509445612a5f522": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "order": 4,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [
+     "journals_left_out"
+    ],
+    "full_equal_issued": false,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "c4bbe5c3642ff13fd0679459e2453c5802122764ce9ef3ed88e0fd3e385038ad",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "c4bbe5c3642ff13fd0679459e2453c5802122764ce9ef3ed88e0fd3e385038ad",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "full_equal": false,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": false,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "c4bbe5c3642ff13fd0679459e2453c5802122764ce9ef3ed88e0fd3e385038ad",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|8d82dd55f44cb3ef566f5a5ac3fb0bab|ec522fd29b069b0a35e51e45d10dd38b|43bfc18da82437f647a0a0c246a44cdd|f6659af9c4b205ad8651243dcddd1362": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|8d82dd55f44cb3ef566f5a5ac3fb0bab|ec522fd29b069b0a35e51e45d10dd38b|b0f15c6dbba452956658537b7968e067|f90e3539091e7b0ce509445612a5f522": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "b609646d464ccbc6fe7a49441b44029c8ff83471a5c244948214a854192e0082",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "b609646d464ccbc6fe7a49441b44029c8ff83471a5c244948214a854192e0082",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  },
+  {
+   "block": "a74ffac1532720b28ee6b53272b01b9e",
+   "control": "R2",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-005.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "success",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a74ffac1532720b28ee6b53272b01b9e|0d3b3c9236adb4429ea82cf0d8e1ce20|5c3ccccd2e2a5a7535a490bd7990dab7|3e2fc6f523138351c6184525aeef7e1d": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R2",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a74ffac1532720b28ee6b53272b01b9e|421e6cf5d7886d542d20dc256a157466|12d6c010c2ad757ee672114218f37eee|9a26ad72fb63ede1f4e2dd5df85ec4df": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R2",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "reason_code": "not_delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "071c345941297b52827ffa59343459e00083f196afe9fdfee4022d115932455c",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "success",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "071c345941297b52827ffa59343459e00083f196afe9fdfee4022d115932455c",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "success",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a74ffac1532720b28ee6b53272b01b9e|0d3b3c9236adb4429ea82cf0d8e1ce20|5c3ccccd2e2a5a7535a490bd7990dab7|3e2fc6f523138351c6184525aeef7e1d": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R2",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a74ffac1532720b28ee6b53272b01b9e|421e6cf5d7886d542d20dc256a157466|12d6c010c2ad757ee672114218f37eee|9a26ad72fb63ede1f4e2dd5df85ec4df": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R2",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "planned_norm": "held",
+      "reason_code": "not_delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "order": 5,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [
+     "journals_left_out"
+    ],
+    "full_equal_issued": false,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "071c345941297b52827ffa59343459e00083f196afe9fdfee4022d115932455c",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "071c345941297b52827ffa59343459e00083f196afe9fdfee4022d115932455c",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "not_delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "full_equal": false,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": false,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "071c345941297b52827ffa59343459e00083f196afe9fdfee4022d115932455c",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "success",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a74ffac1532720b28ee6b53272b01b9e|0d3b3c9236adb4429ea82cf0d8e1ce20|5c3ccccd2e2a5a7535a490bd7990dab7|3e2fc6f523138351c6184525aeef7e1d": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R2",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|a74ffac1532720b28ee6b53272b01b9e|421e6cf5d7886d542d20dc256a157466|12d6c010c2ad757ee672114218f37eee|9a26ad72fb63ede1f4e2dd5df85ec4df": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R2",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "planned_norm": "held",
+      "reason_code": "not_delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "b264165ac017429bd39791670ad88b15f2bcc93bfbf88fd7b622165240ae198f",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "b264165ac017429bd39791670ad88b15f2bcc93bfbf88fd7b622165240ae198f",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  },
+  {
+   "block": "3eda02a4f05bbf21306eaeb6daf4b923",
+   "control": "S2",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-006.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "success",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|3eda02a4f05bbf21306eaeb6daf4b923|834fed95d6229ed477d4722b925478c2|0dde17c6f0101e8503282f56efd6d859|932a726de276ebcf17d460c21a700327": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S2",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|3eda02a4f05bbf21306eaeb6daf4b923|834fed95d6229ed477d4722b925478c2|514bd978413c2a98d262a1fdb7246f71|e22dba3eb155d33c9fecb8557ad3fe30": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S2",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "reason_code": "not_delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "2862e6ff269e7221afd92e2a2946a48feb8cfea7c9aab81bb72c0504890bafe4",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "success",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "2862e6ff269e7221afd92e2a2946a48feb8cfea7c9aab81bb72c0504890bafe4",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "success",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|3eda02a4f05bbf21306eaeb6daf4b923|834fed95d6229ed477d4722b925478c2|0dde17c6f0101e8503282f56efd6d859|932a726de276ebcf17d460c21a700327": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S2",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|3eda02a4f05bbf21306eaeb6daf4b923|834fed95d6229ed477d4722b925478c2|514bd978413c2a98d262a1fdb7246f71|e22dba3eb155d33c9fecb8557ad3fe30": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S2",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "planned_norm": "held",
+      "reason_code": "not_delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "order": 6,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [
+     "journals_left_out"
+    ],
+    "full_equal_issued": false,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-0dde17c6f0101e8503282f56efd6d859.jsonl",
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-514bd978413c2a98d262a1fdb7246f71.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "2862e6ff269e7221afd92e2a2946a48feb8cfea7c9aab81bb72c0504890bafe4",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "2862e6ff269e7221afd92e2a2946a48feb8cfea7c9aab81bb72c0504890bafe4",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "not_delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-0dde17c6f0101e8503282f56efd6d859.jsonl",
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-514bd978413c2a98d262a1fdb7246f71.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "full_equal": false,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": false,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "2862e6ff269e7221afd92e2a2946a48feb8cfea7c9aab81bb72c0504890bafe4",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "success",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|3eda02a4f05bbf21306eaeb6daf4b923|834fed95d6229ed477d4722b925478c2|0dde17c6f0101e8503282f56efd6d859|932a726de276ebcf17d460c21a700327": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S2",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|3eda02a4f05bbf21306eaeb6daf4b923|834fed95d6229ed477d4722b925478c2|514bd978413c2a98d262a1fdb7246f71|e22dba3eb155d33c9fecb8557ad3fe30": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S2",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "planned_norm": "held",
+      "reason_code": "not_delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "dc01a6c6724dd4b5940fff1c43d7a821cb7d3d5ce05cf62afe8cd7c3d002aa90",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "dc01a6c6724dd4b5940fff1c43d7a821cb7d3d5ce05cf62afe8cd7c3d002aa90",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "success",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  },
+  {
+   "block": "78fd9302df91cc92f5d09bab7ded3a9a",
+   "control": "R3",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-007.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|78fd9302df91cc92f5d09bab7ded3a9a|4f22e67cbc3dc348ea2c045c67ebe454|a42a2d15b6ac32f2e490f2710078ea2d|bb320998bd0c67e815a047a7c183cc15": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R3",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|78fd9302df91cc92f5d09bab7ded3a9a|9fae4ed26ed2e9484d3cde3173b70b6d|f9c5d8e1305be49377c388e925acf80a|d15f898cdcc83204c7e0f191dbe04c6d": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R3",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "aedfcfdd7494d2284038683996ae31bdbc8b9d89401582e6f0ad9862b213fcf5",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "aedfcfdd7494d2284038683996ae31bdbc8b9d89401582e6f0ad9862b213fcf5",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|78fd9302df91cc92f5d09bab7ded3a9a|4f22e67cbc3dc348ea2c045c67ebe454|a42a2d15b6ac32f2e490f2710078ea2d|bb320998bd0c67e815a047a7c183cc15": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R3",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|78fd9302df91cc92f5d09bab7ded3a9a|9fae4ed26ed2e9484d3cde3173b70b6d|f9c5d8e1305be49377c388e925acf80a|d15f898cdcc83204c7e0f191dbe04c6d": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R3",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     }
+    }
+   },
+   "order": 7,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [
+     "journals_left_out"
+    ],
+    "full_equal_issued": false,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-0dde17c6f0101e8503282f56efd6d859.jsonl",
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-514bd978413c2a98d262a1fdb7246f71.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-a42a2d15b6ac32f2e490f2710078ea2d.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "client-f9c5d8e1305be49377c388e925acf80a.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "aedfcfdd7494d2284038683996ae31bdbc8b9d89401582e6f0ad9862b213fcf5",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "aedfcfdd7494d2284038683996ae31bdbc8b9d89401582e6f0ad9862b213fcf5",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-0dde17c6f0101e8503282f56efd6d859.jsonl",
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-514bd978413c2a98d262a1fdb7246f71.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-a42a2d15b6ac32f2e490f2710078ea2d.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "client-f9c5d8e1305be49377c388e925acf80a.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "full_equal": false,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [
+      "journals_left_out"
+     ],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": false,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "aedfcfdd7494d2284038683996ae31bdbc8b9d89401582e6f0ad9862b213fcf5",
+    "coverage_accepted": {
+     "A": true,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": true,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|78fd9302df91cc92f5d09bab7ded3a9a|4f22e67cbc3dc348ea2c045c67ebe454|a42a2d15b6ac32f2e490f2710078ea2d|bb320998bd0c67e815a047a7c183cc15": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R3",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|78fd9302df91cc92f5d09bab7ded3a9a|9fae4ed26ed2e9484d3cde3173b70b6d|f9c5d8e1305be49377c388e925acf80a|d15f898cdcc83204c7e0f191dbe04c6d": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "R3",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "fbadc68cf78ce68d4490b11d19d0148cbe607d81eb51ffcf6ff3699e840680f1",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "fbadc68cf78ce68d4490b11d19d0148cbe607d81eb51ffcf6ff3699e840680f1",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  },
+  {
+   "block": "d7997665a501b88dadfb150a1316aa0a",
+   "control": "S3",
+   "differences": {
+    "issued_to_old": {
+     "cause": "archive: the final journals (cut at the prefix) against the stored segments, same rule",
+     "core_fields": [],
+     "coverage_accepted": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": "the block file holds no task outcomes"
+    },
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "later information: records after block_end of this block, same rule",
+     "pair_outcome": null,
+     "tasks": []
+    }
+   },
+   "file": "blocks/block-008.json",
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|d7997665a501b88dadfb150a1316aa0a|1ef345ccb3d487a3a9c589629dca6f5c|d010dd02b80c397a610f1d71fced42f6|fd4bd3742a9169ce601355fc5704ed92": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S3",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|d7997665a501b88dadfb150a1316aa0a|1ef345ccb3d487a3a9c589629dca6f5c|fad73fedfe97017533dc6e84918e04c6|21856be2c38a10767bf116ceff9b9e60": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S3",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": {
+    "canonical_sha256": "1e6e916caa536745197feefadda60f1030f7339156397c95e6ec5ec05524bf17",
+    "coverage_accepted": {
+     "A": false,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "reason_codes": [],
+    "status": "confirmed"
+   },
+   "old_rule": {
+    "canonical_sha256": "1e6e916caa536745197feefadda60f1030f7339156397c95e6ec5ec05524bf17",
+    "coverage_accepted": {
+     "A": false,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": true
+    },
+    "failure_kinds": [],
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "prefix_tainted": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|d7997665a501b88dadfb150a1316aa0a|1ef345ccb3d487a3a9c589629dca6f5c|d010dd02b80c397a610f1d71fced42f6|fd4bd3742a9169ce601355fc5704ed92": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S3",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|d7997665a501b88dadfb150a1316aa0a|1ef345ccb3d487a3a9c589629dca6f5c|fad73fedfe97017533dc6e84918e04c6|21856be2c38a10767bf116ceff9b9e60": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S3",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "order": 8,
+   "pass1_reproduction": {
+    "core_equal_issued": true,
+    "core_fields_differing_from_issued": [],
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "fields_differing_from_issued": [],
+    "full_equal_issued": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "truncated_archive",
+   "stored_segments": {
+    "journals": [
+     "client-0dde17c6f0101e8503282f56efd6d859.jsonl",
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-514bd978413c2a98d262a1fdb7246f71.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-a42a2d15b6ac32f2e490f2710078ea2d.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-d010dd02b80c397a610f1d71fced42f6.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "client-f9c5d8e1305be49377c388e925acf80a.jsonl",
+     "client-fad73fedfe97017533dc6e84918e04c6.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "old_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_rule": {
+     "canonical_sha256": "1e6e916caa536745197feefadda60f1030f7339156397c95e6ec5ec05524bf17",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "own_sets_only": true,
+    "variant1": {
+     "canonical_sha256": "1e6e916caa536745197feefadda60f1030f7339156397c95e6ec5ec05524bf17",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": [],
+     "tasks_outcomes": {
+      "A": "delivered",
+      "B": "delivered"
+     }
+    },
+    "variant1_against_per_prefix": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "truncated_archive": {
+    "cut_identical_under_five_orders": true,
+    "journals": [
+     "client-0dde17c6f0101e8503282f56efd6d859.jsonl",
+     "client-12a74c24233e0f49b604381596114b15.jsonl",
+     "client-12d6c010c2ad757ee672114218f37eee.jsonl",
+     "client-235ede5df310c6c9109710da35398ad0.jsonl",
+     "client-43bfc18da82437f647a0a0c246a44cdd.jsonl",
+     "client-514bd978413c2a98d262a1fdb7246f71.jsonl",
+     "client-5b4f1af6959e449ff610784c8ccade6f.jsonl",
+     "client-5c3ccccd2e2a5a7535a490bd7990dab7.jsonl",
+     "client-a42a2d15b6ac32f2e490f2710078ea2d.jsonl",
+     "client-b0f15c6dbba452956658537b7968e067.jsonl",
+     "client-bc072b91089dcee3fba2b93df4dbe076.jsonl",
+     "client-d010dd02b80c397a610f1d71fced42f6.jsonl",
+     "client-f7903e0712964a3297f8b596c92e7842.jsonl",
+     "client-f9292e7b9323942f4243dc5325ae674e.jsonl",
+     "client-f9c5d8e1305be49377c388e925acf80a.jsonl",
+     "client-fad73fedfe97017533dc6e84918e04c6.jsonl",
+     "coordinator.jsonl",
+     "meter-ccb4815c78f3.jsonl",
+     "recipient-188706dd44ec.jsonl",
+     "service-769705a55303.jsonl"
+    ],
+    "old": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true,
+     "tasks_equal": true
+    },
+    "old_against_issued": {
+     "core_equal": true,
+     "fields_differing": [],
+     "full_equal": true
+    },
+    "variant1": {
+     "core_equal": true,
+     "fields_differing": [],
+     "fixpoint_pass_whole_archive": 1,
+     "full_equal": true,
+     "tasks_equal": true
+    }
+   },
+   "variant1": {
+    "canonical_sha256": "1e6e916caa536745197feefadda60f1030f7339156397c95e6ec5ec05524bf17",
+    "coverage_accepted": {
+     "A": false,
+     "B": true
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": true
+    },
+    "failure_kinds": [],
+    "fixpoint_pass": 1,
+    "integrity_accepted": true,
+    "pair_outcome_prefix": "not_successful",
+    "pretaint": [],
+    "reason_codes": [],
+    "status": "confirmed",
+    "tainted": [],
+    "tasks": {
+     "7d5b9095c18eb719c6ef944fe6a80cd3|d7997665a501b88dadfb150a1316aa0a|1ef345ccb3d487a3a9c589629dca6f5c|d010dd02b80c397a610f1d71fced42f6|fd4bd3742a9169ce601355fc5704ed92": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S3",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "regular"
+     },
+     "7d5b9095c18eb719c6ef944fe6a80cd3|d7997665a501b88dadfb150a1316aa0a|1ef345ccb3d487a3a9c589629dca6f5c|fad73fedfe97017533dc6e84918e04c6|21856be2c38a10767bf116ceff9b9e60": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "S3",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "planned_norm": "held",
+      "reason_code": "delivered",
+      "recipient_clock_id": "recipient-188706dd44ec",
+      "recipient_clock_valid": true,
+      "side": "additional"
+     }
+    }
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "1e6e916caa536745197feefadda60f1030f7339156397c95e6ec5ec05524bf17",
+     "failure_kinds": [],
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "prefix_tainted": [],
+     "reason_codes": [],
+     "status": "confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "1e6e916caa536745197feefadda60f1030f7339156397c95e6ec5ec05524bf17",
+     "failure_kinds": [],
+     "fixpoint_pass": 1,
+     "integrity_accepted": true,
+     "pair_outcome_prefix": "not_successful",
+     "reason_codes": [],
+     "status": "confirmed",
+     "tainted": []
+    }
+   }
+  }
+ ],
+ "category": "original",
+ "construction": null,
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "final73_program_sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac",
+ "format": "prefix74-run",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "new_loss_of_definiteness": {
+  "blocks": [],
+  "category": "original",
+  "tasks": []
+ },
+ "old_order_dependent": false,
+ "old_order_dependent_beyond_list_order": false,
+ "orders": {
+  "blocks_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks in reverse declared order",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "blocks_rotated": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "fixed rotation: blocks in declared order from the second, the first block last",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "both_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks in reverse declared order and sides (additional, regular)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "identity": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks by declared order, sides (regular, additional)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "sides_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "sides (additional, regular)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "R0": "not_successful",
+    "R1": "not_successful",
+    "R2": "success",
+    "R3": "not_successful",
+    "S0": "not_successful",
+    "S1": "not_successful",
+    "S2": "success",
+    "S3": "not_successful"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  }
+ },
+ "own_sets_only": true,
+ "pass1_reproduction": {
+  "block_files": 8,
+  "core_equal_issued": 8,
+  "equal_frozen": 8,
+  "equal_stored": 8,
+  "full_equal_issued": 1,
+  "rows": 8,
+  "stored_rows": 8
+ },
+ "per_prefix_fixpoint_pass": {
+  "R0": 1,
+  "R1": 1,
+  "R2": 1,
+  "R3": 1,
+  "S0": 1,
+  "S1": 1,
+  "S2": 1,
+  "S3": 1
+ },
+ "per_prefix_input": "the per-prefix rows (old_rule, variant1, orders, losses, differences) are those of the archive truncated at the cut the base builds for the block (coordinator up to its block_end, other journals up to their credited boundary), recounted alone with its own fixpoint; rows without a prefix recount are those of the whole archive",
+ "program": {
+  "name": "prefix74.py",
+  "sha256": "5319175719f5988c63571f45c7c7d62864914433eff8dd83f31933b40dae465c"
+ },
+ "rows_changed": {
+  "issued_to_old": [],
+  "old_to_v1": [],
+  "v1_to_final": [],
+  "v1_to_final_without_preliminary_outcome": []
+ },
+ "rule": "variant 1 for every prefix (Codex message 74): the row of block b is recounted by prefix_outcomes of the base on the confirmed prefix of b (same cut, same available restriction); pass 1 has no pre-taint (the old rule); pass j+1 adds to fnd.tainted of that prefix the set of journals without integrity found by pass j of the same prefix, until the set read equals the set given; never a set of another prefix or of the final evaluation; a task on a recipient clock of that set is unknown (journal_integrity), a norm of a meter clock of that set is never held; the issued decision (block file written at block_end) is reported as recorded",
+ "run": "controls_v36_run/controls-3500",
+ "run_kind": "v36",
+ "stored_segments": {
+  "block_files": 8,
+  "captured": 8,
+  "not_captured": [],
+  "old_core_equal_issued": 8,
+  "old_full_equal_issued": 8,
+  "old_full_equal_per_prefix": 8,
+  "old_full_equal_v1": 8,
+  "route": "final evaluation",
+  "v1_core_equal_per_prefix": 8,
+  "v1_full_equal_per_prefix": 8,
+  "v1_pair_outcome_equal_per_prefix": 8,
+  "v1_tasks_equal_per_prefix": 8
+ },
+ "truncated_archive": {
+  "core_equal_old": 8,
+  "core_equal_v1": 8,
+  "fields_differing": {
+   "journals_left_out": 14
+  },
+  "full_equal_old": 1,
+  "full_equal_v1": 1,
+  "issued_compared": 8,
+  "issued_core_equal": 8,
+  "issued_full_equal": 8,
+  "rows": 8,
+  "tasks_equal_old": 8,
+  "tasks_equal_v1": 8
+ },
+ "variant1_order_dependent": false,
+ "variant1_order_dependent_beyond_list_order": false,
+ "whole_archive_pass_sets": [
+  {
+   "found": {
+    "R0": [],
+    "R1": [],
+    "R2": [],
+    "R3": [],
+    "S0": [],
+    "S1": [],
+    "S2": [],
+    "S3": []
+   },
+   "given": {},
+   "pass": 1
+  }
+ ],
+ "whole_archive_passes": 1
+}

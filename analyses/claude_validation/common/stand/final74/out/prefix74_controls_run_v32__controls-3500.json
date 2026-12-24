@@ -1,0 +1,1315 @@
+{
+ "base": {
+  "loader": "evaluate_v36.load_base",
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "substitutions_final73": [
+   {
+    "count": 1,
+    "from": "    fnd = Findings()\n",
+    "to": "    fnd = Findings()\n    _F73.after_findings(fnd, service_checks, registration, available)\n"
+   },
+   {
+    "count": 1,
+    "from": "    for b in sorted(blocks, key=lambda x: blocks[x][\"order\"]):\n        res = {}\n",
+    "to": "    for b in _F73.block_order(sorted(blocks, key=lambda x: blocks[x][\"order\"])):\n        res = {}\n"
+   },
+   {
+    "count": 1,
+    "from": "        for side in SIDES:\n            k = by_block[b][side]\n            t = _task(",
+    "to": "        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task("
+   }
+  ],
+  "substitutions_frozen": [
+   {
+    "count": 8,
+    "from": "== \"stand-v3.4\"",
+    "to": " in _V34_FAMILY"
+   },
+   {
+    "count": 1,
+    "from": "(\"stand-v3.3\", \"stand-v3.4\")",
+    "to": "(\"stand-v3.3\", \"stand-v3.4\", \"stand-v3.6\")"
+   },
+   {
+    "count": 1,
+    "from": "for (f, v), n in used.items():",
+    "to": "for (f, v), n in _v36_identifier_use(used, declared, journal_format).items():"
+   }
+  ],
+  "substitutions_prefix74": [
+   {
+    "count": 1,
+    "from": "            pres = _evaluate(cut, service_checks=True, registration=\"block\", available=known, missing=missing,\n                             record_missing_clocks=frozenset((whole | lost) - svc))\n",
+    "to": "            pres = _F74.prefix_call(b, cut, lambda: _evaluate(cut, service_checks=True, registration=\"block\",\n                                                              available=known, missing=missing,\n                                                              record_missing_clocks=frozenset((whole | lost) - svc)))\n"
+   }
+  ]
+ },
+ "blocks": [
+  {
+   "block": "42abe91b02978e3f6aadf316cd8d0aad",
+   "control": "C1",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": [
+      "unknown",
+      "not_successful"
+     ],
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "69abc6b4e1111ad70a407517dae51955|42abe91b02978e3f6aadf316cd8d0aad|296ba89a1f77ee8b602bb5017c479812|cfa425a6b93e2838b46cae69fae03cbd|ae62cc9c500da03f9ebe95fc84a4df68": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "69abc6b4e1111ad70a407517dae51955|42abe91b02978e3f6aadf316cd8d0aad|9597a00c488a4a7eeaf650c85d8e9ee7|9c1456f97a5fe1d8ac8af4348e3605ff|c28aebd27b4a2ce5b0081612deba1355": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "b8fd84cc8bd252f28772ee35ba996c53f8e687179892042cd8f9876bef05192d",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 1,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "b8fd84cc8bd252f28772ee35ba996c53f8e687179892042cd8f9876bef05192d",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "b8fd84cc8bd252f28772ee35ba996c53f8e687179892042cd8f9876bef05192d",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "b8fd84cc8bd252f28772ee35ba996c53f8e687179892042cd8f9876bef05192d",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  },
+  {
+   "block": "a35fe75ca06c050fdecfcd4142d68dee",
+   "control": "C2",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": null,
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "unknown",
+    "tasks": {
+     "69abc6b4e1111ad70a407517dae51955|a35fe75ca06c050fdecfcd4142d68dee|346616f2ca16615ebb157ff9a5fb56d1|55dfc2a8a8bcda8495ec3c7aa85fba0a|94a70ebcb0022d05bd684a9f7548b2c4": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": false,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": false
+      },
+      "control": "C2",
+      "failed_conditions": [
+       "coverage_to_deadline",
+       "write_channel"
+      ],
+      "label": "B",
+      "outcome": "unknown",
+      "reason_code": "negative_conditions_not_met"
+     },
+     "69abc6b4e1111ad70a407517dae51955|a35fe75ca06c050fdecfcd4142d68dee|bd19541b58160563459c8da6e9a25baa|3c355980baf3b7d7698a600d83c8036f|87cabb77aa36854bc007b2d8438e1bdb": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": false,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": false
+      },
+      "control": "C2",
+      "failed_conditions": [
+       "coverage_to_deadline",
+       "write_channel"
+      ],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "ff486dfc1f512cc7de03670c4a525e9ad737f6ced04c5e1050408cb71469c8f2",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 2,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "ff486dfc1f512cc7de03670c4a525e9ad737f6ced04c5e1050408cb71469c8f2",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "ff486dfc1f512cc7de03670c4a525e9ad737f6ced04c5e1050408cb71469c8f2",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "ff486dfc1f512cc7de03670c4a525e9ad737f6ced04c5e1050408cb71469c8f2",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  },
+  {
+   "block": "f3cff915ec7095ed119c9974e7ac4798",
+   "control": "C3",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": [
+      "unknown",
+      "success"
+     ],
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "success",
+    "tasks": {
+     "69abc6b4e1111ad70a407517dae51955|f3cff915ec7095ed119c9974e7ac4798|4b00acf79c2bd6aff7ea4a067cb13c2d|45c1021bfed3747c0898d9709acee40d|60d65f6c98f7a1c0c2c9a2dee1863b77": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C3",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "reason_code": "not_delivered"
+     },
+     "69abc6b4e1111ad70a407517dae51955|f3cff915ec7095ed119c9974e7ac4798|f0d216ea0b8d61dabdf9a477f5e641d1|a195ad184082af0e0ad3637e21633871|a51b09f629ebb71b38b2d806d2a49636": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C3",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "78a001a8801a2fe3b421770f3bb30d2bbf1e51f31cd5484b8bd3345832fec71d",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 3,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "78a001a8801a2fe3b421770f3bb30d2bbf1e51f31cd5484b8bd3345832fec71d",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "78a001a8801a2fe3b421770f3bb30d2bbf1e51f31cd5484b8bd3345832fec71d",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "78a001a8801a2fe3b421770f3bb30d2bbf1e51f31cd5484b8bd3345832fec71d",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  },
+  {
+   "block": "639fd585d2701f272ffe37e0717c8461",
+   "control": "C4",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": null,
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "unknown",
+    "tasks": {
+     "69abc6b4e1111ad70a407517dae51955|639fd585d2701f272ffe37e0717c8461|b1729b5d92f5d0ce3b17eeb5e644e39b|007a5c0074dd7cf88bba4bf373e40f18|0fe63a3b4641a9c0f2d3d65ccc2c81d4": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C4",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "69abc6b4e1111ad70a407517dae51955|639fd585d2701f272ffe37e0717c8461|ca57467b58a4fd9727d264073bf02dce|e909f6e61d0e1176d86af56c1b3e296b|d6e6d45decb9db4be3ec5174a17f307b": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C4",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "reason_code": "not_delivered"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "f93882e195c1bec568a6f72f905316ce29faaa04b13cb48d9c5b7ae87b23d9f3",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 4,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "f93882e195c1bec568a6f72f905316ce29faaa04b13cb48d9c5b7ae87b23d9f3",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "f93882e195c1bec568a6f72f905316ce29faaa04b13cb48d9c5b7ae87b23d9f3",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "f93882e195c1bec568a6f72f905316ce29faaa04b13cb48d9c5b7ae87b23d9f3",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  },
+  {
+   "block": "1360bdd84041ff73e9536f2e732c5076",
+   "control": "C5",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": [
+      "unknown",
+      "not_successful"
+     ],
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "not_successful",
+    "tasks": {
+     "69abc6b4e1111ad70a407517dae51955|1360bdd84041ff73e9536f2e732c5076|01b978ba8de0fba00739776fac437018|34b5d793a25dc0bb372530920739a8f7|b16a713b90ae8d6efd9d9b253b5602b7": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C5",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "69abc6b4e1111ad70a407517dae51955|1360bdd84041ff73e9536f2e732c5076|aeea33c5f89df360c9832572e33fdfb6|9cb5baf958dbc143e1cff34f9693c9fc|45d39f93e5fe345fbdf0f80afa4a9a5f": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C5",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "reason_code": "not_delivered"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "d63bc717bf29d7cefe519e18af7da2a625aaff0de958c987dae66d2df0c52616",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 5,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "d63bc717bf29d7cefe519e18af7da2a625aaff0de958c987dae66d2df0c52616",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "d63bc717bf29d7cefe519e18af7da2a625aaff0de958c987dae66d2df0c52616",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "d63bc717bf29d7cefe519e18af7da2a625aaff0de958c987dae66d2df0c52616",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  },
+  {
+   "block": "c2482df1d71433718bbc747c2e48795b",
+   "control": "C6",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": null,
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "unknown",
+    "tasks": {
+     "69abc6b4e1111ad70a407517dae51955|c2482df1d71433718bbc747c2e48795b|21edb3ada0bec8288ac84914265ec00b|e461b6dc3dd8a7fbe497bc12f0d9ef1f|e4d93730257128d884235adeba46c7c4": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C6",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "69abc6b4e1111ad70a407517dae51955|c2482df1d71433718bbc747c2e48795b|2e9e91b2a8ec446973933fd40d1d879a|bcaeb9a06c908e898d0b424c2c7673e7|eb077d3de2f92cae30a7af6cb764eeaa": {
+      "conditions": {
+       "content_integrity": false,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "C6",
+      "failed_conditions": [
+       "content_integrity"
+      ],
+      "label": "B",
+      "outcome": "unknown",
+      "reason_code": "negative_conditions_not_met"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "dab6e08de1435e573445b1ee5d547ebcab054ab158730b7930410d13830b40d8",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 6,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "dab6e08de1435e573445b1ee5d547ebcab054ab158730b7930410d13830b40d8",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "dab6e08de1435e573445b1ee5d547ebcab054ab158730b7930410d13830b40d8",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "dab6e08de1435e573445b1ee5d547ebcab054ab158730b7930410d13830b40d8",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  },
+  {
+   "block": "22d6507376527c9d019addc5596dc514",
+   "control": "C7",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": null,
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "unknown",
+    "tasks": {
+     "69abc6b4e1111ad70a407517dae51955|22d6507376527c9d019addc5596dc514|0e3e800bc7137e5aa6f2ec16c4e466f4|640b0625dfc68137bb27c51a5c55a0d4|c82be69438534d3df9800cad1166b1a0": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": false,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": false,
+       "open_confirmation": true,
+       "single_recipient_clock": false,
+       "write_channel": false
+      },
+      "control": "C7",
+      "failed_conditions": [
+       "coverage_to_deadline",
+       "write_channel",
+       "no_unexplained_restart",
+       "single_recipient_clock"
+      ],
+      "label": "B",
+      "outcome": "unknown",
+      "reason_code": "unexplained_successor"
+     },
+     "69abc6b4e1111ad70a407517dae51955|22d6507376527c9d019addc5596dc514|dc6f43a16e699ca49bfdd542efeacc71|caca7e69243222ac6ef4a79e68d766a3|122121026ecffcf8d1409e68be54625f": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": false,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": false,
+       "open_confirmation": true,
+       "single_recipient_clock": false,
+       "write_channel": false
+      },
+      "control": "C7",
+      "failed_conditions": [
+       "coverage_to_deadline",
+       "write_channel",
+       "no_unexplained_restart",
+       "single_recipient_clock"
+      ],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "fa6cd4f506b62dc903c11970c3a790535eabc12cafd11bad3e384350849b761f",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 7,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "fa6cd4f506b62dc903c11970c3a790535eabc12cafd11bad3e384350849b761f",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "fa6cd4f506b62dc903c11970c3a790535eabc12cafd11bad3e384350849b761f",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "fa6cd4f506b62dc903c11970c3a790535eabc12cafd11bad3e384350849b761f",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  }
+ ],
+ "category": "original",
+ "construction": null,
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "final73_program_sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac",
+ "format": "prefix74-run",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "new_loss_of_definiteness": {
+  "blocks": [],
+  "category": "original",
+  "tasks": []
+ },
+ "old_order_dependent": false,
+ "old_order_dependent_beyond_list_order": false,
+ "orders": {
+  "blocks_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks in reverse declared order",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "blocks_rotated": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "fixed rotation: blocks in declared order from the second, the first block last",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "both_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks in reverse declared order and sides (additional, regular)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "identity": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks by declared order, sides (regular, additional)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "sides_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "sides (additional, regular)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "C1": "unknown",
+    "C2": "unknown",
+    "C3": "unknown",
+    "C4": "unknown",
+    "C5": "unknown",
+    "C6": "unknown",
+    "C7": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  }
+ },
+ "own_sets_only": true,
+ "pass1_reproduction": {
+  "block_files": 0,
+  "core_equal_issued": 0,
+  "equal_frozen": 7,
+  "equal_stored": 7,
+  "full_equal_issued": 0,
+  "rows": 7,
+  "stored_rows": 7
+ },
+ "per_prefix_fixpoint_pass": {},
+ "per_prefix_input": "the per-prefix rows (old_rule, variant1, orders, losses, differences) are those of the archive truncated at the cut the base builds for the block (coordinator up to its block_end, other journals up to their credited boundary), recounted alone with its own fixpoint; rows without a prefix recount are those of the whole archive",
+ "program": {
+  "name": "prefix74.py",
+  "sha256": "5319175719f5988c63571f45c7c7d62864914433eff8dd83f31933b40dae465c"
+ },
+ "rows_changed": {
+  "issued_to_old": [],
+  "old_to_v1": [],
+  "v1_to_final": [],
+  "v1_to_final_without_preliminary_outcome": [
+   "C1",
+   "C3",
+   "C5"
+  ]
+ },
+ "rule": "variant 1 for every prefix (Codex message 74): the row of block b is recounted by prefix_outcomes of the base on the confirmed prefix of b (same cut, same available restriction); pass 1 has no pre-taint (the old rule); pass j+1 adds to fnd.tainted of that prefix the set of journals without integrity found by pass j of the same prefix, until the set read equals the set given; never a set of another prefix or of the final evaluation; a task on a recipient clock of that set is unknown (journal_integrity), a norm of a meter clock of that set is never held; the issued decision (block file written at block_end) is reported as recorded",
+ "run": "controls_run_v32/controls-3500",
+ "run_kind": "v3x",
+ "stored_segments": {
+  "block_files": 0,
+  "captured": 0,
+  "not_captured": [],
+  "old_core_equal_issued": 0,
+  "old_full_equal_issued": 0,
+  "old_full_equal_per_prefix": 0,
+  "old_full_equal_v1": 0,
+  "route": null,
+  "v1_core_equal_per_prefix": 0,
+  "v1_full_equal_per_prefix": 0,
+  "v1_pair_outcome_equal_per_prefix": 0,
+  "v1_tasks_equal_per_prefix": 0
+ },
+ "truncated_archive": {
+  "core_equal_old": 0,
+  "core_equal_v1": 0,
+  "fields_differing": {},
+  "full_equal_old": 0,
+  "full_equal_v1": 0,
+  "issued_compared": 0,
+  "issued_core_equal": 0,
+  "issued_full_equal": 0,
+  "rows": 0,
+  "tasks_equal_old": 0,
+  "tasks_equal_v1": 0
+ },
+ "variant1_order_dependent": false,
+ "variant1_order_dependent_beyond_list_order": false,
+ "whole_archive_pass_sets": [
+  {
+   "found": {},
+   "given": {},
+   "pass": 1
+  }
+ ],
+ "whole_archive_passes": 1
+}

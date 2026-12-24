@@ -1,0 +1,389 @@
+{
+ "base": {
+  "loader": "evaluate_v36.load_base",
+  "program": "evaluate_v3.py",
+  "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "substitutions_final73": [
+   {
+    "count": 1,
+    "from": "    fnd = Findings()\n",
+    "to": "    fnd = Findings()\n    _F73.after_findings(fnd, service_checks, registration, available)\n"
+   },
+   {
+    "count": 1,
+    "from": "    for b in sorted(blocks, key=lambda x: blocks[x][\"order\"]):\n        res = {}\n",
+    "to": "    for b in _F73.block_order(sorted(blocks, key=lambda x: blocks[x][\"order\"])):\n        res = {}\n"
+   },
+   {
+    "count": 1,
+    "from": "        for side in SIDES:\n            k = by_block[b][side]\n            t = _task(",
+    "to": "        for side in _F73.side_order(SIDES):\n            k = by_block[b][side]\n            t = _task("
+   }
+  ],
+  "substitutions_frozen": [
+   {
+    "count": 8,
+    "from": "== \"stand-v3.4\"",
+    "to": " in _V34_FAMILY"
+   },
+   {
+    "count": 1,
+    "from": "(\"stand-v3.3\", \"stand-v3.4\")",
+    "to": "(\"stand-v3.3\", \"stand-v3.4\", \"stand-v3.6\")"
+   },
+   {
+    "count": 1,
+    "from": "for (f, v), n in used.items():",
+    "to": "for (f, v), n in _v36_identifier_use(used, declared, journal_format).items():"
+   }
+  ],
+  "substitutions_prefix74": [
+   {
+    "count": 1,
+    "from": "            pres = _evaluate(cut, service_checks=True, registration=\"block\", available=known, missing=missing,\n                             record_missing_clocks=frozenset((whole | lost) - svc))\n",
+    "to": "            pres = _F74.prefix_call(b, cut, lambda: _evaluate(cut, service_checks=True, registration=\"block\",\n                                                              available=known, missing=missing,\n                                                              record_missing_clocks=frozenset((whole | lost) - svc)))\n"
+   }
+  ]
+ },
+ "blocks": [
+  {
+   "block": "b2bba701576d496c90bfcee53c696e5f",
+   "control": "W1",
+   "differences": {
+    "old_to_v1": {
+     "cause": "rule: the same records of the prefix",
+     "coverage_accepted": null,
+     "coverage_accepted_with_valid_clock": null,
+     "fields": [],
+     "pair_outcome": null,
+     "tasks": []
+    },
+    "v1_to_final": {
+     "cause": "no preliminary outcome: the row of the prefix is boundary_not_confirmed",
+     "pair_outcome": [
+      "unknown",
+      "success"
+     ],
+     "tasks": null
+    }
+   },
+   "file": null,
+   "final73": {
+    "credited_v37": null,
+    "pair_outcome": "success",
+    "tasks": {
+     "b0365ae1917a4adf80c6dc9430b444a8|b2bba701576d496c90bfcee53c696e5f|a11cd217f7404570a255da611ca3e6fd|716a0c47ece04fe3aa8b4c16807f392a|389e9e8eb7414d3887e165e403db1eb0": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "W1",
+      "failed_conditions": [],
+      "label": "A",
+      "outcome": "delivered",
+      "reason_code": "delivered"
+     },
+     "b0365ae1917a4adf80c6dc9430b444a8|b2bba701576d496c90bfcee53c696e5f|cc83a272b8f846d18b3d3813385ee258|bf5feae3ded04b4d8215590c566d569d|1801bc2bd9b643b486a536146e0c5f4c": {
+      "conditions": {
+       "content_integrity": true,
+       "continuity_250ms": true,
+       "coverage_to_deadline": true,
+       "journal_integrity": true,
+       "marks_bound": true,
+       "no_unexplained_restart": true,
+       "open_confirmation": true,
+       "single_recipient_clock": true,
+       "write_channel": true
+      },
+      "control": "W1",
+      "failed_conditions": [],
+      "label": "B",
+      "outcome": "not_delivered",
+      "reason_code": "not_delivered"
+     }
+    }
+   },
+   "issued": null,
+   "old_rule": {
+    "canonical_sha256": "bb66f3b7d676b68aa590760f1782eed460788e7a5d879915db96df631e7e2307",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "prefix_tainted": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tasks": null
+   },
+   "order": 1,
+   "pass1_reproduction": {
+    "equal_frozen_prefix_outcomes": true,
+    "equal_stored_evaluation_json": true,
+    "input": "whole archive (reproduction of the base's prefix row)"
+   },
+   "per_prefix_input": "whole_archive_no_prefix_recount",
+   "stored_segments": null,
+   "truncated_archive": null,
+   "variant1": {
+    "canonical_sha256": "bb66f3b7d676b68aa590760f1782eed460788e7a5d879915db96df631e7e2307",
+    "coverage_accepted": {
+     "A": false,
+     "B": false
+    },
+    "coverage_accepted_with_valid_clock": {
+     "A": false,
+     "B": false
+    },
+    "failure_kinds": null,
+    "fixpoint_pass": null,
+    "integrity_accepted": null,
+    "pair_outcome_prefix": "unknown",
+    "pretaint": null,
+    "reason_codes": [
+     "format_without_boundaries"
+    ],
+    "status": "boundary_not_confirmed",
+    "tainted": null,
+    "tasks": null
+   },
+   "whole_archive": {
+    "note": "the rows of the whole archive: the base's prefix row (pass 1) and its fixpoint; their lists of journals outside the prefix are built from the whole archive, so they are no preliminary decision",
+    "old_rule": {
+     "canonical_sha256": "bb66f3b7d676b68aa590760f1782eed460788e7a5d879915db96df631e7e2307",
+     "failure_kinds": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "prefix_tainted": null,
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed"
+    },
+    "variant1": {
+     "canonical_sha256": "bb66f3b7d676b68aa590760f1782eed460788e7a5d879915db96df631e7e2307",
+     "failure_kinds": null,
+     "fixpoint_pass": null,
+     "integrity_accepted": null,
+     "pair_outcome_prefix": "unknown",
+     "reason_codes": [
+      "format_without_boundaries"
+     ],
+     "status": "boundary_not_confirmed",
+     "tainted": null
+    }
+   }
+  }
+ ],
+ "category": "original",
+ "construction": null,
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт; пересчёт сохранённых записей без живого прогона",
+ "final73_program_sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac",
+ "format": "prefix74-run",
+ "frozen_programs_sha256": {
+  "evaluate_v3.py": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+  "evaluate_v35.py": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+  "evaluate_v36.py": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+  "evaluate_v37.py": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+  "reference_v37.py": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+  "run_controls_v37.py": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366"
+ },
+ "new_loss_of_definiteness": {
+  "blocks": [],
+  "category": "original",
+  "tasks": []
+ },
+ "old_order_dependent": false,
+ "old_order_dependent_beyond_list_order": false,
+ "orders": {
+  "blocks_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "W1": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks in reverse declared order",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "W1": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "blocks_rotated": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "W1": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "fixed rotation: blocks in declared order from the second, the first block last",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "W1": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "both_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "W1": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks in reverse declared order and sides (additional, regular)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "W1": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "identity": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "W1": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "blocks by declared order, sides (regular, additional)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "W1": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  },
+  "sides_reversed": {
+   "old_blocks_differing": [],
+   "old_blocks_differing_beyond_list_order": [],
+   "old_fields_differing": {},
+   "old_pair_outcome": {
+    "W1": "unknown"
+   },
+   "old_tasks_differing": [],
+   "own_sets_only": true,
+   "rule": "sides (additional, regular)",
+   "variant1_blocks_differing": [],
+   "variant1_blocks_differing_beyond_list_order": [],
+   "variant1_fields_differing": {},
+   "variant1_pair_outcome": {
+    "W1": "unknown"
+   },
+   "variant1_passes_max": 1,
+   "variant1_tasks_differing": [],
+   "whole_archive_old_blocks_differing": [],
+   "whole_archive_own_sets_only": true,
+   "whole_archive_variant1_blocks_differing": []
+  }
+ },
+ "own_sets_only": true,
+ "pass1_reproduction": {
+  "block_files": 0,
+  "core_equal_issued": 0,
+  "equal_frozen": 1,
+  "equal_stored": 1,
+  "full_equal_issued": 0,
+  "rows": 1,
+  "stored_rows": 1
+ },
+ "per_prefix_fixpoint_pass": {},
+ "per_prefix_input": "the per-prefix rows (old_rule, variant1, orders, losses, differences) are those of the archive truncated at the cut the base builds for the block (coordinator up to its block_end, other journals up to their credited boundary), recounted alone with its own fixpoint; rows without a prefix recount are those of the whole archive",
+ "program": {
+  "name": "prefix74.py",
+  "sha256": "5319175719f5988c63571f45c7c7d62864914433eff8dd83f31933b40dae465c"
+ },
+ "rows_changed": {
+  "issued_to_old": [],
+  "old_to_v1": [],
+  "v1_to_final": [],
+  "v1_to_final_without_preliminary_outcome": [
+   "W1"
+  ]
+ },
+ "rule": "variant 1 for every prefix (Codex message 74): the row of block b is recounted by prefix_outcomes of the base on the confirmed prefix of b (same cut, same available restriction); pass 1 has no pre-taint (the old rule); pass j+1 adds to fnd.tainted of that prefix the set of journals without integrity found by pass j of the same prefix, until the set read equals the set given; never a set of another prefix or of the final evaluation; a task on a recipient clock of that set is unknown (journal_integrity), a norm of a meter clock of that set is never held; the issued decision (block file written at block_end) is reported as recorded",
+ "run": "controls_run_v3/wire56-3300",
+ "run_kind": "v3x",
+ "stored_segments": {
+  "block_files": 0,
+  "captured": 0,
+  "not_captured": [],
+  "old_core_equal_issued": 0,
+  "old_full_equal_issued": 0,
+  "old_full_equal_per_prefix": 0,
+  "old_full_equal_v1": 0,
+  "route": null,
+  "v1_core_equal_per_prefix": 0,
+  "v1_full_equal_per_prefix": 0,
+  "v1_pair_outcome_equal_per_prefix": 0,
+  "v1_tasks_equal_per_prefix": 0
+ },
+ "truncated_archive": {
+  "core_equal_old": 0,
+  "core_equal_v1": 0,
+  "fields_differing": {},
+  "full_equal_old": 0,
+  "full_equal_v1": 0,
+  "issued_compared": 0,
+  "issued_core_equal": 0,
+  "issued_full_equal": 0,
+  "rows": 0,
+  "tasks_equal_old": 0,
+  "tasks_equal_v1": 0
+ },
+ "variant1_order_dependent": false,
+ "variant1_order_dependent_beyond_list_order": false,
+ "whole_archive_pass_sets": [
+  {
+   "found": {},
+   "given": {},
+   "pass": 1
+  }
+ ],
+ "whole_archive_passes": 1
+}
