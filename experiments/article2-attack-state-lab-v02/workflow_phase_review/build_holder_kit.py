@@ -25,6 +25,7 @@ task_delegation test_task_delegation task_command test_task_command task_sender 
 autonomy_review test_autonomy_review
 application_review test_application_review
 task_intake test_task_intake test_intake_peers test_side_records
+task_instruction test_task_instruction
 task_handoff test_task_handoff test_delegation_roots
 task_enrollment task_checkpoint task_live_object task_pool test_task_pool
 task_organization test_task_organization
@@ -43,6 +44,7 @@ INCIDENT_VALIDATION OPERATION_VALIDATION COHORT_VALIDATION DELEGATION COMMAND
 AUTONOMY_REVIEW
 APPLICATION_REVIEW
 INTAKE
+INSTRUCTION
 COMMITMENT
 ACCEPTANCE
 POOL_ASYNC
