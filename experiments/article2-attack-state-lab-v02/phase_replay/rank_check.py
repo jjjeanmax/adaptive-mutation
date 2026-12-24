@@ -52,15 +52,20 @@ def reliability(records, name):
     return dict(n=int(mask.sum()), ece=sum(abs(float(delta[bins==i].sum())) for i in range(10))/mask.sum())
 
 
-def compare(records, heads, earlier):
+def compare(records, heads, earlier, project=frames):
     samples, per_run = [],[]
     quality = defaultdict(Counter)
     old = {r['run']:r for r in earlier['runs']}
     for r in records:
         check(all(r['source_status'][k]=='available' for k in SOURCES), 'missing source')
-        batch = list(frames(stream(r), heads['ranked'][1]))
+        projections = {}
+        events = stream(r)
         pred = {}
-        for name,(head,_) in heads.items():
+        for name,(head,settings) in heads.items():
+            fingerprint = json.dumps(settings,sort_keys=True)
+            if fingerprint not in projections:
+                projections[fingerprint] = list(project(events,settings))
+            batch = projections[fingerprint]
             calls, decisions = calls_for(head,batch)
             p = np.asarray([a.probabilities for a in decisions])
             pred[name] = calls,p
@@ -93,16 +98,16 @@ def compare(records, heads, earlier):
     return dict(methods=combined,runs=per_run,reasons=dict(quality))
 
 
-def sensitivity(records,model,settings):
+def sensitivity(records,model,settings,project=frames):
     out = {}
     for condition in ('intact','reported_gap','silent_loss','late','payload'):
         confusion = np.zeros((6,7),dtype=int)
         reasons = Counter()
         for r in records:
             observed, flags = degrade(r,condition)
-            batch = list(frames(observed,settings,sources=flags))
+            batch = list(project(observed,settings,sources=flags))
             if condition=='payload':
-                check(batch==list(frames(stream(r),settings)), 'size dependence')
+                check(batch==list(project(stream(r),settings)), 'size dependence')
             calls,answers = calls_for(model,batch)
             reasons.update(a.reason for a in answers)
             y = np.asarray([q for q,_ in targets(r,GRID)])

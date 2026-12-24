@@ -26,9 +26,7 @@ LIMIT_NS = 250_000_000
 PHASES = range(6)
 
 
-def receive():
-    model, settings = load()['ranked']
-    state = RankedStream(**settings)
+def serve(model, state):
     sys.stdout.buffer.write(packet('ready'))
     sys.stdout.buffer.flush()
     for line in sys.stdin.buffer:
@@ -44,10 +42,10 @@ def receive():
             state.close(scope)
 
 
-def measure(records, path):
-    log = dict(kind=KIND, selection=PIN, python=platform.python_version(), os=platform.system(),
+def measure(records, path, *, script=__file__, kind=KIND, pin=PIN):
+    log = dict(kind=kind, selection=pin, python=platform.python_version(), os=platform.system(),
                timer=time.get_clock_info('perf_counter').implementation, runs=[])
-    with subprocess.Popen([sys.executable, '-I', '-B', str(Path(__file__).resolve()), '--worker'],
+    with subprocess.Popen([sys.executable, '-I', '-B', str(Path(script).resolve()), '--worker'],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
         try:
             check(json.loads(p.stdout.readline()) == 'ready', 'worker not ready')
@@ -68,9 +66,9 @@ def validate(obs, expected):
         check(type(call) is int and 0 <= call <= 6 and call == prediction, 'answer mismatch')
 
 
-def predictions(record, model, settings):
+def predictions(record, model, settings, project=frames):
     check(all(record['source_status'][k] == 'available' for k in SOURCES), 'missing source')
-    for row, status in frames(stream(record), settings):
+    for row, status in project(stream(record), settings):
         possible = model.score(row, status).possible
         yield possible[0] if len(possible) == 1 else 6
 
@@ -123,22 +121,27 @@ def summarize(samples, ends=GRID):
                             if n and 5*timely[q] >= 4*n and 20*excluded[q] <= n])
 
 
-def verify(records, log):
-    check(log['kind'] == KIND and log['selection'] == PIN, 'wrong replay')
+def check_timing(records, log, head, *, kind=KIND, pin=PIN, project=frames):
+    check(log['kind'] == kind and log['selection'] == pin, 'wrong replay')
     check(len(records) == len(log['runs']) == 216, 'population')
-    model, settings = load()['ranked']
+    model, settings = head
     groups = {p: [] for p in PROFILES}
     for record, (rid, obs) in zip(records, log['runs']):
         check(record['run_id'] == rid and len(obs) == len(GRID), 'wrong run or cut count')
-        validate(obs, predictions(record, model, settings))
+        validate(obs, predictions(record, model, settings, project))
         groups[record['profile']].append((record, obs))
     check(all(len(rows) == 72 for rows in groups.values()), 'profile population')
     return {p: summarize(rows) for p, rows in groups.items()}
 
 
+def verify(records, log):
+    return check_timing(records, log, load()['ranked'])
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--worker']:
-        receive()
+        model, settings = load()['ranked']
+        serve(model, RankedStream(**settings))
     else:
         check(len(sys.argv) in (2, 4), 'expected archive directory [new trace new results]')
         held = runs(Path(sys.argv[1]), 'r06')
