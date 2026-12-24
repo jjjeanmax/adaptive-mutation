@@ -54,5 +54,12 @@ for j,r in enumerate([r for r in parse(prev) if len(r)==7 and r[2] in ('renew','
     v=read(mode+'119_drift')['method'][r[2]]['grid' if j<4 else 'http' if j<6 else 'legit_q0']
     assert tab(r[3:])==[v.get(s,0) for s in ('wrong','same_interval','obsolete','already_wrong')],r
     n+=1
-assert n==46,n
+for m,mode in enumerate(('single','bursts')):
+    v=read(mode+'119_routine')
+    start=p.split('### Возврат к штатной работе')[1].split('## Проверка баллов')[0]
+    for j,row in enumerate(parse(start)[1:],1):
+        x=v['total'] if j==6 else v['previous'][str(j)]
+        assert tab([row[1],row[2].split('/')[m],row[3].split('/')[m]])==[x['n'],x['hit'],x['possible']]
+        n+=1
+assert n==58,n
 print(n,'table rows or mode splits checked, 5 documents linked')
