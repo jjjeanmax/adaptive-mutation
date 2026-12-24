@@ -114,7 +114,7 @@ def effects(ts,qs,base,trial,mode):
         point = 1 if mode=='expire' else 2
         d['changed'] += 1
         k = bisect_left(ts,cut)-1
-        stop = ts[k+1] if k+1<len(ts) else r.HORIZON
+        stop = min(ts[k+1],r.HORIZON) if k+1<len(ts) else r.HORIZON
         d['request_'+stats.verdict(qs[k],end,cut,stop,point)] += 1
         if end>=r.HORIZON:
             d['outside'] += 1

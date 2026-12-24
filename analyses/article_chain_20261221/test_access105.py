@@ -22,6 +22,17 @@ STATES = ((0,0,0),(1,6,0),(2,6,0),(6,2,0),(4,4,9000),(6,6,0),(6,6,-1))
 
 
 class AccessTests(unittest.TestCase):
+    def test_change_at_end_of_record_is_late(self):
+        from score105 import effects, r
+        cut = r.HORIZON-STEP
+        for end in (r.HORIZON-1,r.HORIZON,r.HORIZON+1):
+            before = [(cut,end,6,0,6)]
+            after = [(cut,end,2,0,2)]
+            d = effects([0,r.HORIZON+2*STEP],[2,3],before,after,'access')
+            self.assertEqual(d['request_hit'],int(end<r.HORIZON))
+            self.assertEqual(d['request_late'],int(end>=r.HORIZON))
+            self.assertEqual(d['outside'],int(end>=r.HORIZON))
+
     def run_prefix(self, seq):
         base, history = Early('both'), Evidence('sustained')
         modes = {m:Support(m) for m in MODES}
