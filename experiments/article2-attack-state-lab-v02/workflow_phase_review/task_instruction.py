@@ -48,6 +48,7 @@ class Instructions(joint.Cohort):
         self.enrolled = set(sources) | {policy.initiator, policy.receiver}
         self.by_root = defaultdict(dict)
         self.by_ticket = defaultdict(set)
+        self.approved_roots = defaultdict(dict)
         self.destinations = defaultdict(dict)
 
     def events(self, batch):
@@ -64,7 +65,12 @@ class Instructions(joint.Cohort):
 
     def _record(self, key, item, tick):
         if not isinstance(item, ti.Record):
-            return super()._record(key, item, tick)
+            super()._record(key, item, tick)
+            if item.kind == ORDERS:
+                # Even a partial ledger can show reuse of a single-use ticket.
+                for root, (ticket, _) in item.frame.rows:
+                    self.approved_roots[ticket].setdefault(root, item.evidence_id)
+            return
         ref, b = item.evidence_id, item.body
         require(key in self.observers and self.last <= item.available_ns < tick
                 and ref not in self.seen and self.counts[key] < MAX_OBSERVATIONS,
@@ -119,8 +125,11 @@ class Instructions(joint.Cohort):
         owner, original = next(iter(orders.values()))
         order = original.body
         ticket_claims = self.by_ticket[order['ticket']]
-        if len(ticket_claims) != 1:
+        conflicts = {ref for other, ref in self.approved_roots[order['ticket']].items()
+                     if other != root}
+        if len(ticket_claims) != 1 or conflicts:
             refs.update(ticket_claims)
+            refs.update(conflicts)
             return uncertain('disputed_ticket')
         dest = next(iter(receipts.values())).body
         measured = dict(root=root, job=job, process=proc, tx=tx, client=client, endpoint=endpoint)

@@ -7,7 +7,7 @@ import json
 import unittest
 
 from . import task_instruction as mod, test_task_intake as old
-from .test_task_cohort import OTHER, archive, roster
+from .test_task_cohort import OTHER, archive, paired, roster
 
 KEY, POLICY = old.KEY, old.POLICY
 
@@ -17,6 +17,13 @@ def reduced(q='q3', agrees=True, key=KEY):
     e = records[0][1]
     e['body'] = {k: e['body'][k] for k in mod.INSTRUCTION}
     return records
+
+
+def linked_frame(q):
+    frame = old.sample(q)
+    # The generic fixture reuses 'ticket' for an unrelated control root.
+    old.find(frame, 'orders')['items'][0]['ticket'] = 'control-ticket'
+    return frame
 
 
 def guard(keys=(KEY,)):
@@ -31,7 +38,7 @@ class TestPrior(unittest.TestCase):
     def test_all_mechanisms_crossed_with_purpose_and_destination(self):
         for q in old.PHASES[1:]:
             for regular in (False, True):
-                frame = old.linked(old.flow.stream(q, context=old.ORDINARY)) if regular else old.sample(q)
+                frame = old.linked(old.flow.stream(q, context=old.ORDINARY)) if regular else linked_frame(q)
                 for agrees in (False, True):
                     row = apply(frame, reduced(q, agrees))
                     self.assertFalse(row['automatic_defender_action_authorized'])
@@ -73,7 +80,31 @@ class TestPrior(unittest.TestCase):
                 self.assertEqual(row['phases'], ['q0', 'q3'], field)
         records = reduced('q5', False)
         records[1][1]['body']['target'] = 'another-object'
-        self.assertEqual(apply(old.sample('q5'), records)['reason'], 'unconfirmed_destination')
+        self.assertEqual(apply(linked_frame('q5'), records)['reason'], 'unconfirmed_destination')
+
+    def test_partial_peer_ledger_disputes_ticket_before_peer_instruction(self):
+        peer = next(e for e in paired('q0') if e['source_id'] == 'orders')
+        peer['body']['complete'] = False
+        for ticket in ('other-ticket', 'ticket'):
+            peer['body']['items'][0]['ticket'] = ticket
+            g = guard((KEY, OTHER))
+            before = apply(old.sample('q0'), reduced(), observer=g)
+            after = apply([], [(10, peer)], 11, g)
+            self.assertEqual(before['phases'], ['q0'])
+            self.assertNotIn(peer['evidence_id'], before['evidence_ids'])
+            if ticket == 'other-ticket':
+                self.assertEqual(after['phases'], ['q0'])
+            else:
+                self.assertEqual(after['reason'], 'disputed_ticket')
+                self.assertEqual(after['phases'], ['q0', 'q3'])
+                self.assertIsNone(after['valid_until_ns'])
+                self.assertIn(peer['evidence_id'], after['evidence_ids'])
+                self.assertEqual(apply([], [], 12, g)['reason'], 'disputed_ticket')
+
+    def test_control_root_cannot_reuse_ticket_for_linked_task(self):
+        row = apply(old.sample('q3'), reduced('q3', False))
+        self.assertEqual(row['reason'], 'disputed_ticket')
+        self.assertEqual(row['phases'], ['q0', 'q3'])
 
     def test_shared_ticket_or_root_and_wrong_task(self):
         for field in ('root', 'ticket'):

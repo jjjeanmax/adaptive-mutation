@@ -25,6 +25,12 @@ do not certify the cohort. Competing owners of one ID invalidate /10 scoring.
 For the optional consistency check against separate requester and receiver
 records see [Original scope](workflow_phase_review/INTAKE.md). Report it separately.
 
+If the execution identifiers are assigned only after dispatch, the separate
+[prior destination check](workflow_phase_review/INSTRUCTION.md) uses the task,
+one-time root, ticket and intended destination. It requires a later observation
+by the receiver. This profile cannot attest permission for a particular action.
+Run `python -B -S -m unittest workflow_phase_review.test_task_instruction`.
+
 When a separate beneficiary maintains attempt-specific reservation lines,
 pre-enroll the [receiver commitment check](workflow_phase_review/COMMITMENT.md).
 Test with `python -B -S -m unittest workflow_phase_review.test_task_commitment`.
