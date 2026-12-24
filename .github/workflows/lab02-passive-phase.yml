@@ -1,0 +1,41 @@
+name: lab02-passive-phase
+on:
+  push:
+    paths:
+      - ".github/workflows/lab02-passive-phase.yml"
+      - "experiments/article2-attack-state-lab-v02/phase*.py"
+      - "experiments/article2-attack-state-lab-v02/state_estimator.py"
+      - "experiments/article2-attack-state-lab-v02/phase_replay/**"
+      - "experiments/article2-attack-state-lab-v02/tests/test_phase_*.py"
+      - "experiments/article2-attack-state-lab-v02/requirements*.txt"
+      - "analyses/article_chain_20261221/live92.py"
+      - "analyses/article_chain_20261221/manifest87.json"
+      - "analyses/article_chain_20261221/*92.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  passive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned model dependencies
+        working-directory: experiments/article2-attack-state-lab-v02
+        run: python -m pip install --only-binary=:all: -r requirements-lock.txt
+      - name: Check offline phase inference and timing tests
+        working-directory: experiments/article2-attack-state-lab-v02
+        run: python -B -m unittest discover -s tests -p "test_phase_*.py" -v
+      - name: Verify fitted models and synthetic two-task transport
+        working-directory: analyses/article_chain_20261221
+        run: |
+          python -B -m unittest -v test_group_check87 test_score91 test_score92 test_live92
+          python -I -B check_passive92.py
