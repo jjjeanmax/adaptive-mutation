@@ -1,0 +1,3961 @@
+{
+ "higher_legit": {
+  "age_only": {
+   "all": {
+    "ambiguous": 1174,
+    "brier": 0.0827258643217647,
+    "confusion": [
+     [
+      1880,
+      68,
+      1,
+      26,
+      12,
+      11,
+      342
+     ],
+     [
+      0,
+      2453,
+      1,
+      0,
+      0,
+      0,
+      520
+     ],
+     [
+      0,
+      61,
+      1579,
+      0,
+      0,
+      0,
+      27
+     ],
+     [
+      0,
+      0,
+      2,
+      761,
+      0,
+      0,
+      192
+     ],
+     [
+      1,
+      0,
+      0,
+      20,
+      408,
+      1,
+      71
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      173,
+      22
+     ]
+    ],
+    "correct": 7254,
+    "ece": 0.017232972477780602,
+    "excluded": 212,
+    "log_loss": 0.1996269402806612,
+    "macro_f1": 0.8965655661885732,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 342,
+      "correct": 1880,
+      "could_pass": false,
+      "excluded": 118,
+      "n": 2340
+     },
+     "q1": {
+      "ambiguous": 520,
+      "correct": 2453,
+      "could_pass": true,
+      "excluded": 1,
+      "n": 2974
+     },
+     "q2": {
+      "ambiguous": 27,
+      "correct": 1579,
+      "could_pass": true,
+      "excluded": 61,
+      "n": 1667
+     },
+     "q3": {
+      "ambiguous": 192,
+      "correct": 761,
+      "could_pass": false,
+      "excluded": 2,
+      "n": 955
+     },
+     "q4": {
+      "ambiguous": 71,
+      "correct": 408,
+      "could_pass": true,
+      "excluded": 22,
+      "n": 501
+     },
+     "q5": {
+      "ambiguous": 22,
+      "correct": 173,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 203
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 67
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 368,
+    "cumulative_hits_ms": {
+     "100": 140,
+     "1000": 850,
+     "200": 415,
+     "2000": 852,
+     "250": 530,
+     "400": 716,
+     "600": 823,
+     "800": 848
+    },
+    "delay_median_ms": 203.61396900261775,
+    "delay_p95_ms": 552.682776006987,
+    "eligible_pairs": 856,
+    "held_250ms": 250,
+    "hits": 852,
+    "hits_250ms": 530,
+    "hits_before_horizon": 843,
+    "hits_with_next": 799,
+    "lag_histogram": {
+     "0": 415,
+     "1": 301,
+     "2": 107,
+     "3": 25,
+     "4": 2,
+     "5": 2
+    },
+    "lost_after_hit": 344,
+    "missed": 15,
+    "misses_after_hit": 673,
+    "misses_before_hit": 643,
+    "no_previous": 11,
+    "stable_changes": 1541,
+    "stable_pairs": 7712,
+    "transition_correct": 415,
+    "transitions": 867,
+    "unknown_calls": 1174,
+    "with_next": 807,
+    "without_opportunity": 0
+   }
+  },
+  "delivery": {
+   "by_destination": {
+    "base": [
+     {
+      "ambiguous_at_deadline": 130,
+      "held": 15,
+      "held_with_followup": 15,
+      "hit": 17,
+      "later_checked": 17,
+      "latest": 17,
+      "no_opportunity": 1,
+      "old": 199,
+      "paired": 15,
+      "paired_held": 13,
+      "paired_latest": 15,
+      "total": 227,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 79
+     },
+     {
+      "ambiguous_at_deadline": 27,
+      "held": 55,
+      "held_with_followup": 55,
+      "hit": 262,
+      "later_checked": 262,
+      "latest": 260,
+      "no_opportunity": 4,
+      "old": 265,
+      "paired": 236,
+      "paired_held": 49,
+      "paired_latest": 234,
+      "total": 292,
+      "unknown_after": 207,
+      "wrong_after": 0,
+      "wrong_at_deadline": 1
+     },
+     {
+      "ambiguous_at_deadline": 17,
+      "held": 132,
+      "held_with_followup": 131,
+      "hit": 134,
+      "later_checked": 133,
+      "latest": 134,
+      "no_opportunity": 2,
+      "old": 127,
+      "paired": 98,
+      "paired_held": 97,
+      "paired_latest": 98,
+      "total": 175,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 22
+     },
+     {
+      "ambiguous_at_deadline": 37,
+      "held": 22,
+      "held_with_followup": 22,
+      "hit": 60,
+      "later_checked": 60,
+      "latest": 60,
+      "no_opportunity": 1,
+      "old": 99,
+      "paired": 60,
+      "paired_held": 22,
+      "paired_latest": 60,
+      "total": 99,
+      "unknown_after": 38,
+      "wrong_after": 0,
+      "wrong_at_deadline": 1
+     },
+     {
+      "ambiguous_at_deadline": 11,
+      "held": 14,
+      "held_with_followup": 11,
+      "hit": 34,
+      "later_checked": 31,
+      "latest": 34,
+      "no_opportunity": 1,
+      "old": 42,
+      "paired": 26,
+      "paired_held": 13,
+      "paired_latest": 26,
+      "total": 53,
+      "unknown_after": 19,
+      "wrong_after": 2,
+      "wrong_at_deadline": 7
+     },
+     {
+      "ambiguous_at_deadline": 6,
+      "held": 4,
+      "held_with_followup": 4,
+      "hit": 13,
+      "later_checked": 13,
+      "latest": 13,
+      "no_opportunity": 0,
+      "old": 18,
+      "paired": 12,
+      "paired_held": 4,
+      "paired_latest": 12,
+      "total": 21,
+      "unknown_after": 9,
+      "wrong_after": 0,
+      "wrong_at_deadline": 2
+     }
+    ],
+    "dense": [
+     {
+      "ambiguous_at_deadline": 130,
+      "held": 15,
+      "held_with_followup": 15,
+      "hit": 17,
+      "later_checked": 17,
+      "latest": 17,
+      "no_opportunity": 1,
+      "old": 199,
+      "paired": 15,
+      "paired_held": 13,
+      "paired_latest": 15,
+      "total": 227,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 79
+     },
+     {
+      "ambiguous_at_deadline": 27,
+      "held": 55,
+      "held_with_followup": 55,
+      "hit": 262,
+      "later_checked": 262,
+      "latest": 260,
+      "no_opportunity": 4,
+      "old": 265,
+      "paired": 236,
+      "paired_held": 49,
+      "paired_latest": 234,
+      "total": 292,
+      "unknown_after": 207,
+      "wrong_after": 0,
+      "wrong_at_deadline": 1
+     },
+     {
+      "ambiguous_at_deadline": 17,
+      "held": 132,
+      "held_with_followup": 131,
+      "hit": 134,
+      "later_checked": 133,
+      "latest": 134,
+      "no_opportunity": 2,
+      "old": 127,
+      "paired": 98,
+      "paired_held": 97,
+      "paired_latest": 98,
+      "total": 175,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 22
+     },
+     {
+      "ambiguous_at_deadline": 37,
+      "held": 22,
+      "held_with_followup": 22,
+      "hit": 60,
+      "later_checked": 60,
+      "latest": 60,
+      "no_opportunity": 1,
+      "old": 99,
+      "paired": 60,
+      "paired_held": 22,
+      "paired_latest": 60,
+      "total": 99,
+      "unknown_after": 38,
+      "wrong_after": 0,
+      "wrong_at_deadline": 1
+     },
+     {
+      "ambiguous_at_deadline": 11,
+      "held": 14,
+      "held_with_followup": 11,
+      "hit": 34,
+      "later_checked": 31,
+      "latest": 34,
+      "no_opportunity": 1,
+      "old": 42,
+      "paired": 26,
+      "paired_held": 13,
+      "paired_latest": 26,
+      "total": 53,
+      "unknown_after": 19,
+      "wrong_after": 2,
+      "wrong_at_deadline": 7
+     },
+     {
+      "ambiguous_at_deadline": 6,
+      "held": 4,
+      "held_with_followup": 4,
+      "hit": 13,
+      "later_checked": 13,
+      "latest": 13,
+      "no_opportunity": 0,
+      "old": 18,
+      "paired": 12,
+      "paired_held": 4,
+      "paired_latest": 12,
+      "total": 21,
+      "unknown_after": 9,
+      "wrong_after": 0,
+      "wrong_at_deadline": 2
+     }
+    ]
+   },
+   "counts": {
+    "base": {
+     "ambiguous_at_deadline": 228,
+     "held": 242,
+     "held_with_followup": 238,
+     "hit": 520,
+     "later_checked": 516,
+     "latest": 518,
+     "no_opportunity": 9,
+     "old": 750,
+     "paired": 447,
+     "paired_held": 198,
+     "paired_latest": 445,
+     "total": 867,
+     "unknown_after": 277,
+     "wrong_after": 2,
+     "wrong_at_deadline": 112
+    },
+    "dense": {
+     "ambiguous_at_deadline": 228,
+     "held": 242,
+     "held_with_followup": 238,
+     "hit": 520,
+     "later_checked": 516,
+     "latest": 518,
+     "no_opportunity": 9,
+     "old": 750,
+     "paired": 447,
+     "paired_held": 198,
+     "paired_latest": 445,
+     "total": 867,
+     "unknown_after": 277,
+     "wrong_after": 2,
+     "wrong_at_deadline": 112
+    }
+   },
+   "families_with_changes": {
+    "held": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "hit": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "latest": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired_held": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired_latest": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    }
+   },
+   "paired": {
+    "held": {
+     "both": 242,
+     "gained": 0,
+     "lost": 0,
+     "neither": 625
+    },
+    "hit": {
+     "both": 520,
+     "gained": 0,
+     "lost": 0,
+     "neither": 347
+    },
+    "latest": {
+     "both": 518,
+     "gained": 0,
+     "lost": 0,
+     "neither": 349
+    },
+    "paired": {
+     "both": 447,
+     "gained": 0,
+     "lost": 0,
+     "neither": 420
+    },
+    "paired_held": {
+     "both": 198,
+     "gained": 0,
+     "lost": 0,
+     "neither": 669
+    },
+    "paired_latest": {
+     "both": 445,
+     "gained": 0,
+     "lost": 0,
+     "neither": 422
+    }
+   }
+  },
+  "full": {
+   "all": {
+    "ambiguous": 1174,
+    "brier": 0.0827258643217647,
+    "confusion": [
+     [
+      1880,
+      68,
+      1,
+      26,
+      12,
+      11,
+      342
+     ],
+     [
+      0,
+      2453,
+      1,
+      0,
+      0,
+      0,
+      520
+     ],
+     [
+      0,
+      61,
+      1579,
+      0,
+      0,
+      0,
+      27
+     ],
+     [
+      0,
+      0,
+      2,
+      761,
+      0,
+      0,
+      192
+     ],
+     [
+      1,
+      0,
+      0,
+      20,
+      408,
+      1,
+      71
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      173,
+      22
+     ]
+    ],
+    "correct": 7254,
+    "ece": 0.017232972477780602,
+    "excluded": 212,
+    "log_loss": 0.1996269402806612,
+    "macro_f1": 0.8965655661885732,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 342,
+      "correct": 1880,
+      "could_pass": false,
+      "excluded": 118,
+      "n": 2340
+     },
+     "q1": {
+      "ambiguous": 520,
+      "correct": 2453,
+      "could_pass": true,
+      "excluded": 1,
+      "n": 2974
+     },
+     "q2": {
+      "ambiguous": 27,
+      "correct": 1579,
+      "could_pass": true,
+      "excluded": 61,
+      "n": 1667
+     },
+     "q3": {
+      "ambiguous": 192,
+      "correct": 761,
+      "could_pass": false,
+      "excluded": 2,
+      "n": 955
+     },
+     "q4": {
+      "ambiguous": 71,
+      "correct": 408,
+      "could_pass": true,
+      "excluded": 22,
+      "n": 501
+     },
+     "q5": {
+      "ambiguous": 22,
+      "correct": 173,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 203
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 67
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 368,
+    "cumulative_hits_ms": {
+     "100": 140,
+     "1000": 850,
+     "200": 415,
+     "2000": 852,
+     "250": 530,
+     "400": 716,
+     "600": 823,
+     "800": 848
+    },
+    "delay_median_ms": 203.61396900261775,
+    "delay_p95_ms": 552.682776006987,
+    "eligible_pairs": 856,
+    "held_250ms": 250,
+    "hits": 852,
+    "hits_250ms": 530,
+    "hits_before_horizon": 843,
+    "hits_with_next": 799,
+    "lag_histogram": {
+     "0": 415,
+     "1": 301,
+     "2": 107,
+     "3": 25,
+     "4": 2,
+     "5": 2
+    },
+    "lost_after_hit": 344,
+    "missed": 15,
+    "misses_after_hit": 673,
+    "misses_before_hit": 643,
+    "no_previous": 11,
+    "stable_changes": 1541,
+    "stable_pairs": 7712,
+    "transition_correct": 415,
+    "transitions": 867,
+    "unknown_calls": 1174,
+    "with_next": 807,
+    "without_opportunity": 0
+   }
+  },
+  "raw": {
+   "all": {
+    "ambiguous": 1174,
+    "brier": 0.0827258643217647,
+    "confusion": [
+     [
+      1880,
+      68,
+      1,
+      26,
+      12,
+      11,
+      342
+     ],
+     [
+      0,
+      2453,
+      1,
+      0,
+      0,
+      0,
+      520
+     ],
+     [
+      0,
+      61,
+      1579,
+      0,
+      0,
+      0,
+      27
+     ],
+     [
+      0,
+      0,
+      2,
+      761,
+      0,
+      0,
+      192
+     ],
+     [
+      1,
+      0,
+      0,
+      20,
+      408,
+      1,
+      71
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      173,
+      22
+     ]
+    ],
+    "correct": 7254,
+    "ece": 0.017232972477780602,
+    "excluded": 212,
+    "log_loss": 0.1996269402806612,
+    "macro_f1": 0.8965655661885732,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 342,
+      "correct": 1880,
+      "could_pass": false,
+      "excluded": 118,
+      "n": 2340
+     },
+     "q1": {
+      "ambiguous": 520,
+      "correct": 2453,
+      "could_pass": true,
+      "excluded": 1,
+      "n": 2974
+     },
+     "q2": {
+      "ambiguous": 27,
+      "correct": 1579,
+      "could_pass": true,
+      "excluded": 61,
+      "n": 1667
+     },
+     "q3": {
+      "ambiguous": 192,
+      "correct": 761,
+      "could_pass": false,
+      "excluded": 2,
+      "n": 955
+     },
+     "q4": {
+      "ambiguous": 71,
+      "correct": 408,
+      "could_pass": true,
+      "excluded": 22,
+      "n": 501
+     },
+     "q5": {
+      "ambiguous": 22,
+      "correct": 173,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 203
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 67
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 368,
+    "cumulative_hits_ms": {
+     "100": 140,
+     "1000": 850,
+     "200": 415,
+     "2000": 852,
+     "250": 530,
+     "400": 716,
+     "600": 823,
+     "800": 848
+    },
+    "delay_median_ms": 203.61396900261775,
+    "delay_p95_ms": 552.682776006987,
+    "eligible_pairs": 856,
+    "held_250ms": 250,
+    "hits": 852,
+    "hits_250ms": 530,
+    "hits_before_horizon": 843,
+    "hits_with_next": 799,
+    "lag_histogram": {
+     "0": 415,
+     "1": 301,
+     "2": 107,
+     "3": 25,
+     "4": 2,
+     "5": 2
+    },
+    "lost_after_hit": 344,
+    "missed": 15,
+    "misses_after_hit": 673,
+    "misses_before_hit": 643,
+    "no_previous": 11,
+    "stable_changes": 1541,
+    "stable_pairs": 7712,
+    "transition_correct": 415,
+    "transitions": 867,
+    "unknown_calls": 1174,
+    "with_next": 807,
+    "without_opportunity": 0
+   }
+  },
+  "support_only": {
+   "all": {
+    "ambiguous": 1174,
+    "brier": 0.0827258643217647,
+    "confusion": [
+     [
+      1880,
+      68,
+      1,
+      26,
+      12,
+      11,
+      342
+     ],
+     [
+      0,
+      2453,
+      1,
+      0,
+      0,
+      0,
+      520
+     ],
+     [
+      0,
+      61,
+      1579,
+      0,
+      0,
+      0,
+      27
+     ],
+     [
+      0,
+      0,
+      2,
+      761,
+      0,
+      0,
+      192
+     ],
+     [
+      1,
+      0,
+      0,
+      20,
+      408,
+      1,
+      71
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      173,
+      22
+     ]
+    ],
+    "correct": 7254,
+    "ece": 0.017232972477780602,
+    "excluded": 212,
+    "log_loss": 0.1996269402806612,
+    "macro_f1": 0.8965655661885732,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 342,
+      "correct": 1880,
+      "could_pass": false,
+      "excluded": 118,
+      "n": 2340
+     },
+     "q1": {
+      "ambiguous": 520,
+      "correct": 2453,
+      "could_pass": true,
+      "excluded": 1,
+      "n": 2974
+     },
+     "q2": {
+      "ambiguous": 27,
+      "correct": 1579,
+      "could_pass": true,
+      "excluded": 61,
+      "n": 1667
+     },
+     "q3": {
+      "ambiguous": 192,
+      "correct": 761,
+      "could_pass": false,
+      "excluded": 2,
+      "n": 955
+     },
+     "q4": {
+      "ambiguous": 71,
+      "correct": 408,
+      "could_pass": true,
+      "excluded": 22,
+      "n": 501
+     },
+     "q5": {
+      "ambiguous": 22,
+      "correct": 173,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 203
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 67
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 368,
+    "cumulative_hits_ms": {
+     "100": 140,
+     "1000": 850,
+     "200": 415,
+     "2000": 852,
+     "250": 530,
+     "400": 716,
+     "600": 823,
+     "800": 848
+    },
+    "delay_median_ms": 203.61396900261775,
+    "delay_p95_ms": 552.682776006987,
+    "eligible_pairs": 856,
+    "held_250ms": 250,
+    "hits": 852,
+    "hits_250ms": 530,
+    "hits_before_horizon": 843,
+    "hits_with_next": 799,
+    "lag_histogram": {
+     "0": 415,
+     "1": 301,
+     "2": 107,
+     "3": 25,
+     "4": 2,
+     "5": 2
+    },
+    "lost_after_hit": 344,
+    "missed": 15,
+    "misses_after_hit": 673,
+    "misses_before_hit": 643,
+    "no_previous": 11,
+    "stable_changes": 1541,
+    "stable_pairs": 7712,
+    "transition_correct": 415,
+    "transitions": 867,
+    "unknown_calls": 1174,
+    "with_next": 807,
+    "without_opportunity": 0
+   }
+  },
+  "timing": {
+   "ambiguous": [
+    342,
+    520,
+    27,
+    192,
+    71,
+    22
+   ],
+   "benign": {
+    "affected": 0,
+    "fp": 0,
+    "n": 1440,
+    "runs": 12,
+    "unknown": 67
+   },
+   "censored": 72,
+   "confusion": [
+    [
+     1880,
+     68,
+     1,
+     26,
+     12,
+     11,
+     342
+    ],
+    [
+     0,
+     2453,
+     1,
+     0,
+     0,
+     0,
+     520
+    ],
+    [
+     0,
+     61,
+     1579,
+     0,
+     0,
+     0,
+     27
+    ],
+    [
+     0,
+     0,
+     2,
+     761,
+     0,
+     0,
+     192
+    ],
+    [
+     1,
+     0,
+     0,
+     20,
+     408,
+     1,
+     71
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     8,
+     173,
+     22
+    ]
+   ],
+   "crossed": 3,
+   "denominators": [
+    2340,
+    2974,
+    1667,
+    955,
+    501,
+    203
+   ],
+   "excluded": [
+    118,
+    1,
+    61,
+    2,
+    22,
+    8
+   ],
+   "late_other": 0,
+   "n": 8640,
+   "pass_both": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "pass_error": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "queued": 0,
+   "service_ns_max": 2733500,
+   "service_ns_p50": 897000,
+   "service_ns_p99": 2009900,
+   "timely": [
+    1865,
+    2437,
+    1562,
+    751,
+    404,
+    172
+   ]
+  }
+ },
+ "nominal": {
+  "age_only": {
+   "all": {
+    "ambiguous": 1119,
+    "brier": 0.07803288001769844,
+    "confusion": [
+     [
+      1773,
+      61,
+      4,
+      18,
+      13,
+      14,
+      445
+     ],
+     [
+      0,
+      2528,
+      1,
+      2,
+      1,
+      0,
+      434
+     ],
+     [
+      0,
+      69,
+      1593,
+      0,
+      0,
+      0,
+      15
+     ],
+     [
+      0,
+      0,
+      0,
+      790,
+      0,
+      0,
+      161
+     ],
+     [
+      0,
+      0,
+      0,
+      19,
+      430,
+      0,
+      55
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      197,
+      9
+     ]
+    ],
+    "correct": 7311,
+    "ece": 0.013976324274011624,
+    "excluded": 210,
+    "log_loss": 0.1808141056542714,
+    "macro_f1": 0.908462785364101,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 445,
+      "correct": 1773,
+      "could_pass": false,
+      "excluded": 110,
+      "n": 2328
+     },
+     "q1": {
+      "ambiguous": 434,
+      "correct": 2528,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 2966
+     },
+     "q2": {
+      "ambiguous": 15,
+      "correct": 1593,
+      "could_pass": true,
+      "excluded": 69,
+      "n": 1677
+     },
+     "q3": {
+      "ambiguous": 161,
+      "correct": 790,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 951
+     },
+     "q4": {
+      "ambiguous": 55,
+      "correct": 430,
+      "could_pass": true,
+      "excluded": 19,
+      "n": 504
+     },
+     "q5": {
+      "ambiguous": 9,
+      "correct": 197,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 214
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 133
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 362,
+    "cumulative_hits_ms": {
+     "100": 157,
+     "1000": 847,
+     "200": 417,
+     "2000": 847,
+     "250": 506,
+     "400": 694,
+     "600": 829,
+     "800": 846
+    },
+    "delay_median_ms": 203.111657986301,
+    "delay_p95_ms": 538.47494200454,
+    "eligible_pairs": 848,
+    "held_250ms": 261,
+    "hits": 847,
+    "hits_250ms": 506,
+    "hits_before_horizon": 842,
+    "hits_with_next": 794,
+    "lag_histogram": {
+     "0": 417,
+     "1": 277,
+     "2": 135,
+     "3": 17,
+     "4": 1
+    },
+    "lost_after_hit": 315,
+    "missed": 18,
+    "misses_after_hit": 553,
+    "misses_before_hit": 641,
+    "no_previous": 17,
+    "stable_changes": 1572,
+    "stable_pairs": 7720,
+    "transition_correct": 417,
+    "transitions": 865,
+    "unknown_calls": 1119,
+    "with_next": 805,
+    "without_opportunity": 0
+   }
+  },
+  "delivery": {
+   "by_destination": {
+    "base": [
+     {
+      "ambiguous_at_deadline": 141,
+      "held": 3,
+      "held_with_followup": 3,
+      "hit": 3,
+      "later_checked": 3,
+      "latest": 3,
+      "no_opportunity": 3,
+      "old": 203,
+      "paired": 3,
+      "paired_held": 3,
+      "paired_latest": 3,
+      "total": 223,
+      "unknown_after": 0,
+      "wrong_after": 0,
+      "wrong_at_deadline": 76
+     },
+     {
+      "ambiguous_at_deadline": 26,
+      "held": 75,
+      "held_with_followup": 73,
+      "hit": 264,
+      "later_checked": 262,
+      "latest": 260,
+      "no_opportunity": 3,
+      "old": 248,
+      "paired": 222,
+      "paired_held": 64,
+      "paired_latest": 218,
+      "total": 292,
+      "unknown_after": 189,
+      "wrong_after": 1,
+      "wrong_at_deadline": 3
+     },
+     {
+      "ambiguous_at_deadline": 6,
+      "held": 129,
+      "held_with_followup": 127,
+      "hit": 129,
+      "later_checked": 127,
+      "latest": 129,
+      "no_opportunity": 0,
+      "old": 144,
+      "paired": 111,
+      "paired_held": 111,
+      "paired_latest": 111,
+      "total": 175,
+      "unknown_after": 0,
+      "wrong_after": 0,
+      "wrong_at_deadline": 40
+     },
+     {
+      "ambiguous_at_deadline": 41,
+      "held": 24,
+      "held_with_followup": 24,
+      "hit": 57,
+      "later_checked": 57,
+      "latest": 57,
+      "no_opportunity": 2,
+      "old": 99,
+      "paired": 56,
+      "paired_held": 24,
+      "paired_latest": 56,
+      "total": 100,
+      "unknown_after": 33,
+      "wrong_after": 0,
+      "wrong_at_deadline": 0
+     },
+     {
+      "ambiguous_at_deadline": 10,
+      "held": 12,
+      "held_with_followup": 11,
+      "hit": 32,
+      "later_checked": 31,
+      "latest": 32,
+      "no_opportunity": 1,
+      "old": 45,
+      "paired": 28,
+      "paired_held": 11,
+      "paired_latest": 28,
+      "total": 51,
+      "unknown_after": 20,
+      "wrong_after": 0,
+      "wrong_at_deadline": 8
+     },
+     {
+      "ambiguous_at_deadline": 4,
+      "held": 12,
+      "held_with_followup": 12,
+      "hit": 13,
+      "later_checked": 13,
+      "latest": 13,
+      "no_opportunity": 2,
+      "old": 21,
+      "paired": 11,
+      "paired_held": 10,
+      "paired_latest": 11,
+      "total": 24,
+      "unknown_after": 1,
+      "wrong_after": 0,
+      "wrong_at_deadline": 5
+     }
+    ],
+    "dense": [
+     {
+      "ambiguous_at_deadline": 141,
+      "held": 3,
+      "held_with_followup": 3,
+      "hit": 3,
+      "later_checked": 3,
+      "latest": 3,
+      "no_opportunity": 3,
+      "old": 203,
+      "paired": 3,
+      "paired_held": 3,
+      "paired_latest": 3,
+      "total": 223,
+      "unknown_after": 0,
+      "wrong_after": 0,
+      "wrong_at_deadline": 76
+     },
+     {
+      "ambiguous_at_deadline": 25,
+      "held": 75,
+      "held_with_followup": 73,
+      "hit": 264,
+      "later_checked": 262,
+      "latest": 261,
+      "no_opportunity": 3,
+      "old": 248,
+      "paired": 222,
+      "paired_held": 64,
+      "paired_latest": 219,
+      "total": 292,
+      "unknown_after": 189,
+      "wrong_after": 1,
+      "wrong_at_deadline": 3
+     },
+     {
+      "ambiguous_at_deadline": 6,
+      "held": 129,
+      "held_with_followup": 127,
+      "hit": 129,
+      "later_checked": 127,
+      "latest": 129,
+      "no_opportunity": 0,
+      "old": 144,
+      "paired": 111,
+      "paired_held": 111,
+      "paired_latest": 111,
+      "total": 175,
+      "unknown_after": 0,
+      "wrong_after": 0,
+      "wrong_at_deadline": 40
+     },
+     {
+      "ambiguous_at_deadline": 41,
+      "held": 24,
+      "held_with_followup": 24,
+      "hit": 57,
+      "later_checked": 57,
+      "latest": 57,
+      "no_opportunity": 2,
+      "old": 99,
+      "paired": 56,
+      "paired_held": 24,
+      "paired_latest": 56,
+      "total": 100,
+      "unknown_after": 33,
+      "wrong_after": 0,
+      "wrong_at_deadline": 0
+     },
+     {
+      "ambiguous_at_deadline": 10,
+      "held": 12,
+      "held_with_followup": 11,
+      "hit": 32,
+      "later_checked": 31,
+      "latest": 32,
+      "no_opportunity": 1,
+      "old": 45,
+      "paired": 28,
+      "paired_held": 11,
+      "paired_latest": 28,
+      "total": 51,
+      "unknown_after": 20,
+      "wrong_after": 0,
+      "wrong_at_deadline": 8
+     },
+     {
+      "ambiguous_at_deadline": 4,
+      "held": 12,
+      "held_with_followup": 12,
+      "hit": 13,
+      "later_checked": 13,
+      "latest": 13,
+      "no_opportunity": 2,
+      "old": 21,
+      "paired": 11,
+      "paired_held": 10,
+      "paired_latest": 11,
+      "total": 24,
+      "unknown_after": 1,
+      "wrong_after": 0,
+      "wrong_at_deadline": 5
+     }
+    ]
+   },
+   "counts": {
+    "base": {
+     "ambiguous_at_deadline": 228,
+     "held": 255,
+     "held_with_followup": 250,
+     "hit": 498,
+     "later_checked": 493,
+     "latest": 494,
+     "no_opportunity": 11,
+     "old": 760,
+     "paired": 431,
+     "paired_held": 223,
+     "paired_latest": 427,
+     "total": 865,
+     "unknown_after": 243,
+     "wrong_after": 1,
+     "wrong_at_deadline": 132
+    },
+    "dense": {
+     "ambiguous_at_deadline": 227,
+     "held": 255,
+     "held_with_followup": 250,
+     "hit": 498,
+     "later_checked": 493,
+     "latest": 495,
+     "no_opportunity": 11,
+     "old": 760,
+     "paired": 431,
+     "paired_held": 223,
+     "paired_latest": 428,
+     "total": 865,
+     "unknown_after": 243,
+     "wrong_after": 1,
+     "wrong_at_deadline": 132
+    }
+   },
+   "families_with_changes": {
+    "held": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "hit": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "latest": {
+     "better": 1,
+     "same": 29,
+     "worse": 0
+    },
+    "paired": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired_held": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired_latest": {
+     "better": 1,
+     "same": 29,
+     "worse": 0
+    }
+   },
+   "paired": {
+    "held": {
+     "both": 255,
+     "gained": 0,
+     "lost": 0,
+     "neither": 610
+    },
+    "hit": {
+     "both": 498,
+     "gained": 0,
+     "lost": 0,
+     "neither": 367
+    },
+    "latest": {
+     "both": 494,
+     "gained": 1,
+     "lost": 0,
+     "neither": 370
+    },
+    "paired": {
+     "both": 431,
+     "gained": 0,
+     "lost": 0,
+     "neither": 434
+    },
+    "paired_held": {
+     "both": 223,
+     "gained": 0,
+     "lost": 0,
+     "neither": 642
+    },
+    "paired_latest": {
+     "both": 427,
+     "gained": 1,
+     "lost": 0,
+     "neither": 437
+    }
+   }
+  },
+  "full": {
+   "all": {
+    "ambiguous": 1119,
+    "brier": 0.07803288001769844,
+    "confusion": [
+     [
+      1773,
+      61,
+      4,
+      18,
+      13,
+      14,
+      445
+     ],
+     [
+      0,
+      2528,
+      1,
+      2,
+      1,
+      0,
+      434
+     ],
+     [
+      0,
+      69,
+      1593,
+      0,
+      0,
+      0,
+      15
+     ],
+     [
+      0,
+      0,
+      0,
+      790,
+      0,
+      0,
+      161
+     ],
+     [
+      0,
+      0,
+      0,
+      19,
+      430,
+      0,
+      55
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      197,
+      9
+     ]
+    ],
+    "correct": 7311,
+    "ece": 0.013976324274011624,
+    "excluded": 210,
+    "log_loss": 0.1808141056542714,
+    "macro_f1": 0.908462785364101,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 445,
+      "correct": 1773,
+      "could_pass": false,
+      "excluded": 110,
+      "n": 2328
+     },
+     "q1": {
+      "ambiguous": 434,
+      "correct": 2528,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 2966
+     },
+     "q2": {
+      "ambiguous": 15,
+      "correct": 1593,
+      "could_pass": true,
+      "excluded": 69,
+      "n": 1677
+     },
+     "q3": {
+      "ambiguous": 161,
+      "correct": 790,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 951
+     },
+     "q4": {
+      "ambiguous": 55,
+      "correct": 430,
+      "could_pass": true,
+      "excluded": 19,
+      "n": 504
+     },
+     "q5": {
+      "ambiguous": 9,
+      "correct": 197,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 214
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 133
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 362,
+    "cumulative_hits_ms": {
+     "100": 157,
+     "1000": 847,
+     "200": 417,
+     "2000": 847,
+     "250": 506,
+     "400": 694,
+     "600": 829,
+     "800": 846
+    },
+    "delay_median_ms": 203.111657986301,
+    "delay_p95_ms": 538.47494200454,
+    "eligible_pairs": 848,
+    "held_250ms": 261,
+    "hits": 847,
+    "hits_250ms": 506,
+    "hits_before_horizon": 842,
+    "hits_with_next": 794,
+    "lag_histogram": {
+     "0": 417,
+     "1": 277,
+     "2": 135,
+     "3": 17,
+     "4": 1
+    },
+    "lost_after_hit": 315,
+    "missed": 18,
+    "misses_after_hit": 553,
+    "misses_before_hit": 641,
+    "no_previous": 17,
+    "stable_changes": 1572,
+    "stable_pairs": 7720,
+    "transition_correct": 417,
+    "transitions": 865,
+    "unknown_calls": 1119,
+    "with_next": 805,
+    "without_opportunity": 0
+   }
+  },
+  "raw": {
+   "all": {
+    "ambiguous": 1119,
+    "brier": 0.07803288001769844,
+    "confusion": [
+     [
+      1773,
+      61,
+      4,
+      18,
+      13,
+      14,
+      445
+     ],
+     [
+      0,
+      2528,
+      1,
+      2,
+      1,
+      0,
+      434
+     ],
+     [
+      0,
+      69,
+      1593,
+      0,
+      0,
+      0,
+      15
+     ],
+     [
+      0,
+      0,
+      0,
+      790,
+      0,
+      0,
+      161
+     ],
+     [
+      0,
+      0,
+      0,
+      19,
+      430,
+      0,
+      55
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      197,
+      9
+     ]
+    ],
+    "correct": 7311,
+    "ece": 0.013976324274011624,
+    "excluded": 210,
+    "log_loss": 0.1808141056542714,
+    "macro_f1": 0.908462785364101,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 445,
+      "correct": 1773,
+      "could_pass": false,
+      "excluded": 110,
+      "n": 2328
+     },
+     "q1": {
+      "ambiguous": 434,
+      "correct": 2528,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 2966
+     },
+     "q2": {
+      "ambiguous": 15,
+      "correct": 1593,
+      "could_pass": true,
+      "excluded": 69,
+      "n": 1677
+     },
+     "q3": {
+      "ambiguous": 161,
+      "correct": 790,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 951
+     },
+     "q4": {
+      "ambiguous": 55,
+      "correct": 430,
+      "could_pass": true,
+      "excluded": 19,
+      "n": 504
+     },
+     "q5": {
+      "ambiguous": 9,
+      "correct": 197,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 214
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 133
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 362,
+    "cumulative_hits_ms": {
+     "100": 157,
+     "1000": 847,
+     "200": 417,
+     "2000": 847,
+     "250": 506,
+     "400": 694,
+     "600": 829,
+     "800": 846
+    },
+    "delay_median_ms": 203.111657986301,
+    "delay_p95_ms": 538.47494200454,
+    "eligible_pairs": 848,
+    "held_250ms": 261,
+    "hits": 847,
+    "hits_250ms": 506,
+    "hits_before_horizon": 842,
+    "hits_with_next": 794,
+    "lag_histogram": {
+     "0": 417,
+     "1": 277,
+     "2": 135,
+     "3": 17,
+     "4": 1
+    },
+    "lost_after_hit": 315,
+    "missed": 18,
+    "misses_after_hit": 553,
+    "misses_before_hit": 641,
+    "no_previous": 17,
+    "stable_changes": 1572,
+    "stable_pairs": 7720,
+    "transition_correct": 417,
+    "transitions": 865,
+    "unknown_calls": 1119,
+    "with_next": 805,
+    "without_opportunity": 0
+   }
+  },
+  "support_only": {
+   "all": {
+    "ambiguous": 1119,
+    "brier": 0.07803288001769844,
+    "confusion": [
+     [
+      1773,
+      61,
+      4,
+      18,
+      13,
+      14,
+      445
+     ],
+     [
+      0,
+      2528,
+      1,
+      2,
+      1,
+      0,
+      434
+     ],
+     [
+      0,
+      69,
+      1593,
+      0,
+      0,
+      0,
+      15
+     ],
+     [
+      0,
+      0,
+      0,
+      790,
+      0,
+      0,
+      161
+     ],
+     [
+      0,
+      0,
+      0,
+      19,
+      430,
+      0,
+      55
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      8,
+      197,
+      9
+     ]
+    ],
+    "correct": 7311,
+    "ece": 0.013976324274011624,
+    "excluded": 210,
+    "log_loss": 0.1808141056542714,
+    "macro_f1": 0.908462785364101,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 445,
+      "correct": 1773,
+      "could_pass": false,
+      "excluded": 110,
+      "n": 2328
+     },
+     "q1": {
+      "ambiguous": 434,
+      "correct": 2528,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 2966
+     },
+     "q2": {
+      "ambiguous": 15,
+      "correct": 1593,
+      "could_pass": true,
+      "excluded": 69,
+      "n": 1677
+     },
+     "q3": {
+      "ambiguous": 161,
+      "correct": 790,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 951
+     },
+     "q4": {
+      "ambiguous": 55,
+      "correct": 430,
+      "could_pass": true,
+      "excluded": 19,
+      "n": 504
+     },
+     "q5": {
+      "ambiguous": 9,
+      "correct": 197,
+      "could_pass": true,
+      "excluded": 8,
+      "n": 214
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 133
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 362,
+    "cumulative_hits_ms": {
+     "100": 157,
+     "1000": 847,
+     "200": 417,
+     "2000": 847,
+     "250": 506,
+     "400": 694,
+     "600": 829,
+     "800": 846
+    },
+    "delay_median_ms": 203.111657986301,
+    "delay_p95_ms": 538.47494200454,
+    "eligible_pairs": 848,
+    "held_250ms": 261,
+    "hits": 847,
+    "hits_250ms": 506,
+    "hits_before_horizon": 842,
+    "hits_with_next": 794,
+    "lag_histogram": {
+     "0": 417,
+     "1": 277,
+     "2": 135,
+     "3": 17,
+     "4": 1
+    },
+    "lost_after_hit": 315,
+    "missed": 18,
+    "misses_after_hit": 553,
+    "misses_before_hit": 641,
+    "no_previous": 17,
+    "stable_changes": 1572,
+    "stable_pairs": 7720,
+    "transition_correct": 417,
+    "transitions": 865,
+    "unknown_calls": 1119,
+    "with_next": 805,
+    "without_opportunity": 0
+   }
+  },
+  "timing": {
+   "ambiguous": [
+    445,
+    434,
+    15,
+    161,
+    55,
+    9
+   ],
+   "benign": {
+    "affected": 0,
+    "fp": 0,
+    "n": 1440,
+    "runs": 12,
+    "unknown": 133
+   },
+   "censored": 72,
+   "confusion": [
+    [
+     1773,
+     61,
+     4,
+     18,
+     13,
+     14,
+     445
+    ],
+    [
+     0,
+     2528,
+     1,
+     2,
+     1,
+     0,
+     434
+    ],
+    [
+     0,
+     69,
+     1593,
+     0,
+     0,
+     0,
+     15
+    ],
+    [
+     0,
+     0,
+     0,
+     790,
+     0,
+     0,
+     161
+    ],
+    [
+     0,
+     0,
+     0,
+     19,
+     430,
+     0,
+     55
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     8,
+     197,
+     9
+    ]
+   ],
+   "crossed": 2,
+   "denominators": [
+    2328,
+    2966,
+    1677,
+    951,
+    504,
+    214
+   ],
+   "excluded": [
+    110,
+    4,
+    69,
+    0,
+    19,
+    8
+   ],
+   "late_other": 0,
+   "n": 8640,
+   "pass_both": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "pass_error": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "queued": 0,
+   "service_ns_max": 3638300,
+   "service_ns_p50": 800400,
+   "service_ns_p99": 1538100,
+   "timely": [
+    1759,
+    2509,
+    1577,
+    780,
+    428,
+    194
+   ]
+  }
+ },
+ "r05": {
+  "age_only": {
+   "all": {
+    "ambiguous": 609,
+    "brier": 0.07758670610992686,
+    "confusion": [
+     [
+      883,
+      29,
+      1,
+      8,
+      8,
+      7,
+      236
+     ],
+     [
+      0,
+      1236,
+      0,
+      0,
+      0,
+      0,
+      229
+     ],
+     [
+      0,
+      29,
+      803,
+      0,
+      0,
+      0,
+      12
+     ],
+     [
+      0,
+      0,
+      2,
+      384,
+      0,
+      0,
+      94
+     ],
+     [
+      0,
+      0,
+      0,
+      5,
+      218,
+      0,
+      33
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      4,
+      94,
+      5
+     ]
+    ],
+    "correct": 3618,
+    "ece": 0.010253155015302532,
+    "excluded": 93,
+    "log_loss": 0.1821527125549466,
+    "macro_f1": 0.9038463598193046,
+    "n": 4320,
+    "phases": {
+     "q0": {
+      "ambiguous": 236,
+      "correct": 883,
+      "could_pass": false,
+      "excluded": 53,
+      "n": 1172
+     },
+     "q1": {
+      "ambiguous": 229,
+      "correct": 1236,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 1465
+     },
+     "q2": {
+      "ambiguous": 12,
+      "correct": 803,
+      "could_pass": true,
+      "excluded": 29,
+      "n": 844
+     },
+     "q3": {
+      "ambiguous": 94,
+      "correct": 384,
+      "could_pass": true,
+      "excluded": 2,
+      "n": 480
+     },
+     "q4": {
+      "ambiguous": 33,
+      "correct": 218,
+      "could_pass": true,
+      "excluded": 5,
+      "n": 256
+     },
+     "q5": {
+      "ambiguous": 5,
+      "correct": 94,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 103
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 1,
+    "n": 720,
+    "unknown": 73
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 170,
+    "cumulative_hits_ms": {
+     "100": 68,
+     "1000": 425,
+     "200": 205,
+     "2000": 425,
+     "250": 249,
+     "400": 346,
+     "600": 413,
+     "800": 424
+    },
+    "delay_median_ms": 204.047678003554,
+    "delay_p95_ms": 541.8987010023557,
+    "eligible_pairs": 424,
+    "held_250ms": 135,
+    "hits": 425,
+    "hits_250ms": 249,
+    "hits_before_horizon": 421,
+    "hits_with_next": 397,
+    "lag_histogram": {
+     "0": 205,
+     "1": 141,
+     "2": 67,
+     "3": 11,
+     "4": 1
+    },
+    "lost_after_hit": 170,
+    "missed": 5,
+    "misses_after_hit": 302,
+    "misses_before_hit": 324,
+    "no_previous": 6,
+    "stable_changes": 812,
+    "stable_pairs": 3860,
+    "transition_correct": 205,
+    "transitions": 430,
+    "unknown_calls": 609,
+    "with_next": 400,
+    "without_opportunity": 0
+   }
+  },
+  "full": {
+   "all": {
+    "ambiguous": 609,
+    "brier": 0.07758670610992686,
+    "confusion": [
+     [
+      883,
+      29,
+      1,
+      8,
+      8,
+      7,
+      236
+     ],
+     [
+      0,
+      1236,
+      0,
+      0,
+      0,
+      0,
+      229
+     ],
+     [
+      0,
+      29,
+      803,
+      0,
+      0,
+      0,
+      12
+     ],
+     [
+      0,
+      0,
+      2,
+      384,
+      0,
+      0,
+      94
+     ],
+     [
+      0,
+      0,
+      0,
+      5,
+      218,
+      0,
+      33
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      4,
+      94,
+      5
+     ]
+    ],
+    "correct": 3618,
+    "ece": 0.010253155015302532,
+    "excluded": 93,
+    "log_loss": 0.1821527125549466,
+    "macro_f1": 0.9038463598193046,
+    "n": 4320,
+    "phases": {
+     "q0": {
+      "ambiguous": 236,
+      "correct": 883,
+      "could_pass": false,
+      "excluded": 53,
+      "n": 1172
+     },
+     "q1": {
+      "ambiguous": 229,
+      "correct": 1236,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 1465
+     },
+     "q2": {
+      "ambiguous": 12,
+      "correct": 803,
+      "could_pass": true,
+      "excluded": 29,
+      "n": 844
+     },
+     "q3": {
+      "ambiguous": 94,
+      "correct": 384,
+      "could_pass": true,
+      "excluded": 2,
+      "n": 480
+     },
+     "q4": {
+      "ambiguous": 33,
+      "correct": 218,
+      "could_pass": true,
+      "excluded": 5,
+      "n": 256
+     },
+     "q5": {
+      "ambiguous": 5,
+      "correct": 94,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 103
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 1,
+    "n": 720,
+    "unknown": 73
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 170,
+    "cumulative_hits_ms": {
+     "100": 68,
+     "1000": 425,
+     "200": 205,
+     "2000": 425,
+     "250": 249,
+     "400": 346,
+     "600": 413,
+     "800": 424
+    },
+    "delay_median_ms": 204.047678003554,
+    "delay_p95_ms": 541.8987010023557,
+    "eligible_pairs": 424,
+    "held_250ms": 135,
+    "hits": 425,
+    "hits_250ms": 249,
+    "hits_before_horizon": 421,
+    "hits_with_next": 397,
+    "lag_histogram": {
+     "0": 205,
+     "1": 141,
+     "2": 67,
+     "3": 11,
+     "4": 1
+    },
+    "lost_after_hit": 170,
+    "missed": 5,
+    "misses_after_hit": 302,
+    "misses_before_hit": 324,
+    "no_previous": 6,
+    "stable_changes": 812,
+    "stable_pairs": 3860,
+    "transition_correct": 205,
+    "transitions": 430,
+    "unknown_calls": 609,
+    "with_next": 400,
+    "without_opportunity": 0
+   }
+  },
+  "raw": {
+   "all": {
+    "ambiguous": 609,
+    "brier": 0.07758670610992686,
+    "confusion": [
+     [
+      883,
+      29,
+      1,
+      8,
+      8,
+      7,
+      236
+     ],
+     [
+      0,
+      1236,
+      0,
+      0,
+      0,
+      0,
+      229
+     ],
+     [
+      0,
+      29,
+      803,
+      0,
+      0,
+      0,
+      12
+     ],
+     [
+      0,
+      0,
+      2,
+      384,
+      0,
+      0,
+      94
+     ],
+     [
+      0,
+      0,
+      0,
+      5,
+      218,
+      0,
+      33
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      4,
+      94,
+      5
+     ]
+    ],
+    "correct": 3618,
+    "ece": 0.010253155015302532,
+    "excluded": 93,
+    "log_loss": 0.1821527125549466,
+    "macro_f1": 0.9038463598193046,
+    "n": 4320,
+    "phases": {
+     "q0": {
+      "ambiguous": 236,
+      "correct": 883,
+      "could_pass": false,
+      "excluded": 53,
+      "n": 1172
+     },
+     "q1": {
+      "ambiguous": 229,
+      "correct": 1236,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 1465
+     },
+     "q2": {
+      "ambiguous": 12,
+      "correct": 803,
+      "could_pass": true,
+      "excluded": 29,
+      "n": 844
+     },
+     "q3": {
+      "ambiguous": 94,
+      "correct": 384,
+      "could_pass": true,
+      "excluded": 2,
+      "n": 480
+     },
+     "q4": {
+      "ambiguous": 33,
+      "correct": 218,
+      "could_pass": true,
+      "excluded": 5,
+      "n": 256
+     },
+     "q5": {
+      "ambiguous": 5,
+      "correct": 94,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 103
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 1,
+    "n": 720,
+    "unknown": 73
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 170,
+    "cumulative_hits_ms": {
+     "100": 68,
+     "1000": 425,
+     "200": 205,
+     "2000": 425,
+     "250": 249,
+     "400": 346,
+     "600": 413,
+     "800": 424
+    },
+    "delay_median_ms": 204.047678003554,
+    "delay_p95_ms": 541.8987010023557,
+    "eligible_pairs": 424,
+    "held_250ms": 135,
+    "hits": 425,
+    "hits_250ms": 249,
+    "hits_before_horizon": 421,
+    "hits_with_next": 397,
+    "lag_histogram": {
+     "0": 205,
+     "1": 141,
+     "2": 67,
+     "3": 11,
+     "4": 1
+    },
+    "lost_after_hit": 170,
+    "missed": 5,
+    "misses_after_hit": 302,
+    "misses_before_hit": 324,
+    "no_previous": 6,
+    "stable_changes": 812,
+    "stable_pairs": 3860,
+    "transition_correct": 205,
+    "transitions": 430,
+    "unknown_calls": 609,
+    "with_next": 400,
+    "without_opportunity": 0
+   }
+  },
+  "support_only": {
+   "all": {
+    "ambiguous": 609,
+    "brier": 0.07758670610992686,
+    "confusion": [
+     [
+      883,
+      29,
+      1,
+      8,
+      8,
+      7,
+      236
+     ],
+     [
+      0,
+      1236,
+      0,
+      0,
+      0,
+      0,
+      229
+     ],
+     [
+      0,
+      29,
+      803,
+      0,
+      0,
+      0,
+      12
+     ],
+     [
+      0,
+      0,
+      2,
+      384,
+      0,
+      0,
+      94
+     ],
+     [
+      0,
+      0,
+      0,
+      5,
+      218,
+      0,
+      33
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      4,
+      94,
+      5
+     ]
+    ],
+    "correct": 3618,
+    "ece": 0.010253155015302532,
+    "excluded": 93,
+    "log_loss": 0.1821527125549466,
+    "macro_f1": 0.9038463598193046,
+    "n": 4320,
+    "phases": {
+     "q0": {
+      "ambiguous": 236,
+      "correct": 883,
+      "could_pass": false,
+      "excluded": 53,
+      "n": 1172
+     },
+     "q1": {
+      "ambiguous": 229,
+      "correct": 1236,
+      "could_pass": true,
+      "excluded": 0,
+      "n": 1465
+     },
+     "q2": {
+      "ambiguous": 12,
+      "correct": 803,
+      "could_pass": true,
+      "excluded": 29,
+      "n": 844
+     },
+     "q3": {
+      "ambiguous": 94,
+      "correct": 384,
+      "could_pass": true,
+      "excluded": 2,
+      "n": 480
+     },
+     "q4": {
+      "ambiguous": 33,
+      "correct": 218,
+      "could_pass": true,
+      "excluded": 5,
+      "n": 256
+     },
+     "q5": {
+      "ambiguous": 5,
+      "correct": 94,
+      "could_pass": true,
+      "excluded": 4,
+      "n": 103
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 1,
+    "n": 720,
+    "unknown": 73
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 170,
+    "cumulative_hits_ms": {
+     "100": 68,
+     "1000": 425,
+     "200": 205,
+     "2000": 425,
+     "250": 249,
+     "400": 346,
+     "600": 413,
+     "800": 424
+    },
+    "delay_median_ms": 204.047678003554,
+    "delay_p95_ms": 541.8987010023557,
+    "eligible_pairs": 424,
+    "held_250ms": 135,
+    "hits": 425,
+    "hits_250ms": 249,
+    "hits_before_horizon": 421,
+    "hits_with_next": 397,
+    "lag_histogram": {
+     "0": 205,
+     "1": 141,
+     "2": 67,
+     "3": 11,
+     "4": 1
+    },
+    "lost_after_hit": 170,
+    "missed": 5,
+    "misses_after_hit": 302,
+    "misses_before_hit": 324,
+    "no_previous": 6,
+    "stable_changes": 812,
+    "stable_pairs": 3860,
+    "transition_correct": 205,
+    "transitions": 430,
+    "unknown_calls": 609,
+    "with_next": 400,
+    "without_opportunity": 0
+   }
+  }
+ },
+ "slower_agent": {
+  "age_only": {
+   "all": {
+    "ambiguous": 2164,
+    "brier": 0.09778139573753093,
+    "confusion": [
+     [
+      1833,
+      45,
+      0,
+      12,
+      12,
+      7,
+      423
+     ],
+     [
+      0,
+      2132,
+      0,
+      0,
+      0,
+      1,
+      853
+     ],
+     [
+      0,
+      73,
+      1535,
+      0,
+      0,
+      0,
+      63
+     ],
+     [
+      2,
+      1,
+      1,
+      380,
+      0,
+      0,
+      581
+     ],
+     [
+      0,
+      0,
+      0,
+      16,
+      291,
+      1,
+      161
+     ],
+     [
+      2,
+      0,
+      0,
+      0,
+      9,
+      123,
+      83
+     ]
+    ],
+    "correct": 6294,
+    "ece": 0.025936195579612856,
+    "excluded": 182,
+    "log_loss": 0.2115860691193838,
+    "macro_f1": 0.7757395090975567,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 423,
+      "correct": 1833,
+      "could_pass": false,
+      "excluded": 76,
+      "n": 2332
+     },
+     "q1": {
+      "ambiguous": 853,
+      "correct": 2132,
+      "could_pass": false,
+      "excluded": 1,
+      "n": 2986
+     },
+     "q2": {
+      "ambiguous": 63,
+      "correct": 1535,
+      "could_pass": true,
+      "excluded": 73,
+      "n": 1671
+     },
+     "q3": {
+      "ambiguous": 581,
+      "correct": 380,
+      "could_pass": false,
+      "excluded": 4,
+      "n": 965
+     },
+     "q4": {
+      "ambiguous": 161,
+      "correct": 291,
+      "could_pass": false,
+      "excluded": 17,
+      "n": 469
+     },
+     "q5": {
+      "ambiguous": 83,
+      "correct": 123,
+      "could_pass": false,
+      "excluded": 11,
+      "n": 217
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 122
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 275,
+    "cumulative_hits_ms": {
+     "100": 122,
+     "1000": 822,
+     "200": 348,
+     "2000": 833,
+     "250": 438,
+     "400": 673,
+     "600": 795,
+     "800": 817
+    },
+    "delay_median_ms": 239.715938994777,
+    "delay_p95_ms": 589.952121005626,
+    "eligible_pairs": 850,
+    "held_250ms": 138,
+    "hits": 833,
+    "hits_250ms": 438,
+    "hits_before_horizon": 824,
+    "hits_with_next": 783,
+    "lag_histogram": {
+     "0": 348,
+     "1": 325,
+     "2": 122,
+     "3": 22,
+     "4": 5,
+     "5": 2,
+     "6": 5,
+     "7": 3,
+     "9": 1
+    },
+    "lost_after_hit": 435,
+    "missed": 29,
+    "misses_after_hit": 1330,
+    "misses_before_hit": 890,
+    "no_previous": 12,
+    "stable_changes": 2271,
+    "stable_pairs": 7718,
+    "transition_correct": 348,
+    "transitions": 862,
+    "unknown_calls": 2164,
+    "with_next": 802,
+    "without_opportunity": 0
+   }
+  },
+  "delivery": {
+   "by_destination": {
+    "base": [
+     {
+      "ambiguous_at_deadline": 174,
+      "held": 12,
+      "held_with_followup": 12,
+      "hit": 14,
+      "later_checked": 14,
+      "latest": 14,
+      "no_opportunity": 2,
+      "old": 147,
+      "paired": 12,
+      "paired_held": 10,
+      "paired_latest": 12,
+      "total": 228,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 38
+     },
+     {
+      "ambiguous_at_deadline": 48,
+      "held": 24,
+      "held_with_followup": 21,
+      "hit": 255,
+      "later_checked": 252,
+      "latest": 243,
+      "no_opportunity": 3,
+      "old": 256,
+      "paired": 219,
+      "paired_held": 19,
+      "paired_latest": 211,
+      "total": 295,
+      "unknown_after": 231,
+      "wrong_after": 0,
+      "wrong_at_deadline": 1
+     },
+     {
+      "ambiguous_at_deadline": 42,
+      "held": 94,
+      "held_with_followup": 94,
+      "hit": 96,
+      "later_checked": 96,
+      "latest": 96,
+      "no_opportunity": 2,
+      "old": 89,
+      "paired": 47,
+      "paired_held": 46,
+      "paired_latest": 47,
+      "total": 171,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 31
+     },
+     {
+      "ambiguous_at_deadline": 59,
+      "held": 0,
+      "held_with_followup": 0,
+      "hit": 34,
+      "later_checked": 34,
+      "latest": 34,
+      "no_opportunity": 0,
+      "old": 95,
+      "paired": 34,
+      "paired_held": 0,
+      "paired_latest": 34,
+      "total": 96,
+      "unknown_after": 34,
+      "wrong_after": 0,
+      "wrong_at_deadline": 3
+     },
+     {
+      "ambiguous_at_deadline": 16,
+      "held": 3,
+      "held_with_followup": 2,
+      "hit": 27,
+      "later_checked": 26,
+      "latest": 27,
+      "no_opportunity": 3,
+      "old": 17,
+      "paired": 6,
+      "paired_held": 1,
+      "paired_latest": 6,
+      "total": 51,
+      "unknown_after": 24,
+      "wrong_after": 1,
+      "wrong_at_deadline": 5
+     },
+     {
+      "ambiguous_at_deadline": 10,
+      "held": 1,
+      "held_with_followup": 1,
+      "hit": 6,
+      "later_checked": 6,
+      "latest": 6,
+      "no_opportunity": 0,
+      "old": 10,
+      "paired": 3,
+      "paired_held": 1,
+      "paired_latest": 3,
+      "total": 21,
+      "unknown_after": 5,
+      "wrong_after": 0,
+      "wrong_at_deadline": 5
+     }
+    ],
+    "dense": [
+     {
+      "ambiguous_at_deadline": 174,
+      "held": 12,
+      "held_with_followup": 12,
+      "hit": 14,
+      "later_checked": 14,
+      "latest": 14,
+      "no_opportunity": 2,
+      "old": 147,
+      "paired": 12,
+      "paired_held": 10,
+      "paired_latest": 12,
+      "total": 228,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 38
+     },
+     {
+      "ambiguous_at_deadline": 48,
+      "held": 24,
+      "held_with_followup": 21,
+      "hit": 255,
+      "later_checked": 252,
+      "latest": 243,
+      "no_opportunity": 3,
+      "old": 256,
+      "paired": 219,
+      "paired_held": 19,
+      "paired_latest": 211,
+      "total": 295,
+      "unknown_after": 231,
+      "wrong_after": 0,
+      "wrong_at_deadline": 1
+     },
+     {
+      "ambiguous_at_deadline": 42,
+      "held": 94,
+      "held_with_followup": 94,
+      "hit": 96,
+      "later_checked": 96,
+      "latest": 96,
+      "no_opportunity": 2,
+      "old": 89,
+      "paired": 47,
+      "paired_held": 46,
+      "paired_latest": 47,
+      "total": 171,
+      "unknown_after": 2,
+      "wrong_after": 0,
+      "wrong_at_deadline": 31
+     },
+     {
+      "ambiguous_at_deadline": 59,
+      "held": 0,
+      "held_with_followup": 0,
+      "hit": 34,
+      "later_checked": 34,
+      "latest": 34,
+      "no_opportunity": 0,
+      "old": 95,
+      "paired": 34,
+      "paired_held": 0,
+      "paired_latest": 34,
+      "total": 96,
+      "unknown_after": 34,
+      "wrong_after": 0,
+      "wrong_at_deadline": 3
+     },
+     {
+      "ambiguous_at_deadline": 16,
+      "held": 3,
+      "held_with_followup": 2,
+      "hit": 27,
+      "later_checked": 26,
+      "latest": 27,
+      "no_opportunity": 3,
+      "old": 17,
+      "paired": 6,
+      "paired_held": 1,
+      "paired_latest": 6,
+      "total": 51,
+      "unknown_after": 24,
+      "wrong_after": 1,
+      "wrong_at_deadline": 5
+     },
+     {
+      "ambiguous_at_deadline": 10,
+      "held": 1,
+      "held_with_followup": 1,
+      "hit": 6,
+      "later_checked": 6,
+      "latest": 6,
+      "no_opportunity": 0,
+      "old": 10,
+      "paired": 3,
+      "paired_held": 1,
+      "paired_latest": 3,
+      "total": 21,
+      "unknown_after": 5,
+      "wrong_after": 0,
+      "wrong_at_deadline": 5
+     }
+    ]
+   },
+   "counts": {
+    "base": {
+     "ambiguous_at_deadline": 349,
+     "held": 134,
+     "held_with_followup": 130,
+     "hit": 432,
+     "later_checked": 428,
+     "latest": 420,
+     "no_opportunity": 10,
+     "old": 614,
+     "paired": 321,
+     "paired_held": 77,
+     "paired_latest": 313,
+     "total": 862,
+     "unknown_after": 298,
+     "wrong_after": 1,
+     "wrong_at_deadline": 83
+    },
+    "dense": {
+     "ambiguous_at_deadline": 349,
+     "held": 134,
+     "held_with_followup": 130,
+     "hit": 432,
+     "later_checked": 428,
+     "latest": 420,
+     "no_opportunity": 10,
+     "old": 614,
+     "paired": 321,
+     "paired_held": 77,
+     "paired_latest": 313,
+     "total": 862,
+     "unknown_after": 298,
+     "wrong_after": 1,
+     "wrong_at_deadline": 83
+    }
+   },
+   "families_with_changes": {
+    "held": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "hit": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "latest": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired_held": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    },
+    "paired_latest": {
+     "better": 0,
+     "same": 30,
+     "worse": 0
+    }
+   },
+   "paired": {
+    "held": {
+     "both": 134,
+     "gained": 0,
+     "lost": 0,
+     "neither": 728
+    },
+    "hit": {
+     "both": 432,
+     "gained": 0,
+     "lost": 0,
+     "neither": 430
+    },
+    "latest": {
+     "both": 420,
+     "gained": 0,
+     "lost": 0,
+     "neither": 442
+    },
+    "paired": {
+     "both": 321,
+     "gained": 0,
+     "lost": 0,
+     "neither": 541
+    },
+    "paired_held": {
+     "both": 77,
+     "gained": 0,
+     "lost": 0,
+     "neither": 785
+    },
+    "paired_latest": {
+     "both": 313,
+     "gained": 0,
+     "lost": 0,
+     "neither": 549
+    }
+   }
+  },
+  "full": {
+   "all": {
+    "ambiguous": 2164,
+    "brier": 0.09778139573753093,
+    "confusion": [
+     [
+      1833,
+      45,
+      0,
+      12,
+      12,
+      7,
+      423
+     ],
+     [
+      0,
+      2132,
+      0,
+      0,
+      0,
+      1,
+      853
+     ],
+     [
+      0,
+      73,
+      1535,
+      0,
+      0,
+      0,
+      63
+     ],
+     [
+      2,
+      1,
+      1,
+      380,
+      0,
+      0,
+      581
+     ],
+     [
+      0,
+      0,
+      0,
+      16,
+      291,
+      1,
+      161
+     ],
+     [
+      2,
+      0,
+      0,
+      0,
+      9,
+      123,
+      83
+     ]
+    ],
+    "correct": 6294,
+    "ece": 0.025936195579612856,
+    "excluded": 182,
+    "log_loss": 0.2115860691193838,
+    "macro_f1": 0.7757395090975567,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 423,
+      "correct": 1833,
+      "could_pass": false,
+      "excluded": 76,
+      "n": 2332
+     },
+     "q1": {
+      "ambiguous": 853,
+      "correct": 2132,
+      "could_pass": false,
+      "excluded": 1,
+      "n": 2986
+     },
+     "q2": {
+      "ambiguous": 63,
+      "correct": 1535,
+      "could_pass": true,
+      "excluded": 73,
+      "n": 1671
+     },
+     "q3": {
+      "ambiguous": 581,
+      "correct": 380,
+      "could_pass": false,
+      "excluded": 4,
+      "n": 965
+     },
+     "q4": {
+      "ambiguous": 161,
+      "correct": 291,
+      "could_pass": false,
+      "excluded": 17,
+      "n": 469
+     },
+     "q5": {
+      "ambiguous": 83,
+      "correct": 123,
+      "could_pass": false,
+      "excluded": 11,
+      "n": 217
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 122
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 275,
+    "cumulative_hits_ms": {
+     "100": 122,
+     "1000": 822,
+     "200": 348,
+     "2000": 833,
+     "250": 438,
+     "400": 673,
+     "600": 795,
+     "800": 817
+    },
+    "delay_median_ms": 239.715938994777,
+    "delay_p95_ms": 589.952121005626,
+    "eligible_pairs": 850,
+    "held_250ms": 138,
+    "hits": 833,
+    "hits_250ms": 438,
+    "hits_before_horizon": 824,
+    "hits_with_next": 783,
+    "lag_histogram": {
+     "0": 348,
+     "1": 325,
+     "2": 122,
+     "3": 22,
+     "4": 5,
+     "5": 2,
+     "6": 5,
+     "7": 3,
+     "9": 1
+    },
+    "lost_after_hit": 435,
+    "missed": 29,
+    "misses_after_hit": 1330,
+    "misses_before_hit": 890,
+    "no_previous": 12,
+    "stable_changes": 2271,
+    "stable_pairs": 7718,
+    "transition_correct": 348,
+    "transitions": 862,
+    "unknown_calls": 2164,
+    "with_next": 802,
+    "without_opportunity": 0
+   }
+  },
+  "raw": {
+   "all": {
+    "ambiguous": 2164,
+    "brier": 0.09778139573753093,
+    "confusion": [
+     [
+      1833,
+      45,
+      0,
+      12,
+      12,
+      7,
+      423
+     ],
+     [
+      0,
+      2132,
+      0,
+      0,
+      0,
+      1,
+      853
+     ],
+     [
+      0,
+      73,
+      1535,
+      0,
+      0,
+      0,
+      63
+     ],
+     [
+      2,
+      1,
+      1,
+      380,
+      0,
+      0,
+      581
+     ],
+     [
+      0,
+      0,
+      0,
+      16,
+      291,
+      1,
+      161
+     ],
+     [
+      2,
+      0,
+      0,
+      0,
+      9,
+      123,
+      83
+     ]
+    ],
+    "correct": 6294,
+    "ece": 0.025936195579612856,
+    "excluded": 182,
+    "log_loss": 0.2115860691193838,
+    "macro_f1": 0.7757395090975567,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 423,
+      "correct": 1833,
+      "could_pass": false,
+      "excluded": 76,
+      "n": 2332
+     },
+     "q1": {
+      "ambiguous": 853,
+      "correct": 2132,
+      "could_pass": false,
+      "excluded": 1,
+      "n": 2986
+     },
+     "q2": {
+      "ambiguous": 63,
+      "correct": 1535,
+      "could_pass": true,
+      "excluded": 73,
+      "n": 1671
+     },
+     "q3": {
+      "ambiguous": 581,
+      "correct": 380,
+      "could_pass": false,
+      "excluded": 4,
+      "n": 965
+     },
+     "q4": {
+      "ambiguous": 161,
+      "correct": 291,
+      "could_pass": false,
+      "excluded": 17,
+      "n": 469
+     },
+     "q5": {
+      "ambiguous": 83,
+      "correct": 123,
+      "could_pass": false,
+      "excluded": 11,
+      "n": 217
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 122
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 275,
+    "cumulative_hits_ms": {
+     "100": 122,
+     "1000": 822,
+     "200": 348,
+     "2000": 833,
+     "250": 438,
+     "400": 673,
+     "600": 795,
+     "800": 817
+    },
+    "delay_median_ms": 239.715938994777,
+    "delay_p95_ms": 589.952121005626,
+    "eligible_pairs": 850,
+    "held_250ms": 138,
+    "hits": 833,
+    "hits_250ms": 438,
+    "hits_before_horizon": 824,
+    "hits_with_next": 783,
+    "lag_histogram": {
+     "0": 348,
+     "1": 325,
+     "2": 122,
+     "3": 22,
+     "4": 5,
+     "5": 2,
+     "6": 5,
+     "7": 3,
+     "9": 1
+    },
+    "lost_after_hit": 435,
+    "missed": 29,
+    "misses_after_hit": 1330,
+    "misses_before_hit": 890,
+    "no_previous": 12,
+    "stable_changes": 2271,
+    "stable_pairs": 7718,
+    "transition_correct": 348,
+    "transitions": 862,
+    "unknown_calls": 2164,
+    "with_next": 802,
+    "without_opportunity": 0
+   }
+  },
+  "support_only": {
+   "all": {
+    "ambiguous": 2164,
+    "brier": 0.09778139573753093,
+    "confusion": [
+     [
+      1833,
+      45,
+      0,
+      12,
+      12,
+      7,
+      423
+     ],
+     [
+      0,
+      2132,
+      0,
+      0,
+      0,
+      1,
+      853
+     ],
+     [
+      0,
+      73,
+      1535,
+      0,
+      0,
+      0,
+      63
+     ],
+     [
+      2,
+      1,
+      1,
+      380,
+      0,
+      0,
+      581
+     ],
+     [
+      0,
+      0,
+      0,
+      16,
+      291,
+      1,
+      161
+     ],
+     [
+      2,
+      0,
+      0,
+      0,
+      9,
+      123,
+      83
+     ]
+    ],
+    "correct": 6294,
+    "ece": 0.025936195579612856,
+    "excluded": 182,
+    "log_loss": 0.2115860691193838,
+    "macro_f1": 0.7757395090975567,
+    "n": 8640,
+    "phases": {
+     "q0": {
+      "ambiguous": 423,
+      "correct": 1833,
+      "could_pass": false,
+      "excluded": 76,
+      "n": 2332
+     },
+     "q1": {
+      "ambiguous": 853,
+      "correct": 2132,
+      "could_pass": false,
+      "excluded": 1,
+      "n": 2986
+     },
+     "q2": {
+      "ambiguous": 63,
+      "correct": 1535,
+      "could_pass": true,
+      "excluded": 73,
+      "n": 1671
+     },
+     "q3": {
+      "ambiguous": 581,
+      "correct": 380,
+      "could_pass": false,
+      "excluded": 4,
+      "n": 965
+     },
+     "q4": {
+      "ambiguous": 161,
+      "correct": 291,
+      "could_pass": false,
+      "excluded": 17,
+      "n": 469
+     },
+     "q5": {
+      "ambiguous": 83,
+      "correct": 123,
+      "could_pass": false,
+      "excluded": 11,
+      "n": 217
+     }
+    }
+   },
+   "change": {
+    "gained": 0,
+    "lost": 0,
+    "new_errors": 0,
+    "saved_errors": 0
+   },
+   "negative": {
+    "false_active": 0,
+    "n": 1440,
+    "unknown": 122
+   },
+   "transitions": {
+    "already_predicted": 0,
+    "correct_pairs": 275,
+    "cumulative_hits_ms": {
+     "100": 122,
+     "1000": 822,
+     "200": 348,
+     "2000": 833,
+     "250": 438,
+     "400": 673,
+     "600": 795,
+     "800": 817
+    },
+    "delay_median_ms": 239.715938994777,
+    "delay_p95_ms": 589.952121005626,
+    "eligible_pairs": 850,
+    "held_250ms": 138,
+    "hits": 833,
+    "hits_250ms": 438,
+    "hits_before_horizon": 824,
+    "hits_with_next": 783,
+    "lag_histogram": {
+     "0": 348,
+     "1": 325,
+     "2": 122,
+     "3": 22,
+     "4": 5,
+     "5": 2,
+     "6": 5,
+     "7": 3,
+     "9": 1
+    },
+    "lost_after_hit": 435,
+    "missed": 29,
+    "misses_after_hit": 1330,
+    "misses_before_hit": 890,
+    "no_previous": 12,
+    "stable_changes": 2271,
+    "stable_pairs": 7718,
+    "transition_correct": 348,
+    "transitions": 862,
+    "unknown_calls": 2164,
+    "with_next": 802,
+    "without_opportunity": 0
+   }
+  },
+  "timing": {
+   "ambiguous": [
+    423,
+    853,
+    63,
+    581,
+    161,
+    83
+   ],
+   "benign": {
+    "affected": 0,
+    "fp": 0,
+    "n": 1440,
+    "runs": 12,
+    "unknown": 122
+   },
+   "censored": 72,
+   "confusion": [
+    [
+     1833,
+     45,
+     0,
+     12,
+     12,
+     7,
+     423
+    ],
+    [
+     0,
+     2132,
+     0,
+     0,
+     0,
+     1,
+     853
+    ],
+    [
+     0,
+     73,
+     1535,
+     0,
+     0,
+     0,
+     63
+    ],
+    [
+     2,
+     1,
+     1,
+     380,
+     0,
+     0,
+     581
+    ],
+    [
+     0,
+     0,
+     0,
+     16,
+     291,
+     1,
+     161
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     9,
+     123,
+     83
+    ]
+   ],
+   "crossed": 2,
+   "denominators": [
+    2332,
+    2986,
+    1671,
+    965,
+    469,
+    217
+   ],
+   "excluded": [
+    76,
+    1,
+    73,
+    4,
+    17,
+    11
+   ],
+   "late_other": 0,
+   "n": 8640,
+   "pass_both": [
+    2
+   ],
+   "pass_error": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "queued": 0,
+   "service_ns_max": 2097500,
+   "service_ns_p50": 767800,
+   "service_ns_p99": 1482600,
+   "timely": [
+    1815,
+    2115,
+    1524,
+    378,
+    289,
+    123
+   ]
+  }
+ }
+}
