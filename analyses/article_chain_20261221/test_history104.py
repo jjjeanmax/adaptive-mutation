@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score104
+from receiver104 import changes, failure
 from choose104 import select, RULES
 from live104 import Combined
 from measure104 import perturb, pack, sha256
@@ -147,3 +148,22 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(len(choices[1]),90)
         self.assertNotEqual(*choices)
         self.assertTrue(all(e['received_s']==0 for e in events))
+
+    def test_batch_keeps_only_the_latest_request(self):
+        old = [(0,2*STEP,6,2,6),(STEP,2*STEP,5,1,5),(2*STEP,3*STEP,6,1,6)]
+        new = [(0,2*STEP,5,2,5),(STEP,2*STEP,5,1,5),(2*STEP,3*STEP,5,1,5)]
+        c = changes([-1,3*STEP],[5,0],old,new,True)
+        self.assertEqual((c['changes'],c['superseded'],c['active_q0'],c['active_q5']),
+                         (2,1,1,0))
+        with self.assertRaises(ValueError):
+            changes([-1],[5],new,old,True)
+
+    def test_q2_transition_and_deadline(self):
+        sample = [(s,s+1,0,0,0) for s in range(3)] + [(3*STEP,4*STEP,1,1,1)]
+        c = failure([0,4*STEP],[1,2],sample)
+        self.assertEqual((c['n'],c['wrong'],c['since_last_cut'],c['correct_at_request']),
+                         (1,1,1,1))
+        old = [(STEP,6*STEP,6,2,6)]
+        new = [(STEP,6*STEP,5,2,5)]
+        c = changes([0],[5],old,new,True)
+        self.assertEqual((c['request_hit'],c['expired'],c['active_q5']),(1,1,0))
