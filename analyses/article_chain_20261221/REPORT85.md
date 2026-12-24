@@ -53,7 +53,7 @@
 
 ## Как повторить
 
-[Сравнение частоты](cadence85.py) читает [ordered](ordered85.json) и [background](background85.json). [Сравнение удержания](stability85.py) читает [ordered с удержанием](stable_ordered85.json) и [background с удержанием](stable_background85.json). В таблицах использованы [итоги частоты](cadence85_result.json) и [итоги удержания](stability85_result.json). В последнем файле `base` при парном сравнении обозначает ответ на шаге 50 мс без удержания, `dense` в служебных вызовах — тот же шаг с удержанием. Команды запускаются из папки этого документа с аргументом ARG, указывающим локальный каталог первичных архивов.
+[Сравнение частоты](cadence85.py) читает [ordered](ordered85.json) и [background](background85.json). [Сравнение удержания](stability85.py) читает [ordered с удержанием](stable_ordered85.json) и [background с удержанием](stable_background85.json). В таблицах использованы [итоги частоты](cadence85_result.json) и [итоги удержания](stability85_result.json). В программе парного сравнения `base` обозначает ответ на шаге 50 мс без удержания, `dense` — тот же шаг с удержанием. В сохранённом сравнении `latest_prior` им соответствуют `original` и `stable`. Команды запускаются из папки этого документа с аргументом ARG, указывающим локальный каталог первичных архивов.
 
 ```text
 python -B cadence85.py ARG
