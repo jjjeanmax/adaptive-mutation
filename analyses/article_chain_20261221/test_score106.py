@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 import score106 as score
 from audit106 import tally
+from lag106 import reasons
 
 
 class ScoreChecks(unittest.TestCase):
@@ -64,3 +65,18 @@ class ScoreChecks(unittest.TestCase):
         self.assertEqual([counts[k] for k in ('routine_alert','false_active','q3_at_q0',
                                               'q0_at_q3','held_hit_at_q3','held_q0_at_q3')],
                          [0,1,1,1,1,1])
+
+    def test_change_at_input_boundary_is_not_in_packet(self):
+        x = score.STEP+100
+        item = (100,x+2,1,1,1)
+        for at,period in ((x+2,'processing'),(x,'processing'),(x-1,'waiting')):
+            self.assertEqual(reasons([0,at],[1,2],item),
+                             (2,'wrong',period,True,period=='processing'))
+        self.assertEqual(reasons([0,x+3],[2,1],item),(2,'wrong','unchanged',False,False))
+        self.assertEqual(reasons([0,110,x+1],[1,3,2],item),(2,'wrong','both',True,False))
+
+    def test_lag_counts_only_delivered_responses(self):
+        with self.assertRaisesRegex(ValueError,'expired'):
+            reasons([0],[1],(10,20,6,0,1))
+        with self.assertRaisesRegex(ValueError,'time'):
+            reasons([0],[1],(10,score.r.HORIZON,6,0,6))
