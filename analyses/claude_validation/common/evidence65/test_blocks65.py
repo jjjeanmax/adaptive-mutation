@@ -37,7 +37,20 @@ def rec(role, event, clock, seq, **f):
 
 
 def journals(add_parts=(1, 2), add_covered=True, last_tick=4, policy=None, forecast=False, cpu=False,
-             fmt="stand-v3.4", since_open=3_062_500_000, mono_res=15_625_000, meter_window=None, evaluation=None):
+             fmt="stand-v3.4", since_open=3_062_500_000, mono_res=15_625_000, meter_window=None, evaluation=None,
+             confirm=True, confirm_clock=None, cover_clock=None, second_start=False, open_mono_ns=1000,
+             unconfirmed=False, covered_seq_shift=0):
+    """Synthetic v3.4-like journals of one block.
+
+    confirm: the coordinator's coverage_confirmed of the additional task is written; confirm_clock: the recipient
+    clock it names (default: the clock of deadline_covered); cover_clock: clock of the additional task's
+    deadline_covered (default: the clock of the open); a different clock gets its own start record (a replaced
+    recipient); second_start: the open's clock has a second start record (restart under the same id);
+    open_mono_ns: value of open_confirmed.open_mono_ns of the additional task (the open record has mono_ns 1000;
+    None: the field is absent); the regular task's open has mono_ns 900 and its confirmation carries 900;
+    unconfirmed: the coordinator writes coverage_unconfirmed instead; covered_seq_shift: confirmation names
+    another covered_seq.
+    """
     c = "coordinator-000000000001"
     r = "recipient-000000000001"
     m = "meter-000000000001"
@@ -51,20 +64,36 @@ def journals(add_parts=(1, 2), add_covered=True, last_tick=4, policy=None, forec
              decl_block,
              rec("coordinator", "declare", c, 5, side="regular", **REG),
              rec("coordinator", "declare", c, 6, side="additional", **ADD),
-             rec("coordinator", "open_confirmed", c, 7, reply_status=200, recipient_clock_id=r, **REG),
-             rec("coordinator", "open_confirmed", c, 8, reply_status=200, recipient_clock_id=r, **ADD)]
+             rec("coordinator", "open_confirmed", c, 7, reply_status=200, recipient_clock_id=r, open_mono_ns=900,
+                 **REG)]
+    add_conf = rec("coordinator", "open_confirmed", c, 8, reply_status=200, recipient_clock_id=r, **ADD)
+    if open_mono_ns is not None:
+        add_conf["open_mono_ns"] = open_mono_ns
+    coord.append(add_conf)
     clocks = {} if mono_res is None else {"clocks": {"monotonic": {"resolution_ns": mono_res}}}
     recip = [rec("recipient", "start", r, 1, journal_format=fmt, platform="win32", **clocks),
-             rec("recipient", "open", r, 2, **REG), rec("recipient", "open", r, 3, **ADD)]
+             rec("recipient", "open", r, 2, mono_ns=900, **REG), rec("recipient", "open", r, 3, mono_ns=1000, **ADD)]
+    if second_start:
+        recip.append(rec("recipient", "start", r, 50, journal_format=fmt, platform="win32", **clocks))
     seq = 4
     for p in (1, 2, 3):
         recip.append(rec("recipient", "part", r, seq, part=p, **REG)); seq += 1
     for p in add_parts:
         recip.append(rec("recipient", "part", r, seq, part=p, **ADD)); seq += 1
     if add_covered:
-        recip.append(rec("recipient", "deadline_covered", r, seq, covering_seq=seq - 1,
+        cc = cover_clock or r
+        if cc != r:
+            recip.append(rec("recipient", "start", cc, 1, journal_format=fmt, platform="win32", **clocks))
+        recip.append(rec("recipient", "deadline_covered", cc, seq, covering_seq=seq - 1, open_seq=3,
                          since_open_mono_ns=since_open, **ADD))
-        coord.append(rec("coordinator", "coverage_confirmed", c, 9, recipient_clock_id=r, covering_seq=seq - 1, **ADD))
+        if unconfirmed:
+            coord.append(rec("coordinator", "coverage_unconfirmed", c, 9, **ADD))
+        elif confirm:
+            coord.append(rec("coordinator", "coverage_confirmed", c, 9, recipient_clock_id=confirm_clock or cc,
+                             covering_seq=seq - 1, covered_seq=seq + covered_seq_shift,
+                             since_open_mono_ns=since_open, **ADD))
+    elif unconfirmed:
+        coord.append(rec("coordinator", "coverage_unconfirmed", c, 9, **ADD))
     meter = [rec("meter", "start", m, 1, journal_format=fmt, platform="win32"),
              rec("meter", "request", m, 2, status="ok", latency_ns=1_000_000, request_id="5" * 32 + ":001", **ADD)]
     if meter_window is not None:
@@ -97,11 +126,15 @@ def write_run(root: Path, name: str, js: dict) -> str:
     return name
 
 
+def census_one(**kw):
+    with tempfile.TemporaryDirectory() as t:
+        rel = write_run(Path(t), "run", journals(**kw))
+        return b65.build({"x": Path(t)}, {"x": "rev"}, [("x", rel)])
+
+
 class Synthetic(unittest.TestCase):
     def census(self, **kw):
-        with tempfile.TemporaryDirectory() as t:
-            rel = write_run(Path(t), "run", journals(**kw))
-            return b65.build({"x": Path(t)}, {"x": "rev"}, [("x", rel)])
+        return census_one(**kw)
 
     def block(self, **kw):
         return self.census(**kw)["runs"][0]["blocks"][0]
@@ -168,7 +201,7 @@ class Synthetic(unittest.TestCase):
         self.assertIs(b["items"]["1_observed_to_common_deadline"], False)
         self.assertIs(b["items"]["2_recipient_outcome_by_key"], False)
         self.assertEqual(b["fourth_step_rule"], "observation_incomplete")
-        self.assertEqual(self.block()["fourth_step_rule"], "not_delivered_observed_to_deadline")
+        self.assertEqual(self.block()["fourth_step_rule"], "parts_missing_confirmed_observation_to_deadline")
         self.assertEqual(self.block(last_tick=5)["fourth_step_rule"], "not_applicable")
 
     def test_format_without_deadline_record_gives_null(self):
@@ -204,6 +237,75 @@ class Synthetic(unittest.TestCase):
         self.assertEqual(b65.dumps(self.census()), b65.dumps(self.census()))
 
 
+class BlockStatus(unittest.TestCase):
+    """Message 66, rule 1: a confirmed complete block needs both records on the valid recipient clock."""
+
+    def block(self, **kw):
+        return census_one(**kw)["runs"][0]["blocks"][0]
+
+    def test_both_records_give_confirmed_complete_but_no_outcome(self):
+        b = self.block()
+        self.assertEqual(b["block_status"], "confirmed_complete")
+        self.assertIs(b["both_tasks_confirmed_complete"], False)   # the regular task has no coverage record here
+        self.assertIs(b["additional"]["recipient_clock_valid_for_open"], True)
+        # the status is not an outcome: the stored evaluator verdict is kept apart and absent here
+        self.assertIsNone(b["additional"]["evaluator_outcome"])
+        self.assertEqual(b["fourth_step_rule"], "parts_missing_confirmed_observation_to_deadline")
+
+    def test_missing_confirmation_keeps_recipient_readings(self):
+        b = self.block(confirm=False)
+        self.assertEqual(b["block_status"], "incomplete_reconciliation")
+        self.assertIs(b["items"]["1_observed_to_common_deadline"], True)     # recipient level kept
+        self.assertIs(b["items"]["2_recipient_outcome_by_key"], True)
+        self.assertIs(b["additional"]["deadline_covered_confirmed_by_coordinator"], False)
+        self.assertEqual(b["fourth_step_rule"], "incomplete_reconciliation")
+
+    def test_confirmation_must_match_clock_and_record(self):
+        self.assertEqual(self.block(confirm_clock="recipient-other")["block_status"], "incomplete_reconciliation")
+        self.assertEqual(self.block(covered_seq_shift=1)["block_status"], "incomplete_reconciliation")
+
+    def test_replaced_recipient_clock_is_not_valid_for_earlier_open(self):
+        b = self.block(cover_clock="recipient-000000000002")
+        self.assertEqual(b["additional"]["deadline_covered_on_other_clock"], 1)
+        self.assertIs(b["items"]["1_observed_to_common_deadline"], False)
+        self.assertEqual(b["block_status"], "observation_not_recorded")
+        self.assertEqual(b["fourth_step_rule"], "observation_incomplete")
+
+    def test_restart_under_same_clock_or_other_open_reading_invalidates(self):
+        b = self.block(second_start=True)
+        self.assertEqual(b["block_status"], "recipient_clock_not_valid")
+        self.assertIs(b["items"]["1_observed_to_common_deadline"], False)
+        self.assertEqual(self.block(open_mono_ns=999)["block_status"], "recipient_clock_not_valid")
+        self.assertEqual(self.block(open_mono_ns=1000)["block_status"], "confirmed_complete")
+
+    def test_open_mono_ns_is_required_in_v3_formats(self):
+        # a confirmation without open_mono_ns does not pass the equality check trivially
+        b = self.block(open_mono_ns=None)
+        self.assertEqual(b["block_status"], "recipient_clock_not_valid")
+        self.assertIs(b["additional"]["recipient_clock_valid_for_open"], False)
+        self.assertIs(b["items"]["1_observed_to_common_deadline"], False)
+        # older formats have no deadline record and no such field: no status
+        self.assertIsNone(self.block(open_mono_ns=None, fmt="stand-v2-provisional")["block_status"])
+
+    def test_unconfirmed_coverage_is_not_non_delivery(self):
+        b = self.block(add_covered=False, unconfirmed=True)
+        self.assertEqual(b["block_status"], "observation_not_recorded")
+        self.assertEqual(b["additional"]["coverage_unconfirmed_records"], 1)
+        self.assertEqual(b["fourth_step_rule"], "observation_incomplete")
+        self.assertNotIn("not_delivered", json.dumps(b["fourth_step_rule"]))
+
+    def test_tally_of_statuses(self):
+        with tempfile.TemporaryDirectory() as t:
+            write_run(Path(t), "a", journals())
+            write_run(Path(t), "b", journals(confirm=False))
+            out = b65.build({"x": Path(t)}, {}, [("x", "a"), ("x", "b")])
+        tot = out["totals_by_format_and_policy"]["stand-v3.4"]["null (no policy field)"]
+        self.assertEqual(tot["block_status"], {"confirmed_complete": 1, "incomplete_reconciliation": 1})
+        self.assertEqual((tot["1_observed_to_common_deadline"], tot["1_with_coordinator_confirmation"]), (2, 1))
+        self.assertEqual((tot["fourth_step_parts_missing_confirmed_observation"],
+                          tot["fourth_step_incomplete_reconciliation"]), (1, 1))
+
+
 class StoredData(unittest.TestCase):
     def test_stored_json_reproduces(self):
         br, mr = os.environ.get("BLOCKS65_BRANCH_ROOT"), os.environ.get("BLOCKS65_MAIN_ROOT")
@@ -226,6 +328,15 @@ class StoredData(unittest.TestCase):
         self.assertEqual(t["labels"]["5_meter_records_incomplete"], ["C4", "K2"])
         self.assertEqual(t["labels"]["evaluator_planned_norm_unknown"], ["C4", "K2"])
         self.assertEqual(t["labels"]["evaluator_planned_norm_absent"], [])
+        # message 66, rule 1
+        self.assertEqual(t["labels"]["block_status"], {
+            "confirmed_complete": ["C1", "C3", "C4", "C5", "C6", "K1", "K2", "K3"],
+            "incomplete_reconciliation": ["K4"], "observation_not_recorded": ["C2", "C7"]})
+        self.assertEqual(t["labels"]["fourth_step_rule"], {
+            "incomplete_reconciliation": ["K4"],
+            "parts_missing_confirmed_observation_to_deadline": ["C3", "C4", "C5", "K1", "K2", "K3"]})
+        self.assertEqual((t["both_tasks_confirmed_complete"], t["confirmed_complete_2_3"],
+                          t["confirmed_complete_2_3_planned_norm_known"]), (8, 8, 6))
 
 
 if __name__ == "__main__":

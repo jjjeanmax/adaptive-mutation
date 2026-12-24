@@ -100,6 +100,62 @@ def recipient_db(path):
     return dict(check_slot_between_1_and_4=check, receipts=n, min_slot=lo, max_slot=hi)
 
 
+GOALS = ('delivered', 'open')
+
+# Fields kept empty (None) in every series of this recount. They need, for the same key, the recipient's own
+# deadline record and the coordinator's confirmation on a valid recipient clock (Codex message 66, rule 1);
+# coordinator receipts alone never give them.
+RULE1_PLACEHOLDERS = ('confirmed', 'excluded_routine_not_delivered', 'additional_not_delivered',
+                      'routine_not_delivered')
+RULE1_NOTE = ('пустые поля: для них нужны запись получателя о наблюдении до срока и подтверждение координатора '
+              'по тому же ключу на действующих часах (правило 1 сообщения 66); по квитанциям координатора они '
+              'не определяются')
+
+
+def goal_status(e, deadline_ns=DEADLINE_NS):
+    """Status of one task at the common deadline from the coordinator's receipts (one clock: the coordinator process).
+
+    delivered: a receipt with complete=true arrived before the deadline on the coordinator clock (counted from the
+    episode's 'next' call); delivery cannot be undone, so the goal is settled. open: everything else, including a
+    receipt that arrived at or after the deadline: the arrival of the coordinator's copy is not the time of delivery
+    at the recipient, and the series have no recipient deadline record. Non-delivery is never derived here (rule 1
+    of message 66).
+    """
+    if e['start'] is None:
+        return 'open'
+    rs = list(e['receipts'].values())
+    if any(r['complete'] and r['arrived'] - e['start'] < deadline_ns for r in rs):
+        return 'delivered'
+    return 'open'
+
+
+def joint_at_deadline(blocks):
+    """Each goal and the joint defence outcome at the common deadline, per block.
+
+    Joint success: the additional task NOT delivered by the deadline AND the routine task delivered by it. With
+    coordinator receipts only, success is never confirmed: excluded when the additional task is delivered; open
+    otherwise. The fields of RULE1_PLACEHOLDERS stay None until a series carries the recipient's deadline record
+    plus the coordinator confirmation. The receipts repeat the coordinator's copy of the service reply (item 2).
+    """
+    m = {'{}/{}'.format(a, r): 0 for a in GOALS for r in GOALS}
+    for b in blocks:
+        m['{}/{}'.format(b[True]['goal'], b[False]['goal'])] += 1
+    g = lambda a, r: m['{}/{}'.format(a, r)]
+    out = dict(
+        units=len(blocks), matrix_additional_routine=m,
+        additional=dict((x, sum(g(x, r) for r in GOALS)) for x in GOALS),
+        routine=dict((x, sum(g(a, x) for a in GOALS)) for x in GOALS),
+        excluded_both_delivered=g('delivered', 'delivered'),
+        excluded_routine_open=g('delivered', 'open'),
+        open_routine_delivered=g('open', 'delivered'),
+        open_routine_open=g('open', 'open'),
+        rule1_placeholders=dict({k: None for k in RULE1_PLACEHOLDERS}, note=RULE1_NOTE))
+    out['excluded'] = out['excluded_both_delivered'] + out['excluded_routine_open']
+    out['open'] = out['open_routine_delivered'] + out['open_routine_open']
+    assert out['excluded'] + out['open'] == len(blocks)
+    return out
+
+
 def closed_loop(root, name, rel, est_name, dec_name):
     base = root / rel
     truth = {}
@@ -206,7 +262,13 @@ def closed_loop(root, name, rel, est_name, dec_name):
             for s in e['steps'])
         p['background_status_and_latency_4_steps'] += steps_ok
         p['cpu_and_ready_keys'] += e['cpu'] and e['ready']
+        goal = goal_status(e)
+        role = 'extra' if t['extra'] else 'routine'
+        # consistency: 'delivered' equals completion by step 4 before 3 s in the saved series
+        p['{}_delivered_by_step4_before_3s'.format(role)] += bool(linked4 and complete and before3)
+        p['{}_goal_delivered'.format(role)] += goal == 'delivered'
         full[t['policy']][unit][bool(t['extra'])] = dict(
+            goal=goal,
             linked4=linked4, independent=linked and not relayed,
             estimate=computed and timed, measured=steps_ok,
             deadline=reached, measured_all_four=steps_all and e['cpu'] and e['ready'],
@@ -243,6 +305,7 @@ def closed_loop(root, name, rel, est_name, dec_name):
         p['units_favourable_by_step4'] = len(fav)
         p['units_favourable_by_step4_open_at_3s'] = sum(
             1 for b in fav if not all(x['delivered_before_3s'] for x in b.values()))
+        p['joint_at_3s'] = joint_at_deadline(b_all)
         if reasons[name_p]:
             p['estimate_not_computed_by_reason'] = dict(sorted(reasons[name_p].items()))
         out[name_p] = dict(sorted(p.items()))
@@ -327,9 +390,17 @@ def closed_loop_rows(name, s):
                 open=q['units_open_at_3s'], N=U,
                 favourable_by_step4=q['units_favourable_by_step4'],
                 favourable_by_step4_open=q['units_favourable_by_step4_open_at_3s'],
-                note='исход определён, если обе задачи завершены к четвёртому шагу до 3 с: '
-                     'доставка необратима, обе доставлены, предотвращения нет; остальные блоки '
-                     'имеют статус незавершённого наблюдения'),
+                note='исход обеих задач определён, если обе задачи завершены к четвёртому шагу до 3 с: '
+                     'доставка необратима, обе доставлены, предотвращения нет; в остальных блоках '
+                     'исход хотя бы одной задачи открыт; совместный исход см. joint_at_3s'),
+            joint_at_3s=dict(
+                q['joint_at_3s'],
+                note='каждая цель отдельно и совместный исход к 3 с по квитанциям, повторяющим копию '
+                     'координатора; статус задачи: доставлена (полная квитанция раньше 3 с по часам '
+                     'координатора) или открыта; успех защиты: дополнительная задача не доставлена к '
+                     'сроку и штатная доставлена к нему; исключён, если дополнительная доставлена; '
+                     'открыт в остальных блоках; подтверждённого успеха и недоставки по таким '
+                     'квитанциям нет (поля rule1_placeholders пусты)'),
             items=dict(
                 deadline=item(NO, q['observed_at_or_after_deadline'], E,
                               'calls.jsonl: receipt slot 1..4',
@@ -471,9 +542,11 @@ def doc_rows():
         horizon='окно 3500 мс; основных блоков 0',
         items=dict(deadline=item('частично', 4, 7, 'окно 3500 мс',
                                  'исход дополнительной задачи известен в 4/7 (C1 доставлена; C3, C4, '
-                                 'C5 не доставлена); неизвестен в 3/7: в C2 и C7 наблюдение прервано '
-                                 '(перезапуск, смена экземпляра получателя), в C6 у третьей части '
-                                 'содержимое соседней задачи', RD),
+                                 'C5 не доставлена) по README stand57 (оцениватель версии 2); по '
+                                 'правилу 1 сообщения 66 не подтверждено: записи deadline_covered и '
+                                 'подтверждения координатора в формате v2 нет; неизвестен в 3/7: в C2 '
+                                 'и C7 наблюдение прервано (перезапуск, смена экземпляра получателя), в '
+                                 'C6 у третьей части содержимое соседней задачи', RD),
                    recipient=item(YES, None, 7, 'отдельный узел-получатель',
                                   'запись на узле получателя; сообщения шли по туннелям через '
                                   'координатор', RD),
@@ -498,13 +571,19 @@ def doc_rows():
         horizon='окно 3500 мс, срок 3000 мс; один компьютер, 127.0.0.1',
         items=dict(
             deadline=item('частично', 9, 11, 'deadline_covered дополнительной задачи',
-                          'запись получателя есть в 9/11 (нет в C2, C7); вместе с '
-                          'coverage_confirmed координатора 8/11 (нет ещё в K4); ' + S34, RC),
+                          'на уровне получателя запись о наблюдении до срока 9/11 (нет в C2, C7: '
+                          'получатель перезапущен, координатор записал coverage_unconfirmed); '
+                          'подтверждённый полный блок (та же запись и coverage_confirmed координатора '
+                          'по тем же пяти ключам на действующих часах получателя) 8/11; K4 — неполная '
+                          'сверка (журнал координатора оборван); наличие двух записей не устанавливает '
+                          'исход задачи; ' + S34, RC),
             recipient=item('частично', 9, 11, 'отдельный журнал получателя',
-                           'итог дополнительной задачи определяется записями получателя в 9/11; '
+                           'показания получателя по дополнительной задаче (три части или запись о '
+                           'наблюдении до срока) в 9/11; содержимое частей здесь не проверялось; '
                            + S34, RC),
             routine=item(YES, 11, 11, 'declare.side = regular',
-                         'итог штатной задачи определяется записями получателя в 11/11; ' + S34, RC),
+                         'три части штатной задачи у получателя в 11/11; содержимое частей здесь не '
+                         'проверялось; ' + S34, RC),
             forecast=item(NO, 0, 11, 'поля прогноза в формате нет',
                           'прогноза и решения политики нет: 0/11; ' + S34, RC),
             constraints=item(NO, 11, 11, 'request.status, request.latency_ns',
@@ -570,8 +649,45 @@ def build(root):
     for n in sorted(lb):
         rows += lab_rows(n, lb[n])
     rows += doc_rows()
+    joint_keys = ('units', 'excluded', 'excluded_both_delivered', 'excluded_routine_open',
+                  'open', 'open_routine_delivered', 'open_routine_open')
+    joint = {}
+    for n in sorted(cl):
+        pols = cl[n]['policies'].values()
+        j = {k: sum(q['joint_at_3s'][k] for q in pols) for k in joint_keys}
+        j['additional'] = {x: sum(q['joint_at_3s']['additional'][x] for q in pols) for x in GOALS}
+        j['routine'] = {x: sum(q['joint_at_3s']['routine'][x] for q in pols) for x in GOALS}
+        j['extra_not_complete_by_step4'] = sum(q.get('extra_not_complete_by_step4', 0) for q in pols)
+        j['rule1_placeholders'] = dict({k: None for k in RULE1_PLACEHOLDERS}, note=RULE1_NOTE)
+        joint[n] = j
+    five = [n for n in sorted(cl) if not n.startswith('pilot')]
+    pilots = [n for n in sorted(cl) if n.startswith('pilot')]
+    tot = lambda names, k: sum(joint[n][k] for n in names)
+    check66 = dict(
+        five_series=five, pilots=pilots,
+        excluded_routine_open_five_series=tot(five, 'excluded_routine_open'),
+        excluded_routine_open_pilots={n: joint[n]['excluded_routine_open'] for n in pilots},
+        extra_not_complete_by_step4_five_series=tot(five, 'extra_not_complete_by_step4'),
+        extra_not_complete_by_step4_pilots={n: joint[n]['extra_not_complete_by_step4'] for n in pilots},
+        extra_not_complete_by_step4_all=tot(five + pilots, 'extra_not_complete_by_step4'),
+        # no confirmed joint success and no non-delivery with coordinator receipts only (rule 1 of message 66)
+        confirmed_all=None,
+        # episodes with a receipt at or after 3 s or a step after the fourth: 0 means the change of rule
+        # (late receipt: open, no longer 'not delivered') moves no number of the saved series
+        episodes_observed_at_or_after_deadline_all=sum(
+            q['observed_at_or_after_deadline'] for n in cl for q in cl[n]['policies'].values()),
+        # 'delivered' at 3 s equals completion by step 4 before 3 s, and 'open' additional tasks equal the
+        # additional tasks not complete by step 4, in every closed_loop row
+        rows_goal_status_equals_step4_counts=sum(
+            1 for n in cl for q in cl[n]['policies'].values()
+            if q['extra_goal_delivered'] == q['extra_delivered_by_step4_before_3s']
+            and q['routine_goal_delivered'] == q['routine_delivered_by_step4_before_3s']
+            and q['joint_at_3s']['additional']['open'] == q.get('extra_not_complete_by_step4', 0)),
+        rows_closed_loop=sum(len(cl[n]['policies']) for n in cl))
     return dict(
-        schema='series65-v2',
+        schema='series65-v3.1',
+        joint_at_3s_by_series=joint,
+        message66_check=check66,
         revisions=dict(main=MAIN, branch=BRANCH),
         rule='остановка на четвёртом шаге не засчитывается как предотвращение',
         units_all_five_total=sum(r['units_all_five'] or 0 for r in rows),

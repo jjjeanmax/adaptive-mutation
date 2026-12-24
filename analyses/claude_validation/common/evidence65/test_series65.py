@@ -61,13 +61,17 @@ def make_archive(d, episodes):
     write_jsonl(d / 'issued.jsonl', issued)
 
 
+def run_archive(episodes):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / 'a').mkdir()
+        make_archive(root / 'a', episodes)
+        return s.closed_loop(root, 'x', 'a', 'issued.jsonl', None)
+
+
 class ClosedLoop(unittest.TestCase):
     def run_archive(self, episodes):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / 'a').mkdir()
-            make_archive(root / 'a', episodes)
-            return s.closed_loop(root, 'x', 'a', 'issued.jsonl', None)
+        return run_archive(episodes)
 
     def test_step_limit_and_relay(self):
         r = self.run_archive([episode(1, 'phase', False, [0, 1, 2, 3]),
@@ -150,6 +154,118 @@ class ClosedLoop(unittest.TestCase):
         r = self.run_archive([episode(1, 'phase', False, [0, 1, 2, 3], **base),
                               episode(2, 'phase', True, [0, 0, 1, 2], **base)])
         self.assertEqual(r['policies']['phase']['units_all_five'], 0)
+
+
+class GoalsAndJoint(unittest.TestCase):
+    """Message 66: each goal and the joint outcome at the common deadline, one synthetic block per category.
+
+    With coordinator receipts only a task is 'delivered' (complete receipt before 3 s on the coordinator clock) or
+    'open'; a receipt that arrives at or after 3 s keeps the task open (rule 1 of message 66): there is no
+    non-delivery and no confirmed joint success.
+    """
+
+    CASES = {
+        # policy: (additional counts, additional late, routine counts, routine late)
+        'dd': ([0, 1, 2, 3], 0, [0, 1, 2, 3], 0),     # both delivered: success excluded
+        'do': ([0, 1, 2, 3], 0, [0, 0, 1, 2], 0),     # additional delivered, routine open: success excluded
+        'od': ([0, 0, 1, 2], 0, [0, 1, 2, 3], 0),     # favourable by the four-step limit: open
+        'oo': ([0, 0, 1, 2], 0, [0, 0, 1, 2], 0),     # both open: open
+        'nd': ([0, 0, 1, 2], s.DEADLINE_NS, [0, 1, 2, 3], 0),   # late receipts of the additional task: open
+        'on': ([0, 0, 1, 2], 0, [0, 0, 1, 2], s.DEADLINE_NS),   # late receipts of the routine task: open
+        'no': ([0, 0, 1, 2], s.DEADLINE_NS, [0, 0, 1, 2], 0),   # late receipts of the additional task: open
+        'dl': ([0, 1, 2, 3], s.DEADLINE_NS, [0, 1, 2, 3], 0),   # complete receipt of the additional task late: open
+    }
+
+    def joint(self):
+        eps = []
+        for i, (pol, (ac, al, rc, rl)) in enumerate(sorted(self.CASES.items())):
+            eps.append(episode(2 * i + 1, pol, True, ac, late_ns=al))
+            eps.append(episode(2 * i + 2, pol, False, rc, late_ns=rl))
+        return run_archive(eps)['policies']
+
+    def test_every_category(self):
+        p = self.joint()
+        want = {
+            'dd': ('excluded_both_delivered', 'delivered', 'delivered'),
+            'do': ('excluded_routine_open', 'delivered', 'open'),
+            'od': ('open_routine_delivered', 'open', 'delivered'),
+            'oo': ('open_routine_open', 'open', 'open'),
+            'nd': ('open_routine_delivered', 'open', 'delivered'),
+            'on': ('open_routine_open', 'open', 'open'),
+            'no': ('open_routine_open', 'open', 'open'),
+            'dl': ('open_routine_delivered', 'open', 'delivered'),
+        }
+        for pol, (cat, a, r) in want.items():
+            j = p[pol]['joint_at_3s']
+            self.assertEqual(j[cat], 1, pol)
+            self.assertEqual(j['units'], 1, pol)
+            self.assertEqual(j['additional'][a], 1, pol)
+            self.assertEqual(j['routine'][r], 1, pol)
+            self.assertEqual(j['matrix_additional_routine']['{}/{}'.format(a, r)], 1, pol)
+            self.assertEqual(j[cat.split('_')[0]], 1, pol)
+            self.assertEqual(j['excluded'] + j['open'], 1, pol)
+
+    def test_only_two_statuses_and_empty_rule1_fields(self):
+        p = self.joint()
+        self.assertEqual(s.GOALS, ('delivered', 'open'))
+        for pol, q in p.items():
+            j = q['joint_at_3s']
+            self.assertEqual(set(j['additional']), {'delivered', 'open'}, pol)
+            self.assertEqual(set(j['routine']), {'delivered', 'open'}, pol)
+            self.assertNotIn('confirmed', j, pol)
+            self.assertNotIn('excluded_routine_not_delivered', j, pol)
+            ph = j['rule1_placeholders']
+            self.assertEqual({k: ph[k] for k in s.RULE1_PLACEHOLDERS}, {k: None for k in s.RULE1_PLACEHOLDERS})
+            self.assertIn('правило 1 сообщения 66', ph['note'])
+
+    def test_open_is_not_non_delivery_and_step4_stop_is_not_prevention(self):
+        p = self.joint()
+        # the additional task stopped at step 4 without its third part: the goal stays open, joint success open
+        j = p['od']['joint_at_3s']
+        self.assertEqual(j['additional'], {'delivered': 0, 'open': 1})
+        self.assertEqual(j['open'], 1)
+        self.assertEqual(p['od']['extra_not_complete_by_step4'], 1)
+        # late receipts are not non-delivery either: the coordinator copy's arrival is not delivery at the recipient
+        self.assertEqual(p['nd']['joint_at_3s']['additional'], {'delivered': 0, 'open': 1})
+        # the older fields stay as they were: both outcomes known only when both delivered
+        self.assertEqual(p['do']['units_settled_at_3s_both_delivered'], 0)
+        self.assertEqual(p['do']['units_open_at_3s'], 1)
+
+    def test_goal_status_edges(self):
+        e = dict(start=0, receipts={1: dict(complete=True, arrived=s.DEADLINE_NS)})
+        self.assertEqual(s.goal_status(e), 'open')   # complete receipt at 3 s on the coordinator clock: open
+        e['receipts'][1]['complete'] = False
+        self.assertEqual(s.goal_status(e), 'open')   # incomplete late receipt: open, not non-delivery
+        e['receipts'][1].update(complete=True, arrived=s.DEADLINE_NS - 1)
+        self.assertEqual(s.goal_status(e), 'delivered')
+        self.assertEqual(s.goal_status(dict(start=None, receipts=e['receipts'])), 'open')
+        self.assertEqual(s.goal_status(dict(start=0, receipts={})), 'open')   # no receipt: open, not non-delivery
+
+    def test_stored_counts_of_message66(self):
+        # numbers of the stored recount (series65.json next to this file; --check recomputes it from the records)
+        f = Path(__file__).resolve().parent / 'series65.json'
+        if not f.is_file():
+            self.skipTest('series65.json is not next to the test')
+        d = json.loads(f.read_text(encoding='utf-8'))
+        c = d['message66_check']
+        self.assertEqual(c['excluded_routine_open_five_series'], 132)
+        self.assertEqual(c['excluded_routine_open_pilots'], {'pilot1': 2, 'pilot2': 0})
+        self.assertEqual(c['extra_not_complete_by_step4_five_series'], 430)
+        self.assertEqual(c['extra_not_complete_by_step4_pilots'], {'pilot1': 31, 'pilot2': 23})
+        self.assertEqual(c['extra_not_complete_by_step4_all'], 484)
+        self.assertIsNone(c['confirmed_all'])
+        self.assertEqual(c['episodes_observed_at_or_after_deadline_all'], 0)
+        self.assertEqual(c['rows_goal_status_equals_step4_counts'], c['rows_closed_loop'])
+        j = d['joint_at_3s_by_series']
+        self.assertEqual({n: j[n]['excluded_routine_open'] for n in c['five_series']},
+                         dict(approval49=14, contrast26=16, disagreement48=32, ledger48=36, reservation=34))
+        self.assertTrue(all(set(j[n]['additional']) == {'delivered', 'open'} for n in j))
+
+    def test_consistency_with_step4_counts(self):
+        p = self.joint()
+        for pol, q in p.items():
+            self.assertEqual(q['extra_goal_delivered'] + q['joint_at_3s']['additional']['open'], q['extra_tasks'])
+            self.assertEqual(q['routine_goal_delivered'], q['routine_delivered_by_step4_before_3s'], pol)
 
 
 class Lab(unittest.TestCase):

@@ -46,14 +46,14 @@ class Evidence65(unittest.TestCase):
             env.pop("BLOCKS65_MAIN_ROOT", None)
         rc, out = run(["-m", "unittest", "test_blocks65", "-v"], env)
         self.assertEqual(rc, 0, out[-3000:])
-        self.assertIn("Ran 12 tests", out)
+        self.assertIn("Ran 20 tests", out)
         if not root:
             self.assertIn("skipped", out)
 
     def test_series_unit_tests(self):
         rc, out = run(["-m", "unittest", "test_series65", "-v"])
         self.assertEqual(rc, 0, out[-3000:])
-        self.assertIn("Ran 13 tests", out)
+        self.assertIn("Ran 19 tests", out)
 
     def test_series_recount_on_stored_data(self):
         root = main_root()
