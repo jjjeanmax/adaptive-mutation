@@ -31,7 +31,7 @@ def play(mode,root):
             uid,log = original['runs'][j]
             require(uid==r['run_id'],'wrong order')
             schedule(log)
-            samples[j] = list(w.slices(events,w.DENSE)),log
+            samples[j] = list(w.slices(events,[k/20 for k in range(4,481)])),log
     cmd = [sys.executable,'-I','-B',str(HERE/'live96.py')]
     reasons = Counter()
     clocks = []
@@ -96,7 +96,7 @@ def play(mode,root):
 
 if __name__=='__main__':
     root,mode = sys.argv[1:]
-    dest = HERE/(mode+'96_stream.json')
+    dest = HERE/(mode+'96_aligned.json')
     require(mode in w.MODES and not dest.exists(),'invalid mode or prior measurement')
     result = play(mode,Path(root))
     with dest.open('xb') as f:

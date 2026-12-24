@@ -8,11 +8,13 @@ from interleave96 import w, read, HERE, require, STEP, replies
 from score96 import DUE, HORIZON, MODES
 
 
-def audit(mode):
-    clock = read(mode+'96_stream')
+def audit(mode,original=False):
+    clock = read(mode+('96_stream' if original else '96_aligned'))
+    pin = ('610a8fb8677d4b57257439fa05604fe0f50c772b6862817b51857f297fd8ec52'
+           if original else w.sha(HERE/'live96.py'))
     log = read(mode+'96_trace')
     require(clock['mode']==mode and clock['trace']==w.sha(HERE/(mode+'96_trace.json'))
-            and clock['worker']==w.sha(HERE/'live96.py'),'files')
+            and clock['worker']==pin,'files')
     ids = clock['indices']
     require(len(ids)==len(set(ids))==48 and min(ids)>=0 and max(ids)<252 and
             len(clock['lag_ns'])==24,'sample')
@@ -56,13 +58,17 @@ def audit(mode):
 
 
 if __name__=='__main__':
+    old = {mode:audit(mode,True) for mode in MODES}
+    require(read('transport96')==old,'original comparison')
     result = {mode:audit(mode) for mode in MODES}
+    for mode,c in result.items():
+        require(c['reasons']==old[mode]['reasons'],'different response reasons')
     require(sys.argv[1:] in ([],['--write']),'flags')
     if sys.argv[1:]:
-        with (HERE/'transport96.json').open('x',encoding='utf8',newline='\n') as f:
+        with (HERE/'aligned96.json').open('x',encoding='utf8',newline='\n') as f:
             json.dump(result,f,indent=1,sort_keys=True)
             f.write('\n')
     else:
-        require(read('transport96')==result,'results')
+        require(read('aligned96')==result,'results')
     print(sum(r['updates'] for r in result.values()),sum(r['final'] for r in result.values()),
           max(r['longest_ns'] for r in result.values()))

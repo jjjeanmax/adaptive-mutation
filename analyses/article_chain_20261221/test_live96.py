@@ -1,10 +1,11 @@
 """Input separation, missing sources and exact clock boundaries."""
 from io import BytesIO
+from math import nextafter, inf
 from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from live96 import Stream,ALL,STEP,DUE,at_receiver,parse,pack,serve,validate
+from live96 import Stream,ALL,STEP,DUE,aligned,at_receiver,parse,pack,serve,validate
 
 
 def row(tick=4,task='a',events=None,final=False):
@@ -69,6 +70,35 @@ class Online(unittest.TestCase):
         self.assertEqual(at_receiver(response,4*STEP+DUE+1)['possible'],list(ALL))
         with self.assertRaises(ValueError):
             at_receiver(response,5*STEP-1)
+
+    def test_half_open_boundaries(self):
+        for i in [*range(4,481),8721,2_000_001,39_999_999]:
+            t = i/20
+            below,above = nextafter(t,-inf),nextafter(t,inf)
+            validate(row(i,events=[event(below)]))
+            validate(row(i+1,events=[event(t),event(above)]))
+            with self.assertRaises(ValueError):
+                validate(row(i,events=[event(t)]))
+            with self.assertRaises(ValueError):
+                validate(row(i+1,events=[event(below)]))
+            data = [event(below),event(t),event(above)]
+            normalized = aligned(data)
+            self.assertEqual(normalized[1]['received_s'],i*.05)
+            self.assertEqual(normalized[1]['occurred_s'],i*.05)
+            self.assertEqual(data[1]['received_s'],t)
+            self.assertEqual(normalized[0],data[0])
+            self.assertEqual(normalized[2],data[2])
+
+    def test_exact_boundary_is_processed_by_following_tick(self):
+        engine = self.engine
+        for i in (4,5):
+            engine.update(row(i,'w'))
+        with self.assertRaises(ValueError):
+            engine.update(row(6,'w',events=[event(.30)]))
+        engine.update(row(6,'w'))
+        d = engine.update(row(7,'w',events=[event(.30)],final=True))
+        self.assertEqual(d['source_status'],'observed')
+        self.assertEqual(d['tick'],7)
 
     def test_reject_and_recover(self):
         invalid = [b'{}\n',b'{"tick":4,"tick":4}\n',b'bad\n',

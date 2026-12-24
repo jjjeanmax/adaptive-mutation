@@ -15,7 +15,7 @@ def validate(row):
     require(type(tick) is int and 4<=tick<=40000000 and type(row['final']) is bool)
     require(type(events) is list and type(sources) is dict and set(sources)==set(FIELDS)
             and all(type(v) is bool for v in sources.values()))
-    prev = 0 if tick==4 else (tick-1)*.05
+    prev = 0 if tick==4 else (tick-1)/20
     for e in events:
         require(type(e) is dict and type(e.get('source')) is str and e['source'] in FIELDS)
         source = e['source']
@@ -28,9 +28,23 @@ def validate(row):
                 ref = e['local_ref']
                 require(type(ref) is list and len(ref)==2 and all(type(x) is int and x>=0 for x in ref))
         stamp,_ = observe(e)
-        require(prev<=stamp<tick*.05)
+        require(prev<=stamp<tick/20)
         prev = stamp
     return ids
+
+
+def aligned(events):
+    """Translate a verified exact boundary to the frozen model's internal clock."""
+    out = []
+    for event in events:
+        e = event.copy()
+        for field in ('received_s','occurred_s'):
+            t = e[field]
+            i = round(t*20)
+            if t==i/20:
+                e[field] = i*.05
+        out.append(e)
+    return out
 
 
 class Stream:
@@ -45,7 +59,7 @@ class Stream:
         ids = validate(row)
         require(ids not in self.closed)
         tick,final = row['tick'],row['final']
-        status,y,z,pair = self.state.cut(ids,tick*.05,row['events'],row['sources'])
+        status,y,z,pair = self.state.cut(ids,tick*.05,aligned(row['events']),row['sources'])
         answer = self.heads['density'].score(y,status) if z is None else self.heads['recurrence'].score(z,status)
         interval,_ = self.models['onset'].score(pair)
         raw = frozen.code(answer.possible)
