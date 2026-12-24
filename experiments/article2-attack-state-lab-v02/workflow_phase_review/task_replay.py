@@ -152,6 +152,7 @@ class TaskObservation:
     evidence_id: str
     source_id: str
     member_ids: frozenset | None
+    task_id: str
     work_token: str | None = None
     census: QueueCensus | NativeCensus | None = None
     registration: Registration | None = None
@@ -160,6 +161,12 @@ class TaskObservation:
     scope: Scope | None = None
     revoked: bool | None = None
     frame: Frame | usage.Fields | None = None
+
+    @property
+    def task_key(self):
+        # The relation uses the five-field resource binding. Routing also
+        # needs the task, even after the original envelope has been parsed.
+        return (*self.binding, self.task_id)
 
 
 def read_observation(key, sources, version_two, ref, source, body, received_ns, *, measured_work=False):
@@ -221,7 +228,7 @@ def read_observation(key, sources, version_two, ref, source, body, received_ns, 
     require(natural(received_ns) and natural(asof) and asof <= received_ns, 'invalid as-of or receipt time')
     fingerprint = digest([ref, body]) if measured_work and kind in KINDS and issuer(sources) else None
     return TaskObservation(key[:5], kind, asof, asof + sources[source]['max_age_ns'],
-                           received_ns, ref, source, members, token, census, registration, fingerprint, version, scope,
+                           received_ns, ref, source, members, key[5], token, census, registration, fingerprint, version, scope,
                            body.get('revoked'), frame)
 
 
@@ -551,6 +558,7 @@ class TaskPhaseObserver:
         self._enqueue(item)
 
     def _enqueue(self, item):
+        require(item.task_key == self.key, 'observation routed to another task')
         require(item.available_ns >= max(self.last_received, self.last_tick), 'retroactive receipt')
         signature = (item.source_id, item.kind, item.start_ns, item.member_ids, item.work_token, item.census,
                      item.registration, item.fingerprint, item.execution_version, item.scope, item.revoked, item.frame)

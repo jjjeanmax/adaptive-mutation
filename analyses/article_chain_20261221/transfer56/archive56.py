@@ -8,7 +8,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'closed_loop'))
 try:
-    from sender.source_history import LAB, ZONES, _rewind
+    from sender.source_history import LAB, ROUTING, ZONES, _rewind
 finally:
     sys.path.pop(0)
 AUDITS = json.loads((HERE/'audits_78d75fd.json').read_bytes())
@@ -30,6 +30,8 @@ def as_recorded(live, series):
         raise ValueError('unknown archive')
     table = manifest if series <= 58 else manifest['guest']
     _restore(table, key, LAB/key, ZONES, key)
+    replay = 'workflow_phase_review/task_replay.py'
+    _restore(table, replay, LAB/replay, ROUTING, replay)
     if series in (59, 60):
         manifest['previous'] = as_recorded(manifest['previous'], series - 1)
     if series in (60, 62):

@@ -15,7 +15,7 @@ from .evaluate import binding, binding_fields, natural, require, roster_index
 from .relation import PHASES
 from .task_assignment import verified
 from .task_lineage import DISPATCH, RUNTIME, ORDERS, ANCHORS, execution_instance
-from .task_replay import TaskPhaseObserver, observation_archive, read_observation
+from .task_replay import TaskObservation, TaskPhaseObserver, observation_archive, read_observation
 from .task_service import call_claims
 from .task_stream import MAX_OBSERVATIONS, envelope
 
@@ -153,6 +153,8 @@ def decision(key, tick, reason, phases=PHASES, *, expires=None, refs=(), conflic
 
 class Cohort:
     def __init__(self, keys, sources):
+        keys = tuple(keys)
+        require(len(set(keys)) == len(keys), 'duplicate task enrollment')
         self.observers = {k:TaskPhaseObserver(k, sources, measured_work=True) for k in keys}
         require(self.observers and len({k[4] for k in self.observers}) == 1,
                 'one common registration clock required')
@@ -251,6 +253,11 @@ class Cohort:
                     tied, pending = [], defaultdict(int)
                     for key, item in group:
                         require(key in self.observers, 'invalid prefix')
+                        # Side records bypass the task observer. Check their
+                        # own task identity before updating any shared ledger.
+                        origin = (item.task_key if isinstance(item, TaskObservation)
+                                  else binding(item.body, task_bound=True))
+                        require(origin == key, 'record routed to another task')
                         pending[key] += 1
                         require(self.counts[key] + pending[key] <= MAX_OBSERVATIONS,
                                 'too many observations')

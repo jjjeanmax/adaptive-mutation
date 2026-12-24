@@ -7,6 +7,24 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_registered_key_changes_preserve_archives_and_reject_damage(self):
+        replay = 'workflow_phase_review/task_replay.py'
+        cohort = 'workflow_phase_review/task_cohort.py'
+        self.assertEqual(set(h.ROUTING), {replay, cohort})
+        live = {k:(h.LAB/k).read_bytes().replace(b'\r\n',b'\n') for k in h.ROUTING}
+        prior = h.at_1afebd1(live)
+        manifest = json.loads((h.HERE.parents[1]/'authority51/internal/code.json').read_bytes())
+        self.assertEqual(sha256(prior[replay]).hexdigest(), manifest[replay])
+        self.assertEqual(sha256(prior[cohort]).hexdigest(), h.RECEIVERS[cohort]['current'])
+        early = json.loads((h.HERE/'observed/code.json').read_bytes())
+        for key, raw in live.items():
+            self.assertNotEqual(prior[key], raw)
+            self.assertEqual(sha256(h.original(key, raw)).hexdigest(), early[key])
+            with self.assertRaises(ValueError):
+                h.at_1afebd1({key:raw+b' '})
+            with patch.dict(h.ROUTING[key], edits=[]), self.assertRaises(ValueError):
+                h.at_1afebd1(live)
+
     def test_receiver_delta_rebuilds_cohort_before_historical_call_check(self):
         self.assertEqual(set(h.RECEIVERS),{'workflow_phase_review/task_cohort.py',
                                            'workflow_phase_review/task_delegation.py'})

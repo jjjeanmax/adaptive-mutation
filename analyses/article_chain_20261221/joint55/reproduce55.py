@@ -48,6 +48,7 @@ def install(target):
         sys.path.pop(0)
     changes = json.loads((HERE/'pinned'/'changes_78d75fd.json').read_bytes())
     later = json.loads((HERE/'pinned'/'changes_fb62c55.json').read_bytes())
+    routing = json.loads((HERE/'pinned'/'changes_1afebd1.json').read_bytes())
     changes.update({'experiments/article2-attack-state-lab-v02/'+k:v
                     for k,v in source_history.ZONES.items()})
     for name, digest in pins.items():
@@ -56,6 +57,7 @@ def install(target):
         dst.parent.mkdir(parents=True, exist_ok=True)
         if name in changes:
             raw = src.read_bytes().replace(b'\r\n', b'\n')
+            raw = source_history._rewind(routing, name, raw)
             raw = source_history._rewind(later, name, raw)
             raw = source_history._rewind(changes, name, raw)
             if sha256(raw).hexdigest() != digest:

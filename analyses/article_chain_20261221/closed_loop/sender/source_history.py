@@ -18,6 +18,7 @@ ORIGIN = json.loads((HERE/'source_97fc36a.json').read_bytes())
 CALLS = json.loads((HERE/'source_6f7815c.json').read_bytes())
 ZONES = json.loads((HERE/'source_78d75fd.json').read_bytes())
 RECEIVERS = json.loads((HERE/'source_fb62c55.json').read_bytes())
+ROUTING = json.loads((HERE/'source_1afebd1.json').read_bytes())
 
 
 def _rewind(deltas, name, raw):
@@ -35,9 +36,14 @@ def _rewind(deltas, name, raw):
     return source
 
 
+def at_1afebd1(files):
+    """Source bytes before observations carried their registered task key."""
+    return {name:_rewind(ROUTING,name,raw) for name,raw in files.items()}
+
+
 def at_fb62c55(files):
     """Source bytes before cross-task receiver evidence was included."""
-    return {name:_rewind(RECEIVERS,name,raw) for name,raw in files.items()}
+    return {name:_rewind(RECEIVERS,name,raw) for name,raw in at_1afebd1(files).items()}
 
 
 def at_78d75fd(files):
@@ -48,9 +54,9 @@ def at_78d75fd(files):
 def before_zone_digests(digests):
     """Verify installed bytes, then compare their predecessor to the archive."""
     result = dict(digests)
-    for name in ZONES.keys() | RECEIVERS.keys():
+    for name in ZONES.keys() | RECEIVERS.keys() | ROUTING.keys():
         base = Path(name).name
-        if name in RECEIVERS and base not in result:
+        if name not in ZONES and base not in result:
             continue
         raw = (LAB/name).read_bytes().replace(b'\r\n',b'\n')
         if result.get(base) != sha256(raw).hexdigest():
@@ -80,6 +86,7 @@ def at_49f0589(files):
 
 
 def original(name, raw):
+    raw = _rewind(ROUTING,name,raw)
     raw = _rewind(RECEIVERS,name,raw)
     raw = _rewind(ZONES,name,raw)
     raw = _rewind(CALLS,name,raw)
@@ -95,7 +102,7 @@ def collected_digests(digests):
     """Early manifests use basenames and already computed SHA-256 values."""
     result = dict(digests)
     for name in (DELTAS.keys() | INTERMEDIATE.keys() | SCOPE.keys() |
-                 ORIGIN.keys() | CALLS.keys() | ZONES.keys() | RECEIVERS.keys()):
+                 ORIGIN.keys() | CALLS.keys() | ZONES.keys() | RECEIVERS.keys() | ROUTING.keys()):
         base = Path(name).name
         if base not in result:
             continue

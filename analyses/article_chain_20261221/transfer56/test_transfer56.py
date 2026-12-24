@@ -17,15 +17,19 @@ def example():
 
 class TransferTest(TestCase):
     def test_archive_verifies_both_versions_and_preserves_live_manifest(self):
-        key = 'workflow_phase_review/task_service.py'
         live = manifest()
         stored = as_recorded(live, 56)
         self.assertEqual(live, manifest())
-        self.assertEqual(stored[key], 'e33d2a6a044043c02c7da5060224675bc66ef8c7338824f7efbb82fb12c2e7e6')
-        self.assertNotEqual(stored[key], live[key])
-        for value in (stored[key], '0'*64):
-            with self.assertRaises(ValueError):
-                as_recorded(dict(live, **{key:value}), 56)
+        for name, digest in (
+            ('task_service.py', 'e33d2a6a044043c02c7da5060224675bc66ef8c7338824f7efbb82fb12c2e7e6'),
+            ('task_replay.py', '4fde4e376bf6de056980b9cb82b3258479b3147728bfe5508dce77aaa8d510e0'),
+        ):
+            key = 'workflow_phase_review/' + name
+            self.assertEqual(stored[key], digest)
+            self.assertNotEqual(stored[key], live[key])
+            for value in (stored[key], '0'*64):
+                with self.assertRaises(ValueError):
+                    as_recorded(dict(live, **{key:value}), 56)
         with self.assertRaises(ValueError):
             as_recorded(live, 99)
 
