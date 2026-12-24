@@ -1,5 +1,10 @@
-"""M6 supervised state estimator for q0-q5 plus legacy heuristic adapter."""
+"""Six-state telemetry models. The historical M6 interface remains unchanged."""
+from dataclasses import dataclass
+
 import numpy as np
+from scipy.optimize import minimize_scalar
+from scipy.special import log_softmax
+from scipy.spatial import cKDTree
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
@@ -28,6 +33,113 @@ class SupervisedStateEstimator:
         return self.model.predict_proba(self._matrix(rows))
     def predict(self, rows):
         return np.argmax(self.predict_proba(rows),axis=1)
+
+
+@dataclass(frozen=True)
+class StateDecision:
+    probabilities: tuple
+    possible: tuple
+    reason: str
+
+
+class CalibratedStateEstimator(SupervisedStateEstimator):
+    """Train on one cohort, calibrate on disjoint families, then freeze.
+
+    The probability vector describes the fitted model, including on rejected
+    observations. Only possible is a decision. A full set is inconclusive.
+    """
+    def __init__(self, feature_names, *, C=0.25, min_probability=0.80):
+        names = tuple(feature_names)
+        if not names or len(set(names)) != len(names) or not 0 < min_probability <= 1:
+            raise ValueError("distinct features and a valid confidence threshold required")
+        super().__init__(names, C=C)
+        self.min_probability = min_probability
+        self.calibrated_ = False
+
+    def _matrix(self, rows):
+        if not isinstance(rows, np.ndarray):
+            rows = list(rows)
+            if any(set(features) != set(self.feature_names) for _, features in rows):
+                raise ValueError("explicit feature schema required")
+        values = super()._matrix(rows)
+        if values.shape[1] != len(self.feature_names):
+            raise ValueError("unexpected feature count")
+        return values
+
+    @staticmethod
+    def _cohort(rows):
+        groups = set()
+        for r, _ in rows:
+            g, y = r.get('family'), r.get('state_label')
+            if not isinstance(g, str) or not g.strip() or type(y) is not int or y not in range(6):
+                raise ValueError("family and state label required")
+            groups.add(g)
+        if not groups:
+            raise ValueError("empty cohort")
+        return groups
+
+    def fit(self, rows):
+        if self.fitted_:
+            raise RuntimeError("create a fresh model to refit")
+        rows = list(rows)
+        self.training_families_ = self._cohort(rows)
+        super().fit(rows)
+        self.reference_ = cKDTree(self.model[0].transform(self._matrix(rows)))
+        return self
+
+    def _distance(self, x):
+        return self.reference_.query(self.model[0].transform(x), k=1)[0]
+
+    def calibrate(self, rows):
+        if not self.fitted_ or self.calibrated_:
+            raise RuntimeError("fit once, then calibrate once")
+        rows = list(rows)
+        if self.training_families_ & self._cohort(rows):
+            raise ValueError("calibration family was used during training")
+        labels = np.asarray([r["state_label"] for r, _ in rows])
+        if set(labels) != set(range(6)):
+            raise ValueError("incomplete calibration cohort")
+        x = self._matrix(rows)
+        scores = self.model.decision_function(x)
+
+        def loss(log_temperature):
+            logp = log_softmax(scores / np.exp(log_temperature), axis=1)
+            return -logp[np.arange(len(labels)), labels].mean()
+
+        optimum = minimize_scalar(loss, bounds=(-3., 3.), method="bounded")
+        if not optimum.success or not np.isfinite(optimum.fun):
+            raise ValueError("temperature calibration failed")
+        self.temperature_ = float(np.exp(optimum.x))
+        self.support_radius_ = float(np.quantile(self._distance(x), .99, method="higher"))
+        self.calibrated_ = True
+        return self
+
+    def predict_proba(self, rows):
+        if not self.calibrated_:
+            raise RuntimeError("not calibrated")
+        scores = self.model.decision_function(self._matrix(rows))
+        return np.exp(log_softmax(scores / self.temperature_, axis=1))
+
+    def predict(self, rows):
+        raise RuntimeError("use decisions with explicit availability, or predict_proba for analysis")
+
+    def decisions(self, rows, available):
+        x = self._matrix(rows)
+        flags = list(available)
+        if len(x) != len(flags) or any(type(flag) is not bool for flag in flags):
+            raise ValueError("explicit availability for each observation required")
+        probabilities = self.predict_proba(x)
+        results = []
+        for p, distance, ready in zip(probabilities, self._distance(x), flags):
+            q = int(np.argmax(p))
+            reason = ("unobserved" if not ready else
+                      "shift" if distance > self.support_radius_ else
+                      "uncertain" if p[q] < self.min_probability else "supported")
+            results.append(StateDecision(tuple(map(float, p)),
+                                         (q,) if reason == "supported" else tuple(range(6)),
+                                         reason))
+        return results
+
 
 def estimate_state(technique_scores, anomaly_score=0.0, min_evidence=.35):
     """Legacy heuristic adapter retained for compatibility; not used for r07 model fitting."""
