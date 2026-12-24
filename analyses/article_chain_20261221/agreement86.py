@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 import sys
 import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parent))  # isolated timing worker
 from cadence85 import HERE,P,GRID,PROFILES,read,runs,check,sha,write,windows,timeline,compare
 from phase_replay.pace_check import PIN,frozen
 from phase_replay.pace_fit import examples,varying,frames
