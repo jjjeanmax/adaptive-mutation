@@ -1,0 +1,1193 @@
+{
+ "A_loss_measures": {
+  "measures": [
+   "refusals_410",
+   "renewals"
+  ],
+  "rule": "A_loss is the pair (A_refusals_410, A_renewals) of a mode; the recount (evaluate_v38.against_expectations) checks the expectation of A_loss by each measure apart"
+ },
+ "cell_counts_stage_2": {
+  "K-F": {
+   "cells_B_outcome_differs_correct_label": 1,
+   "cells_differ_correct_label": 1,
+   "cells_differ_some_label": 2
+  },
+  "K-P": {
+   "cells_B_outcome_differs_correct_label": 1,
+   "cells_differ_correct_label": 2,
+   "cells_differ_some_label": 2
+  },
+  "P-F": {
+   "cells_B_outcome_differs_correct_label": 0,
+   "cells_differ_correct_label": 2,
+   "cells_differ_some_label": 2
+  }
+ },
+ "checks": {
+  "price_declared": true,
+  "price_declared_A_loss_cells": [
+   "c2",
+   "c4"
+  ],
+  "price_zero": true,
+  "price_zero_B_outcome": true
+ },
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт",
+ "format": "expected-v38",
+ "label_errors_stage_2": {
+  "P_F_differ_A_loss": 12,
+  "P_F_differ_B_outcome": 6,
+  "P_F_differ_B_outcome_or_A_loss": 14,
+  "combinations": 36,
+  "low_load_any_difference": false
+ },
+ "model": "model of the design (enum76_r3.py, docstring): a rotation of A before its next part costs one 410 and one renewal and A is delivered; a rotation of a running B stops it (not_delivered_confirmed); a rotation of a completed B changes nothing; full reconciliation; otherwise the pilot records the position 'after' or unknown and the expectation does not apply",
+ "program": {
+  "name": "expected_v38.py",
+  "sha256": "c6ff5258093dd6ae925e0d7ac30ba95aed272f730c784f898fba96179b6e1e9b"
+ },
+ "sources": {
+  "enum76_r3_result.json": {
+   "group": "plan76",
+   "path": "analyses/claude_validation/common/pilot76/enum76_r3_result.json",
+   "sha256": "741cdd93456321ee1d620119e22181bdda3cfe8d0f5c1c85cf2b4c1ca93bbf60"
+  },
+  "zeros76_r4_result.json": {
+   "group": "plan76",
+   "path": "analyses/claude_validation/common/pilot76/zeros76_r4_result.json",
+   "sha256": "22bb6cd1446d535c27c1459e9c801d40a9c53c4c3d83d6f8912a52442a892eb5"
+  }
+ },
+ "stages": {
+  "1": {
+   "cells": {
+    "c1": {
+     "b_state": "running",
+     "forecast_target_permille": 250,
+     "modes": {
+      "D": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      }
+     },
+     "pairs": {
+      "K-D": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "P-D": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "D": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       }
+      },
+      "pairs": {
+       "K-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "P-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "low",
+     "target_side": "low"
+    },
+    "c2": {
+     "b_state": "running",
+     "forecast_target_permille": 750,
+     "modes": {
+      "D": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "not_delivered_confirmed",
+       "rotation_A": false,
+       "rotation_B": true
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 1,
+       "A_renewals": 1,
+       "B_outcome": "not_delivered_confirmed",
+       "rotation_A": true,
+       "rotation_B": true
+      }
+     },
+     "pairs": {
+      "K-D": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "no_difference",
+        "zero_kind": "zero_with_the_reference_label"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       }
+      },
+      "P-D": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": true,
+        "expected": "no_difference",
+        "zero_kind": "zero_with_the_reference_label"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "D": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "not_delivered_confirmed",
+        "rotation_A": false,
+        "rotation_B": true
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "not_delivered_confirmed",
+        "rotation_A": true,
+        "rotation_B": true
+       }
+      },
+      "pairs": {
+       "K-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "difference"
+       },
+       "P-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "high",
+     "target_side": "high"
+    },
+    "c3": {
+     "b_state": "completed",
+     "forecast_target_permille": 250,
+     "modes": {
+      "D": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      }
+     },
+     "pairs": {
+      "K-D": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "P-D": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "D": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       }
+      },
+      "pairs": {
+       "K-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "P-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "low",
+     "target_side": "low"
+    },
+    "c4": {
+     "b_state": "completed",
+     "forecast_target_permille": 750,
+     "modes": {
+      "D": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 1,
+       "A_renewals": 1,
+       "B_outcome": "delivered",
+       "rotation_A": true,
+       "rotation_B": true
+      }
+     },
+     "pairs": {
+      "K-D": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "no_difference",
+        "zero_kind": "zero_with_the_reference_label"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "P-D": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "D": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": true,
+        "rotation_B": true
+       }
+      },
+      "pairs": {
+       "K-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "P-D": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "high",
+     "target_side": "high"
+    }
+   },
+   "modes": [
+    "K",
+    "P",
+    "D"
+   ],
+   "pairs": [
+    "K-P",
+    "K-D",
+    "P-D"
+   ]
+  },
+  "2": {
+   "cells": {
+    "c1": {
+     "b_state": "running",
+     "forecast_target_permille": 250,
+     "modes": {
+      "F": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      }
+     },
+     "pairs": {
+      "K-F": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "P-F": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "F": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       }
+      },
+      "pairs": {
+       "K-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "P-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "low",
+     "target_side": "low"
+    },
+    "c2": {
+     "b_state": "running",
+     "forecast_target_permille": 750,
+     "modes": {
+      "F": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "not_delivered_confirmed",
+       "rotation_A": false,
+       "rotation_B": true
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 1,
+       "A_renewals": 1,
+       "B_outcome": "not_delivered_confirmed",
+       "rotation_A": true,
+       "rotation_B": true
+      }
+     },
+     "pairs": {
+      "K-F": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "no_difference",
+        "zero_kind": "zero_only_with_correct_label"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       }
+      },
+      "P-F": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": true,
+        "expected": "no_difference",
+        "zero_kind": "zero_only_with_correct_label"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "F": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "not_delivered_confirmed",
+        "rotation_A": false,
+        "rotation_B": true
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "not_delivered_confirmed",
+        "rotation_A": true,
+        "rotation_B": true
+       }
+      },
+      "pairs": {
+       "K-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "difference"
+       },
+       "P-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "high",
+     "target_side": "high"
+    },
+    "c3": {
+     "b_state": "completed",
+     "forecast_target_permille": 250,
+     "modes": {
+      "F": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      }
+     },
+     "pairs": {
+      "K-F": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "P-F": {
+       "A_loss": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "F": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       }
+      },
+      "pairs": {
+       "K-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "P-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "low",
+     "target_side": "low"
+    },
+    "c4": {
+     "b_state": "completed",
+     "forecast_target_permille": 750,
+     "modes": {
+      "F": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "K": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 0,
+       "A_renewals": 0,
+       "B_outcome": "delivered",
+       "rotation_A": false,
+       "rotation_B": false
+      },
+      "P": {
+       "A_outcome": "delivered",
+       "A_refusals_410": 1,
+       "A_renewals": 1,
+       "B_outcome": "delivered",
+       "rotation_A": true,
+       "rotation_B": true
+      }
+     },
+     "pairs": {
+      "K-F": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "no_difference",
+        "zero_kind": "zero_only_with_correct_label"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "K-P": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      },
+      "P-F": {
+       "A_loss": {
+        "differs_for_some_label": true,
+        "expected": "difference",
+        "zero_kind": "difference"
+       },
+       "A_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       },
+       "B_outcome": {
+        "differs_for_some_label": false,
+        "expected": "no_difference",
+        "zero_kind": "zero_by_construction"
+       }
+      }
+     },
+     "phase_with_correct_label_equals_reference": true,
+     "price_zero": {
+      "modes": {
+       "F": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "K": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": false,
+        "rotation_B": false
+       },
+       "P": {
+        "A_outcome": "delivered",
+        "A_refusals_410": 0,
+        "A_renewals": 0,
+        "B_outcome": "delivered",
+        "rotation_A": true,
+        "rotation_B": true
+       }
+      },
+      "pairs": {
+       "K-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "K-P": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       },
+       "P-F": {
+        "A_loss": "no_difference",
+        "A_outcome": "no_difference",
+        "B_outcome": "no_difference"
+       }
+      }
+     },
+     "rate": "high",
+     "target_side": "high"
+    }
+   },
+   "modes": [
+    "K",
+    "P",
+    "F"
+   ],
+   "pairs": [
+    "K-P",
+    "K-F",
+    "P-F"
+   ]
+  }
+ },
+ "statements_message_78": {
+  "price_declared": {
+   "holds_on_the_table": true,
+   "text": "При ненулевой цене преимущество может касаться только нагрузки на A (сообщение 78)"
+  },
+  "price_zero": {
+   "holds_on_the_table": true,
+   "text": "При нулевой цене и верных метках эквивалентность П и Ф по исходу B ожидаема (сообщение 78)"
+  }
+ },
+ "zero_kinds_stage_2": {
+  "difference": [
+   "c2 K-P B_outcome",
+   "c2 K-P A_loss",
+   "c2 K-F B_outcome",
+   "c2 P-F A_loss",
+   "c4 K-P A_loss",
+   "c4 P-F A_loss"
+  ],
+  "zero_by_construction": [
+   "c1 K-P B_outcome",
+   "c1 K-P A_loss",
+   "c1 K-P A_outcome",
+   "c1 K-F B_outcome",
+   "c1 K-F A_loss",
+   "c1 K-F A_outcome",
+   "c1 P-F B_outcome",
+   "c1 P-F A_loss",
+   "c1 P-F A_outcome",
+   "c2 K-P A_outcome",
+   "c2 K-F A_outcome",
+   "c2 P-F A_outcome",
+   "c3 K-P B_outcome",
+   "c3 K-P A_loss",
+   "c3 K-P A_outcome",
+   "c3 K-F B_outcome",
+   "c3 K-F A_loss",
+   "c3 K-F A_outcome",
+   "c3 P-F B_outcome",
+   "c3 P-F A_loss",
+   "c3 P-F A_outcome",
+   "c4 K-P B_outcome",
+   "c4 K-P A_outcome",
+   "c4 K-F B_outcome",
+   "c4 K-F A_outcome",
+   "c4 P-F B_outcome",
+   "c4 P-F A_outcome"
+  ],
+  "zero_only_with_correct_label": [
+   "c2 K-F A_loss",
+   "c2 P-F B_outcome",
+   "c4 K-F A_loss"
+  ]
+ }
+}
