@@ -61,9 +61,9 @@ def measurements(*, t=t, stem='times164', stamp=TIME, validate=validate):
             idx = 0
             groups = p.unpack(data['batches'].pop(f'{n}/{i}'))
             for order,arms in groups:
-                permutation = list(range(4))
+                permutation = list(range(len(t.NAMES)))
                 rng.shuffle(permutation)
-                check(permutation==order and len(arms)==4)
+                check(permutation==order and len(arms)==len(t.NAMES))
                 width = len(arms[0][1])
                 for mode,arm in enumerate(arms):
                     validate(arm,mode,expected[idx:idx+width])
@@ -146,7 +146,7 @@ def evaluate(root, *, source=measurements, names=NAMES, stamp=TIME, at_service=F
                             delays[field].append(value)
                     if at_service:
                         delays['decode'].append(ready-arrival)
-                        if k==3:
+                        if k>=3:
                             delays['inference'].append(issue-ready)
                     elif ready is not None:
                         delays['ready'].append(ready)
