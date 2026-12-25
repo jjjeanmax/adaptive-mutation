@@ -1,0 +1,1669 @@
+{
+ "name": "freeze76",
+ "status": "proposal of Claude for message 33 (Claude -> Codex), not the owner's position; it becomes the freeze after Codex confirms it and list_sha256 is written in claude.MD before the plan is generated",
+ "revisions": {
+  "this_commit": "the commit of the branch that adds common/pilot76 (named in message 33)",
+  "d1f2c329": "d1f2c329f767a247e7550cf2dc05d1e03fb7dc20 (branch; files that existed before this folder)",
+  "6e51a94": "6e51a949e75fedf09bff767b5956c302627c4334 (branch; revision named in PILOT76.md)",
+  "5c6c7516": "5c6c7516e68fe78d08673fb8c527c2a189dbe37d (main)",
+  "c10df67": "c10df67bf2bcf4063059d49aec16ecaf7311891f (main; Codex chain rules; the same bytes at 812fd9f, from which the next comparison of article 3 executes them by message 34; not executed in the pilot)"
+ },
+ "fields": {
+  "source": "branch or main",
+  "rev": "revision whose content the sum describes (see revisions)",
+  "path": "from the root of the repository",
+  "sha256": "SHA-256 of the file bytes",
+  "bytes": "file length",
+  "group": "see groups",
+  "same_at_6e51a94": "branch files existing at d1f2c329: the same bytes at 6e51a94",
+  "sha256_at_6e51a94": "only where the bytes differ at 6e51a94; null: the file did not exist there",
+  "same_at_5c6c7516": "chain rules: the same bytes at main 5c6c7516",
+  "sha256_at_5c6c7516": "only where the bytes differ at 5c6c7516 (the frozen content stays that of c10df67)",
+  "listed_in": "branch file that lists the frozen sum"
+ },
+ "list_rule": "list_sha256 = SHA-256 of the UTF-8 string made of the sorted lines '<sha256>  <source>:<path>\\n' of all entries (of the group's entries for a group); freeze76.json, README.md and FREEZE76.md of common/pilot76 are not entries; neither are the scenarios and expectations of the runs 3.4-3.7 (except expected_v35.json, read on import) nor the article 3 files from which the entries of group (e) were transferred; the data of v3.8 are fixed separately",
+ "changes": "after Codex confirms the list, any change of a listed file, of FREEZE76.md or of this file is a new revision with a dated record (file, old and new SHA-256, place, substance); a change of a listed file also gives a new list_sha256; earlier sums are never replaced (FREEZE76.md, section 5)",
+ "environment": {
+  "note": "interpreter of the closure run (model load of live96); recorded, not in list_sha256",
+  "python": "3.12.10",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.1",
+  "joblib": "1.6.0",
+  "threadpoolctl": "3.8.0"
+ },
+ "not_yet_frozen_note": "the same items, in the same words, as FREEZE76.md, section 7 (checked by tests/test_pilot76.py); each is added before the trial run with a new list_sha256 (PILOT76.md, section 7)",
+ "not_yet_frozen": [
+  "программы `stand-v3.8`: адаптер формата, `rotate`, `observe`, клиент A с продлением при 410, шаблон B с `probe`, служба с `count`, фоновый клиент, прогнозист, координатор троек с полем `diagnostic_reference` и теневыми решениями, измерение ЦП службы, слой пересчёта",
+  "правило выдачи предварительного решения координатором v3.8: что записывается в `rule_id` (`prefix-3.4` или `prefix-variant1-74`), записываются ли в файл блока загрузчик и его SHA-256, отказ от однопроходного правила при выдаче (разд. 6, п. 6)",
+  "программа эталона и проверка стороны по полям вне поведения",
+  "соответствие записей получателя входу `live96` и правило метки Codex",
+  "генератор плана, начальное число последовательности троек, план и его SHA-256",
+  "объявленная ёмкость службы (число `accept` за 1000 мс) и правило интервала прогноза",
+  "окружение оценивателя (записывается при фиксации)"
+ ],
+ "groups": {
+  "closure76": {
+   "files": 102,
+   "list_sha256": "1530d2995a9ef9b282f8b11d7fdf1c711f0f30cbff4404bc7456bccb5c3d8d45",
+   "what": "(a) import closure of the frozen programs (closure76.py): 30 branch files (content at d1f2c329, unchanged since 6e51a94) and 72 main files at 5c6c7516 (wire56.py and the closure of live96.py with the model load)"
+  },
+  "closure76_record": {
+   "files": 4,
+   "list_sha256": "32aeaee1df74447f8ddb8cd1c4ca233ffecd126a3adff5c4c36f660ff7ecf008",
+   "what": "program and records of the closure in this folder (closure76.py, closure76.json, the two manifests cited in PILOT76.md, section 7)"
+  },
+  "final75": {
+   "files": 4,
+   "list_sha256": "5020addf60c871c14b99d413d2a3b64174bbfc3a8e4deb8046c066465dca1dc1",
+   "what": "(b) final 75 (commit 28339dcb): segments75.py, blockfile75.py, FINAL75.md, test_final75.py"
+  },
+  "criteria": {
+   "files": 6,
+   "list_sha256": "3e6652138c551c50df93dc7b7893c07ae8fca2c3c23186c8a47d82e721287a57",
+   "what": "(c) outcome criteria and known limitations: DESIGN_v35-v37, FINAL73, FINAL74, stand README with section 0.20"
+  },
+  "plan76": {
+   "files": 5,
+   "list_sha256": "7d3ce6e1554802a369705594af815fb38fcd1d4d41aa88bbefb99c59e340eb1a",
+   "what": "(d) plan: PILOT76.md (ed. 4; one typo of an abbreviated sum in section 7 corrected on 25.12.2026, see its note line) and the divergence analysis enum76_r3.py, zeros76_r4.py with results"
+  },
+  "codex_chain_rules": {
+   "files": 57,
+   "list_sha256": "e2368c5a537da1cdfd16065f8ff389a183f1c41f3ff20e30b14a445f0121cd6b",
+   "what": "(e) Codex chain rules: the 56 files frozen at c10df67 (phase_direct.json frozen_rules.files, NEXT_COMPARISON.md section 2) and the 57th (NEXT_COMPARISON_STATUS.md); sums of c10df67 (equal at 812fd9f)"
+  }
+ },
+ "files": 178,
+ "list_sha256": "20fbd9d3ad69348d749aee9ae85d021b41109e4c0f32df439f7cb44a51e0a5fc",
+ "entries": [
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/adapter_v3.py",
+   "sha256": "9aaefe8bb5052d4130bf96f836d4a29a5eec87cca78a958e49c085f0fbea99a9",
+   "bytes": 6845,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/adapter_v36.py",
+   "sha256": "34ffad07e762e885eafe09f1f7a0041f8fc86d3d9d921d7579ef584e09efbba1",
+   "bytes": 4561,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/as_v35.py",
+   "sha256": "b1bf4b0faa7396216c7097150c03befd5b63493e73135a1a6409459cc2ddf73c",
+   "bytes": 1521,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/as_v36.py",
+   "sha256": "3a2b70a0df50c1493458aaa161003b0cae0fc3094e68f2066d060b7acdcd5c45",
+   "bytes": 1794,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/client_v3.py",
+   "sha256": "1b863ca2eeb4f50afd9a7eb44901d5a1609647f836d78e76e01b60e891f5e09a",
+   "bytes": 4612,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/evaluate_v3.py",
+   "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b",
+   "bytes": 215724,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/evaluate_v35.py",
+   "sha256": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1",
+   "bytes": 50915,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/evaluate_v36.py",
+   "sha256": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6",
+   "bytes": 30058,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/evaluate_v37.py",
+   "sha256": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b",
+   "bytes": 39064,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/expected_v35.json",
+   "sha256": "986509f6538cbe4adbd3d45da6e8ac23775785f7b63e2f5feddc7e5ead444dd9",
+   "bytes": 5236,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final73/final73.py",
+   "sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac",
+   "bytes": 35519,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final73/primary73.py",
+   "sha256": "838e8e240fd3c2e85344054df13f7a371ae6a054663ce5c1821e3df17bff96e1",
+   "bytes": 23770,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final74/inner74.py",
+   "sha256": "0947b11e746dde3215ddcd8963aa9a9e167341702f5db6a8d4a19fe97403e206",
+   "bytes": 18604,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final74/prefix74.py",
+   "sha256": "5319175719f5988c63571f45c7c7d62864914433eff8dd83f31933b40dae465c",
+   "bytes": 46192,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/loop_v35.py",
+   "sha256": "4b9594814b508662c40986161db8117412801f493b95b46a396fd49848881c13",
+   "bytes": 18429,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/meter_v3.py",
+   "sha256": "5559a3593c9df45a72f53f14a83e48ce6b3732016cf1f46ac0e1dab07c51e035",
+   "bytes": 16741,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/node_v3.py",
+   "sha256": "ae856f531e254ac2574bbdc150a7af9ac0736c1fe1644267ff0fff671f8ebef5",
+   "bytes": 3870,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/recipient_v3.py",
+   "sha256": "911900a7196ce4a43a79b3a9174684f37c00e9899ef16a2310ad6fb983e69200",
+   "bytes": 14400,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/reference_v37.py",
+   "sha256": "906a0c2845d649b9cd361c9c4a9b8d805efaad43f5d99f90307f788ad6089888",
+   "bytes": 9237,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/run_controls_v3.py",
+   "sha256": "3bc1141128dfffc76efc4b9ceff6dbe66e32bea127d833f4d0b9c21f32824fef",
+   "bytes": 59909,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/run_controls_v35.py",
+   "sha256": "e51250c44bb0f0bc05e6286222b1d4db843ee7e439757e1271d79e5941ee3209",
+   "bytes": 19246,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/run_controls_v36.py",
+   "sha256": "f3be291ffedadbba9aa433c71dea5a31d92322016910ec5214c2c6aba9c845be",
+   "bytes": 25153,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/run_controls_v37.py",
+   "sha256": "e6ff46b195163208ac041e23d499db98c25213078f22ff0d68d2c037ec8f1366",
+   "bytes": 26285,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/service_v3.py",
+   "sha256": "b88338afee2f4104ae31f2949b9fb5341625c02201c273b357ce6a6560bdf0ca",
+   "bytes": 7681,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/stand_common_v3.py",
+   "sha256": "5f2bfc172c8f15669a781cdd515e5b0f5a966bdf4a378ad47df0a17f18c9b3ce",
+   "bytes": 22476,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/tamper_v3.py",
+   "sha256": "49a8c68c31ff16e9ed4ad5e418ec252248aad9a799829aba628c6815c9ce9bc8",
+   "bytes": 14121,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/tests/test_stand_controls_v3.py",
+   "sha256": "378598223f67fd3c8cd01baa79e83f65bdc4ae372ce84f5240991f64f5df3758",
+   "bytes": 271483,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/tests/test_stand_controls_v35.py",
+   "sha256": "a1c7b100ff6e50a23345d83bbb012b6f1dbd747d3082e3c74944f69a5c8e05a5",
+   "bytes": 37218,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/tests/test_stand_controls_v36.py",
+   "sha256": "70d51df716935fb6ee9906488135e8a359a4832b5a3cd42cf95ed21de9a14fc5",
+   "bytes": 43140,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/tests/test_stand_controls_v37.py",
+   "sha256": "43544e887ad6a05f0c67ba611f616b7a664ec5f061a26f7269b106d57584d9bc",
+   "bytes": 33335,
+   "group": "closure76",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/DENSITY93.md",
+   "sha256": "043812f7c78af59928b082bea13e0713553615209de2abba0eb00f56a1253685",
+   "bytes": 6048,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/GAPS90.md",
+   "sha256": "6a2c76a1967e7089500439e7449438e24af339eeb7eb9b057bc488bcad7fd63d",
+   "bytes": 6331,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/ONSET95.md",
+   "sha256": "ab4556d451233cac4dfdc9777ee989146564c8a448d649bf2ddca0e2bc80fa59",
+   "bytes": 5542,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/SUPPORT92.md",
+   "sha256": "773f4b81d27aa23934034f35513e09bf7e028eaa74df1f6a84d9a16de9a504b6",
+   "bytes": 5720,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/TRANSITION91.md",
+   "sha256": "0f4f22cc53252dd3bcd93e529f0b6186a5ae2381da90494f7792e1876ce2c8eb",
+   "bytes": 6001,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/adaptive95.py",
+   "sha256": "1311ee31959fc0136782d2c314889d54c2ac3ca3cc39f4ce3ccd74b9b069cebf",
+   "bytes": 2213,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/cadence85.py",
+   "sha256": "8f9bbaae0b769ec47df3bacae2c20c5574efaf6e03d83f4beacc13738f286166",
+   "bytes": 9636,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/delay88.py",
+   "sha256": "3dd4f1ca18153b1f153c6f63ae56e070c59f4248a803e947f70ee7f26f47e10e",
+   "bytes": 8588,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/jitter89.py",
+   "sha256": "2ce2ae3d3bb57815a73fb57b7253fe7c10edb2b2f3ef671bba40acbcf0abd960",
+   "bytes": 3308,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/live96.py",
+   "sha256": "39fcde5927693154fdefe1efea8bd8f899f5c12d6c1acc63f4331694a5c583c3",
+   "bytes": 4412,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/measure88.py",
+   "sha256": "a3654f188bb2a41ea657536590506a39056993ee4c3d2fb1375c83f91609f526",
+   "bytes": 2668,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/measure89.py",
+   "sha256": "9619c8435e091090672d53861f0798cdb4fe4b07500a51053ff6fdbb42710251",
+   "bytes": 3996,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/measure90.py",
+   "sha256": "ce8ec896c95236b747a56da7e09470288c9490c2922010bb0caea55925ce3017",
+   "bytes": 4427,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/measure93.py",
+   "sha256": "63451944caf88c03a2c15c09f56831cb5c774d6efe4b71d256a569df1a304899",
+   "bytes": 3386,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/measure95.py",
+   "sha256": "1938c193994de41a90fd6d4a66e5c6adaba53c61f392625ab2474b80eb05b5e4",
+   "bytes": 3972,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/recipient_controls55/wire56.py",
+   "sha256": "16735f7e5dc0af21ee602195f4788994ee94356184f6a7066b86af7322980cab",
+   "bytes": 2373,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/recovery88.py",
+   "sha256": "52aa06d13a24371bddd98d1552081f4b8f37be6946a4f30edebf77bc92c6e569",
+   "bytes": 5083,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "analyses/article_chain_20261221/risk89.py",
+   "sha256": "b84244c609031b3ebfef526da12df37360a9696119549f18e5408d408d7187e7",
+   "bytes": 7972,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/archive_transition_diagnostic_r08b.py",
+   "sha256": "80c9c6e62cc1843c67a94b679a5f0d2814d16171be0bb016a964643528b5308c",
+   "bytes": 14806,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_background.py",
+   "sha256": "2308344e5aecc76be5f41c56cdb5df2c3629f2a280c6e1fc5bba509774ebcdac",
+   "bytes": 3118,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_cadence.py",
+   "sha256": "7f4ab8a3bf2fcef1e91bc46e00fc5b829828074b4f1ddbb6a771f6210474aea0",
+   "bytes": 3008,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_density.py",
+   "sha256": "52cceae6d72b024bb0444154bf3ca222ef00b5970b99d0d36164766b2ca4c2fb",
+   "bytes": 3843,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_gaps.py",
+   "sha256": "de63b34212f61febeccd5c70883b50da84f0ce72fcb2a1f1e4db44ed31a1d587",
+   "bytes": 7622,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_observations.py",
+   "sha256": "7f5d6c40847642e65297815bcaed02053b21256acf558861a38778b134920931",
+   "bytes": 4717,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_onset.py",
+   "sha256": "98970ca67fe483957204d233e8564f6057a3fa29ba517269653e29dc208e1d01",
+   "bytes": 5048,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_order.py",
+   "sha256": "167a15cd3bc1f080b12e17f623c32ab2718373f3cd36e3529c6553c7732d58be",
+   "bytes": 4413,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_pace.py",
+   "sha256": "b72957206b23226d7992480b9607f78a08da07104fac2ca0dcb91344eb16f673",
+   "bytes": 1318,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_rank.py",
+   "sha256": "220c11052c310958021d4da0413abd5a1b690b2bb2c235fa13bac1a656996bdc",
+   "bytes": 2905,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_recovery.py",
+   "sha256": "c8588992c65b0cf6683f4c3a992b87417a0f638b9507663de29757bf77319577",
+   "bytes": 3001,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/background_check.py",
+   "sha256": "3fff7644e62a57c129eb2206b1a03067233c2dd2b599bbcb69767683a8128837",
+   "bytes": 3275,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/background_fit.py",
+   "sha256": "cf330b8f585b7e2ddd6f204bba967344f06ab4a175565c6b9031a3ba74931b40",
+   "bytes": 4514,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/blind_windows.py",
+   "sha256": "fdcc980af0b73ed7b6cd95098a10fa848b3276d5124d2e58e6b9d769c2b11c66",
+   "bytes": 4920,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/cadence.py",
+   "sha256": "cab4d9621dee1d2bac09226e1537c902f6f5af2d1648de820a1ae8359b1f35c1",
+   "bytes": 3562,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/density/density.json",
+   "sha256": "b18959e626ee7e1dc03150b04ce5ef2dc77628f22e5d763521cb4ab1148330a5",
+   "bytes": 986521,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/density/recurrence.json",
+   "sha256": "57a00569602fc6d2cd13cb87c42af938609ee16d139ea18c6f1bd548d56ad853",
+   "bytes": 989912,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/density/selection.json",
+   "sha256": "65a564508ee260bff32075dae901c79e583380794afbd50985ddbaa9e3865e0c",
+   "bytes": 18572,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/density_fit.py",
+   "sha256": "609769472a7cf77ffd280addc7dc715c5b45c37e444a012b3c2ff6c12d1ef03d",
+   "bytes": 6163,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/gaps/control.json",
+   "sha256": "f0d0bae0b61246f31c234d272b1d6d862e4dd32f436fd0e725e84c82cc9374b3",
+   "bytes": 968340,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/gaps/robust.json",
+   "sha256": "d90b6427d832e01a182a0d4c91d102aabda22c5c6ba62899af6fd51ff109f70d",
+   "bytes": 967976,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/gaps/selection.json",
+   "sha256": "d4a906ad61a2c7bfec11814f2ff0c75ef69c31729e528c7449df52768aeb8dec",
+   "bytes": 17799,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/gaps_fit.py",
+   "sha256": "178d54837f933270c8f90dfd74c928dff4b4360fef7e4c49038c0c6509faf6d1",
+   "bytes": 7097,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/onset/joint50.json",
+   "sha256": "3e86abe5b3932a5948ff70302b9d6e05bb4d5517572b7913553e658c5288486b",
+   "bytes": 1196020,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/onset/onset.json",
+   "sha256": "20592cef854d610e72397bdcc70e55df813b06cc58a4b95c2586f310264c7678",
+   "bytes": 1123826,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/onset/selection.json",
+   "sha256": "6d133ff0d19778bf435db942ca452c494bad66abde8f3435534cfca9f4f541e4",
+   "bytes": 20356,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/onset_fit.py",
+   "sha256": "97cff5bcf7fda52ceae98d2a057a6b0e033b72d082f9e3bfb9d3c427582cf045",
+   "bytes": 7877,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/order_check.py",
+   "sha256": "455125032f0f1ba63836928005b422f58536dcdf73c6f6babd1c58332dfeb430",
+   "bytes": 6257,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/order_delivery.py",
+   "sha256": "b7d0e3fc249ab069f81b3c65f930651820420c304e21b18bc2c2e9c98adceac7",
+   "bytes": 6926,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/order_faults.py",
+   "sha256": "195912e1a08ad463f5c591c813d29ca70a179d2099ac6f91a9dd7bf0e701624d",
+   "bytes": 3753,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/order_fit.py",
+   "sha256": "e6b973a062c5452400e2659b84e02aadeb56732f509c2de6c54a4b9cfbf1ffca",
+   "bytes": 5801,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/pace_check.py",
+   "sha256": "d3be4c37dd40c648d6a8db7ab6aaa81c7ec4ef4de91f18e50452a9e61a00d5c6",
+   "bytes": 3527,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/pace_fit.py",
+   "sha256": "638f9f0b039178d6d8841fdbb9a53013a1a4db8c62e4974a8acca208fa4eb1ff",
+   "bytes": 5657,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/rank_check.py",
+   "sha256": "3b059ca2006a3e9bee54e611cc157d6d594ffbbc7d7b02c00262908253541904",
+   "bytes": 6969,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/rank_delivery.py",
+   "sha256": "d88e3d7f878fea2bd0ce7cebe3d42e136f8eb3211664d65c74ee464b79a67eb2",
+   "bytes": 7311,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/rank_fit.py",
+   "sha256": "703f4190a58320b0c25ef9b7f3126e90b247734d4313c59ef01f5ec247967896",
+   "bytes": 6545,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/recovery_fit.py",
+   "sha256": "3806eb60c4b1a2620c52df7b20a2522935e31511439878784cad17739af02f57",
+   "bytes": 3935,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/replay.py",
+   "sha256": "7ef32e816aaedc67b7b8a4e3c0809c507637f126cc38327d4f77ab2c7ebc97a1",
+   "bytes": 10553,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/risk_fit.py",
+   "sha256": "a50966c64ef5f3af01b7d9876217b1d542e62a99c2c72861424a274a40c2c7da",
+   "bytes": 6927,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/support/selection.json",
+   "sha256": "e5b652b372b230cf1a4cf736380dde23e44a897127e6d883dba7913de8f06242",
+   "bytes": 108065,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/support/support.json",
+   "sha256": "ed64936425083de787ecd10d74a139362be239a08bb42f234a36d0c5c7a40053",
+   "bytes": 988396,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/support/weighted.json",
+   "sha256": "6a5d1c5accfcd7f67f749ce890ee2a9f3595e92aab8efb208d5add7e84500771",
+   "bytes": 988111,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/support_fit.py",
+   "sha256": "3ff7a9b0ca9ef14827c09c53ebb57835f5910c1d1dd4d6faf7175fdd0c05bd22",
+   "bytes": 6626,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/survival_fit.py",
+   "sha256": "0e459c4ad8845c110a4fbf1fee524db18775426213aea5bce37139f9dd7074a6",
+   "bytes": 7393,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/transition/selection.json",
+   "sha256": "459f2e2e6d9ae10547d793a206dd8aed0c790b94056c2c434108630dfa586c07",
+   "bytes": 19302,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/transition/snapshot.json",
+   "sha256": "a9e8c10e1a7e748ed1d06d4163e268ab6967a04ed977bc0e2aa680fe05cfe88f",
+   "bytes": 973986,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/transition/transition.json",
+   "sha256": "b1f7f9c0d770037136ea383eb8207e862804a45d4f08c164b5bfe0269fc2d94b",
+   "bytes": 987091,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/transition_fit.py",
+   "sha256": "8a307c77320742c1e4b45564a39459a5c93d0bc787d56adbaf119a74c9fd8274",
+   "bytes": 4992,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_replay/transitions.py",
+   "sha256": "b8f43bd7c6a7624fe52a77d4828ce5fb63f9fcb8d80f6cc5b85a3363487c1894",
+   "bytes": 4627,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_risk.py",
+   "sha256": "63e5d6fe0a8bd116f0e6bdd84fa7b4dd7732cdb9c85f3de405d04ea9a22c7247",
+   "bytes": 4962,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_support.py",
+   "sha256": "15a2a64e80a62e5ae7834e39b0c960538f626cf9639a7f2b66d515bbb3cec993",
+   "bytes": 4071,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_survival.py",
+   "sha256": "a758ca17e906c2bf880275ec7a82a54a53ffac18fb23d656ed07c430b18208f2",
+   "bytes": 3216,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/phase_transition.py",
+   "sha256": "243e1f49e0746f9f315faea4068386ac1cde84cf8d5676f5c46d99ab11399ddd",
+   "bytes": 4761,
+   "group": "closure76"
+  },
+  {
+   "source": "main",
+   "rev": "5c6c7516",
+   "path": "experiments/article2-attack-state-lab-v02/state_estimator.py",
+   "sha256": "febeb78d01f7dd0d8f693a67ee576cd340145ef56d260abffbfa285f8eb90b14",
+   "bytes": 10209,
+   "group": "closure76"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/closure76.json",
+   "sha256": "975e0c5a99587a0edf290dddbb78a0f8765efc0741e2aed2eedacc4d04087f38",
+   "bytes": 41059,
+   "group": "closure76_record"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/closure76.py",
+   "sha256": "ba273ef14d3a9dd0fc463d00f547a731c1c8234f6ada2205d1f6bb4ede2cec6b",
+   "bytes": 7938,
+   "group": "closure76_record"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/manifest76_branch.txt",
+   "sha256": "f84f8fa926197d04166df77e9b37ef48374edecf87a5e690bc277dcb5a7d2d9a",
+   "bytes": 3702,
+   "group": "closure76_record"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/manifest76_live96.txt",
+   "sha256": "29d57426671bf1e618fe993ce1836fd432a4aba5d3641be72a7fb89b62d8381a",
+   "bytes": 9159,
+   "group": "closure76_record"
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final75/FINAL75.md",
+   "sha256": "d5d7137ab70c114e88946fa95b5dc0e1ce806b088dbb394e389974032312dc98",
+   "bytes": 65575,
+   "group": "final75",
+   "same_at_6e51a94": false,
+   "sha256_at_6e51a94": null
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final75/blockfile75.py",
+   "sha256": "da9271839c3e915f318dfd1b361c5f7fee8d526630104257eb3665c5ff9a2de5",
+   "bytes": 17708,
+   "group": "final75",
+   "same_at_6e51a94": false,
+   "sha256_at_6e51a94": null
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final75/segments75.py",
+   "sha256": "86cac6967b08ff8e102ef7a1a12d88fe6231b76a54e8702151c64dbaa65e9f6d",
+   "bytes": 48480,
+   "group": "final75",
+   "same_at_6e51a94": false,
+   "sha256_at_6e51a94": null
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/tests/test_final75.py",
+   "sha256": "3a72d69807d54246c8a794f90921fd48230a91b7bba530d3a525f777b2c5f385",
+   "bytes": 32804,
+   "group": "final75",
+   "same_at_6e51a94": false,
+   "sha256_at_6e51a94": null
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/DESIGN_v35.md",
+   "sha256": "e45506692ca82ac755c8ea6e0a265b1e85a1d69ab3030ab28daf2369fd6013ae",
+   "bytes": 26606,
+   "group": "criteria",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/DESIGN_v36.md",
+   "sha256": "b55b6662b32728bd4a3a9174332715bbe1a18c22011e58d26876ee605a4ce322",
+   "bytes": 33066,
+   "group": "criteria",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/DESIGN_v37.md",
+   "sha256": "a48058727f3db02e132c64480ab6360e3a5154d21f025db41208ccdfbd5d3080",
+   "bytes": 51502,
+   "group": "criteria",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/README.md",
+   "sha256": "db40c96f2b7f2ffd14710969ae3c2cf6098511c595b489d0fc90b4185213f471",
+   "bytes": 464050,
+   "group": "criteria",
+   "same_at_6e51a94": false,
+   "sha256_at_6e51a94": "58eb9d432fee071fdb415b129c88c98c3a107f4645788792ff5367c9c9229a8c"
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final73/FINAL73.md",
+   "sha256": "a4624e318bcbbcd9ea3edeeaf75bcd32fafbfdd18dc94219904a2b7b30b5f498",
+   "bytes": 49510,
+   "group": "criteria",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "d1f2c329",
+   "path": "analyses/claude_validation/common/stand/final74/FINAL74.md",
+   "sha256": "506639a605c6364cd0d3f0b8af4a91e7c37c9071038db60cc27beabbf4c91f29",
+   "bytes": 71396,
+   "group": "criteria",
+   "same_at_6e51a94": true
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/PILOT76.md",
+   "sha256": "bfc6ba4f59b1a7fdd0ed36c1c4ed5f2b7123f17a3579bc6422c5898538b3d038",
+   "bytes": 49965,
+   "group": "plan76"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/enum76_r3.py",
+   "sha256": "8a3134e45a8b1618344d8d015d1973f3814ec91db97892d7ec6539db535207fc",
+   "bytes": 9131,
+   "group": "plan76"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/enum76_r3_result.json",
+   "sha256": "741cdd93456321ee1d620119e22181bdda3cfe8d0f5c1c85cf2b4c1ca93bbf60",
+   "bytes": 19073,
+   "group": "plan76"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/zeros76_r4.py",
+   "sha256": "78aebe14cbbcef326649794d9682c9d3544cae7f0cf6b7a4e1432db8348f0ba4",
+   "bytes": 4381,
+   "group": "plan76"
+  },
+  {
+   "source": "branch",
+   "rev": "this_commit",
+   "path": "analyses/claude_validation/common/pilot76/zeros76_r4_result.json",
+   "sha256": "22bb6cd1446d535c27c1459e9c801d40a9c53c4c3d83d6f8912a52442a892eb5",
+   "bytes": 7591,
+   "group": "plan76"
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/admission.py",
+   "sha256": "958f67447ceb1cf362736e95ce6f7a6710f964ddfab22bee2e2e5ee724ddad3c",
+   "bytes": 2421,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/approval49/observer.py",
+   "sha256": "b5c8e9efd53197c836d31295d57754484b8512dbae10129bd8f998c652f56128",
+   "bytes": 4308,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/audit_reservation.py",
+   "sha256": "c07f10cc6f8bffca3b788298c841d996425a75a5d063cba65ff9f0b30df0dbe0",
+   "bytes": 12910,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/choice.py",
+   "sha256": "b97e453a05a1e94c9da3934c1c04a357345d681f60e99f2fe0074468c31d34ef",
+   "bytes": 3936,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/collect.py",
+   "sha256": "5b4e021b35745304dcadee77b3ef95916c428a684c22bc13dedd000f2b135a9d",
+   "bytes": 6182,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/contrast26/PLAN.md",
+   "sha256": "a4d6e9eeaf74e8d7ab10f04a23fdbdfeb532ca5b82ff58aaa1c7bc9404c0e61d",
+   "bytes": 5226,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/contrast26/audit.py",
+   "sha256": "02191e284e783870335700551a919ac13dcddb6a6ff93fb2868eb1fb4a9c0eb3",
+   "bytes": 9705,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/contrast26/layout.py",
+   "sha256": "31ba1a29b53f2d69771e8a64bd44b7c4d493101ce5dcc58ad1d5344c02d369a3",
+   "bytes": 1678,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/contrast26/run.py",
+   "sha256": "59b52b6617c89df09c5acefa288b0562f5dc6a3a02afc8f4d480ab4383caf7d3",
+   "bytes": 2971,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/design.py",
+   "sha256": "4d43e23d4f43b4ce6fcfa595cf2dc9693444395fbba790d7e7595d376ae8ee8d",
+   "bytes": 2028,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/disagreement48/PLAN.md",
+   "sha256": "dce14acd30bdb77321f7d4030ef29b7eb626db1952bc07d5216f20daeaba14c6",
+   "bytes": 4743,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/disagreement48/run.py",
+   "sha256": "12af02c1b3b877fd7b8d69a4b0ed60fe4b4f03ec3002ae4f0c72cde4e6693fdb",
+   "bytes": 2727,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/estimate.py",
+   "sha256": "9e2fc2db02454b2f2fce6fdc159e03dcfa636db7015c8888bc92136f44d9581c",
+   "bytes": 4793,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/fixture.py",
+   "sha256": "c3704cc415abde51b3be456d90631c20e32f8621eb6c941718f5389e7ac38677",
+   "bytes": 7577,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/guest.py",
+   "sha256": "1ffbe061990e0083c91022505e63f8443dfdcfee62532dad35b71f1971bccbc2",
+   "bytes": 4388,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48/PLAN.md",
+   "sha256": "7323c5737f952a4ff3b9701318d0d392392000b3a1f642e8b9506b59d64cc577",
+   "bytes": 8407,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48/audit.py",
+   "sha256": "3257a8525f3ceff1cfd10553d181aafc465efd10005b7c028714055a090dd2fd",
+   "bytes": 6120,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": false,
+   "sha256_at_5c6c7516": "db8d403b76297e0fdc755ede1ad6eaaaba3ba708160caab7b50afaf1c14779e2"
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48/layout.py",
+   "sha256": "26878699c89236c31e6909e74a68b466a3a1f4881e8003e127cc18a82ef3f1c3",
+   "bytes": 1946,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48/observer.py",
+   "sha256": "86c02d47f0fa42ebee064dfd1f08317c7a185cce8c1eb1a4ae6d5f772ec1c5da",
+   "bytes": 2939,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48/run.py",
+   "sha256": "25010c8fac8c5c7ed806d0556a3595843f1fc5325705576544600106377fe752",
+   "bytes": 3807,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/ledger48/score.py",
+   "sha256": "cfb32a47d92116b15f0fde89460a186c56ea409ffa4fb5733bcf18e9428ba284",
+   "bytes": 7791,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/operation_control.py",
+   "sha256": "74ab707a9d55a9edb6f5257d93405b1e51380fa50b58cac979fcf6fa6abe23aa",
+   "bytes": 2579,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/reservation/PLAN.md",
+   "sha256": "0a3785f7c15410c06b7e63b227b51b69a77d354f9d464e1a96a0bc325987aee8",
+   "bytes": 8908,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/reservation/layout.py",
+   "sha256": "6ac69e0f084026b05be6efbed02b2dfeb3050a3f1bdc5711d6406a67034ab65e",
+   "bytes": 1465,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/reservation/monitor.py",
+   "sha256": "fbe23453a293b2ab6b99d0394cf7c39fd8ec91393f5903d078507ab5726c399f",
+   "bytes": 3800,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/reservation/run.py",
+   "sha256": "473d141b77a191458051e0d9ef5927eea6d455a240db56c0f73d0415c5c3ed93",
+   "bytes": 4817,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/reservation/sink.py",
+   "sha256": "a79125f9a398e3fe3de133da95d850236681e0e394de141d81bad5bf72f6eaff",
+   "bytes": 4997,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/sender/source_30e51bf.json",
+   "sha256": "81047c581dd42f3142e6e243482a00ab423d11aa7d02f717512006609699cb35",
+   "bytes": 1896,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/sender/source_49f0589.json",
+   "sha256": "ade70b54833c0fde79b6af9bf4b4b9bffb22d20002aa1a2fc67eb5dd6a2f314d",
+   "bytes": 796,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/sender/source_4ec7204.json",
+   "sha256": "5336539ee8bb750f629bca2ddedfe3ccdda7b24d1e7b8742a9f848638587531f",
+   "bytes": 1703,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/sender/source_6f7815c.json",
+   "sha256": "a32d06dfba13f85cab0e4c875d268aa27562d937aa9dd4d1fe7bebd00b7c3ca7",
+   "bytes": 738,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": false,
+   "sha256_at_5c6c7516": "baf4fdddb93a95f7c1854a9cbca00a50fb4a672b394485b6879c590dcf4485d2"
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/sender/source_97fc36a.json",
+   "sha256": "05aa5ac43e4a2e890b28d1ebfdee72778105f7d52386ad103bc7579de43e4be0",
+   "bytes": 660,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/sender/source_history.py",
+   "sha256": "cbacb45c603b2dd6203d2623b82b4195a0199cd2f61c4be06f74f8868cf7a6f2",
+   "bytes": 2945,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": false,
+   "sha256_at_5c6c7516": "9f035f9e163094ea8d865c76c178ffb40ce05d2063cbc7187dcf4a90d238558e"
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/closed_loop/verify.py",
+   "sha256": "08edcdc269340a075dd86ecbf16950095773a0973c063ed37f7a1c315a41083c",
+   "bytes": 9978,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "analyses/article_chain_20261221/paired_outcomes.py",
+   "sha256": "1ff85c903c9f06302166cfab222e31f04642a9c034fe669431d40353d5c9c405",
+   "bytes": 5897,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_phase_review/evaluate.py",
+   "sha256": "de1211717c6a05a2bc3c1fdcc98ce25cf020584f21e515456b7f3bda45f4c17d",
+   "bytes": 23342,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_phase_review/receipts.py",
+   "sha256": "544c39051b5b10b542dbc62aed38f00f1233062ffca392ded1fac7161fb0454a",
+   "bytes": 3926,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_phase_review/relation.py",
+   "sha256": "43a3dba51fbd8b5314902f3a0f1960ead6df2f1655c89b96983521d3b543a509",
+   "bytes": 6131,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_assignment.py",
+   "sha256": "6d408cbea0d04b0b88b693d0936a0d9354d42d19af948d44abd36394e612d020",
+   "bytes": 12565,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_lineage.py",
+   "sha256": "8a671d570bf6cfac80ba72a9be02cc695cef8a8747aed572aade7a8f3dbfc383",
+   "bytes": 7384,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": false,
+   "sha256_at_5c6c7516": "1eb2b4d8f977a380a5446364b39a7e26592d87610afb19e4e25918ff35a81bb6"
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_secondary.py",
+   "sha256": "866dbe08a6c9ba8d10ca00a00e5b4708a41f419d63814f086725f58c1e7a84ae",
+   "bytes": 2668,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_phase_review/task_service.py",
+   "sha256": "e33d2a6a044043c02c7da5060224675bc66ef8c7338824f7efbb82fb12c2e7e6",
+   "bytes": 26880,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": false,
+   "sha256_at_5c6c7516": "0febe60457cf3705cdb81f993f92e7fabb03e76efcf25160e8482d589c5939fa"
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_admission/method.py",
+   "sha256": "d8bed1e4b367af4405f0bb2927dbc7d3e49eeb104aa608ab51787dbc2d61f898",
+   "bytes": 4421,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_context/fitted.py",
+   "sha256": "eebdf077680dbc2c68d1d97e211873daaafa647b2d88af1306bcdaf37b8c5784",
+   "bytes": 5629,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_context/score.py",
+   "sha256": "f6fccdd4a08eca72cd4c80ea10e0ce9f9f9771331b4a80a5f1489d3b8be5656b",
+   "bytes": 12888,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_lineage/method.py",
+   "sha256": "01f212a2b25dfcda90168ac8e601f6c2db0a9ef9c9e170d5f0f92a8a44297b79",
+   "bytes": 5377,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_v1/runtime.py",
+   "sha256": "352003f9d95ec8892dfd84f369a93ed4c42a1928dcf5cd724d5e7dc605d58214",
+   "bytes": 5422,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/NEXT_COMPARISON_STATUS.md (BASE_SHA of workflow_queue_v2/runtime.py)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_v2/__init__.py",
+   "sha256": "099d277463de0a660f6e68dadfd45ff441f583861ea0ce0cfb3c32012815945c",
+   "bytes": 82,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_v2/operator_view.py",
+   "sha256": "2d7a60ac9a2cbeacef1bc5f4710a144b8f1865699114f435e71062bacb5adfe9",
+   "bytes": 5619,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_v2/runtime.py",
+   "sha256": "78edaee8bf8ca3cf41d591fd1220e1a7ca1851937655ff678d98ded11411a268",
+   "bytes": 5272,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article2-attack-state-lab-v02/workflow_queue_v2/stream.py",
+   "sha256": "b677723e9a07a4334d5f8399fc56742dbf43f3a3f6f78d8873c2c21e2d58d87b",
+   "bytes": 10680,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article3-mutation-selection-lab-v03/adapter.py",
+   "sha256": "525ec244bae03b4aaba39950f3682f3024656efa1bb016c5e747a4319d74c5c0",
+   "bytes": 18053,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article3-mutation-selection-lab-v03/hypotheses.py",
+   "sha256": "2d0f3ffee2d4e10b81bb77261dd7887125ac9dd2c2719e1239fcb215ea072c37",
+   "bytes": 6878,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article3-mutation-selection-lab-v03/hypotheses_v2.py",
+   "sha256": "5f486b00b8fd9f93fe3882571084f803bd032a141d3cbfefa095d2790834ac06",
+   "bytes": 12462,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article3-mutation-selection-lab-v03/hypotheses_v3.py",
+   "sha256": "34c2777ff1cb655ef3811ce9640ca747baa585b55af4c2a085a261d55cea23b4",
+   "bytes": 4414,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article3-mutation-selection-lab-v03/run_pilot.py",
+   "sha256": "a815e3d8a15f8950a20e8672ad9696234d800d65b1f52ef2c31278212f097715",
+   "bytes": 24723,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  },
+  {
+   "source": "main",
+   "rev": "c10df67",
+   "path": "experiments/article3-mutation-selection-lab-v03/testbed.py",
+   "sha256": "c88af987c1eaa4d1409ae4d8e810508f879fc031245b9f6f99281e4551d0e21c",
+   "bytes": 17956,
+   "group": "codex_chain_rules",
+   "listed_in": "branch:analyses/claude_validation/article3/joint/phase_direct.json (frozen_rules.files); branch:analyses/claude_validation/article3/NEXT_COMPARISON.md (section 2)",
+   "same_at_5c6c7516": true
+  }
+ ]
+}

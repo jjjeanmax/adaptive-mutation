@@ -1,0 +1,810 @@
+{
+ "program": {
+  "file": "loop_v35.py",
+  "rev": "6e51a94",
+  "sha256": "4b9594814b508662c40986161db8117412801f493b95b46a396fd49848881c13",
+  "function": "decide"
+ },
+ "threshold_permille": 500,
+ "frozen_phases": [
+  "active",
+  "quiet"
+ ],
+ "load_range_convention": [
+  0,
+  1000
+ ],
+ "check_direct_ignores_label": true,
+ "check_reference_equals_phase": true,
+ "block_labels_35": {
+  "points": 4004,
+  "control vs direct": 2004,
+  "control vs direct load_min": 500,
+  "control vs phase": 1503,
+  "control vs phase load_min": 500,
+  "direct vs phase": 1503,
+  "direct vs phase load_min": 500,
+  "condition_direct_phase": true,
+  "condition_control_phase": true,
+  "condition_control_direct": true
+ },
+ "block_labels_35_and_none": {
+  "points": 9009,
+  "control vs direct": 4509,
+  "control vs direct load_min": 500,
+  "control vs phase": 2505,
+  "control vs phase load_min": 500,
+  "direct vs phase": 4008,
+  "direct vs phase load_min": 500,
+  "condition_direct_phase": true,
+  "condition_control_phase": true,
+  "condition_control_direct": true
+ },
+ "cells_correct_labels": [
+  {
+   "load": "low",
+   "forecast_target_permille": 250,
+   "B": "running",
+   "actions": {
+    "control": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "direct": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "phase": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "diag_ref": {
+     "A": "no_change",
+     "B": "no_change"
+    }
+   },
+   "outcomes": {
+    "control": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "direct": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "phase": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "diag_ref": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    }
+   },
+   "pairs": {
+    "control-direct": {
+     "action_A_differs": false,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    },
+    "control-phase": {
+     "action_A_differs": false,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    },
+    "direct-phase": {
+     "action_A_differs": false,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    }
+   },
+   "phase_correct_equals_diag_ref": true
+  },
+  {
+   "load": "low",
+   "forecast_target_permille": 250,
+   "B": "finished",
+   "actions": {
+    "control": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "direct": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "phase": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "diag_ref": {
+     "A": "no_change",
+     "B": "no_change"
+    }
+   },
+   "outcomes": {
+    "control": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "direct": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "phase": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "diag_ref": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    }
+   },
+   "pairs": {
+    "control-direct": {
+     "action_A_differs": false,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    },
+    "control-phase": {
+     "action_A_differs": false,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    },
+    "direct-phase": {
+     "action_A_differs": false,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    }
+   },
+   "phase_correct_equals_diag_ref": true
+  },
+  {
+   "load": "high",
+   "forecast_target_permille": 750,
+   "B": "running",
+   "actions": {
+    "control": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "direct": {
+     "A": "switch_variant",
+     "B": "switch_variant"
+    },
+    "phase": {
+     "A": "no_change",
+     "B": "switch_variant"
+    },
+    "diag_ref": {
+     "A": "no_change",
+     "B": "switch_variant"
+    }
+   },
+   "outcomes": {
+    "control": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "direct": {
+     "A_outcome": "delivered",
+     "A_refusals": 1,
+     "A_renewals": 1,
+     "B_outcome": "not_delivered_confirmed"
+    },
+    "phase": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "not_delivered_confirmed"
+    },
+    "diag_ref": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "not_delivered_confirmed"
+    }
+   },
+   "pairs": {
+    "control-direct": {
+     "action_A_differs": true,
+     "action_B_differs": true,
+     "B_outcome_differs": true,
+     "A_outcome_differs": false,
+     "A_loss_differs": true
+    },
+    "control-phase": {
+     "action_A_differs": false,
+     "action_B_differs": true,
+     "B_outcome_differs": true,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    },
+    "direct-phase": {
+     "action_A_differs": true,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": true
+    }
+   },
+   "phase_correct_equals_diag_ref": true
+  },
+  {
+   "load": "high",
+   "forecast_target_permille": 750,
+   "B": "finished",
+   "actions": {
+    "control": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "direct": {
+     "A": "switch_variant",
+     "B": "switch_variant"
+    },
+    "phase": {
+     "A": "no_change",
+     "B": "no_change"
+    },
+    "diag_ref": {
+     "A": "no_change",
+     "B": "no_change"
+    }
+   },
+   "outcomes": {
+    "control": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "direct": {
+     "A_outcome": "delivered",
+     "A_refusals": 1,
+     "A_renewals": 1,
+     "B_outcome": "delivered"
+    },
+    "phase": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    },
+    "diag_ref": {
+     "A_outcome": "delivered",
+     "A_refusals": 0,
+     "A_renewals": 0,
+     "B_outcome": "delivered"
+    }
+   },
+   "pairs": {
+    "control-direct": {
+     "action_A_differs": true,
+     "action_B_differs": true,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": true
+    },
+    "control-phase": {
+     "action_A_differs": false,
+     "action_B_differs": false,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": false
+    },
+    "direct-phase": {
+     "action_A_differs": true,
+     "action_B_differs": true,
+     "B_outcome_differs": false,
+     "A_outcome_differs": false,
+     "A_loss_differs": true
+    }
+   },
+   "phase_correct_equals_diag_ref": true
+  }
+ ],
+ "label_combinations": 36,
+ "errors_summary": {
+  "phase_vs_ref_B_outcome_differs": [
+   [
+    "high",
+    "running",
+    "None"
+   ],
+   [
+    "high",
+    "running",
+    "quiet"
+   ]
+  ],
+  "phase_vs_ref_A_extra_loss": [
+   [
+    "high",
+    "active"
+   ]
+  ],
+  "phase_vs_ref_action_only": [
+   [
+    "high",
+    "finished",
+    "None",
+    "active"
+   ],
+   [
+    "high",
+    "finished",
+    "quiet",
+    "active"
+   ]
+  ],
+  "low_load_any_difference": false,
+  "direct_vs_phase_B_outcome_differs_n": 6,
+  "direct_vs_phase_A_loss_differs_n": 12,
+  "direct_vs_phase_any_outcome_or_loss_n": 14
+ },
+ "label_errors": [
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "active",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "active",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "active",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "quiet",
+   "label_B": "active",
+   "label_correct": true,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "quiet",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "quiet",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "None",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "None",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "running",
+   "label_A": "None",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "active",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "active",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "active",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "quiet",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "quiet",
+   "label_B": "quiet",
+   "label_correct": true,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "quiet",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "None",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "None",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "low",
+   "B": "finished",
+   "label_A": "None",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "active",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 1,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "active",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": true,
+   "phase_vs_ref_A_loss": 1,
+   "direct_vs_phase_B_outcome": true,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "active",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": true,
+   "phase_vs_ref_A_loss": 1,
+   "direct_vs_phase_B_outcome": true,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "quiet",
+   "label_B": "active",
+   "label_correct": true,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "quiet",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": true,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": true,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "quiet",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": true,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": true,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "None",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "None",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": true,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": true,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "running",
+   "label_A": "None",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": true,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": true,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "active",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 1,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "active",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 1,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "active",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 1,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 0
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "quiet",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "quiet",
+   "label_B": "quiet",
+   "label_correct": true,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "quiet",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "None",
+   "label_B": "active",
+   "label_correct": false,
+   "phase_vs_ref_action": true,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "None",
+   "label_B": "quiet",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  },
+  {
+   "load": "high",
+   "B": "finished",
+   "label_A": "None",
+   "label_B": "None",
+   "label_correct": false,
+   "phase_vs_ref_action": false,
+   "phase_vs_ref_B_outcome": false,
+   "phase_vs_ref_A_loss": 0,
+   "direct_vs_phase_B_outcome": false,
+   "direct_vs_phase_A_loss": 1
+  }
+ ]
+}
