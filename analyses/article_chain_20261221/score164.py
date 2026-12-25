@@ -45,12 +45,12 @@ def validate(arm, mode, expected):
             check(mask==ALL and (row[2]>=LIMIT or (mode==3 and published>=row[1])))
 
 
-def measurements():
-    check(digest(HERE/'times164.json')==TIME and digest(HERE/'sealed161.json')==t.SEAL)
-    data = read('times164')
+def measurements(*, t=t, stem='times164', stamp=TIME, validate=validate):
+    check(digest(HERE/(stem+'.json'))==stamp and digest(HERE/'sealed161.json')==t.SEAL)
+    data = read(stem)
     tape = read('sealed161')
     check(data['seed']==t.SEED and data['pins']==t.pins() and data['forecasts']==t.SEAL
-          and data['sqlite']==t.SOURCES and tuple(data['names'])==NAMES)
+          and data['sqlite']==t.SOURCES and tuple(data['names'])==t.NAMES)
     check(tape['model']==digest(HERE/'model161.json') and tape['names']==list(r.NAMES))
     rng = Random(t.SEED)
     for i in range(12):
@@ -115,13 +115,13 @@ def loss(row,mask,q,zero):
     return 'success'
 
 
-def evaluate(root):
+def evaluate(root, *, source=measurements, names=NAMES, stamp=TIME, at_service=False):
     chronology.provenance(root)
     groups,runs,pairs,performance = (defaultdict(Counter) for _ in range(4))
     durations = defaultdict(lambda:defaultdict(list))
     earlier = read('score161')
     check(earlier['seal']==t.SEAL)
-    clocks = measurements()
+    clocks = source()
     for i,run in enumerate(p.m.source(root)):
         refs = reference(run)
         tags = chronology.ordering(run,stats=Counter())
@@ -135,15 +135,21 @@ def evaluate(root):
             idx = 0
             answers = defaultdict(list)
             for pos,(tick,(order,arms)) in enumerate(zip(stamps,batches,strict=True)):
-                for k,mode in enumerate(NAMES):
+                for k,mode in enumerate(names):
                     name = f'{n}/{mode}'
                     (issue,ready,published,sent,arrival,before,closed),events = arms[k]
                     delays = durations[name]
                     for field,value in dict(history_group=closed-before,whole_group=closed,
-                                            issue=issue,ready=ready,published=published,sent=sent,
+                                            issue=issue,published=published,sent=sent,
                                             arrival=arrival).items():
                         if value is not None:
                             delays[field].append(value)
+                    if at_service:
+                        delays['decode'].append(ready-arrival)
+                        if k==3:
+                            delays['inference'].append(issue-ready)
+                    elif ready is not None:
+                        delays['ready'].append(ready)
                     stats = performance[name]
                     stats['groups']+=1
                     if pos+1<len(stamps) and closed>=stamps[pos+1]-tick:
@@ -174,7 +180,7 @@ def evaluate(root):
                                         ('room_if_delivered',room and good and row[11])):
                             stats[kind]+=int(ok)
                             answers[name,kind].append(bool(ok))
-                        if k==3 and f['strict'] and mask==1<<q:
+                        if published is not None and f['strict'] and mask==1<<q:
                             stats['pub_'+('before' if published<row[1] else
                                           'tie' if published==row[1] else 'after')]+=1
                         stats['tie_if_correct']+=int(mask==1<<q and row[1]==row[2])
@@ -225,7 +231,7 @@ def evaluate(root):
                   [base[s] for s in ('total','right','excluded','unknown')])
     comparison = {}
     for n in t.SIZES:
-        for mode in NAMES[2:]:
+        for mode in names[2:]:
             name = f'{n}/{mode}'
             stats = performance[name]
             v = groups[name+'/primary/all']
@@ -237,12 +243,12 @@ def evaluate(root):
         for label in ('primary','ordered'):
             gain,exclusions = {},{}
             for q in ['all',*['q'+str(j) for j in range(6)]]:
-                left,right = [groups[f'{n}/{m}/{label}/{q}'] for m in NAMES[2:4]]
+                left,right = [groups[f'{n}/{m}/{label}/{q}'] for m in names[2:4]]
                 gain[q] = right['strict']-left['strict']
                 exclusions[q] = right['excluded']-left['excluded']
             comparison[f'{n}/{label}'] = dict(gain=gain,exclusions=exclusions,
                 improved=gain['all']>0 and min(gain.values())>=0 and max(exclusions.values())<=0)
-    return dict(pins=[t.SEAL,TIME],groups=groups,runs=runs,pairs=pairs,
+    return dict(pins=[t.SEAL,stamp],groups=groups,runs=runs,pairs=pairs,
                 performance=performance,comparison=comparison,corporate_validation=None,
                 delays_ns={k:{field:describe(v) for field,v in terms.items()}
                            for k,terms in durations.items()})
