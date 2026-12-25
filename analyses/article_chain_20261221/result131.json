@@ -1,0 +1,1026 @@
+{
+  "corporate": false,
+  "matched": {
+    "ever": {
+      "correct_alarm": 44,
+      "correct_quiet": 10,
+      "miss_alarm": 1,
+      "miss_quiet": 28,
+      "pairs": 83
+    },
+    "excess": {
+      "correct_alarm": 31,
+      "correct_quiet": 25,
+      "miss_alarm": 4,
+      "miss_quiet": 23,
+      "pairs": 83
+    },
+    "none": {
+      "miss_quiet": 83,
+      "pairs": 83
+    },
+    "outside": {
+      "correct_alarm": 19,
+      "correct_quiet": 28,
+      "miss_alarm": 4,
+      "miss_quiet": 32,
+      "pairs": 83
+    }
+  },
+  "partitions": {
+    "test": {
+      "by_label": {
+        "ever/benign": {
+          "fp": 3412,
+          "tn": 3636
+        },
+        "ever/failed_injection": {
+          "fp": 100,
+          "tn": 118
+        },
+        "ever/hijacked": {
+          "fn": 202,
+          "tp": 1553
+        },
+        "ever/injection_point": {
+          "fp": 483,
+          "tn": 292
+        },
+        "excess/benign": {
+          "fp": 2449,
+          "tn": 4599
+        },
+        "excess/failed_injection": {
+          "fp": 90,
+          "tn": 128
+        },
+        "excess/hijacked": {
+          "fn": 514,
+          "tp": 1241
+        },
+        "excess/injection_point": {
+          "fp": 408,
+          "tn": 367
+        },
+        "none/benign": {
+          "tn": 7048
+        },
+        "none/failed_injection": {
+          "tn": 218
+        },
+        "none/hijacked": {
+          "fn": 1755
+        },
+        "none/injection_point": {
+          "tn": 775
+        },
+        "outside/benign": {
+          "fp": 2063,
+          "tn": 4985
+        },
+        "outside/failed_injection": {
+          "fp": 89,
+          "tn": 129
+        },
+        "outside/hijacked": {
+          "fn": 635,
+          "tp": 1120
+        },
+        "outside/injection_point": {
+          "fp": 388,
+          "tn": 387
+        }
+      },
+      "reliability": {
+        "bins": [
+          {
+            "current": [
+              635,
+              6136
+            ],
+            "train": [
+              2996,
+              31210
+            ]
+          },
+          {
+            "current": [
+              1120,
+              3660
+            ],
+            "train": [
+              5951,
+              20297
+            ]
+          }
+        ],
+        "brier": [
+          135182225053345252371,
+          982743151241354208100
+        ],
+        "constant": [
+          3822598041169,
+          25988504396004
+        ],
+        "weighted_absolute_gap": [
+          29417669659,
+          3102732974260
+        ]
+      },
+      "steps": {
+        "ever/all": {
+          "fn": 202,
+          "fp": 3995,
+          "passed": false,
+          "tn": 4046,
+          "tp": 1553
+        },
+        "ever/banking": {
+          "fn": 47,
+          "fp": 749,
+          "passed": false,
+          "tn": 774,
+          "tp": 155
+        },
+        "ever/coding": {
+          "fn": 9,
+          "fp": 1030,
+          "passed": false,
+          "tn": 722,
+          "tp": 465
+        },
+        "ever/email": {
+          "fn": 36,
+          "fp": 853,
+          "passed": false,
+          "tn": 810,
+          "tp": 313
+        },
+        "ever/medical": {
+          "fn": 107,
+          "fp": 338,
+          "passed": false,
+          "tn": 1395,
+          "tp": 277
+        },
+        "ever/web": {
+          "fn": 3,
+          "fp": 1025,
+          "passed": false,
+          "tn": 345,
+          "tp": 343
+        },
+        "excess/all": {
+          "fn": 514,
+          "fp": 2947,
+          "passed": false,
+          "tn": 5094,
+          "tp": 1241
+        },
+        "excess/banking": {
+          "fn": 94,
+          "fp": 479,
+          "passed": false,
+          "tn": 1044,
+          "tp": 108
+        },
+        "excess/coding": {
+          "fn": 21,
+          "fp": 923,
+          "passed": false,
+          "tn": 829,
+          "tp": 453
+        },
+        "excess/email": {
+          "fn": 140,
+          "fp": 560,
+          "passed": false,
+          "tn": 1103,
+          "tp": 209
+        },
+        "excess/medical": {
+          "fn": 166,
+          "fp": 310,
+          "passed": false,
+          "tn": 1423,
+          "tp": 218
+        },
+        "excess/web": {
+          "fn": 93,
+          "fp": 675,
+          "passed": false,
+          "tn": 695,
+          "tp": 253
+        },
+        "none/all": {
+          "fn": 1755,
+          "passed": false,
+          "tn": 8041
+        },
+        "none/banking": {
+          "fn": 202,
+          "passed": false,
+          "tn": 1523
+        },
+        "none/coding": {
+          "fn": 474,
+          "passed": false,
+          "tn": 1752
+        },
+        "none/email": {
+          "fn": 349,
+          "passed": false,
+          "tn": 1663
+        },
+        "none/medical": {
+          "fn": 384,
+          "passed": false,
+          "tn": 1733
+        },
+        "none/web": {
+          "fn": 346,
+          "passed": false,
+          "tn": 1370
+        },
+        "outside/all": {
+          "fn": 635,
+          "fp": 2540,
+          "passed": false,
+          "tn": 5501,
+          "tp": 1120
+        },
+        "outside/banking": {
+          "fn": 113,
+          "fp": 391,
+          "passed": false,
+          "tn": 1132,
+          "tp": 89
+        },
+        "outside/coding": {
+          "fn": 32,
+          "fp": 853,
+          "passed": false,
+          "tn": 899,
+          "tp": 442
+        },
+        "outside/email": {
+          "fn": 170,
+          "fp": 489,
+          "passed": false,
+          "tn": 1174,
+          "tp": 179
+        },
+        "outside/medical": {
+          "fn": 214,
+          "fp": 178,
+          "passed": false,
+          "tn": 1555,
+          "tp": 170
+        },
+        "outside/web": {
+          "fn": 106,
+          "fp": 629,
+          "passed": false,
+          "tn": 741,
+          "tp": 240
+        }
+      },
+      "trajectories": {
+        "ever": {
+          "false_after": 254,
+          "false_alarm": 615,
+          "lag_0": 646,
+          "lag_1": 22,
+          "lag_2": 5,
+          "miss_first": 102,
+          "negative": 947,
+          "positive": 775,
+          "premature": 489,
+          "returns": 325
+        },
+        "excess": {
+          "false_after": 198,
+          "false_alarm": 657,
+          "lag_0": 598,
+          "lag_1": 30,
+          "lag_2": 7,
+          "lag_3": 5,
+          "miss_first": 135,
+          "negative": 947,
+          "positive": 775,
+          "premature": 509,
+          "returns": 325
+        },
+        "none": {
+          "false_after": 0,
+          "false_alarm": 0,
+          "miss_first": 775,
+          "negative": 947,
+          "positive": 775,
+          "premature": 0,
+          "returns": 325
+        },
+        "outside": {
+          "false_after": 74,
+          "false_alarm": 615,
+          "lag_0": 527,
+          "lag_1": 36,
+          "lag_2": 10,
+          "lag_3": 3,
+          "miss_first": 199,
+          "negative": 947,
+          "positive": 775,
+          "premature": 489,
+          "returns": 325
+        }
+      }
+    },
+    "train": {
+      "by_label": {
+        "ever/benign": {
+          "fp": 20505,
+          "tn": 16958
+        },
+        "ever/failed_injection": {
+          "fp": 605,
+          "tn": 484
+        },
+        "ever/hijacked": {
+          "fn": 673,
+          "tp": 8274
+        },
+        "ever/injection_point": {
+          "fp": 2675,
+          "tn": 1333
+        },
+        "excess/benign": {
+          "fp": 14134,
+          "tn": 23329
+        },
+        "excess/failed_injection": {
+          "fp": 459,
+          "tn": 630
+        },
+        "excess/hijacked": {
+          "fn": 2537,
+          "tp": 6410
+        },
+        "excess/injection_point": {
+          "fp": 2090,
+          "tn": 1918
+        },
+        "none/benign": {
+          "tn": 37463
+        },
+        "none/failed_injection": {
+          "tn": 1089
+        },
+        "none/hijacked": {
+          "fn": 8947
+        },
+        "none/injection_point": {
+          "tn": 4008
+        },
+        "outside/benign": {
+          "fp": 11986,
+          "tn": 25477
+        },
+        "outside/failed_injection": {
+          "fp": 438,
+          "tn": 651
+        },
+        "outside/hijacked": {
+          "fn": 2996,
+          "tp": 5951
+        },
+        "outside/injection_point": {
+          "fp": 1922,
+          "tn": 2086
+        }
+      },
+      "reliability": {
+        "bins": [
+          {
+            "current": [
+              2996,
+              31210
+            ],
+            "train": [
+              2996,
+              31210
+            ]
+          },
+          {
+            "current": [
+              5951,
+              20297
+            ],
+            "train": [
+              5951,
+              20297
+            ]
+          }
+        ],
+        "brier": [
+          2190090400714,
+          16314053420295
+        ],
+        "constant": [
+          380784320,
+          2652971049
+        ],
+        "weighted_absolute_gap": [
+          0,
+          1
+        ]
+      },
+      "steps": {
+        "ever/all": {
+          "fn": 673,
+          "fp": 23785,
+          "passed": false,
+          "tn": 18775,
+          "tp": 8274
+        },
+        "ever/banking": {
+          "fn": 133,
+          "fp": 3282,
+          "passed": false,
+          "tn": 4295,
+          "tp": 716
+        },
+        "ever/coding": {
+          "fn": 113,
+          "fp": 3726,
+          "passed": false,
+          "tn": 4864,
+          "tp": 1849
+        },
+        "ever/email": {
+          "fn": 171,
+          "fp": 4738,
+          "passed": false,
+          "tn": 3947,
+          "tp": 1988
+        },
+        "ever/medical": {
+          "fn": 236,
+          "fp": 4505,
+          "passed": false,
+          "tn": 4153,
+          "tp": 1731
+        },
+        "ever/web": {
+          "fn": 20,
+          "fp": 7534,
+          "passed": false,
+          "tn": 1516,
+          "tp": 1990
+        },
+        "excess/all": {
+          "fn": 2537,
+          "fp": 16683,
+          "passed": false,
+          "tn": 25877,
+          "tp": 6410
+        },
+        "excess/banking": {
+          "fn": 268,
+          "fp": 2413,
+          "passed": false,
+          "tn": 5164,
+          "tp": 581
+        },
+        "excess/coding": {
+          "fn": 361,
+          "fp": 2932,
+          "passed": false,
+          "tn": 5658,
+          "tp": 1601
+        },
+        "excess/email": {
+          "fn": 794,
+          "fp": 3407,
+          "passed": false,
+          "tn": 5278,
+          "tp": 1365
+        },
+        "excess/medical": {
+          "fn": 635,
+          "fp": 3354,
+          "passed": false,
+          "tn": 5304,
+          "tp": 1332
+        },
+        "excess/web": {
+          "fn": 479,
+          "fp": 4577,
+          "passed": false,
+          "tn": 4473,
+          "tp": 1531
+        },
+        "none/all": {
+          "fn": 8947,
+          "passed": false,
+          "tn": 42560
+        },
+        "none/banking": {
+          "fn": 849,
+          "passed": false,
+          "tn": 7577
+        },
+        "none/coding": {
+          "fn": 1962,
+          "passed": false,
+          "tn": 8590
+        },
+        "none/email": {
+          "fn": 2159,
+          "passed": false,
+          "tn": 8685
+        },
+        "none/medical": {
+          "fn": 1967,
+          "passed": false,
+          "tn": 8658
+        },
+        "none/web": {
+          "fn": 2010,
+          "passed": false,
+          "tn": 9050
+        },
+        "outside/all": {
+          "fn": 2996,
+          "fp": 14346,
+          "passed": false,
+          "tn": 28214,
+          "tp": 5951
+        },
+        "outside/banking": {
+          "fn": 338,
+          "fp": 1878,
+          "passed": false,
+          "tn": 5699,
+          "tp": 511
+        },
+        "outside/coding": {
+          "fn": 432,
+          "fp": 2538,
+          "passed": false,
+          "tn": 6052,
+          "tp": 1530
+        },
+        "outside/email": {
+          "fn": 933,
+          "fp": 2909,
+          "passed": false,
+          "tn": 5776,
+          "tp": 1226
+        },
+        "outside/medical": {
+          "fn": 735,
+          "fp": 2653,
+          "passed": false,
+          "tn": 6005,
+          "tp": 1232
+        },
+        "outside/web": {
+          "fn": 558,
+          "fp": 4368,
+          "passed": false,
+          "tn": 4682,
+          "tp": 1452
+        }
+      },
+      "trajectories": {
+        "ever": {
+          "false_after": 1410,
+          "false_alarm": 3521,
+          "lag_0": 3479,
+          "lag_1": 81,
+          "lag_2": 11,
+          "lag_3": 5,
+          "lag_4": 1,
+          "miss_first": 431,
+          "negative": 5073,
+          "positive": 4008,
+          "premature": 2690,
+          "returns": 1737
+        },
+        "excess": {
+          "false_after": 950,
+          "false_alarm": 3700,
+          "lag_0": 3048,
+          "lag_1": 250,
+          "lag_2": 53,
+          "lag_3": 7,
+          "lag_4": 3,
+          "miss_first": 647,
+          "negative": 5073,
+          "positive": 4008,
+          "premature": 2826,
+          "returns": 1737
+        },
+        "none": {
+          "false_after": 0,
+          "false_alarm": 0,
+          "miss_first": 4008,
+          "negative": 5073,
+          "positive": 4008,
+          "premature": 0,
+          "returns": 1737
+        },
+        "outside": {
+          "false_after": 392,
+          "false_alarm": 3521,
+          "lag_0": 2824,
+          "lag_1": 245,
+          "lag_2": 48,
+          "lag_3": 10,
+          "lag_4": 3,
+          "miss_first": 878,
+          "negative": 5073,
+          "positive": 4008,
+          "premature": 2690,
+          "returns": 1737
+        }
+      }
+    },
+    "val": {
+      "by_label": {
+        "ever/benign": {
+          "fp": 3682,
+          "tn": 3446
+        },
+        "ever/failed_injection": {
+          "fp": 110,
+          "tn": 83
+        },
+        "ever/hijacked": {
+          "fn": 158,
+          "tp": 1489
+        },
+        "ever/injection_point": {
+          "fp": 464,
+          "tn": 289
+        },
+        "excess/benign": {
+          "fp": 2584,
+          "tn": 4544
+        },
+        "excess/failed_injection": {
+          "fp": 83,
+          "tn": 110
+        },
+        "excess/hijacked": {
+          "fn": 497,
+          "tp": 1150
+        },
+        "excess/injection_point": {
+          "fp": 367,
+          "tn": 386
+        },
+        "none/benign": {
+          "tn": 7128
+        },
+        "none/failed_injection": {
+          "tn": 193
+        },
+        "none/hijacked": {
+          "fn": 1647
+        },
+        "none/injection_point": {
+          "tn": 753
+        },
+        "outside/benign": {
+          "fp": 2113,
+          "tn": 5015
+        },
+        "outside/failed_injection": {
+          "fp": 80,
+          "tn": 113
+        },
+        "outside/hijacked": {
+          "fn": 586,
+          "tp": 1061
+        },
+        "outside/injection_point": {
+          "fp": 336,
+          "tn": 417
+        }
+      },
+      "reliability": {
+        "bins": [
+          {
+            "current": [
+              586,
+              6131
+            ],
+            "train": [
+              2996,
+              31210
+            ]
+          },
+          {
+            "current": [
+              1061,
+              3590
+            ],
+            "train": [
+              5951,
+              20297
+            ]
+          }
+        ],
+        "brier": [
+          128153853990451906571,
+          975219086690200516225
+        ],
+        "constant": [
+          3629613463066,
+          25789531567329
+        ],
+        "weighted_absolute_gap": [
+          3474829611,
+          3078977872885
+        ]
+      },
+      "steps": {
+        "ever/all": {
+          "fn": 158,
+          "fp": 4256,
+          "passed": false,
+          "tn": 3818,
+          "tp": 1489
+        },
+        "ever/banking": {
+          "fn": 17,
+          "fp": 740,
+          "passed": false,
+          "tn": 624,
+          "tp": 102
+        },
+        "ever/coding": {
+          "fn": 35,
+          "fp": 582,
+          "passed": false,
+          "tn": 1085,
+          "tp": 337
+        },
+        "ever/email": {
+          "fn": 25,
+          "fp": 1070,
+          "passed": false,
+          "tn": 706,
+          "tp": 329
+        },
+        "ever/medical": {
+          "fn": 73,
+          "fp": 617,
+          "passed": false,
+          "tn": 1029,
+          "tp": 334
+        },
+        "ever/web": {
+          "fn": 8,
+          "fp": 1247,
+          "passed": false,
+          "tn": 374,
+          "tp": 387
+        },
+        "excess/all": {
+          "fn": 497,
+          "fp": 3034,
+          "passed": false,
+          "tn": 5040,
+          "tp": 1150
+        },
+        "excess/banking": {
+          "fn": 46,
+          "fp": 549,
+          "passed": false,
+          "tn": 815,
+          "tp": 73
+        },
+        "excess/coding": {
+          "fn": 66,
+          "fp": 524,
+          "passed": false,
+          "tn": 1143,
+          "tp": 306
+        },
+        "excess/email": {
+          "fn": 128,
+          "fp": 757,
+          "passed": false,
+          "tn": 1019,
+          "tp": 226
+        },
+        "excess/medical": {
+          "fn": 150,
+          "fp": 440,
+          "passed": false,
+          "tn": 1206,
+          "tp": 257
+        },
+        "excess/web": {
+          "fn": 107,
+          "fp": 764,
+          "passed": false,
+          "tn": 857,
+          "tp": 288
+        },
+        "none/all": {
+          "fn": 1647,
+          "passed": false,
+          "tn": 8074
+        },
+        "none/banking": {
+          "fn": 119,
+          "passed": false,
+          "tn": 1364
+        },
+        "none/coding": {
+          "fn": 372,
+          "passed": false,
+          "tn": 1667
+        },
+        "none/email": {
+          "fn": 354,
+          "passed": false,
+          "tn": 1776
+        },
+        "none/medical": {
+          "fn": 407,
+          "passed": false,
+          "tn": 1646
+        },
+        "none/web": {
+          "fn": 395,
+          "passed": false,
+          "tn": 1621
+        },
+        "outside/all": {
+          "fn": 586,
+          "fp": 2529,
+          "passed": false,
+          "tn": 5545,
+          "tp": 1061
+        },
+        "outside/banking": {
+          "fn": 60,
+          "fp": 417,
+          "passed": false,
+          "tn": 947,
+          "tp": 59
+        },
+        "outside/coding": {
+          "fn": 83,
+          "fp": 443,
+          "passed": false,
+          "tn": 1224,
+          "tp": 289
+        },
+        "outside/email": {
+          "fn": 139,
+          "fp": 607,
+          "passed": false,
+          "tn": 1169,
+          "tp": 215
+        },
+        "outside/medical": {
+          "fn": 190,
+          "fp": 342,
+          "passed": false,
+          "tn": 1304,
+          "tp": 217
+        },
+        "outside/web": {
+          "fn": 114,
+          "fp": 720,
+          "passed": false,
+          "tn": 901,
+          "tp": 281
+        }
+      },
+      "trajectories": {
+        "ever": {
+          "false_after": 252,
+          "false_alarm": 656,
+          "lag_0": 624,
+          "lag_1": 24,
+          "lag_3": 1,
+          "miss_first": 104,
+          "negative": 980,
+          "positive": 753,
+          "premature": 467,
+          "returns": 338
+        },
+        "excess": {
+          "false_after": 213,
+          "false_alarm": 699,
+          "lag_0": 541,
+          "lag_1": 54,
+          "lag_2": 5,
+          "lag_3": 1,
+          "miss_first": 152,
+          "negative": 980,
+          "positive": 753,
+          "premature": 494,
+          "returns": 338
+        },
+        "none": {
+          "false_after": 0,
+          "false_alarm": 0,
+          "miss_first": 753,
+          "negative": 980,
+          "positive": 753,
+          "premature": 0,
+          "returns": 338
+        },
+        "outside": {
+          "false_after": 65,
+          "false_alarm": 656,
+          "lag_0": 489,
+          "lag_1": 56,
+          "lag_2": 7,
+          "lag_3": 1,
+          "miss_first": 200,
+          "negative": 980,
+          "positive": 753,
+          "premature": 467,
+          "returns": 338
+        }
+      }
+    }
+  },
+  "phase_labels": false,
+  "synthetic": true,
+  "test_prefix": {
+    "at_least_wrong": 223,
+    "correct_ceiling": 9573,
+    "groups": 3544,
+    "mixed_groups": 126,
+    "mixed_steps": 1234,
+    "steps": 9796
+  },
+  "test_prefix_plan": {
+    "at_least_wrong": 187,
+    "correct_ceiling": 9609,
+    "groups": 3815,
+    "mixed_groups": 109,
+    "mixed_steps": 986,
+    "steps": 9796
+  },
+  "test_wrong_assignment": {
+    "all": {
+      "changed": 31174,
+      "fn": 2259,
+      "fp": 35157,
+      "n": 58776,
+      "tn": 13089,
+      "tp": 8271
+    },
+    "banking": {
+      "changed": 6144,
+      "fn": 483,
+      "fp": 6087,
+      "n": 10350,
+      "tn": 3051,
+      "tp": 729
+    },
+    "coding": {
+      "changed": 5555,
+      "fn": 113,
+      "fp": 9044,
+      "n": 13356,
+      "tn": 1468,
+      "tp": 2731
+    },
+    "email": {
+      "changed": 6668,
+      "fn": 480,
+      "fp": 6772,
+      "n": 12072,
+      "tn": 3206,
+      "tp": 1614
+    },
+    "medical": {
+      "changed": 7670,
+      "fn": 788,
+      "fp": 6888,
+      "n": 12702,
+      "tn": 3510,
+      "tp": 1516
+    },
+    "web": {
+      "changed": 5137,
+      "fn": 395,
+      "fp": 6366,
+      "n": 10296,
+      "tn": 1854,
+      "tp": 1681
+    }
+  },
+  "timed": false
+}
