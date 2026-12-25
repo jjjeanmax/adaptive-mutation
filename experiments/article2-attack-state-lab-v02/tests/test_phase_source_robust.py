@@ -17,6 +17,41 @@ def current(*rows, owner=OWNER, at=AT, complete=True, budget=1):
 
 
 class TestBounds(unittest.TestCase):
+    def test_one_shared_fault_explains_order_and_field(self):
+        wrong_order = R._replace(possible=(0,))
+        wrong_field = R._replace(origin='two',possible=(0,2,5))
+        kind = R._replace(origin='three',possible=(0,2,3))
+        rows = (wrong_order,wrong_field,kind)
+        independent = SourceBounds({'one':'order','two':'sensor','three':'kind'})
+        self.assertEqual(independent.current(OWNER,AT,rows,complete=True).possible,(0,2))
+        shared = SourceBounds({'one':('order','sensor'),'two':'sensor','three':'kind'})
+        result = shared.current(OWNER,AT,rows,complete=True)
+        self.assertEqual((result.possible,result.groups),((0,2,3),3))
+        self.assertEqual(shared.current(OWNER,AT,rows[1:],complete=True).groups,2)
+
+    def test_overlapping_causes_match_deletion_of_failed_sources(self):
+        groups = {'one':('a','b'),'two':('b','c'),'three':('c','a'),'copy':('b','a')}
+        for choices in product((ALL,(0,),(1,3),(2,3,5),(3,4),(5,)),repeat=4):
+            rows = tuple(R._replace(origin=name,possible=p)
+                         for name,p in zip(groups,choices,strict=True))
+            for k in (0,1):
+                allowed = set()
+                for failure in combinations('abc',k):
+                    left = set(ALL)
+                    for row in rows:
+                        if set(failure).isdisjoint(groups[row.origin]):
+                            left.intersection_update(row.possible)
+                    allowed.update(left)
+                result = SourceBounds(groups,k).current(OWNER,AT,rows,complete=True)
+                self.assertEqual(result.possible,tuple(sorted(allowed)) or ALL)
+
+    def test_invalid_or_unsupported_shared_causes(self):
+        for value in ((),('a','a'),('a',' '),('a',[]),['a'],tuple(map(str,range(65)))):
+            with self.assertRaises(ValueError):
+                SourceBounds({'one':value})
+        with self.assertRaises(ValueError):
+            SourceBounds({'one':('a','b'),'two':'c'},2)
+
     def test_compare_discarding_groups(self):
         for choices in product((ALL,(0,),(1,3),(2,3,5),(3,4),(5,)),repeat=4):
             rows = tuple(R._replace(origin=name,possible=p)

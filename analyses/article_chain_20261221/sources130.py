@@ -21,7 +21,7 @@ METHODS = {'assume_clean': SourceBounds(GROUPS,0),
            'two_roots': SourceBounds(GROUPS,1)}
 
 
-def prefix(m):
+def prefix(m, methods=METHODS):
     key = Invocation(*m['key'])
     registered,ready,start,seen,_,_,at = m['t']
     check(registered < start and ready < start and m['exec_at'] < start, 'late binding')
@@ -35,7 +35,7 @@ def prefix(m):
         owner = lambda v: (0,) if v==m['receiver'] else ALL[1:]
         readings = row('order',owner(a)),row('copy',owner(b)),effect,row('fields',(0,)+BITS[mask])
         return {name:method.current(Observation(scope,at),at,readings,complete=True).possible
-                for name,method in METHODS.items()}
+                for name,method in methods.items()}
     plan, real, fields = m['registered'],m['exec_owner'],m['used']
     yield 'clean',branch(plan,real,fields)
     yield 'field_swap',branch(plan,real,(0,2,1,3)[fields])

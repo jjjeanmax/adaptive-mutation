@@ -34,17 +34,38 @@ def _bound(b):
 class SourceBounds:
     """One pre-registered group map, one cut. No accumulation across calls.
 
+    Each origin names a source or a tuple of all its failure causes.
+    For a composite origin, failure of any one listed source can invalidate
+    the whole restriction. Overlapping cause sets support budgets 0 and 1.
     Every restriction used must hold for the current phase through its
     expiry. The actual instantaneous execution binding must be confirmed.
     These are independent assumptions, not estimated by this class.
     """
     def __init__(self, groups, budget=1):
         if not (type(groups) is dict and 0 < len(groups) <= 64
-                and all(map(valid, groups)) and all(map(valid, groups.values()))
-                and type(budget) is int and 0 <= budget <= len(set(groups.values()))):
+                and all(map(valid, groups)) and type(budget) is int):
             raise ValueError('origin map or failure budget')
-        self.groups = dict(groups)
+        roots = {}
+        for origin, value in groups.items():
+            causes = (value,) if valid(value) else value
+            if not (type(causes) is tuple and 0 < len(causes) <= 64
+                    and all(map(valid, causes)) and len(set(causes)) == len(causes)):
+                raise ValueError('invalid failure causes')
+            roots[origin] = frozenset(causes)
+        count = len(set().union(*roots.values()))
+        if not (0 <= budget <= count <= 64) or (
+                budget > 1 and any(len(causes) > 1 for causes in roots.values())):
+            raise ValueError('unsupported failure budget')
+        self.groups = roots
         self.budget = budget
+
+    def _possible(self, q, sets):
+        vetoes = [sources for sources, phases in sets.items() if q not in phases]
+        if len(vetoes) <= self.budget:
+            return True
+        # A single broken source must explain every veto simultaneously.
+        # For larger budgets the constructor admits singleton origins only.
+        return self.budget == 1 and bool(frozenset.intersection(*vetoes))
 
     def current(self, owner, at, reports, *, complete):
         if not (complete is True and type(owner) is Observation and _bound(owner.binding)
@@ -76,10 +97,11 @@ class SourceBounds:
             sets.setdefault(group, set(ALL)).intersection_update(record.possible)
         if not sets:
             return Bound()
-        allowed = tuple(q for q in ALL if sum(q not in s for s in sets.values()) <= self.budget)
+        count = len(set().union(*sets))
+        allowed = tuple(q for q in ALL if self._possible(q, sets))
         if not allowed:
-            return Bound(ALL, len(sets), 'inconsistent_assumptions')
-        return Bound(allowed, len(sets), 'compatible')
+            return Bound(ALL, count, 'inconsistent_assumptions')
+        return Bound(allowed, count, 'compatible')
 
     def alongside(self, consumer, call, at, owner, reports, *, complete):
         """Keep the original estimate. Never narrow it with unsupported votes.
