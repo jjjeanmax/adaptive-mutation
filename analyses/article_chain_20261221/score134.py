@@ -28,7 +28,7 @@ def join(folder,archive,mode):
     return list(zip(rows,series,strict=True)),last,pin
 
 
-def evaluate(items,last,archive,pad):
+def evaluate(items,last,archive,pad,*,rules=None,compare=None):
     stop=last*a.STEP
     grid=tuple(t*a.STEP+a.STEP//2 for t in range(4,last))
     groups=defaultdict(lambda:defaultdict(s.counts))
@@ -37,7 +37,11 @@ def evaluate(items,last,archive,pad):
     duration=Counter()
     families=defaultdict(lambda:defaultdict(Counter))
     changes=defaultdict(Counter)
-    rules=('strict',*m.RULES) if archive=='r05' else m.NAMES
+    if rules is None:
+        rules=('strict',*m.RULES) if archive=='r05' else m.NAMES
+    require(len(set(rules))==len(rules) and {'combined','strict'}<=set(rules),'rule names')
+    if compare is not None:
+        require('prior' in rules,'comparison missing')
     pairs={q:{k:{} for k in rules} for q in (3,5)}
     clock=[]
     total=Counter()
@@ -67,6 +71,10 @@ def evaluate(items,last,archive,pad):
         for t,x,y in zip(grid,views['strict'],views['combined'],strict=True):
             if x!=y:
                 changes[profile+'/q'+str(qs[bisect_right(ts,t)-1])][x+'/'+y]+=1
+        if compare is not None:
+            for t,x,y in zip(grid,views['prior'],views['combined'],strict=True):
+                if x!=y:
+                    compare[profile+'/q'+str(qs[bisect_right(ts,t)-1])][x+'/'+y]+=1
     n=len(clock)
     require(n==len(grid)*len(items) and len(families)*2==len(items),'coverage')
     output={}
