@@ -10,6 +10,28 @@ from request139 import read, models, digest, HERE, LAB, unpack
 
 
 class RequestEvidence(unittest.TestCase):
+    def test_owner_checkpoint(self):
+        import score139f as f
+        data = read('result139f')
+        self.assertEqual(data['pins'],[f.PIN,digest(Path(f.__file__)),b.PIN])
+        tape = s.tape()
+        times = f.packets()
+        rng = random.Random(f.trial.SEED)
+        for size in ('1','256'):
+            stale = missed = n = 0
+            for i in range(12):
+                rows = unpack(times[f'{size}/{i}'])
+                pred = s.decode(tape[f'r08b/clean/{i}'],0,len(rows))
+                for row,pair in zip(rows,pred,strict=True):
+                    f.audit(row,rng.getrandbits(1),pair[1])
+                    n += 1
+                    stale += row[6]!=63 and row[5]>=row[2]
+                    missed += not row[4]
+            x = data['timing'][size]['counts']['all']
+            self.assertEqual((n,stale,missed),(6088,0,x['miss']))
+            self.assertEqual(x['n'],x['right']+x['excluded']+x['unknown'])
+            self.assertLessEqual(x['paired'],x['right'])
+
     def test_exact_routine_calls(self):
         import work139e as work
         data = work.score()
