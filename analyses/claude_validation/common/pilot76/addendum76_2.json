@@ -1,0 +1,686 @@
+{
+ "addendum2_sha256": "712b7ff5d1d8054b8c8e132a44833d10c4b283c63ce07f4de1034b151ad185a5",
+ "changes": [
+  {
+   "findings": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "path": "analyses/claude_validation/common/stand/README_v38.md",
+   "tests": [
+    "tests/test_stand_v38d.py::Files38d.test_new_files_no_machine_paths_no_forbidden_words",
+    "tests/test_stand_v38c.py::Files38c.test_new_files_only_no_machine_paths_no_forbidden_words"
+   ],
+   "why": "разд. 20: находки перепроверки части 3, исправления и тесты, второе дополнение и порядок этапа 2; числа тестов в разд. 6; новая программа в разд. 1"
+  },
+  {
+   "findings": [
+    1,
+    5
+   ],
+   "path": "analyses/claude_validation/common/stand/evaluate_v38.py",
+   "tests": [
+    "tests/test_stand_v38d.py::OrderOfTheBlock38d.test_a_test_run_of_stage_2_without_the_bridge",
+    "tests/test_stand_v38d.py::Stage2Binding38d.test_a_trial_or_main_run_of_stage_2_without_the_bridge"
+   ],
+   "why": "находка 1: `recount_run` передаёт `estimator_of_block` поле `run_kind` записи `run_start`; блок этапа 2 без моста (нет `estimator_declared`) допускается только при `run_kind` = test, иначе проблема блока «stage-2 run of kind <вид> without the bridge», `ok` false (правило `RULES['bridge']`); находка 5: в строке документации нижняя граница возраста — «>=», как в коде и README_v38.md"
+  },
+  {
+   "findings": [],
+   "path": "analyses/claude_validation/common/tests/test_stand_v38c.py",
+   "tests": [
+    "tests/test_stand_v38c.py::Addendum38c.test_sums_of_the_entries_and_of_the_addendum",
+    "tests/test_stand_v38c.py::Addendum38c.test_the_first_addendum_record_of_the_closure",
+    "tests/test_stand_v38c.py::Addendum38c.test_the_second_addendum_is_recomputed_closure_included",
+    "tests/test_stand_v38c.py::Addendum38c.test_the_second_addendum_names_every_change",
+    "tests/test_stand_v38c.py::Files38c.test_new_files_only_no_machine_paths_no_forbidden_words"
+   ],
+   "why": "тесты дополнений: первое дополнение — принятая запись (его суммы пересчитываются по его записям; запись, которую заменяет второе дополнение, несёт прежние байты, остальные — байты рабочей копии); второе дополнение пересчитывается побайтно вместе с замыканием и числами строк; отказы программы второго дополнения"
+  },
+  {
+   "findings": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "path": "analyses/claude_validation/common/tests/test_stand_v38d.py",
+   "tests": [
+    "tests/test_stand_v38d.py::OrderOfTheBlock38d.test_a_test_run_of_stage_2_without_the_bridge",
+    "tests/test_stand_v38d.py::Stage2Binding38d.test_a_trial_or_main_run_of_stage_2_without_the_bridge",
+    "tests/test_stand_v38d.py::NegativeRecount38d.test_the_side_check_reads_the_planned_runs_of_the_plan_only",
+    "tests/test_stand_v38d.py::OrderOfTheBlock38d.test_the_block_start_signal_before_go",
+    "tests/test_stand_v38d.py::NegativeRecount38d.test_the_errors_row_with_a_repeated_journal_of_the_closed_table",
+    "tests/test_stand_v38d.py::Files38d.test_new_files_no_machine_paths_no_forbidden_words"
+   ],
+   "why": "тесты находок 1–4: этап 2 без моста по виду прогона (модульный и на живой копии с `run_kind` main и trial); проверка стороны отклоняет прогон, чей `run_start` называет другой план; `go_sent` необъявленной задачи; повторённые журналы клиента и фона; гигиена новых файлов"
+  }
+ ],
+ "closure": {
+  "classes": {
+   "frozen": 16,
+   "frozen_differs": 0,
+   "other": 0,
+   "v38": 18,
+   "v38_2": 4,
+   "v38_differs": 0
+  },
+  "closed": true,
+  "files": {
+   "analyses/claude_validation/common/stand/adapter_v3.py": {
+    "bytes": 6845,
+    "class": "frozen",
+    "sha256": "9aaefe8bb5052d4130bf96f836d4a29a5eec87cca78a958e49c085f0fbea99a9"
+   },
+   "analyses/claude_validation/common/stand/adapter_v36.py": {
+    "bytes": 4561,
+    "class": "frozen",
+    "sha256": "34ffad07e762e885eafe09f1f7a0041f8fc86d3d9d921d7579ef584e09efbba1"
+   },
+   "analyses/claude_validation/common/stand/adapter_v38.py": {
+    "bytes": 37651,
+    "class": "v38",
+    "sha256": "9113513b81b9ddb13c741cac3d543eca00969a160841351e5856a3b5859afd99"
+   },
+   "analyses/claude_validation/common/stand/addendum2_v38.py": {
+    "bytes": 47314,
+    "class": "v38_2",
+    "sha256": "b3e7790aa48438eb676071dcd9ee740590cfe56a59cdc8d54c2f75efb8d52c1c"
+   },
+   "analyses/claude_validation/common/stand/addendum_v38.py": {
+    "bytes": 43671,
+    "class": "v38",
+    "sha256": "e748960b5c02b0a19cacab7cb73edff90e10fda04e9c7ffb65949938230c60b1"
+   },
+   "analyses/claude_validation/common/stand/background_v38.py": {
+    "bytes": 6291,
+    "class": "v38",
+    "sha256": "82ae853d5ee2523ef59645c44afb09be3f9e9f97dacff86c8d6ba3ad7637c3bc"
+   },
+   "analyses/claude_validation/common/stand/base_v38.py": {
+    "bytes": 6481,
+    "class": "v38",
+    "sha256": "c38b7373de730dc64641951eca311d19fddd849b05398a403317f6ce0c711b99"
+   },
+   "analyses/claude_validation/common/stand/client_v3.py": {
+    "bytes": 4612,
+    "class": "frozen",
+    "sha256": "1b863ca2eeb4f50afd9a7eb44901d5a1609647f836d78e76e01b60e891f5e09a"
+   },
+   "analyses/claude_validation/common/stand/client_v38.py": {
+    "bytes": 11504,
+    "class": "v38",
+    "sha256": "1711dcd588c20c2ac5db9eb3fbac61587ceda94d37f97d01027ec8fd97b3efb7"
+   },
+   "analyses/claude_validation/common/stand/controller_v38.py": {
+    "bytes": 23475,
+    "class": "v38",
+    "sha256": "4e6aed44fe2a35db02f417fa74ea0d63f9c25235af2a3bc6c277bacf382485b5"
+   },
+   "analyses/claude_validation/common/stand/coordinator_v38.py": {
+    "bytes": 47294,
+    "class": "v38",
+    "sha256": "43e62d593a107ffc09eb0fe4b6c205b84a1790aa337c61a5a8ecda83b5c23a6d"
+   },
+   "analyses/claude_validation/common/stand/estimator_v38.py": {
+    "bytes": 38579,
+    "class": "v38",
+    "sha256": "82a031f6ec3e66573d3b867b502a165a521a4f7ac0069453477071d77e9b1052"
+   },
+   "analyses/claude_validation/common/stand/evaluate_v3.py": {
+    "bytes": 215724,
+    "class": "frozen",
+    "sha256": "d32089c8eba7303c6b383f5b9a5dec1dae13cd795e4b4e4beb32314ada10b84b"
+   },
+   "analyses/claude_validation/common/stand/evaluate_v35.py": {
+    "bytes": 50915,
+    "class": "frozen",
+    "sha256": "a03492ca817c56baf11f8f43e8ea57960b08aa860f00c795bd58c74f7f9132b1"
+   },
+   "analyses/claude_validation/common/stand/evaluate_v36.py": {
+    "bytes": 30058,
+    "class": "frozen",
+    "sha256": "28ea014ba8f1461782b21b6d0ae5439ce97badd9a77f68ba097db737e3e423b6"
+   },
+   "analyses/claude_validation/common/stand/evaluate_v37.py": {
+    "bytes": 39064,
+    "class": "frozen",
+    "sha256": "44669d696dbe2a84233f0ca81a69dea02025e379f225805221ea0fefef0bad7b"
+   },
+   "analyses/claude_validation/common/stand/evaluate_v38.py": {
+    "bytes": 112058,
+    "class": "v38_2",
+    "sha256": "9bb5d24514e3cd2c4a7a54d784eef4bb8e86a39bf34a30960164955a9b2acb17"
+   },
+   "analyses/claude_validation/common/stand/executor_v38.py": {
+    "bytes": 11648,
+    "class": "v38",
+    "sha256": "dd3e8d31ba8d851dcf4f3e2f783324bb0641307da04c55f626b261e5d56f04ff"
+   },
+   "analyses/claude_validation/common/stand/expected_v38.py": {
+    "bytes": 15777,
+    "class": "v38",
+    "sha256": "c6ff5258093dd6ae925e0d7ac30ba95aed272f730c784f898fba96179b6e1e9b"
+   },
+   "analyses/claude_validation/common/stand/final73/final73.py": {
+    "bytes": 35519,
+    "class": "frozen",
+    "sha256": "baa15ed092dade0daba7ae43f581204e58e2596174b1cec9dc54055227670dac"
+   },
+   "analyses/claude_validation/common/stand/final74/prefix74.py": {
+    "bytes": 46192,
+    "class": "frozen",
+    "sha256": "5319175719f5988c63571f45c7c7d62864914433eff8dd83f31933b40dae465c"
+   },
+   "analyses/claude_validation/common/stand/final75/segments75.py": {
+    "bytes": 48480,
+    "class": "frozen",
+    "sha256": "86cac6967b08ff8e102ef7a1a12d88fe6231b76a54e8702151c64dbaa65e9f6d"
+   },
+   "analyses/claude_validation/common/stand/forecaster_v38.py": {
+    "bytes": 11621,
+    "class": "v38",
+    "sha256": "3cce7f02b616583463a86d5b719c6be4953c7112d064a97345e223667bade3d4"
+   },
+   "analyses/claude_validation/common/stand/loop_v35.py": {
+    "bytes": 18429,
+    "class": "frozen",
+    "sha256": "4b9594814b508662c40986161db8117412801f493b95b46a396fd49848881c13"
+   },
+   "analyses/claude_validation/common/stand/meter_v3.py": {
+    "bytes": 16741,
+    "class": "frozen",
+    "sha256": "5559a3593c9df45a72f53f14a83e48ce6b3732016cf1f46ac0e1dab07c51e035"
+   },
+   "analyses/claude_validation/common/stand/plan_v38.py": {
+    "bytes": 14066,
+    "class": "v38",
+    "sha256": "f81b8e257d4462cb3fe5dd8da171f8ad75ac31e1a3581af7014c3e1c3382821c"
+   },
+   "analyses/claude_validation/common/stand/recipient_v3.py": {
+    "bytes": 14400,
+    "class": "frozen",
+    "sha256": "911900a7196ce4a43a79b3a9174684f37c00e9899ef16a2310ad6fb983e69200"
+   },
+   "analyses/claude_validation/common/stand/recipient_v38.py": {
+    "bytes": 34819,
+    "class": "v38",
+    "sha256": "e6bd3f8f1ffd73fced1f8fa68ed4aaff4f695500054de73cde90f6134e2fbf27"
+   },
+   "analyses/claude_validation/common/stand/reference_v38.py": {
+    "bytes": 9926,
+    "class": "v38",
+    "sha256": "2cf3b31605492b580926b104c959dd812e40e83d051c703ee72bedd6a1263499"
+   },
+   "analyses/claude_validation/common/stand/run_controls_v3.py": {
+    "bytes": 59909,
+    "class": "frozen",
+    "sha256": "3bc1141128dfffc76efc4b9ceff6dbe66e32bea127d833f4d0b9c21f32824fef"
+   },
+   "analyses/claude_validation/common/stand/service_v3.py": {
+    "bytes": 7681,
+    "class": "frozen",
+    "sha256": "b88338afee2f4104ae31f2949b9fb5341625c02201c273b357ce6a6560bdf0ca"
+   },
+   "analyses/claude_validation/common/stand/service_v38.py": {
+    "bytes": 15597,
+    "class": "v38",
+    "sha256": "83bf4f8b76dd44620d27beadebd4f0bb1d1e48e84ee844c758eb873bf51931ab"
+   },
+   "analyses/claude_validation/common/stand/sidecheck_v38.py": {
+    "bytes": 16688,
+    "class": "v38",
+    "sha256": "1fb773420fc581d86516b37e9a503d7e26cb3db55b63a85807dac5fd9e162d54"
+   },
+   "analyses/claude_validation/common/stand/stand_common_v3.py": {
+    "bytes": 22476,
+    "class": "frozen",
+    "sha256": "5f2bfc172c8f15669a781cdd515e5b0f5a966bdf4a378ad47df0a17f18c9b3ce"
+   },
+   "analyses/claude_validation/common/tests/test_stand_v38.py": {
+    "bytes": 97293,
+    "class": "v38",
+    "sha256": "6127b06be0dedb0c63c4e885f1444f64fd20b12c09152331047f1a1ea30e4760"
+   },
+   "analyses/claude_validation/common/tests/test_stand_v38b.py": {
+    "bytes": 50108,
+    "class": "v38",
+    "sha256": "69de8852e5bc667c45a07e439abc226fc037b4f4fe68d28fe9f787120932e69c"
+   },
+   "analyses/claude_validation/common/tests/test_stand_v38c.py": {
+    "bytes": 74133,
+    "class": "v38_2",
+    "sha256": "1433732926c3ced24dd7ccc0bbcb3c7cfb6dd1b3dbec1cf3ac5924f590ed656e"
+   },
+   "analyses/claude_validation/common/tests/test_stand_v38d.py": {
+    "bytes": 115821,
+    "class": "v38_2",
+    "sha256": "7c197d478d7b94645af32cd5de5ae69f9b4f2a91df64a64aafe429371171534c"
+   }
+  },
+  "frozen_differs": [],
+  "other": [],
+  "root_errors": [],
+  "roots": {
+   "analyses/claude_validation/common/stand/addendum2_v38.py": [
+    "analyses/claude_validation/common/stand/adapter_v3.py",
+    "analyses/claude_validation/common/stand/addendum2_v38.py",
+    "analyses/claude_validation/common/stand/addendum_v38.py",
+    "analyses/claude_validation/common/stand/client_v3.py",
+    "analyses/claude_validation/common/stand/client_v38.py",
+    "analyses/claude_validation/common/stand/forecaster_v38.py",
+    "analyses/claude_validation/common/stand/loop_v35.py",
+    "analyses/claude_validation/common/stand/plan_v38.py",
+    "analyses/claude_validation/common/stand/service_v3.py",
+    "analyses/claude_validation/common/stand/service_v38.py",
+    "analyses/claude_validation/common/stand/stand_common_v3.py"
+   ],
+   "analyses/claude_validation/common/stand/evaluate_v38.py": [
+    "analyses/claude_validation/common/stand/adapter_v3.py",
+    "analyses/claude_validation/common/stand/adapter_v36.py",
+    "analyses/claude_validation/common/stand/adapter_v38.py",
+    "analyses/claude_validation/common/stand/base_v38.py",
+    "analyses/claude_validation/common/stand/client_v3.py",
+    "analyses/claude_validation/common/stand/client_v38.py",
+    "analyses/claude_validation/common/stand/controller_v38.py",
+    "analyses/claude_validation/common/stand/coordinator_v38.py",
+    "analyses/claude_validation/common/stand/estimator_v38.py",
+    "analyses/claude_validation/common/stand/evaluate_v3.py",
+    "analyses/claude_validation/common/stand/evaluate_v35.py",
+    "analyses/claude_validation/common/stand/evaluate_v36.py",
+    "analyses/claude_validation/common/stand/evaluate_v37.py",
+    "analyses/claude_validation/common/stand/evaluate_v38.py",
+    "analyses/claude_validation/common/stand/executor_v38.py",
+    "analyses/claude_validation/common/stand/expected_v38.py",
+    "analyses/claude_validation/common/stand/final73/final73.py",
+    "analyses/claude_validation/common/stand/final74/prefix74.py",
+    "analyses/claude_validation/common/stand/final75/segments75.py",
+    "analyses/claude_validation/common/stand/forecaster_v38.py",
+    "analyses/claude_validation/common/stand/loop_v35.py",
+    "analyses/claude_validation/common/stand/plan_v38.py",
+    "analyses/claude_validation/common/stand/recipient_v3.py",
+    "analyses/claude_validation/common/stand/recipient_v38.py",
+    "analyses/claude_validation/common/stand/reference_v38.py",
+    "analyses/claude_validation/common/stand/run_controls_v3.py",
+    "analyses/claude_validation/common/stand/service_v3.py",
+    "analyses/claude_validation/common/stand/service_v38.py",
+    "analyses/claude_validation/common/stand/sidecheck_v38.py",
+    "analyses/claude_validation/common/stand/stand_common_v3.py"
+   ],
+   "analyses/claude_validation/common/tests/test_stand_v38c.py": [
+    "analyses/claude_validation/common/stand/adapter_v3.py",
+    "analyses/claude_validation/common/stand/adapter_v36.py",
+    "analyses/claude_validation/common/stand/adapter_v38.py",
+    "analyses/claude_validation/common/stand/addendum2_v38.py",
+    "analyses/claude_validation/common/stand/addendum_v38.py",
+    "analyses/claude_validation/common/stand/background_v38.py",
+    "analyses/claude_validation/common/stand/base_v38.py",
+    "analyses/claude_validation/common/stand/client_v3.py",
+    "analyses/claude_validation/common/stand/client_v38.py",
+    "analyses/claude_validation/common/stand/controller_v38.py",
+    "analyses/claude_validation/common/stand/coordinator_v38.py",
+    "analyses/claude_validation/common/stand/estimator_v38.py",
+    "analyses/claude_validation/common/stand/evaluate_v3.py",
+    "analyses/claude_validation/common/stand/evaluate_v35.py",
+    "analyses/claude_validation/common/stand/evaluate_v36.py",
+    "analyses/claude_validation/common/stand/evaluate_v37.py",
+    "analyses/claude_validation/common/stand/evaluate_v38.py",
+    "analyses/claude_validation/common/stand/executor_v38.py",
+    "analyses/claude_validation/common/stand/expected_v38.py",
+    "analyses/claude_validation/common/stand/final73/final73.py",
+    "analyses/claude_validation/common/stand/final74/prefix74.py",
+    "analyses/claude_validation/common/stand/final75/segments75.py",
+    "analyses/claude_validation/common/stand/forecaster_v38.py",
+    "analyses/claude_validation/common/stand/loop_v35.py",
+    "analyses/claude_validation/common/stand/meter_v3.py",
+    "analyses/claude_validation/common/stand/plan_v38.py",
+    "analyses/claude_validation/common/stand/recipient_v3.py",
+    "analyses/claude_validation/common/stand/recipient_v38.py",
+    "analyses/claude_validation/common/stand/reference_v38.py",
+    "analyses/claude_validation/common/stand/run_controls_v3.py",
+    "analyses/claude_validation/common/stand/service_v3.py",
+    "analyses/claude_validation/common/stand/service_v38.py",
+    "analyses/claude_validation/common/stand/sidecheck_v38.py",
+    "analyses/claude_validation/common/stand/stand_common_v3.py",
+    "analyses/claude_validation/common/tests/test_stand_v38.py",
+    "analyses/claude_validation/common/tests/test_stand_v38b.py",
+    "analyses/claude_validation/common/tests/test_stand_v38c.py"
+   ],
+   "analyses/claude_validation/common/tests/test_stand_v38d.py": [
+    "analyses/claude_validation/common/stand/adapter_v3.py",
+    "analyses/claude_validation/common/stand/adapter_v36.py",
+    "analyses/claude_validation/common/stand/adapter_v38.py",
+    "analyses/claude_validation/common/stand/addendum2_v38.py",
+    "analyses/claude_validation/common/stand/addendum_v38.py",
+    "analyses/claude_validation/common/stand/background_v38.py",
+    "analyses/claude_validation/common/stand/base_v38.py",
+    "analyses/claude_validation/common/stand/client_v3.py",
+    "analyses/claude_validation/common/stand/client_v38.py",
+    "analyses/claude_validation/common/stand/controller_v38.py",
+    "analyses/claude_validation/common/stand/coordinator_v38.py",
+    "analyses/claude_validation/common/stand/estimator_v38.py",
+    "analyses/claude_validation/common/stand/evaluate_v3.py",
+    "analyses/claude_validation/common/stand/evaluate_v35.py",
+    "analyses/claude_validation/common/stand/evaluate_v36.py",
+    "analyses/claude_validation/common/stand/evaluate_v37.py",
+    "analyses/claude_validation/common/stand/evaluate_v38.py",
+    "analyses/claude_validation/common/stand/executor_v38.py",
+    "analyses/claude_validation/common/stand/expected_v38.py",
+    "analyses/claude_validation/common/stand/final73/final73.py",
+    "analyses/claude_validation/common/stand/final74/prefix74.py",
+    "analyses/claude_validation/common/stand/final75/segments75.py",
+    "analyses/claude_validation/common/stand/forecaster_v38.py",
+    "analyses/claude_validation/common/stand/loop_v35.py",
+    "analyses/claude_validation/common/stand/meter_v3.py",
+    "analyses/claude_validation/common/stand/plan_v38.py",
+    "analyses/claude_validation/common/stand/recipient_v3.py",
+    "analyses/claude_validation/common/stand/recipient_v38.py",
+    "analyses/claude_validation/common/stand/reference_v38.py",
+    "analyses/claude_validation/common/stand/run_controls_v3.py",
+    "analyses/claude_validation/common/stand/service_v3.py",
+    "analyses/claude_validation/common/stand/service_v38.py",
+    "analyses/claude_validation/common/stand/sidecheck_v38.py",
+    "analyses/claude_validation/common/stand/stand_common_v3.py",
+    "analyses/claude_validation/common/tests/test_stand_v38.py",
+    "analyses/claude_validation/common/tests/test_stand_v38b.py",
+    "analyses/claude_validation/common/tests/test_stand_v38c.py",
+    "analyses/claude_validation/common/tests/test_stand_v38d.py"
+   ]
+  },
+  "roots_of_the_first_addendum_affected": [
+   "analyses/claude_validation/common/stand/evaluate_v38.py",
+   "analyses/claude_validation/common/tests/test_stand_v38c.py",
+   "analyses/claude_validation/common/tests/test_stand_v38d.py"
+  ],
+  "rule": "as addendum_v38 (closure76.py): every root in a fresh interpreter (-I -B), imported (not run as a program), the audit hook of addendum_v38.DRIVER records every file opened and refuses any write, process start and socket; roots: every Python entry of this addendum and every root of the first addendum (of run time included) whose recorded closure holds a changed file; classes v38_2 (an entry of this addendum with its bytes), v38 (an entry of the first addendum not replaced, with its bytes), v38_differs, frozen (an entry of freeze76.json with its bytes), frozen_differs, other",
+  "runtime_roots": {},
+  "runtime_roots_affected": [],
+  "v38_differs": []
+ },
+ "deviations_for_codex": [
+  "`tests/test_pilot76.py`: к `NOT_ENTRIES` добавлены `addendum76_2.json` и `ADDENDUM76_2.md` (одна правка, как п. 7 первого дополнения), docstring и таблица `pilot76/README.md` приведены в соответствие; `test_pilot76.py` и `pilot76/README.md` не входят ни в основной список, ни в дополнения;",
+  "первое дополнение не пересобирается: `addendum_v38.py` не менялся, его вывод на рабочей копии после второго дополнения отличается от `addendum76.json` суммами заменённых файлов (и замыканием); первое дополнение проверяется по его собственным суммам и по полю `replaces` второго (`tests/test_stand_v38c.py`, `Addendum38c`)."
+ ],
+ "effective_rule": "for stage 2 the files of 3.8 are the entries of the first addendum, an entry replaced by the entry of this addendum with the same path, and the new files of this addendum; the results of stage 2 are reported with list_sha256, addendum_sha256 and addendum2_sha256",
+ "entries": [
+  {
+   "bytes": 112419,
+   "group": "description_v38",
+   "path": "analyses/claude_validation/common/stand/README_v38.md",
+   "replaces": {
+    "bytes": 100862,
+    "sha256": "6cb69a1363d72b2893ba6301f6cae7a9d0908accc65ed8396eab7093ca2adf9a"
+   },
+   "rev": "this_commit",
+   "sha256": "68e56b031afe0b21e4d7850bb4737889c9ef19c5d9ed29b8f77063c1de420e1b",
+   "source": "branch"
+  },
+  {
+   "bytes": 47314,
+   "group": "addendum2_record",
+   "path": "analyses/claude_validation/common/stand/addendum2_v38.py",
+   "replaces": null,
+   "rev": "this_commit",
+   "sha256": "b3e7790aa48438eb676071dcd9ee740590cfe56a59cdc8d54c2f75efb8d52c1c",
+   "source": "branch"
+  },
+  {
+   "bytes": 112058,
+   "group": "programs_v38",
+   "path": "analyses/claude_validation/common/stand/evaluate_v38.py",
+   "replaces": {
+    "bytes": 111026,
+    "sha256": "fcecae8397a5d5ae713a7d5f11d99ae4c6edf0ead0b08c49e7454fd783ab7109"
+   },
+   "rev": "this_commit",
+   "sha256": "9bb5d24514e3cd2c4a7a54d784eef4bb8e86a39bf34a30960164955a9b2acb17",
+   "source": "branch"
+  },
+  {
+   "bytes": 74133,
+   "group": "tests_v38",
+   "path": "analyses/claude_validation/common/tests/test_stand_v38c.py",
+   "replaces": {
+    "bytes": 66256,
+    "sha256": "1c462fd44da1861c35bec258171e5b142293b4012e22a00a2b732795c7700af5"
+   },
+   "rev": "this_commit",
+   "sha256": "1433732926c3ced24dd7ccc0bbcb3c7cfb6dd1b3dbec1cf3ac5924f590ed656e",
+   "source": "branch"
+  },
+  {
+   "bytes": 115821,
+   "group": "tests_v38",
+   "path": "analyses/claude_validation/common/tests/test_stand_v38d.py",
+   "replaces": {
+    "bytes": 108359,
+    "sha256": "a0cd692e4fe7c64af1eee6a44ace88512569130607b69ad153b699bbfb875420"
+   },
+   "rev": "this_commit",
+   "sha256": "7c197d478d7b94645af32cd5de5ae69f9b4f2a91df64a64aafe429371171534c",
+   "source": "branch"
+  }
+ ],
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт",
+ "files": 5,
+ "findings_of_the_recheck": [
+  {
+   "done": "`run_kind` из `run_start` передаётся в `estimator_of_block`; без `estimator_declared` блок допускается только при `run_kind` = test, иначе проблема «stage-2 run of kind <вид> without the bridge», `ok` false; правило `RULES['bridge']`; с мостом вид прогона не важен (тестовый прогон с мостом допустим)",
+   "finding": "`estimator_of_block` принимал блок этапа 2 без моста при любом `run_kind`: копия тестового прогона этапа 2 с `run_kind` = main давала `configured` false, `ok` true, проблем нет",
+   "number": 1,
+   "severity": "minor",
+   "tests": [
+    "OrderOfTheBlock38d.test_a_test_run_of_stage_2_without_the_bridge",
+    "Stage2Binding38d.test_a_trial_or_main_run_of_stage_2_without_the_bridge"
+   ]
+  },
+  {
+   "done": "код не менялся; копия с изменённым `plan.json`: прогон отклонён («another plan»), `runs_refused` — только triple-01, проверка не проходит, пакетов нет",
+   "finding": "проверка `run_start.plan_sha256` в `sidecheck_v38.input_of_evidence` не имела теста",
+   "number": 2,
+   "severity": "nit",
+   "tests": [
+    "NegativeRecount38d.test_the_side_check_reads_the_planned_runs_of_the_plan_only"
+   ]
+  },
+  {
+   "done": "код не менялся; `go_sent` третьей задачи между `clock_start_reply` и `clients_go` даёт ровно проблему «a go_sent names a task that is not declared in the block»",
+   "finding": "проверка `go_sent` чужой задачи в `evaluate_v38.clock_start_order` не имела теста",
+   "number": 3,
+   "severity": "nit",
+   "tests": [
+    "OrderOfTheBlock38d.test_the_block_start_signal_before_go"
+   ]
+  },
+  {
+   "done": "код не менялся; журнал клиента A первого блока и журнал фона третьего блока вдвое: `count` null с причинами «2 journals …», сверка 410 клиента A null; у второго блока число прежнее",
+   "finding": "повторённый журнал клиента (`client_journal_of`) и повторённый журнал фона (`background_journal_of`) не имели теста",
+   "number": 4,
+   "severity": "nit",
+   "tests": [
+    "NegativeRecount38d.test_the_errors_row_with_a_repeated_journal_of_the_closed_table"
+   ]
+  },
+  {
+   "done": "строка документации исправлена на «>=»; поведение не менялось",
+   "finding": "строка документации `evaluate_v38` обещала строгое «>» для нижней границы возраста, код и README_v38.md требуют «≥»",
+   "number": 5,
+   "severity": "nit",
+   "tests": []
+  },
+  {
+   "done": "правки не требует: файл обновлён отдельным коммитом вслед (51cf1853), затем после плана (c5a37692) и пробного прогона (780747b0) этапа 1; после фиксации второго дополнения — так же",
+   "finding": "`article5/SHA256.json` не вошёл в коммит 3.8 (42029538), хотя README_v38.md, разд. 16, п. 11 велит `checksums.py --write` в том же коммите",
+   "number": 6,
+   "severity": "nit",
+   "tests": []
+  }
+ ],
+ "first_addendum": {
+  "accepted": "Codex message 80",
+  "addendum_sha256": "525f928859d1761dce7a61e9300466de6c6ed7408e736c43496b645a1e9542c4",
+  "branch_entries": 25,
+  "branch_entries_with_their_bytes": 21,
+  "changed": false,
+  "entries_of_main": 3,
+  "file": "analyses/claude_validation/common/pilot76/addendum76.json",
+  "files": 28,
+  "recomputed_and_equal": true,
+  "replaced_here": 4
+ },
+ "groups": {
+  "addendum2_record": {
+   "files": 1,
+   "list_sha256": "cb6a292c2ff045629792ef41fd19de296a8a9e841b9cc2eb014140e2bfe8e5e0",
+   "what": "the program of this addendum"
+  },
+  "description_v38": {
+   "files": 1,
+   "list_sha256": "ebf1e8898b17cb3a3b81e4816f5a36c9cbfb72746c6ff94b369f3b1dfb33afef",
+   "what": "description, decisions and deviations of 3.8"
+  },
+  "programs_v38": {
+   "files": 1,
+   "list_sha256": "6048e4b07d574e4e8413fc28254b48b407590cef9f338734f0252f0d3b4d633f",
+   "what": "programs of stand-v3.8 (exchange, loop roles, coordinator of the triples, reference, side check, plan generator, loader of the base, recount layer, bridge to the estimator, table of expectations)"
+  },
+  "tests_v38": {
+   "files": 2,
+   "list_sha256": "a478bbcebd1cf3e9260dea9e0d1817a889227340ac87b6e249d390940dc73f78",
+   "what": "tests of 3.8"
+  }
+ },
+ "list_rule": "addendum2_sha256 = SHA-256 of the UTF-8 string made of the sorted lines '<sha256>  <source>:<path>\\n' of all entries of this addendum (of the group's entries for a group), the rule of list_sha256 of freeze76.json and of addendum_sha256; addendum76_2.json and ADDENDUM76_2.md are not entries",
+ "main_list": {
+  "changed": false,
+  "file": "analyses/claude_validation/common/pilot76/freeze76.json",
+  "files": 178,
+  "list_sha256": "20fbd9d3ad69348d749aee9ae85d021b41109e4c0f32df439f7cb44a51e0a5fc",
+  "recomputed_and_equal": true
+ },
+ "name": "addendum76_2",
+ "new_files": [
+  {
+   "group": "addendum2_record",
+   "path": "analyses/claude_validation/common/stand/addendum2_v38.py",
+   "tests": [
+    "tests/test_stand_v38c.py::Addendum38c.test_the_second_addendum_is_recomputed_closure_included",
+    "tests/test_stand_v38c.py::Addendum38c.test_the_second_addendum_names_every_change"
+   ],
+   "why": "программа второго дополнения: записи, суммы, замыкание, числа строк по архиву пробного прогона этапа 1, `addendum76_2.json` и `ADDENDUM76_2.md`; `addendum_v38.py` и файлы первого дополнения не меняются"
+  }
+ ],
+ "not_yet_included": [
+  "принятие Codex второго дополнения и запись `addendum2_sha256` в `claude.MD`;",
+  "план этапа 2 и его SHA-256 (генерируется после принятия, до пробного прогона этапа 2);",
+  "`common/README.md` (число тестов) и `article5/SHA256.json` устарели до фиксации; обновляются, как после фиксации 3.8, отдельным коммитом вслед."
+ ],
+ "revisions": {
+  "this_commit": "the commit of the branch that adds the second addendum (named in the message that sends it)"
+ },
+ "stage2": {
+  "arguments_as_in_the_first_addendum": true,
+  "declared_seed": 2026122501,
+  "limits": [
+   "подсказка по числу строк (сообщения Codex 82 и 83): число зарегистрированных строк задачи к отсечке 800 мс от сигнала блока: A — 2 (144 из 144 задач); B в работе — 5 (72 из 72 задач); B завершена — 6 (72 из 72 задач); в снимке `observe` (вход оценивателя на этапе 2: строки до `until_ns`, 817–889 мс от сигнала) — то же: да; правило «пять строк — active» совпадает с эталоном проверяющего в 288 из 288 задач; пересчёт по архиву пробного прогона этапа 1 в ветке (`analyses/claude_validation/common/pilot76_runs/stage1/trial_20261225/evidence.zip`, SHA-256 `83a0418df4cd5ab4a4023eb3844a0ccd81b0cab6d5f1099a8796e3ac46e3c771`; план архива — опубликованный план этапа 1: да); совпадает с сообщением 82: да. По сообщению 83 та же подсказка повторилась в основном прогоне этапа 1 (его архив в эту ветку не входит);",
+   "число строк задаётся расписанием и видами сообщений учебных заданий, а не фазой; на этапе 2 оцениватель получает те же зарегистрированные строки (размеры и моменты), поэтому совпадение метки Ф с эталоном может объясняться числом строк, а не переносимым различением фаз;",
+   "план не меняется (сообщения 82 и 83): этап 2 — на плане этапа 1 с Ф на месте Д; вывод по этапу 2 ограничен этим и сообщается с этой оговоркой; для проверки переноса нужны одинаковые наблюдаемые последовательности при разных назначениях и независимая разметка каждой задачи (сообщение 82 и `TRIAL150.md` Codex);",
+   "сообщение 82: по отдельному архивному расчёту программы 132 меток active у выполнявшихся B нет; это прогноз по архиву, а не исполнение этапа 2."
+  ],
+  "line_counts": {
+   "archive": {
+    "bytes": 11227972,
+    "path": "analyses/claude_validation/common/pilot76_runs/stage1/trial_20261225/evidence.zip",
+    "plan_is_the_published_plan_of_stage_1": true,
+    "plan_sha256": "baae928bcb3b0c0d67758942cfdab3c0e65ae1ab102fe62b67201990c13d1739",
+    "sha256": "83a0418df4cd5ab4a4023eb3844a0ccd81b0cab6d5f1099a8796e3ac46e3c771"
+   },
+   "blocks": 144,
+   "codex_82": {
+    "A": 2,
+    "B completed": 6,
+    "B running": 5
+   },
+   "cut_ns": 800000000,
+   "groups": {
+    "A": {
+     "lines_before_the_cut": {
+      "2": 144
+     },
+     "lines_in_the_snapshot": {
+      "2": 144
+     },
+     "reference": {
+      "quiet": 144
+     },
+     "tasks": 144
+    },
+    "B completed": {
+     "lines_before_the_cut": {
+      "6": 72
+     },
+     "lines_in_the_snapshot": {
+      "6": 72
+     },
+     "reference": {
+      "quiet": 72
+     },
+     "tasks": 72
+    },
+    "B running": {
+     "lines_before_the_cut": {
+      "5": 72
+     },
+     "lines_in_the_snapshot": {
+      "5": 72
+     },
+     "reference": {
+      "active": 72
+     },
+     "tasks": 72
+    }
+   },
+   "lines_before_the_cut": 1080,
+   "registration_complete": {
+    "True": 288
+   },
+   "rule_five_lines_active": {
+    "agrees_with_the_reference": 288,
+    "of": 288
+   },
+   "same_as_codex_82": true,
+   "tasks": 288,
+   "until_ns": [
+    817676700,
+    889045900
+   ]
+  },
+  "order": [
+   "второе дополнение (`addendum2_sha256`, перечень изменений, ограничения этапа 2) — Codex; Codex принимает; сумма записывается в `claude.MD`; `list_sha256` и `addendum_sha256` не меняются;",
+   "план этапа 2: `python -X utf8 -B analyses/claude_validation/common/stand/plan_v38.py --seed 2026122501 --stage 2 --capacity 100 --rate-low 7 --rate-high 57 --z-tenths 20 --min-half-width 2 --lead-ms 300 --out <план этапа 2> --message34-published` (Python 3.12.10, как у плана этапа 1) — тем же числом и теми же параметрами, что план этапа 1 (`pilot76_runs/stage1/plan.json`, SHA-256 `baae928bcb3b0c0d67758942cfdab3c0e65ae1ab102fe62b67201990c13d1739`), тот же план с Ф на месте Д; совпадение проверяет `plan_v38.same_plan_with_f_for_d(план этапа 1, план этапа 2)`; `plan_v38.py` — запись первого дополнения, не изменена (`f81b8e257d4462cb3fe5dd8da171f8ad75ac31e1a3581af7014c3e1c3382821c`), ею сгенерирован план этапа 1; план этапа 2 и его SHA-256 публикуются до пробного прогона этапа 2;",
+   "пробный прогон этапа 2: `python -X utf8 -B analyses/claude_validation/common/stand/coordinator_v38.py <каталог> --plan <план этапа 2> --run-kind trial --estimator-root <копия main с pilot132.py и замыканием live96> --estimator-python <интерпретатор оценивателя>`: решения записываются, не исполняются; `evaluate_v38` (пробный вид, мост и возраст меток, `estimator_ok`) и `sidecheck_v38.py --evidence` публикуются до первого исполняемого блока этапа 2;",
+   "основной прогон этапа 2: то же с `--run-kind main`; `evaluate_v38`; результаты — с `list_sha256`, `addendum_sha256` и `addendum2_sha256` и с ограничениями разд. 6;",
+   "без моста координатор пробный и основной прогоны этапа 2 отклоняет до создания каталога (`CoordinatorStage2Refusal38d`); прогон этого вида без моста слой пересчёта отмечает проблемой каждого блока (находка 1)."
+  ],
+  "plan_arguments": "--capacity 100 --rate-low 7 --rate-high 57 --z-tenths 20 --min-half-width 2 --lead-ms 300",
+  "plan_of_stage_1": {
+   "generator_sha256": "f81b8e257d4462cb3fe5dd8da171f8ad75ac31e1a3581af7014c3e1c3382821c",
+   "path": "analyses/claude_validation/common/pilot76_runs/stage1/plan.json",
+   "python": "3.12.10",
+   "seed": 2026122501,
+   "sha256": "baae928bcb3b0c0d67758942cfdab3c0e65ae1ab102fe62b67201990c13d1739",
+   "stage": 1
+  },
+  "plan_program": {
+   "generated_the_plan_of_stage_1": true,
+   "path": "analyses/claude_validation/common/stand/plan_v38.py",
+   "sha256": "f81b8e257d4462cb3fe5dd8da171f8ad75ac31e1a3581af7014c3e1c3382821c",
+   "unchanged": true
+  }
+ },
+ "status": "proposal of Claude (the second addendum, before stage 2), not the owner's position; it becomes part of the freeze after Codex confirms it and addendum2_sha256 is written in claude.MD before the plan of stage 2 is generated"
+}

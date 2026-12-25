@@ -1,6 +1,8 @@
 """stand/ format stand-v3.8, stage 2, part 2 of pilot 76 (PILOT76.md, ред. 4; Codex message 78): the recount layer
 (evaluate_v38), the bridge to the estimator of Codex (estimator_v38), the table of expectations (expected_v38) and
-the addendum to the freeze (addendum_v38, pilot76/addendum76.json and ADDENDUM76.md).
+the addendum to the freeze (addendum_v38, pilot76/addendum76.json and ADDENDUM76.md, accepted by Codex in message 80:
+a record whose sums are checked, not recomputed) and the second addendum before stage 2 (addendum2_v38,
+pilot76/addendum76_2.json and ADDENDUM76_2.md: recomputed, closure included).
 
 Run from analyses/claude_validation/common:
 
@@ -43,6 +45,7 @@ for p in (STAND, STAND / "final73", STAND / "final74", STAND / "final75", TESTS)
 
 import adapter_v38 as AD  # noqa: E402
 import addendum_v38 as ADD  # noqa: E402
+import addendum2_v38 as ADD2  # noqa: E402
 import estimator_v38 as ES  # noqa: E402
 import evaluate_v38 as EV  # noqa: E402
 import expected_v38 as EXP  # noqa: E402
@@ -55,8 +58,8 @@ import test_stand_v38b as T2  # noqa: E402  (synthetic_plan, WORDS)
 
 PY = T1.PY
 ENV = T1.ENV
-NEW_FILES = ("evaluate_v38.py", "estimator_v38.py", "expected_v38.py", "addendum_v38.py", "expected_v38.json",
-             "expected_v38.md")
+NEW_FILES = ("evaluate_v38.py", "estimator_v38.py", "expected_v38.py", "addendum_v38.py", "addendum2_v38.py",
+             "expected_v38.json", "expected_v38.md")
 MAIN132 = os.environ.get("CV_MAIN132_ROOT")
 HAS_MAIN132 = bool(MAIN132) and (Path(MAIN132) / ES.PILOT132).is_file()
 SKIP_MAIN132 = ("CV_MAIN132_ROOT does not name a checkout of main with " + ES.PILOT132 + ": the estimator of Codex "
@@ -899,19 +902,24 @@ class Expected38c(unittest.TestCase):
                 EXP.table()
 
 
-# ====================================================================== the addendum
+# ====================================================================== the addenda
 
 class Addendum38c(unittest.TestCase):
+    """The first addendum (addendum76.json, ADDENDUM76.md; addendum_v38) is an accepted record (Codex message 80): its
+    sums are recomputed from its entries, and an entry of the branch has the bytes of the working copy unless the
+    second addendum replaces it, and then the bytes the second addendum names as replaced.  The second addendum
+    (addendum76_2.json, ADDENDUM76_2.md; addendum2_v38) is recomputed byte for byte, closure and counts included."""
+
     @classmethod
     def setUpClass(cls):
         cls.doc = json.loads((PILOT / "addendum76.json").read_text(encoding="utf-8"))
+        cls.doc2 = json.loads((PILOT / "addendum76_2.json").read_text(encoding="utf-8"))
 
     def test_sums_of_the_entries_and_of_the_addendum(self):
-        doc = self.doc
-        now = {e["path"]: e for e in ADD.entries()}
-        self.assertEqual([e for e in doc["entries"]], [now[e["path"]] for e in doc["entries"]])
+        doc, doc2 = self.doc, self.doc2
         self.assertEqual(len(doc["entries"]), doc["files"])
         self.assertEqual(ADD.list_sha(doc["entries"]), doc["addendum_sha256"])
+        self.assertEqual(doc["addendum_sha256"], ADD2.FIRST_SHA256)
         for g, v in doc["groups"].items():
             self.assertEqual(ADD.list_sha([e for e in doc["entries"] if e["group"] == g]), v["list_sha256"], g)
             self.assertEqual(sum(e["group"] == g for e in doc["entries"]), v["files"], g)
@@ -919,10 +927,25 @@ class Addendum38c(unittest.TestCase):
         self.assertEqual(ADD.list_sha(frozen["entries"]), doc["main_list"]["list_sha256"])
         self.assertEqual(doc["main_list"]["list_sha256"], frozen["list_sha256"])
         self.assertFalse({e["path"] for e in doc["entries"]} & {e["path"] for e in frozen["entries"]})
-        # every file of 3.8 in stand/ and tests/ is an entry
+        self.assertFalse({e["path"] for e in doc2["entries"]} & {e["path"] for e in frozen["entries"]})
+        # an entry of the first addendum has the bytes of the working copy, or, when the second addendum replaces it,
+        # the bytes the second addendum names as replaced (and the working copy has the bytes of the second)
+        now = {e["path"]: e for e in ADD.entries()}
+        second = {e["path"]: e for e in doc2["entries"]}
+        replaced = {p: e["replaces"] for p, e in second.items() if e["replaces"] is not None}
+        self.assertTrue(replaced)
+        for e in doc["entries"]:
+            if e["path"] in replaced:
+                self.assertEqual({"sha256": e["sha256"], "bytes": e["bytes"]}, replaced[e["path"]], e["path"])
+                self.assertEqual((now[e["path"]]["sha256"], now[e["path"]]["bytes"], now[e["path"]]["group"]),
+                                 (second[e["path"]]["sha256"], second[e["path"]]["bytes"], e["group"]), e["path"])
+            else:
+                self.assertEqual(e, now[e["path"]], e["path"])
+        # every file of 3.8 in stand/ and tests/ is an entry of the first addendum or a new file of the second
         v38 = {f"{ADD.CV}stand/{p.name}" for p in STAND.glob("*_v38*")} | {f"{ADD.CV}tests/{p.name}"
                                                                            for p in TESTS.glob("test_stand_v38*.py")}
-        self.assertEqual(v38, {e["path"] for e in doc["entries"] if e["source"] == "branch"})
+        self.assertEqual(v38, {e["path"] for e in doc["entries"] if e["source"] == "branch"}
+                         | {p for p, e in second.items() if e["replaces"] is None})
         # one declared seed for both stages (stage 2 on the same plan); the number of the earlier proposal is gone
         self.assertEqual((doc["seeds"]["declared_seed"], doc["seeds"]["stages"]), (2026122501, [1, 2]))
         self.assertEqual(doc["seeds"]["declared_seed"], PL.DECLARED_SEED)
@@ -938,23 +961,101 @@ class Addendum38c(unittest.TestCase):
         self.assertEqual({k: (v["side"], v["interval_off_the_threshold"]) for k, v in ef.items()},
                          {"low": ("low", True), "high": ("high", True)})
 
-    def test_the_addendum_is_recomputed_closure_included(self):
-        js, md = ADD.texts()
-        self.assertEqual((PILOT / "addendum76.json").read_bytes(), js.encode("utf-8"))
-        self.assertEqual((PILOT / "ADDENDUM76.md").read_bytes(), md.encode("utf-8"))
-        cl = json.loads(js)["closure"]
+    def test_the_first_addendum_record_of_the_closure(self):
+        """The closure recorded in the first addendum (not recomputed: some of its files are replaced): closed; the
+        roots of run time node_v3.py (run by as_v38.py with runpy) and meter_v3.py (imported by node_v3 for the role
+        meter) open only files of the main list with the same bytes; no root of run time opens a file that the second
+        addendum replaces."""
+        cl = self.doc["closure"]
         self.assertTrue(cl["closed"], {k: cl[k] for k in ("frozen_differs", "other", "v38_differs", "root_errors")})
-        self.assertIn(ADD.CV + "stand/evaluate_v3.py", cl["files"])
         self.assertEqual(cl["files"][ADD.CV + "stand/evaluate_v3.py"]["class"], "frozen")
-        # the roots of run time: node_v3.py (run by as_v38.py with runpy) and meter_v3.py (imported by node_v3 for the
-        # role meter), as in closure76.py; every file they open is a file of the main list with the same bytes
         rt = cl["runtime_roots"]
         self.assertEqual(sorted(rt), [ADD.CV + "stand/meter_v3.py", ADD.CV + "stand/node_v3.py"])
+        replaced = {e["path"] for e in self.doc2["entries"] if e["replaces"] is not None}
         for x in rt.values():
             self.assertTrue(x["files"])
             self.assertEqual({cl["files"][f]["class"] for f in x["files"]}, {"frozen"})
+            self.assertFalse(set(x["files"]) & replaced)
         self.assertIn(ADD.CV + "stand/node_v3.py", rt[ADD.CV + "stand/node_v3.py"]["files"])
+
+    def test_the_second_addendum_is_recomputed_closure_included(self):
+        js, md = ADD2.texts()
+        self.assertEqual((PILOT / "addendum76_2.json").read_bytes(), js.encode("utf-8"))
+        self.assertEqual((PILOT / "ADDENDUM76_2.md").read_bytes(), md.encode("utf-8"))
+        doc2 = json.loads(js)
+        self.assertEqual((doc2["addendum2_sha256"], doc2["files"]), (ADD.list_sha(doc2["entries"]),
+                                                                     len(doc2["entries"])))
+        for g, v in doc2["groups"].items():
+            self.assertEqual(ADD.list_sha([e for e in doc2["entries"] if e["group"] == g]), v["list_sha256"], g)
+        self.assertEqual((doc2["first_addendum"]["addendum_sha256"], doc2["main_list"]["list_sha256"]),
+                         (ADD2.FIRST_SHA256, ADD.MAIN_LIST_SHA256))
+        cl = doc2["closure"]
+        self.assertTrue(cl["closed"], {k: cl[k] for k in ("v38_differs", "frozen_differs", "other", "root_errors")})
+        # the roots: every Python entry of the second addendum and every root of the first whose recorded closure
+        # opened a changed file (each of them is itself an entry of the second addendum)
+        py = {e["path"] for e in doc2["entries"] if e["path"].endswith(".py")}
+        affected = {r for r, f in self.doc["closure"]["roots"].items()
+                    if set(f) & {e["path"] for e in doc2["entries"] if e["replaces"] is not None}}
+        self.assertEqual(set(cl["roots_of_the_first_addendum_affected"]), affected)
+        self.assertEqual(set(cl["roots"]), py | affected)
+        self.assertLessEqual(affected, py)
+        self.assertEqual((cl["runtime_roots_affected"], cl["runtime_roots"]), ([], {}))
+        for path, cls in (("stand/evaluate_v38.py", "v38_2"), ("stand/addendum2_v38.py", "v38_2"),
+                          ("stand/sidecheck_v38.py", "v38"), ("stand/addendum_v38.py", "v38"),
+                          ("stand/evaluate_v3.py", "frozen")):
+            self.assertEqual(cl["files"][ADD.CV + path]["class"], cls, path)
+        # the lines of the tasks of the trial run of stage 1 (Codex messages 82, 83): the counts of message 82
+        lc = doc2["stage2"]["line_counts"]
+        self.assertTrue(lc["same_as_codex_82"])
+        self.assertTrue(lc["archive"]["plan_is_the_published_plan_of_stage_1"])
+        self.assertEqual(lc["rule_five_lines_active"]["agrees_with_the_reference"], lc["rule_five_lines_active"]["of"])
+        self.assertEqual((lc["tasks"], sum(x["tasks"] for x in lc["groups"].values())), (2 * lc["blocks"],
+                                                                                        lc["tasks"]))
+        # stage 2: the plan of stage 1 with the declared seed, generated by plan_v38.py of the first addendum (not
+        # changed), its parameters those of the first addendum; the plan of stage 2 the same way with --stage 2
+        s2 = doc2["stage2"]
+        self.assertEqual((s2["plan_of_stage_1"]["stage"], s2["plan_of_stage_1"]["seed"]), (1, PL.DECLARED_SEED))
+        self.assertEqual((s2["plan_program"]["unchanged"], s2["plan_program"]["generated_the_plan_of_stage_1"],
+                          s2["arguments_as_in_the_first_addendum"]), (True, True, True))
+        self.assertIn(f"--seed {PL.DECLARED_SEED} --stage 2 {s2['plan_arguments']} --out", s2["order"][1])
+        self.assertIn("--run-kind trial --estimator-root", s2["order"][2])
+        for s in [doc2["addendum2_sha256"], ADD2.FIRST_SHA256, ADD.MAIN_LIST_SHA256, lc["archive"]["sha256"],
+                  doc2["stage2"]["plan_of_stage_1"]["sha256"]] + [
+                v["list_sha256"] for v in doc2["groups"].values()] + [e["sha256"] for e in doc2["entries"]] + [
+                e["replaces"]["sha256"] for e in doc2["entries"] if e["replaces"] is not None]:
+            self.assertIn(s, md)
         self.assertEqual(list(STAND.glob("__pycache__")), [])
+
+    def test_the_second_addendum_names_every_change(self):
+        """addendum2_v38 refuses a changed file it does not list, a listed change whose bytes are those of the first
+        addendum, a file of 3.8 in neither addendum, a new file that is an entry of the main list, a test it names
+        that its file does not define, and a first addendum that is not the accepted one (the lists of the program
+        are patched; no file is written)."""
+        first = ADD2.first_record()
+        self.assertEqual({e["path"] for e in ADD2.entries(first)},
+                         {ADD.CV + p for p in list(ADD2.CHANGES) + list(ADD2.NEW)})
+        for rel in ADD2.CHANGES:
+            with mock.patch.dict(ADD2.CHANGES):
+                del ADD2.CHANGES[rel]
+                with self.assertRaisesRegex(ADD2.Refused, "not listed as changed"):
+                    ADD2.entries(first)
+        with mock.patch.dict(ADD2.CHANGES, {"stand/sidecheck_v38.py": {"findings": [2], "why": "", "tests": []}}):
+            with self.assertRaisesRegex(ADD2.Refused, "bytes are those of the first addendum"):
+                ADD2.entries(first)
+        with mock.patch.dict(ADD2.NEW):
+            del ADD2.NEW["stand/addendum2_v38.py"]
+            with self.assertRaisesRegex(ADD2.Refused, "in neither addendum"):
+                ADD2.entries(first)
+        with mock.patch.dict(ADD2.NEW, {"stand/loop_v35.py": {"group": "addendum2_record", "why": "", "tests": []}}):
+            with self.assertRaisesRegex(ADD2.Refused, "an entry of freeze76.json"):
+                ADD2.entries(first)
+        x = ADD2.CHANGES["stand/evaluate_v38.py"]
+        with mock.patch.dict(x, {"tests": x["tests"] + ["tests/test_stand_v38d.py::Stage2Binding38d.test_none"]}):
+            with self.assertRaisesRegex(ADD2.Refused, "is not defined in its file"):
+                ADD2.entries(first)
+        with mock.patch.object(ADD2, "FIRST_SHA256", "0" * 64):
+            with self.assertRaisesRegex(ADD2.Refused, "not the accepted first addendum"):
+                ADD2.first_record()
 
     @unittest.skipUnless(HAS_MAIN132, SKIP_MAIN132)
     def test_the_files_of_codex_in_main(self):
@@ -969,7 +1070,7 @@ class Files38c(unittest.TestCase):
         frozen = {e["path"] for e in json.loads((PILOT / "freeze76.json").read_text(encoding="utf-8"))["entries"]}
         texts = {name: (STAND / name).read_text(encoding="utf-8") for name in NEW_FILES}
         texts["test_stand_v38c.py"] = Path(__file__).read_text(encoding="utf-8")
-        for name in ("addendum76.json", "ADDENDUM76.md"):
+        for name in ("addendum76.json", "ADDENDUM76.md", "addendum76_2.json", "ADDENDUM76_2.md"):
             texts[name] = (PILOT / name).read_text(encoding="utf-8")
         texts["README_v38.md"] = (STAND / "README_v38.md").read_text(encoding="utf-8")
         for name, text in texts.items():

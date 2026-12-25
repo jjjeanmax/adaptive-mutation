@@ -10,7 +10,9 @@ over every planned task, the triples with unknown side or labels apart, the bind
 of the phase inputs of the shadow decisions, the order of the bridge and of the block start signal before GO, the age
 at use against the exchange with the estimator, the row 'errors' with the journals of the closed table, the side check
 in the frame of the plan, the CPU time of the first block from the start reading, the shared live evidence forgotten
-with its directory.
+with its directory.  The fixes of the recheck of part 3 (the second addendum, pilot76/ADDENDUM76_2.md): a stage-2 block
+without the bridge is accepted only in a run of kind test; tests of the side check against a run of another plan, of a
+go_sent of an undeclared task, and of a repeated journal of a client or of the background client.
 
 Run from analyses/claude_validation/common:
 
@@ -71,7 +73,7 @@ PY = T1.PY
 ENV = T1.ENV
 NEW_FILES = ("recipient_v38.py", "adapter_v38.py", "service_v38.py", "sidecheck_v38.py", "estimator_v38.py",
              "controller_v38.py", "coordinator_v38.py", "evaluate_v38.py", "plan_v38.py", "addendum_v38.py",
-             "expected_v38.py", "README_v38.md")
+             "addendum2_v38.py", "expected_v38.py", "README_v38.md")
 
 
 def uid():
@@ -1203,31 +1205,52 @@ class OrderOfTheBlock38d(unittest.TestCase):
         self.assertIn("estimator_prepare_reply after block_start", out["problems"])
 
     def test_a_test_run_of_stage_2_without_the_bridge(self):
+        """Stage 2 without the bridge (no estimator_declared): accepted only in a run of kind test; a trial or main
+        run, or a run whose kind is not named, is a problem of the block (the recheck of part 3, the second addendum).
+        With the bridge the run kind does not matter (a test run may have it: LiveStage2Estimator38d)."""
         b = self.B
         pkg = {"tasks": [{"key": "k", "label": {"value": None, "reason": CT.ESTIMATOR_ABSENT}}]}
-        out = EV.estimator_of_block(b, {"decision": {"package": pkg}}, [], [{"event": "run_start", "seq": 2}])
+        co = [{"event": "run_start", "seq": 2}]
+        out = EV.estimator_of_block(b, {"decision": {"package": pkg}}, [], co, "test")
         self.assertEqual((out["configured"], out["problems"], out["ok"]), (False, [], True))
+        for kind in ("trial", "main", None):
+            out = EV.estimator_of_block(b, {"decision": {"package": pkg}}, [], co, kind)
+            self.assertEqual((out["configured"], out["problems"], out["ok"]),
+                             (False, [f"stage-2 run of kind {kind} without the bridge"], False), kind)
+        self.assertEqual(EV.estimator_of_block(b, {"decision": {"package": pkg}}, [], co)["problems"],
+                         ["stage-2 run of kind None without the bridge"])
         pkg["tasks"][0]["label"] = {"value": "quiet", "reason": "immediate"}
-        out = EV.estimator_of_block(b, {"decision": {"package": pkg}}, [{"event": "estimate", "block": b}],
-                                    [{"event": "run_start", "seq": 2}])
+        out = EV.estimator_of_block(b, {"decision": {"package": pkg}}, [{"event": "estimate", "block": b}], co, "test")
         self.assertEqual(out["problems"], ["records of the bridge without estimator_declared in the coordinator "
                                            "journal", f"a label of the package is not 'нет' ({CT.ESTIMATOR_ABSENT})"])
+        co_, ctrl = self.bridge()
+        for kind in ("test", "trial", "main"):
+            out = EV.estimator_of_block(b, {"decision": None}, ctrl, co_, kind)
+            self.assertEqual((out["configured"], out["problems"]), (True, ["0 estimate records of the block"]), kind)
 
     def test_the_block_start_signal_before_go(self):
         b, run = self.B, "r" * 32
         tasks = {s: {"run_id": run, "block": b, "session": "5" * 32, "task": t, "operation": o}
                  for s, t, o in (("A", "6" * 32, "8" * 32), ("B", "7" * 32, "9" * 32))}
 
-        def co(reply=10, ga=11, gb=12, go=13, status=200):
+        other = {"run_id": run, "block": b, "session": "5" * 32, "task": "f" * 32, "operation": "e" * 32}
+
+        def co(reply=10, ga=11, gb=12, go=13, status=200, extra=None):
             out = [{"event": "clients_go", "block": b, "run_id": run, "seq": go}]
             if reply is not None:
                 out.append({"event": "clock_start_reply", "block": b, "run_id": run, "seq": reply,
                             "reply_status": status})
-            for seq, t in ((ga, tasks["A"]), (gb, tasks["B"])):
+            for seq, t in ((ga, tasks["A"]), (gb, tasks["B"]), (extra, other)):
                 if seq is not None:
                     out.append({"event": "go_sent", **t, "seq": seq})
             return sorted(out, key=lambda r: r["seq"])
         self.assertEqual(EV.clock_start_order(b, co(), tasks)["problems"], [])
+        # the recheck of part 3: a go_sent of a third task, in its place between the reply and clients_go, is found
+        # (the declared clients each have exactly one go_sent, so it is the only problem)
+        out = EV.clock_start_order(b, co(go=14, extra=13), tasks)
+        self.assertEqual((out["ok"], out["problems"]), (False, ["a go_sent names a task that is not declared in the "
+                                                                "block"]))
+        self.assertEqual(len(out["go_sent"]), 3)
         self.assertEqual(EV.clock_start_order(b, co(reply=12, gb=10), tasks)["problems"],
                          ["go_sent before the clock_start_reply of the block"])
         self.assertEqual(EV.clock_start_order(b, co(reply=14), tasks)["problems"],
@@ -1433,6 +1456,41 @@ class NegativeRecount38d(LiveCase):
             self.assertEqual(rows[b]["errors"]["count"], before[b])
             self.assertIsNotNone(before[b])
 
+    def test_the_errors_row_with_a_repeated_journal_of_the_closed_table(self):
+        """The recheck of part 3 (the other half of fix 7): the journal of the client of A of the first block and the
+        journal of the background client of the third block each present twice (a copy under another name): the
+        recount takes neither of two journals, so those parts of the row 'errors' are null with the reason '2
+        journals ...' and so is the count, and the check of the answers 410 of A against the recipient is null; the
+        second block keeps its count."""
+        d = self.copy_run()
+        co = records(d / "journals" / "coordinator.jsonl")
+        order = [r["block"] for r in sorted((r for r in co if r["event"] == "declare_block"),
+                                            key=lambda r: r["order"])]
+        ta = next(r for r in co if r["event"] == "declare" and r["block"] == order[0] and r["side"] == "regular")
+        shutil.copyfile(d / "journals" / f"client-{ta['task']}.jsonl", d / "journals" / f"client-{uid()}.jsonl")
+        bg = next(r for r in co if r["event"] == "declare_background" and r["block"] == order[2])
+        shutil.copyfile(d / "background" / f"background-{bg['task']}.jsonl",
+                        d / "background" / f"background-{uid()}.jsonl")
+        rows = {r["block"]: r for r in EV.recount_run(d)["blocks"]}
+        e = rows[order[0]]["errors"]
+        self.assertEqual((e["count"], e["client_answers_not_200_or_410"], e["client_journals"],
+                          e["client_journals_expected"]), (None, None, 1, 2))
+        self.assertEqual(e["count_unknown_because"],
+                         ["answers of the client of task A: 2 journals of the client of the task"])
+        self.assertIsNotNone(e["background_requests_not_ok"])
+        loss = rows[order[0]]["tasks"]["A"]["losses"]
+        self.assertEqual((loss["client_answers_410"], loss["agrees_with_client"], loss["client_journal"]),
+                         (None, None, "2 journals of the client of the task"))
+        self.assertEqual(rows[order[0]]["tasks"]["B"]["losses"]["client_journal"], "one")
+        e = rows[order[2]]["errors"]
+        self.assertEqual((e["count"], e["background_requests_not_ok"], e["client_journals"]), (None, None, 2))
+        self.assertEqual(e["count_unknown_because"],
+                         ["background requests: 2 journals of the background client of the block"])
+        self.assertIsNone(rows[order[2]]["load"]["background_requests"])
+        before = {r["block"]: r["errors"]["count"] for r in live()["res"]["runs"][0]["blocks"]}
+        self.assertIsNotNone(before[order[1]])
+        self.assertEqual(rows[order[1]]["errors"]["count"], before[order[1]])
+
     def test_the_side_check_reads_the_planned_runs_of_the_plan_only(self):
         """The review of part 3: a copy of the run outside the plan (triple-07) is listed and gives no package; a
         planned directory whose run_start names another triple fails the check; without plan.json the evidence is
@@ -1454,6 +1512,17 @@ class NegativeRecount38d(LiveCase):
         (cp / "plan.json").unlink()
         with self.assertRaises(ValueError):
             SC38.check_evidence(cp)
+        # the recheck of part 3: the plan of the directory changed (as in Frame38d), so the run_start of the planned
+        # run names another plan: the run is refused and the check fails
+        cp2 = copy_evidence(self)
+        plan = json.loads((cp2 / "plan.json").read_text(encoding="utf-8"))
+        plan["synthetic"] += " (changed)"
+        (cp2 / "plan.json").write_text(PL.dumps(plan), encoding="utf-8", newline="\n")
+        res = SC38.check_evidence(cp2)
+        self.assertEqual((res["ok"], res["runs_refused"], res["runs_absent"]), (False, ["triple-01"], ["triple-02"]))
+        self.assertNotEqual(res["frame"]["plan_sha256"], live()["res"]["plan_sha256"])
+        self.assertIn("another plan", next(r for r in res["runs"] if r["run"] == "triple-01")["refused"])
+        self.assertEqual(res["packages"], 0)
 
 
 # ====================================================================== the side check from the evidence
@@ -1520,6 +1589,34 @@ class Stage2Binding38d(unittest.TestCase):
         self.assertEqual(res["summary"]["c2"]["F"]["estimator_ok"], {"True": 1, "of": 1})
         # the label 'нет' recorded in all three packages is known: the triple agrees on the side and the labels
         self.assertEqual(res["comparison"]["all_triples"]["c2"]["triples_equal"], [1])
+        self.assertEqual(run["run_kind"], "test")
+
+    def test_a_trial_or_main_run_of_stage_2_without_the_bridge(self):
+        """The recheck of part 3 (the second addendum): the coordinator refuses a trial or main run of stage 2 without
+        the bridge (CoordinatorStage2Refusal38d), and the recount, which reads the records itself, finds such a run
+        too: the live test run with the run_kind of its run_start changed to main and to trial gives in every block a
+        problem of the estimator (ok false) and estimator_ok False in the summary; the labels stay 'нет'."""
+        for kind in ("main", "trial"):
+            ev = copy_evidence(self, live2)
+            f = ev / "triple-01" / "journals" / "coordinator.jsonl"
+            co = records(f)
+            rs = next(r for r in co if r["event"] == "run_start")
+            self.assertEqual(rs["run_kind"], "test")
+            rs["run_kind"] = kind
+            rewrite(f, co)
+            res = EV.evaluate_evidence(ev)
+            run = res["runs"][0]
+            self.assertEqual((res["frame"]["runs"]["triple-01"], run["run_kind"], run["problems_v38"]),
+                             ("read", kind, []))
+            for b in run["blocks"]:
+                est = b["estimator"]
+                self.assertEqual((est["configured"], est["problems"], est["ok"]),
+                                 (False, [f"stage-2 run of kind {kind} without the bridge"], False),
+                                 (kind, b["pilot_mode"]))
+                self.assertEqual({s: b["tasks"][s]["label"]["reason"] for s in "AB"},
+                                 {s: CT.ESTIMATOR_ABSENT for s in "AB"})
+            self.assertEqual({m: res["summary"]["c2"][m]["estimator_ok"] for m in "KPF"},
+                             {m: {"False": 1, "of": 1} for m in "KPF"}, kind)
 
     def test_the_phase_input_of_F_against_the_package_on_altered_copies(self):
         d = self.copy_run()
@@ -1713,7 +1810,7 @@ class Files38d(unittest.TestCase):
         texts = {name: (STAND / name).read_text(encoding="utf-8") for name in NEW_FILES}
         texts["test_stand_v38d.py"] = Path(__file__).read_text(encoding="utf-8")
         texts["pilot76/README.md"] = (PILOT / "README.md").read_text(encoding="utf-8")
-        for name in ("ADDENDUM76.md", "addendum76.json"):
+        for name in ("ADDENDUM76.md", "addendum76.json", "ADDENDUM76_2.md", "addendum76_2.json"):
             texts[name] = (PILOT / name).read_text(encoding="utf-8")
         old = "20261225" + "02"                               # the second seed of the earlier proposal is gone
         for name, text in texts.items():

@@ -10,7 +10,8 @@ Entries of the branch are checked against this checkout; their fields same_at_6e
 the git blobs of 6e51a94 in this checkout (skipped with a message when git cannot read them).  FREEZE76.md is not an
 entry: the tests check that it shows list_sha256 and the six group sums of freeze76.json and that its section 7 lists
 the items of not_yet_frozen word for word.  The addendum of 3.8 in this folder (addendum76.json, ADDENDUM76.md;
-Codex message 78) is not an entry either (NOT_ENTRIES): it is a list of its own, checked by tests/test_stand_v38c.py.
+Codex message 78) and the second addendum (addendum76_2.json, ADDENDUM76_2.md; before stage 2) are not entries either
+(NOT_ENTRIES): each is a list of its own, checked by tests/test_stand_v38c.py.
 Entries of main are checked only when CV_MAIN_ROOT names a checkout of main (common/paths.py) that holds
 analyses/article_chain_20261221/live96.py: the entries of 5c6c7516 and the chain rules of c10df67 against its files
 when its HEAD is 5c6c7516 (a rule whose bytes differ at 5c6c7516 against the sum recorded for 5c6c7516), and the chain
@@ -41,7 +42,9 @@ FREEZE = PILOT / "freeze76.json"
 NOT_ENTRIES = {"freeze76.json", "README.md", "FREEZE76.md",
                # the addendum of 3.8 (Codex message 78): a separate list with its own sum, not entries of this one
                # (checked by tests/test_stand_v38c.py)
-               "addendum76.json", "ADDENDUM76.md"}
+               "addendum76.json", "ADDENDUM76.md",
+               # the second addendum before stage 2: the same (tests/test_stand_v38c.py)
+               "addendum76_2.json", "ADDENDUM76_2.md"}
 GROUPS = {"closure76": 102, "closure76_record": 4, "final75": 4, "criteria": 6, "plan76": 5, "codex_chain_rules": 57}
 MAIN_5C = "5c6c7516e68fe78d08673fb8c527c2a189dbe37d"
 BRANCH_6E = "6e51a949e75fedf09bff767b5956c302627c4334"
@@ -107,9 +110,11 @@ class FreezeList(unittest.TestCase):
             self.assertEqual(list_sha([e for e in f["entries"] if e["group"] == g]), v["list_sha256"], g)
 
     def test_folder_is_closed(self):
-        """Every file of common/pilot76 is an entry, except NOT_ENTRIES: freeze76.json, README.md and FREEZE76.md, and
-        the two files of the addendum of 3.8, addendum76.json and ADDENDUM76.md (a list of its own with its own sum,
-        written and checked by stand/addendum_v38.py, tested by tests/test_stand_v38c.py); and only they."""
+        """Every file of common/pilot76 is an entry, except NOT_ENTRIES: freeze76.json, README.md and FREEZE76.md, the
+        two files of the addendum of 3.8, addendum76.json and ADDENDUM76.md (a list of its own with its own sum,
+        written by stand/addendum_v38.py), and the two files of the second addendum, addendum76_2.json and
+        ADDENDUM76_2.md (written and checked by stand/addendum2_v38.py); both tested by tests/test_stand_v38c.py; and
+        only they."""
         rel = {p.relative_to(REPO_ROOT).as_posix() for p in PILOT.rglob("*") if p.is_file()}
         listed = {e["path"] for e in freeze()["entries"] if e["path"].startswith(PILOT.relative_to(REPO_ROOT).as_posix())}
         prefix = PILOT.relative_to(REPO_ROOT).as_posix() + "/"

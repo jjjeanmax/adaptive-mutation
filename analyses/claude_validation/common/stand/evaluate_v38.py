@@ -65,12 +65,14 @@ Per run (one triple, coordinator_v38: one recipient, one service, one controller
    estimator_declared in the coordinator journal): the record estimate of the controller against the package (labels)
    and against the snapshot (the input built only from the registered lines: per task its complete flag and its events
    equal registration_of_task of the snapshot, until_ns equal to line_clock), the age at use against the time of the
-   exchange with the estimator (elapsed_ns >= send_elapsed_ns, and elapsed_ns > forecast_received - observe_received +
-   send_elapsed_ns on the controller clock: the age runs from the sending of observe to the use, after the reply), and
-   the order of the bridge (PILOT132.md, item 1): estimator_prepare_reply of the block with ready true before its
+   exchange with the estimator (elapsed_ns >= send_elapsed_ns, and elapsed_ns >= forecast_received - observe_received
+   + send_elapsed_ns on the controller clock: the age runs from the sending of observe to the use, after the reply),
+   and the order of the bridge (PILOT132.md, item 1): estimator_prepare_reply of the block with ready true before its
    block_start and its background_go (coordinator journal), estimator_prepare of the block before its decide_received
-   (controller journal); a violation is a problem of the block (estimator.problems); stage 2 without the bridge (a
-   test run): no record of the bridge and every label 'нет' with estimator_not_configured;
+   (controller journal); a violation is a problem of the block (estimator.problems); stage 2 without the bridge only
+   in a test run (run_kind 'test' of run_start): no record of the bridge and every label 'нет' with
+   estimator_not_configured; a block of a stage-2 run of another kind (trial, main, or no kind) without the bridge is a
+   problem of the block (RULES['bridge']);
    order of the block start signal (both stages): the clock_start_reply of the block (status 200) precedes the go_sent
    of each of its two clients and its clients_go, every go_sent precedes clients_go (coordinator journal); a violation
    is a problem of the block (clock_start_order.problems);
@@ -198,6 +200,11 @@ RULES = {
              "clients_go; with the bridge (estimator_declared): the estimator_prepare_reply of the block (ready true) "
              "precedes its block_start and background_go, and the controller's estimator_prepare precedes its "
              "decide_received; a violation is a problem of the block",
+    "bridge": "at stage 2 the trial and main runs have the bridge to the estimator (estimator_declared in the "
+              "coordinator journal); a block without it is accepted only in a run of kind test (run_kind of "
+              "run_start): no record of the bridge and every label 'нет' (estimator_not_configured); a block of a "
+              "stage-2 run of another kind (or of no kind) without the bridge is a problem of the estimator of the "
+              "block (ok false)",
     "binding": "the package equals the snapshot of its observe per declared task (records, lines, lines_complete, "
                "lines_reason); К and П read no phase; at stage 2 the phase input of Ф is the label of the estimator of "
                "the same task in the package; a violation is a failure of the chain (unbound)",
@@ -1173,7 +1180,7 @@ def recount_run(rundir) -> dict:
         row["errors"] = errors_of(b, ch, j, {s: tasks[s] for s in tasks}, fc, bg_recs, rejects, bg_why)
         row["usable_3_5"] = ch["status"] == "complete" and row["delay"]["state"] == "held"
         if stage == 2:
-            row["estimator"] = estimator_of_block(b, ch, j["ctrl"], co)
+            row["estimator"] = estimator_of_block(b, ch, j["ctrl"], co, rs.get("run_kind"))
         blocks.append(row)
     out["blocks"] = blocks
     return out
@@ -1206,12 +1213,14 @@ def bridge_order(b: str, co: list, ctrl: list) -> list:
     return out
 
 
-def estimator_of_block(b: str, ch: dict, ctrl: list, co=None) -> dict:
+def estimator_of_block(b: str, ch: dict, ctrl: list, co=None, run_kind=None) -> dict:
     """Stage 2: the records of the bridge of one block against the package (the labels), the input recomputed from
     the registered lines of the package (estimator_v38.registration_of_task, clean_registration, until_of), the age at
     use against the time of the exchange with the estimator, and the order of the bridge (bridge_order).  co: the
     coordinator journal (the bridge is configured iff it holds estimator_declared); None: not given, the bridge is
-    taken as configured and its order is not checked."""
+    taken as configured and its order is not checked.  run_kind: the run_kind of run_start; a block without the bridge
+    is accepted only in a run of kind test, in a run of another kind (trial, main, or None: not named) it is a problem
+    (RULES['bridge'])."""
     prep = [r for r in ctrl if r.get("event") == "estimator_prepare" and r.get("block") == b]
     est = [r for r in ctrl if r.get("event") == "estimate" and r.get("block") == b]
     end = [r for r in ctrl if r.get("event") == "estimator_end" and r.get("block") == b]
@@ -1222,7 +1231,9 @@ def estimator_of_block(b: str, ch: dict, ctrl: list, co=None) -> dict:
            "problems": []}
     dec = ch["decision"]
     if not configured:
-        # a test run of stage 2 without the bridge: no record of the bridge, every label 'нет' (not configured)
+        # stage 2 without the bridge: only a test run; no record of the bridge, every label 'нет' (not configured)
+        if run_kind != "test":
+            out["problems"].append(f"stage-2 run of kind {run_kind} without the bridge")
         if prep or est or end:
             out["problems"].append("records of the bridge without estimator_declared in the coordinator journal")
         for t in ((dec or {}).get("package") or {}).get("tasks") or []:
