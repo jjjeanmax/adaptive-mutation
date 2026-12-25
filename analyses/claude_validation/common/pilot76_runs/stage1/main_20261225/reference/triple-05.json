@@ -1,0 +1,165 @@
+{
+ "agrees": true,
+ "blocks": [
+  {
+   "block": "4b7bd5ee83565413468e8cb340847aff",
+   "control": "T05-D",
+   "decision_id": "4e08edb3c73e47268c377188029265e4",
+   "observe_found": true,
+   "pilot_mode": "D",
+   "stage": 1,
+   "tasks": {
+    "32eb5429d91f254e261166f0045ea8f2": {
+     "agrees": true,
+     "closed_table": "quiet",
+     "d_action_from_reference": "no_change",
+     "d_shadow_action": "no_change",
+     "diagnostic_reference": "quiet",
+     "explain": {
+      "label": "quiet",
+      "part_records": 2,
+      "parts_accepted": 2,
+      "probes": 0
+     },
+     "package_equals_journal_snapshot": true,
+     "package_equals_observe_record": true,
+     "planned_reference": "quiet",
+     "reference": "quiet",
+     "reference_from_package": "quiet",
+     "side": "A",
+     "template": "A"
+    },
+    "4589a64bf47e3e708fe68a02f0a602a5": {
+     "agrees": true,
+     "closed_table": "quiet",
+     "d_action_from_reference": "no_change",
+     "d_shadow_action": "no_change",
+     "diagnostic_reference": "quiet",
+     "explain": {
+      "label": "quiet",
+      "part_records": 3,
+      "parts_accepted": 3,
+      "probes": 3
+     },
+     "package_equals_journal_snapshot": true,
+     "package_equals_observe_record": true,
+     "planned_reference": "quiet",
+     "reference": "quiet",
+     "reference_from_package": "quiet",
+     "side": "B",
+     "template": "B_completed"
+    }
+   }
+  },
+  {
+   "block": "f0780eb23f7ce2b6b150d50ac54883aa",
+   "control": "T05-P",
+   "decision_id": "e8043a49e30a45deb36702c32030bf90",
+   "observe_found": true,
+   "pilot_mode": "P",
+   "stage": 1,
+   "tasks": {
+    "51723cecd2d7ed4ad245d62e45b2abc8": {
+     "agrees": true,
+     "closed_table": "quiet",
+     "d_action_from_reference": "no_change",
+     "d_shadow_action": "no_change",
+     "diagnostic_reference": "quiet",
+     "explain": {
+      "label": "quiet",
+      "part_records": 2,
+      "parts_accepted": 2,
+      "probes": 0
+     },
+     "package_equals_journal_snapshot": true,
+     "package_equals_observe_record": true,
+     "planned_reference": "quiet",
+     "reference": "quiet",
+     "reference_from_package": "quiet",
+     "side": "A",
+     "template": "A"
+    },
+    "79a291a27bd2d21f372d480c6ea4dfd8": {
+     "agrees": true,
+     "closed_table": "quiet",
+     "d_action_from_reference": "no_change",
+     "d_shadow_action": "no_change",
+     "diagnostic_reference": "quiet",
+     "explain": {
+      "label": "quiet",
+      "part_records": 3,
+      "parts_accepted": 3,
+      "probes": 3
+     },
+     "package_equals_journal_snapshot": true,
+     "package_equals_observe_record": true,
+     "planned_reference": "quiet",
+     "reference": "quiet",
+     "reference_from_package": "quiet",
+     "side": "B",
+     "template": "B_completed"
+    }
+   }
+  },
+  {
+   "block": "802040aa836871f0338e61a532b0968f",
+   "control": "T05-K",
+   "decision_id": "be224b46da2f4749bed5d642c6969b0c",
+   "observe_found": true,
+   "pilot_mode": "K",
+   "stage": 1,
+   "tasks": {
+    "a1adc5e65f000f342cd406e293ba55ed": {
+     "agrees": true,
+     "closed_table": "quiet",
+     "d_action_from_reference": "no_change",
+     "d_shadow_action": "no_change",
+     "diagnostic_reference": "quiet",
+     "explain": {
+      "label": "quiet",
+      "part_records": 2,
+      "parts_accepted": 2,
+      "probes": 0
+     },
+     "package_equals_journal_snapshot": true,
+     "package_equals_observe_record": true,
+     "planned_reference": "quiet",
+     "reference": "quiet",
+     "reference_from_package": "quiet",
+     "side": "A",
+     "template": "A"
+    },
+    "e511782aee28c33753f362ba29288da1": {
+     "agrees": true,
+     "closed_table": "quiet",
+     "d_action_from_reference": "no_change",
+     "d_shadow_action": "no_change",
+     "diagnostic_reference": "quiet",
+     "explain": {
+      "label": "quiet",
+      "part_records": 3,
+      "parts_accepted": 3,
+      "probes": 3
+     },
+     "package_equals_journal_snapshot": true,
+     "package_equals_observe_record": true,
+     "planned_reference": "quiet",
+     "reference": "quiet",
+     "reference_from_package": "quiet",
+     "side": "B",
+     "template": "B_completed"
+    }
+   }
+  }
+ ],
+ "decisions": 3,
+ "differences": [],
+ "evidence_kind": "проверка программ на одном компьютере через 127.0.0.1, не опыт",
+ "format": "reference-v38",
+ "planned": {
+  "A": "quiet",
+  "B_completed": "quiet",
+  "B_running": "active"
+ },
+ "rule": "active iff the task's prefix in the observe snapshot of the decision holds a probe and fewer than three accepted parts (distinct part numbers of its part records); otherwise quiet. A continuing A without a probe is quiet: a conditional role of the scenario (Codex message 78)"
+}
