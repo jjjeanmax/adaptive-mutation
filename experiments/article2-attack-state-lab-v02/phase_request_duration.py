@@ -101,6 +101,11 @@ class Durations:
             self._bound.pop(q.before,None)
             span = extend(prev,q.method,tick)
             self.last[item.after] = span
-            self._bound[item.after] = (self.base.rows[item.after],span)
+        # A later completion in this timestamp group may already have retired
+        # the intermediate key. Bind only the final live keys after the batch.
+        for item,_ in group:
+            sid = item.after
+            if sid in self.last:
+                self._bound[sid] = (self.base.rows[sid],self.last[sid])
         self._pending.clear()
         return True

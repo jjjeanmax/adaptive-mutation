@@ -55,6 +55,29 @@ class TimeTests(unittest.TestCase):
                                              for q in (a,b)),complete=True))
         self.assertEqual(len(model.last),2)
 
+    def test_two_rotations_in_one_tick(self):
+        model = new()
+        _,a = submit(model,2)
+        _,b = submit(model,2,'other','middle')
+        group = ((Completion(a,'middle',200),None),(Completion(b,'last',200),None))
+        self.assertTrue(model.finish(2,group,complete=True))
+        self.assertEqual(model.last,{'last':Interval('GET',2,2,2)})
+        self.assertEqual(set(model._bound),{'last'})
+        _,c = submit(model,3,'next','last')
+        self.assertTrue(finish(model,3,c,'last'))
+        self.assertEqual(model.last['last'].count,3)
+
+    def test_retirement_after_same_key_reply(self):
+        model = new()
+        _,a = submit(model,2)
+        _,b = submit(model,2,'other')
+        group = ((Completion(a,'s',200),None),(Completion(b,'last',200),None))
+        self.assertTrue(model.finish(2,group,complete=True))
+        self.assertEqual(model.last,{'last':Interval('GET',2,2,2)})
+        self.assertEqual(set(model._bound),{'last'})
+        _,c = submit(model,3,'next','last')
+        self.assertTrue(finish(model,3,c,'last'))
+
     def test_changed_history(self):
         for before in (False,True):
             model = new()
