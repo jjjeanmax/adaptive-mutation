@@ -78,6 +78,11 @@ def audit(data, u):
     # First reproduce and verify the exact original run, including input
     # completion, all masks, registration, bindings and available lifetimes.
     previous = base.audit({k:data[k] for k in base.FILES}, u)
+    return _application_counts(data, u, previous)
+
+
+def _application_counts(data, u, previous):
+    """Add the same deadlines to an already verified observation transcript."""
     masks, receipts, roster, spans = (original._rows(data[f]) for f in original.FILES)
     answers = {r['request']:r for r in original._join(masks,receipts)}
     registry = {r['request']:r for r in roster}

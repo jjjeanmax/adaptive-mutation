@@ -132,6 +132,11 @@ def expiry(row, proof, margin):
 
 
 def audit(data, u):
+    return _audit_transcript(data, u, transcript)
+
+
+def _audit_transcript(data, u, replay):
+    """Share the lifetime join. Each public profile selects its own fixed replay."""
     require(clock._ns(u))
     masks, receipts, roster, spans = (original._rows(data[f]) for f in original.FILES)
     answers = original._join(masks, receipts)
@@ -139,7 +144,7 @@ def audit(data, u):
     require(all(row['valid_until'] is None or clock._ns(row['valid_until']) for row in roster))
     registry = [{k:v for k,v in row.items() if k != 'valid_until'} for row in roster]
     at_intake = clock.score(answers, registry, spans, uncertainty_ns=u)
-    limits, groups = transcript(data['stream'], data['masks'], u, data['completion'])
+    limits, groups = replay(data['stream'], data['masks'], u, data['completion'])
     by_id = {r['request']:r for r in answers}
     adjustments = dict(unrecorded_lifetime=0, assignment_deadline_not_met=0, lifetime_limited=0,
                        assignment_boundary=0, missing_receipt=0, unavailable_lifetime=0)
