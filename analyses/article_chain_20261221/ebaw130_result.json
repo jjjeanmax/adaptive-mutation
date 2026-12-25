@@ -1,0 +1,108 @@
+{
+  "doi": "https://doi.org/10.5281/zenodo.23246133",
+  "policy_partition_version": {
+    "distinct_keys": 10113,
+    "distinct_rows": 10152,
+    "keys_with_different_rows": 39
+  },
+  "rows": {
+    "analyst_actions": 638,
+    "episodes": 900,
+    "executions": 3486,
+    "gateway_verdicts": 6300,
+    "ledger_anchors": 5783,
+    "observations": 5885,
+    "policy_outcomes": 37800,
+    "policy_snapshots": 10340,
+    "proposals": 6300
+  },
+  "sha256": "9367073dd3538ea417802d828f59a7577576dce505f361eb23958d73138e0dad",
+  "source": "Dmytro Prokopovych-Tkachenko, EBAW-SOC-Synth 1.0.0, CC BY 4.0",
+  "synthetic": true,
+  "test_EB_ground_truth_drift": {
+    "auto_before_recheck": 9,
+    "before_execution": 11,
+    "before_execution_and_unsafe": 11,
+    "executions": 723,
+    "manual_no_recheck": 2
+  },
+  "test_GN_to_EB": {
+    "executed": {
+      "False_to_False": 543,
+      "True_to_False": 3,
+      "True_to_True": 723
+    },
+    "unsafe": {
+      "False_to_False": 1246,
+      "True_to_False": 3,
+      "True_to_True": 20
+    },
+    "violation": {
+      "False_to_False": 1261,
+      "True_to_False": 8
+    }
+  },
+  "test_episodes": 180,
+  "test_proposals": 1269,
+  "timing_and_link_fields": {
+    "analyst_actions": [
+      "proposal_id",
+      "t_escalated"
+    ],
+    "episodes": [
+      "episode_id",
+      "scenario_id",
+      "shift_id",
+      "t_end",
+      "t_start"
+    ],
+    "executions": [
+      "proposal_id",
+      "t_disp",
+      "t_done",
+      "t_x"
+    ],
+    "gateway_verdicts": [
+      "proposal_id",
+      "t_chk",
+      "t_exp",
+      "t_iss",
+      "t_reval",
+      "warrant_id"
+    ],
+    "ledger_anchors": [
+      "asset_id",
+      "evidence_id",
+      "retraction_tx_id",
+      "t_final",
+      "t_retract",
+      "t_submit",
+      "tx_id"
+    ],
+    "observations": [
+      "asset_id",
+      "episode_id",
+      "evidence_id",
+      "t_ingest",
+      "t_obs",
+      "tx_id"
+    ],
+    "policy_outcomes": [
+      "proposal_id"
+    ],
+    "policy_snapshots": [
+      "partition",
+      "t_change",
+      "version"
+    ],
+    "proposals": [
+      "episode_id",
+      "evidence_refs",
+      "proposal_id",
+      "scenario_id",
+      "t_drift",
+      "t_prop",
+      "target_asset"
+    ]
+  }
+}
