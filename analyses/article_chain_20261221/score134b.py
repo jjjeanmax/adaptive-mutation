@@ -30,7 +30,7 @@ def join(folder, archive, mode):
 
 def score(folder, archive, mode, flags):
     data, last, pin, rules = join(folder, archive, mode)
-    doc = dict(archive=archive, mode=mode, sha256=pin, columns=rules)
+    doc = dict(archive=archive, mode=mode, sha256=pin, columns=list(rules))
     for key, pad in [('measured', 0), ('delay5', 5000000)]:
         compare = defaultdict(Counter)
         row = evaluate(data, last, archive, pad, rules=rules, compare=compare)
