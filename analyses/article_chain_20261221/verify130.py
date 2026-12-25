@@ -55,7 +55,7 @@ def views(row):
     return sorted(shape & FIELDS[row['mask']]), sorted(shape)
 
 
-def inspect(row, ref, slot):
+def inspect(row, ref, slot, *, local=False):
     check(type(row) is dict and set(row) == SEEN, 'observation schema')
     check(type(ref) is dict and set(ref) == TRUTH, 'reference schema')
     for item in (row, ref):
@@ -78,7 +78,8 @@ def inspect(row, ref, slot):
     check(ref['digest'] == ref['control_digest'] == digest(n, h, ref['receiver']), 'output tables')
     t = row['t']
     check(integers(t) and len(t) == 7 and 0 <= t[0] and t == sorted(t)
-          and type(row['exec_at']) is int and t[1] <= row['exec_at'] < t[2] == ref['start']
+          and type(row['exec_at']) is int and t[1] < t[2] == ref['start']
+          and (t[0] <= row['exec_at'] <= t[1] if local else t[1] <= row['exec_at'] < t[2])
           and t[3] < ref['end'], 'observation clock')
     check(0 <= ref['control_start'] < ref['control_end'], 'control clock')
     if ref['first']:
@@ -90,7 +91,7 @@ def inspect(row, ref, slot):
     return 0 if ref['owner'] == ref['receiver'] else h
 
 
-def audit(folder):
+def audit(folder, *, inspect_record=inspect):
     sessions, calls, versions = set(), set(), set()
     balance, counts, totals = Counter(), Counter(), Counter()
     stamps = [sha256(), sha256()]
@@ -103,7 +104,7 @@ def audit(folder):
                 seen, truth = map(parse, pair)
                 labels = []
                 for row, ref, slot in zip(seen, truth, SLOTS, strict=True):
-                    q = inspect(row, ref, slot)
+                    q = inspect_record(row, ref, slot)
                     labels.append(q)
                     call, version = row['key'][3], row['version']
                     check(call not in calls and version not in versions, 'reused call or version')
