@@ -39,7 +39,7 @@ def capture(root):
     sealed = forecasts()
     a.c.p.p.provenance(root)
     binary = Path(environ['LAB02_LOCAL_PROBE']).resolve(strict=True)
-    check(all(digest(binary.parent/k)==v for k,v in a.SOURCES.items()))
+    check(all(sha256((binary.parent/k).read_bytes()).hexdigest()==v for k,v in a.SOURCES.items()))
     batches, send_return, issued_hash = {}, {}, {}
     rng, first, gen, epoch = Random(SEED), 5, 4, 0
     with a.pair(binary) as (pipe, writer):
@@ -85,7 +85,7 @@ def capture(root):
                     check(issued_hash[key]==[sha256(bytes(expected[j])).hexdigest() for j in (1,2)])
             print('recorded', i+1, flush=True)
     check(epoch==len(batches)==72 and first==5+6088*24 and gen==4+5120*24)
-    check(digest(binary)==a.LIBRARY and sources==pins())
+    check(sha256(binary.read_bytes()).hexdigest()==a.LIBRARY and sources==pins())
     return dict(seed=SEED, python=sys.version_info[:3], sqlite=a.SOURCES, dll=a.LIBRARY,
                 batches=batches, send_return=send_return, issued_hash=issued_hash, names=NAMES,
                 pins=sources, forecasts=PIN)
