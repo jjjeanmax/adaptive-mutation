@@ -5,7 +5,6 @@ from decimal import Decimal
 from pathlib import Path
 import sys
 import capture152r as a
-import phase_archive82 as earlier
 from capture152r import ref, HERE, check, digest, save
 from prepare135 import read
 
@@ -54,6 +53,7 @@ def count(c,mask,phase):
 
 
 def score(root):
+    import phase_archive82 as earlier
     check(digest(HERE/'sealed152r.json')==PIN)
     sealed = read(a.STEM)
     check(sealed['pins']==a.pins() and len(sealed['cases'])==72*8)
