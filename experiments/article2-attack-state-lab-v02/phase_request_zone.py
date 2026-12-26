@@ -109,11 +109,11 @@ def qualify(mask,work=None,opened=None,cut=None,rows=(),*,complete=False):
     if type(a) is Other:
         if a.field not in ('items','access'):
             return conflict
-        return Answer(mask,ALL if mask&CROSS else mask,'other','conflict' if mask&CROSS else 'observed')
+        return Answer(mask,ALL if mask&CROSS else mask,'other','conflict' if mask==CROSS else 'observed')
     if u.external or v.external:
         return Answer(mask,ALL,'unknown','outside')
     if u.zone==v.zone:
-        return Answer(mask,ALL if mask&CROSS else mask,'local','conflict' if mask&CROSS else 'observed')
+        return Answer(mask,ALL if mask&CROSS else mask,'local','conflict' if mask==CROSS else 'observed')
     if not mask&CROSS:
         return Answer(mask,ALL,'across','conflict')
     # This API describes a single channel, not other concurrent activities.
