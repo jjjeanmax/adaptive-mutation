@@ -30,13 +30,13 @@ def decode(order, arms, back, expected, rng):
     return first[1], second[1], decoded
 
 
-def verified():
-    check(digest(HERE/'times179.json') == TIME)
-    doc, forecasts = c.read('times179'), run.forecasts()
-    check(doc['forecasts'] == PIN and doc['pins'] == run.pins() and doc['seed'] == SEED)
+def verified(capture=run, filename="times179", seal=TIME):
+    check(digest(HERE/(filename+'.json')) == seal)
+    doc, forecasts = c.read(filename), capture.forecasts()
+    check(doc['forecasts'] == PIN and doc['pins'] == capture.pins() and doc['seed'] == capture.SEED)
     check(tuple(doc['arms']) == ARMS and doc['sqlite'] == a.SOURCES
           and tuple(doc['names']) == PROJECT and doc['dll'] == run.worker.LIBRARY)
-    rng, groups, count = Random(SEED), 0, 0
+    rng, groups, count = Random(capture.SEED), 0, 0
     for i in range(12):
         for mode in c.MODES:
             n, expected = run.expected(forecasts, i, mode)
@@ -58,7 +58,7 @@ def verified():
     check(groups == 30720 and count == 146112 and not doc['batches'] and not doc['issued_hash'])
 
 
-def report(root):
+def report(root, capture=run, filename="times179", seal=TIME):
     check(digest(HERE/'score179.json') == QUALITY)
     audit = c.read('score179')
     check(audit['seal'] == PIN)
@@ -67,7 +67,7 @@ def report(root):
     scores, joint, changes, runs, windows, gaps = (defaultdict(Counter) for _ in range(6))
     times = defaultdict(list)
     last = -1
-    for i, tag, lost, expected, tape in verified():
+    for i, tag, lost, expected, tape in verified(capture, filename, seal):
         if i != last:
             check(i == last+1)
             last, rec = i, next(records)
@@ -136,7 +136,7 @@ def report(root):
                 criteria[path] = dict(thresholds=[absolute(group) for group in cells],
                                       delta=delta, pair=pair, harm=harm,
                                       relative=min(delta)>0 and pair>0 and max(harm.values())<=0)
-    return dict(time=TIME, quality=QUALITY, n=146112, scores=scores, joint=joint,
+    return dict(time=seal, quality=QUALITY, n=146112, scores=scores, joint=joint,
                 per_run=runs, changes=changes, gaps=gaps, windows=windows,
                 ns={k:summary(v) for k,v in times.items()}, criteria=criteria,
                 corporate_validation=None)
