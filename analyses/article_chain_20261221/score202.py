@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import sys
 import predict202 as p
-from predict202 import b, known, check, digest, HERE, c, archives, save, MODES, TRIALS, NAMES
+from predict202 import b, check, digest, HERE, c, archives, save, MODES, TRIALS, NAMES
 import score201c as probe
 from phase_request_read_history import LIMIT, widen
 
@@ -42,17 +42,17 @@ def timing():
     return totals
 
 
-def ordinary(data):
+def ordinary(data, names=NAMES, trials=TRIALS):
     src = c.read('live201')['records']
     counts = defaultdict(Counter)
-    check(set(data)==set(TRIALS) and len(src)==128)
+    check(set(data)==set(trials) and len(src)==128)
     for trial,logs in data.items():
         new = trial.endswith('_new')
         for seq,obs,original in zip(src,logs,data['original'],strict=True):
             check(len(obs)==len(seq)==4)
             if new:
                 check(obs==original)
-            for k,name in enumerate(NAMES):
+            for k,name in enumerate(names):
                 errors = False
                 cell = counts[f'{trial}/{name}']
                 for j,((_,_,_,run),(mask,flag)) in enumerate(zip(seq,obs,strict=True)):
@@ -69,7 +69,7 @@ def ordinary(data):
     return counts
 
 
-def measure(folder,root,records):
+def measure(folder,root,records, names=NAMES):
     before = c.read('score200b')
     totals = defaultdict(lambda:defaultdict(Counter))
     for part,key,rec,raw,modes in p.archives_with_forecasts(folder,root):
@@ -89,7 +89,7 @@ def measure(folder,root,records):
             check(fields==raw)
         check(len(labels)==n)
         for mode,base in modes.items():
-            for k,name in enumerate(NAMES):
+            for k,name in enumerate(names):
                 cell = totals[f'{part}/{mode}/{name}']
                 decisions = list(base)
                 for j,flag in marks.items():
@@ -129,24 +129,24 @@ def measure(folder,root,records):
     return totals
 
 
-def score(folder,root):
-    check(digest(HERE/'sealed202.json')==SEAL)
-    fixed = c.read('sealed202')
-    check(fixed['pins']==p.pins() and fixed['names']==list(NAMES))
-    out = ordinary(fixed['ordinary'])
+def evaluate(folder,root, *, spec=p, stem='sealed202', seal=SEAL):
+    check(digest(HERE/(stem+'.json'))==seal)
+    fixed = c.read(stem)
+    check(fixed['pins']==spec.pins() and fixed['names']==list(spec.NAMES))
+    out = ordinary(fixed['ordinary'], spec.NAMES, spec.TRIALS)
     deadline = timing()
-    totals = measure(folder,root,fixed['records'])
+    totals = measure(folder,root,fixed['records'], spec.NAMES)
     gates = {}
-    for name in NAMES:
-        no_errors = all(out[f'{trial}/{name}']['excluded']==0 for trial in TRIALS)
+    for name in spec.NAMES:
+        no_errors = all(out[f'{trial}/{name}']['excluded']==0 for trial in spec.TRIALS)
         by_phase = all(all(v['gates']) for key,v in totals.items() if key.endswith('/'+name))
         retained = all(totals[f'r08b/{mode}/{name}']['first_q1']['correct']>=
                        totals[f'r08b/{mode}/base']['first_q1']['correct'] for mode in MODES)
         gates[name] = dict(no_errors=no_errors,retained=retained,by_phase=by_phase,
                            before_external=no_errors and retained and by_phase)
-    return dict(seal=SEAL, timing201c=deadline, ordinary=out, archives=totals, conditions=gates,
+    return dict(seal=seal, timing201c=deadline, ordinary=out, archives=totals, conditions=gates,
                 external_incidents=None, live_delivery=None)
 
 
 if __name__ == '__main__':
-    save('score202',score(*map(Path,sys.argv[1:3])),sys.argv[3:])
+    save('score202',evaluate(*map(Path,sys.argv[1:3])),sys.argv[3:])
