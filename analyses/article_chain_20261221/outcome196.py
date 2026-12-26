@@ -43,7 +43,10 @@ def summary(raw):
         elif action=='test_end' and suite:
             token = event['test']
             start = opened.pop(token,None)
-            if start is None or not event.get('status') or event['status']=='SKIP':
+            if event.get('status')=='SKIP':
+                seen += 1
+                continue
+            if start is None or not event.get('status'):
                 continue
             check(began<=start<=event['time'])
             if suite=='web-platform-test' and token.startswith('/'):
@@ -54,8 +57,6 @@ def summary(raw):
                 kind = None
             return dict(family=kind,suite_start=began,test_start=start,test_end=event['time'],
                         prefix_length=size,prefix_sha256=pin.hexdigest(),skipped_before=seen)
-        if action=='test_end' and event.get('status')=='SKIP':
-            seen += 1
     return dict(family=None)
 
 

@@ -140,8 +140,8 @@ def report():
     for g,v in data.items():
         check(new[g]['scope_only']=={k:None if not s['extract'] else
               'reftest' if s['extract']['whole'] else 'web-platform' for k,s in v['extra'].items()})
-    a = locked('outcome196','8b524a5326cd3595a113b2379b656ca81e584215377aed4cfba77aa615eba2d2')
-    b = locked('outcome196d','3e865431ae1e9fbbfb1f5191458c03fdae6cf19f8f6f60bda333e53c118ae79d')
+    a = locked('outcome196','42ac8b0cece2140f5f6574dc0375591a27fcfa76be06b194ae844f73d3fd2176')
+    b = locked('outcome196d','a05a732803fa1aa7023988df3942a0066611d17c5e9a527487b80ebcd81ae95e')
     return dict(first=evaluate(old,data,locked('dispatch196',PLANS),original,a['rows']),
                 transfer=evaluate(rows,data,plans,new,b['rows']))
 
