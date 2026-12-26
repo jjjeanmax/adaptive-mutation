@@ -4,6 +4,7 @@ import json
 import unittest
 
 import observe195
+import observe195b
 from test_hint194 import example
 from test_review186 import rows
 
@@ -40,6 +41,17 @@ class Stream(unittest.TestCase):
         self.assertFalse(any(last['changes'].values()))
         self.assertEqual(last['mask'], last['candidate'])
         self.assertEqual(last['candidate'], 63)
+
+    def test_gap_profile_preserves_all_parent_masks(self):
+        data = example()
+        original = replay(data)
+        data[4]['gap'] = True
+        result = replay(data, observe195b)
+        self.assertEqual([x['mask'] for x in result], [x['mask'] for x in original])
+        self.assertEqual(set(result[0]['changes']), set(observe195b.NAMES))
+        data[4]['gap'] = 1
+        with self.assertRaises(ValueError):
+            replay(data, observe195b)
 
     def test_reject_reference_input(self):
         data = example()
