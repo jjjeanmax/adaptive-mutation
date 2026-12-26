@@ -23,6 +23,10 @@ HEADER = Struct('<6Q')
 RECORD = Struct('<13Q')
 
 
+def binary_digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
 def pins():
     paths = (Path(__file__),HERE/'PLAN185.md',HERE/'capture184t.py',
              *(c.model.LAB/n for n in ('phase_request_local_catalog.c',
@@ -102,9 +106,9 @@ def capture(root):
     a.c.p.p.provenance(root)
     binary=Path(native.__file__)
     sqlite=binary.parent.parent/'native164'
-    check(digest(binary)==LIBRARY and digest(sqlite/'sqlite164.o')==OBJECT)
-    check(all(digest(sqlite/k)==v for k,v in a.SOURCES.items()))
-    check(digest(Path(prior.__file__))==previous.worker.prev.NATIVE)
+    check(binary_digest(binary)==LIBRARY and binary_digest(sqlite/'sqlite164.o')==OBJECT)
+    check(all(binary_digest(sqlite/k)==v for k,v in a.SOURCES.items()))
+    check(binary_digest(Path(prior.__file__))==previous.worker.prev.NATIVE)
     rng,first,gen=Random(SEED),5,4
     batches={}
     native.start()
@@ -146,7 +150,7 @@ def capture(root):
     finally:
         native.stop()
     check(len(batches)==72 and first==5+6088*30 and gen==4+5120*30)
-    check(digest(binary)==LIBRARY and pins()==manifest)
+    check(binary_digest(binary)==LIBRARY and pins()==manifest)
     return dict(seed=SEED,python=sys.version_info[:3],sqlite=a.SOURCES,dll=LIBRARY,
                 object=OBJECT,batches=batches,names=NAMES,pins=manifest,forecasts=SEAL)
 
