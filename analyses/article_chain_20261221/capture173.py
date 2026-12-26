@@ -45,7 +45,7 @@ def predict(raw,i,earlier,*,main):
         check(len(base)==len(visible)==len(restored)==len(raw))
         # For other archives reuse sealed results with an independent causal
         # reconstruction from visible stamps, multiplicities and past links.
-        projected = project(groups,lost,(base,None,visible,restored))
+        projected = project(groups,lost,(base,base,visible,restored))
         tape = [Forecast(*v[:3]) for v in projected]
         if main:
             check(tape==replay(groups,lost))
