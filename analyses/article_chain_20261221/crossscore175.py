@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import sys
 import crosscapture175 as k
-from crosscapture175 import read,save,digest,HERE,c,check,NAMES
+from crosscapture175 import read,save,digest,HERE,c,check
 from score168 import tally,chronology,reference,timing,matching,external
 
 SEAL = 'd2426eeff908a443afbab00dc169a8b0c31e81d6da4d6ef295c7650a574ede47'
@@ -40,10 +40,11 @@ def transitions(table,chunks,refs,lost,values):
                 cell[name+'_disagree'] += int(len(set(same))>1)
 
 
-def report(folder,root):
-    check(digest(HERE/'crosssealed175.json')==SEAL)
-    doc = read('crosssealed175')
-    check(doc['pins']==k.pins() and tuple(doc['names'])==NAMES and doc['parent']==k.fit.PIN)
+def report(folder,root,*,runner=k,stem='crosssealed175',seal=SEAL,parent=k.fit.PIN,on_run=None):
+    methods = runner.NAMES
+    check(digest(HERE/(stem+'.json'))==seal)
+    doc = read(stem)
+    check(doc['pins']==runner.pins() and tuple(doc['names'])==methods and doc['parent']==parent)
     chronology.provenance(root)
     scores,pairs,onset = (defaultdict(lambda:defaultdict(Counter)) for _ in range(3))
     runs,missing,unbound = {},Counter(),Counter()
@@ -67,7 +68,7 @@ def report(folder,root):
                 lost = {j for j,v in enumerate(c.r.losses(len(labels),mode,i)) if v}
                 check(len(lost)==n)
                 missing[part+'/'+mode] += n
-                variants = dict(zip(NAMES,c.recover(trace,3),strict=True))
+                variants = dict(zip(methods,c.recover(trace,len(methods)),strict=True))
                 base = variants['base']
                 for method,values in variants.items():
                     tag = mode+'/'+method
@@ -91,19 +92,23 @@ def report(folder,root):
                 if part=='r08b':
                     for factor,den,key in ((1,2,'half'),(2,1,'double')):
                         altered = [(t*factor//den,block) for t,block in groups]
-                        values = list(k.stream(altered,lost,k.configured()))
+                        values = list(runner.stream(altered,lost,runner.configured()))
                         old = [v.base for v in values]
-                        for method in ('base','chosen'):
+                        for method in methods:
+                            if method=='structural':
+                                continue
                             outcome(labels,[getattr(v,method) for v in values],old,
                                     scores[key+'/'+mode+'/'+method])
+            if on_run and part=='r08b':
+                on_run(doc['shifts'],i,labels,matched)
         print(part,i+1,flush=True)
-    check(not doc['entries'])
+    check(not doc['entries'] and not doc.get('shifts'))
     controls = {mode:external({name:[entry[mode][1:] for entry in tasks]
-                                 for name,tasks in doc['external'].items()},NAMES)
+                                 for name,tasks in doc['external'].items()},methods)
                 for mode in c.MODES}
     passed = {}
     for mode in c.MODES:
-        for method in NAMES:
+        for method in methods:
             key = mode+'/'+method
             stats = scores['r08b/'+key]
             check(stats['all']['total']==6088 and pairs[key]['all']['n']==328)
@@ -114,7 +119,7 @@ def report(folder,root):
                   all(not scores[part+'/'+key]['all']['introduced'] and
                       not scores[part+'/'+key]['all']['loss'] for part in ('r08b','test','r06')))
             passed[key] = dict(by_phase_before_time=limits,relative=ok)
-    return dict(seal=SEAL,cutoff=k.configured(),scores=scores,pairs=pairs,first=onset,
+    return dict(seal=seal,cutoff=runner.configured(),scores=scores,pairs=pairs,first=onset,
                 controls=controls,runs=runs,missing=missing,unbound=unbound,
                 passed=passed,corporate_validation=None,receipt_times=None)
 
