@@ -37,7 +37,7 @@ def delta(start, end, amount):
     return 1 if diff[0] else 2
 
 
-def applied(j,arm,ref,row,last):
+def applied(j,arm,ref,row,last,verify):
     length,once,side,flip,case,r = ref
     a,b,k,values,ret,commit,pre,opened,mask,state,final,used,amt,tmp,done,after = row
     n = 16 if length else 1
@@ -61,7 +61,7 @@ def applied(j,arm,ref,row,last):
             check(stamp==expected and type(stamp[2]) is bool)
             check(commit<=observed<=arrived<=cut)
         check(commit<=cut<=issued<=opened<=final[0]<=final[2]<=used)
-        check(replay(row)==(preview,final[1]))
+        check(verify(row)==(preview,final[1]))
     else:
         check(pre is None and final is None)
     if case=='replace':
@@ -76,7 +76,7 @@ def applied(j,arm,ref,row,last):
     return actual
 
 
-def audit(refs,pairs,horizon):
+def audit(refs,pairs,horizon,*,verify=replay,raw_pin=PIN):
     check(len(refs)==len(pairs)==768)
     combinations = product(range(2),range(2),range(2),range(2),
                            ('ok','undo_a','replace','lost','foreign','undo_b'),range(8))
@@ -92,7 +92,7 @@ def audit(refs,pairs,horizon):
         check(len(pair)==2)
         places = []
         for arm in (r%2,1-r%2):
-            places.append(applied(j,arm,ref,pair[arm],last))
+            places.append(applied(j,arm,ref,pair[arm],last,verify))
             last = pair[arm][14]
         check(places[0]==places[1])
         true = places[0]
@@ -146,7 +146,7 @@ def audit(refs,pairs,horizon):
             if not once:
                 for mistake in ('report','both'):
                     f = flips[mistake]
-                    x,y = replay(row,mistake)
+                    x,y = verify(row,mistake)
                     f['n'] += 1
                     f['preview_exclusions'] += not (x[0]&true)
                     f['exclusions'] += not (y[0]&true)
@@ -165,7 +165,7 @@ def audit(refs,pairs,horizon):
         metrics['long_free_ok']['final_unique'] or any(metrics[k]['final_unique']
         for k in ('undo_a','lost','foreign','replace')))
     arrivals = [n for k,values in times.items() if k.endswith('_preliminary') for n in values]
-    return dict(raw=PIN,horizon=HORIZON,counts=metrics, fault_replay=flips,
+    return dict(raw=raw_pin,horizon=HORIZON,counts=metrics, fault_replay=flips,
                 ceiling=bounds,criteria=gates,diagnostic_passed=all(gates.values()),
                 hypothetical_lag_comparison=dict(n=len(arrivals),below=sum(
                     d*horizon['ticks_per_ns']<horizon['before_B']['lag_strictly_below']
