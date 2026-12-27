@@ -220,3 +220,13 @@ class AliasTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 h.issue(4, (get('n', 'a', 2),), (), notice=notice)
             self.assertTrue(h.broken)
+
+
+class NoticeOrderTest(unittest.TestCase):
+    def test_next_event_cannot_predate_notice_application(self):
+        for at in (80, 99, 100, 101):
+            tracker = Delimited()
+            self.assertTrue(tracker.notice(100, 50, 90))
+            self.assertEqual(bool(tracker.begin(at, 'GET', 1, 1)), at >= 100)
+            if at < 100:
+                self.assertEqual(tracker.reason, 'order')

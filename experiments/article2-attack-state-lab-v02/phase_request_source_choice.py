@@ -9,7 +9,7 @@ from phase_request_relative_span import update, extend
 from phase_request_handler_history import FORWARD
 from phase_request_two_lines import GAP
 from phase_request_origin import Origins
-from phase_request_task_intake import valid_job
+from phase_request_task_intake import valid_job, key, operation
 
 
 def join(pair, other):
@@ -85,7 +85,9 @@ class BranchHistory(GroupHistory):
         if (type(calls) is not tuple or not calls or len(calls)!=len(self.pending)):
             self._stop()
         for q,r in zip(calls,self.pending,strict=True):
-            if type(q) is not Call or q.token!=r.token or q[2:]!=r[2:]:
+            if (type(q) is not Call or not key(q.token) or not key(q.before)
+                    or not operation(q.method,q.service,q.kind)
+                    or q.token!=r.token or q[2:]!=r[2:]):
                 self._stop()
             if q.before!=r.before and (len(calls)!=1 or q.before not in self.live
                                        or r.before not in self.live):

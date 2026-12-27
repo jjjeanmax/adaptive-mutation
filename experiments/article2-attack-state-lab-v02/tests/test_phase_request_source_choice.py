@@ -172,3 +172,12 @@ class BranchHistoryTest(unittest.TestCase):
                               (Result('ask', 'b', 200, False),
                                Result('neighbor', 'a', 200, False)))
         self.assertTrue(history.broken)
+
+    def test_strict_call_types_on_reconcile(self):
+        for q in (call()._replace(kind=1.0), call()._replace(service=True),
+                  call()._replace(before=[])):
+            history = seeded()
+            history.evaluate(20, (call(),), PROOF)
+            with self.assertRaises(ValueError):
+                history.reconcile((q,), (Result('ask', 'a', 200, False),))
+            self.assertTrue(history.broken)

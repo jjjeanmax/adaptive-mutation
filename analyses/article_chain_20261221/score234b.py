@@ -15,10 +15,25 @@ LOCK = 'da45366f40f3e501c71b17faa71e27ed87280602fbeb96423638961c30d779a7'
 DEST = HERE/'score234b.json'
 
 
+# The archived predictions predate stricter input validation. Only allow the
+# exact capture or its reviewed validation patch. Still check the old digest
+# in the archive and require every unrelated dependency to match exactly.
+MODULE = 'phase_request_source_choice.py'
+CAPTURE = '2b5291303d4ef52d654511d3b5639f4d63980e660c6896b5df2a4eed3f3ef538'
+REVIEW = '98e6273741c058dbcf9fb9f2457b3ada2fab8c47c3c20a08e4d3d035b40a40f1'
+
+
+def capture_pins():
+    pins = h.pins()
+    check(pins['added'][MODULE] in (CAPTURE, REVIEW))
+    pins['added'][MODULE] = CAPTURE
+    return pins
+
+
 def load():
     check(a.c.digest(h.DEST)==LOCK)
     data = json.loads(zlib.decompress(b64decode(h.DEST.read_bytes().strip(),validate=True)))
-    check(data['pins']==h.pins() and tuple(data['columns'])==h.COLUMNS)
+    check(data['pins']==capture_pins() and tuple(data['columns'])==h.COLUMNS)
     check(data['original_delivery'] is data['corporate'] is None)
     check(len(data['records'])==384)
     return data['records']

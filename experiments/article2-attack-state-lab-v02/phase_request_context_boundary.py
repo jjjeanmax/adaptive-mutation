@@ -42,6 +42,9 @@ class Delimited(OrderHistory):
                 not all(type(v) is int for v in (at,ended,received))
                 or not 0<=ended<=received<at or at<=self.last):
             return self.stop('notice')
+        # The notice is applied just before the event at this integer tick.
+        # The next event may have that tick but may never predate it.
+        self.last = at-1
         self.completed = ended
         self.states = {tuple(truncate(line,ended) for line in state) for state in self.states}
         return True
