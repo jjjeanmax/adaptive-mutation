@@ -71,7 +71,7 @@ def concurrent(run, split, design, reverse, size, clocks, counts):
         for row, (j, entry) in zip(rows, group, strict=True):
             check(tuple(row[:5]) == entry and j == len(flat))
             flat.append((row[15], row[:14]))
-    check(sorted([k, *pair, v] for (k, pair), v in bins.items()) == ledger)
+    check(sorted([*key, v] for key, v in bins.items()) == ledger)
     return flat
 
 
