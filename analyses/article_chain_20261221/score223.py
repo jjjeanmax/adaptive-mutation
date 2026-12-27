@@ -112,7 +112,14 @@ def archive(root,d):
     return cells,labels,stats
 
 
-def pair_grade(cells,key,qs,estimates,gate=True,common=True,budget=True,control=True):
+def pair_grade(cells,key,qs,estimates,gate=None,common=None,budget=None,control=None):
+    timing = gate,common,budget,control
+    check(all(x is None for x in timing) or all(type(x) is bool for x in timing))
+    def increment(cell,ok):
+        cell.update(n=1,correct=int(ok))
+        if gate is not None:
+            cell.update(timely=int(ok and gate),common=int(ok and common),
+                        budget=int(ok and common and budget),control=int(ok and control))
     for k,cut in enumerate(frozen.CUTS):
         sub = key+'/'+cut+'/'
         ok = True
@@ -121,13 +128,12 @@ def pair_grade(cells,key,qs,estimates,gate=True,common=True,budget=True,control=
             success = mask==1<<phase
             ok = ok and success
             for tag in ('all',f'q{phase}'):
-                cells[sub+tag].update(n=1,correct=int(success),timely=int(success and gate),
-                    common=int(success and common),budget=int(success and common and budget),
-                    control=int(success and control),excluded=int(not mask&(1<<phase)),
-                    ambiguous=int(mask.bit_count()!=1))
+                cell = cells[sub+tag]
+                increment(cell,success)
+                cell.update(excluded=int(not mask&(1<<phase)),ambiguous=int(mask.bit_count()!=1))
         for tag in ('pairs',f'pairs_q{max(qs)}'):
-            cells[sub+tag].update(n=1,correct=int(ok),timely=int(ok and gate),
-                common=int(ok and common),budget=int(ok and common and budget),control=int(ok and control))
+            increment(cells[sub+tag],ok)
+
 
 def timed(d,labels):
     cells = defaultdict(Counter)

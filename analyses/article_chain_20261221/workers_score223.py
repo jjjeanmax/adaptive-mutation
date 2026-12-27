@@ -75,7 +75,8 @@ def audit(root):
                 timely = got and issue<=receipt<=choice<use<end and use<GAP
                 cells[mode+'/clock'].update(n=1,delivered=int(receipt<GAP),
                     issued=int(issue<GAP),available=int(got),timely=int(timely),
-                    ready_before_issue=int(ready<issue),late_issue=int(issue>=poll),
+                    ready_before_issue=int(ready<issue),issue_at_or_after_poll_start=int(issue>=poll),
+                    consumed_during_poll=int(issue>=poll and got),missed=int(not got),
                     late_read=int(not got and issue<poll),ties=int(choice==use or use==end),
                     other_process=int(ch!=actor))
                 for k,cut in enumerate(t.frozen.CUTS):
