@@ -1,0 +1,1411 @@
+{
+  "cases": {
+    "BP": 346286,
+    "FP": 213150,
+    "TP": 145163,
+    "unknown": 18949
+  },
+  "composition": {
+    "mixed": 1054,
+    "mixed_orgs": 148,
+    "omitted": 1,
+    "ordered": {
+      "BP_BP": 44748,
+      "BP_FP": 922,
+      "BP_TP": 549,
+      "BP_unknown": 2,
+      "FP_BP": 898,
+      "FP_FP": 44096,
+      "FP_TP": 360,
+      "TP_BP": 505,
+      "TP_FP": 423,
+      "TP_TP": 28460,
+      "unknown_unknown": 1115
+    },
+    "peak": 287,
+    "remaining": 767
+  },
+  "independently_labeled_task_intervals": null,
+  "lag": {
+    "1": {
+      "changes": {
+        "BP": {
+          "added_errors": 24,
+          "changed": 2328,
+          "gained": 1467,
+          "lost": 794,
+          "opposite_first_recent": 0,
+          "opposite_local_recent": 0,
+          "removed_errors": 43
+        },
+        "TP": {
+          "added_errors": 51,
+          "changed": 1624,
+          "gained": 773,
+          "lost": 789,
+          "opposite_first_recent": 0,
+          "opposite_local_recent": 0,
+          "removed_errors": 11
+        }
+      },
+      "checks": {
+        "BP_exclusions": true,
+        "BP_retained": true,
+        "TP_exclusions": false,
+        "TP_retained": false,
+        "all_better_than_first": false,
+        "all_correct": false,
+        "all_reverse": true,
+        "better_than_first_brier": true,
+        "brier": false,
+        "ece": false,
+        "macro_brier": true,
+        "without_leader_better_than_first": false,
+        "without_leader_correct": false,
+        "without_leader_reverse": true
+      },
+      "methods": {
+        "first": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 3828,
+                "n": 240263,
+                "sum_prob": 316.42776658389624
+              },
+              {
+                "actual": 1722,
+                "n": 6641,
+                "sum_prob": 948.6675402974795
+              },
+              {
+                "actual": 1877,
+                "n": 6212,
+                "sum_prob": 1551.5472141901798
+              },
+              {
+                "actual": 4058,
+                "n": 10331,
+                "sum_prob": 3596.5686914880207
+              },
+              {
+                "actual": 2332,
+                "n": 8813,
+                "sum_prob": 3690.1082687992675
+              },
+              {
+                "actual": 22706,
+                "n": 102388,
+                "sum_prob": 51291.43252028227
+              },
+              {
+                "actual": 5635,
+                "n": 8995,
+                "sum_prob": 5853.810275588463
+              },
+              {
+                "actual": 2132,
+                "n": 2913,
+                "sum_prob": 2161.86328123404
+              },
+              {
+                "actual": 4006,
+                "n": 5399,
+                "sum_prob": 4477.145766791299
+              },
+              {
+                "actual": 96867,
+                "n": 99494,
+                "sum_prob": 99244.55459261026
+              }
+            ],
+            "brier": 0.0870360383469933,
+            "ece": 0.07755169609205845,
+            "forced_correct": 389789,
+            "macro_brier": 0.1662945745758343,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 228181,
+                "TP": 1657,
+                "n": 346286,
+                "uncertain": 116448
+              },
+              "FP": {
+                "BP": 11646,
+                "TP": 46836,
+                "n": 213150,
+                "uncertain": 154668
+              },
+              "TP": {
+                "BP": 1437,
+                "TP": 94198,
+                "n": 145163,
+                "uncertain": 49528
+              },
+              "unknown": {
+                "BP": 24,
+                "TP": 1,
+                "n": 18949,
+                "uncertain": 18924
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 145506,
+                "TP": 420,
+                "n": 346286,
+                "uncertain": 200360
+              },
+              "FP": {
+                "BP": 3253,
+                "TP": 24652,
+                "n": 213150,
+                "uncertain": 185245
+              },
+              "TP": {
+                "BP": 202,
+                "TP": 58754,
+                "n": 145163,
+                "uncertain": 86207
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        },
+        "local": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 3807,
+                "n": 240450,
+                "sum_prob": 383.6298397126791
+              },
+              {
+                "actual": 2248,
+                "n": 10639,
+                "sum_prob": 1608.7774862812123
+              },
+              {
+                "actual": 1982,
+                "n": 6373,
+                "sum_prob": 1601.8377403971517
+              },
+              {
+                "actual": 4041,
+                "n": 10435,
+                "sum_prob": 3630.078600660587
+              },
+              {
+                "actual": 1714,
+                "n": 4302,
+                "sum_prob": 1886.9886277294663
+              },
+              {
+                "actual": 23449,
+                "n": 103787,
+                "sum_prob": 52096.272725656934
+              },
+              {
+                "actual": 4844,
+                "n": 7715,
+                "sum_prob": 5104.990396754694
+              },
+              {
+                "actual": 2909,
+                "n": 4375,
+                "sum_prob": 3247.963704140864
+              },
+              {
+                "actual": 4181,
+                "n": 4963,
+                "sum_prob": 4202.17825806986
+              },
+              {
+                "actual": 95988,
+                "n": 98410,
+                "sum_prob": 98149.55376851623
+              }
+            ],
+            "brier": 0.0860581864999571,
+            "ece": 0.07418190659420697,
+            "forced_correct": 389778,
+            "macro_brier": 0.16619206217973628,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 227569,
+                "TP": 1397,
+                "n": 346286,
+                "uncertain": 117320
+              },
+              "FP": {
+                "BP": 11631,
+                "TP": 46812,
+                "n": 213150,
+                "uncertain": 154707
+              },
+              "TP": {
+                "BP": 1406,
+                "TP": 92795,
+                "n": 145163,
+                "uncertain": 50962
+              },
+              "unknown": {
+                "BP": 24,
+                "TP": 1,
+                "n": 18949,
+                "uncertain": 18924
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 145419,
+                "TP": 268,
+                "n": 346286,
+                "uncertain": 200599
+              },
+              "FP": {
+                "BP": 3279,
+                "TP": 24632,
+                "n": 213150,
+                "uncertain": 185239
+              },
+              "TP": {
+                "BP": 174,
+                "TP": 58485,
+                "n": 145163,
+                "uncertain": 86504
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        },
+        "recent": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 3966,
+                "n": 242115,
+                "sum_prob": 379.25276658389623
+              },
+              {
+                "actual": 1989,
+                "n": 8526,
+                "sum_prob": 1187.0675402974796
+              },
+              {
+                "actual": 2047,
+                "n": 6650,
+                "sum_prob": 1624.7472141901796
+              },
+              {
+                "actual": 4115,
+                "n": 10399,
+                "sum_prob": 3602.718691488021
+              },
+              {
+                "actual": 2296,
+                "n": 5384,
+                "sum_prob": 2349.5582687992674
+              },
+              {
+                "actual": 23583,
+                "n": 103880,
+                "sum_prob": 52073.05752028227
+              },
+              {
+                "actual": 2670,
+                "n": 4542,
+                "sum_prob": 2920.1602755884633
+              },
+              {
+                "actual": 3487,
+                "n": 5187,
+                "sum_prob": 3819.1382812340403
+              },
+              {
+                "actual": 3850,
+                "n": 5034,
+                "sum_prob": 4204.145766791299
+              },
+              {
+                "actual": 97160,
+                "n": 99732,
+                "sum_prob": 99392.55459261026
+              }
+            ],
+            "brier": 0.08637683337353727,
+            "ece": 0.07536047177376703,
+            "forced_correct": 389411,
+            "macro_brier": 0.16618104449672516,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 229890,
+                "TP": 1425,
+                "n": 346286,
+                "uncertain": 114971
+              },
+              "FP": {
+                "BP": 12091,
+                "TP": 46821,
+                "n": 213150,
+                "uncertain": 154238
+              },
+              "TP": {
+                "BP": 1575,
+                "TP": 93562,
+                "n": 145163,
+                "uncertain": 50026
+              },
+              "unknown": {
+                "BP": 24,
+                "TP": 1,
+                "n": 18949,
+                "uncertain": 18924
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 146092,
+                "TP": 249,
+                "n": 346286,
+                "uncertain": 199945
+              },
+              "FP": {
+                "BP": 3597,
+                "TP": 24641,
+                "n": 213150,
+                "uncertain": 184912
+              },
+              "TP": {
+                "BP": 214,
+                "TP": 58469,
+                "n": 145163,
+                "uncertain": 86480
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        }
+      },
+      "paired": {
+        "all": {
+          "first": {
+            "forced": {
+              "correct": 54,
+              "reverse": 48,
+              "same": 952
+            },
+            "limits": {
+              "ceiling_bp": 125,
+              "ceiling_tp": 120,
+              "different": 249,
+              "error_budget": 52,
+              "n": 1054,
+              "needed_different": 792,
+              "profiles": 118,
+              "required": 844,
+              "shared": 44
+            },
+            "order": {
+              "different_stable": 17,
+              "equal": 821,
+              "higher": 116,
+              "lower": 117
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 51,
+              "uncertain": 1003
+            },
+            "tables": {
+              "BP": {
+                "BP": 31,
+                "TP": 29,
+                "uncertain": 994
+              },
+              "TP": {
+                "BP": 35,
+                "TP": 24,
+                "uncertain": 995
+              }
+            }
+          },
+          "joint": {
+            "ceiling_bp": 538,
+            "ceiling_tp": 511,
+            "different": 750,
+            "error_budget": 52,
+            "n": 1054,
+            "needed_different": 792,
+            "profiles": 901,
+            "required": 844,
+            "shared": 160
+          },
+          "local": {
+            "forced": {
+              "correct": 54,
+              "reverse": 48,
+              "same": 952
+            },
+            "limits": {
+              "ceiling_bp": 525,
+              "ceiling_tp": 493,
+              "different": 749,
+              "error_budget": 52,
+              "n": 1054,
+              "needed_different": 792,
+              "profiles": 868,
+              "required": 844,
+              "shared": 165
+            },
+            "order": {
+              "different_stable": 27,
+              "equal": 315,
+              "higher": 360,
+              "lower": 379
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 41,
+              "uncertain": 1013
+            },
+            "tables": {
+              "BP": {
+                "BP": 29,
+                "TP": 22,
+                "uncertain": 1003
+              },
+              "TP": {
+                "BP": 38,
+                "TP": 20,
+                "uncertain": 996
+              }
+            }
+          },
+          "recent": {
+            "forced": {
+              "correct": 98,
+              "reverse": 95,
+              "same": 861
+            },
+            "limits": {
+              "ceiling_bp": 129,
+              "ceiling_tp": 119,
+              "different": 662,
+              "error_budget": 52,
+              "n": 1054,
+              "needed_different": 792,
+              "profiles": 122,
+              "required": 844,
+              "shared": 50
+            },
+            "order": {
+              "different_stable": 63,
+              "equal": 403,
+              "higher": 319,
+              "lower": 332
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 30,
+              "uncertain": 1024
+            },
+            "tables": {
+              "BP": {
+                "BP": 38,
+                "TP": 21,
+                "uncertain": 995
+              },
+              "TP": {
+                "BP": 42,
+                "TP": 22,
+                "uncertain": 990
+              }
+            }
+          }
+        },
+        "without_leader": {
+          "first": {
+            "forced": {
+              "correct": 47,
+              "reverse": 43,
+              "same": 677
+            },
+            "limits": {
+              "ceiling_bp": 111,
+              "ceiling_tp": 101,
+              "different": 227,
+              "error_budget": 38,
+              "n": 767,
+              "needed_different": 576,
+              "profiles": 115,
+              "required": 614,
+              "shared": 43
+            },
+            "order": {
+              "different_stable": 17,
+              "equal": 556,
+              "higher": 103,
+              "lower": 108
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 51,
+              "uncertain": 716
+            },
+            "tables": {
+              "BP": {
+                "BP": 31,
+                "TP": 29,
+                "uncertain": 707
+              },
+              "TP": {
+                "BP": 35,
+                "TP": 24,
+                "uncertain": 708
+              }
+            }
+          },
+          "joint": {
+            "ceiling_bp": 388,
+            "ceiling_tp": 368,
+            "different": 514,
+            "error_budget": 38,
+            "n": 767,
+            "needed_different": 576,
+            "profiles": 660,
+            "required": 614,
+            "shared": 88
+          },
+          "local": {
+            "forced": {
+              "correct": 47,
+              "reverse": 43,
+              "same": 677
+            },
+            "limits": {
+              "ceiling_bp": 379,
+              "ceiling_tp": 357,
+              "different": 514,
+              "error_budget": 38,
+              "n": 767,
+              "needed_different": 576,
+              "profiles": 641,
+              "required": 614,
+              "shared": 93
+            },
+            "order": {
+              "different_stable": 27,
+              "equal": 263,
+              "higher": 238,
+              "lower": 266
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 41,
+              "uncertain": 726
+            },
+            "tables": {
+              "BP": {
+                "BP": 29,
+                "TP": 22,
+                "uncertain": 716
+              },
+              "TP": {
+                "BP": 38,
+                "TP": 20,
+                "uncertain": 709
+              }
+            }
+          },
+          "recent": {
+            "forced": {
+              "correct": 53,
+              "reverse": 56,
+              "same": 658
+            },
+            "limits": {
+              "ceiling_bp": 114,
+              "ceiling_tp": 99,
+              "different": 455,
+              "error_budget": 38,
+              "n": 767,
+              "needed_different": 576,
+              "profiles": 119,
+              "required": 614,
+              "shared": 49
+            },
+            "order": {
+              "different_stable": 63,
+              "equal": 323,
+              "higher": 205,
+              "lower": 239
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 30,
+              "uncertain": 737
+            },
+            "tables": {
+              "BP": {
+                "BP": 38,
+                "TP": 21,
+                "uncertain": 708
+              },
+              "TP": {
+                "BP": 42,
+                "TP": 22,
+                "uncertain": 703
+              }
+            }
+          }
+        }
+      },
+      "passed": false
+    },
+    "7": {
+      "changes": {
+        "BP": {
+          "added_errors": 7,
+          "changed": 519,
+          "gained": 217,
+          "lost": 291,
+          "opposite_first_recent": 0,
+          "opposite_local_recent": 0,
+          "removed_errors": 4
+        },
+        "TP": {
+          "added_errors": 14,
+          "changed": 531,
+          "gained": 327,
+          "lost": 190,
+          "opposite_first_recent": 0,
+          "opposite_local_recent": 0,
+          "removed_errors": 0
+        }
+      },
+      "checks": {
+        "BP_exclusions": false,
+        "BP_retained": false,
+        "TP_exclusions": false,
+        "TP_retained": true,
+        "all_better_than_first": false,
+        "all_correct": false,
+        "all_reverse": true,
+        "better_than_first_brier": true,
+        "brier": false,
+        "ece": false,
+        "macro_brier": false,
+        "without_leader_better_than_first": false,
+        "without_leader_correct": false,
+        "without_leader_reverse": true
+      },
+      "methods": {
+        "first": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 8120,
+                "n": 147955,
+                "sum_prob": 219.97129243423834
+              },
+              {
+                "actual": 1045,
+                "n": 3994,
+                "sum_prob": 607.1482317597603
+              },
+              {
+                "actual": 1050,
+                "n": 3288,
+                "sum_prob": 833.7519827828048
+              },
+              {
+                "actual": 3061,
+                "n": 8410,
+                "sum_prob": 2903.674372526568
+              },
+              {
+                "actual": 1179,
+                "n": 4833,
+                "sum_prob": 2018.8524261603413
+              },
+              {
+                "actual": 70490,
+                "n": 255297,
+                "sum_prob": 127703.28020886364
+              },
+              {
+                "actual": 4799,
+                "n": 6870,
+                "sum_prob": 4516.7344933452505
+              },
+              {
+                "actual": 1149,
+                "n": 1875,
+                "sum_prob": 1391.8121164605018
+              },
+              {
+                "actual": 2667,
+                "n": 3500,
+                "sum_prob": 2916.2251912966735
+              },
+              {
+                "actual": 51603,
+                "n": 55427,
+                "sum_prob": 55083.811390995776
+              }
+            ],
+            "brier": 0.16822868046817663,
+            "ece": 0.1445108260692937,
+            "forced_correct": 284733,
+            "macro_brier": 0.20964425666305628,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 116103,
+                "TP": 972,
+                "n": 346286,
+                "uncertain": 229211
+              },
+              "FP": {
+                "BP": 4952,
+                "TP": 27392,
+                "n": 213150,
+                "uncertain": 180806
+              },
+              "TP": {
+                "BP": 868,
+                "TP": 43385,
+                "n": 145163,
+                "uncertain": 100910
+              },
+              "unknown": {
+                "BP": 15,
+                "n": 18949,
+                "uncertain": 18934
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 63250,
+                "TP": 139,
+                "n": 346286,
+                "uncertain": 282897
+              },
+              "FP": {
+                "BP": 1117,
+                "TP": 13984,
+                "n": 213150,
+                "uncertain": 198049
+              },
+              "TP": {
+                "BP": 63,
+                "TP": 24490,
+                "n": 145163,
+                "uncertain": 120610
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        },
+        "local": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 8112,
+                "n": 147927,
+                "sum_prob": 238.5177001039452
+              },
+              {
+                "actual": 1147,
+                "n": 5568,
+                "sum_prob": 871.2042711113181
+              },
+              {
+                "actual": 1164,
+                "n": 3620,
+                "sum_prob": 917.2935591756251
+              },
+              {
+                "actual": 3077,
+                "n": 8568,
+                "sum_prob": 2957.113733933809
+              },
+              {
+                "actual": 950,
+                "n": 2780,
+                "sum_prob": 1200.2698330720366
+              },
+              {
+                "actual": 70843,
+                "n": 255933,
+                "sum_prob": 128073.67735415896
+              },
+              {
+                "actual": 3905,
+                "n": 5525,
+                "sum_prob": 3665.6012204942376
+              },
+              {
+                "actual": 2156,
+                "n": 3426,
+                "sum_prob": 2528.0935092667064
+              },
+              {
+                "actual": 2960,
+                "n": 3538,
+                "sum_prob": 3003.6637165522898
+              },
+              {
+                "actual": 50849,
+                "n": 54564,
+                "sum_prob": 54233.99625419029
+              }
+            ],
+            "brier": 0.16778207399203907,
+            "ece": 0.14251116633144306,
+            "forced_correct": 284726,
+            "macro_brier": 0.20961935515425115,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 115982,
+                "TP": 842,
+                "n": 346286,
+                "uncertain": 229462
+              },
+              "FP": {
+                "BP": 4947,
+                "TP": 27392,
+                "n": 213150,
+                "uncertain": 180811
+              },
+              "TP": {
+                "BP": 856,
+                "TP": 42535,
+                "n": 145163,
+                "uncertain": 101772
+              },
+              "unknown": {
+                "BP": 15,
+                "n": 18949,
+                "uncertain": 18934
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 63142,
+                "TP": 87,
+                "n": 346286,
+                "uncertain": 283057
+              },
+              "FP": {
+                "BP": 1113,
+                "TP": 13983,
+                "n": 213150,
+                "uncertain": 198054
+              },
+              "TP": {
+                "BP": 45,
+                "TP": 24239,
+                "n": 145163,
+                "uncertain": 120879
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        },
+        "recent": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 8154,
+                "n": 148413,
+                "sum_prob": 252.24629243423834
+              },
+              {
+                "actual": 1179,
+                "n": 4924,
+                "sum_prob": 723.3482317597602
+              },
+              {
+                "actual": 1099,
+                "n": 3722,
+                "sum_prob": 920.8019827828048
+              },
+              {
+                "actual": 3086,
+                "n": 8600,
+                "sum_prob": 2959.3743725265676
+              },
+              {
+                "actual": 1157,
+                "n": 3136,
+                "sum_prob": 1352.8024261603414
+              },
+              {
+                "actual": 70849,
+                "n": 255868,
+                "sum_prob": 128003.98020886365
+              },
+              {
+                "actual": 3622,
+                "n": 5159,
+                "sum_prob": 3388.9344933452508
+              },
+              {
+                "actual": 1918,
+                "n": 3040,
+                "sum_prob": 2241.212116460502
+              },
+              {
+                "actual": 2694,
+                "n": 3426,
+                "sum_prob": 2870.225191296673
+              },
+              {
+                "actual": 51405,
+                "n": 55161,
+                "sum_prob": 54810.411390995774
+              }
+            ],
+            "brier": 0.16792176026892908,
+            "ece": 0.14274304345095487,
+            "forced_correct": 284608,
+            "macro_brier": 0.20962197424700238,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 116524,
+                "TP": 856,
+                "n": 346286,
+                "uncertain": 228906
+              },
+              "FP": {
+                "BP": 5102,
+                "TP": 27393,
+                "n": 213150,
+                "uncertain": 180655
+              },
+              "TP": {
+                "BP": 902,
+                "TP": 42984,
+                "n": 145163,
+                "uncertain": 101277
+              },
+              "unknown": {
+                "BP": 15,
+                "n": 18949,
+                "uncertain": 18934
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 63068,
+                "TP": 90,
+                "n": 346286,
+                "uncertain": 283128
+              },
+              "FP": {
+                "BP": 1169,
+                "TP": 13992,
+                "n": 213150,
+                "uncertain": 197989
+              },
+              "TP": {
+                "BP": 59,
+                "TP": 24376,
+                "n": 145163,
+                "uncertain": 120728
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        }
+      },
+      "paired": {
+        "all": {
+          "first": {
+            "forced": {
+              "correct": 47,
+              "reverse": 59,
+              "same": 948
+            },
+            "limits": {
+              "ceiling_bp": 112,
+              "ceiling_tp": 134,
+              "different": 243,
+              "error_budget": 52,
+              "n": 1054,
+              "needed_different": 792,
+              "profiles": 116,
+              "required": 844,
+              "shared": 28
+            },
+            "order": {
+              "different_stable": 10,
+              "equal": 818,
+              "higher": 115,
+              "lower": 121
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 14,
+              "uncertain": 1040
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 5,
+                "uncertain": 1037
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 8,
+                "uncertain": 1033
+              }
+            }
+          },
+          "joint": {
+            "ceiling_bp": 301,
+            "ceiling_tp": 318,
+            "different": 435,
+            "error_budget": 52,
+            "n": 1054,
+            "needed_different": 792,
+            "profiles": 487,
+            "required": 844,
+            "shared": 90
+          },
+          "local": {
+            "forced": {
+              "correct": 48,
+              "reverse": 59,
+              "same": 947
+            },
+            "limits": {
+              "ceiling_bp": 289,
+              "ceiling_tp": 302,
+              "different": 435,
+              "error_budget": 52,
+              "n": 1054,
+              "needed_different": 792,
+              "profiles": 458,
+              "required": 844,
+              "shared": 88
+            },
+            "order": {
+              "different_stable": 7,
+              "equal": 625,
+              "higher": 216,
+              "lower": 213
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 14,
+              "uncertain": 1040
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 5,
+                "uncertain": 1037
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 5,
+                "uncertain": 1036
+              }
+            }
+          },
+          "recent": {
+            "forced": {
+              "correct": 65,
+              "reverse": 84,
+              "same": 905
+            },
+            "limits": {
+              "ceiling_bp": 127,
+              "ceiling_tp": 130,
+              "different": 394,
+              "error_budget": 52,
+              "n": 1054,
+              "needed_different": 792,
+              "profiles": 121,
+              "required": 844,
+              "shared": 36
+            },
+            "order": {
+              "different_stable": 17,
+              "equal": 667,
+              "higher": 184,
+              "lower": 203
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 16,
+              "uncertain": 1038
+            },
+            "tables": {
+              "BP": {
+                "BP": 14,
+                "TP": 9,
+                "uncertain": 1031
+              },
+              "TP": {
+                "BP": 14,
+                "TP": 12,
+                "uncertain": 1028
+              }
+            }
+          }
+        },
+        "without_leader": {
+          "first": {
+            "forced": {
+              "correct": 42,
+              "reverse": 53,
+              "same": 672
+            },
+            "limits": {
+              "ceiling_bp": 94,
+              "ceiling_tp": 112,
+              "different": 216,
+              "error_budget": 38,
+              "n": 767,
+              "needed_different": 576,
+              "profiles": 109,
+              "required": 614,
+              "shared": 26
+            },
+            "order": {
+              "different_stable": 10,
+              "equal": 558,
+              "higher": 105,
+              "lower": 104
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 14,
+              "uncertain": 753
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 5,
+                "uncertain": 750
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 8,
+                "uncertain": 746
+              }
+            }
+          },
+          "joint": {
+            "ceiling_bp": 198,
+            "ceiling_tp": 220,
+            "different": 296,
+            "error_budget": 38,
+            "n": 767,
+            "needed_different": 576,
+            "profiles": 338,
+            "required": 614,
+            "shared": 54
+          },
+          "local": {
+            "forced": {
+              "correct": 43,
+              "reverse": 53,
+              "same": 671
+            },
+            "limits": {
+              "ceiling_bp": 193,
+              "ceiling_tp": 208,
+              "different": 296,
+              "error_budget": 38,
+              "n": 767,
+              "needed_different": 576,
+              "profiles": 320,
+              "required": 614,
+              "shared": 52
+            },
+            "order": {
+              "different_stable": 7,
+              "equal": 477,
+              "higher": 155,
+              "lower": 135
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 14,
+              "uncertain": 753
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 5,
+                "uncertain": 750
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 5,
+                "uncertain": 749
+              }
+            }
+          },
+          "recent": {
+            "forced": {
+              "correct": 45,
+              "reverse": 57,
+              "same": 665
+            },
+            "limits": {
+              "ceiling_bp": 99,
+              "ceiling_tp": 105,
+              "different": 281,
+              "error_budget": 38,
+              "n": 767,
+              "needed_different": 576,
+              "profiles": 114,
+              "required": 614,
+              "shared": 35
+            },
+            "order": {
+              "different_stable": 17,
+              "equal": 493,
+              "higher": 135,
+              "lower": 139
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 16,
+              "uncertain": 751
+            },
+            "tables": {
+              "BP": {
+                "BP": 14,
+                "TP": 9,
+                "uncertain": 744
+              },
+              "TP": {
+                "BP": 14,
+                "TP": 12,
+                "uncertain": 741
+              }
+            }
+          }
+        }
+      },
+      "passed": false
+    }
+  },
+  "passed": false,
+  "phase_accuracy": null,
+  "receipt_time": null
+}
