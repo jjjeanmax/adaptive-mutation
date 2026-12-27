@@ -1,0 +1,996 @@
+{
+  "cases": {
+    "BP": 346286,
+    "FP": 213150,
+    "TP": 145163,
+    "unknown": 18949
+  },
+  "composition": {
+    "mixed": 1054,
+    "mixed_orgs": 148,
+    "omitted": 1,
+    "ordered": {
+      "BP_BP": 44748,
+      "BP_FP": 922,
+      "BP_TP": 549,
+      "BP_unknown": 2,
+      "FP_BP": 898,
+      "FP_FP": 44096,
+      "FP_TP": 360,
+      "TP_BP": 505,
+      "TP_FP": 423,
+      "TP_TP": 28460,
+      "unknown_unknown": 1115
+    },
+    "peak": 287,
+    "remaining": 767
+  },
+  "independently_labeled_task_intervals": null,
+  "lag": {
+    "1": {
+      "changes": {
+        "BP": {
+          "changed_prediction": 2573,
+          "extra_exclusion": 0,
+          "improved": 96,
+          "lost": 2469,
+          "missing_unknown": 346286,
+          "n": 346286,
+          "narrower": 28360,
+          "new_cell": 3696,
+          "repaired": 8,
+          "support": 238194
+        },
+        "FP": {
+          "changed_prediction": 37,
+          "missing_unknown": 213150,
+          "n": 213150,
+          "narrower": 3028,
+          "new_cell": 970,
+          "support": 61903
+        },
+        "TP": {
+          "changed_prediction": 1468,
+          "extra_exclusion": 0,
+          "improved": 251,
+          "lost": 1201,
+          "missing_unknown": 145163,
+          "n": 145163,
+          "narrower": 23873,
+          "new_cell": 1800,
+          "repaired": 16,
+          "support": 103600
+        },
+        "unknown": {
+          "changed_prediction": 0,
+          "missing_unknown": 18949,
+          "n": 18949,
+          "narrower": 0,
+          "new_cell": 0,
+          "support": 26
+        }
+      },
+      "checks": {
+        "brier": true,
+        "ece": false,
+        "macro_brier": true,
+        "more_correct_pairs": false,
+        "no_extra_reverse": true,
+        "no_loss_BP": false,
+        "no_loss_TP": false,
+        "no_more_exclusions_BP": true,
+        "no_more_exclusions_TP": true
+      },
+      "improved": false,
+      "methods": {
+        "detailed": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 3803,
+                "n": 240441,
+                "sum_prob": 375.39246648127056
+              },
+              {
+                "actual": 2252,
+                "n": 10592,
+                "sum_prob": 1601.0233720963959
+              },
+              {
+                "actual": 1978,
+                "n": 6455,
+                "sum_prob": 1626.2486314564621
+              },
+              {
+                "actual": 4050,
+                "n": 10409,
+                "sum_prob": 3621.9708016346303
+              },
+              {
+                "actual": 1711,
+                "n": 4320,
+                "sum_prob": 1895.17212771434
+              },
+              {
+                "actual": 23433,
+                "n": 103769,
+                "sum_prob": 52087.38891463888
+              },
+              {
+                "actual": 4843,
+                "n": 7703,
+                "sum_prob": 5097.822594821937
+              },
+              {
+                "actual": 3032,
+                "n": 4493,
+                "sum_prob": 3335.3541807383153
+              },
+              {
+                "actual": 4000,
+                "n": 4788,
+                "sum_prob": 4070.954332203922
+              },
+              {
+                "actual": 96061,
+                "n": 98479,
+                "sum_prob": 98232.95437732953
+              }
+            ],
+            "brier": 0.0860464678968125,
+            "ece": 0.07426612172530246,
+            "forced_correct": 389792,
+            "macro_brier": 0.1661725254602372,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 224785,
+                "TP": 1308,
+                "n": 346286,
+                "uncertain": 120193
+              },
+              "FP": {
+                "BP": 11283,
+                "TP": 46392,
+                "n": 213150,
+                "uncertain": 155475
+              },
+              "TP": {
+                "BP": 1309,
+                "TP": 91485,
+                "n": 145163,
+                "uncertain": 52369
+              },
+              "unknown": {
+                "BP": 24,
+                "TP": 1,
+                "n": 18949,
+                "uncertain": 18924
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 143046,
+                "TP": 260,
+                "n": 346286,
+                "uncertain": 202980
+              },
+              "FP": {
+                "BP": 3254,
+                "TP": 24632,
+                "n": 213150,
+                "uncertain": 185264
+              },
+              "TP": {
+                "BP": 158,
+                "TP": 57535,
+                "n": 145163,
+                "uncertain": 87470
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        },
+        "local": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 3807,
+                "n": 240450,
+                "sum_prob": 383.6298397126791
+              },
+              {
+                "actual": 2248,
+                "n": 10639,
+                "sum_prob": 1608.7774862812123
+              },
+              {
+                "actual": 1982,
+                "n": 6373,
+                "sum_prob": 1601.8377403971517
+              },
+              {
+                "actual": 4041,
+                "n": 10435,
+                "sum_prob": 3630.078600660587
+              },
+              {
+                "actual": 1714,
+                "n": 4302,
+                "sum_prob": 1886.9886277294663
+              },
+              {
+                "actual": 23449,
+                "n": 103787,
+                "sum_prob": 52096.272725656934
+              },
+              {
+                "actual": 4844,
+                "n": 7715,
+                "sum_prob": 5104.990396754694
+              },
+              {
+                "actual": 2909,
+                "n": 4375,
+                "sum_prob": 3247.963704140864
+              },
+              {
+                "actual": 4181,
+                "n": 4963,
+                "sum_prob": 4202.17825806986
+              },
+              {
+                "actual": 95988,
+                "n": 98410,
+                "sum_prob": 98149.55376851623
+              }
+            ],
+            "brier": 0.0860581864999571,
+            "ece": 0.07418190659420697,
+            "forced_correct": 389778,
+            "macro_brier": 0.16619206217973628,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 227569,
+                "TP": 1397,
+                "n": 346286,
+                "uncertain": 117320
+              },
+              "FP": {
+                "BP": 11631,
+                "TP": 46812,
+                "n": 213150,
+                "uncertain": 154707
+              },
+              "TP": {
+                "BP": 1406,
+                "TP": 92795,
+                "n": 145163,
+                "uncertain": 50962
+              },
+              "unknown": {
+                "BP": 24,
+                "TP": 1,
+                "n": 18949,
+                "uncertain": 18924
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 145419,
+                "TP": 268,
+                "n": 346286,
+                "uncertain": 200599
+              },
+              "FP": {
+                "BP": 3279,
+                "TP": 24632,
+                "n": 213150,
+                "uncertain": 185239
+              },
+              "TP": {
+                "BP": 174,
+                "TP": 58485,
+                "n": 145163,
+                "uncertain": 86504
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        }
+      },
+      "pairs": {
+        "all": {
+          "bounds": {
+            "different": {
+              "AntispamDirection": 0,
+              "ApplicationId": 9,
+              "OAuthApplicationId": 0,
+              "ResourceIdName": 5,
+              "ResourceType": 0,
+              "added_when_local_same": 5,
+              "detailed_probability": 738,
+              "direct_input": 769,
+              "expanded": 699,
+              "five_fields": 14,
+              "local": 764,
+              "local_or_detail": 769,
+              "local_or_expanded": 929,
+              "local_or_matched": 766
+            },
+            "n": 1054,
+            "needed": 792,
+            "not_ruled_out": {
+              "AntispamDirection": false,
+              "ApplicationId": false,
+              "OAuthApplicationId": false,
+              "ResourceIdName": false,
+              "ResourceType": false,
+              "added_when_local_same": false,
+              "detailed_probability": false,
+              "direct_input": false,
+              "expanded": false,
+              "five_fields": false,
+              "local": false,
+              "local_or_detail": false,
+              "local_or_expanded": true,
+              "local_or_matched": false
+            }
+          },
+          "detailed": {
+            "forced": {
+              "correct": 54,
+              "reverse": 48,
+              "same": 952
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 36,
+              "uncertain": 1018
+            },
+            "tables": {
+              "BP": {
+                "BP": 25,
+                "TP": 21,
+                "uncertain": 1008
+              },
+              "TP": {
+                "BP": 34,
+                "TP": 19,
+                "uncertain": 1001
+              }
+            }
+          },
+          "local": {
+            "forced": {
+              "correct": 54,
+              "reverse": 48,
+              "same": 952
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 41,
+              "uncertain": 1013
+            },
+            "tables": {
+              "BP": {
+                "BP": 29,
+                "TP": 22,
+                "uncertain": 1003
+              },
+              "TP": {
+                "BP": 38,
+                "TP": 20,
+                "uncertain": 996
+              }
+            }
+          }
+        },
+        "without_leader": {
+          "bounds": {
+            "different": {
+              "AntispamDirection": 0,
+              "ApplicationId": 9,
+              "OAuthApplicationId": 0,
+              "ResourceIdName": 5,
+              "ResourceType": 0,
+              "added_when_local_same": 5,
+              "detailed_probability": 503,
+              "direct_input": 533,
+              "expanded": 417,
+              "five_fields": 14,
+              "local": 528,
+              "local_or_detail": 533,
+              "local_or_expanded": 642,
+              "local_or_matched": 530
+            },
+            "n": 767,
+            "needed": 576,
+            "not_ruled_out": {
+              "AntispamDirection": false,
+              "ApplicationId": false,
+              "OAuthApplicationId": false,
+              "ResourceIdName": false,
+              "ResourceType": false,
+              "added_when_local_same": false,
+              "detailed_probability": false,
+              "direct_input": false,
+              "expanded": false,
+              "five_fields": false,
+              "local": false,
+              "local_or_detail": false,
+              "local_or_expanded": true,
+              "local_or_matched": false
+            }
+          },
+          "detailed": {
+            "forced": {
+              "correct": 47,
+              "reverse": 43,
+              "same": 677
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 36,
+              "uncertain": 731
+            },
+            "tables": {
+              "BP": {
+                "BP": 25,
+                "TP": 21,
+                "uncertain": 721
+              },
+              "TP": {
+                "BP": 34,
+                "TP": 19,
+                "uncertain": 714
+              }
+            }
+          },
+          "local": {
+            "forced": {
+              "correct": 47,
+              "reverse": 43,
+              "same": 677
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 41,
+              "uncertain": 726
+            },
+            "tables": {
+              "BP": {
+                "BP": 29,
+                "TP": 22,
+                "uncertain": 716
+              },
+              "TP": {
+                "BP": 38,
+                "TP": 20,
+                "uncertain": 709
+              }
+            }
+          }
+        }
+      }
+    },
+    "7": {
+      "changes": {
+        "BP": {
+          "changed_prediction": 952,
+          "extra_exclusion": 0,
+          "improved": 2,
+          "lost": 949,
+          "missing_unknown": 346286,
+          "n": 346286,
+          "narrower": 12397,
+          "new_cell": 2411,
+          "repaired": 1,
+          "support": 119693
+        },
+        "FP": {
+          "changed_prediction": 21,
+          "missing_unknown": 213150,
+          "n": 213150,
+          "narrower": 1097,
+          "new_cell": 343,
+          "support": 34364
+        },
+        "TP": {
+          "changed_prediction": 995,
+          "extra_exclusion": 0,
+          "improved": 150,
+          "lost": 844,
+          "missing_unknown": 145163,
+          "n": 145163,
+          "narrower": 12718,
+          "new_cell": 1061,
+          "repaired": 1,
+          "support": 47191
+        },
+        "unknown": {
+          "changed_prediction": 0,
+          "missing_unknown": 18949,
+          "n": 18949,
+          "narrower": 0,
+          "new_cell": 0,
+          "support": 15
+        }
+      },
+      "checks": {
+        "brier": false,
+        "ece": true,
+        "macro_brier": true,
+        "more_correct_pairs": false,
+        "no_extra_reverse": true,
+        "no_loss_BP": false,
+        "no_loss_TP": false,
+        "no_more_exclusions_BP": true,
+        "no_more_exclusions_TP": true
+      },
+      "improved": false,
+      "methods": {
+        "detailed": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 8113,
+                "n": 147953,
+                "sum_prob": 240.12734679195677
+              },
+              {
+                "actual": 1146,
+                "n": 5533,
+                "sum_prob": 864.0907180360601
+              },
+              {
+                "actual": 1164,
+                "n": 3598,
+                "sum_prob": 912.5007567882736
+              },
+              {
+                "actual": 3080,
+                "n": 8585,
+                "sum_prob": 2963.1169244329544
+              },
+              {
+                "actual": 948,
+                "n": 2790,
+                "sum_prob": 1204.9105051204067
+              },
+              {
+                "actual": 70844,
+                "n": 255942,
+                "sum_prob": 128079.18000422267
+              },
+              {
+                "actual": 3893,
+                "n": 5512,
+                "sum_prob": 3657.5289982720155
+              },
+              {
+                "actual": 2456,
+                "n": 3761,
+                "sum_prob": 2781.9740676788624
+              },
+              {
+                "actual": 2911,
+                "n": 3480,
+                "sum_prob": 2956.9463396234305
+              },
+              {
+                "actual": 50608,
+                "n": 54295,
+                "sum_prob": 53984.445096318355
+              }
+            ],
+            "brier": 0.16779752548878996,
+            "ece": 0.14243409035045845,
+            "forced_correct": 284720,
+            "macro_brier": 0.20961819304689838,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 114023,
+                "TP": 795,
+                "n": 346286,
+                "uncertain": 231468
+              },
+              "FP": {
+                "BP": 4806,
+                "TP": 27243,
+                "n": 213150,
+                "uncertain": 181101
+              },
+              "TP": {
+                "BP": 814,
+                "TP": 41511,
+                "n": 145163,
+                "uncertain": 102838
+              },
+              "unknown": {
+                "BP": 15,
+                "n": 18949,
+                "uncertain": 18934
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 62195,
+                "TP": 86,
+                "n": 346286,
+                "uncertain": 284005
+              },
+              "FP": {
+                "BP": 1094,
+                "TP": 13981,
+                "n": 213150,
+                "uncertain": 198075
+              },
+              "TP": {
+                "BP": 44,
+                "TP": 23545,
+                "n": 145163,
+                "uncertain": 121574
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        },
+        "local": {
+          "risk": {
+            "bins": [
+              {
+                "actual": 8112,
+                "n": 147927,
+                "sum_prob": 238.5177001039452
+              },
+              {
+                "actual": 1147,
+                "n": 5568,
+                "sum_prob": 871.2042711113181
+              },
+              {
+                "actual": 1164,
+                "n": 3620,
+                "sum_prob": 917.2935591756251
+              },
+              {
+                "actual": 3077,
+                "n": 8568,
+                "sum_prob": 2957.113733933809
+              },
+              {
+                "actual": 950,
+                "n": 2780,
+                "sum_prob": 1200.2698330720366
+              },
+              {
+                "actual": 70843,
+                "n": 255933,
+                "sum_prob": 128073.67735415896
+              },
+              {
+                "actual": 3905,
+                "n": 5525,
+                "sum_prob": 3665.6012204942376
+              },
+              {
+                "actual": 2156,
+                "n": 3426,
+                "sum_prob": 2528.0935092667064
+              },
+              {
+                "actual": 2960,
+                "n": 3538,
+                "sum_prob": 3003.6637165522898
+              },
+              {
+                "actual": 50849,
+                "n": 54564,
+                "sum_prob": 54233.99625419029
+              }
+            ],
+            "brier": 0.16778207399203907,
+            "ece": 0.14251116633144306,
+            "forced_correct": 284726,
+            "macro_brier": 0.20961935515425115,
+            "n": 491449,
+            "orgs": 2705
+          },
+          "tables": {
+            "plain": {
+              "BP": {
+                "BP": 115982,
+                "TP": 842,
+                "n": 346286,
+                "uncertain": 229462
+              },
+              "FP": {
+                "BP": 4947,
+                "TP": 27392,
+                "n": 213150,
+                "uncertain": 180811
+              },
+              "TP": {
+                "BP": 856,
+                "TP": 42535,
+                "n": 145163,
+                "uncertain": 101772
+              },
+              "unknown": {
+                "BP": 15,
+                "n": 18949,
+                "uncertain": 18934
+              }
+            },
+            "stable": {
+              "BP": {
+                "BP": 63142,
+                "TP": 87,
+                "n": 346286,
+                "uncertain": 283057
+              },
+              "FP": {
+                "BP": 1113,
+                "TP": 13983,
+                "n": 213150,
+                "uncertain": 198054
+              },
+              "TP": {
+                "BP": 45,
+                "TP": 24239,
+                "n": 145163,
+                "uncertain": 120879
+              },
+              "unknown": {
+                "BP": 4,
+                "n": 18949,
+                "uncertain": 18945
+              }
+            }
+          },
+          "thresholds": {
+            "BP": false,
+            "TP": false
+          }
+        }
+      },
+      "pairs": {
+        "all": {
+          "bounds": {
+            "different": {
+              "AntispamDirection": 0,
+              "ApplicationId": 9,
+              "OAuthApplicationId": 0,
+              "ResourceIdName": 5,
+              "ResourceType": 0,
+              "added_when_local_same": 10,
+              "detailed_probability": 429,
+              "direct_input": 427,
+              "expanded": 699,
+              "five_fields": 14,
+              "local": 417,
+              "local_or_detail": 427,
+              "local_or_expanded": 816,
+              "local_or_matched": 417
+            },
+            "n": 1054,
+            "needed": 792,
+            "not_ruled_out": {
+              "AntispamDirection": false,
+              "ApplicationId": false,
+              "OAuthApplicationId": false,
+              "ResourceIdName": false,
+              "ResourceType": false,
+              "added_when_local_same": false,
+              "detailed_probability": false,
+              "direct_input": false,
+              "expanded": false,
+              "five_fields": false,
+              "local": false,
+              "local_or_detail": false,
+              "local_or_expanded": true,
+              "local_or_matched": false
+            }
+          },
+          "detailed": {
+            "forced": {
+              "correct": 48,
+              "reverse": 59,
+              "same": 947
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 13,
+              "uncertain": 1041
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 4,
+                "uncertain": 1038
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 4,
+                "uncertain": 1037
+              }
+            }
+          },
+          "local": {
+            "forced": {
+              "correct": 48,
+              "reverse": 59,
+              "same": 947
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 14,
+              "uncertain": 1040
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 5,
+                "uncertain": 1037
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 5,
+                "uncertain": 1036
+              }
+            }
+          }
+        },
+        "without_leader": {
+          "bounds": {
+            "different": {
+              "AntispamDirection": 0,
+              "ApplicationId": 9,
+              "OAuthApplicationId": 0,
+              "ResourceIdName": 5,
+              "ResourceType": 0,
+              "added_when_local_same": 10,
+              "detailed_probability": 290,
+              "direct_input": 295,
+              "expanded": 417,
+              "five_fields": 14,
+              "local": 285,
+              "local_or_detail": 295,
+              "local_or_expanded": 531,
+              "local_or_matched": 285
+            },
+            "n": 767,
+            "needed": 576,
+            "not_ruled_out": {
+              "AntispamDirection": false,
+              "ApplicationId": false,
+              "OAuthApplicationId": false,
+              "ResourceIdName": false,
+              "ResourceType": false,
+              "added_when_local_same": false,
+              "detailed_probability": false,
+              "direct_input": false,
+              "expanded": false,
+              "five_fields": false,
+              "local": false,
+              "local_or_detail": false,
+              "local_or_expanded": false,
+              "local_or_matched": false
+            }
+          },
+          "detailed": {
+            "forced": {
+              "correct": 43,
+              "reverse": 53,
+              "same": 671
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 13,
+              "uncertain": 754
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 4,
+                "uncertain": 751
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 4,
+                "uncertain": 750
+              }
+            }
+          },
+          "local": {
+            "forced": {
+              "correct": 43,
+              "reverse": 53,
+              "same": 671
+            },
+            "passed": {
+              "BP": false,
+              "TP": false
+            },
+            "stable": {
+              "same": 14,
+              "uncertain": 753
+            },
+            "tables": {
+              "BP": {
+                "BP": 12,
+                "TP": 5,
+                "uncertain": 750
+              },
+              "TP": {
+                "BP": 13,
+                "TP": 5,
+                "uncertain": 749
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "passed": false,
+  "phase_accuracy": null,
+  "receipt_time": null
+}
