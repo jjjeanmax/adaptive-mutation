@@ -32,6 +32,9 @@ class StartChannel:
         return self
 
     def __exit__(self, *exc):
+        self.close()
+
+    def close(self):
         self.pipe.close()
 
     def poll(self, seconds):
