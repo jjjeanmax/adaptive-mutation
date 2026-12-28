@@ -95,7 +95,7 @@ class ContinuationUseTests(unittest.TestCase):
             self.assertEqual(result, (use, True, 'unchanged'))
 
     def test_new_wait_and_owner_samples_and_assignment_arrival_required(self):
-        self.assertFalse(self.check_use(self.prior).current)
+        self.assertEqual(self.check_use(self.prior), (BOTH, False, 'stale'))
         e = self.fresh.evidence
         w = e.waiting
         for stale in (20, 30):
@@ -107,8 +107,14 @@ class ContinuationUseTests(unittest.TestCase):
             for change in changes:
                 with self.subTest(stale=stale, change=change):
                     view = self.fresh._replace(evidence=e._replace(**change))
-                    self.assertFalse(self.check_use(view).current)
+                    self.assertEqual(self.check_use(view), (BOTH, False, 'stale'))
         self.assertTrue(self.check_use(self.view(sample=31)).current)
+
+    def test_owner_row_order_is_not_a_change_of_assignment(self):
+        e = self.fresh.evidence
+        rows = e.owner.rows[::-1]
+        reordered = self.fresh._replace(evidence=e._replace(owner=e.owner._replace(rows=rows)))
+        self.assertEqual(self.check_use(reordered), (REVISE, True, 'unchanged'))
 
     def test_incomplete_or_late_snapshot_invalidates_current_use(self):
         e = self.fresh.evidence
