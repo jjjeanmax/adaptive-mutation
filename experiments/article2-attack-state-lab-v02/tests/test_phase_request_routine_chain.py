@@ -95,6 +95,23 @@ class RoutineTests(unittest.TestCase):
         o.close(Result('other','c',200,False))
         self.assertEqual(self.next_read(o).support,7)
 
+    def test_interleaving_invariant(self):
+        support = []
+        for side in ('first','last'):
+            o = self.make()
+            self.first(o)
+            for operation in (('other','two') if side=='first' else ('two','other')):
+                key = 'b' if operation=='two' else 'c'
+                value = o.chain(31,Call(operation,key,'GET',0,CATALOG))
+                o.close(Result(operation,key,200,False))
+                if key=='b':
+                    support.append(value.support)
+                else:
+                    self.assertEqual(value.support,0)
+            self.assertFalse(o.broken)
+            support.append(o.chain(41,Call('three','b','GET',0,CATALOG)).support)
+        self.assertEqual(support,[7,7,7,7])
+
     def test_overlap_breaks_future_support(self):
         o = self.make()
         self.first(o)
