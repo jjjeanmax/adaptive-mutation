@@ -11,7 +11,8 @@ from . import autonomy_review as base, external_gate, primary_records, task_assi
 from .evaluate import (PHASES, anchored, binding, load_archive, natural, parse,
                        pinned, require, roster_index)
 from .primary_records import normalize
-from .receipt_work import _batches, _lost_endpoint
+from .receipt_work import _batches, _lost_endpoint, receipt_work_report
+from .application_episodes import episode_report, matches_operation
 from .task_changes import continuous_labels
 from .task_receiver import decision_digest
 from .task_lineage import ANCHORS, AUDIT, CHANNELS, DISPATCH, ORDERS
@@ -192,8 +193,9 @@ def _check_extensions(events, sources, cutoffs, predictions):
                     yield slot
 
 
-def _lost_support(root, inputs, observations, predictions, uses, timeline, versions):
-    """Recheck execution, service and queue evidence strictly before actual use.
+def _lost_support(root, inputs, observations, predictions, uses, timeline, versions, *,
+                  at_receipt=False):
+    """Recheck evidence strictly before application or, separately, receipt.
 
     /10 already verified ownership across tasks and the original predictions.
     Each version keeps its own history. A late withdrawal for version one
@@ -202,8 +204,8 @@ def _lost_support(root, inputs, observations, predictions, uses, timeline, versi
     checks = defaultdict(lambda: defaultdict(list))
     for slot, record in uses.items():
         row = predictions[slot]
-        now = record['consumer_ns']
-        if (record['outcome'] == 'used' and not support_blocks(row)
+        now = record['received_ns' if at_receipt else 'consumer_ns']
+        if ((at_receipt or record['outcome'] == 'used') and not support_blocks(row)
                 and natural(row.get('valid_until_ns')) and now < row['valid_until_ns']):
             claim = row['operation_binding']
             identity = slot[0], claim['operation_version'], claim['operation_id']
@@ -348,11 +350,7 @@ def _outcome(slot, phase, stop, period, deadline, version, versions, predictions
     cell['ambiguous_used'] += len(row['phases']) != 1
     cell['unsupported_used'] += lost_support or bool(support_blocks(row))
     op = versions[key, version]
-    claim = row.get('operation_binding')
-    match = (record['operation_version'] == version and task_assignment.verified(row)
-             and claim['operation_version'] == version and claim['operation_id'] == op['token']
-             and claim['context_sha256'] == op['context'] and claim['asof_ns'] == op['start']
-             and claim['evidence_id'] == op['ref'])
+    match = record['operation_version'] == version and matches_operation(row, version, op)
     cell['wrong_operation'] += not match
     expiry = row.get('valid_until_ns')
     late = dict(deadline_elapsed=now >= tick + deadline, interval_ended=now >= stop,
@@ -464,11 +462,12 @@ def check(root, method, seals, review_sha256, link_sha256,
     _, roster, rows, truth, timing = load_archive(root, seals[1], verify_document_index=True)
     require(timing == 'live', 'expected live predictions')
     grids = roster_index(roster, task_bound=True)
-    policy = base._read(root, 'delivery_policy.json', base._read(
-        root, 'external_plan.json', seals[0])['policy_sha256'])
+    external = base._read(root, 'external_plan.json', seals[0])
+    policy = base._read(root, 'delivery_policy.json', external['policy_sha256'])
     membership = {_task(row): row['group_id'] for row in policy['groups']}
     predictions = {_slot(row): row for row in rows}
-    receipts = {_slot(row): row for row in base._read(root, 'receiver.json', seals[4])['receipts']}
+    receiver = base._read(root, 'receiver.json', seals[4])
+    receipts = {_slot(row): row for row in receiver['receipts']}
     fingerprints = _sources(root, base._read(root, 'autonomy_review.json', review_sha256),
                             truth, policy, owner, base._read(root, 'primary_records.json', seals[5]),
                             membership, plan)
@@ -480,6 +479,16 @@ def check(root, method, seals, review_sha256, link_sha256,
                                         receipts, uses, windows, policy['deadline_ns'], lost_support=lost)
     require(summary['all']['ticks'] == previous['cohort_coverage']['jointly_labelled_ticks'],
             'different application denominator')
+    # The /10 owner report intentionally releases no task keys. Reconstruct
+    # its private vetoes locally, in the original sealed observation order.
+    events = {ref: truth['online_evidence'][ref] for ref in inputs['online_evidence']}
+    withheld = _lost_support(root, inputs, events, predictions, receipts, timeline, versions,
+                             at_receipt=True)
+    receipt_work_report(root, grids, inputs['sources'], events, rows, receiver, policy, truth,
+                        timing, check_service_conflicts=True, withheld=withheld)
+    summary['first_correct'] = episode_report(
+        grids, truth, timeline, versions, predictions, receipts, uses, windows,
+        policy['deadline_ns'], external['max_transition_delay_ns'], withheld, lost)
     result['application'] = summary
     if complete and previous['status'] != 'not_evaluable':
         passed = meets and previous['status'] == 'observed_cohort_meets_criteria'
