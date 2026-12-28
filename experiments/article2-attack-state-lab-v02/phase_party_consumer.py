@@ -76,3 +76,48 @@ class Consumer:
             return m.EMPTY
         self._ready = None
         return answer
+
+
+class LocalSequence(Consumer):
+    """Only synchronous, single-thread calls on this one instance.
+
+    Equal local counter readings do not erase the order of the calls.
+    The actual end and the deadline still require a strict margin.
+    """
+    __slots__ = ('_pending',)
+
+    def __init__(self):
+        super().__init__()
+        self._pending = None
+
+    def replace(self, snapshot, totals, weights):
+        self._pending = None
+        super().replace(snapshot, totals, weights)
+
+    def prepare(self, cut, *, teaching=False):
+        self._pending = None
+        return super().prepare(cut, teaching=teaching)
+
+    def issue(self, ticket, start, now):
+        if self._pending is not None:
+            return m.EMPTY
+        if (ticket is None or ticket is not self._ready
+                or ticket.state is not self._current
+                or type(start) is not int or type(now) is not int
+                or not ticket.cut < start <= now < ticket.answer.until):
+            return m.EMPTY
+        self._pending = (start, now)
+        return ticket.answer
+
+    def consume(self, ticket, answer, start, emitted, received, now):
+        pending = self._pending
+        self._pending = None
+        ready = self._ready
+        self._ready = None
+        if (pending is None or ticket is not ready or ready is None
+                or ticket.state is not self._current or answer is not ticket.answer
+                or not m.info._ints((start, emitted, received, now), 4, 0, m.MAX_ID)
+                or start != pending[0]
+                or not pending[1] <= emitted <= received < now < answer.until):
+            return m.EMPTY
+        return answer

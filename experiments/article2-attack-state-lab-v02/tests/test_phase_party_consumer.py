@@ -49,3 +49,26 @@ class ConsumerTest(unittest.TestCase):
         self.c.replace(self.s, self.rows, self.program._replace(data=(0, 0, 0)))
         self.assertIsNone(self.c.prepare(10))
         self.assertIs(self.c.issue(t, 20, 30), m.EMPTY)
+
+    def test_equal_local_readings(self):
+        from phase_party_consumer import LocalSequence
+        c = LocalSequence()
+        c.replace(self.s, self.rows, self.program)
+        ticket = c.prepare(10)
+        value = c.issue(ticket, 20, 20)
+        self.assertIsNot(value, m.EMPTY)
+        self.assertIs(c.issue(ticket, 20, 20), m.EMPTY)
+        self.assertIs(c.consume(ticket, value, 20, 20, 20, 21), value)
+        self.assertIs(c.consume(ticket, value, 20, 20, 20, 22), m.EMPTY)
+        ticket = c.prepare(10)
+        self.assertIs(c.consume(ticket, ticket.answer, 20, 20, 20, 21), m.EMPTY)
+        for args in [(21, 21, 21, 22), (20, 20, 21, 22), (20, 21, 20, 22),
+                     (20, 21, 21, 21), (20, 21, 21, 500)]:
+            ticket = c.prepare(10)
+            value = c.issue(ticket, 20, 21)
+            self.assertIs(c.consume(ticket, value, *args), m.EMPTY)
+        ticket = c.prepare(10)
+        self.assertIs(c.issue(ticket, 20, 19), m.EMPTY)
+        value = c.issue(ticket, 20, 20)
+        c.replace(self.s, self.rows, self.program)
+        self.assertIs(c.consume(ticket, value, 20, 20, 20, 21), m.EMPTY)
