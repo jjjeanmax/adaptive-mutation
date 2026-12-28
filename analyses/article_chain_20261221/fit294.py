@@ -8,7 +8,7 @@ import capture293 as new
 from capture293 import HERE, a, check, verify_or_write
 import fit222 as f
 import phase_request_bracket as rule
-from phase_request_return_rank import signature, previous
+
 
 MODEL = HERE/'model294.json'
 
@@ -24,7 +24,9 @@ def interval(rec, stamps, lane, j, q):
     if lane:
         t = rec['events'][j]['received_s']
         k = bisect_right(stamps,t)
-        while k < len(stamps) and stamps[k] < rec['observation_end_s'] and stamps[k]-t <= .016:
+        deadline = round(t*1e9) + 16_000_000
+        while (k < len(stamps) and stamps[k] < rec['observation_end_s']
+               and round(stamps[k]*1e9) <= deadline):
             mask |= 1 << rec['truth'][k]['state']
             k += 1
     return mask

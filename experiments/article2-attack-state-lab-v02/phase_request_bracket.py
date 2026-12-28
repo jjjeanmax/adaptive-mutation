@@ -4,7 +4,6 @@ Offline fit uses completed training records. At decision time the only new
 inputs are a linked task's past, current verb and current service alias.
 """
 from collections import defaultdict
-from functools import lru_cache
 from types import MappingProxyType
 
 from phase_request_return_rank import previous
@@ -14,7 +13,6 @@ from phase_request_conditional_refinement import refine
 ARMS = ('base', 'branch', 'own', 'position', 'horizon', 'bracket')
 
 
-@lru_cache(maxsize=16384)
 def context(history, verb, service):
     if (type(verb) is not str or verb not in ('GET','POST') or type(service) is not int
             or service < 0 or len(history) > 48):
