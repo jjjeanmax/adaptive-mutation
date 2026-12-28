@@ -88,7 +88,7 @@ def archive(root):
     return table
 
 
-def control_rows(model, count, n, first, case):
+def control_rows(model, count, n, first, case, *, include_features=False):
     # Rebuild the public observer view of control258. The only possible
     # service outcomes in this arithmetic control are known after the call.
     c = new.c
@@ -113,7 +113,8 @@ def control_rows(model, count, n, first, case):
                 obs = {tuple(None if x is None else x[:new.pc.WIDTH] for x in state)
                        for state in c.options((pair,), tick, verb, 0, kind)}
                 masks, _ = new.predict(model, obs, kind)
-                yield int(line != first), j-count, masks[:2], idx
+                output = (int(line != first), j-count, masks[:2], idx)
+                yield (*output,kind,obs) if include_features else output
             prior_state = history.pop(before, c.History())
             after = 'id'+str(tick) if opening else before
             state = c.advance(prior_state, tick, (c.METHOD[verb], 0 if hidden else 1, kind), 0)
