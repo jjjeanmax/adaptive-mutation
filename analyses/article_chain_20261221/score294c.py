@@ -1,0 +1,87 @@
+"""Cross-check recovery assumptions against prior scores and new ordinary streams."""
+from collections import Counter, defaultdict
+from pathlib import Path
+import json
+import sys
+import capture294c as c
+from capture294c import a, g, cap, check, HERE, verify_or_write
+import score294b as old
+
+OUT = HERE/'scores294c.json'
+
+
+def routine(data):
+    summary = defaultdict(Counter)
+    details = {}
+    groups = defaultdict(lambda:defaultdict(Counter))
+    for k,data_row in data.items():
+        rows = cap.unpack(data_row)
+        table = defaultdict(Counter)
+        prefix = k.split('/')[2] if len(k.split('/'))==4 else 'all'
+        for row in rows:
+            for name,ans in zip(g.MODES,row,strict=True):
+                old.count(table[name],1,ans,row[0])
+        for name,t in table.items():
+            summary[name].update(t)
+            groups[prefix][name].update(t)
+        details[k] = {name:[t['n'],t['correct'],t['excluded']] for name,t in table.items()}
+    return dict(total=summary,groups=groups,by_condition=details)
+
+
+def score(root):
+    data = json.loads(c.OUT.read_bytes())
+    check(data['pins']==c.pins() and tuple(data['arms'])==g.MODES)
+    previous = json.loads(old.SCORES.read_bytes())
+    controls = {k:routine(data[k]) for k in ('normal','parallel','additional')}
+    for k in ('normal','parallel'):
+        for name in ('base','common'):
+            check(controls[k]['total'][name]==previous['controls'][k]['total'][name])
+    result = {}
+    totals = defaultdict(Counter)
+    inputs = list(old.s.metadata(root))
+    for mode in cap.MODES:
+        sequences = [cap.unpack(data['archive'].pop(f'{i}/{mode}')) for i in range(len(inputs))]
+        for view in old.s.PROTOCOL.VIEWS:
+            table = defaultdict(Counter)
+            for info,seq in zip(inputs,sequences,strict=True):
+                refs,pairs,first,phases = info
+                counts = {m:[Counter() for q in range(6)] for m in g.MODES}
+                for j,(row,q) in enumerate(zip(seq,phases[view],strict=True)):
+                    bit = 1<<q
+                    base,common,order,catalog,both,strict = row
+                    check(all(z in (base,common) for z in row) and strict<=both<=min(order,catalog))
+                    for name,ans in zip(g.MODES,row,strict=True):
+                        old.count(counts[name][q],bit,ans,base)
+                        if j in first:
+                            table[name].update(first=1,first_correct=int(ans==bit))
+                for col,name in enumerate(g.MODES):
+                    six = counts[name]
+                    if all(t['n'] for t in six):
+                        table[name].update(full=1,passed=cap.prior.passes(six))
+                    for q,t in enumerate(six):
+                        table[name].update(t)
+                        table[name].update({f'lost_q{q}':t['lost']})
+                    for q,l,h,_ in pairs:
+                        ok = int(seq[l][col]==1 and seq[h][col]==1<<q)
+                        table[name].update(pairs=1,correct_pairs=ok,q3_correct=int(q==3)*ok)
+            key = mode+'/'+view
+            for name,t in table.items():
+                if name in ('base','common'):
+                    check(t==previous['results'][key][name])
+                totals[name+'/'+view].update(t)
+            result[key] = table
+    check(not data['archive'])
+    checks = {}
+    for name in g.MODES:
+        archives = all(t[name]['passed']==4 and not t[name]['lost'] and not t[name]['added']
+                       and t[name]['correct_pairs']>=t['base']['correct_pairs'] for t in result.values())
+        normal = {k:all(20*tab[name][2]<=tab[name][0] for tab in v['by_condition'].values())
+                  for k,v in controls.items()}
+        checks[name] = dict(archives=archives,controls=normal,gate=archives and all(normal.values()))
+    return dict(capture=a.c.digest(c.OUT),criteria=checks,controls=controls,results=result,
+                totals=totals,corporate=None,delivery=None)
+
+
+if __name__ == '__main__':
+    check(sys.argv[2:] in ([],['--write']))
+    print(verify_or_write(OUT,score(Path(sys.argv[1])),bool(sys.argv[2:])))
