@@ -34,7 +34,7 @@ def no_duplicates(items):
 
 
 def load(path):
-    raw = path.read_bytes()
+    raw = path.read_bytes().replace(b'\r\n', b'\n')  # canonical Git line ending
     decoder = zlib.decompressobj()
     decoded = decoder.decompress(b64decode(raw.strip(), validate=True))
     check(decoder.eof and not decoder.unused_data, "incomplete or concatenated archive")
