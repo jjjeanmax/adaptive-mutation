@@ -40,8 +40,8 @@ def capture(root):
     for option,pattern,step in product(old.OPTIONS,old.PATTERNS,old.STEPS):
         for start,n in product((0,1),(2,4,8,16,32)):
             flags = list(intake(old.routine(pattern,option,start,step,n)))
-            check(len(flags)==n and not any(flags))
-            controls += n
+            check(len(flags)==2*n and not any(flags))
+            controls += len(flags)
     for args in product((0,1),(0,1),range(7)):
         flags = list(intake(m.irregular(*args)))
         check(len(flags)==32 and not any(flags))
