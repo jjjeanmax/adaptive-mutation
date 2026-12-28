@@ -97,6 +97,24 @@ class TestOperation(unittest.TestCase):
             o.close(Result('y', 'b', 200, False))
             self.assertEqual(next_read(o, 40, 'z').evidence, NONE)
 
+    def test_wait_conflict_before_and_after_opening(self):
+        for early in (False, True):
+            for code in (409, None):
+                for ok in (True, False):
+                    o = OperationHistory(Tree(), {})
+                    note = Note('w', 'a', 'a', 2, 3, ok)
+                    o.chain(1, Call('w', 'a', 'POST', 0, OPEN))
+                    o.close(Result('w', 'a', code, False))
+                    o.chain(10, Call('p', 'a', 'POST', 0, OPEN),
+                            notes=(note,) if early else ())
+                    o.close(Result('p', 'b', 200, False), True)
+                    x = next_read(o, t=20, receipts=(Seen('p', 'b', 11),),
+                                  notes=() if early else (note,))
+                    flag = WAITED if code else UNRESOLVED
+                    self.assertEqual(x.evidence, NONE if ok else flag)
+                    if ok:
+                        self.assertEqual(x.grouped, x.baseline)
+
     def test_parallel_stream(self):
         o, _ = begin()
         o.close(Result('x', 'b', 200, False))

@@ -139,8 +139,8 @@ class OperationHistory(OpeningSeries):
                                                   self._withdrawn.get(change.service, -1))
         for lane, c in enumerate(self._cycles):
             if c and (self._withdrawn.get(c.service, -1) >= c.started
-                      or any(s.issued >= c.opened and s.reports & 2 for s in self._slots[lane]
-                             if c.opened >= 0)):
+                      or any(s.reports & (2 if 0 <= c.opened <= s.issued else 1)
+                             for s in self._slots[lane] if s.issued >= c.started)):
                 self._cycles[lane] = None
         entry = self.tracker.live.get(q.before)
         if entry is None:
