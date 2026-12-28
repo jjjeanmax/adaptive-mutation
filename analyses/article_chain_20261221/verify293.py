@@ -18,7 +18,7 @@ def require(cond):
 
 
 def load(name, pin=None):
-    raw = (HERE / (name+'.json')).read_bytes()
+    raw = (HERE / (name+'.json')).read_bytes().replace(b'\r\n', b'\n')
     require(pin is None or pin == sha256(raw).hexdigest())
     return json.loads(raw)
 
@@ -109,6 +109,46 @@ def audit():
             require(combined == Counter(t) and t['n'] == 4844)
         require(items['retained']['new_exclusions'] == 0)
     require(all(not all(test.values()) for test in result['criteria'].values()))
+    alias = load('aliases293d')
+    support = load('support293s')
+    control_bytes = (HERE/'refine293c.json').read_bytes().replace(b'\r\n', b'\n')
+    require(alias['control'] == support['prior'] == sha256(control_bytes).hexdigest())
+    require(alias['primary'] == pin and support['delivery'] is None)
+    for k,t in alias['matches'].items():
+        require(t['n'] == 6088 and t['target'] == 3)
+        if '/features/' in k:
+            require(t['match'] == 0)
+    for k,v in support['raw'].items():
+        for arm in ('prior','refined'):
+            require(v[arm] == result['raw'][k][arm])
+        for method in v.values():
+            by_q = sum((Counter(method[f'q{q}']) for q in range(6)), Counter())
+            require(by_q == Counter(method['all']) and by_q['n'] == 6088)
+            require(sum(method['by_run'].values()) == method['full_runs']['passed'])
+            require(method['pair_q3']['possible'] == 0)
+        own = v['own_unique']
+        require(own == v['own_seen'] and v['joint_unique'] == v['joint_seen'])
+        require(own['pair_q3']['correct'] == 3)
+        if k.endswith('/ordered'):
+            require(own['all']['new_exclusions'] == 0)
+        else:
+            require(own['all']['new_exclusions'] > 0 and own['full_runs']['passed'] == 0)
+    for name, gates in support['criteria'].items():
+        require(not all(gates.values()))
+        require(all(t[name]['changed'] == 0 for t in support['routine'].values()))
+    repeat = load('repeat293t')
+    for base,v in repeat['summary'].items():
+        blocks = [t for k,t in repeat['conditions'].items() if k.split('/')[0] == base]
+        require(len(blocks) == 20)
+        for arm,t in v.items():
+            require(sum((Counter(b[arm]) for b in blocks), Counter()) == Counter(t))
+            require(t['n'] == 13500 and t['lost'] == 0 and t['gained'] == 0)
+    require(repeat['summary']['277b']['own_unique']['excluded'] == 4248)
+    require(repeat['summary']['287']['prior']['excluded'] == 0)
+    require(repeat['summary']['287']['own_unique']['new_exclusions'] == 24)
+    require({k:v['own_unique']['new_exclusions'] for k,v in repeat['conditions'].items()
+             if v['own_unique']['new_exclusions']} ==
+            {f'287/collapsed/{j}':6 for j in (25,100,150,250)})
     edits,changes = load('external293'),load('external293f')
     for key, expected in (('unanimous',2),('all',3)):
         group, levels = edits[key], changes[key]['levels']
