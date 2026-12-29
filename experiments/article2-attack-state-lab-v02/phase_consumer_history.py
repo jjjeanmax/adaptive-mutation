@@ -129,3 +129,57 @@ def active_version(cut, publications, *, lost_end=False):
                 continue
         visible.append((start,start,version))
     return latest(cut, visible)
+
+
+class Product(NamedTuple):
+    unit: str
+    length: int
+    checksum: str
+    requires_legacy: bool
+
+
+class ConsumerIndex(NamedTuple):
+    consumer: str
+    revision: str
+    architecture: str
+    available: int
+    products: tuple[Product, ...]
+
+
+def product_context(task, prior, inventory, catalog, family):
+    """Return a separate two-purpose hypothesis for this experiment only.
+
+    The adapter has to authenticate both sources. A partial set of products,
+    or only a sibling binary of the requested package, cannot establish
+    absence of a requirement. The digest here is a public artifact identifier.
+    """
+    if (type(task) is not Task or type(prior) is not Previous or
+            type(catalog) is not ConsumerIndex or family not in ('event','sound') or
+            estimate(task,catalog.revision,prior)==UNKNOWN or
+            catalog.architecture!=task.architecture or catalog.consumer!=task.consumer or
+            not _stamp(catalog.available) or
+            not max(prior.finished,prior.published)<catalog.available<task.accepted or
+            type(inventory) is not tuple or not inventory or type(catalog.products) is not tuple):
+        return 'unknown'
+    expected={}
+    for entry in inventory:
+        if type(entry) is not tuple or len(entry)!=3:
+            return 'unknown'
+        name,size,sha=entry
+        if not (_text(name) and _stamp(size) and _text(sha) and
+                re.fullmatch('[a-f0-9]{64}',sha) and name not in expected):
+            return 'unknown'
+        expected[name]=(size,sha)
+    matched={}
+    for item in catalog.products:
+        if (type(item) is not Product or not _text(item.unit)
+                or item.unit not in expected or not _stamp(item.length)
+                or expected[item.unit]!=(item.length,item.checksum)
+                or type(item.requires_legacy) is not bool):
+            return 'unknown'
+        if item.unit in matched and matched[item.unit]!=item.requires_legacy:
+            return 'unknown'
+        matched[item.unit]=item.requires_legacy
+    if matched.keys()!=expected.keys():
+        return 'unknown'
+    return family if any(matched.values()) else 'xz'
