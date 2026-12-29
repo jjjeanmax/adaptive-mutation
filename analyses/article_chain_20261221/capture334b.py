@@ -77,9 +77,9 @@ def work(job):
 
 
 if __name__=='__main__':
-    root = Path(sys.argv[1]).resolve(strict=True)
+    root = Path(sys.argv[1])  # sibling index lives next to the archive junction
     directory = Path(sys.argv[2]).resolve(strict=True)
-    check(root.drive.upper()==directory.drive.upper()=='G:')
+    check(root.resolve(strict=True).drive.upper()==directory.drive.upper()=='G:')
     out = directory/'forecasts334b.json'
     seal = directory/'seal334b.json'
     check(not out.exists() and not seal.exists())
