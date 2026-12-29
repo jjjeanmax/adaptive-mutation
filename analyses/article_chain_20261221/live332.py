@@ -51,9 +51,9 @@ def expressions(kind,form):
     return tuple('yzx'),('+',target,('-',('*','z','x'),('*','x','z')))
 
 
-def setup(block,n,order,kind,form,case):
-    # Same opaque attachment in both matched trials. Separate, isolated executions.
-    scope = m.Scope(block+1,2,n+block*1024,1,1,2)
+def setup(block,n,order,kind,form,case,task):
+    # Separate, isolated executions. Only the two matched trials share an attachment.
+    scope = m.Scope(task,2,n+block*1024,1,1,2)
     program = m.Program(scope,order,*expressions(kind,form))
     if case=='missing':
         before = None
@@ -159,8 +159,14 @@ def run(root):
         rows = [struct.pack('<III',10**6+b*1024+i,3+(b+7*i)%37,5+(3*b+i)%83) for i in range(n)]
         db.execute('insert into inputs values(?,?)',(n+b*1024,b''.join(rows)))
     db.commit()
+    ids = list(range(1,3841))
+    random.Random(113843).shuffle(ids)
+    tasks = {}
     for jid,b,n,order,kind,form,case,arms in keys:
-        pair = setup(b,n,order,kind,form,case)
+        attach = b,n,order,kind,form,('base' if case=='twins' else case)
+        if attach not in tasks:
+            tasks[attach] = ids.pop()
+        pair = setup(b,n,order,kind,form,case,tasks[attach])
         db.execute('insert into stimulus values(?,?)',(jid,json_bytes(pair)))
         for arm in arms:
             invoke(db,jid,arm,*pair)

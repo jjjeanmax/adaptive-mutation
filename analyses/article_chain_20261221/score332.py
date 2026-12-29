@@ -72,12 +72,15 @@ def assess(root):
     kinds = defaultdict(Counter)
     timing_samples = defaultdict(list)
     differences = Counter()
+    tasks = {}
     for index,(j,b,n,o,k,f,c,arms) in enumerate(keys):
         check(j==index and sorted(arms)==list(range(6)))
         jobs.remove((b,n,(o,k),f,c))
         stimulus, = db.execute('select pair from stimulus where j=?',(j,)).fetchone()
         reg,actual = json.loads(stimulus)
-        check(actual[0]==[b+1,2,n+1024*b,1,1,2] and actual[1]==o)
+        key = b,n,o,k,f,('base' if c=='twins' else c)
+        check(tasks.setdefault(actual[0][0],key)==key)
+        check(actual[0][1:]==[2,n+1024*b,1,1,2] and actual[1]==o)
         if c in ('base','twins'):
             check(reg==actual)
         elif c=='missing':
@@ -119,6 +122,8 @@ def assess(root):
             valid = issue<t1<read and elapsed<250000000
             timely = valid and elapsed<use0
             strict = timely and elapsed<read0
+            p.update(timely_prevented=int(role!=1 and stop and timely),
+                     timely_harmed=int(role==1 and stop and timely))
             t = timings[str(n)+'/'+A[a]]
             t.update(n=1,timely=int(timely),strict=int(strict),registered=int(valid),
                      tied=int(issue==t1 or t1==read),blocked=int(stop),late_stops=int(stop and not timely))
@@ -140,7 +145,7 @@ def assess(root):
                         ambiguous=int(mask.bit_count()>1),excluded=int(not(mask&role)),strict_correct=int(mask==role and strict))
         differences[c] += int(decisions[4]!=decisions[5])
     db.close()
-    check(not jobs and len(paired)==960)
+    check(not jobs and len(paired)==960 and len(tasks)==3840)
     pairs = Counter()
     for unit in paired.values():
         u,v = unit['base'],unit['twins']
