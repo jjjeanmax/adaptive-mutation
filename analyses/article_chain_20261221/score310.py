@@ -101,7 +101,12 @@ def main():
     digest = sha256(raw).hexdigest()
     c.check(digest=='734d0888d7e56bed2c342468d3b9a36bcbf215c11b10614bb4013907a86462ff')
     src = json.loads(raw)
-    c.check(src['inputs']==c.pins())
+    # The sealed checksums use the LF bytes committed to Git. Allow Windows
+    # checkout conversion while requiring exactly the same sources.
+    c.check(set(src['inputs'])==set(c.FILES))
+    for name,pin in src['inputs'].items():
+        buf = (HERE/name).read_bytes().replace(b'\r\n',b'\n')
+        c.check(sha256(buf).hexdigest()==pin)
     groups = defaultdict(list)
     counts = defaultdict(Counter)
     deltas = defaultdict(list)
