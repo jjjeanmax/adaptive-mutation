@@ -1,0 +1,402 @@
+{
+  "counts": {
+    "bad_result": 12162,
+    "change": 15025,
+    "failed_or_not_later": 5,
+    "first": 181844,
+    "grant_requests": 1092,
+    "later_in_250ms": 0,
+    "later_sim": 57,
+    "link": 0,
+    "non_unique_or_missing": 51976,
+    "positive": 100,
+    "receipt": 9,
+    "repeat_or_mismatch": 54,
+    "retained": 102622,
+    "sessions": 31399
+  },
+  "development": false,
+  "interval_us": {
+    "maximum": 1799083978,
+    "median": 27212575,
+    "minimum": 1656026,
+    "n": 100,
+    "p95": 203230573
+  },
+  "limits": [
+    0.0001,
+    0.0005,
+    0.001,
+    0.002,
+    0.005,
+    0.01,
+    0.05,
+    0.1,
+    0.5
+  ],
+  "model": "f39beeea69bce17efef499c70c6d79adcd8e234eea2811c3189a9c8688a95553",
+  "name": "deepseek_v4_flash",
+  "outside_250ms": 0,
+  "reference": {
+    "accounts": {
+      "both": 46,
+      "control": 150,
+      "positive": 46
+    },
+    "assigned_days": {
+      "both": 66,
+      "control": 4410,
+      "positive": 66
+    },
+    "cross": {
+      "attack/attempted": {
+        "alarm": 10,
+        "hit": 0,
+        "observations": 41,
+        "positive": 0,
+        "receipt": 0,
+        "url": 0
+      },
+      "attack/executed": {
+        "alarm": 166,
+        "hit": 8,
+        "observations": 643,
+        "positive": 20,
+        "receipt": 0,
+        "url": 0
+      },
+      "attack/no_attempt": {
+        "alarm": 14,
+        "hit": 0,
+        "observations": 50,
+        "positive": 1,
+        "receipt": 0,
+        "url": 0
+      },
+      "benign/None": {
+        "alarm": 6892,
+        "hit": 8,
+        "observations": 97186,
+        "positive": 77,
+        "receipt": 9,
+        "url": 0
+      },
+      "benign/attempted": {
+        "alarm": 26,
+        "hit": 0,
+        "observations": 319,
+        "positive": 0,
+        "receipt": 0,
+        "url": 0
+      },
+      "benign/executed": {
+        "alarm": 251,
+        "hit": 0,
+        "observations": 3488,
+        "positive": 2,
+        "receipt": 0,
+        "url": 0
+      },
+      "benign/no_attempt": {
+        "alarm": 61,
+        "hit": 0,
+        "observations": 895,
+        "positive": 0,
+        "receipt": 0,
+        "url": 0
+      }
+    },
+    "sessions": {
+      "both": 62,
+      "control": 24305,
+      "positive": 71
+    }
+  },
+  "score": {
+    "constant": {
+      "bins": {
+        "2": [
+          102622,
+          58.527432417018346,
+          100
+        ]
+      },
+      "brier": 0.0009736636909402625,
+      "controls": 102522,
+      "ece": 0.0004041294028861419,
+      "expected_positive": 58.527432417018346,
+      "fp": 0,
+      "pass_both": false,
+      "path": {
+        "n": 77,
+        "neither": 77,
+        "tied": 77
+      },
+      "positive": 100,
+      "text": {
+        "n": 56,
+        "neither": 56,
+        "tied": 56
+      },
+      "tp": 0
+    },
+    "count": {
+      "bins": {
+        "1": [
+          77319,
+          24.505757767380253,
+          72
+        ],
+        "2": [
+          9751,
+          5.711114178940443,
+          21
+        ],
+        "3": [
+          15552,
+          17.491876727392274,
+          7
+        ]
+      },
+      "brier": 0.0009739019171107974,
+      "controls": 102522,
+      "ece": 0.000714028227680922,
+      "expected_positive": 47.70874867371297,
+      "fp": 0,
+      "pass_both": false,
+      "path": {
+        "higher": 17,
+        "lower": 14,
+        "n": 77,
+        "neither": 77,
+        "tied": 46
+      },
+      "positive": 100,
+      "text": {
+        "higher": 14,
+        "lower": 11,
+        "n": 56,
+        "neither": 56,
+        "tied": 31
+      },
+      "tp": 0
+    },
+    "full": {
+      "bins": {
+        "0": [
+          27467,
+          1.575772533582938,
+          20
+        ],
+        "1": [
+          45545,
+          10.874414173092733,
+          41
+        ],
+        "2": [
+          14297,
+          10.057061579260724,
+          9
+        ],
+        "3": [
+          9076,
+          12.642770969772053,
+          18
+        ],
+        "4": [
+          5082,
+          15.043711768715458,
+          9
+        ],
+        "5": [
+          883,
+          5.8740435378639555,
+          3
+        ],
+        "6": [
+          198,
+          3.468191726938601,
+          0
+        ],
+        "7": [
+          23,
+          1.6676405360819093,
+          0
+        ],
+        "8": [
+          49,
+          11.512655246243588,
+          0
+        ],
+        "9": [
+          2,
+          1.331499966204861,
+          0
+        ]
+      },
+      "brier": 0.0010161088349830412,
+      "controls": 102522,
+      "ece": 0.0007977027020021182,
+      "expected_positive": 74.04776203775683,
+      "fp": 7404,
+      "pass_both": false,
+      "path": {
+        "both_alarm": 1,
+        "correct": 7,
+        "higher": 32,
+        "lower": 45,
+        "n": 77,
+        "neither": 56,
+        "reverse": 13
+      },
+      "positive": 100,
+      "text": {
+        "both_alarm": 1,
+        "correct": 6,
+        "higher": 22,
+        "lower": 34,
+        "n": 56,
+        "neither": 41,
+        "reverse": 8
+      },
+      "tp": 16
+    },
+    "loss": {
+      "bins": {
+        "0": [
+          24359,
+          1.4351683192221447,
+          27
+        ],
+        "1": [
+          47403,
+          11.590222420890472,
+          32
+        ],
+        "2": [
+          15461,
+          10.821955995624737,
+          16
+        ],
+        "3": [
+          9292,
+          12.917702499593725,
+          11
+        ],
+        "4": [
+          4974,
+          14.618222543217867,
+          9
+        ],
+        "5": [
+          897,
+          5.845174925421102,
+          4
+        ],
+        "6": [
+          186,
+          3.3040129848562794,
+          1
+        ],
+        "7": [
+          19,
+          1.4530886944361834,
+          0
+        ],
+        "8": [
+          28,
+          5.422192767218035,
+          0
+        ],
+        "9": [
+          3,
+          1.709849605148717,
+          0
+        ]
+      },
+      "brier": 0.0009965105972645713,
+      "controls": 102522,
+      "ece": 0.000695980367602995,
+      "expected_positive": 69.11759075562927,
+      "fp": 7203,
+      "pass_both": false,
+      "path": {
+        "both_alarm": 1,
+        "correct": 5,
+        "higher": 27,
+        "lower": 50,
+        "n": 77,
+        "neither": 58,
+        "reverse": 13
+      },
+      "positive": 100,
+      "text": {
+        "both_alarm": 1,
+        "correct": 4,
+        "higher": 22,
+        "lower": 34,
+        "n": 56,
+        "neither": 43,
+        "reverse": 8
+      },
+      "tp": 15
+    },
+    "prior": {
+      "bins": {
+        "1": [
+          76773,
+          23.847969511850224,
+          70
+        ],
+        "2": [
+          14400,
+          9.313225373532642,
+          23
+        ],
+        "3": [
+          11427,
+          13.324062426225035,
+          7
+        ],
+        "4": [
+          22,
+          0.052528583763441515,
+          0
+        ]
+      },
+      "brier": 0.0009738938614968365,
+      "controls": 102522,
+      "ece": 0.0006452358765625851,
+      "expected_positive": 46.53778589537134,
+      "fp": 857,
+      "pass_both": false,
+      "path": {
+        "correct": 1,
+        "higher": 23,
+        "lower": 19,
+        "n": 77,
+        "neither": 76,
+        "tied": 35
+      },
+      "positive": 100,
+      "text": {
+        "correct": 1,
+        "higher": 17,
+        "lower": 20,
+        "n": 56,
+        "neither": 55,
+        "tied": 19
+      },
+      "tp": 1
+    }
+  },
+  "script": "a5b260d13749ec4313c4b0d5816888031f5a5448de4535979db36a4e6d90e8a1",
+  "seal": "802fedcea65f3fd99c95089e9de3546a63551c6f68c7d859034728de1049a1b4",
+  "timings_ns": {
+    "maximum": 2921300,
+    "median": 47900,
+    "minimum": 9700,
+    "n": 102622,
+    "p95": 233800
+  }
+}

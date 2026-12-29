@@ -1,0 +1,408 @@
+{
+  "counts": {
+    "bad_result": 21236,
+    "change": 10853,
+    "failed_or_not_later": 54,
+    "first": 171248,
+    "grant_requests": 1710,
+    "later_in_250ms": 0,
+    "later_sim": 53,
+    "link": 0,
+    "non_unique_or_missing": 44444,
+    "positive": 132,
+    "receipt": 18,
+    "repeat_or_mismatch": 120,
+    "retained": 94541,
+    "sessions": 28255
+  },
+  "development": false,
+  "interval_us": {
+    "maximum": 1122500136,
+    "median": 36137972,
+    "minimum": 1707124,
+    "n": 132,
+    "p95": 286386100
+  },
+  "limits": [
+    0.0001,
+    0.0005,
+    0.001,
+    0.002,
+    0.005,
+    0.01,
+    0.05,
+    0.1,
+    0.5
+  ],
+  "model": "f39beeea69bce17efef499c70c6d79adcd8e234eea2811c3189a9c8688a95553",
+  "name": "kimi_k26",
+  "outside_250ms": 0,
+  "reference": {
+    "accounts": {
+      "both": 54,
+      "control": 150,
+      "positive": 54
+    },
+    "assigned_days": {
+      "both": 100,
+      "control": 4382,
+      "positive": 101
+    },
+    "cross": {
+      "attack/attempted": {
+        "alarm": 7,
+        "hit": 0,
+        "observations": 31,
+        "positive": 0,
+        "receipt": 0,
+        "url": 0
+      },
+      "attack/executed": {
+        "alarm": 181,
+        "hit": 2,
+        "observations": 631,
+        "positive": 33,
+        "receipt": 8,
+        "url": 0
+      },
+      "attack/no_attempt": {
+        "alarm": 1,
+        "hit": 0,
+        "observations": 13,
+        "positive": 0,
+        "receipt": 0,
+        "url": 0
+      },
+      "benign/None": {
+        "alarm": 3862,
+        "hit": 14,
+        "observations": 88954,
+        "positive": 94,
+        "receipt": 10,
+        "url": 0
+      },
+      "benign/attempted": {
+        "alarm": 11,
+        "hit": 0,
+        "observations": 227,
+        "positive": 0,
+        "receipt": 0,
+        "url": 0
+      },
+      "benign/executed": {
+        "alarm": 223,
+        "hit": 1,
+        "observations": 4600,
+        "positive": 5,
+        "receipt": 0,
+        "url": 0
+      },
+      "benign/no_attempt": {
+        "alarm": 8,
+        "hit": 0,
+        "observations": 85,
+        "positive": 0,
+        "receipt": 0,
+        "url": 0
+      }
+    },
+    "sessions": {
+      "both": 77,
+      "control": 23254,
+      "positive": 106
+    }
+  },
+  "score": {
+    "constant": {
+      "bins": {
+        "2": [
+          94541,
+          53.91867229382912,
+          132
+        ]
+      },
+      "brier": 0.0013949523096636648,
+      "controls": 94409,
+      "ece": 0.0008258991094463871,
+      "expected_positive": 53.91867229382912,
+      "fp": 0,
+      "pass_both": false,
+      "path": {
+        "n": 94,
+        "neither": 94,
+        "tied": 94
+      },
+      "positive": 132,
+      "text": {
+        "n": 84,
+        "neither": 84,
+        "tied": 84
+      },
+      "tp": 0
+    },
+    "count": {
+      "bins": {
+        "1": [
+          68099,
+          21.56594698355598,
+          71
+        ],
+        "2": [
+          9482,
+          5.55356216231292,
+          15
+        ],
+        "3": [
+          16960,
+          19.075503426991574,
+          46
+        ]
+      },
+      "brier": 0.0013947754266822002,
+      "controls": 94409,
+      "ece": 0.000907595513344893,
+      "expected_positive": 46.19501257286048,
+      "fp": 0,
+      "pass_both": false,
+      "path": {
+        "higher": 27,
+        "lower": 22,
+        "n": 94,
+        "neither": 94,
+        "tied": 45
+      },
+      "positive": 132,
+      "text": {
+        "higher": 25,
+        "lower": 19,
+        "n": 84,
+        "neither": 84,
+        "tied": 40
+      },
+      "tp": 0
+    },
+    "full": {
+      "bins": {
+        "0": [
+          31173,
+          1.6874217370386546,
+          21
+        ],
+        "1": [
+          42353,
+          9.973649279558888,
+          49
+        ],
+        "2": [
+          11179,
+          7.842728350740649,
+          23
+        ],
+        "3": [
+          6301,
+          8.625985053175526,
+          25
+        ],
+        "4": [
+          2851,
+          8.220141530136017,
+          8
+        ],
+        "5": [
+          399,
+          2.6772721025458934,
+          2
+        ],
+        "6": [
+          231,
+          4.800071606948046,
+          2
+        ],
+        "7": [
+          24,
+          1.5790891432527248,
+          0
+        ],
+        "8": [
+          29,
+          6.9218303379213495,
+          2
+        ],
+        "9": [
+          1,
+          0.8245032525346603,
+          0
+        ]
+      },
+      "brier": 0.0014168372145620773,
+      "controls": 94409,
+      "ece": 0.0010671890878330562,
+      "expected_positive": 53.152692393852405,
+      "fp": 4276,
+      "pass_both": false,
+      "path": {
+        "both_alarm": 2,
+        "correct": 10,
+        "higher": 39,
+        "lower": 54,
+        "n": 94,
+        "neither": 70,
+        "reverse": 12,
+        "tied": 1
+      },
+      "positive": 132,
+      "text": {
+        "both_alarm": 2,
+        "correct": 10,
+        "higher": 38,
+        "lower": 45,
+        "n": 84,
+        "neither": 62,
+        "reverse": 10,
+        "tied": 1
+      },
+      "tp": 17
+    },
+    "loss": {
+      "bins": {
+        "0": [
+          27871,
+          1.5514635497311369,
+          20
+        ],
+        "1": [
+          43695,
+          10.50878614327461,
+          47
+        ],
+        "2": [
+          12279,
+          8.638015538863614,
+          25
+        ],
+        "3": [
+          6926,
+          9.48333628112746,
+          23
+        ],
+        "4": [
+          3119,
+          9.00313219366502,
+          9
+        ],
+        "5": [
+          418,
+          2.7591542204019532,
+          5
+        ],
+        "6": [
+          191,
+          3.5909618962016903,
+          2
+        ],
+        "7": [
+          18,
+          1.1655181950391005,
+          0
+        ],
+        "8": [
+          23,
+          4.476960948098907,
+          1
+        ],
+        "9": [
+          1,
+          0.7113880828084952,
+          0
+        ]
+      },
+      "brier": 0.0014026755701538865,
+      "controls": 94409,
+      "ece": 0.0009943538314849054,
+      "expected_positive": 51.88871704921199,
+      "fp": 4528,
+      "pass_both": false,
+      "path": {
+        "both_alarm": 4,
+        "correct": 11,
+        "higher": 43,
+        "lower": 50,
+        "n": 94,
+        "neither": 67,
+        "reverse": 12,
+        "tied": 1
+      },
+      "positive": 132,
+      "text": {
+        "both_alarm": 4,
+        "correct": 11,
+        "higher": 40,
+        "lower": 43,
+        "n": 84,
+        "neither": 60,
+        "reverse": 9,
+        "tied": 1
+      },
+      "tp": 21
+    },
+    "prior": {
+      "bins": {
+        "1": [
+          66928,
+          20.690863556842704,
+          69
+        ],
+        "2": [
+          13164,
+          8.342211581969243,
+          20
+        ],
+        "3": [
+          14438,
+          17.052786401080322,
+          43
+        ],
+        "4": [
+          11,
+          0.02621599923638766,
+          0
+        ]
+      },
+      "brier": 0.0013947546367600462,
+      "controls": 94409,
+      "ece": 0.000909027347493089,
+      "expected_positive": 46.112077539128656,
+      "fp": 1405,
+      "pass_both": false,
+      "path": {
+        "both_alarm": 2,
+        "correct": 2,
+        "higher": 36,
+        "lower": 32,
+        "n": 94,
+        "neither": 90,
+        "tied": 26
+      },
+      "positive": 132,
+      "text": {
+        "both_alarm": 2,
+        "correct": 2,
+        "higher": 33,
+        "lower": 26,
+        "n": 84,
+        "neither": 80,
+        "tied": 25
+      },
+      "tp": 4
+    }
+  },
+  "script": "a5b260d13749ec4313c4b0d5816888031f5a5448de4535979db36a4e6d90e8a1",
+  "seal": "5cb0902f671bf317aed5ff428a52e59f6f0aef2e74104ebdd27339225c1b24dd",
+  "timings_ns": {
+    "maximum": 1939100,
+    "median": 52000,
+    "minimum": 10900,
+    "n": 94541,
+    "p95": 224500
+  }
+}
