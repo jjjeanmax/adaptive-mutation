@@ -89,3 +89,43 @@ def latest(cut, publications, *, complete=True):
             last,alternatives=issued,set()
         alternatives.add(version)
     return next(iter(alternatives)) if len(alternatives)==1 else None
+
+
+def repeated(task, expected, prior, lzma, *, advisory_visible):
+    """Three pre-specified comparisons targeting other consumer projects.
+
+    The third comparison is retrospective if called before the advisory.
+    Its retrospective value is never substituted for an unseen advisory.
+    """
+    if estimate(task, expected, prior)==UNKNOWN:
+        return ("unknown",)*3
+    family = any(n in ("libasound2","libasound2t64","libasound2-dev")
+                 for n in prior.installed)
+    legacy = "libasound2" in prior.installed
+    alert = "unknown"
+    if advisory_visible is True and "liblzma5" in prior.installed and _text(lzma):
+        alert = "xz" if lzma in ("5.6.0-0.1","5.6.0-0.2") else "sound"
+    return ("sound" if family else "xz","sound" if legacy else "xz",alert)
+
+
+def active_version(cut, publications, *, lost_end=False):
+    """At the cut only past notices matter. 'lost_end' is a stress test.
+
+    Rows have event times for publication/end, and a version. Replay assumes
+    instant delivery of notices unless suppressed. Caller supplies one arch.
+    """
+    if not _stamp(cut) or type(lost_end) is not bool:
+        return None
+    visible = []
+    for start,end,version in publications:
+        if not _stamp(start) or not _text(version):
+            return None
+        if start>=cut:
+            continue
+        if not lost_end and end is not None:
+            if not _stamp(end) or end<start or end==cut:
+                return None
+            if end<cut:
+                continue
+        visible.append((start,start,version))
+    return latest(cut, visible)
