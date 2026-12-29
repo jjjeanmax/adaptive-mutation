@@ -80,3 +80,24 @@ class TestReceiver(unittest.TestCase):
         self.assertEqual(latest(5,[(4,4,'new'),(2,3,'old'),(3,4,'later')]),'new')
         self.assertIsNone(latest(5,[(1,5,'old')]))
         self.assertEqual(latest(5,[(1,1,'old'),(5,5,'new')]),'old')
+
+
+    def test_require_both_installation_and_declaration(self):
+        from phase_consumer_history import joint_requirement
+        for family in ('event', 'sound'):
+            for installed in ('xz', family):
+                for declared in ('xz', family):
+                    result = joint_requirement(installed, declared, family=family, fallback=True)
+                    self.assertEqual(result, family if installed == declared == family else 'xz')
+
+    def test_missing_receiver_state(self):
+        from phase_consumer_history import joint_requirement
+        for fallback in (True, False):
+            self.assertEqual(joint_requirement('unknown', 'event', family='event',
+                                               fallback=fallback), 'unknown')
+            self.assertEqual(joint_requirement('sound', 'unknown', family='sound',
+                                               fallback=fallback), 'sound' if fallback else 'unknown')
+            self.assertEqual(joint_requirement('sound', 'event', family='event',
+                                               fallback=fallback), 'unknown')
+        self.assertEqual(joint_requirement('xz', 'xz', family='other', fallback=True), 'unknown')
+        self.assertEqual(joint_requirement('xz', 'xz', family='event', fallback=1), 'unknown')

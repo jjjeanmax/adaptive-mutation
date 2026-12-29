@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sys
 import time
+from tempfile import NamedTemporaryFile
 from urllib.parse import urlencode, urlsplit
 from urllib.request import urlopen
 
@@ -57,7 +58,14 @@ def fetch(cache, url):
                             {loc.hostname,'launchpadlibrarian.net'})
                     data = resp.read(12000001)
                 require(0<len(data)<=12000000, 'size')
-                file.write_bytes(data)
+                # A second reader of this URL must never see a partial response.
+                with NamedTemporaryFile(dir=cache, delete=False) as out:
+                    tmp = Path(out.name)
+                    out.write(data)
+                try:
+                    tmp.replace(file)
+                finally:
+                    tmp.unlink(missing_ok=True)
                 break
             except OSError:
                 if attempt==2:
