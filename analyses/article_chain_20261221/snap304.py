@@ -14,7 +14,7 @@ from archive304 import UTC, HERE, require, iso, digest, write, selected, current
 from repeat304 import samples, available
 
 ROOT='https://snapshot.ubuntu.com/ubuntu/'
-DAYS=('20240312T060000Z','20240331T000000Z','20240407T070000Z','20240401T080000Z','20240327T000000Z')
+DAYS=('20240312T060000Z','20240331T000000Z','20240407T070000Z','20240401T080000Z','20240327T000000Z','20240405T060000Z')
 DIST=('noble','noble-proposed')
 SECTIONS=('main','universe')
 

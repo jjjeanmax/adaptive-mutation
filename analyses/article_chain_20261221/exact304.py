@@ -21,7 +21,7 @@ def inventory(raw):
     return tuple(sorted(result))
 
 
-def check(cache,row,r,catalog,allow_release):
+def check(cache,row,r,catalog,allow_release,runtime='libasound2'):
     cutoff,name,version,_,_,_=row
     task=model.Task(name,version,'amd64',stamp(cutoff))
     item=history(cache,row)
@@ -46,7 +46,7 @@ def check(cache,row,r,catalog,allow_release):
         matches=catalog[day,name].get(prior.revision,{})
         for locator,(related,sha,size) in matches.items():
             present=(any(LEGACY.fullmatch(x) for x in related)
-                     if r['alt']=='event' else 'libasound2' in related)
+                     if r['alt']=='event' else runtime in related)
             found.append(model.Product(locator.rsplit('/',1)[1],size,sha,present))
         idx=model.ConsumerIndex(name,prior.revision,'amd64',stamp(instant.isoformat()),tuple(found))
         hypothesis=model.product_context(task,prior,products,idx,r['alt'])

@@ -183,3 +183,18 @@ def product_context(task, prior, inventory, catalog, family):
     if matched.keys()!=expected.keys():
         return 'unknown'
     return family if any(matched.values()) else 'xz'
+
+
+def joint_requirement(installed, declared, *, family, fallback):
+    """Two competing explanations of an upgrade, internal comparison only.
+
+    The name on the dependency list alone is not evidence that the old
+    implementation was used. Keep explicitly missing prior state unknown.
+    """
+    if family not in ('sound','event') or type(fallback) is not bool:
+        return 'unknown'
+    if installed not in (family,'xz') or declared not in (family,'xz','unknown'):
+        return 'unknown'
+    if declared=='unknown':
+        return installed if fallback else 'unknown'
+    return family if installed==declared==family else 'xz'

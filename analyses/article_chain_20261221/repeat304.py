@@ -11,8 +11,9 @@ from archive304 import (journal,selected,current,match,entries,ROOT,BASE,LAB,HER
 from predict304 import info,stamp,model,pubguess
 
 
-def samples(cache):
+def samples(cache,*,paired=False):
     dated = []
+    text='Rebuild against new libmpg123t64.' if paired else 'No-change rebuild against libasound2t64'
     for month in ('March','April'):
         dated.extend(r for r in journal(cache,month) if r[3]=='xz')
         index = {(k,v):n for n,k,v in re.findall(
@@ -20,7 +21,7 @@ def samples(cache):
             (cache/(month+'.idx')).read_text('utf8'),re.I)}
         for msg in (cache/(month+'.txt')).read_text('utf8').split('\nFrom '):
             if ('Subject: [ubuntu/noble-proposed]' not in msg or '\nArchitecture: source\n' not in msg
-                or 'No-change rebuild against libasound2t64' not in msg.split('-------------- next part')[0]):
+                or text not in msg.split('-------------- next part')[0]):
                 continue
             def field(key):
                 return re.search('^'+key+r': (.+)$',msg,re.M)[1]
@@ -31,11 +32,15 @@ def samples(cache):
     chosen = []
     for n in sorted(set(r[1] for r in dated if r[3]=='sound')):
         group = sorted(r for r in dated if r[1]==n)
+        if paired:
+            if [r[3] for r in group]==['xz','sound'] and group[1][0].startswith('2024-04-05'):
+                chosen.extend(group)
+            continue
         if ([r[3] for r in group]==['sound','xz','sound'] and
             group[0][0][:10]=='2024-03-12' and group[2][0][:10]=='2024-04-07' and
             group[1][0][:10] in ('2024-03-31','2024-04-01')):
             chosen.extend(group)
-    require(len(chosen)==123 and all(r[5] for r in chosen),len(chosen))
+    require(len(chosen)==(46 if paired else 123) and all(r[5] for r in chosen),len(chosen))
     return chosen
 
 
@@ -52,8 +57,9 @@ def available(cache,row):
     return prior,run
 
 
-def data(cache):
-    rows=samples(cache)
+def data(cache,paired=False):
+    rows=samples(cache,paired=paired)
+    width=2 if paired else 3
     def one(row):
         try:
             prev,job=available(cache,row)
@@ -62,11 +68,11 @@ def data(cache):
             print(row[1:3],type(exc).__name__,str(exc)[:155],flush=True)
             return 'missing'
     def sequence(i):
-        return [one(row) for row in rows[i:i+3]]
+        return [one(row) for row in rows[i:i+width]]
     with ThreadPoolExecutor(4) as ex:
-        print(Counter(v for group in ex.map(sequence,range(0,len(rows),3)) for v in group),
+        print(Counter(v for group in ex.map(sequence,range(0,len(rows),width)) for v in group),
               flush=True)
 
 
 if __name__=='__main__':
-    data(Path(sys.argv[1]))
+    data(Path(sys.argv[1]),'--paired' in sys.argv)

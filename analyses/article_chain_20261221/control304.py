@@ -10,7 +10,7 @@ from score304 import compare,outcome
 LEGACY=re.compile(r'libevent(?:-core|-extra|-openssl|-pthreads)?-\d+\.\d+-\d+$')
 
 
-def packages(blob,wanted):
+def packages(blob,wanted,extra=()):
     # Parse complete paragraphs, matching source identities including epochs.
     with lzma.LZMAFile(io.BytesIO(blob)) as stream:
         raw = stream.read(180000001)
@@ -31,16 +31,16 @@ def packages(blob,wanted):
         for key in ('Pre-Depends','Depends'):
             for option in re.split(r'[,|]',fields.get(key,'')):
                 dep=option.strip().split(' ',1)[0].split(':',1)[0]
-                if dep=='libasound2' or LEGACY.fullmatch(dep):
+                if dep=='libasound2' or LEGACY.fullmatch(dep) or dep in extra:
                     consumes.add(dep)
         yield producer,version,name,sorted(consumes),fields['SHA256'],int(fields['Size'])
 
 
 def snapshots(cache,rows):
-    data=collect(cache)
+    data=collect(cache)[:10]
     require(all(data))
     index=defaultdict(lambda:defaultdict(dict))
-    for day,dist,section in product(DAYS,DIST,SECTIONS):
+    for day,dist,section in product(DAYS[:5],DIST,SECTIONS):
         names={r['source'] for r in rows if r['day']==day or day==DAYS[4]}
         for src,ver,unit,deps,sha,size in packages(metadata(cache,day,dist,section),names):
             key=dist+'/'+section+'/'+unit
