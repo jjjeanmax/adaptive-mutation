@@ -69,7 +69,10 @@ def fit(root):
     durations=[rng.choice(pool) for _ in items]
     natural=np.array([target(c,m) for c,m in items],float)
     shifted=np.array([target(c,m,d) for (c,m),d in zip(items,durations,strict=True)],float)
-    check(len(items)==864 and (natural[:,5]==shifted[:,5]).all())
+    # For missing calls duration is part of the gap to the last visible response.
+    visible=np.asarray([not (m=='dropped' and w[-2]['extra']) for w,m in items])
+    check(len(items)==864 and visible.sum()==608)
+    check((natural[visible,5]==shifted[visible,5]).all())
     check((ms(natural)==np.array([base.normal(c,m) for c,m in items])).all())
     check((ms(shifted)==np.array([base.normal(c,m,d) for (c,m),d in zip(items,durations,strict=True)])).all())
     labels=np.vstack((y,y,np.zeros((4*len(items),2),dtype=int)))
