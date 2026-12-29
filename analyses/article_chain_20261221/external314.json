@@ -1,0 +1,146 @@
+{
+  "source": {
+    "url": "https://www.usenix.org/system/files/conference/usenixsecurity17/sec17-ho.pdf",
+    "pdf_sha256": "babc6ca2c04b648bb8a1b9bc6300734a276d56331c08798aed0f23cfd31042af",
+    "table_3_columns": [
+      "alert_model_1",
+      "alert_model_2",
+      "alert_model_3",
+      "no_alert"
+    ],
+    "success_known": [
+      2,
+      2,
+      2,
+      1
+    ],
+    "success_new": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "failed": [
+      3,
+      6,
+      0,
+      1
+    ],
+    "summary": [
+      6,
+      9,
+      2,
+      2
+    ],
+    "exercises_in_known": 1,
+    "staff_investigation_alerts": 40,
+    "table_4": {
+      "kNN": {
+        "alerts_budget": 10,
+        "flagged": 3,
+        "campaigns": 19
+      },
+      "GMM": {
+        "alerts_budget": 10,
+        "flagged": 4,
+        "campaigns": 19
+      },
+      "KDE": {
+        "alerts_budget": 10,
+        "flagged": 4,
+        "campaigns": 19
+      },
+      "DAS": {
+        "alerts_budget": 10,
+        "flagged": 17,
+        "campaigns": 19
+      }
+    }
+  },
+  "bounds": {
+    "campaigns": 18,
+    "successful": 8,
+    "successful_known": 6,
+    "failed": 10,
+    "flagged_min_max_by_method": {
+      "kNN": [
+        2,
+        3
+      ],
+      "GMM": [
+        3,
+        4
+      ],
+      "KDE": [
+        3,
+        4
+      ],
+      "DAS": [
+        16,
+        17
+      ]
+    },
+    "cases": [
+      {
+        "exclude_from": "alert_model_1",
+        "alert_goal_yes_no": [
+          7,
+          9
+        ],
+        "no_alert_goal_yes_no": [
+          1,
+          1
+        ],
+        "successful_known_hits": 5,
+        "correct_always_no": 10,
+        "correct_best_alert_only": 10,
+        "correct_best_three_columns_or_none": 12
+      },
+      {
+        "exclude_from": "alert_model_2",
+        "alert_goal_yes_no": [
+          7,
+          9
+        ],
+        "no_alert_goal_yes_no": [
+          1,
+          1
+        ],
+        "successful_known_hits": 5,
+        "correct_always_no": 10,
+        "correct_best_alert_only": 10,
+        "correct_best_three_columns_or_none": 12
+      },
+      {
+        "exclude_from": "alert_model_3",
+        "alert_goal_yes_no": [
+          7,
+          9
+        ],
+        "no_alert_goal_yes_no": [
+          1,
+          1
+        ],
+        "successful_known_hits": 5,
+        "correct_always_no": 10,
+        "correct_best_alert_only": 10,
+        "correct_best_three_columns_or_none": 11
+      },
+      {
+        "exclude_from": "no_alert",
+        "alert_goal_yes_no": [
+          8,
+          9
+        ],
+        "no_alert_goal_yes_no": [
+          0,
+          1
+        ],
+        "successful_known_hits": 6,
+        "correct_always_no": 10,
+        "correct_best_alert_only": 10,
+        "correct_best_three_columns_or_none": 12
+      }
+    ]
+  }
+}
