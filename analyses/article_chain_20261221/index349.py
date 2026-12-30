@@ -31,6 +31,7 @@ def load():
 
 
 class Engine:
+    __file__ = t.engine.__file__
     Compiled = a.Indexed
     m = a.m
 
