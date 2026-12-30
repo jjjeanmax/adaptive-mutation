@@ -521,7 +521,7 @@ class TaskPhaseObserver:
     """Causal estimator shared by archive replay and locally timed observation intake."""
 
     def __init__(self, key, sources, *, version_two=True, measured_work=False, pickup_policy=None,
-                 route_policy=None, effect_policy=None):
+                 route_policy=None, effect_policy=None, selection_policy=None):
         require(isinstance(key, (tuple, list)) and len(key) == 6 and
                 all(isinstance(s, str) and s.strip() for s in key), 'expected six task binding fields')
         validate_sources(sources, version_two=version_two, measured_work=measured_work)
@@ -572,6 +572,14 @@ class TaskPhaseObserver:
             require(route_policy is not None, "version effects require routed observations")
             check_policy(effect_policy, sources, route_policy)
             self.effect_cuts = set()
+        self.selection_policy = selection_policy
+        if selection_policy is not None:
+            from .task_selection import check_policy
+            require(version_two and not measured_work and pickup_policy is None
+                    and route_policy is None and effect_policy is None,
+                    'selection requires an isolated task context')
+            check_policy(selection_policy, sources)
+            self.selection_consumed = False
 
     def receive_pickup(self, evidence_id, source_id, snapshot, received_ns):
         require(self.pickup is not None and natural(received_ns)
@@ -614,7 +622,9 @@ class TaskPhaseObserver:
             ends.append(self.queue.end)
         return min(ends)
 
-    def decide(self, tick_ns, *, work_source_invalid=False, route_frames=None, effect_frames=None):
+    def decide(self, tick_ns, *, work_source_invalid=False, route_frames=None, effect_frames=None,
+               selection=None):
+        require(selection is None or self.selection_policy is not None, 'unexpected comparison')
         require(effect_frames is None or self.effect_policy is not None, 'unexpected effect evidence')
         require(route_frames is None or self.route_policy is not None, 'unexpected route evidence')
         before_lineage = ()
@@ -752,6 +762,12 @@ class TaskPhaseObserver:
                 return inspect(result, before_lineage, self.effect_policy,
                                {} if effect_frames is None else effect_frames,
                                self.services, self.effect_cuts, previous_tick)
+        if self.selection_policy is not None:
+            from .task_selection import observe
+            result = observe(result, self.key, self.selection_policy, selection,
+                             previous_tick, self.selection_consumed)
+            if result["selection_status"] == "observed":
+                self.selection_consumed = True
         return result
 
 
