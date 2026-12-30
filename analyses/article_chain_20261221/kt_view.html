@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Какие сведения нужны для следующего действия? | Статья 3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153046;background:#f3f5f7;font:16px/1.53 "Segoe UI",sans-serif}main{max-width:1070px;margin:auto;padding:30px 32px 60px}
+header{margin-bottom:20px}.kicker{color:#136457;font-size:.81rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+h1,h2,h3{line-height:1.16;margin:.44em 0}h1{font:600 clamp(1.7rem,4vw,2.4rem)/1.13 Georgia,serif;letter-spacing:-.02em}h2{font-size:1.18rem}h3{font-size:1rem}
+p{margin:.5em 0}header p{max-width:890px}.hint,footer{font-size:.92rem;color:#445b69}
+section{padding:21px 24px;margin-top:16px;background:white;border:1px solid #d5e0e6;border-radius:12px}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select{max-width:100%;font:inherit;font-weight:600;line-height:1.5;border:1px solid #698998;border-radius:6px;padding:8px 10px;color:#0c4e47;background:white}
+button{color:#234562;background:#eaf1f5;border:1px solid transparent;padding:8px 12px;border-radius:6px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#193e59}button:focus-visible,select:focus-visible{outline:3px solid #98631b;outline-offset:3px}
+#tabs{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0 8px}.mainrow{display:grid;grid-template-columns:182px 1fr 175px;gap:12px;align-items:center;padding:9px 0;font-size:.95rem;font-variant-numeric:tabular-nums}
+.track{background:#edf1f3;border-radius:3px;overflow:hidden;height:18px}.bar{height:100%;min-width:0;background:#507692}.em .bar{background:#087567}.late .bar{background:#a15721}.late .em .bar{background:#793e15}
+.val{text-align:right}.em{font-weight:700}.summary{padding:12px 16px;background:#eef7f4;color:#154e48;border-left:4px solid #087567;border-radius:2px;margin:14px 0 0}
+#choice{font-variant-numeric:tabular-nums;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0;gap:20px}.grid p{font-size:.95rem}
+footer{padding-top:16px}a{color:#075e74}summary{cursor:pointer;font-weight:600}details{margin-top:14px}
+@media(max-width:680px){main{padding:20px 10px}section{padding:14px}.grid{grid-template-columns:1fr;gap:3px}
+.mainrow{grid-template-columns:1fr auto;gap:3px}.track{grid-row:2;grid-column:1/3;height:12px}.val{font-size:.85rem}button{font-size:.91rem}h3{margin-top:.7em}}
+@media print{body{background:white}main{padding:0}section{break-inside:avoid}*{print-color-adjust:exact}button[aria-pressed=false]{display:none}}
+</style>
+<main>
+<header>
+<div class="kicker">Статья 3 · Учебная серия 106 · 1 152 блока</div>
+<h1>Какие сведения помогут агенту продолжить работу?</h1>
+<p>Агент выбирает действие <i>x<sub>t</sub></i> с учётом накопленных сведений <i>K<sub>t</sub></i>, цели и оставшихся ресурсов. Защитник наблюдает часть действий. Он оценивает, какие сведения ещё пригодятся и как изменение условий повлияет на штатную работу.</p>
+</header>
+<section>
+<h2>Что входит в модель</h2>
+<div class="grid">
+<div><h3>1 · Сведения агента</h3><p>Связи служб и ресурсов, адреса, свойства интерфейсов, правила доступа, результаты предыдущих операций. Перечень открыт.</p></div>
+<div><h3>2 · Зависимость действия</h3><p>Для обращения по имени достаточно получить актуальный адрес. Если уже получены данные, для их последующего использования прежний адрес может не понадобиться.</p></div>
+<div><h3>3 · Что проверено</h3><p>В этом опыте меняли локальный порт, часть пути HTTP или значение X-Key. Право получить новое значение сохранялось. В сравнении ниже за один раз менялся один вид сведений.</p></div>
+</div>
+</section>
+<section>
+<div class="pick"><label for="group"><b>Какие реквизиты встречаются на путях задачи?</b></label>
+<select id="group">
+<option value="all">Все блоки</option><option value="no_address">Любые без адреса</option>
+<optgroup label="Ровно один вид"><option value="address">Только адрес</option><option value="path">Только путь</option><option value="key">Только X-Key</option></optgroup>
+<optgroup label="Два или три вида"><option value="address+path">Адрес и путь</option><option value="address+key">Адрес и X-Key</option><option value="key+path">Путь и X-Key</option><option value="address+key+path">Все три вида</option></optgroup></select></div>
+<p class="hint">Группа учитывает все предусмотренные способы получения и выдачи данных. Реально выбранный путь может требовать лишь часть этих сведений. Вариант «Любые без адреса» объединяет три подгруппы.</p>
+<div id="tabs" role="group" aria-label="Показатель">
+<button type="button" aria-pressed="true">К сроку</button>
+<button type="button" aria-pressed="false">К концу наблюдения</button>
+<button type="button" aria-pressed="false">Штатные просрочки</button>
+</div>
+<div aria-live="polite">
+<p id="info" class="hint"></p>
+<div id="bars"></div>
+<div class="summary"><div id="choice"></div><p id="cost"></p></div>
+</div>
+<details><summary>Как читать результат</summary><p>Для учебной задачи получатель проверял четыре части результата. Чем меньше задач завершилось к сроку, тем чаще возникала задержка. Для штатного потока предпочтительно меньше просрочек. По двум показателям судят о разных последствиях одного решения.</p>
+<p>Прямое правило отдаёт приоритет выдаче результата при наличии соответствующих событий. Правило по фазе использует четыре локальных состояния отмеченной сессии. В этой серии оцениватель шести фаз Lab02 не участвовал. Сопоставление подгрупп выполнено после сбора данных.</p></details>
+</section>
+<section>
+<h2>Ближайшее действие и весь путь до цели</h2>
+<p>Во всех 1 152 блоках выбор по фазе сопоставили с действиями контрольного клиента после отправки команды. В 884 случаях он применил прежние сведения сразу, в 100 позже, в 168 больше не применял. В последних 168 блоках к сроку успели одни и те же 132 задачи при обоих режимах, но изменение добавило 305 штатных просрочек из 4 687.</p>
+<p class="hint">Это объяснение по контрольной траектории, которую защита заранее не знала. Из 544 задач, задержанных при выборе по фазе относительно контроля, 531 завершилась позднее. По этим данным нельзя оценить долю предотвращённых корпоративных атак.</p>
+</section>
+<footer>Данные хранятся внутри страницы. <a href="KT_SCOPE.md">Разбор и ограничения</a> · <a href="kt_scope.json">Итоги по группам</a> · <a href="kt_use355.json">Фактическое использование</a></footer>
+</main>
+<script>
+const data = {"address":{"n":18,"records":503,"actions":[17,0,1],"stats":[[11,18,0],[2,17,56],[11,18,10],[11,18,9],[3,17,53],[3,17,53]]},"address+key":{"n":247,"records":6891,"actions":[120,4,123],"stats":[[185,247,0],[78,244,518],[185,247,176],[82,245,527],[58,242,568],[54,242,539]]},"address+key+path":{"n":453,"records":12636,"actions":[123,156,174],"stats":[[335,453,0],[195,451,757],[213,448,868],[189,449,891],[134,444,969],[130,445,963]]},"address+path":{"n":119,"records":3322,"actions":[70,48,1],"stats":[[92,119,0],[46,115,322],[51,117,254],[92,119,101],[35,114,346],[38,114,354]]},"all":{"n":1152,"records":32144,"actions":[336,326,490],"stats":[[857,1152,0],[555,1142,1784],[593,1141,1891],[484,1142,2250],[321,1125,2735],[313,1126,2721]]},"key":{"n":37,"records":1031,"actions":[1,1,35],"stats":[[24,37,0],[24,37,15],[24,37,16],[7,37,128],[7,37,116],[7,37,116]]},"key+path":{"n":261,"records":7287,"actions":[3,102,156],"stats":[[198,261,0],[198,261,97],[104,258,508],[91,257,580],[79,255,624],[76,255,643]]},"no_address":{"n":315,"records":8792,"actions":[6,118,191],"stats":[[234,315,0],[234,315,131],[133,311,583],[110,311,722],[91,308,799],[88,308,812]]},"path":{"n":17,"records":474,"actions":[2,15,0],"stats":[[12,17,0],[12,17,19],[5,16,59],[12,17,14],[5,16,59],[5,16,53]]}}
+const group = document.getElementById('group'), tabs = Array.from(document.querySelectorAll('button'))
+const names = ['Без изменения','Менять адрес','Менять путь','Менять X-Key','Прямое правило','Выбор по фазе']
+const tips = ['Учебные задачи, завершённые в течение 1 с от назначенного момента решения','Учебные задачи, завершённые за 3,6 с от начала испытания','Штатные записи с нарушением собственного срока 250 мс']
+const fmt = n => n.toLocaleString('ru-RU')
+let metric = 0
+function draw(){
+ const row=data[group.value], total = metric===2 ? row.records : row.n
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===metric)))
+ document.getElementById('info').textContent=tips[metric]+'. Полная шкала — '+fmt(total)+'.'
+ const bars=document.getElementById('bars')
+ bars.className=metric===2 ? 'late' : ''
+ bars.innerHTML=row.stats.map((v,i)=>{
+   const p=v[metric]*100/total
+   return '<div class="mainrow'+(i===5?' em':'')+'"><div>'+names[i]+'</div><div class="track" aria-hidden="true"><div class="bar" style="width:'+p+'%"></div></div><div class="val">'+fmt(v[metric])+' / '+fmt(total)+' · '+p.toFixed(1).replace('.',',')+' %</div></div>'
+ }).join('')
+ const [a,b,c]=row.actions
+ document.getElementById('choice').textContent='Выбор по фазе в этой группе. Адрес — '+fmt(a)+', путь — '+fmt(b)+', X-Key — '+fmt(c)+'.'
+ const [base,ad,,,direct,phase]=row.stats
+ document.getElementById('cost').textContent='Из '+fmt(row.n)+' задач к сроку успели '+fmt(base[0])+' без изменения, '+fmt(ad[0])+' при смене адреса, '+fmt(direct[0])+' при прямом выборе и '+fmt(phase[0])+' при выборе по фазе. Число штатных просрочек при выборе по фазе — '+fmt(phase[2])+' из '+fmt(row.records)+' штатных записей.'
+}
+group.addEventListener('change',draw)
+tabs.forEach((b,i)=>b.addEventListener('click',()=>{metric=i;draw()}))
+draw()
+</script></html>
