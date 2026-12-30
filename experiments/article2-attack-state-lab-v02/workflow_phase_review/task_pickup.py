@@ -49,6 +49,15 @@ class PickupPolicy:
     actor: str
     max_age_ns: int
     require_review: bool = False
+    inlet: str | None = None
+
+
+@dataclass(frozen=True)
+class Inlet:
+    """The service reports its peer invocation, never a caller-supplied header."""
+    call: str
+    process: str
+    observed: int
 
 
 class PickupHistory:
@@ -60,21 +69,30 @@ class PickupHistory:
                 and natural(policy.max_age_ns) and policy.max_age_ns > 0
                 and distinct_sources([*sources, policy.issuer, policy.worker]),
                 'expected separate broker and worker')
+        if policy.inlet is not None:
+            require(names([policy.inlet]) and distinct_sources(
+                [*sources, policy.issuer, policy.worker, policy.inlet]),
+                'expected independent service inlet')
         self.key = key
         self.policy = policy
         self.pending = []
         self.by_version = {}
+        self.inlets = {}
 
     def add(self, source, ref, snap, arrival):
         broker = source == self.policy.issuer
-        require((broker or source == self.policy.worker) and names([ref])
+        inlet = self.policy.inlet is not None and source == self.policy.inlet
+        require((broker or inlet or source == self.policy.worker) and names([ref])
                 and type(snap) is Snapshot and snap.key == self.key and type(snap.key) is tuple
                 and names([snap.token]) and natural(snap.version) and snap.version > 0
                 and type(snap.complete) is bool and type(snap.rows) is tuple
                 and all(map(natural, (snap.asof, arrival))) and snap.asof <= arrival,
                 'invalid assignment snapshot')
         for x in snap.rows:
-            if broker:
+            if inlet:
+                require(type(x) is Inlet and names([x.call]) and names([x.process])
+                        and natural(x.observed) and x.observed <= snap.asof, 'invalid inlet')
+            elif broker:
                 require(type(x) is Offer and all(names([s]) for s in
                         (x.slot, x.revision, x.root, x.job, x.author))
                         and natural(x.sent) and x.sent < snap.asof
@@ -86,14 +104,17 @@ class PickupHistory:
                 require(type(x) is Pickup and all(names([s]) for s in
                         (x.slot, x.revision, x.process, x.actor))
                         and natural(x.acquired) and x.acquired <= snap.asof, 'invalid pickup')
-        self.pending.append((arrival, broker, ref, snap))
+        self.pending.append((arrival, None if inlet else broker, ref, snap))
 
     def advance(self, tick):
         count = 0
         for arrival, broker, ref, snap in self.pending:
             if arrival >= tick:
                 break
-            self.by_version.setdefault(snap.version, []).append((broker, ref, snap))
+            if broker is None:
+                self.inlets.setdefault(snap.version, []).append((ref, snap))
+            else:
+                self.by_version.setdefault(snap.version, []).append((broker, ref, snap))
             count += 1
         del self.pending[:count]
 
@@ -104,6 +125,11 @@ class PickupHistory:
         tick = row['tick_ns']
         records = self.by_version.get(op.version, ())
         row['pickup_evidence_ids'] = sorted(ref for _, ref, _ in records)
+        if self.policy.inlet is not None:
+            reports = self.inlets.get(op.version, ())
+            row['inlet_status'] = 'unconfirmed'
+            row['inlet_evidence_ids'] = sorted(ref for ref, _ in reports)
+            row['evidence_ids'] = sorted(set(row['evidence_ids']) | set(row['inlet_evidence_ids']))
         row['evidence_ids'] = sorted(set(row['evidence_ids']) | set(row['pickup_evidence_ids']))
         end = start + self.policy.max_age_ns
         if (len(records) != 2 or {b for b, _, _ in records} != {False, True} or tick >= end
@@ -140,6 +166,27 @@ class PickupHistory:
         process, started, isolated = runs[x.root]
         if not (isolated and p.process == process and p.acquired < started < start):
             return None
+        if self.policy.inlet is not None:
+            from .task_service import REQUEST
+            # One close for all transactions seen by the service at the joint cut.
+            # An independently measured peer must agree on every call.
+            if len(reports) != 1:
+                return None
+            _, inlet = reports[0]
+            cut = frames[REQUEST].start_ns
+            calls = dict(frames[REQUEST].frame.rows)
+            if (inlet.token != op.token or not inlet.complete or inlet.asof != cut
+                    or not calls or not names([item.call for item in inlet.rows])
+                    or {item.call for item in inlet.rows} != calls.keys()
+                    or any(item.process != process or not start <= item.observed <= cut
+                           for item in inlet.rows)):
+                return None
+            from .task_secondary import RETURN_FIELDS
+            received = {item.call: item.observed for item in inlet.rows}
+            if any(received.get(call, cut + 1) > facts[0]
+                   for (call, _), facts in frames[RETURN_FIELDS].frame.rows):
+                return None
+            row['inlet_status'] = 'matched'
         history = state.root_claims.get(x.root, {})
         orders = dict(frames[ORDERS].frame.rows)
         anchors = dict(frames[ANCHORS].frame.rows)
