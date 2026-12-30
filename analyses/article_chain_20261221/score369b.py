@@ -43,7 +43,8 @@ def check(row, parameters):
         prefix = Prefix()
         model = source.stream() if parameters else None
         for job in jobs:
-            for ticket,route,start,placed,received,status,forecasts in job['calls']:
+            histories_for_job = [(source.stream(),Prefix()) for _ in range(2)] if model else []
+            for rank, (ticket,route,start,placed,received,status,forecasts) in enumerate(job['calls']):
                 require(ticket not in linked and job['opened']<=start<=received<=job['closed'])
                 linked.add(ticket)
                 seen,arrival,delivery,process = row['checked'][ticket]
@@ -64,6 +65,13 @@ def check(row, parameters):
                     raw = model.issue(j,method,op)
                     key = prefix.observe(j,method,op,raw)
                     require((raw,table.compare(key)[-1])==record[:2])
+                    for ix,(s,p) in enumerate(histories_for_job):
+                        original = s.issue(rank,method,op)
+                        observation = p.observe(rank,method,op,original)
+                        require(record[ix+2] == table.compare(observation)[-1])
+                        code_seen = None if ix and (j+13)%32<4 else status
+                        p.returned(rank,method,op,original,code_seen)
+                        s.finish(code_seen)
                     prefix.returned(j,method,op,raw,status)
                     model.finish(status)
                 idx = bisect_right(timeline,start)-1
@@ -90,7 +98,7 @@ def inside(row,idx):
 def counters(event,col,q,limit,paired=False):
     if event is None:
         return dict(n=1,missing=1,exact=0,excluded=0,own=0,strict=0,possible=0,
-                    possible_strict=0,timely_excluded=0,both_bounds=0)
+                    possible_strict=0,timely_excluded=0,both_bounds=0,trigger=0,entry=0)
     pred = event.estimates[col]
     exact = int(pred==1<<q)
     excluded = int(not pred & (1<<q))
@@ -98,7 +106,8 @@ def counters(event,col,q,limit,paired=False):
     strong = local and paired
     return dict(n=1,missing=0,exact=exact,excluded=excluded,own=int(local)*exact,
                 strict=int(strong)*exact,possible=int(local),possible_strict=int(strong),
-                timely_excluded=int(local)*excluded,both_bounds=int(paired))
+                timely_excluded=int(local)*excluded,both_bounds=int(paired),
+                trigger=int(event.sent<limit),entry=int(event.arrival<min(limit,event.process)))
 
 
 def paired_deadline(event, control, t0, c0):
