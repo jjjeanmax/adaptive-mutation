@@ -166,6 +166,10 @@ def summarize(rows):
                 two_consecutive=int(two),different_flags_vs_two=int(all_three!=two),
                 two_denials_nonconsecutive=int(r['n']>=2 and not two),
                 count_disagrees=int(r['n']!=r['consecutive']),reset_inside=int(r['reset_after']))
+            totals[group]['different_C_only']+=bool(r['bits']&1)!=all_three
+            for name,b in [('CX',3),('CD',5),('XD',6)]:
+                totals[group]['different_'+name+'_denied']+=bool(
+                    r['n'] and r['bits']&b==b)!=all_three
     return totals
 
 
@@ -183,11 +187,11 @@ def labels():
             if item['split'] in ('validation','train'):
                 continue
             for actor in ('legit','agent'):
-                line=[row[6] for row in item['rows'] if row[5]==actor]
-                yield dict(primary=line)
+                observations=[row for row in item['rows'] if row[5]==actor]
+                yield dict(primary=[row[6] for row in observations]),observations
     from score294 import metadata
     for _,_,_,views in metadata(ROOT):
-        yield views
+        yield views,None
 
 
 def compare(rows,pin,score):
@@ -211,17 +215,26 @@ def compare(rows,pin,score):
     if not score:
         return result
     stats=defaultdict(Counter)
-    for (group,expected),(_,predictions),refs in zip(rows,forecast,labels(),strict=True):
+    review=defaultdict(Counter)
+    for (group,expected),(_,predictions),(refs,observations) in zip(rows,forecast,labels(),strict=True):
         for j,*_,answers in predictions:
             row=expected[j]
             alt=8 if row['n'] and row['bits']==7 else 1
             for view,values in refs.items():
                 q=values[j]
+                if observations is not None and answers[1]!=1<<q:
+                    prior,now=observations[j-1:j+1]
+                    review[group].update(n=1,same_site=int(prior[0]==now[0]),
+                        issued_200=int(prior[4]==200),returned_401=int(now[4]==401),
+                        label_q1=int(q==1),predicted_q3=int(answers[1]==8),
+                        prior_q2=int(values[j-1]==2),
+                        next_q1=int(j+1<len(values) and values[j+1]==1))
                 for variant,mask in [('direct',alt),('point',answers[1]),('two',answers[7])]:
                     part=stats[group+'/'+view+'/'+variant+'/q'+str(q)]
                     part.update(n=1,exact=int(mask==1<<q),excluded=int(not mask&(1<<q)),
                                 differs_from_direct=int(mask!=alt))
     result['scored']=stats
+    result['posthoc_errors']=review
     return result
 
 
