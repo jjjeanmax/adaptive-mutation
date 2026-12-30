@@ -41,6 +41,10 @@ def arithmetic(address,secret,control):
             serial,job,operation,length=receive(control,CMD)
             if not serial:
                 return
+            if operation==2:
+                check(receive(wire,OK)[0]==serial)
+                control.send_bytes(DONE.pack(serial,job,0,now()))
+                continue
             start=now()
             wire.send_bytes(START.pack(serial,start))
             if operation:
@@ -50,9 +54,7 @@ def arithmetic(address,secret,control):
                 end=now()
                 # Returned on a separate channel, checked only after estimates.
                 control.send_bytes(DONE.pack(serial,job,total,end))
-            else:
-                check(receive(wire,OK)[0]==serial)
-                control.send_bytes(DONE.pack(serial,job,0,now()))
+
 
 
 def peer(wire):
@@ -104,6 +106,7 @@ class Pair:
     def complete(self,index,serial,job,read):
         _,c,w=self.items[index]
         if not read:
+            c.send_bytes(CMD.pack(serial,job,2,0))
             w.send_bytes(OK.pack(serial))
         idx,task,value,ended=receive(c,DONE)
         check((idx,task,value)==(serial,job,N*(N+1)*(2*N+1)//6 if read else 0))
@@ -172,9 +175,9 @@ def run():
                     mask=models[k].issue(event,subtype=None) if allowed else 63
                     answers[k]=[mask,int(allowed),int(signal)]
                     answers[k].append(now())
+                finish,_=pair.complete(second,offset+1,planned,1)
                 if not acked:
                     end,delivered=pair.complete(first,offset,first+1,0)
-                finish,_=pair.complete(second,offset+1,planned,1)
                 check(all(z[0].is_alive() for z in pair.items))
                 check(pair.registration<obs<=rec<at<begin<=observed<=received<tick)
                 check((end<=delivered<begin) if acked else (max(x[3] for x in answers.values())<end))
