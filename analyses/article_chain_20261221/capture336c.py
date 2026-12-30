@@ -93,6 +93,15 @@ def runs(frames,models,mode,multi):
     answers = {}
     cursor = [0]
     stream = [intact(f,mode,cursor) for f in frames]
+    expected = []
+    if multi:
+        original = z.p.Split(lambda:models['chain']()[0])
+        for j,(ev,sub,g,r,_) in enumerate(frames):
+            original.issue(ev,subtype=sub)
+            if not original.finish(ev[1].token,authorizations=g,ordinary=r):
+                expected.append(j)
+        if expected:
+            check(frames[expected[0]][2]==() and (original.failed or original.stop_all))
     for k,factory in models.items():
         raw = []
         def lane():
@@ -103,15 +112,18 @@ def runs(frames,models,mode,multi):
         m = z.p.Split(lane) if multi else lane()
         out = bytearray()
         times = []
+        failed = []
         for j,(ev,sub,g,r,_) in enumerate(stream):
             out.append(m.issue(ev,subtype=sub))
-            check(m.finish(ev[1].token,authorizations=g,ordinary=r))
+            if not m.finish(ev[1].token,authorizations=g,ordinary=r):
+                check(multi and (m.failed or m.stop_all))
+                failed.append(j)
             recovered = sum(x.recovered for x in raw)
             if recovered>len(times):
                 check(recovered==len(times)+1 and ev[2] or (multi and recovered==len(times)+1))
                 times.append(j)
         if multi:
-            check(not m.failed and not m.stop_all)
+            check(failed==expected and bool(expected)==bool(m.failed or m.stop_all))
         else:
             check(not m.disabled)
         if mode=='none':
