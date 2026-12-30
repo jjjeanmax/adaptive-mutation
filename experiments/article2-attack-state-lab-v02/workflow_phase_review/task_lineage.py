@@ -90,7 +90,7 @@ def resolve(frames, start):
     return 'unresolved'
 
 
-def refine(row, state, register, receipt, queue):
+def refine(row, state, register, receipt, queue, *, pickup=None):
     """Narrow a no-purpose service pair only after both paths and the outcome agree."""
     row['lineage_mode'] = True
     if (not verified(row) or receipt is None or state.conflicts
@@ -115,6 +115,14 @@ def refine(row, state, register, receipt, queue):
             row['evidence_ids'] = sorted(set(row['evidence_ids']) | set(history.values()))
             row['context_only_evidence_ids'] = sorted(
                 set(row['context_only_evidence_ids']) | set(history.values()))
+    if pickup is not None:
+        match = pickup.match(row, state, register.latest)
+        # Keep both explanations when the permitted list has no unique,
+        # independent execution witness, or when attribution disagrees.
+        if match is None or status not in ('unlinked', match[0]):
+            status = 'unconfirmed_pickup'
+        else:
+            status, end = match
     row['lineage_status'] = status
     parents = {k:row['service_evidence'].pop(k) for k in sorted(PARENTS)}
     row['lineage_evidence'] = parents
@@ -128,6 +136,8 @@ def refine(row, state, register, receipt, queue):
     if len(row['phases'])==1:
         row['valid_until_ns'] = min(register.latest.end_ns,receipt.end_ns,
                                     *(v.end_ns for v in frames.values()),queue.end)
+        if pickup is not None:
+            row['valid_until_ns'] = min(row['valid_until_ns'], end)
 
 
 def supported(row):
@@ -137,7 +147,8 @@ def supported(row):
     claim = row.get('operation_binding')
     refs,ctx = row.get('evidence_ids'),row.get('context_only_evidence_ids')
     support = row.get('service_evidence')
-    if (row.get('secondary_mode') is not True or row.get('lineage_mode') is not True
+    if (row.get('shadow_pickup') or row.get('secondary_mode') is not True
+            or row.get('lineage_mode') is not True
             or type(parents)!=dict or parents.keys()!=PARENTS or not names(list(parents.values()))
             or type(support)!=dict or AUDIT not in support or not names(ctx) or not names(refs)
             or not names([row.get('execution_evidence_id')]) or not verified(row)

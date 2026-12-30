@@ -520,7 +520,7 @@ class PairedWorkSnapshots:
 class TaskPhaseObserver:
     """Causal estimator shared by archive replay and locally timed observation intake."""
 
-    def __init__(self, key, sources, *, version_two=True, measured_work=False):
+    def __init__(self, key, sources, *, version_two=True, measured_work=False, pickup_policy=None):
         require(isinstance(key, (tuple, list)) and len(key) == 6 and
                 all(isinstance(s, str) and s.strip() for s in key), 'expected six task binding fields')
         validate_sources(sources, version_two=version_two, measured_work=measured_work)
@@ -551,6 +551,21 @@ class TaskPhaseObserver:
         self.active = []
         self.completion = None
         self.last_received = self.last_tick = -1
+        self.pickup = None
+        if pickup_policy is not None:
+            from .task_pickup import PickupHistory
+            require(self.services is not None and self.services.linked and self.serial is not None,
+                    'pickup requires operation lineage')
+            self.pickup = PickupHistory(self.key, pickup_policy, sources)
+
+    def receive_pickup(self, evidence_id, source_id, snapshot, received_ns):
+        require(self.pickup is not None and natural(received_ns)
+                and received_ns >= max(self.last_received, self.last_tick)
+                and names([evidence_id]) and evidence_id not in self.assertions,
+                'invalid or repeated assignment receipt')
+        self.pickup.add(source_id, evidence_id, snapshot, received_ns)
+        self.assertions[evidence_id] = ('assignment_snapshot',)
+        self.last_received = received_ns
 
     def receive(self, evidence_id, source_id, body, received_ns):
         item = read_observation(self.key, self.sources, self.version_two, evidence_id, source_id, body, received_ns,
@@ -588,6 +603,8 @@ class TaskPhaseObserver:
         require(natural(tick_ns) and tick_ns > self.last_tick, 'expected increasing observation ticks')
         previous_tick = self.last_tick
         self.last_tick = tick_ns
+        if self.pickup is not None:
+            self.pickup.advance(tick_ns)
         while self.pending and self.pending[0].available_ns < tick_ns:
             item = self.pending.popleft()
             if item.kind in usage.TYPES:
@@ -699,9 +716,13 @@ class TaskPhaseObserver:
                         result['secondary_mode'] = True
                     self.services.refine(result, self.register, receipt, active, self.queue)
                     if self.services.linked:
-                        lineage.refine(result, self.services, self.register, receipt, self.queue)
+                        lineage.refine(result, self.services, self.register, receipt, self.queue,
+                                       pickup=self.pickup)
                 if self.mandates is not None:
                     self.mandates.enforce(result, self.queue, previous_tick=previous_tick)
+        if self.pickup is not None:
+            result.update(observer_profile='Lab02-pickup-shadow/1',
+                          automatic_defender_action_authorized=False, shadow_pickup=True)
         return result
 
 
