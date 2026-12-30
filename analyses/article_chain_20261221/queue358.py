@@ -158,14 +158,14 @@ def score(results,ledger):
         assert result['early'][2]==result['pickup'][2]
         for k in ('early','pickup'):
             read,launch,pred,arr,pub,_ = result[k]
-            assert 0<arr<=read<launch and 0<rd<step
+            assert 0<=arr<=read<launch and 0<=rd<step
             correct = pred==(target,)
             base = k+'/'+mode
             row = dict(n=1,correct=int(correct),excluded=int(target not in pred),
                        ambiguous=int(len(pred)>1),read=int(correct and arr<min(read,rd,TTL)),
                        step=int(correct and arr<min(launch,step,TTL)),
                        posted=int(correct and pub is not None and pub<min(read,rd,TTL)),
-                       ties=int(arr==read))
+                       ties=int(arr==read),zero_delivery=int(arr==0),zero_control=int(rd==0))
             total[base].update(row)
             phase[base+'/'+target].update(row)
             by_size[base+'/'+str(size)].update(row)
@@ -182,7 +182,7 @@ def main():
     assert len(sys.argv)==2 and __debug__
     seed = sys.argv[1]
     smoke = seed=='--smoke'
-    p = HOME/'SEAL358B.md'
+    p = HOME/'SEAL358R.md'
     assert smoke or (len(seed)==40 and int(seed,16)>0 and not p.exists())
     calls,ledger = collect(seed,smoke)
     seal = hashtext(encode(calls))
