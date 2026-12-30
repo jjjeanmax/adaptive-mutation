@@ -106,6 +106,9 @@ def archive(record,i,mode):
     inputs=g.inputs(record,i,mode)
     for j,((_,q,*_),op) in enumerate(inputs):
         if q.before not in tasks:
+            # After an unconfirmed rotation Split stops accepting new keys.
+            if failed:
+                break
             check(len(lines)<2)
             tasks[q.before]=len(lines)
             lines.append([])
