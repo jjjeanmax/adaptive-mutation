@@ -23,11 +23,12 @@ FIELDS = ('n','exact','excluded','wrong_owner','before_read','before_end','possi
 TOTAL = sum(i % 251 for i in range(4096))
 
 
-async def run(model, lines, order, arm):
+async def run(model, lines, order, arm, factory=None):
     loop = asyncio.get_running_loop()
-    w = None if arm=='control' else {'intake':Waiter,'preview':Preview,
-                                      'channel':Channel}[arm](model)
-    early = arm in ('preview','channel')
+    if factory is None and arm!='control':
+        factory = {'intake':Waiter,'preview':Preview,'channel':Channel}[arm]
+    w = factory(model) if factory else None
+    early = arm not in ('control','intake')
     queues = [asyncio.Queue() for v in lines]
     receipts = [[] for v in lines]
     observed = []
@@ -87,7 +88,7 @@ async def run(model, lines, order, arm):
     await asyncio.gather(*tasks)
     last = now()
     counters = Counter()
-    if arm=='channel':
+    if isinstance(w, Channel):
         for t in tasks:
             counters.update(w._lanes[t].cursor.counts)
     if w:
@@ -120,13 +121,14 @@ def join(log, lines, order):
     return result
 
 
-def collect(j,rec,arms,models):
+def collect(j,rec,arms,models,factories=None):
     flip = int(bool(rec['scenario']) and j%2)
     lines = inputs(rec,flip)
     order = schedule(lines,j)
     live = {}
     for arm in arms:
-        live[arm] = asyncio.run(run(models[arm],lines,order,arm))
+        factory = factories.get(arm) if factories else None
+        live[arm] = asyncio.run(run(models[arm],lines,order,arm,factory))
     reference = direct(models['intake'],lines,'full',0)
     for arm in arms:
         evidence = join(live[arm],lines,order)
@@ -139,15 +141,15 @@ def collect(j,rec,arms,models):
     return dict(order=arms,live=live,flip=flip)
 
 
-def commit(rows,timing):
-    path = HERE/'seal368.json'
+def commit(rows,timing,filename='seal368.json'):
+    path = HERE/filename
     require(not path.exists())
     program = subprocess.check_output(['git','rev-parse','HEAD'],cwd=HERE,text=True).strip()
     seal = dict(program=program,observations=digest(rows),blocks=len(rows),**timing)
     print(json.dumps(seal),flush=True)
     for _ in range(1800):
         if path.exists():
-            doc = subprocess.run(['git','show','HEAD:./seal368.json'],cwd=HERE,capture_output=True)
+            doc = subprocess.run(['git','show','HEAD:./'+filename],cwd=HERE,capture_output=True)
             if doc.returncode==0 and json.loads(doc.stdout)==seal:
                 break
         time.sleep(1)
@@ -170,7 +172,7 @@ def assess(prediction, actual, q, at, start, read, end, room, end_room):
                 own=exact*int(start<=at<read and at-start<250_000_000))
 
 
-def score(rows, data):
+def score(rows, data, arms=ARMS, arrival_bound=False):
     times = timelines(data)
     blocks, paired, live = (defaultdict(Counter) for _ in range(3))
     clocks = defaultdict(list)
@@ -181,12 +183,12 @@ def score(rows, data):
         group = 'paired' if len(lines)>1 else 'single'
         order = schedule(lines,j)
         truth,pairs = references(rec,row['flip'],lines,times[rec['id']],False)
-        outputs = {arm:join(row['live'][arm],lines,order) for arm in ARMS}
+        outputs = {arm:join(row['live'][arm],lines,order) for arm in arms}
         control = outputs['control']
         totals.update(blocks=1,calls=len(truth),pairs=len(pairs),unknown=rec['miss'])
         totals.update(row['live']['channel'][3])
         record = dict(index=j,group=group,arms={})
-        for arm in ARMS:
+        for arm in arms:
             events = outputs[arm]
             pos = row['order'].index(arm)
             blocks[arm].update(n=1,first=int(pos==0))
@@ -217,6 +219,8 @@ def score(rows, data):
                 for view,value,at in views:
                     key = arm+'/'+view
                     d=assess(value,pair,q,at,start,read,end,room,end_room)
+                    if arrival_bound:
+                        d['arrival_bound'] = int(arrival-start < room)
                     flags[key][pair] = d
                     stats[key][q].update(d)
                     for tag in tags+['slot'+str(pos),'reassigned' if k!=s else 'stable']:
@@ -232,10 +236,11 @@ def score(rows, data):
                     str(q):[counts[t] for t in FIELDS] for q,counts in local.items()}
                 for left,right in pairs:
                     paired[key].update(n=1,**{m:int(flags[key][left][m] and flags[key][right][m])
-                        for m in ('exact','before_read','before_end','possible')})
+                        for m in ('exact','before_read','before_end','possible','arrival_bound')
+                        if m in flags[key][left]})
         records.append(record)
     require(totals['hit']+totals['fallback']==totals['calls'])
-    require(all(blocks[arm]['first']==6 for arm in ARMS))
+    require(all(blocks[arm]['first']==6 for arm in arms))
     require(totals['pairs']==2432 and totals['calls']==19795)
     return dict(totals=totals,blocks=dict(blocks),live=dict(live),paired=dict(paired),
                 durations_ns={k:percentiles(v) for k,v in clocks.items()},
