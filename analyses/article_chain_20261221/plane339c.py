@@ -38,7 +38,7 @@ def linked(inputs):
         a = decode(raw)
         a = a if isinstance(a, dict) else {}
         e.issue = issue(a, op)
-        e.reply_project = e.content = e.query = None
+        e.reply_project = e.content = e.query = e.complete = None
         e.explicit = False
         if op == MOVE:
             stats["attempts"] += 1
@@ -105,6 +105,7 @@ def linked(inputs):
                 e.reply_project = obj["project_id"]
                 e.query = fingerprint({i:v for i,v in args.items() if i != "sender"})
                 e.content = fingerprint({i:v for i,v in obj.items() if i != "comments"})
+                e.complete = fingerprint(obj)
                 e.state = obj["state"]
                 e.updater = obj.get("updated_by")
                 e.assigned = obj.get("assignee")
@@ -163,6 +164,14 @@ def matched(rows, x, readers, edits, unknown):
     r, t = max(pairs, key=lambda pair: (min(y.t for y in pair), pair[0].t, pair[1].t))
     require(r.assigned == t.assigned)
     rows["matched"] += 1
+    complete = r.complete == t.complete
+    rows["full"] += complete
+    rows["full_correct"] += complete and r.assigned == x.w
+    rows["full_reversed"] += complete and r.assigned == t.w
+    rows["full_unassigned"] += complete and not text(r.assigned)
+    rows["full_own_reply_before_change"] += complete and before(r,x) and r.batch < x.batch
+    rows["full_other_reply_before_change"] += complete and before(t,t.next_request) and before(t.next_request,x)
+    rows["different_reply"] += not complete
     rows["correct" if r.assigned == r.w else "reversed" if r.assigned == t.w
          else "abstain"] += 1
 
@@ -258,7 +267,19 @@ def run():
 if __name__ == "__main__":
     require(sys.argv[1:] in ([],["--write"]))
     dest = m.HERE/"plane339c.json"
-    raw = json.dumps(run(), sort_keys=True, indent=2)+"\n"
+    data = run()
+    if sys.argv[1:] and dest.exists():
+        # Expanded counters must not change any original subset.
+        previous = json.loads(dest.read_bytes())
+        for name, result in previous["models"].items():
+            current = data["models"][name]
+            for k, v in result["corrected"]["pairs"].items():
+                require(current["corrected"]["pairs"][k] == v)
+            current = json.loads(json.dumps(current))
+            current["corrected"]["pairs"] = result["corrected"]["pairs"]
+            require(current == result)
+    raw = json.dumps(data, sort_keys=True, indent=2)+"\n"
+    dest = m.HERE/"full339c.json"
     if sys.argv[1:]:
         with dest.open("x", encoding="utf-8", newline="\n") as f:
             f.write(raw)
