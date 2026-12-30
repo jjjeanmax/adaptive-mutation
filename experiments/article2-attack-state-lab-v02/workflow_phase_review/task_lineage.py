@@ -147,7 +147,7 @@ def supported(row):
     claim = row.get('operation_binding')
     refs,ctx = row.get('evidence_ids'),row.get('context_only_evidence_ids')
     support = row.get('service_evidence')
-    if (row.get('shadow_pickup') or row.get('secondary_mode') is not True
+    if (row.get('shadow_pickup') or row.get('shadow_routes') or row.get('secondary_mode') is not True
             or row.get('lineage_mode') is not True
             or type(parents)!=dict or parents.keys()!=PARENTS or not names(list(parents.values()))
             or type(support)!=dict or AUDIT not in support or not names(ctx) or not names(refs)

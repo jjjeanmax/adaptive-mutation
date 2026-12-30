@@ -520,7 +520,8 @@ class PairedWorkSnapshots:
 class TaskPhaseObserver:
     """Causal estimator shared by archive replay and locally timed observation intake."""
 
-    def __init__(self, key, sources, *, version_two=True, measured_work=False, pickup_policy=None):
+    def __init__(self, key, sources, *, version_two=True, measured_work=False, pickup_policy=None,
+                 route_policy=None):
         require(isinstance(key, (tuple, list)) and len(key) == 6 and
                 all(isinstance(s, str) and s.strip() for s in key), 'expected six task binding fields')
         validate_sources(sources, version_two=version_two, measured_work=measured_work)
@@ -557,6 +558,14 @@ class TaskPhaseObserver:
             require(self.services is not None and self.services.linked and self.serial is not None,
                     'pickup requires operation lineage')
             self.pickup = PickupHistory(self.key, pickup_policy, sources)
+        self.route_policy = route_policy
+        if route_policy is not None:
+            from .task_route_pairs import check_policy
+            require(self.services is not None and self.services.linked and self.serial is not None
+                    and self.pickup is None and self.mandates is None,
+                    'route check requires an isolated operation lineage')
+            check_policy(route_policy, sources)
+            self.route_cuts = set()
 
     def receive_pickup(self, evidence_id, source_id, snapshot, received_ns):
         require(self.pickup is not None and natural(received_ns)
@@ -599,7 +608,9 @@ class TaskPhaseObserver:
             ends.append(self.queue.end)
         return min(ends)
 
-    def decide(self, tick_ns, *, work_source_invalid=False):
+    def decide(self, tick_ns, *, work_source_invalid=False, route_frames=None):
+        require(route_frames is None or self.route_policy is not None, 'unexpected route evidence')
+        before_lineage = ()
         require(natural(tick_ns) and tick_ns > self.last_tick, 'expected increasing observation ticks')
         previous_tick = self.last_tick
         self.last_tick = tick_ns
@@ -716,6 +727,8 @@ class TaskPhaseObserver:
                         result['secondary_mode'] = True
                     self.services.refine(result, self.register, receipt, active, self.queue)
                     if self.services.linked:
+                        if self.route_policy is not None:
+                            before_lineage = tuple(result['phases'])
                         lineage.refine(result, self.services, self.register, receipt, self.queue,
                                        pickup=self.pickup)
                 if self.mandates is not None:
@@ -723,6 +736,10 @@ class TaskPhaseObserver:
         if self.pickup is not None:
             result.update(observer_profile='Lab02-pickup-shadow/1',
                           automatic_defender_action_authorized=False, shadow_pickup=True)
+        if self.route_policy is not None:
+            from .task_route_pairs import guarded
+            return guarded(result, before_lineage, self.sources, self.route_policy,
+                           {} if route_frames is None else route_frames, self.route_cuts, previous_tick)
         return result
 
 
