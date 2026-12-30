@@ -521,7 +521,7 @@ class TaskPhaseObserver:
     """Causal estimator shared by archive replay and locally timed observation intake."""
 
     def __init__(self, key, sources, *, version_two=True, measured_work=False, pickup_policy=None,
-                 route_policy=None):
+                 route_policy=None, effect_policy=None):
         require(isinstance(key, (tuple, list)) and len(key) == 6 and
                 all(isinstance(s, str) and s.strip() for s in key), 'expected six task binding fields')
         validate_sources(sources, version_two=version_two, measured_work=measured_work)
@@ -566,6 +566,12 @@ class TaskPhaseObserver:
                     'route check requires an isolated operation lineage')
             check_policy(route_policy, sources)
             self.route_cuts = set()
+        self.effect_policy = effect_policy
+        if effect_policy is not None:
+            from .task_version_effect import check_policy
+            require(route_policy is not None, "version effects require routed observations")
+            check_policy(effect_policy, sources, route_policy)
+            self.effect_cuts = set()
 
     def receive_pickup(self, evidence_id, source_id, snapshot, received_ns):
         require(self.pickup is not None and natural(received_ns)
@@ -608,7 +614,8 @@ class TaskPhaseObserver:
             ends.append(self.queue.end)
         return min(ends)
 
-    def decide(self, tick_ns, *, work_source_invalid=False, route_frames=None):
+    def decide(self, tick_ns, *, work_source_invalid=False, route_frames=None, effect_frames=None):
+        require(effect_frames is None or self.effect_policy is not None, 'unexpected effect evidence')
         require(route_frames is None or self.route_policy is not None, 'unexpected route evidence')
         before_lineage = ()
         require(natural(tick_ns) and tick_ns > self.last_tick, 'expected increasing observation ticks')
@@ -738,8 +745,13 @@ class TaskPhaseObserver:
                           automatic_defender_action_authorized=False, shadow_pickup=True)
         if self.route_policy is not None:
             from .task_route_pairs import guarded
-            return guarded(result, before_lineage, self.sources, self.route_policy,
-                           {} if route_frames is None else route_frames, self.route_cuts, previous_tick)
+            result = guarded(result, before_lineage, self.sources, self.route_policy,
+                             {} if route_frames is None else route_frames, self.route_cuts, previous_tick)
+            if self.effect_policy is not None:
+                from .task_version_effect import inspect
+                return inspect(result, before_lineage, self.effect_policy,
+                               {} if effect_frames is None else effect_frames,
+                               self.services, self.effect_cuts, previous_tick)
         return result
 
 
