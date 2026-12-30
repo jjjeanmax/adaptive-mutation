@@ -18,8 +18,8 @@ BASE = MODES[0]
 PRIOR = ('physical/all',BASE,'link')
 D = Path('G:/dissertation/Lab02/series336').resolve(strict=True)
 OLD = Path('F:/claude-checks/review-20261230/lab02')
-ROOT = (HERE.parents[2]/'.local-eve-recovery/loopback-entity-prepared-20261105-review-03').resolve(strict=True)
-check(ROOT.drive.upper()==D.drive.upper()=='G:')
+ROOT = (HERE.parents[2]/'.local-eve-recovery/loopback-entity-prepared-20261105-review-03')
+check(ROOT.resolve(strict=True).drive.upper()==D.drive.upper()=='G:')
 os.environ.update(TEMP=str(D),TMP=str(D),TMPDIR=str(D))
 F = D/'forecasts336b.json'
 SEAL = HERE/'seal336b.json'
