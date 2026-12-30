@@ -7,6 +7,18 @@ import source_history as h
 
 
 class History(TestCase):
+    def test_before_pickup_matches_both_predecessors_and_rejects_damage(self):
+        names = {'workflow_phase_review/task_lineage.py', 'workflow_phase_review/task_replay.py'}
+        self.assertEqual(set(h.PICKUP), names)
+        live = {k:(h.LAB/k).read_bytes().replace(b'\r\n',b'\n') for k in names}
+        prior = h.at_a4bc3c2(live)
+        for k in names:
+            self.assertEqual(sha256(prior[k]).hexdigest(), (h.NAMESPACES | h.ROUTING)[k]['current'])
+            with self.assertRaises(ValueError):
+                h.at_a4bc3c2({k:live[k]+b' '})
+            with patch.dict(h.PICKUP[k], edits=[]), self.assertRaises(ValueError):
+                h.at_a4bc3c2(live)
+
     def test_registered_key_changes_preserve_archives_and_reject_damage(self):
         replay = 'workflow_phase_review/task_replay.py'
         cohort = 'workflow_phase_review/task_cohort.py'

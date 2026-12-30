@@ -20,6 +20,7 @@ ZONES = json.loads((HERE/'source_78d75fd.json').read_bytes())
 RECEIVERS = json.loads((HERE/'source_fb62c55.json').read_bytes())
 ROUTING = json.loads((HERE/'source_1afebd1.json').read_bytes())
 NAMESPACES = json.loads((HERE/'source_6c60dcc.json').read_bytes())
+PICKUP = json.loads((HERE/'source_a4bc3c2.json').read_bytes())
 
 
 def _rewind(deltas, name, raw):
@@ -37,9 +38,14 @@ def _rewind(deltas, name, raw):
     return source
 
 
+def at_a4bc3c2(files):
+    """Bytes before the optional pickup observer was added."""
+    return {name:_rewind(PICKUP,name,raw) for name,raw in files.items()}
+
+
 def at_6c60dcc(files):
     """Source bytes before job and process identifiers used separate namespaces."""
-    return {name:_rewind(NAMESPACES,name,raw) for name,raw in files.items()}
+    return {name:_rewind(NAMESPACES,name,raw) for name,raw in at_a4bc3c2(files).items()}
 
 
 def at_1afebd1(files):
@@ -60,7 +66,7 @@ def at_78d75fd(files):
 def before_zone_digests(digests):
     """Verify installed bytes, then compare their predecessor to the archive."""
     result = dict(digests)
-    for name in ZONES.keys() | RECEIVERS.keys() | ROUTING.keys() | NAMESPACES.keys():
+    for name in ZONES.keys() | RECEIVERS.keys() | ROUTING.keys() | NAMESPACES.keys() | PICKUP.keys():
         base = Path(name).name
         if name not in ZONES and base not in result:
             continue
@@ -92,6 +98,7 @@ def at_49f0589(files):
 
 
 def original(name, raw):
+    raw = _rewind(PICKUP,name,raw)
     raw = _rewind(NAMESPACES,name,raw)
     raw = _rewind(ROUTING,name,raw)
     raw = _rewind(RECEIVERS,name,raw)
@@ -110,7 +117,7 @@ def collected_digests(digests):
     result = dict(digests)
     for name in (DELTAS.keys() | INTERMEDIATE.keys() | SCOPE.keys() |
                  ORIGIN.keys() | CALLS.keys() | ZONES.keys() | RECEIVERS.keys() | ROUTING.keys()
-                 | NAMESPACES.keys()):
+                 | NAMESPACES.keys() | PICKUP.keys()):
         base = Path(name).name
         if base not in result:
             continue

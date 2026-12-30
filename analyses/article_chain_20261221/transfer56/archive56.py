@@ -8,7 +8,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'closed_loop'))
 try:
-    from sender.source_history import LAB, NAMESPACES, ROUTING, ZONES, _rewind
+    from sender.source_history import LAB, NAMESPACES, PICKUP, ROUTING, ZONES, _rewind
 finally:
     sys.path.pop(0)
 AUDITS = json.loads((HERE/'audits_78d75fd.json').read_bytes())
@@ -18,7 +18,7 @@ def _restore(table, name, path, changes, key):
     raw = path.read_bytes().replace(b'\r\n', b'\n')
     if table.get(name) != sha256(raw).hexdigest():
         raise ValueError(f'not the installed source: {name}')
-    original = _rewind(changes, key, raw)
+    original = _rewind(changes, key, _rewind(PICKUP, key, raw))
     table[name] = sha256(original).hexdigest()
 
 

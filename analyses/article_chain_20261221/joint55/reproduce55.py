@@ -50,6 +50,9 @@ def install(target):
     later = json.loads((HERE/'pinned'/'changes_fb62c55.json').read_bytes())
     routing = json.loads((HERE/'pinned'/'changes_1afebd1.json').read_bytes())
     namespaces = json.loads((HERE/'pinned'/'changes_6c60dcc.json').read_bytes())
+    pickup = json.loads((HERE/'pinned'/'changes_a4bc3c2.json').read_bytes())
+    pickup.update({'experiments/article2-attack-state-lab-v02/'+k:v
+                   for k,v in source_history.PICKUP.items()})
     namespaces.update({'experiments/article2-attack-state-lab-v02/'+k:v
                        for k,v in source_history.NAMESPACES.items()})
     changes.update({'experiments/article2-attack-state-lab-v02/'+k:v
@@ -58,8 +61,9 @@ def install(target):
         src = HERE/'pinned'/Path(name).name if name == SENDER else ROOT/name
         dst = target/name
         dst.parent.mkdir(parents=True, exist_ok=True)
-        if name in changes or name in namespaces:
+        if name in changes or name in namespaces or name in pickup:
             raw = src.read_bytes().replace(b'\r\n', b'\n')
+            raw = source_history._rewind(pickup, name, raw)
             raw = source_history._rewind(namespaces, name, raw)
             raw = source_history._rewind(routing, name, raw)
             raw = source_history._rewind(later, name, raw)
