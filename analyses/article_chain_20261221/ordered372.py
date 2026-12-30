@@ -99,9 +99,24 @@ if __name__=='__main__':
     prior = (y+1)/(n+2)
     table = fit()
     rows = collect(table,base)
-    seal = commit(rows,dict(training=table,levels=ordered_risk(table)),'seal372c.json')
+    payload = dict(training=table,levels=list(ordered_risk(table)))
+    if sys.argv[1:]==['--reproduce']:
+        import subprocess
+        seal = json.loads(subprocess.check_output(
+            ['git','show','4b181bf1394292d58f5ff56879db4aef874eef8c:./seal372c.json'],cwd=HERE))
+        require(seal==json.loads((HERE/'seal372c.json').read_bytes()))
+        require(seal==dict(program='b22eddb664970fa030cb529984fe49b8b870ee17',
+                           observations=digest(rows),blocks=len(rows),**payload))
+        print('Matched committed training, levels and all forecast hashes.',flush=True)
+    else:
+        require(sys.argv[1:]==[])
+        seal = commit(rows,payload,'seal372c.json')
     result = score(rows,prior)
-    with (HERE/'results372c.json').open('x',encoding='utf8',newline='\n') as f:
-        json.dump(dict(seal=seal,values=result),f,indent=2,sort_keys=True)
-        f.write('\n')
+    dest = HERE/'results372c.json'
+    text = json.dumps(dict(seal=seal,values=result),indent=2,sort_keys=True)+'\n'
+    if dest.exists():
+        require(dest.read_text(encoding='utf8')==text)
+    else:
+        with dest.open('x',encoding='utf8',newline='\n') as f:
+            f.write(text)
     print(result['all/all/ordered'])
