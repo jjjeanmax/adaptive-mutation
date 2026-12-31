@@ -13,6 +13,7 @@ from time import perf_counter_ns as now
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from capture403 import DATA, a, c, digest, records, require
+from calibration369 import fit
 from phase_response_branches import ResponseBranches
 from phase_coupled408 import Coupled, TaskChannel
 
@@ -83,7 +84,7 @@ async def run(model, batch, arm):
 
 async def collect():
     rng = Random(408)
-    model = Coupled(ResponseBranches(*c.fit()), c.training()[0])
+    model = Coupled(ResponseBranches(*fit()), c.training()[0])
     sources = list(records())
     work = []
     rows = [[[], []] for _ in sources]
