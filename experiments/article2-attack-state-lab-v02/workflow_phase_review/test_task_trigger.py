@@ -9,9 +9,9 @@ from .test_task_selection import KEY, POLICY, SOURCES, BAD, GOOD, SOURCE, FRAME,
 FIRST = Change("a", "x", "y", "pr_merge", 2, 3)
 NEXT = Change("b", "y", "z", "push", 4, 6)
 BACK = Change("c", "z", "y", "force_push", 7, 8)
-LAUNCH = Launch("project", "branch", "y", KEY, 10, 11)
+LAUNCH = Launch("project", "branch", "y", KEY, 10, 11, None, "wf", "2", 1)
 HISTORY = Prefix("project", "branch", (FIRST, NEXT, BACK), 10, 12, True)
-BASIS = Basis(KEY, "project", "branch", "c", "w0", 13)
+BASIS = Basis(KEY, "project", "branch", "c", "w0", 13, "wf", "2", 1)
 INPUT = Evidence(replace(LAUNCH, token="c"), HISTORY, BASIS)
 OBS = replace(FRAME, recorded_ns=11, available_ns=14)
 
@@ -69,7 +69,8 @@ class TriggerTests(unittest.TestCase):
             for basis in [None, replace(BASIS, token="a"), replace(BASIS, binding=KEY[::-1]),
                           replace(BASIS, witness_id="q"), replace(BASIS, received=15),
                           replace(BASIS, received=10), replace(BASIS, project="other"),
-                          replace(BASIS, ref="other")]:
+                          replace(BASIS, ref="other"), replace(BASIS, run="other"),
+                          replace(BASIS, workflow="other"), replace(BASIS, attempt=2)]:
                 r = observer(witness).decide(15, selection=OBS, trigger=replace(INPUT, basis=basis))
                 self.assertFalse(r["trigger_scoped"])
                 self.assertEqual(r["phases"], ["q0", "q2"])
@@ -80,15 +81,92 @@ class TriggerTests(unittest.TestCase):
         r = observer(GOOD, "task_completion_recorded").decide(15, trigger=INPUT, selection=OBS)
         self.assertFalse(r["trigger_scoped"])
         self.assertEqual(r["phases"], list(PHASES))
-        for evidence in [None, replace(INPUT, launch=LAUNCH), replace(INPUT, launch=None)]:
+        for evidence in [None, replace(INPUT, launch=None)]:
             r = observer(GOOD).decide(15, trigger=evidence, selection=OBS)
             self.assertEqual(r["phases"], list(PHASES))
+
+    def test_prior_path_cannot_be_reused_by_new_launch(self):
+        from .test_task_choice_path import P, H, F
+        frame = replace(F, recorded_ns=13, available_ns=14)
+        path = replace(H, recorded_ns=11, available_ns=12)
+        for item, expected in [(H, "unavailable"), (path, "compatible")]:
+            o = TaskPhaseObserver(KEY, SOURCES, selection_policy=P, require_trigger=True)
+            r = o.decide(15, selection=frame, choice_path=item, trigger=INPUT)
+            self.assertEqual(r["path_status"], expected)
+            self.assertIn("q0", r["path_phases"])
+
+    def test_retry_or_unknown_attempt_without_dispatch(self):
+        for attempt in (None, True, 2):
+            bad = replace(INPUT, launch=replace(INPUT.launch, attempt=attempt))
+            r = observer(GOOD).decide(15, selection=OBS, trigger=bad)
+            self.assertEqual(r["trigger_status"], "no_launch")
+            self.assertEqual(r["phases"], list(PHASES))
+
+    def test_prepared_choice_application(self):
+        from .task_choice_cells import Attempt, StagedChoice, Sample
+        from .test_task_choice_cells import GRID, ARGS
+        for group, n, unique, expected in [("2", 0, True, ["q2"]),
+                                           ("1", 0, True, list(PHASES)),
+                                           ("2", 1, True, list(PHASES)),
+                                           ("2", 0, False, list(PHASES))]:
+            actor = Attempt(group, KEY[-1], n, "worker")
+            obs = observer(BAD)
+            job = StagedChoice(actor, GRID, 4, 6, observer=obs)
+            sample = Sample(actor, GRID, GRID.encode(1), 12)
+            pred = job.observe_task(obs, actor, GRID, ARGS, sample, 15, unique=unique, trigger=INPUT)
+            self.assertEqual(pred["phases"], expected)
 
     def test_explicit_mode(self):
         with self.assertRaises(ValueError):
             TaskPhaseObserver(KEY, SOURCES).decide(15, trigger=INPUT)
         with self.assertRaises(ValueError):
             TaskPhaseObserver(KEY, SOURCES, require_trigger=True, measured_work=True)
+
+    def test_injective_dispatch(self):
+        from .task_trigger import Dispatches
+        now = replace(LAUNCH, workflow="wf", run="2", attempt=1)
+        old = replace(now, run="1", binding=(*KEY[:5], "other"), at=3, received=5)
+        dispatch = Dispatches((old,), 12, True)
+        evidence = Evidence(now, HISTORY, BASIS, dispatch)
+        result = observer(BAD).decide(15, selection=OBS, trigger=evidence)
+        self.assertEqual((result["trigger_mode"], result["phases"]), ("force_push", ["q2"]))
+        for wrong in [replace(old, run="2"), replace(old, workflow="other"),
+                      replace(old, ref="other"), replace(old, binding=KEY),
+                      replace(old, attempt=2), replace(old, attempt=True),
+                      replace(old, received=13), replace(old, at=10, received=11),
+                      replace(old, token="c"), replace(old, revision="unknown")]:
+            check = replace(dispatch, previous=(wrong,))
+            r = match(KEY, now, HISTORY, 15, check)
+            self.assertEqual(r.status, "dispatch_conflict")
+        for missing in [None, replace(dispatch, one_per_change=False),
+                        replace(dispatch, previous=()), replace(dispatch, received=15)]:
+            check = replace(evidence, dispatches=missing)
+            result = observer(BAD).decide(15, selection=OBS, trigger=check)
+            self.assertEqual(result["phases"], ["q0", "q2"])
+            self.assertFalse(result["trigger_scoped"])
+
+    def test_distinct_earlier_attempts_can_compete(self):
+        from .task_trigger import Dispatches
+        now = replace(LAUNCH, workflow="wf", run="3", attempt=1)
+        old = replace(now, run="1", binding=(*KEY[:5], "other"), at=3, received=5)
+        duplicate = replace(old, run="2", binding=(*KEY[:5], "earlier"))
+        evidence = Dispatches((old, duplicate), 12, True)
+        self.assertEqual(match(KEY, now, HISTORY, 15, evidence).status, "dispatch_conflict")
+        # No ordering assumption for execution after dispatch.
+        late = replace(old, at=9, received=10)
+        d = Dispatches((late,), 12, True)
+        self.assertEqual(match(KEY, now, HISTORY, 15, d).status, "ambiguous")
+        d = replace(d, previous=(replace(late, token="c"),))
+        self.assertEqual(match(KEY, now, HISTORY, 15, d).mode, "pr_merge")
+
+    def test_fixed_complete_graph(self):
+        from .task_trigger import possible_last
+        f = frozenset
+        self.assertEqual(possible_last((f((1, 2)), f((1, 2)), f((1, 2, 3)))), f((3,)))
+        self.assertEqual(possible_last((f((1,)), f((1,)), f((1, 2)))), f())
+        for wrong in [(), (f((False,)),), (f((4096,)),), (f((-1,)),), ({1},)]:
+            with self.assertRaises(ValueError):
+                possible_last(wrong)
 
     def test_unobservable_last_change(self):
         partial = replace(HISTORY, changes=(FIRST,), complete=False)

@@ -677,9 +677,17 @@ class TaskPhaseObserver:
             # observation needs a new, independently bound task attempt.
             active, link, scoped = scope(self.key, trigger if previous_tick < 0 and
                                          self.completion is None else None, tick_ns, active)
+            if choice_path is not None:
+                from .task_choice_path import ChoicePath
+                if (link.status != 'unique' or type(choice_path) is not ChoicePath
+                        or not natural(choice_path.recorded_ns)
+                        or choice_path.recorded_ns <= trigger.launch.at):
+                    choice_path = None
+            # A local observation is bound separately to this execution.
+            # Losing its upstream cause need not erase the observed action.
             if selection is not None:
                 from .task_selection import Comparison
-                if (link.status != 'unique' or type(selection) is not Comparison
+                if (link.status == 'no_launch' or type(selection) is not Comparison
                         or not natural(selection.recorded_ns)
                         or selection.recorded_ns <= trigger.launch.at):
                     selection = None

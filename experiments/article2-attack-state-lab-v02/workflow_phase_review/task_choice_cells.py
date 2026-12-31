@@ -162,7 +162,8 @@ class StagedChoice:
             return 1 | kinds
         return 1 if membership == 0 else kinds
 
-    def observe_task(self, observer, active, grid, arguments, sample, tick, *, unique):
+    def observe_task(self, observer, active, grid, arguments, sample, tick, *, unique,
+                     trigger=None):
         """One-shot local adapter to the existing six-phase observer.
 
         Observer owns the role evidence and receives no role from the sensor.
@@ -184,7 +185,15 @@ class StagedChoice:
             hi = min(grid.ends[-1], end + grid.error)
             frame = Comparison(observer.key, arguments.policy.source, "first-local-choice",
                                sample.at, sample.at, grid.lines, arguments.pairs, lo, hi)
-        result = observer.decide(tick, selection=frame)
+        if observer.require_trigger:
+            from .task_trigger import Evidence, Launch
+            # The scheduler's local run counter is zero-based. Only the
+            # first attempt may consume context under this profile.
+            if (frame is None or type(trigger) is not Evidence
+                    or type(trigger.launch) is not Launch or self.attempt.run != 0
+                    or trigger.launch.run != self.attempt.group):
+                trigger = None
+        result = observer.decide(tick, selection=frame, trigger=trigger)
         if result["selection_status"] == "observed":
             if sum(1 << m for m in result["selection_mechanisms"]) != (mask & ~1):
                 raise ValueError("disagreement between precomputed and direct support")
