@@ -98,3 +98,45 @@ class ContextHistory:
                                   seen(pair, self._local.get(point)),
                                   seen(path, self._paths.get(point)), repeat)
         return out
+
+
+class Corroboration:
+    """Independent collection sites vote on an unusual observation.
+
+    Missing sites are not votes. The diagnosed site never vouches for
+    itself. The caller supplies one complete snapshot, all clocks aligned.
+    """
+    automatic_defender_action_authorized = False
+
+    def __init__(self, items, site):
+        from collections import Counter
+        self._sites, self._edges = {}, {}
+        grouped = defaultdict(Counter)
+        for k, path in reduce_snapshot(items).items():
+            group = site[k]
+            if type(group) is not str or not group.strip():
+                raise ValueError("unscoped site")
+            self._sites[k] = group
+            edge = path[-2:] if path and len(path) >= 2 else None
+            self._edges[k] = edge
+            grouped[group][edge] += 1
+        self._votes = {}
+        for group, counts in grouped.items():
+            first, frequency = counts.most_common(1)[0]
+            self._votes[group] = first if 2*frequency > sum(counts.values()) else None
+        self._counts = Counter(self._votes.values())
+
+    def decision(self, k, previous, missing=frozenset()):
+        if previous not in (SAME, NEW, UNKNOWN) or k not in self._sites:
+            raise ValueError("unknown hypothesis or point")
+        if type(missing) is not frozenset or not missing.issubset(self._votes):
+            raise ValueError("unknown missing sites")
+        edge = self._edges[k]
+        if edge is None:
+            return UNKNOWN
+        if previous != NEW:
+            return previous
+        omit = missing | {self._sites[k]}
+        voters = len(self._votes) - len(omit)
+        support = self._counts[edge] - sum(self._votes[x] == edge for x in omit)
+        return NEW if voters >= 2 and 2*support > voters else UNKNOWN

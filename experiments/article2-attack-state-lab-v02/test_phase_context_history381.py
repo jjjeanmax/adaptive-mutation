@@ -50,3 +50,25 @@ class VisibleContext(unittest.TestCase):
             self.assertEqual(self.h.evaluate(90001,[('a',v)])['a'],EMPTY)
         with self.assertRaises(ValueError):
             self.h.evaluate(90001,[('',[2,1])])
+
+    def test_vote_requires_distinct_other_sites(self):
+        from phase_context_history381 import Corroboration
+        paths = [('a',[4,5]),('b',[4,5]),('c',[4,5]),('d',[7,5]),('e',[4,5])]
+        groups = dict(a="1", b="1", c="2", d="3", e="4")
+        v = Corroboration(paths,groups)
+        # One vote each for sites 2 and 4, site 3 disagrees.
+        self.assertEqual(v.decision("a",NEW), NEW)
+        self.assertEqual(v.decision("a",NEW,frozenset({"2"})), UNKNOWN)
+        self.assertEqual(v.decision("d",NEW), UNKNOWN)
+        self.assertEqual(v.decision("d",SAME), SAME)
+        self.assertEqual(v.decision("e",UNKNOWN), UNKNOWN)
+        self.assertEqual(v.decision("c",NEW,frozenset({"3","4"})), UNKNOWN)
+        with self.assertRaises(ValueError):
+            v.decision("e",NEW,frozenset({"5"}))
+
+    def test_site_tie_and_missing_evidence(self):
+        from phase_context_history381 import Corroboration
+        items = [('a',[4,5]),('b',[4,5]),('b',[7,5]),('c',[4,5]),('d',[4,5])]
+        v = Corroboration(items,dict(a="1",b="2",c="2",d="3"))
+        self.assertEqual(v.decision("a",NEW), UNKNOWN)
+        self.assertEqual(v.decision("b",SAME), UNKNOWN)
