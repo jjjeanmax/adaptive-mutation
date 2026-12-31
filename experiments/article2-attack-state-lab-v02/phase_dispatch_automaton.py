@@ -181,3 +181,56 @@ class Observer:
 
     def retire(self):
         self.valid=False
+
+
+class CoverLanguage(Language):
+    """Keep supported candidates even when a different prefix needs fallback."""
+    def __init__(self,table):
+        super().__init__(table)
+        self.parts=lru_cache(maxsize=4096)(self._parts)
+
+    def _parts(self,states):
+        known=[0,0]
+        missing=[False,False]
+        for start,tail,_ in states:
+            key=tail if len(tail)==DEPTH else start
+            pair=(ALL,ALL) if key is None else self._table.answers(key)
+            for m,mask in enumerate(pair):
+                if mask==ALL:
+                    missing[m]=True
+                else:
+                    known[m] |= mask
+        return tuple(zip(known,missing))
+
+
+class CoverObserver(Observer):
+    """Over-approximate the union of complete mixed answers without labels.
+
+    A supported branch contributes its own mask. If some branch requires
+    fallback, include fallback across all branches, including supported ones.
+    No claim about the correctness of a complete answer follows from coverage.
+    """
+    def __init__(self,primary,fallback):
+        self.may_repeat=True
+        super().__init__(primary,fallback)
+
+    def _prepare(self):
+        parts=self.primary.parts(self.states)
+        other=self.fallback.answers(self.trail)
+        reopening=(len(self.trail)>=2 and self.trail[-2] in ((1,401),(1,None))
+                   and self.trail[-1] in ((1,200),(1,None)))
+        pair=[]
+        for m,(known,needed) in enumerate(parts):
+            mask=known | (other[m] if needed else 0)
+            guarded=mask
+            if m==0 and self.trail:
+                if self.may_repeat:
+                    guarded |= 1
+                if reopening:
+                    guarded |= 9
+            pair.append((mask,guarded))
+        self._pair=tuple(pair)
+
+    def returned(self,ordinal,status):
+        self.may_repeat &= self.pending==0 and (status is None or status==200)
+        super().returned(ordinal,status)
