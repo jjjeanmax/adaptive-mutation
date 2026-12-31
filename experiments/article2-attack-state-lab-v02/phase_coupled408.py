@@ -35,6 +35,7 @@ class Coupled:
         graph = training.freeze()
         groups = [set(values) for values in base.options]
         for _, op, status in training.vertices:
+            m._check_status(status)
             groups[m.OPS.index(op)].add(status)
         for group in groups:
             # One more representative outside BOTH codebooks. A residual

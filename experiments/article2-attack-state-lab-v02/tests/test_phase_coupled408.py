@@ -58,6 +58,12 @@ class TestProject(unittest.TestCase):
         self.assertEqual(protect(*x) | protect(*y), 6)
         self.assertEqual(protect(x[0] | y[0], x[1] | y[1]), 4)
 
+    def test_incompatible_graph_rejected_before_registration(self):
+        graph = Training()
+        graph.add(None, (3, 'G', 0), initial=True)
+        with self.assertRaises(ValueError):
+            Coupled(fixture(), graph)
+
     def test_bound_and_order(self):
         cur = models(1)[0].stream()
         with self.assertRaises(ValueError):
