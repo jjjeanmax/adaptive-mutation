@@ -4,6 +4,7 @@ Caller supplies the original, uncorrected answer. Neither calibration errors
 nor corrected results affect later histories. No action is authorized here.
 """
 from collections import defaultdict
+from copy import copy
 from types import MappingProxyType
 from typing import NamedTuple
 
@@ -101,6 +102,30 @@ class Stream:
 
     def issue(self, number, method, op):
         return self.compare(number, method, op)[-1]
+
+    def preview(self, number, method, op):
+        """Read a possible request without committing it to this history.
+
+        For immutable-prefix models from 364B and the 368B output table.
+        No pending request or cross-task state sharing during a preview.
+        """
+        from phase_request_adjacent_errors import Stream as Adjacent
+        from phase_request_anonymous import _fork
+        from phase_request_channel import _Cursor
+        if self._pending is not None or op is None:
+            raise ValueError('busy or unknown operation')
+        source = self._source
+        if type(source) is Adjacent:
+            branch = _fork(source)
+        elif type(source) is _Cursor and source.pending is None:
+            branch = copy(source)
+            branch.stream = _fork(source.stream)
+            branch.counts = source.counts.copy()
+        else:
+            raise ValueError('unsupported cursor')
+        answer = branch.issue(number, method, op)
+        context = self._prefix.observe(number, method, op, answer)
+        return self._table.compare(context)[-1]
 
     def finish(self, status):
         if self._pending is None:
