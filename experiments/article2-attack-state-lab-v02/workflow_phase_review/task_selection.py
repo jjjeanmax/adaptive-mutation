@@ -16,27 +16,27 @@ def validate(lines,lo,hi):
         raise ValueError("invalid comparison")
 
 
+def winning_span(lines, i, low, high):
+    """Prevalidated input. Integer interval on which i is the first maximum."""
+    a, b = lines[i]
+    for j, (c, d) in enumerate(lines):
+        k = a - c
+        bound = d - b + int(j < i)
+        if k > 0:
+            low = max(low, -((-bound) // k))
+        elif k < 0:
+            high = min(high, bound // k)
+        elif bound > 0:
+            return None
+        if low > high:
+            return None
+    return low, high
+
+
 def winners(lines,lo,hi):
     """Exact reachable maximum indices, using one common integer z. First wins ties."""
     validate(lines,lo,hi)
-    possible=[]
-    for i,(a,b) in enumerate(lines):
-        low,high=lo,hi
-        for j,(c,d) in enumerate(lines):
-            # (a-c)*z >= d-b + 1[j<i].
-            k=a-c
-            bound=d-b+int(j<i)
-            if k>0:
-                low=max(low,-((-bound)//k))
-            elif k<0:
-                high=min(high,bound//k)
-            elif bound>0:
-                break
-            if low>high:
-                break
-        else:
-            possible.append(i)
-    return tuple(possible)
+    return tuple(i for i in range(len(lines)) if winning_span(lines, i, lo, hi))
 
 
 def independent(lines,lo,hi):
@@ -52,6 +52,7 @@ class SelectionPolicy:
     ttl_ns: int
     objects: frozenset
     rights: frozenset
+    path_source: str | None = None
 
 
 @dataclass(frozen=True)
@@ -71,6 +72,9 @@ def check_policy(policy, registered):
     from .task_replay import distinct_sources
     if (type(policy) is not SelectionPolicy or type(policy.source) is not str or
             not distinct_sources([*registered,policy.source]) or
+            (policy.path_source is not None and
+             (type(policy.path_source) is not str or
+              not distinct_sources([*registered,policy.source,policy.path_source]))) or
             type(policy.ttl_ns) is not int or policy.ttl_ns<=0 or
             any(type(g) is not frozenset or not g or
                 any(type(x) is not int for x in g)

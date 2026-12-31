@@ -623,8 +623,11 @@ class TaskPhaseObserver:
         return min(ends)
 
     def decide(self, tick_ns, *, work_source_invalid=False, route_frames=None, effect_frames=None,
-               selection=None):
+               selection=None, choice_path=None):
         require(selection is None or self.selection_policy is not None, 'unexpected comparison')
+        require(choice_path is None or (self.selection_policy is not None and
+                                        self.selection_policy.path_source is not None),
+                'unexpected assignment history')
         require(effect_frames is None or self.effect_policy is not None, 'unexpected effect evidence')
         require(route_frames is None or self.route_policy is not None, 'unexpected route evidence')
         before_lineage = ()
@@ -768,6 +771,9 @@ class TaskPhaseObserver:
                              previous_tick, self.selection_consumed)
             if result["selection_status"] == "observed":
                 self.selection_consumed = True
+            if self.selection_policy.path_source is not None:
+                from .task_choice_path import condition
+                condition(result, self.key, self.selection_policy, selection, choice_path)
         return result
 
 
