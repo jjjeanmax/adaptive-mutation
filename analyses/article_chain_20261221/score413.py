@@ -42,7 +42,7 @@ def record(bins, lane, probs):
         cell[3] += (p-(lane==0))**2
 
 
-def score(rows, summary):
+def score(rows, summary, ARMS=ARMS, candidate='both'):
     groups = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(Counter))))
     bins = defaultdict(lambda: defaultdict(lambda: defaultdict(calibration)))
     buckets = defaultdict(lambda: defaultdict(lambda: defaultdict(Counter)))
@@ -54,7 +54,7 @@ def score(rows, summary):
         def aligned(pair):
             result = [None]*len(limits.ARMS)
             for x,(a,b) in zip(pair,limits.INDICES,strict=True):
-                result[a],result[b] = x[0][0],x[0][ARMS.index('both')]
+                result[a],result[b] = x[0][0],x[0][ARMS.index(candidate)]
             return tuple(result)
         interval = limits.bounds(row, {i:(aligned(pair),) for i,pair in out.items()})
         bounds[name].update(interval)
