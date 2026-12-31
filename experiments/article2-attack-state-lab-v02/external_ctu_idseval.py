@@ -105,7 +105,7 @@ def ensure_archive(archive,download=False):
    return _fetch_verified(archive)
   except HTTPError as exc:
    exc.close()
-   if exc.code not in (502,503,504) or attempt==2:raise
+   if exc.code not in (500,502,503,504) or attempt==2:raise
    time.sleep(2**(attempt+1))
 
 def _fetch_verified(archive):

@@ -84,7 +84,7 @@ class ExternalBenignCalibrationTests(unittest.TestCase):
             self.assertEqual(list(Path(d).iterdir()),[])
 
     def test_never_retry_missing_or_forbidden_and_bound_gateway_retries(self):
-        for code, attempts in ((403,1),(404,1),(503,3)):
+        for code, attempts in ((403,1),(404,1),(500,3),(501,1),(502,3),(503,3),(504,3)):
             errors=[HTTPError('https://example.invalid/',code,'failure',{},None) for _ in range(attempts)]
             with tempfile.TemporaryDirectory() as d, patch('external_ctu_idseval.time.sleep') as wait:
                 with patch('external_ctu_idseval.urllib.request.urlopen',side_effect=errors) as request:
