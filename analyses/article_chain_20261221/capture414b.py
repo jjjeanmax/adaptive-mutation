@@ -100,7 +100,7 @@ def score(data):
             x = b['payload']
             from score414 import oracle
             actual = apply_result(prepare(b['transform'][i],b['branch']),x)
-            require(j==header(x[:10]) and actual==[oracle(target,x[:10])])
+            require(j==header(x[:10]) and actual==[oracle(target,list(x[:10]))])
             for tag,m in [('fixed',fixed),('free',free),('blind',blind)]:
                 add(totals,'use_'+tag,m,target)
             for tag,m in [('forced',fixed),('safe',safe),('free',with_routine(free)),
@@ -118,9 +118,13 @@ def score(data):
 
 
 if __name__=='__main__':
-    require(not (HERE/'seal414b.json').exists())
+    # The first timed run had an oracle bytes vs list mismatch after sealing.
+    # No materialized source rows exist for that run. Preserve its seal.
+    require((HERE/'seal414b.json').exists() and not (HERE/'seal414b2.json').exists())
     data = capture()
-    commit(data,dict(rules=len(data[1]),cases=len(data[2]),queries=len(data[0])), 'seal414b.json')
+    facts = [data[0],[(kind,[c[:-1] for c in case]) for kind,case in data[2]]]
+    commit(data,dict(rules=len(data[1]),cases=len(data[2]),queries=len(data[0]),
+                     content=digest(facts)), 'seal414b2.json')
     result = score(data)
     verify_or_write('results414b.json',result)
     print(result['totals']['use_fixed'])
