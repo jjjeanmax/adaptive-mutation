@@ -169,8 +169,15 @@ def compare(model, left, right, site=None):
     for rows in (left,right):
         stream = [r for r in rows if site is None or site==r[1][0]]
         current = first(stream)
-        seen = (model.evaluate(min(r[0] for r in stream),[(repr(k),v) for k,v in current.items()])
-                if current else {})
+        by_second = defaultdict(list)
+        earliest = {}
+        for stamp,k,_ in stream:
+            earliest[k] = min(stamp,earliest.get(k,stamp))
+        for k,v in current.items():
+            by_second[earliest[k]].append((repr(k),v))
+        seen = {}
+        for stamp,rows in sorted(by_second.items()):
+            seen.update(model.evaluate(stamp,rows))
         picked.append(current)
         outputs.append({k:seen[repr(k)] for k in current})
     shared = picked[0].keys() & picked[1].keys()
