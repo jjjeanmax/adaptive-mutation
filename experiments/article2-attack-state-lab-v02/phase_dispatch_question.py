@@ -1,4 +1,4 @@
-"""Choose one order to disambiguate without seeing any role labels."""
+"""Choose one order to disambiguate by pair or phase support."""
 from fractions import Fraction
 from typing import NamedTuple
 
@@ -16,13 +16,15 @@ def restrict(links, i, j):
     return links._replace(ij=tuple(rows))
 
 
-def ask(b, links, *, first=False):
-    """The role-free feasible sets determine the question. No response yet."""
+def ask(b, links, *, first=False, phases=False):
+    """Use phase support only when explicitly selected. No response yet."""
     initial = solve(b, links)
     if accept(b, initial) is None:
         return None
     n = len(initial.pairs)
     best = None
+    original = sum(m.bit_count() == 1 for m in initial.phases)
+    improved = False
     for i in range(n):
         group = ((1 << n)-1) << (i*n)
         attempts = [j for j, mask in enumerate(initial.pairs) if mask & group]
@@ -30,16 +32,23 @@ def ask(b, links, *, first=False):
             continue
         if first:
             return Question(links, i)
-        scores = []
+        scores, hits = [], []
         for j in attempts:
             a = solve(b, restrict(links, i, j))
             if accept(b, a) is None:
                 return None
             scores.append(sum(m.bit_count() == 1 for m in a.pairs))
+            if phases:
+                hits.append(sum(m.bit_count() == 1 for m in a.phases))
+                improved |= hits[-1] > original
         choice = (min(scores), Fraction(sum(scores), len(scores)), -i)
+        if phases:
+            choice = (min(hits), Fraction(sum(hits), len(hits)), *choice)
         if best is None or choice > best:
             best = choice
-    return None if best is None else Question(links, -best[2])
+    if phases and not improved:
+        return None
+    return None if best is None else Question(links, -best[-1])
 
 
 def resolve(current, links, request, response):
