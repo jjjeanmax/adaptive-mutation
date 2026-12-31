@@ -11,7 +11,7 @@ import zlib
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 from capture383 import safe, ROOT, PINS, ref, digest, Observer, a, require, verify_or_write
-from calibration369 import fit
+from capture383 import model as fit
 from channel368 import commit
 from phase_request_graph402 import Training, Parallel, refine
 
