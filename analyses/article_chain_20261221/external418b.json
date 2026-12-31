@@ -1,0 +1,774 @@
+{
+ "controls": {
+  "read": {
+   "incomplete": 24,
+   "shift_ms": {
+    "12000": {
+     "cross_hour": 3,
+     "different_majority": 0,
+     "different_ratio": 3,
+     "different_tails": 0
+    },
+    "60000": {
+     "cross_hour": 25,
+     "different_majority": 0,
+     "different_ratio": 24,
+     "different_tails": 1
+    }
+   },
+   "three_complete_hours": {
+    "available": 660,
+    "brier_calendar": 0.55757576,
+    "brier_ratio": 0.03790563,
+    "brier_zero": 0.02121212,
+    "in": 15,
+    "majority_in_excluded": 14,
+    "majority_in_unknown": 1,
+    "majority_out_correct": 634,
+    "majority_out_excluded": 12,
+    "majority_out_unknown": 23,
+    "out": 669,
+    "tails_in_excluded": 2,
+    "tails_in_unknown": 13,
+    "tails_out_correct": 478,
+    "tails_out_unknown": 191
+   }
+  },
+  "write": {
+   "incomplete": 15,
+   "shift_ms": {
+    "12000": {
+     "cross_hour": 5,
+     "different_majority": 0,
+     "different_ratio": 5,
+     "different_tails": 0
+    },
+    "60000": {
+     "cross_hour": 21,
+     "different_majority": 0,
+     "different_ratio": 20,
+     "different_tails": 0
+    }
+   },
+   "three_complete_hours": {
+    "available": 659,
+    "brier_calendar": 0.50227618,
+    "brier_ratio": 0.06269352,
+    "brier_zero": 0.08801214,
+    "in": 59,
+    "majority_in_correct": 9,
+    "majority_in_excluded": 49,
+    "majority_in_unknown": 1,
+    "majority_out_correct": 589,
+    "majority_out_excluded": 12,
+    "majority_out_unknown": 14,
+    "out": 615,
+    "tails_in_excluded": 5,
+    "tails_in_unknown": 54,
+    "tails_out_correct": 466,
+    "tails_out_unknown": 149
+   }
+  }
+ },
+ "diagnostic": "Outside plan: inside iff earlier read in same UTC hour and elapsed <60s.",
+ "incidents": 1,
+ "loss_all_before_selection": {
+  "offsets": {
+   "0": {
+    "marked_masked": 171,
+    "results": {
+     "earlier_read": {
+      "best_in": 39,
+      "best_out": 522,
+      "best_total": 561,
+      "feasible": false,
+      "groups": 135,
+      "in_target": 48,
+      "max_in_if_out": 39,
+      "max_out_if_in": null,
+      "mixed": 22,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 257,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_in": 1,
+      "correct_out": 614,
+      "excluded_in": 58,
+      "excluded_out": 1,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 48,
+      "best_out": 549,
+      "best_total": 597,
+      "feasible": true,
+      "groups": 178,
+      "in_target": 48,
+      "max_in_if_out": 48,
+      "max_out_if_in": 549,
+      "mixed": 23,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 144,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 48,
+      "best_out": 549,
+      "best_total": 597,
+      "feasible": true,
+      "groups": 179,
+      "in_target": 48,
+      "max_in_if_out": 48,
+      "max_out_if_in": 549,
+      "mixed": 23,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 144,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 169
+   },
+   "1": {
+    "marked_masked": 157,
+    "results": {
+     "earlier_read": {
+      "best_in": 40,
+      "best_out": 499,
+      "best_total": 539,
+      "feasible": false,
+      "groups": 133,
+      "in_target": 48,
+      "max_in_if_out": 40,
+      "max_out_if_in": null,
+      "mixed": 25,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 263,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_in": 1,
+      "correct_out": 613,
+      "excluded_in": 58,
+      "excluded_out": 2,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 47,
+      "best_out": 529,
+      "best_total": 576,
+      "feasible": false,
+      "groups": 171,
+      "in_target": 48,
+      "max_in_if_out": 47,
+      "max_out_if_in": null,
+      "mixed": 28,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 159,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 47,
+      "best_out": 529,
+      "best_total": 576,
+      "feasible": false,
+      "groups": 173,
+      "in_target": 48,
+      "max_in_if_out": 47,
+      "max_out_if_in": null,
+      "mixed": 28,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 159,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 155
+   },
+   "2": {
+    "marked_masked": 152,
+    "results": {
+     "earlier_read": {
+      "best_in": 42,
+      "best_out": 524,
+      "best_total": 566,
+      "feasible": false,
+      "groups": 134,
+      "in_target": 48,
+      "max_in_if_out": 42,
+      "max_out_if_in": null,
+      "mixed": 22,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 234,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_out": 613,
+      "excluded_in": 59,
+      "excluded_out": 2,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 46,
+      "best_out": 539,
+      "best_total": 585,
+      "feasible": false,
+      "groups": 169,
+      "in_target": 48,
+      "max_in_if_out": 46,
+      "max_out_if_in": null,
+      "mixed": 28,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 140,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 46,
+      "best_out": 539,
+      "best_total": 585,
+      "feasible": false,
+      "groups": 171,
+      "in_target": 48,
+      "max_in_if_out": 46,
+      "max_out_if_in": null,
+      "mixed": 28,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 140,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 145
+   },
+   "3": {
+    "marked_masked": 194,
+    "results": {
+     "earlier_read": {
+      "best_in": 36,
+      "best_out": 512,
+      "best_total": 548,
+      "feasible": false,
+      "groups": 138,
+      "in_target": 48,
+      "max_in_if_out": 36,
+      "max_out_if_in": null,
+      "mixed": 27,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 259,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_in": 1,
+      "correct_out": 614,
+      "excluded_in": 58,
+      "excluded_out": 1,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 46,
+      "best_out": 544,
+      "best_total": 590,
+      "feasible": false,
+      "groups": 178,
+      "in_target": 48,
+      "max_in_if_out": 46,
+      "max_out_if_in": null,
+      "mixed": 28,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 155,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 46,
+      "best_out": 544,
+      "best_total": 590,
+      "feasible": false,
+      "groups": 179,
+      "in_target": 48,
+      "max_in_if_out": 46,
+      "max_out_if_in": null,
+      "mixed": 28,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 155,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 194
+   }
+  },
+  "order_size": 1146,
+  "tied_rows": 0,
+  "tied_times": 0
+ },
+ "loss_marked": {
+  "offsets": {
+   "0": {
+    "marked_masked": 169,
+    "results": {
+     "earlier_read": {
+      "best_in": 36,
+      "best_out": 510,
+      "best_total": 546,
+      "feasible": false,
+      "groups": 139,
+      "in_target": 48,
+      "max_in_if_out": 36,
+      "max_out_if_in": null,
+      "mixed": 24,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 260,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_in": 1,
+      "correct_out": 614,
+      "excluded_in": 58,
+      "excluded_out": 1,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 47,
+      "best_out": 537,
+      "best_total": 584,
+      "feasible": false,
+      "groups": 178,
+      "in_target": 48,
+      "max_in_if_out": 47,
+      "max_out_if_in": null,
+      "mixed": 27,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 156,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 47,
+      "best_out": 537,
+      "best_total": 584,
+      "feasible": false,
+      "groups": 179,
+      "in_target": 48,
+      "max_in_if_out": 47,
+      "max_out_if_in": null,
+      "mixed": 27,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 156,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 168
+   },
+   "1": {
+    "marked_masked": 169,
+    "results": {
+     "earlier_read": {
+      "best_in": 45,
+      "best_out": 525,
+      "best_total": 570,
+      "feasible": false,
+      "groups": 140,
+      "in_target": 48,
+      "max_in_if_out": 45,
+      "max_out_if_in": null,
+      "mixed": 23,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 233,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_out": 614,
+      "excluded_in": 59,
+      "excluded_out": 1,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 48,
+      "best_out": 547,
+      "best_total": 595,
+      "feasible": true,
+      "groups": 180,
+      "in_target": 48,
+      "max_in_if_out": 48,
+      "max_out_if_in": 547,
+      "mixed": 27,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 137,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 48,
+      "best_out": 547,
+      "best_total": 595,
+      "feasible": true,
+      "groups": 181,
+      "in_target": 48,
+      "max_in_if_out": 48,
+      "max_out_if_in": 547,
+      "mixed": 27,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 137,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 167
+   },
+   "2": {
+    "marked_masked": 168,
+    "results": {
+     "earlier_read": {
+      "best_in": 38,
+      "best_out": 520,
+      "best_total": 558,
+      "feasible": false,
+      "groups": 140,
+      "in_target": 48,
+      "max_in_if_out": 38,
+      "max_out_if_in": null,
+      "mixed": 25,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 257,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_in": 1,
+      "correct_out": 613,
+      "excluded_in": 58,
+      "excluded_out": 2,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 45,
+      "best_out": 545,
+      "best_total": 590,
+      "feasible": false,
+      "groups": 179,
+      "in_target": 48,
+      "max_in_if_out": 45,
+      "max_out_if_in": null,
+      "mixed": 29,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 149,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 45,
+      "best_out": 545,
+      "best_total": 590,
+      "feasible": false,
+      "groups": 181,
+      "in_target": 48,
+      "max_in_if_out": 45,
+      "max_out_if_in": null,
+      "mixed": 29,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 149,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 166
+   },
+   "3": {
+    "marked_masked": 168,
+    "results": {
+     "earlier_read": {
+      "best_in": 38,
+      "best_out": 510,
+      "best_total": 548,
+      "feasible": false,
+      "groups": 138,
+      "in_target": 48,
+      "max_in_if_out": 38,
+      "max_out_if_in": null,
+      "mixed": 24,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 249,
+      "out_target": 492
+     },
+     "exploratory_fixed_rule": {
+      "correct_in": 1,
+      "correct_out": 613,
+      "excluded_in": 58,
+      "excluded_out": 2,
+      "in": 59,
+      "out": 615
+     },
+     "hour": {
+      "best_in": 34,
+      "best_out": 480,
+      "best_total": 514,
+      "feasible": false,
+      "groups": 79,
+      "in_target": 48,
+      "max_in_if_out": null,
+      "max_out_if_in": null,
+      "mixed": 20,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 443,
+      "out_target": 492
+     },
+     "read_hour_relation": {
+      "best_in": 48,
+      "best_out": 541,
+      "best_total": 589,
+      "feasible": true,
+      "groups": 177,
+      "in_target": 48,
+      "max_in_if_out": 48,
+      "max_out_if_in": 541,
+      "mixed": 24,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 142,
+      "out_target": 492
+     },
+     "same_hour_minute": {
+      "best_in": 48,
+      "best_out": 541,
+      "best_total": 589,
+      "feasible": true,
+      "groups": 179,
+      "in_target": 48,
+      "max_in_if_out": 48,
+      "max_out_if_in": 541,
+      "mixed": 24,
+      "n_in": 59,
+      "n_out": 615,
+      "opposite_pairs": 142,
+      "out_target": 492
+     }
+    },
+    "visible_reads_lost": 162
+   }
+  },
+  "order_size": 674,
+  "tied_rows": 0,
+  "tied_times": 0
+ },
+ "mask": "Zero-based rank of first write modulo 4. Ties in source order. No read imputation.",
+ "messages_sha256": "56c9d973c6277cce3c9b5febbb046530bed2791c2c3c13b24c3a7e10d89294af",
+ "oracle_bounds_and_diagnostic": {
+  "earlier_read": {
+   "best_in": 35,
+   "best_out": 484,
+   "best_total": 519,
+   "feasible": false,
+   "groups": 85,
+   "in_target": 48,
+   "max_in_if_out": null,
+   "max_out_if_in": null,
+   "mixed": 20,
+   "n_in": 59,
+   "n_out": 615,
+   "opposite_pairs": 400,
+   "out_target": 492
+  },
+  "exploratory_fixed_rule": {
+   "correct_in": 1,
+   "correct_out": 613,
+   "excluded_in": 58,
+   "excluded_out": 2,
+   "in": 59,
+   "out": 615
+  },
+  "hour": {
+   "best_in": 34,
+   "best_out": 480,
+   "best_total": 514,
+   "feasible": false,
+   "groups": 79,
+   "in_target": 48,
+   "max_in_if_out": null,
+   "max_out_if_in": null,
+   "mixed": 20,
+   "n_in": 59,
+   "n_out": 615,
+   "opposite_pairs": 443,
+   "out_target": 492
+  },
+  "read_hour_relation": {
+   "best_in": 46,
+   "best_out": 519,
+   "best_total": 565,
+   "feasible": false,
+   "groups": 128,
+   "in_target": 48,
+   "max_in_if_out": 46,
+   "max_out_if_in": null,
+   "mixed": 25,
+   "n_in": 59,
+   "n_out": 615,
+   "opposite_pairs": 211,
+   "out_target": 492
+  },
+  "same_hour_minute": {
+   "best_in": 46,
+   "best_out": 519,
+   "best_total": 565,
+   "feasible": false,
+   "groups": 130,
+   "in_target": 48,
+   "max_in_if_out": 46,
+   "max_out_if_in": null,
+   "mixed": 25,
+   "n_in": 59,
+   "n_out": 615,
+   "opposite_pairs": 211,
+   "out_target": 492
+  }
+ },
+ "possible_key_changes_ms": {
+  "12000": {
+   "earlier_read": 6,
+   "fixed_rule_can_change": 6,
+   "hour": 5,
+   "order_can_change": 1,
+   "read_hour_relation": 9,
+   "same_hour_minute": 14
+  },
+  "60000": {
+   "earlier_read": 64,
+   "fixed_rule_can_change": 99,
+   "hour": 21,
+   "order_can_change": 45,
+   "read_hour_relation": 84,
+   "same_hour_minute": 135
+  }
+ },
+ "reads_equal": 0,
+ "reads_later": 11,
+ "reads_strictly_before": 663,
+ "scope": "Reconstructed chart positions among marked runs, no online delivery or phase labels.",
+ "timeline_sha256": "b92cb6f42e141781b748c7051ccaff49653ce68426b56be7b3938defaaf314ad"
+}
