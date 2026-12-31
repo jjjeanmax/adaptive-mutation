@@ -521,7 +521,7 @@ class TaskPhaseObserver:
     """Causal estimator shared by archive replay and locally timed observation intake."""
 
     def __init__(self, key, sources, *, version_two=True, measured_work=False, pickup_policy=None,
-                 route_policy=None, effect_policy=None, selection_policy=None):
+                 route_policy=None, effect_policy=None, selection_policy=None, require_trigger=False):
         require(isinstance(key, (tuple, list)) and len(key) == 6 and
                 all(isinstance(s, str) and s.strip() for s in key), 'expected six task binding fields')
         validate_sources(sources, version_two=version_two, measured_work=measured_work)
@@ -572,6 +572,10 @@ class TaskPhaseObserver:
             require(route_policy is not None, "version effects require routed observations")
             check_policy(effect_policy, sources, route_policy)
             self.effect_cuts = set()
+        require(type(require_trigger) is bool and
+                (not require_trigger or (version_two and not measured_work)),
+                'trigger binding requires isolated task context')
+        self.require_trigger = require_trigger
         self.selection_policy = selection_policy
         if selection_policy is not None:
             from .task_selection import check_policy
@@ -623,7 +627,8 @@ class TaskPhaseObserver:
         return min(ends)
 
     def decide(self, tick_ns, *, work_source_invalid=False, route_frames=None, effect_frames=None,
-               selection=None, choice_path=None):
+               selection=None, choice_path=None, trigger=None):
+        require(trigger is None or self.require_trigger, 'unexpected trigger evidence')
         require(selection is None or self.selection_policy is not None, 'unexpected comparison')
         require(choice_path is None or (self.selection_policy is not None and
                                         self.selection_policy.path_source is not None),
@@ -666,6 +671,18 @@ class TaskPhaseObserver:
             self.active.append(item)
         self.active = [w for w in self.active if w.end_ns > tick_ns]
         active = self.active
+        if self.require_trigger:
+            from .task_trigger import scope
+            # One prospective decision per fixed launch. Any subsequent
+            # observation needs a new, independently bound task attempt.
+            active, link, scoped = scope(self.key, trigger if previous_tick < 0 and
+                                         self.completion is None else None, tick_ns, active)
+            if selection is not None:
+                from .task_selection import Comparison
+                if (link.status != 'unique' or type(selection) is not Comparison
+                        or not natural(selection.recorded_ns)
+                        or selection.recorded_ns <= trigger.launch.at):
+                    selection = None
         if self.serial is not None:
             status, receipt = self.serial.current(self.register, tick_ns)
             if status == 'current':
@@ -774,6 +791,12 @@ class TaskPhaseObserver:
             if self.selection_policy.path_source is not None:
                 from .task_choice_path import condition
                 condition(result, self.key, self.selection_policy, selection, choice_path)
+        if self.require_trigger:
+            result.update(observer_profile='Lab02-trigger-shadow/1',
+                          trigger_status=link.status, trigger_mode=link.mode,
+                          trigger_later_change_seen=link.later_change_seen,
+                          trigger_scoped=scoped and result["reason"] != "superseded_task_context",
+                          automatic_defender_action_authorized=False, valid_until_ns=None)
         return result
 
 
