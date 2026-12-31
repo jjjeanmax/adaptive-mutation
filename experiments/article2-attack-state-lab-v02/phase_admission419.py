@@ -105,7 +105,7 @@ class Receiver:
         self._active = self._live = self._revision = self._table = None
         self._targets = self._context = self._branch = None
 
-    def begin(self, admission, live, revision, record, targets=None, context=None):
+    def begin(self, admission, live, revision, record, targets=None, context=None, *, branch=None):
         self.close()
         if (admission is None or type(live) is not Ticket or type(record) is not Observation
                 or type(record.projection) is not Projection or type(revision) is not int
@@ -114,7 +114,7 @@ class Receiver:
             return EMPTY
         self._active, self._live, self._revision = admission, live, revision
         self._table, self._targets, self._context = record.projection, targets, context
-        return self.resolve(admission, live, revision, None)
+        return self.resolve(admission, live, revision, branch)
 
     def resolve(self, admission, live, revision, branch):
         if (self._table is None or admission is not self._active or live is not self._live

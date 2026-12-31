@@ -116,6 +116,13 @@ class TestAdmission(unittest.TestCase):
         self.assertEqual(self.r.begin(None, self.live, 23, self.record), EMPTY)
         self.assertEqual(self.r.begin(object(), self.live, 24, self.record), EMPTY)
 
+    def test_late_answer_uses_single_pass(self):
+        for flag in (None, 0, 1, 2, True):
+            self.begin((3, 5), CASE)
+            expected = self.resolve(flag)
+            late = self.r.begin(object(), self.live, 23, self.record, (3, 5), CASE, branch=flag)
+            self.assertEqual(expected, late)
+
     def test_registration_fields_cannot_be_substituted(self):
         other = self.live._replace(restricted=1)
         alternate = project(other, self.model, 24)
