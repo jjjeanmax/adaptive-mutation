@@ -24,7 +24,7 @@ class Result(NamedTuple):
 
 
 def decide(band, task, at, start, end, *, complete_start=False,
-           verified_scope=False, phases=ALL):
+           verified_scope=False, phases=ALL, complete_answers=False):
     fail=Result(UNKNOWN,ALL)
     if (verified_scope is not True or not _valid(task) or not tick(at)
             or type(band) is not Band or not tick(band.low) or not tick(band.high)
@@ -37,6 +37,8 @@ def decide(band, task, at, start, end, *, complete_start=False,
         return fail
     if e is not None:
         return fail if s is not None and e<s else Result(DONE,ALL)
+    if complete_answers is not True:
+        return fail
     if s is None:
         return Result(WAIT,ALL) if complete_start is True else fail
     if at-s<=band.low:
@@ -46,7 +48,7 @@ def decide(band, task, at, start, end, *, complete_start=False,
     return fail
 
 
-def fit(rows):
+def fit(rows, *, abstain_after_notice=False):
     """Maximize hits subject to the 80/5 conditions in each of three classes.
 
     The first column is a label, the second is 'answer', 'absent', or an
@@ -75,7 +77,7 @@ def fit(rows):
     left=absent.copy()
     best=None
     j=0
-    for low in values:
+    for low in ([0] if abstain_after_notice else values):
         left.update(bins.get(low,{}))
         while (j<len(values)-1 and (values[j]<low
                 or (answered[WAIT]+right[WAIT])*20>total[WAIT]

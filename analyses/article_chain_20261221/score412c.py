@@ -29,7 +29,7 @@ def replay(a,b,band,variant):
     start=(ob('process_started',5) if variant=='meter' else None if variant in ('hidden','missing')
            else ob('started'))
     return decide(band,task,at,start,ob('answered'),verified_scope=True,
-                  complete_start=variant!='missing').states
+                  complete_answers=True,complete_start=variant!='missing').states
 
 
 def label(y):
