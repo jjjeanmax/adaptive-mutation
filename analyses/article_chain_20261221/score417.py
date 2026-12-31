@@ -31,8 +31,8 @@ def identify(x, answer):
     expected = [bytes([84,a,b]), bytes([67,int(c<=d)]), bytes([84,b,e]),
                 bytes([73,2*a+f]), bytes([66,e,f,g,h])]
     matched = [j for j,y in enumerate(expected,1) if y.hex()==answer]
-    require(len(matched)==1)
-    return matched[0]
+    require(matched)
+    return tuple(matched)
 
 
 def truth(book,data,label):
@@ -55,11 +55,11 @@ def truth(book,data,label):
     require(account==cost and bool(taken)==bool(cost))
     if not taken:
         require(not received and not repairs and order==[(scope.new,book.requested,0)])
-        return start,final,0,None
+        return start,final,0,None,()
     (job,owner,answer), = taken
     require(owner==scope.incumbent and job==scope.new)
-    mechanism = identify(data,answer)
-    require(q==mechanism)
+    mechanisms = identify(data,answer)
+    require(q in mechanisms)
     require(received and all(i==job and v==answer and side in (1,2)
                              for i,side,v in received))
     destinations = [d for _,d,_ in received]
@@ -69,7 +69,7 @@ def truth(book,data,label):
     require(repairs==([(job,book.requested)] if late and cost!=book.requested else []))
     require(len(set(destinations))==len(destinations) and
             extra==((account!=book.requested)^late))
-    return start,final,cost,(mechanism if extra else 0)
+    return start,final,cost,(q if extra else 0),(mechanisms if extra else (0,))
 
 
 def timing(t,control):
@@ -89,7 +89,7 @@ def evaluate(rows,results):
     times = defaultdict(list)
     pairs = defaultdict(dict)
     for (b,shift,data,size,timings),label in zip(rows,results,strict=True):
-        first,final,account,phase = truth(b,data,label)
+        first,final,account,phase,possible = truth(b,data,label)
         _,q,worker,_,late,_ = label
         route = ROUTES[(0,b.scope.incumbent,b.scope.peer).index(worker)]
         launched = phase is not None
@@ -129,6 +129,12 @@ def evaluate(rows,results):
             correct = p.accounts==account
             actual = 1<<phase
             valid = p.conditional==actual
+            singleton = p.conditional.bit_count()==1
+            consistent = sum(1<<j for j in possible)
+            best = singleton and bool(consistent & p.conditional)
+            certain = p.conditional==consistent and singleton
+            if arm not in ('gap','stale'):
+                require(p.possible==1|(1<<q))
             tags = ['all',size,route,'changed' if late else 'unchanged',
                     'q'+str(phase),'return_'+('same' if account==b.requested else 'other')]
             if basis!=b:
@@ -139,6 +145,12 @@ def evaluate(rows,results):
                     accepted=ready and correct,strict=strict and correct,
                     three_clocks=commit_time and correct,
                     exact=p.possible==actual,excluded=not p.possible&actual,
+                    receiver_ambiguous=len(possible)>1,
+                    receiver_min=certain,receiver_max=best,
+                    receiver_strict_min=strict and certain,
+                    receiver_strict_max=strict and best,
+                    receiver_ex_min=not p.conditional&consistent,
+                    receiver_ex_max=bool(consistent & ~p.conditional),
                     conditional=valid,conditional_excluded=not p.conditional&actual,
                     conditional_strict=strict and valid, possible_time=strict,
                     delivered=local, joint=strict and p.possible==actual)

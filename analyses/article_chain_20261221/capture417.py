@@ -226,7 +226,7 @@ def collect():
 
 
 if __name__=='__main__':
-    require(sys.argv[1:]==[] and not (HERE/'seal417r.json').exists())
+    require(sys.argv[1:]==[] and not (HERE/'seal417s.json').exists())
     rows,results = collect()
     import json
     original = json.loads((HERE/'seal417.json').read_bytes())
@@ -234,7 +234,7 @@ if __name__=='__main__':
             and len(rows)==original['blocks'])
     seal = commit(rows,dict(outcomes=digest(results),arms=list(ARMS),
                   python=sys.version.split()[0],sqlite=sqlite3.sqlite_version),
-                  'seal417r.json')
+                  'seal417s.json')
     require(digest(results)==seal['outcomes'])
     from score417 import evaluate
     report = evaluate(rows,results)
