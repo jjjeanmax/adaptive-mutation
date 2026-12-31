@@ -108,6 +108,8 @@ def signals(row, active, groups):
                             bound = edges[pos-2]-calls[0][4]
                             bounds[k] = min(bounds[k],bound) if bounds[k] is not None else bound
             idx += n
+    if not active:
+        return pending
     for arm in ("direct","middle","bounds","bounds_loss"):
         groups["issued/"+arm].update(q1_intervals=len(signs[arm]))
     return pending

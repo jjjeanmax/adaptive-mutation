@@ -70,4 +70,4 @@ def verify(doc, seal):
 
 
 if __name__=="__main__":
-    verify(read("results394"),read("seal394"))
+    verify(read("results394"),read("seal394r"))
