@@ -167,7 +167,7 @@
 ```bash
 git clone --filter=blob:none --no-checkout https://github.com/jjjeanmax/adaptive-mutation.git a56-check
 cd a56-check
-git sparse-checkout set --no-cone '/experiments/*' '!/experiments/*/'
+git sparse-checkout set --no-cone '/README.md' '/experiments/*' '!/experiments/*/'
 git checkout main
 python3 experiments/check_articles56.py all
 ```

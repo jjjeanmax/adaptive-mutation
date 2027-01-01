@@ -150,7 +150,7 @@ Bash, в PowerShell они не работают. На Windows вместо `pyt
 ```bash
 git clone --filter=blob:none --no-checkout https://github.com/jjjeanmax/adaptive-mutation.git a56-check
 cd a56-check
-git sparse-checkout set --no-cone '/experiments/*' '!/experiments/*/'
+git sparse-checkout set --no-cone '/README.md' '/experiments/*' '!/experiments/*/'
 git checkout main
 python3 experiments/check_articles56.py all
 ```
@@ -173,7 +173,8 @@ git diff --no-index --ignore-cr-at-eol --stat ../a5-new $LAB/results/series1/ana
 ```
 
 Ключи `core.autocrlf=false` и `-X utf8` на Windows обязательны. Без первого git меняет концы строк, и суммы программ не
-сходятся. Без второго файл `REVIEW_RESULT.md` записывается в другой кодировке, и сравнение показывает различие.
+сходятся. Без второго файл `REVIEW_RESULT.md` записывается в другой кодировке, и сравнение показывает различие. В лёгкой
+копии git скачивает эти 27 файлов по одному, у нас на это ушло две минуты.
 
 **Пересчёт первой серии другими программами и модель допуска.** Здесь нужна обычная полная копия репозитория, команды
 запускают из её корня. Папка `../a5` остаётся от предыдущего шага. Распакованные файлы занимают около 0,5 ГБ.

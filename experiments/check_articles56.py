@@ -334,6 +334,10 @@ def docs() -> None:
             if number not in OWN:
                 group.same(re.search(r"(?<![\d,.−+])[−+]?" + re.escape(number.lstrip("+")) + r"(?![\d,])", known) is not None, True, number)
         group.close()
+    if not ROOT.exists():
+        report(False, "нет README.md в корне копии, в разреженную копию добавьте путь /README.md")
+        phrases()
+        return
     paragraph = dict(re.findall(r"^\*\*Статья (\d)\.\*\*(.*?)(?=\n\n)", ROOT.read_text(encoding="utf-8"), re.M | re.S))
     group, late = Tally("корневой README: абзацы статей 5 и 6"), lambda name: numbers(method[name][5])[0]
     goal = {name: numbers(r[2])[0] for name, r in method.items()}
