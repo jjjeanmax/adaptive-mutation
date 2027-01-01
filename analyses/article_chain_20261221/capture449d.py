@@ -62,7 +62,7 @@ def capture():
         for name,(events,ids) in streams.items():
             val = previous.route(issue,events,ids,lookup,False)
             for i,mask in val.items():
-                if name!="swap" or lookup[i]:
+                if name!="observed" and (name!="swap" or lookup[i]):
                     require(mask==answers["observed"][i])
             answers[name] = val
             pins.append(seal_digest([[i,*val[i]] for i in sorted(val)]))
