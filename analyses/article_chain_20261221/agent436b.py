@@ -31,7 +31,8 @@ def load():
         audit.fetch(path, pin).close()
     cols = {
         'agent_tasks': ['id', 'repository.full_name', 'created_at', 'sessions'],
-        'agent_sessions': previous.COLUMNS['agent_sessions'] + ['workflow_run.repository.full_name'],
+        'agent_sessions': previous.COLUMNS['agent_sessions'] + ['workflow_run.repository.full_name',
+                                                                  'head.ref', 'updated_at'],
         'workflow_runs': ['id', 'repository.full_name', 'session.id', 'created_at', 'run_started_at',
                           'head_repository.full_name', 'head.ref', 'head.sha', 'event', 'run_attempt'],
     }
@@ -188,6 +189,47 @@ def score(frames):
                 columns=['correct', 'wrong', 'unknown'])
 
 
+def follow_up(frames):
+    """Exploratory session branch sensitivity after seeing the run time result.
+
+    Available-at-creation is optimistic. updated_at is also evaluated as
+    a conservative proxy. Neither establishes actual field delivery time.
+    """
+    import polars as pl
+    c = pl.col
+    runs = frames['workflow_runs']
+    ordered, _ = predict(runs.drop('session'))
+    valid, _ = align(frames)
+    m = frames['agent_sessions'].select(
+        c('workflow_run').struct.field('id').alias('rid'),
+        c('head').struct.field('ref').alias('name'),
+        c('updated_at').dt.epoch('ms').alias('updated'))
+    m = valid.join(m.drop_nulls('rid'), on='rid', validate='1:1')
+    y = ordered.join(m, on='rid', validate='1:1').join(
+        m.rename({k: 'p_' + k for k in m.columns}), on='p_rid', validate='1:1')
+    check(y.height == ordered.height, 'post-hoc pairs')
+    both = pl.all_horizontal([c(p + 'name').str.strip_chars().str.len_chars() > 0
+                              for p in ('', 'p_')])
+    y = y.with_columns((c('tid') == c('p_tid')).alias('same'),
+                       pl.when(both).then(c('name') == c('p_name')).alias('equal'))
+    out = {'run_created_same_ms': (runs['created_at'] == runs['run_started_at']).sum(),
+           'run_created_earlier_ms': (runs['created_at'] < runs['run_started_at']).sum(),
+           'run_created_later_ms': (runs['created_at'] > runs['run_started_at']).sum()}
+    for k, clocks, delay in [('all', (), 0), ('created', ('opened',), 0),
+                             ('delay_1s', ('opened',), 1), ('delay_10s', ('opened',), 10),
+                             ('last_update', ('opened', 'updated'), 0)]:
+        before = pl.all_horizontal([c(p+ts) // 1000 + delay < c(p+'second')
+                                    for p in ('', 'p_') for ts in clocks]) if clocks else pl.lit(True)
+        out[k] = {}
+        for label in (True, False):
+            scope = y.filter(c('same') == label)
+            a = scope.select(pl.when(before).then(c('equal')).alias('answer'))['answer']
+            counts = [(a == label).sum(), (a != label).sum(), a.null_count()]
+            check(sum(counts) == scope.height, 'exploratory totals')
+            out[k]['same' if label else 'new'] = counts
+    return out
+
+
 def test():
     import polars as pl
     sample = pl.DataFrame({
@@ -208,15 +250,19 @@ if __name__ == '__main__':
     test()
     if sys.argv[1:] == ['--test']:
         print('436B controls passed')
-    elif sys.argv[1:] in (['--write'], ['--verify']):
-        result = score(load())
+    elif sys.argv[1:] in (['--write'], ['--extend'], ['--verify']):
+        inputs = load()
+        result = score(inputs)
         dest = HERE / 'agent436b.json'
-        if sys.argv[1] == '--write':
-            with dest.open('x', encoding='utf8', newline='\n') as f:
+        if sys.argv[1] == '--extend':
+            check(result == json.loads(dest.read_text('utf8')), 'original aggregate mismatch')
+        result['exploratory'] = follow_up(inputs)
+        if sys.argv[1] in ('--write', '--extend'):
+            with dest.open('x' if sys.argv[1] == '--write' else 'w', encoding='utf8', newline='\n') as f:
                 json.dump(result, f, indent=1, sort_keys=True)
                 f.write('\n')
         else:
             check(result == json.loads(dest.read_text('utf8')), 'aggregate mismatch')
-        print(result['references'], result['pairs'], result['groups']['all'])
+        print(result['references'], result['pairs'], result['exploratory'])
     else:
         raise SystemExit('Specify --test, --write or --verify')
