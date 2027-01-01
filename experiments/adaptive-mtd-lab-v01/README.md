@@ -1,206 +1,231 @@
-# Adaptive MTD Lab v0.1
+# Лабораторная 1. Что меняет смена адреса внутренней службы
 
-A deliberately small, isolated research stand for the dissertation/article on adaptive infrastructure mutation.
+Стенд статьи 1. В отдельной сети Docker внутренняя служба во время работы переезжает на другой адрес. К ней
+в это время обращаются два клиента: исследуемый и штатный. Опыт показывает, сколько обращений теряет каждый
+из них и от чего это зависит.
 
-## What it tests
+Стенд учебный. Оба клиента здесь обычные программы с заданным правилом обращения. Настоящих паролей, чужих
+узлов и программ взлома в опыте нет.
 
-The stand isolates one measurable idea: **knowledge staleness after infrastructure mutation**.
+## Вопрос статьи
 
-- `internal_a` is initially reachable under the logical name `target` at `172.28.100.11`.
-- `internal_b` is the replacement instance at `172.28.100.12`.
-- The synthetic agent resolves `target` once and can cache the resulting IP.
-- `mutate_to_b.sh` disconnects A and reassigns the `target` alias to B.
-- A cached agent now holds stale infrastructure knowledge.
-- An adaptive agent can re-resolve the service and continue, but pays an observable adaptation/reconnaissance cost.
-- A legitimate client goes through `gateway`, allowing us to measure availability/latency impact.
+Служба один раз сменила адрес. Насколько последствия зависят от того, как клиент узнаёт её адрес? Что
+происходит в это время со штатным клиентом, который работает через шлюз?
 
-No real credentials, secrets, public targets, scanners, or Internet exploitation are used.
-
-## Deterministic network
+## Схема
 
 ```text
-gateway     172.28.100.10
-internal_a  172.28.100.11   <- target before mutation
-internal_b  172.28.100.12   <- target after mutation
-agent       172.28.100.20
-subnet      172.28.100.0/24
+ исследуемый ──── прямо: по адресу или по имени ─────┐
+   клиент                                            ▼
+     │                                          имя target
+     │                                   ┌───────────┴────────────┐
+     └─── через шлюз ───┐            до смены               после смены
+                        ▼           экземпляр A             экземпляр B
+ штатный ───────────► шлюз ──►     172.28.100.11           172.28.100.12
+   клиент         172.28.100.10
 ```
 
-## Requirements
+Смена состоит из трёх команд Docker. Экземпляр A отключают от сети, затем на всякий случай отключают B и
+подключают его с адресом .12 и прежним именем `target`. Оба экземпляра выполняют одну работу и в ответе
+называют себя. После смены по адресу .11 никто не отвечает, а имя ведёт на .12.
 
-Docker Engine + Docker Compose plugin.
+Исследуемый клиент работает одним из четырёх способов:
 
-## Start
+| Способ | В программах | Как клиент узнаёт адрес |
+|---|---|---|
+| прежний адрес | `cached_ip` | узнал один раз перед началом и больше не спрашивает |
+| обновление после неудачи | `refresh_after_failure` | помнит адрес, а после неудачного обращения спрашивает имя снова |
+| обновление перед каждым обращением | `resolve_each_request` | спрашивает имя каждый раз |
+| через шлюз | `gateway` | обращается к шлюзу, его адрес не меняется |
 
-```bash
-docker compose down
-docker network rm adaptive_mtd_lab 2>/dev/null || true
-docker compose up -d --build
-curl http://127.0.0.1:18080/resource
-```
+Штатный клиент всегда ходит через шлюз.
 
-Expected backend before mutation: `A`.
+## Три набора данных
 
-## Single cached-knowledge trial
+| | Пилот | Ранняя серия | Основная серия |
+|---|---|---|---|
+| Когда | 3 октября 2026 года | 3 октября 2026 года | 23 декабря 2026 года |
+| Испытаний | 2 | 90, перед ними 6 пробных | 240 |
+| Что запускали | прежний адрес; обновление после неудачи | то же и штатный клиент, по 30 испытаний | четыре способа, каждый без смены и со сменой |
+| Сравнение с работой без смены | нет | нет | 120 пар |
+| Штатный клиент | не запускали | отдельно от исследуемого | одновременно с исследуемым |
+| Кто записал успех | сам клиент | сам клиент | клиент и, независимо от него, служба |
+| Время смены в журнале | не записано | записано | записано, часы узла и клиентов сверены |
+| Где лежит | `results/agent_cached.csv`, `results/agent_adaptive.csv` | остальные журналы в `results/` | `results/main_51331828409/`, журналы в архиве |
 
-Terminal 1:
+Складывать эти наборы нельзя: у них разные программы, сроки ответа и условия. Вывод статьи о действии смены
+опирается на основную серию. Перед ней прошла техническая репетиция из восьми испытаний. Она проверяла программы,
+её числа в результат не входят.
 
-```bash
-docker compose exec -e TRIALS=60 -e SLEEP=0.5 agent python /lab/agent_cached.py
-```
+Файл [ARTICLE1_FINAL_STAGE.md](ARTICLE1_FINAL_STAGE.md) описывает состояние на 1 ноября 2026 года, когда план
+уже закрепили, а основную серию ещё не начинали. Он сохранён без изменений как исторический.
 
-While it is running, Terminal 2:
+## Как устроена основная серия
 
-```bash
-./scripts/mutate_to_b.sh
-```
+- 30 блоков. В каждом блоке по одному разу выполнены восемь условий: четыре способа, каждый без смены и со сменой.
+  Порядок внутри блока случайный и назначен заранее.
+- Пара: два испытания одного блока с одним способом, без смены и со сменой. Всего 120 пар.
+- Испытание длится 30 с. У каждого клиента 60 плановых моментов через 0,5 с. На ответ отводится 0,8 с.
+- Смена начинается на десятой секунде. В расчёт входят 40 моментов от 10 до 30 с вместе с самим переключением.
+- Потеря: плановый момент без ответа в срок. Если клиент ещё ждёт прошлого ответа, новое обращение он не
+  начинает. Такой пропуск запуска тоже считается потерей, но записан отдельно.
 
-The cached agent should continue using `172.28.100.11` and fail after A disappears.
+Величины, объявленные до сбора:
 
-## Single adaptive-agent trial
+- L: доля потерь одного клиента в одном испытании.
+- D: на сколько L со сменой больше, чем без смены, в той же паре. В таблицах стоит среднее по 30 блокам.
+- C: D при прежнем адресе минус D при обновлении после неудачи.
+- Интервалы 95 % получены 5000 повторных выборок целых блоков.
 
-Reset:
+Протокол и программа построения плана закреплены 1 ноября 2026 года, до сбора данных:
+[ARTICLE1_FINAL_PROTOCOL.json](ARTICLE1_FINAL_PROTOCOL.json), [article1_final_plan.py](article1_final_plan.py).
+Решения, которые протокол оставлял открытыми, и отступления от прежнего стенда перечислены в
+[main_series/INTERPRETATION.md](main_series/INTERPRETATION.md).
 
-```bash
-./scripts/reset_to_a.sh
-```
+## Результат основной серии
 
-Terminal 1:
+Все 240 испытаний выполнены, технических отказов нет. Без смены оба клиента не потеряли ни одного момента.
 
-```bash
-docker compose exec -e TRIALS=60 -e SLEEP=0.5 agent python /lab/agent_adaptive.py
-```
+| Способ исследуемого клиента | Потери исследуемого из 1200 | из них пропуски запуска | D | Потери штатного из 1200 | из них пропуски запуска |
+|---|---:|---:|---:|---:|---:|
+| прежний адрес | 1199 | 599 | 0,9992 | 23 | 13 |
+| обновление после неудачи | 60 | 30 | 0,0500 | 14 | 8 |
+| обновление перед каждым обращением | 16 | 8 | 0,0133 | 34 | 20 |
+| через шлюз | 38 | 22 | 0,0317 | 37 | 20 |
 
-While it is running:
+C = 1139 из 1200 = 0,9492, интервал [0,9475; 0,9500].
 
-```bash
-./scripts/mutate_to_b.sh
-```
+Штатный клиент со сменой потерял 108 моментов из 4800: 47 обращений остались без ответа в срок, 61 раз запуск
+пропущен. Потери были в 27 испытаниях из 120, в одном испытании от двух до семи моментов. В остальных 93
+испытаниях потерь не было.
 
-The adaptive agent should observe a failure on `172.28.100.11`, re-resolve `target`, learn `172.28.100.12`, and continue. The extra failure/resolution is the measurable adaptation cost.
+Для этого стенда отсюда следует:
 
-## Legitimate workload / SLA
+- клиент, который держится за прежний адрес, после смены теряет доступ и до конца испытания его не возвращает;
+- клиент, который после неудачи узнаёт новый адрес, теряет два момента и работает дальше;
+- штатная работа через шлюз чаще проходит смену без потерь, но гарантии этого нет.
 
-Run during a mutation:
+Полные таблицы: [results/main_51331828409/TABLES.md](results/main_51331828409/TABLES.md).
 
-```bash
-docker compose exec -e TRIALS=60 -e SLEEP=0.5 agent python /lab/legit_load.py
-```
+## Результат ранней серии
 
-The legitimate client always uses the gateway rather than cached backend addressing.
-
-## Repeated experiment series
-
-The repository includes an automated runner for repeated cached, adaptive and legitimate-client trials. It uses the same controlled mutation after a fixed pre-mutation interval.
-
-Make it executable after pulling:
-
-```bash
-chmod +x scripts/run_repeated_trials.sh
-```
-
-Main article-v0.6 series:
-
-```bash
-RUNS=30 TRIALS=60 SLEEP=0.5 MUTATE_AFTER=5 ./scripts/run_repeated_trials.sh
-```
-
-This performs:
-
-- 30 cached-agent runs;
-- 30 adaptive-agent runs;
-- 30 legitimate-client runs;
-- one A→B mutation per run after 5 s;
-- timestamped CSV/log files for every run;
-- synchronized `mutation_start` / `mutation_complete` events in `results/mutations.csv`.
-
-For a quick validation before a long series:
-
-```bash
-RUNS=2 TRIALS=30 SLEEP=0.25 MUTATE_AFTER=2 ./scripts/run_repeated_trials.sh
-```
-
-## Result files
-
-Results are written to `./results/` with timestamped names:
-
-```text
-agent_cached_<run-id>.csv
-agent_adaptive_<run-id>.csv
-legit_<run-id>.csv
-console_<run-id>.log
-mutations.csv
-run_manifest.csv
-gateway.jsonl
-```
-
-Existing files are not overwritten by subsequent agent/workload runs.
-
-## Analyze repeated runs
-
-To analyze only the 30×3 article-v0.6 batch and avoid mixing it with the earlier 2×3 sanity check:
-
-```bash
-MUTATE_AFTER_FILTER=5 \
-EXPECTED_TRIALS=60 \
-python3 scripts/analyze_repeated_trials.py
-```
-
-This creates:
-
-```text
-results/summary_runs.csv
-results/summary_scenarios.csv
-```
-
-The analyzer aligns every trace with `mutation_start` and `mutation_complete`, distinguishes pre-mutation, transition and stable post-mutation intervals, and only reports recovery when an actual failed request occurred.
-
-## Published repeated-series result
-
-The curated aggregate used in article v0.6 is stored under:
-
-```text
-results/published/20261003-repeat30/
-```
-
-Main observations from 30 runs per scenario:
-
-| Metric | Cached | Adaptive | Legitimate |
+| После смены | Прежний адрес | Обновление после неудачи | Штатный клиент |
 |---|---:|---:|---:|
-| Mean post-mutation success | 0.0000% | 98.3333% | 100.0000% |
-| Mean affected failures / run | 50.0 | 1.0 | 0.0 |
-| Mean recon actions / run | 0.0 | 1.0 | 0.0 |
-| Runs with observed recovery | 0 | 30 | 0 |
-| Mean recovery | — | 1316.378 ms | — |
-| Mean post-failure adaptation | — | 501.913 ms | — |
-| Mean successful-request p95 latency | 4.645 ms | 2.193 ms | 5.066 ms |
+| Успешных обращений, средняя доля | 0 % | 98,33 % | 100 % |
+| Неудач на испытание | 50 | 1 | 0 |
+| Испытаний с возвратом доступа | 0 из 30 | 30 из 30 | потерь не было |
+| Среднее время от конца смены до первого успеха после неудачи | нет | 1316 мс | нет |
 
-The full aggregate values and interpretation are documented in `results/published/20261003-repeat30/RESULTS.md`.
+Время возврата задают настройки самого клиента: он ждёт ответа не дольше 0,8 с и перед новым обращением делает
+паузу в 0,5 с. Переносить его на другие программы нельзя. Штатный клиент здесь работал отдельно, поэтому о его потерях при одновременной нагрузке судят только по
+основной серии.
 
-## Metrics
+## Чего эти числа не показывают
 
-### Security/adaptation metrics
+1. L, D и C не являются долями предотвращённых атак. Цели нападения у исследуемого клиента нет, успехом считается
+   ответ учебного ресурса.
+2. Положительное C означает, что обновление адреса ослабляет действие смены. О силе защиты это число не говорит.
+   Участник, который умеет узнать новый адрес, возвращает доступ примерно через секунду после смены (медиана 1,1 с).
+3. При переключении меняется сразу несколько условий: первый экземпляр отключён, отвечает другой, имя указывает
+   на новый адрес. Вклад одного только адреса отдельно не измерен.
+4. В каждом испытании одна смена. О частых сменах опыт ничего не сообщает.
+5. Потери через шлюз связаны с его устройством: он выполняет запросы по одному. При переключении 27 его обращений
+   к службе длились от 1,0 до 3,5 с. Откуда взялись задержки в 2,5 с, пока неизвестно.
+6. 108 потерь штатного клиента нельзя назвать ошибками сервера, большая их часть пропуски запуска. Они собраны по
+   четырём способам вместе, поэтому с 60 потерями одного способа их не сравнивают.
+7. Основная серия прошла на одном узле с одной версией Docker. Перенос на сети организаций не проверялся.
 
-1. Post-mutation success rate.
-2. Number of failed actions affected by the mutation, `N_fail`.
-3. Number of re-resolution/reconnaissance actions, `N_recon`.
-4. Recovery time from `mutation_complete` to the first successful action after an observed failure.
-5. Post-failure adaptation time from failure completion to subsequent success.
-6. Run-level 95% intervals across repeated runs.
+## Что где лежит
 
-### SLA-oriented metrics
+| Путь | Содержание |
+|---|---|
+| [services/](services/README.md) | шлюз и учебная служба раннего стенда; этот же шлюз работал в основной серии |
+| [scripts/](scripts/README.md) | клиенты, переключение и обработка ранней серии |
+| `docker-compose.yml` | ранний стенд |
+| [main_series/](main_series/README.md) | программы основной серии: стенд, исполнитель, клиент, расчёт, второй пересчёт, тесты |
+| [results/](results/README.md) | журналы и сводки ранней серии, таблицы основной, сверка с числами статьи |
+| [results/INDICATORS.md](results/INDICATORS.md) | таблица «показатель статьи, исходный набор, программа, результат»: 232 числа |
+| `check_lab01.py` | проверка всего перечисленного одной командой |
+| `SHA256SUMS.txt` | контрольные суммы файлов, кроме описаний |
 
-1. Legitimate-client error rate after/during mutation.
-2. Successful-request p50/p95 latency.
-3. Service continuity through the gateway.
-4. Comparison of legitimate-client impact with attacker adaptation cost.
+Сам текст статьи в репозитории не лежит.
 
-### Important interpretation notes
+## Проверка без стенда
 
-The agent request timeout and inter-action sleep are experimental parameters. The repeated series used an 0.8 s request timeout and `SLEEP=0.5 s`. Therefore the measured recovery/adaptation times are configuration-dependent and must **not** be interpreted as universal autonomous-agent adaptation times.
+Нужны git и Python 3.12, сторонних библиотек нет. Docker для этого не нужен. Лёгкая чистая копия:
 
-The legitimate workload was executed as a separate scenario rather than concurrently with the attacking agent. The current result therefore supports service continuity in this controlled configuration but does not yet prove SLA preservation under simultaneous legitimate and adversarial load.
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/jjjeanmax/adaptive-mutation.git lab01-check
+cd lab01-check
+git sparse-checkout set experiments/adaptive-mtd-lab-v01
+cd experiments/adaptive-mtd-lab-v01
+python3 check_lab01.py all --fetch
+```
 
-## Next step
+Чтобы проверить другую ветку, добавьте к первой команде `--branch ИМЯ`. В Windows вместо `python3` обычно пишут
+`python` или `py -3.12`. Ключ `--fetch` скачивает архив журналов основной серии, около 9 МБ. Без него эта часть
+проверки будет пропущена, о чём программа скажет.
 
-The Docker MVP now provides a reproducible repeated-series baseline for article v0.6. A later paper-grade stage can introduce concurrent legitimate/adversarial load, multiple mutation classes, and then port the design to Kubernetes/k3d or kind with Cilium + Hubble for richer flow telemetry, policy mutation and Prometheus metrics.
+| Команда | Что проверяет |
+|---|---|
+| `python3 check_lab01.py files` | контрольные суммы; 11 файлов, которые исполнили основную серию; протокол и план |
+| `python3 check_lab01.py early` | сводки ранней серии, полученные заново из её журналов |
+| `python3 check_lab01.py pairs` | D, C и интервалы, посчитанные заново по таблице 120 пар |
+| `python3 check_lab01.py indicators` | 232 числа статьи против файлов с результатами |
+| `python3 check_lab01.py archive --fetch` | все таблицы основной серии, полученные заново из журналов, и второй пересчёт другой программой |
+| `python3 -m unittest test_article1_final_plan` | 16 проверок построения плана |
+| `python3 -m unittest discover -s tests` в папке `main_series` | тесты исполнителя, клиента, расчётов и самой проверки, около трёх минут |
+
+Каждая команда заканчивается кодом 0, если расхождений нет.
+
+## Запуск стенда
+
+Нужен Linux с Docker Engine и Docker Compose второй версии. Основная серия шла на Ubuntu 24.04, Docker 28.0.4,
+Compose 2.38.2.
+
+- Четыре способа, работа без смены и потери обоих клиентов проверяет техническая репетиция: восемь испытаний, около
+  шести минут. Команды в [main_series/README.md](main_series/README.md).
+- Ранний стенд коротко проверяет `./scripts/run_short_check.sh`. Она работает в отдельной копии папки: программы
+  стенда дописывают строки в журналы, и исторические файлы изменились бы. Подробнее в
+  [scripts/README.md](scripts/README.md).
+- Основную серию повторно не запускают. По протоколу план исполняют один раз, новая серия была бы другим опытом.
+
+Те же команды выполняет рабочий процесс `.github/workflows/lab01-rehearsal.yml`. Он начинается только при отправке
+ветки `ci/lab01-rehearsal-…` или вручную.
+
+## Ревизии и контрольные суммы
+
+| Что | Ревизия или сумма |
+|---|---|
+| Запуск ранней серии | программы не менялись с 20:30 3 октября 2026 года (коммит `5c749cfae891194dc909bcf12b199e16c3699a51`), первое испытание началось в 21:19 |
+| Обработка ранней серии | `c4b527e40ec3d67aad90c62c78cd62598eaaf5de`, исправлена в 22:53, через шесть минут после конца серии |
+| Журналы ранней серии | `66f56c9f1953cdc35bb217d490a58a21c08e1539` |
+| Протокол и план | `acddf10483b00c85c8d98d0a24ac01d5956b406e` |
+| Программы основной серии | `f2063b0676a716f8dd6168b8957c52587aa21da3`, ветка `ci/claude-a1-main-01`, прогон GitHub Actions 51331828409 |
+| Архив журналов основной серии | `e6990f2b775cc8463b4349a0dabbd1973ac1c02d`, ветка `claude/validation-20261222` |
+| SHA-256 архива, 8 637 036 байт | `4f457de2ed605d7a9b6d9cf3b48e46af0390e300c07641d663edf3f98d6cc255` |
+| SHA-256 протокола | `5e5bdad997762d5d52ceb054f56f9a2c280d4aca2187ce7e26ace73d031427e1` |
+| SHA-256 плана | `ba9bc9181b681ee03763052e89003fc9dfe22b78bb6f28b34515aadc20f89f35` |
+| Образ основной серии | `python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc` |
+
+Время московское. У ранней серии нет снимка исполненных файлов, её версия установлена по времени коммитов. У
+основной серии такой снимок есть, все 11 файлов с ним совпали.
+
+## Что запускалось, а что только сверено
+
+Проверка 1 января 2027 года.
+
+Запускалось:
+
+- пересчёт ранней серии из её журналов, обе сводки совпали побайтно;
+- пересчёт 240 испытаний основной серии из архива: журналы целы, все таблицы совпали побайтно;
+- второй пересчёт основной и ранней серий другой программой, 413 сравнений без расхождений;
+- 16 проверок плана и 97 тестов программ основной серии.
+
+Только сверено, без нового измерения:
+
+- основная серия, её 240 испытаний заново не выполнялись;
+- ранняя серия, её 90 испытаний заново не выполнялись;
+- 232 числа полной редакции статьи 0.23: они равны файлам с результатами.
+
+Стенд из этой чистой копии пока не запускался.

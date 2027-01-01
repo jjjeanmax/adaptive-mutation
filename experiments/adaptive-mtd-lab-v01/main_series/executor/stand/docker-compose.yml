@@ -1,0 +1,80 @@
+# Stand of the article 1 executor (protocol article1-access-control-final-1).
+# Started only by executor/a1exec.py, which sets A1V_LIVE to the absolute path
+# of <evidence>/live.  Container names carry the prefix a1v_ so that they are
+# not confused with the historical containers adaptive_*.
+name: a1v
+
+services:
+  gateway:
+    # Built from the unmodified historical source directory.
+    build: ../../../../../experiments/adaptive-mtd-lab-v01/services/gateway
+    container_name: a1v_gateway
+    networks:
+      lab:
+        ipv4_address: 172.28.100.10
+    volumes:
+      - ${A1V_LIVE:?A1V_LIVE must be set by a1exec.py}/gateway:/results
+
+  internal_a:
+    build: ./target
+    container_name: a1v_internal_a
+    environment:
+      INSTANCE_ID: A
+      MARKER: resource-A
+      LOG_DIR: /log
+    networks:
+      lab:
+        ipv4_address: 172.28.100.11
+        aliases:
+          - target
+    volumes:
+      - ${A1V_LIVE:?A1V_LIVE must be set by a1exec.py}/target_a:/log
+
+  internal_b:
+    build: ./target
+    container_name: a1v_internal_b
+    environment:
+      INSTANCE_ID: B
+      MARKER: resource-B
+      LOG_DIR: /log
+    networks:
+      lab:
+        ipv4_address: 172.28.100.12
+    volumes:
+      - ${A1V_LIVE:?A1V_LIVE must be set by a1exec.py}/target_b:/log
+
+  probe:
+    image: python:3.12-alpine
+    container_name: a1v_probe
+    working_dir: /executor
+    command: ["sleep", "infinity"]
+    init: true
+    stop_grace_period: 2s
+    networks:
+      lab:
+        ipv4_address: 172.28.100.20
+    volumes:
+      - ../:/executor:ro
+      - ${A1V_LIVE:?A1V_LIVE must be set by a1exec.py}/probe:/out
+
+  legit:
+    image: python:3.12-alpine
+    container_name: a1v_legit
+    working_dir: /executor
+    command: ["sleep", "infinity"]
+    init: true
+    stop_grace_period: 2s
+    networks:
+      lab:
+        ipv4_address: 172.28.100.21
+    volumes:
+      - ../:/executor:ro
+      - ${A1V_LIVE:?A1V_LIVE must be set by a1exec.py}/legit:/out
+
+networks:
+  lab:
+    name: adaptive_mtd_lab
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.100.0/24
