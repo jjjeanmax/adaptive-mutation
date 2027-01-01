@@ -22,8 +22,12 @@
 Программы перенесены без изменений из ветки `claude/validation-20261222`, папка
 `analyses/claude_validation/article1/`, ревизия `91f0ea105ec20a5fa9e6cd07027a6f2f197493b1`. Изменены только пять
 путей в `tests/test_plan.py`. Новые здесь `EXECUTED.json`, `analysis/tables.py`, `analysis/conditions.py`,
-`crosscheck/recount_blind.py`, `crosscheck/compare_blind.py` и `tests/test_lab01.py`. В `INTERPRETATION.md` упомянуты
-`CLAIMS.md` и папка `evidence/`: они остались в той ветке.
+`crosscheck/recount_blind.py`, `crosscheck/compare_blind.py` и `tests/test_lab01.py`.
+
+В `INTERPRETATION.md` упомянуты `CLAIMS.md` и папка `evidence/`: они остались в той ветке. Там же остались тесты,
+которым нужна эта папка, в том числе `test_main_series.py` и `test_pairs120.py`. Здесь пересчёт по архиву выполняет
+команда `check_lab01.py archive`. «Сообщения Codex» в `INTERPRETATION.md` и в комментариях программ означают рабочую
+переписку при подготовке опыта. Чтобы понять расчёт, она не нужна.
 
 ## Тесты
 
@@ -52,8 +56,8 @@ python3 -B executor/a1exec.py down      --evidence "$EVID"   # журналы к
 
 Последняя таблица показывает для каждого условия, сколько моментов из 40 обслужено у обоих клиентов, сколько
 обращений осталось без ответа в срок и сколько запусков пропущено. Без смены потерь быть не должно. При прежнем
-адресе после смены ожидается почти полная потеря, при обновлении после неудачи две потери. У способов со спросом
-имени каждый раз и через шлюз потери бывают не в каждом испытании, так же у штатного клиента.
+адресе после смены ожидается почти полная потеря, при обновлении после неудачи две потери. При обновлении перед каждым
+обращением и при работе через шлюз потери бывают не в каждом испытании. То же верно для штатного клиента.
 
 Чтобы взять тот же образ, что в основной серии, перед командой `up` выполните:
 
@@ -64,20 +68,31 @@ docker tag  python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947
 
 Коды завершения `a1exec.py`: 0 успех; 2 остановка, потому что нет допуска, изменён протокол, папка уже существует или
 команда Docker не выполнилась; 3 технический отказ во время серии; 4 серия исполнена, но в журналах найдены нарушения.
+Отдельная команда `verify` возвращает 1, если журналы не прошли проверку или серия исполнена не целиком.
 
 ## Основная серия
 
-Команда `run-plan` исполняет все 240 испытаний, около двух часов сорока пяти минут. Она приведена для полноты и
+Команда `run-plan` исполняет все 240 испытаний, около двух часов сорока минут. Она приведена для полноты и
 повторно не запускается: по протоколу план исполняют один раз, а результаты уже есть.
 
-Пересчёт по готовым журналам:
+Пересчёт по готовым журналам одной командой, из корня лабораторной:
 
 ```bash
-python3 check_lab01.py archive --fetch                                  # из корня лабораторной, всё сразу
-python3 -B executor/a1exec.py verify --no-write --series-dir ПАПКА/main      # целостность распакованного архива
-python3 -B analysis/conditions.py --series-dir ПАПКА/main                    # восемь условий
-python3 -B crosscheck/recount_blind.py --series-dir ПАПКА/main --out second.json   # второй пересчёт
-python3 -B crosscheck/compare_blind.py second.json
+python3 check_lab01.py archive --fetch
+```
+
+Она скачивает архив, распаковывает его во временную папку, считает всё заново и папку удаляет. Чтобы пройти те же шаги
+по одному, после неё достаньте архив из своей копии git в папку вне репозитория. Тоже из корня лабораторной:
+
+```bash
+DATA="$(mktemp -d)"
+git cat-file blob e6990f2b775cc8463b4349a0dabbd1973ac1c02d:analyses/claude_validation/article1/evidence/main_51331828409/evidence.zip > "$DATA/evidence.zip"
+python3 -m zipfile -e "$DATA/evidence.zip" "$DATA/evidence"
+cd main_series
+python3 -B executor/a1exec.py verify --no-write --series-dir "$DATA/evidence/main"                    # целостность журналов
+python3 -B analysis/conditions.py --series-dir "$DATA/evidence/main"                                  # восемь условий
+python3 -B crosscheck/recount_blind.py --series-dir "$DATA/evidence/main" --out "$DATA/second.json"   # второй пересчёт
+python3 -B crosscheck/compare_blind.py "$DATA/second.json"                                            # сравнение пересчётов
 ```
 
 `recount_blind.py` написана по определениям величин, без чтения остальных программ расчёта. Журналы и исполнитель

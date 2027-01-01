@@ -2,9 +2,10 @@
 
     python3 -B analysis/conditions.py --series-dir ПАПКА_СЕРИИ
 
-Подходит для репетиции (8 испытаний) и для основной серии (240). Ничего не записывает. Сначала
-проверяет, что серия исполнена целиком и `verify` не нашёл нарушений. Числа репетиции показывают,
-что программы работают, в результаты опыта они не входят. Только стандартная библиотека.
+Подходит для репетиции (8 испытаний) и для основной серии (240). Ничего не записывает. Заново
+проверяет целостность журналов. Код завершения 0, только если серия исполнена целиком и нарушений
+нет. Числа репетиции показывают, что программы работают, в результаты опыта они не входят. Только
+стандартная библиотека.
 """
 from __future__ import annotations
 
@@ -13,7 +14,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "executor"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import a1exec  # noqa: E402
 import metrics  # noqa: E402
 
 NAMES = {"cached_ip": "прежний адрес", "refresh_after_failure": "обновление после неудачи",
@@ -24,7 +27,7 @@ MODES = {"static": "без смены", "switch": "со сменой"}
 def table(series_dir: Path) -> tuple:
     """Строки по условиям: (способ, режим, испытаний, {клиент: обслужено, потеряно, без ответа, пропуск, прочее})."""
     result = metrics.analyse(series_dir)
-    verdict = metrics.read_json(series_dir / "verify.json")["verdict"]
+    verdict = a1exec.verify_series(series_dir)["verdict"]
     cells, runs = {}, Counter()
     for run in result["runs"].values():
         key = (run["strategy"], run["mode"])

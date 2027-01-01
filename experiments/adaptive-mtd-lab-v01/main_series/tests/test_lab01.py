@@ -1,12 +1,14 @@
 """Проверка самой программы check_lab01.py: на верной копии расхождений нет, подменённые данные она замечает."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parents[2]
@@ -15,9 +17,13 @@ CLIENT = "main_series/executor/client.py"
 PAIRS = "results/main_51331828409/pairs.csv"
 
 
-def run(root: Path, *args) -> tuple:
-    done = subprocess.run([sys.executable, "-B", str(root / "check_lab01.py"), *args], capture_output=True, check=False)
+def start(program: Path, *args) -> tuple:
+    done = subprocess.run([sys.executable, "-B", str(program), *args], capture_output=True, check=False)
     return done.returncode, done.stdout.decode("utf-8", "replace") + done.stderr.decode("utf-8", "replace")
+
+
+def run(root: Path, *args) -> tuple:
+    return start(root / "check_lab01.py", *args)
 
 
 class Right(unittest.TestCase):
@@ -34,6 +40,23 @@ class Right(unittest.TestCase):
         code, out = run(LAB, "archive", "--archive", ARCHIVE)
         self.assertEqual(code, 0, out)
         self.assertEqual(out.count("ОК   "), 11, out)
+
+    @unittest.skipUnless(ARCHIVE, "архив не указан: задайте путь к evidence.zip в переменной LAB01_ARCHIVE")
+    def test_conditions_check_the_journals_again(self):
+        """Репетиция из архива: верная проходит, изменённый после verify журнал замечен."""
+        conditions = LAB / "main_series" / "analysis" / "conditions.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            with zipfile.ZipFile(ARCHIVE) as packed:
+                packed.extractall(tmp, [name for name in packed.namelist() if name.startswith("rehearsal/")])
+            series = Path(tmp) / "rehearsal"
+            code, out = start(conditions, "--series-dir", str(series))
+            self.assertEqual((code, "проверка целостности: pass" in out), (0, True), out)
+            journal = next(path for path in sorted(series.rglob("*.jsonl")) if path.stat().st_size and path.name.startswith("probe"))
+            lines = journal.read_bytes().splitlines(keepends=True)
+            lines[-1] = json.dumps(dict(json.loads(lines[-1]), changed=True)).encode("utf-8") + b"\n"
+            journal.write_bytes(b"".join(lines))
+            code, out = start(conditions, "--series-dir", str(series))
+            self.assertEqual((code, "проверка целостности: fail" in out), (1, True), out)
 
 
 class Changed(unittest.TestCase):
@@ -66,6 +89,29 @@ class Changed(unittest.TestCase):
     def test_missing_file(self):
         (self.copy / PAIRS).unlink()
         self.expect("files", r"нет \['results/main_51331828409/pairs\.csv'\]")
+
+    def test_empty_list_of_sums(self):
+        (self.copy / "SHA256SUMS.txt").write_bytes(b"")
+        self.expect("files", "не перечислены")
+
+    def test_missing_program_does_not_hide_the_other_checks(self):
+        (self.copy / "services" / "gateway" / "app.py").unlink()
+        (self.copy / "results" / "run_manifest.csv").unlink()
+        code, out = run(self.copy, "all")
+        self.assertEqual(code, 1, out)
+        self.assertIn("совпали 10 из 11", out)
+        self.assertIn("C = 1139 из 1200", out)
+        self.assertIn("Итог: ", out)
+
+    def test_changed_pilot_journal(self):
+        name = self.copy / "results" / "agent_adaptive.csv"
+        lines = name.read_bytes().split(b"\n")
+        number = next(i for i in range(len(lines) - 1, 0, -1) if lines[i].count(b",") and lines[i].split(b",")[3] == b"1")
+        cells = lines[number].split(b",")
+        cells[3] = b"0"
+        lines[number] = b",".join(cells)
+        name.write_bytes(b"\n".join(lines))
+        self.expect("early", "пилот")
 
     def test_one_served_moment_more_in_a_pair(self):
         rows = (self.copy / PAIRS).read_bytes().split(b"\n")

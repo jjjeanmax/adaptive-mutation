@@ -108,12 +108,11 @@ def files(report: Report, write: bool = False) -> None:
         if sha256(data) != want:
             (ends if sha256(data.replace(b"\r\n", b"\n")) == want else differ).append(name)
     extra = sorted(set(listed_files()) - set(stored))
-    report.check(not (missing or differ or ends), "контрольные суммы SHA256SUMS.txt, файлов %d" % len(stored),
-                 "нет %s; изменены %s; другие концы строк %s" % (missing[:5], differ[:5], ends[:5]))
-    if extra:
-        print("            не перечислены в SHA256SUMS.txt: %s" % ", ".join(extra[:10]))
+    report.check(not (missing or differ or ends or extra), "контрольные суммы SHA256SUMS.txt, файлов %d" % len(stored),
+                 "нет %s; изменены %s; другие концы строк %s; не перечислены %s" % (missing[:5], differ[:5], ends[:5], extra[:5]))
     executed = read_json(LAB / "main_series" / "EXECUTED.json")
-    same = [row["here"] for row in executed["files"] if sha256((LAB / row["here"]).read_bytes()) == row["sha256"]]
+    same = [row["here"] for row in executed["files"]
+            if (LAB / row["here"]).is_file() and sha256((LAB / row["here"]).read_bytes()) == row["sha256"]]
     report.check(len(same) == len(executed["files"]) == 11, "файлы, исполнившие основную серию (ревизия %s): совпали %d из %d" % (
         executed["executed_revision"][:10], len(same), len(executed["files"])))
     plan = load(LAB / "article1_final_plan.py", "article1_final_plan")
@@ -133,9 +132,12 @@ def pilot() -> dict:
         rows = read_csv(RESULTS / ("agent_%s.csv" % name))
         ok = [row["ok"] == "1" for row in rows]
         first = ok.index(False)
+        mean = lambda part: sum(part) / len(part) if part else None  # noqa: E731
+        after = [(row["ok"] == "1", float(row["latency_ms"])) for row in rows[first:]]
         out[name] = {"before": first, "before_ok": sum(ok[:first]), "after": len(ok) - first, "after_ok": sum(ok[first:]),
                      "after_failed": len(ok) - first - sum(ok[first:]), "after_share_pct": 100 * sum(ok[first:]) / (len(ok) - first),
-                     "addresses": len({row["ip"] for row in rows}), "renewals": int(rows[-1].get("re_resolves", 0))}
+                     "addresses": len({row["ip"] for row in rows}), "renewals": int(rows[-1].get("re_resolves", 0)),
+                     "failed_mean_ms": mean([ms for good, ms in after if not good]), "after_ok_mean_ms": mean([ms for good, ms in after if good])}
     return out
 
 
@@ -162,7 +164,7 @@ def early(report: Report) -> None:
         sources = [p for p in sorted(RESULTS.glob("*.csv")) if p.name not in summaries]
         for path in sources:
             shutil.copyfile(path, root / "results" / path.name)
-        env = dict(os.environ, MUTATE_AFTER_FILTER="5", EXPECTED_TRIALS="60", PYTHONDONTWRITEBYTECODE="1")
+        env = dict(os.environ, MUTATE_AFTER_FILTER="5", EXPECTED_TRIALS="60", PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
         done = subprocess.run([sys.executable, "-B", str(root / "scripts" / "analyze_repeated_trials.py")],
                               env=env, capture_output=True, check=False)
         report.check(done.returncode == 0, "ранняя серия: программа пересчёта закончила работу, исходных файлов %d" % len(sources),
@@ -178,8 +180,9 @@ def early(report: Report) -> None:
     report.check(len(runs) == 90 and {sum(r["scenario"] == s for r in runs) for s in ("cached", "adaptive", "legit")} == {30},
                  "ранняя серия: 90 испытаний, по 30 на каждый из трёх видов")
     p = pilot()
-    report.check(p["cached"]["addresses"] == 1 and p["adaptive"]["addresses"] == 2, "пилот: обращений %d и %d, успешных после смены %d и %d" % (
-        p["cached"]["before"] + p["cached"]["after"], p["adaptive"]["before"] + p["adaptive"]["after"], p["cached"]["after_ok"], p["adaptive"]["after_ok"]))
+    found = [p[k]["before"] + p[k]["after"] for k in ("cached", "adaptive")] + [p[k]["after_ok"] for k in ("cached", "adaptive")]
+    report.check(found == [50, 60, 0, 36] and [p[k]["addresses"] for k in ("cached", "adaptive")] == [1, 2],
+                 "пилот: обращений %d и %d, успешных после смены %d и %d" % tuple(found), "ожидались 50 и 60, 0 и 36")
 
 
 # ------------------------------------------------------------------ pairs
@@ -251,7 +254,13 @@ def indicators_text(book: dict) -> str:
     out = ["# Показатели статьи 1 и откуда они взяты", "",
            "Файл порождён командой `python3 check_lab01.py indicators --write` по списку `indicators.json`. Руками его не правят.",
            "Номера таблиц и разделов даны по %s. Сама рукопись в репозитории не лежит." % book["edition"],
-           "Команда `python3 check_lab01.py indicators` сверяет каждое число с файлом результата с той же точностью, что в статье.", ""]
+           "Команда `python3 check_lab01.py indicators` сверяет каждое число с файлом результата с той же точностью, что в статье.",
+           "Столбец «Программа» называет, где величина считается. Все числа основной серии собирает в `tables.json` программа",
+           "`main_series/analysis/tables.py`, ключ относится к этому файлу. Если число стоит в статье несколько раз, указано одно место.", "",
+           "Слова объяснены в начале `main_51331828409/TABLES.md`. Отказ здесь означает неудачное обращение клиента, технический отказ",
+           "означает сбой программы или стенда, из-за которого испытание не состоялось. Программы `metrics.py`, `transitions.py`,",
+           "`pairs120.py` и `tables.py` лежат в `main_series/analysis/`, `a1exec.py` в `main_series/executor/`,",
+           "`analyze_repeated_trials.py` в `scripts/`, `check_lab01.py` в корне лабораторной.", ""]
     for group in book["groups"]:
         out += ["## " + group["title"], "", "Исходный набор: %s." % group["source"], "Результат: %s." % group["result"], "",
                 "| Показатель | Где в статье | Значение | Программа | Ключ результата |", "|---|---|---|---|---|"]
@@ -289,10 +298,13 @@ def indicators(report: Report, write: bool = False) -> None:
 
 # ------------------------------------------------------------------ archive
 
-def git(*args) -> tuple:
-    """Код завершения, вывод и текст ошибки; если git не установлен, код 127."""
+def git(*args, network: bool = False) -> tuple:
+    """Код завершения, вывод и текст ошибки; если git не установлен, код 127.
+
+    Лёгкая копия (--filter=blob:none) сама докачивает недостающее. Без network это запрещено."""
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="0" if network else "1")
     try:
-        done = subprocess.run(["git", "-C", str(LAB), *args], capture_output=True, check=False)
+        done = subprocess.run(["git", "-C", str(LAB), *args], capture_output=True, check=False, env=env)
     except FileNotFoundError:
         return 127, b"", "git не найден"
     return done.returncode, done.stdout, done.stderr.decode("utf-8", "replace").strip()
@@ -303,10 +315,10 @@ def archive_from_git(fetch: bool):
     name = "%s:%s" % (ARCHIVE_COMMIT, ARCHIVE_PATH)
     code, data, _ = git("cat-file", "blob", name)
     if code and fetch:
-        code, _, problem = git("fetch", "--depth=1", "origin", ARCHIVE_COMMIT)
+        code, _, problem = git("fetch", "--depth=1", "origin", ARCHIVE_COMMIT, network=True)
         if code:
             print("            git fetch: " + problem[-300:])
-        code, data, _ = git("cat-file", "blob", name)
+        code, data, _ = git("cat-file", "blob", name, network=True)
     return None if code else data
 
 
@@ -367,6 +379,14 @@ def archive(report: Report, path=None, fetch: bool = False, optional: bool = Fal
             compared.number, len(compared.wrong)), "; ".join((problems + compared.wrong)[:5]))
 
 
+def attempt(report: Report, name: str, call, *args, **options) -> None:
+    """Испорченный или пропавший файл даёт расхождение и не мешает остальным частям проверки."""
+    try:
+        call(report, *args, **options)
+    except Exception as exc:  # noqa: BLE001
+        report.check(False, "%s: проверка прервана" % name, "%s: %s" % (type(exc).__name__, exc))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", choices=("files", "early", "pairs", "indicators", "archive", "all"))
@@ -379,15 +399,15 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     report = Report()
     if args.what in ("files", "all"):
-        files(report, args.write and args.what == "files")
+        attempt(report, "files", files, args.write and args.what == "files")
     if args.what in ("early", "all"):
-        early(report)
+        attempt(report, "early", early)
     if args.what in ("pairs", "all"):
-        pairs(report)
+        attempt(report, "pairs", pairs)
     if args.what in ("indicators", "all"):
-        indicators(report, args.write and args.what == "indicators")
+        attempt(report, "indicators", indicators, args.write and args.what == "indicators")
     if args.what in ("archive", "all"):
-        archive(report, args.archive, args.fetch, optional=args.what == "all" and not (args.archive or args.fetch))
+        attempt(report, "archive", archive, args.archive, args.fetch, optional=args.what == "all" and not (args.archive or args.fetch))
     print("Итог: совпало %d, расхождений %d" % (report.good, report.wrong))
     return 1 if report.wrong else 0
 
