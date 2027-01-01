@@ -23,7 +23,7 @@ def hit(mask,q):
     return int(mask == 1<<q), int(not mask & 1<<q)
 
 
-def extra(row, rec, seq, predictions, dest):
+def extra(row, rec, seq, predictions, dest, policies=POLICIES):
     labels = [r["time_s"] for r in row["truth"]]
     end = row["observation_end_s"]
     log = c.ref.direct(row)
@@ -52,12 +52,12 @@ def extra(row, rec, seq, predictions, dest):
         for lane in (0,1):
             q = states[1-orientations[0]] if lane else 0
             values = {}
-            for m,name in enumerate(POLICIES):
+            for m,name in enumerate(policies):
                 values[name] = [hit(data[(i,j)[rev ^ lane]][m][lane],q) for rev in orientations]
             for tag in tags + [tags[0]+"_q"+str(q)]:
                 stats([d[tag] for d in dest],values)
         pair = {}
-        for m,name in enumerate(POLICIES):
+        for m,name in enumerate(policies):
             vals = []
             for rev in orientations:
                 left = hit(data[i][m][rev],states[0] if rev else 0)
@@ -77,13 +77,13 @@ def extra(row, rec, seq, predictions, dest):
             if None in history:
                 q = r[6]
                 answers = data[by_t[r[7]]]
-                values = {k:[hit(p[lane],q)] for k,p in zip(POLICIES,answers,strict=True)}
+                values = {k:[hit(p[lane],q)] for k,p in zip(policies,answers,strict=True)}
                 for tag in ("gap","gap_q"+str(q)):
                     stats([d[tag] for d in dest],values)
             history, prev = history[-2:] + (1,), count+1
 
 
-def score(blocks,pins,smoke):
+def score(blocks,pins,smoke,*,policies=POLICIES,early=False):
     source = c.inputs(False)
     totals = defaultdict(dict)
     cuts = defaultdict(lambda:defaultdict(Counter))
@@ -93,15 +93,24 @@ def score(blocks,pins,smoke):
         require(seal_digest(bundle) == pin and bundle[:2] == [src,rec["id"]])
         seq = sequence(row)
         edges,audit = permutations(row,seq)
-        extra(row,rec,seq,bundle[2],(cuts[src],cuts["total"]))
-        for index,name in enumerate(POLICIES):
+        extra(row,rec,seq,bundle[2],(cuts[src],cuts["total"]),policies)
+        for index,name in enumerate(policies):
             ends = score_group(row,seq,bundle[2],edges,index)
             for s in (src,"total"):
                 row_sum = totals[s].setdefault(name,[[0]*LEN,[0]*LEN])
                 for i in (0,1):
                     row_sum[i] = list(map(int.__add__,row_sum[i],ends[i]))
     archive = {src:{m:render(pair) for m,pair in g.items()} for src,g in totals.items()}
-    if not smoke:
+    if early and not smoke:
+        require(next(source,None) is None)
+        prev = load("results446c.json")
+        for src, table in archive.items():
+            for mode in ("backoff","late"):
+                require(table[mode] == prev["archive"][src][mode])
+                for name,r in cuts[src].items():
+                    for metric in ("h","e"):
+                        require(r[mode+"_"+metric] == prev["cuts"][src][name][mode+"_"+metric])
+    elif not smoke:
         require(next(source,None) is None)
         prev = load("results446b.json")
         for src, table in archive.items():
