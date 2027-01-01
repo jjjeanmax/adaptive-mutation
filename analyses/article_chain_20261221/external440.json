@@ -1,0 +1,56 @@
+{
+  "reported": {
+    "posthog_url": "https://posthog.com/blog/posthog-attack-dec-2026",
+    "utc_2026_12_07": {
+      "read": [
+        "15:20",
+        "19:30"
+      ],
+      "access": [
+        "17:30",
+        "23:50"
+      ]
+    },
+    "utc_2026_12_08": {
+      "last_signed_in_success": "05:56",
+      "sign_out": "15:28",
+      "reported_failed_attempts": [
+        "15:31",
+        "15:41"
+      ],
+      "network_block": "16:10",
+      "us_app_revocation": "16:35"
+    },
+    "obsidian_url": "https://www.obsidiansecurity.com/blog/icarus-klue-salesforce-integration-supply-chain-attack",
+    "klue_in_report_order": [
+      "immediate",
+      "approx 30 min",
+      "approx 6.5 h",
+      "immediate"
+    ]
+  },
+  "derived": {
+    "posthog_dec07_minutes": {
+      "read_window": 250,
+      "access_window": 380,
+      "overlap": 120,
+      "union": 510
+    },
+    "posthog_dec08_minutes": {
+      "last_success_to_signout": 572,
+      "first_last_failures_after_signout": [
+        3,
+        13
+      ],
+      "last_failure_to_network_block": 29,
+      "last_failure_to_us_app_revocation": 54
+    },
+    "klue_approx_minutes_null_if_unquantified": [
+      null,
+      30.0,
+      390.0,
+      null
+    ],
+    "klue_unquantified": 2
+  }
+}
