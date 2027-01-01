@@ -23,6 +23,8 @@ class SourceOpportunityQualityV4jTests(unittest.TestCase):
         fixture.NativeCollectionV4jTests.setUpClass()
         cls.fixture = fixture.NativeCollectionV4jTests("runTest")
         cls.fixture.setUp()
+        from quality_clock_fixture441 import pace_software_clock
+        pace_software_clock(cls.fixture.h)
         def repeated_native_activity(asset, index):
             # Keep several genuine observations after the deliberately wider
             # gap so memory segmentation is tested on a nonempty later segment.

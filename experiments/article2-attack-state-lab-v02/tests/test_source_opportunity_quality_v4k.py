@@ -17,6 +17,8 @@ class KBridgeTests(unittest.TestCase):
             for gap in(False,True):
                 h=fixture.KSoftwareHarness('runTest');h.setUp();cls.harnesses.append(h)
                 if gap:
+                    from quality_clock_fixture441 import pace_software_clock
+                    pace_software_clock(h.h)
                     def repeated_native_activity(asset,index,h=h):
                         if index not in range(1,8):return
                         source=h.h.f.f;rows=source.native[asset];event=copy.deepcopy(next(r for r in rows if r['operation']=='discovery_action'));instant=h.h.f.timer.perf()-.01;delta=instant-event['occurred_epoch']
