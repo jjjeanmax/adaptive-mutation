@@ -21,7 +21,8 @@ def paired(train):
     for src,_,row,rec in c.inputs(train):
         yield src,row,[[x for x in rec['rows'] if x[5]==role] for role in c.ref.ACTORS]
     if not train:
-        yield from validation()
+        for src,_,row,lines in validation():
+            yield src,row,lines
 
 
 def inspect(train,blocked,seen=None):
