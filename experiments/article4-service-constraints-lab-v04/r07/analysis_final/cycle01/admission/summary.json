@@ -1,0 +1,371 @@
+{
+  "audit_passed": true,
+  "raw_audit_passed": true,
+  "raw_reconstruction_matches": true,
+  "analysis_sha256": "e434c78b5e84cebc6643b4adf9f4455c393590226b6bd4af0fb1950552ace6c3",
+  "raw_analysis_sha256": "5a948ccb8feda28862411643c735bb08f3a184ec4984f29533afd0824417bd3f",
+  "plan_sha256": "59ee40a7ea0439c37e9a381c1f0712a5b25e39a07ee5a71a2efa13949395dc05",
+  "protocol_sha256": "898b3af82094b84247bb616eede26dcc5686666ac3711bf1d680a452d9d5cd39",
+  "registration_sha256": "76480bb9434545edff6965d858ecc293a660b5b9be2a2ca1198f1a5e5db59d50",
+  "source_commit": "309cf65a5881a22f3b811dbc78d13ee39029ea65",
+  "source_sha256": {
+    "runner.py": "239aa6338bcf8e2c7e70a4596aa1593941b4a8a29bb586565d38c510de97eeba",
+    "measurement.py": "7994e538a2056fdc26a5b0b19651c52e8cd22dec5d6e4ccdadf6c8001380e266",
+    "controller.py": "17f9c4741b1996e802e409d53f49674f96cea6afe03e94368608757f106f0f42",
+    "service.py": "b6a7e2ef2fed6a6a9ec77d4f8f0e9550e4352a17d488150ee536e99e6a69009d",
+    "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+    "analyze.py": "e434c78b5e84cebc6643b4adf9f4455c393590226b6bd4af0fb1950552ace6c3"
+  },
+  "post_outcome_accounting_correction": false,
+  "limitations": [
+    "Declared e domain is an application domain, not evidence of uniform forecast coverage.",
+    "Actual e changes both the residual budget and possibly queue/cache state; no conditional independence is asserted.",
+    "Six dependent own decisions per history are not six iid realizations.",
+    "Two linked forecast versions share one execution environment; they are not independent cycles or hardware.",
+    "Physical service state resets every window; only its own information mask carries.",
+    "Controlled postdecision wait tests a reaction, not natural failure frequencies.",
+    "Observed predecision context is limited and does not guarantee postdecision invariance.",
+    "Bounded CPU endpoint is non-discriminating.",
+    "Historical qualification is a finite check, not a probability guarantee.",
+    "Old-cap readmit shadow choices use the identical factual input and have no physical outcomes.",
+    "A changed shadow action is a whole-mask admission effect, not an isolated-bit or QoS causal claim.",
+    "Only first-own U2 choices enter the two-history primary readmission endpoint; later choices are secondary.",
+    "U2 has no prescribed waits; the challenge label records inherited U1 exposure only."
+  ],
+  "raw_checker_adapter": "Copied r02 policy/reference interface; unchanged raw HTTP/timing/budget checks; independent r07 domain, choice, disturbance, qualification, lifecycle and history audit.",
+  "stage": "admission",
+  "cycle": 1,
+  "windows": 0,
+  "lifecycle_status": "admission_frozen",
+  "admission_matches": true,
+  "admission_sha256": "0ae5fca65fd4d45f59a8ab4a63706fad532a0584212878d71680f24eb654a2bd",
+  "admission": {
+    "schema": "r07-admission-v1",
+    "cycle": 1,
+    "forecast_version_id": "U1",
+    "lineage_status": "initial_version",
+    "plan_sha256": "59ee40a7ea0439c37e9a381c1f0712a5b25e39a07ee5a71a2efa13949395dc05",
+    "protocol_sha256": "898b3af82094b84247bb616eede26dcc5686666ac3711bf1d680a452d9d5cd39",
+    "registration_sha256": "76480bb9434545edff6965d858ecc293a660b5b9be2a2ca1198f1a5e5db59d50",
+    "code_sha256": {
+      "runner.py": "239aa6338bcf8e2c7e70a4596aa1593941b4a8a29bb586565d38c510de97eeba",
+      "measurement.py": "7994e538a2056fdc26a5b0b19651c52e8cd22dec5d6e4ccdadf6c8001380e266",
+      "controller.py": "17f9c4741b1996e802e409d53f49674f96cea6afe03e94368608757f106f0f42",
+      "service.py": "b6a7e2ef2fed6a6a9ec77d4f8f0e9550e4352a17d488150ee536e99e6a69009d",
+      "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+      "analyze.py": "e434c78b5e84cebc6643b4adf9f4455c393590226b6bd4af0fb1950552ace6c3"
+    },
+    "forecast_sha256": "a780d27b6ec569ca891fe687c736d6738bb954682a3cd41e892029c45499b71c",
+    "forecast_created_utc": "2026-12-13T23:07:05.408815+00:00",
+    "qualification_sha256": "fb14ea4899ce65a0e0d6117fd64b6e42670e9228a2bc1a4e5229fd3e7cb9f98e",
+    "qualification_created_utc": "2026-12-13T23:08:42.334173+00:00",
+    "rule": {
+      "schema": "r07-admission-v1",
+      "version_ids": {
+        "1": "U1",
+        "2": "U2"
+      },
+      "first_version": "every history starts at q1; no parent",
+      "linked_second_version": {
+        "readmit": "q2",
+        "no_readmit": "q2 AND own terminal_mask_U1",
+        "keep": "q2"
+      },
+      "old_state": "terminal masks of U1 remain immutable; admitting a different forecast version does not reopen a bit of U1",
+      "provenance": "Current forecast and qualification plus complete parent forecast, qualification, evaluation manifest and episode hashes/timestamps. A canonical SHA256 of the entire parent snapshot is recorded before U2 calibration begins, carried by every U2 stage and episode, and rechecked after each stage. The new admission is frozen before evaluation; parent U1 files are never rewritten.",
+      "own_predecessor": "first U2 decision links to last same-history U1 decision when a parent exists; later decisions link only to own prior U2 decision",
+      "strict_positive": "primary outcome in each of the two inherited challenge readmit histories: own U1 active family target was numerically revoked after an actually applied prescribed wait, with all four X defined and X4 > U4; U2 target and baseline qualify; first own U2 decision actually executes that target in context and differs from the same-input old-cap shadow",
+      "later_target_selections": "reported separately and never substitute for the first-own-decision criterion",
+      "qualification_failure": "initial q1 false is not a runtime revocation; q2 false is retained and cannot be bypassed",
+      "negative_outcomes": "terminal calibration, no own controlled numerical target revocation, negative q2, numerical inadmissibility, context mismatch, no first target choice, and no same-input action change are preserved as distinct outcomes",
+      "terminal_U1": "no admission U1 and no U2 artifacts if U1 calibration is terminal; whole series is accounted after pilot plus 36 windows",
+      "secondary_outcomes": "other numerical revocation origins and later U2 target selections are reported separately and never replace the primary first-own-decision outcome",
+      "parent_snapshot_serialization": {
+        "field": "parent_snapshot_sha256",
+        "hash": "SHA-256",
+        "encoding": "UTF-8",
+        "json_sort_keys": true,
+        "json_separators": [
+          ",",
+          ":"
+        ],
+        "json_ensure_ascii": false,
+        "payload": "the complete explicit U1 parent object stored as admission.json parent in U2; no U2 fields or child hash in this object"
+      }
+    },
+    "parent": null,
+    "histories": {
+      "E_more|nominal|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|nominal|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|nominal|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|challenge|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|challenge|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|challenge|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|nominal|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|nominal|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|nominal|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|challenge|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|challenge|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|challenge|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": null,
+        "previous_own_episode_id": null,
+        "previous_mask_update_ns": null,
+        "previous_own_episode_completed_utc": null,
+        "parent_qualification_mask": null,
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      }
+    },
+    "created_utc": "2026-12-13T23:08:44.451954+00:00"
+  },
+  "V_qualified": {
+    "a0": true,
+    "aE": true,
+    "aS": true
+  },
+  "new_physical_windows": 0
+}

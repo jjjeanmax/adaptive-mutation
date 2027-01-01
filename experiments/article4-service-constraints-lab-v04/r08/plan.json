@@ -1,0 +1,46 @@
+{
+  "schema": "r08-independent-ci-transfer-v1",
+  "date": "2026-12-14",
+  "timezone": "Europe/Moscow",
+  "source_revision": "f7c43436eff12110585476e3a18478db3c8c44cd",
+  "unchanged_measurement_design": "r07/plan.json and its registered measurement, controller, selector, service and analyzer bytes",
+  "measurement_attempts": 1,
+  "runner": "GitHub-hosted ubuntu-24.04",
+  "python": "CPython 3.12.16",
+  "maximum_physical_windows": 255,
+  "terminal_counts": {
+    "calibration_1": 39,
+    "calibration_2": 165,
+    "complete": 255
+  },
+  "primary_A": {
+    "purpose": "Fixed source numerical forecast coverage on the target executor",
+    "stage": "cycle01/qualification",
+    "planned_windows": 18,
+    "planned_per_action": 6,
+    "fixed_actions": true,
+    "require_all_four_components": true,
+    "positive": "All 18 complete in-domain windows have finite defined metrics Xj <= unchanged U_src,j(action).",
+    "terminal_before_stage": "not_observed; not a numerical transfer failure",
+    "numeric_comparison": "Exact ordering of the decimal representations of stored numeric values; no added tolerance.",
+    "local_table_role": "The same observations qualify the new local table; they are not its independent downstream evaluation."
+  },
+  "secondary_A": {
+    "stage": "cycle02/qualification",
+    "planned_windows": 18,
+    "interpretation": "Separate secondary set; cannot replace or pool away the primary result."
+  },
+  "primary_B": {
+    "purpose": "Reproduction of the unchanged linked-version algorithm with fresh target calibration",
+    "planned_histories": 2,
+    "rule": "Exact strict_primary_positive rule of the registered r07 analyzer, applied only within the new execution."
+  },
+  "constraints": [
+    "No physical policy uses the imported source table.",
+    "No margins, thresholds, windows, plan, seed or source code change after first target observation.",
+    "No replacement observations, selective restart, retry to success, or automatic second attempt.",
+    "A technical failure is retained and distinct from terminal calibration.",
+    "Provider allocation and boot identity establish a separate execution environment, not independently verified physical hardware.",
+    "Two histories and later decisions on one runner are not independent hardware replications."
+  ]
+}

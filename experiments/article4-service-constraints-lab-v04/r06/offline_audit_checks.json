@@ -1,0 +1,266 @@
+{
+  "all_passed": true,
+  "checks_passed": 63,
+  "physical_service_starts": 0,
+  "physical_windows": 0,
+  "fixtures_are_measurements": false,
+  "imports_execution_modules": false,
+  "scope": "Independent domain, numerical envelope, qualification, histories, shadow choices, process identities, receipts and full cycle lifecycle checks before freeze.",
+  "analyzer_sha256": "0df3acec4e1d35e40bea3c5163b0d3f5225fad0ef0ba43616d5470af90e9cc4b",
+  "plan_sha256": "e4ca50d1f8c41f84f42b16d2a745ca2e6f91220fbc4f66a053cf136024155ffa",
+  "protocol_sha256": "47e5cbc666f5c0bc9a48ad07edd34a47f2af6df771c6958cbec8eaca46996592",
+  "checks": [
+    {
+      "name": "fixed 100 ms numerical profile",
+      "passed": true
+    },
+    {
+      "name": "strict old 25 ms profile rejected",
+      "passed": true
+    },
+    {
+      "name": "loose old 25 ms profile rejected",
+      "passed": true
+    },
+    {
+      "name": "domain accepts actual integer e=0",
+      "passed": true
+    },
+    {
+      "name": "domain accepts actual integer e=1",
+      "passed": true
+    },
+    {
+      "name": "domain accepts actual integer e=7",
+      "passed": true
+    },
+    {
+      "name": "domain accepts actual integer e=20",
+      "passed": true
+    },
+    {
+      "name": "domain rejects -1 type int",
+      "passed": true
+    },
+    {
+      "name": "domain rejects 21 type int",
+      "passed": true
+    },
+    {
+      "name": "domain rejects 40 type int",
+      "passed": true
+    },
+    {
+      "name": "domain rejects True type bool",
+      "passed": true
+    },
+    {
+      "name": "domain rejects 1.0 type float",
+      "passed": true
+    },
+    {
+      "name": "missing context dimension rejected",
+      "passed": true
+    },
+    {
+      "name": "extra context dimension rejected",
+      "passed": true
+    },
+    {
+      "name": "ordinary context requires exact type",
+      "passed": true
+    },
+    {
+      "name": "all positive in-domain e retained in calibration",
+      "passed": true
+    },
+    {
+      "name": "unchanged numerical envelope with positive e",
+      "passed": true
+    },
+    {
+      "name": "U1 includes worst positive-e post observation without adding prefix",
+      "passed": true
+    },
+    {
+      "name": "incomplete calibration cannot be fitted",
+      "passed": true
+    },
+    {
+      "name": "duplicate calibration cell cannot replace a missing cell",
+      "passed": true
+    },
+    {
+      "name": "one out-of-domain window terminates full calibration",
+      "passed": true
+    },
+    {
+      "name": "out-of-domain calibration cannot silently fit remaining windows",
+      "passed": true
+    },
+    {
+      "name": "undefined complete calibration has separate refusal issue",
+      "passed": true
+    },
+    {
+      "name": "large valid post count broadens U without selective QoS rejection",
+      "passed": true
+    },
+    {
+      "name": "positive e and equality can qualify all actions",
+      "passed": true
+    },
+    {
+      "name": "one measured exceedance closes only its action",
+      "passed": true
+    },
+    {
+      "name": "qualification out-of-domain closes its action",
+      "passed": true
+    },
+    {
+      "name": "qualification undefined closes its action",
+      "passed": true
+    },
+    {
+      "name": "zero residual budget prevents active choice without changing c0",
+      "passed": true
+    },
+    {
+      "name": "in-domain positive residual budget selects preferred action",
+      "passed": true
+    },
+    {
+      "name": "context mismatch temporally blocks effective initial mask",
+      "passed": true
+    },
+    {
+      "name": "all 72 shadow decisions retained with explicit policy",
+      "passed": true
+    },
+    {
+      "name": "frozen physical choices equal same-input initial-mask shadow",
+      "passed": true
+    },
+    {
+      "name": "fixed keep is not attributed to historical mask",
+      "passed": true
+    },
+    {
+      "name": "later e=20 explains preservation in both masks",
+      "passed": true
+    },
+    {
+      "name": "two challenge monitor numerical chains observed",
+      "passed": true
+    },
+    {
+      "name": "undefined trigger is not mislabelled as numerical",
+      "passed": true
+    },
+    {
+      "name": "planned opportunities are distinct from applied delays",
+      "passed": true
+    },
+    {
+      "name": "mask effect is visible on the same factual input after revocation",
+      "passed": true
+    },
+    {
+      "name": "last-step revocation has no fabricated followup chain",
+      "passed": true
+    },
+    {
+      "name": "compound process lifecycle valid",
+      "passed": true
+    },
+    {
+      "name": "same numerical PID with distinct start ticks is allowed",
+      "passed": true
+    },
+    {
+      "name": "same compound identity across stages rejected",
+      "passed": true
+    },
+    {
+      "name": "process replacement inside stage rejected",
+      "passed": true
+    },
+    {
+      "name": "end identity before final observation rejected",
+      "passed": true
+    },
+    {
+      "name": "unclosed process lifecycle rejected",
+      "passed": true
+    },
+    {
+      "name": "recorded terminal calibration permits assigned second cycle",
+      "passed": true
+    },
+    {
+      "name": "complete first evaluation permits assigned second cycle",
+      "passed": true
+    },
+    {
+      "name": "unfrozen terminal receipt cannot start cycle2",
+      "passed": true
+    },
+    {
+      "name": "unfinished eligible first cycle cannot be bypassed",
+      "passed": true
+    },
+    {
+      "name": "cycle2 cannot predate terminal receipt",
+      "passed": true
+    },
+    {
+      "name": "eligible complete calibration before freeze is explicit pending state",
+      "passed": true
+    },
+    {
+      "name": "eligible receipt and U yield forecast-frozen state",
+      "passed": true
+    },
+    {
+      "name": "receipt before complete calibration rejected independently",
+      "passed": true
+    },
+    {
+      "name": "complete qualification before freeze is explicit pending state",
+      "passed": true
+    },
+    {
+      "name": "frozen separate qualification is explicit state",
+      "passed": true
+    },
+    {
+      "name": "complete evaluation branch contains all three stage reports",
+      "passed": true
+    },
+    {
+      "name": "valid terminal calibration before receipt remains explicit negative outcome",
+      "passed": true
+    },
+    {
+      "name": "full audit accepts terminal cycle1 then cycle2 without prior evaluation",
+      "passed": true
+    },
+    {
+      "name": "all-stage audit distinguishes completed raw windows from unstarted stages",
+      "passed": true
+    },
+    {
+      "name": "two terminal calibrated cycles are fully accounted without fake downstream windows",
+      "passed": true
+    },
+    {
+      "name": "inconsistent terminal receipt rejected before final acceptance",
+      "passed": true
+    },
+    {
+      "name": "terminal receipt cannot coexist with invented forecast",
+      "passed": true
+    }
+  ]
+}

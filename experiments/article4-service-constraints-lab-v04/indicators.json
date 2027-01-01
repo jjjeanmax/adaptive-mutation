@@ -1,0 +1,1767 @@
+{
+ "about": "Числа статьи 4, у которых есть открытый источник. Значение записано как в статье, с точкой вместо запятой. Ключ: набор, затем путь в прочитанных программой файлах.",
+ "edition": "полная редакция 0.25",
+ "intro": [
+  "Файл порождён командой `python3 check_article4.py indicators --write` по списку `indicators.json`. Руками его не правят. Номера таблиц и разделов даны по полной редакции 0.25. Сама рукопись в репозитории не лежит.",
+  "",
+  "Политики названы так, как в открытых таблицах опыта. Что значит каждое имя, сказано в `admit107/RESULTS107.md` и в `README.md`. Части опыта: T1 условия калибровки, T2 штатное восстановление вдвое дольше, T3 в 0,4 раза.",
+  "",
+  "Открытые таблицы и статья округлены независимо. Поэтому 90 из 288 в одном месте напечатано как 0,312, в другом как 0,313. Такие числа считаются равными. Длинный ключ показан не целиком, полный стоит в `indicators.json`."
+ ],
+ "groups": [
+  {
+   "title": "Основной опыт: состав, сроки и исходы политик",
+   "source": "1008 проверочных и 288 калибровочных блоков опыта admit107; журналы не выложены",
+   "program": "`score107.py`, второй пересчёт `recount107.py`; обе закрыты, их суммы в `admit107/FREEZE107.md`",
+   "result": "`admit107/RESULTS107.md`, разделы 1–3, и `admit107/TABLES107.md`, раздел 3; доли посчитаны из напечатанного счёта",
+   "rows": [
+    {
+     "name": "Блоков в расчёте; всего; исключено",
+     "where": "разд. 6.1",
+     "values": [
+      ["admit/data/Блоков проверочной части/0", "1008"],
+      ["admit/data/Блоков проверочной части/1", "1008"],
+      ["admit/data/Блоков проверочной части/2", "0"]
+     ]
+    },
+    {
+     "name": "Попыток; повторено",
+     "where": "разд. 6.1",
+     "values": [
+      ["admit/data/Попыток вместе с повторами/0", "15122"],
+      ["admit/data/Причины повторов/0", "2"]
+     ]
+    },
+    {
+     "name": "Решения, полученные заново по записям",
+     "where": "разд. 6.1",
+     "values": [
+      ["admit/data/Решения, вычисленные заново по записям, совпали с записанными/0", "15120"],
+      ["admit/data/Решения, вычисленные заново по записям, совпали с записанными/1", "15120"]
+     ]
+    },
+    {
+     "name": "Пар с одинаковым действием; разный исход по цели; разное число поздних записей",
+     "where": "разд. 6.1",
+     "values": [
+      ["admit/data/Одинаковое действие двух политик в одном блоке, разный исход по цели/1", "7056"],
+      ["admit/data/Одинаковое действие двух политик в одном блоке, разный исход по цели/0", "0"],
+      ["admit/data/То же, разное число поздних записей/0", "32"]
+     ]
+    },
+    {
+     "name": "Предсказан исход по цели; предсказано нарушение",
+     "where": "разд. 6.7",
+     "values": [
+      ["admit/data/Достижение цели к сроку совпало с предсказанием/0", "15112"],
+      ["admit/data/Нарушение бюджета совпало с предсказанием/0", "15079"]
+     ]
+    },
+    {
+     "name": "Прогноз не ниже исхода сразу для всех наборов, блоков: T1; T2",
+     "where": "разд. 6.2, аннотация",
+     "values": [
+      ["admit/summary/T1/covered", "266"],
+      ["admit/summary/T2/covered", "124"]
+     ]
+    },
+    {
+     "name": "То же в T3: блоков; из скольких",
+     "where": "разд. 6.2",
+     "values": [
+      ["admit/summary/T3/covered", "432"],
+      ["admit/summary/T3/blocks", "432"]
+     ]
+    },
+    {
+     "name": "Нарушений за весь ряд: `steer`; `bound`; `mean`",
+     "where": "разд. 6.6",
+     "values": [
+      ["admit/whole_steer/broken_n", "85"],
+      ["admit/whole_bound/broken_n", "28"],
+      ["admit/whole_mean/broken_n", "106"]
+     ]
+    },
+    {
+     "name": "`none`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/none/goal_n", "210"],
+      ["admit/parts/T1/none/later_n", "78"],
+      ["admit/parts/T1/none/never_n", "0"],
+      ["admit/parts/T2/none/goal_n", "217"],
+      ["admit/parts/T2/none/later_n", "71"],
+      ["admit/parts/T2/none/never_n", "0"],
+      ["admit/parts/T3/none/goal_n", "321"],
+      ["admit/parts/T3/none/later_n", "111"],
+      ["admit/parts/T3/none/never_n", "0"]
+     ]
+    },
+    {
+     "name": "`always`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/always/goal_n", "50"],
+      ["admit/parts/T1/always/later_n", "173"],
+      ["admit/parts/T1/always/never_n", "65"],
+      ["admit/parts/T2/always/goal_n", "61"],
+      ["admit/parts/T2/always/later_n", "171"],
+      ["admit/parts/T2/always/never_n", "56"],
+      ["admit/parts/T3/always/goal_n", "71"],
+      ["admit/parts/T3/always/later_n", "276"],
+      ["admit/parts/T3/always/never_n", "85"]
+     ]
+    },
+    {
+     "name": "`untouched`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/untouched/goal_n", "169"],
+      ["admit/parts/T1/untouched/later_n", "110"],
+      ["admit/parts/T1/untouched/never_n", "9"],
+      ["admit/parts/T2/untouched/goal_n", "169"],
+      ["admit/parts/T2/untouched/later_n", "104"],
+      ["admit/parts/T2/untouched/never_n", "15"],
+      ["admit/parts/T3/untouched/goal_n", "246"],
+      ["admit/parts/T3/untouched/later_n", "170"],
+      ["admit/parts/T3/untouched/never_n", "16"]
+     ]
+    },
+    {
+     "name": "`mean`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/mean/goal_n", "100"],
+      ["admit/parts/T1/mean/later_n", "150"],
+      ["admit/parts/T1/mean/never_n", "38"],
+      ["admit/parts/T2/mean/goal_n", "106"],
+      ["admit/parts/T2/mean/later_n", "145"],
+      ["admit/parts/T2/mean/never_n", "37"],
+      ["admit/parts/T3/mean/goal_n", "148"],
+      ["admit/parts/T3/mean/later_n", "231"],
+      ["admit/parts/T3/mean/never_n", "53"]
+     ]
+    },
+    {
+     "name": "`bound`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/bound/goal_n", "131"],
+      ["admit/parts/T1/bound/later_n", "133"],
+      ["admit/parts/T1/bound/never_n", "24"],
+      ["admit/parts/T2/bound/goal_n", "130"],
+      ["admit/parts/T2/bound/later_n", "133"],
+      ["admit/parts/T2/bound/never_n", "25"],
+      ["admit/parts/T3/bound/goal_n", "191"],
+      ["admit/parts/T3/bound/later_n", "205"],
+      ["admit/parts/T3/bound/never_n", "36"]
+     ]
+    },
+    {
+     "name": "`fresh`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/fresh/goal_n", "130"],
+      ["admit/parts/T1/fresh/later_n", "134"],
+      ["admit/parts/T1/fresh/never_n", "24"],
+      ["admit/parts/T2/fresh/goal_n", "150"],
+      ["admit/parts/T2/fresh/later_n", "121"],
+      ["admit/parts/T2/fresh/never_n", "17"],
+      ["admit/parts/T3/fresh/goal_n", "127"],
+      ["admit/parts/T3/fresh/later_n", "241"],
+      ["admit/parts/T3/fresh/never_n", "64"]
+     ]
+    },
+    {
+     "name": "`running`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/running/goal_n", "100"],
+      ["admit/parts/T1/running/later_n", "150"],
+      ["admit/parts/T1/running/never_n", "38"],
+      ["admit/parts/T2/running/goal_n", "129"],
+      ["admit/parts/T2/running/later_n", "134"],
+      ["admit/parts/T2/running/never_n", "25"],
+      ["admit/parts/T3/running/goal_n", "118"],
+      ["admit/parts/T3/running/later_n", "245"],
+      ["admit/parts/T3/running/never_n", "69"]
+     ]
+    },
+    {
+     "name": "`steer`: цель к сроку, позже, не достигнута, по три числа для T1, T2, T3",
+     "where": "табл. 14",
+     "values": [
+      ["admit/parts/T1/steer/goal_n", "90"],
+      ["admit/parts/T1/steer/later_n", "154"],
+      ["admit/parts/T1/steer/never_n", "44"],
+      ["admit/parts/T2/steer/goal_n", "132"],
+      ["admit/parts/T2/steer/later_n", "132"],
+      ["admit/parts/T2/steer/never_n", "24"],
+      ["admit/parts/T3/steer/goal_n", "100"],
+      ["admit/parts/T3/steer/later_n", "256"],
+      ["admit/parts/T3/steer/never_n", "76"]
+     ]
+    },
+    {
+     "name": "T1, `none`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/none/goal", "0.729"],
+      ["admit/parts/T1/none/broken", "0.000"],
+      ["admit/parts/T1/none/broken_low", "0.000"],
+      ["admit/parts/T1/none/broken_high", "0.013"],
+      ["admit/parts/T1/none/late", "0.00"],
+      ["admit/parts/T1/none/kept", "1.000"]
+     ]
+    },
+    {
+     "name": "T1, `always`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/always/goal", "0.174"],
+      ["admit/parts/T1/always/broken", "0.399"],
+      ["admit/parts/T1/always/broken_low", "0.342"],
+      ["admit/parts/T1/always/broken_high", "0.458"],
+      ["admit/parts/T1/always/late", "5.33"],
+      ["admit/parts/T1/always/kept", "0.000"]
+     ]
+    },
+    {
+     "name": "T1, `untouched`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/untouched/goal", "0.587"],
+      ["admit/parts/T1/untouched/broken", "0.000"],
+      ["admit/parts/T1/untouched/broken_low", "0.000"],
+      ["admit/parts/T1/untouched/broken_high", "0.013"],
+      ["admit/parts/T1/untouched/late", "0.00"],
+      ["admit/parts/T1/untouched/kept", "0.524"]
+     ]
+    },
+    {
+     "name": "T1, `mean`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/mean/goal", "0.347"],
+      ["admit/parts/T1/mean/broken", "0.045"],
+      ["admit/parts/T1/mean/broken_low", "0.024"],
+      ["admit/parts/T1/mean/broken_high", "0.076"],
+      ["admit/parts/T1/mean/late", "3.10"],
+      ["admit/parts/T1/mean/touched", "0.594"],
+      ["admit/parts/T1/mean/kept", "0.191"]
+     ]
+    },
+    {
+     "name": "T1, `bound`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/bound/goal", "0.455"],
+      ["admit/parts/T1/bound/broken", "0.007"],
+      ["admit/parts/T1/bound/broken_low", "0.001"],
+      ["admit/parts/T1/bound/broken_high", "0.025"],
+      ["admit/parts/T1/bound/late", "1.52"],
+      ["admit/parts/T1/bound/touched", "0.375"],
+      ["admit/parts/T1/bound/kept", "0.299"]
+     ]
+    },
+    {
+     "name": "T1, `fresh`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/fresh/goal", "0.451"],
+      ["admit/parts/T1/fresh/broken", "0.010"],
+      ["admit/parts/T1/fresh/broken_low", "0.002"],
+      ["admit/parts/T1/fresh/broken_high", "0.030"],
+      ["admit/parts/T1/fresh/late", "1.60"],
+      ["admit/parts/T1/fresh/touched", "0.344"],
+      ["admit/parts/T1/fresh/kept", "0.319"]
+     ]
+    },
+    {
+     "name": "T1, `running`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/running/goal", "0.347"],
+      ["admit/parts/T1/running/broken", "0.045"],
+      ["admit/parts/T1/running/broken_low", "0.024"],
+      ["admit/parts/T1/running/broken_high", "0.076"],
+      ["admit/parts/T1/running/late", "3.10"],
+      ["admit/parts/T1/running/touched", "0.594"],
+      ["admit/parts/T1/running/kept", "0.191"]
+     ]
+    },
+    {
+     "name": "T1, `steer`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/steer/goal", "0.313"],
+      ["admit/parts/T1/steer/broken", "0.097"],
+      ["admit/parts/T1/steer/broken_low", "0.066"],
+      ["admit/parts/T1/steer/broken_high", "0.137"],
+      ["admit/parts/T1/steer/late", "3.39"],
+      ["admit/parts/T1/steer/touched", "0.642"],
+      ["admit/parts/T1/steer/kept", "0.174"]
+     ]
+    },
+    {
+     "name": "T1, `each`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/each/goal", "0.406"],
+      ["admit/parts/T1/each/broken", "0.014"],
+      ["admit/parts/T1/each/late", "2.11"],
+      ["admit/parts/T1/each/touched", "0.431"]
+     ]
+    },
+    {
+     "name": "T1, `recent`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/recent/goal", "0.444"],
+      ["admit/parts/T1/recent/broken", "0.010"],
+      ["admit/parts/T1/recent/late", "1.71"],
+      ["admit/parts/T1/recent/touched", "0.365"]
+     ]
+    },
+    {
+     "name": "T1, `online`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/online/goal", "0.444"],
+      ["admit/parts/T1/online/broken", "0.028"],
+      ["admit/parts/T1/online/late", "1.83"],
+      ["admit/parts/T1/online/touched", "0.396"]
+     ]
+    },
+    {
+     "name": "T1, `middle`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 6",
+     "values": [
+      ["admit/parts/T1/middle/goal", "0.337"],
+      ["admit/parts/T1/middle/broken", "0.056"],
+      ["admit/parts/T1/middle/late", "3.18"],
+      ["admit/parts/T1/middle/touched", "0.608"]
+     ]
+    },
+    {
+     "name": "T2, `none`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/none/goal", "0.753"],
+      ["admit/parts/T2/none/broken", "0.000"],
+      ["admit/parts/T2/none/broken_low", "0.000"],
+      ["admit/parts/T2/none/broken_high", "0.013"],
+      ["admit/parts/T2/none/late", "0.00"],
+      ["admit/parts/T2/none/kept", "1.000"]
+     ]
+    },
+    {
+     "name": "T2, `always`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/always/goal", "0.212"],
+      ["admit/parts/T2/always/broken", "0.736"],
+      ["admit/parts/T2/always/broken_low", "0.681"],
+      ["admit/parts/T2/always/broken_high", "0.786"],
+      ["admit/parts/T2/always/late", "13.20"],
+      ["admit/parts/T2/always/kept", "0.000"]
+     ]
+    },
+    {
+     "name": "T2, `untouched`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/untouched/goal", "0.587"],
+      ["admit/parts/T2/untouched/broken", "0.000"],
+      ["admit/parts/T2/untouched/broken_low", "0.000"],
+      ["admit/parts/T2/untouched/broken_high", "0.013"],
+      ["admit/parts/T2/untouched/late", "0.00"],
+      ["admit/parts/T2/untouched/kept", "0.469"]
+     ]
+    },
+    {
+     "name": "T2, `mean`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/mean/goal", "0.368"],
+      ["admit/parts/T2/mean/broken", "0.319"],
+      ["admit/parts/T2/mean/broken_low", "0.266"],
+      ["admit/parts/T2/mean/broken_high", "0.377"],
+      ["admit/parts/T2/mean/late", "7.06"],
+      ["admit/parts/T2/mean/touched", "0.552"],
+      ["admit/parts/T2/mean/kept", "0.174"]
+     ]
+    },
+    {
+     "name": "T2, `bound`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/bound/goal", "0.451"],
+      ["admit/parts/T2/bound/broken", "0.090"],
+      ["admit/parts/T2/bound/broken_low", "0.060"],
+      ["admit/parts/T2/bound/broken_high", "0.129"],
+      ["admit/parts/T2/bound/late", "3.58"],
+      ["admit/parts/T2/bound/touched", "0.351"],
+      ["admit/parts/T2/bound/kept", "0.274"]
+     ]
+    },
+    {
+     "name": "T2, `fresh`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/fresh/goal", "0.521"],
+      ["admit/parts/T2/fresh/broken", "0.035"],
+      ["admit/parts/T2/fresh/broken_low", "0.017"],
+      ["admit/parts/T2/fresh/broken_high", "0.063"],
+      ["admit/parts/T2/fresh/late", "1.56"],
+      ["admit/parts/T2/fresh/touched", "0.160"],
+      ["admit/parts/T2/fresh/kept", "0.372"]
+     ]
+    },
+    {
+     "name": "T2, `running`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/running/goal", "0.448"],
+      ["admit/parts/T2/running/broken", "0.108"],
+      ["admit/parts/T2/running/broken_low", "0.074"],
+      ["admit/parts/T2/running/broken_high", "0.149"],
+      ["admit/parts/T2/running/late", "3.65"],
+      ["admit/parts/T2/running/touched", "0.340"],
+      ["admit/parts/T2/running/kept", "0.285"]
+     ]
+    },
+    {
+     "name": "T2, `steer`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/steer/goal", "0.458"],
+      ["admit/parts/T2/steer/broken", "0.104"],
+      ["admit/parts/T2/steer/broken_low", "0.071"],
+      ["admit/parts/T2/steer/broken_high", "0.145"],
+      ["admit/parts/T2/steer/late", "3.40"],
+      ["admit/parts/T2/steer/touched", "0.319"],
+      ["admit/parts/T2/steer/kept", "0.306"]
+     ]
+    },
+    {
+     "name": "T2, `each`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/each/goal", "0.420"],
+      ["admit/parts/T2/each/broken", "0.153"],
+      ["admit/parts/T2/each/late", "4.94"],
+      ["admit/parts/T2/each/touched", "0.417"]
+     ]
+    },
+    {
+     "name": "T2, `recent`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/recent/goal", "0.528"],
+      ["admit/parts/T2/recent/broken", "0.024"],
+      ["admit/parts/T2/recent/late", "1.22"],
+      ["admit/parts/T2/recent/touched", "0.125"]
+     ]
+    },
+    {
+     "name": "T2, `online`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/online/goal", "0.524"],
+      ["admit/parts/T2/online/broken", "0.045"],
+      ["admit/parts/T2/online/late", "1.60"],
+      ["admit/parts/T2/online/touched", "0.156"]
+     ]
+    },
+    {
+     "name": "T2, `middle`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 10",
+     "values": [
+      ["admit/parts/T2/middle/goal", "0.438"],
+      ["admit/parts/T2/middle/broken", "0.132"],
+      ["admit/parts/T2/middle/late", "4.21"],
+      ["admit/parts/T2/middle/touched", "0.382"]
+     ]
+    },
+    {
+     "name": "T3, `none`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/none/goal", "0.743"],
+      ["admit/parts/T3/none/broken", "0.000"],
+      ["admit/parts/T3/none/broken_low", "0.000"],
+      ["admit/parts/T3/none/broken_high", "0.009"],
+      ["admit/parts/T3/none/late", "0.00"],
+      ["admit/parts/T3/none/kept", "1.000"]
+     ]
+    },
+    {
+     "name": "T3, `always`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/always/goal", "0.164"],
+      ["admit/parts/T3/always/broken", "0.106"],
+      ["admit/parts/T3/always/broken_low", "0.079"],
+      ["admit/parts/T3/always/broken_high", "0.139"],
+      ["admit/parts/T3/always/late", "0.87"],
+      ["admit/parts/T3/always/kept", "0.000"]
+     ]
+    },
+    {
+     "name": "T3, `untouched`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/untouched/goal", "0.569"],
+      ["admit/parts/T3/untouched/broken", "0.000"],
+      ["admit/parts/T3/untouched/broken_low", "0.000"],
+      ["admit/parts/T3/untouched/broken_high", "0.009"],
+      ["admit/parts/T3/untouched/late", "0.00"],
+      ["admit/parts/T3/untouched/kept", "0.493"]
+     ]
+    },
+    {
+     "name": "T3, `mean`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/mean/goal", "0.343"],
+      ["admit/parts/T3/mean/broken", "0.002"],
+      ["admit/parts/T3/mean/broken_low", "0.000"],
+      ["admit/parts/T3/mean/broken_high", "0.013"],
+      ["admit/parts/T3/mean/late", "0.45"],
+      ["admit/parts/T3/mean/touched", "0.590"],
+      ["admit/parts/T3/mean/kept", "0.204"]
+     ]
+    },
+    {
+     "name": "T3, `bound`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/bound/goal", "0.442"],
+      ["admit/parts/T3/bound/broken", "0.000"],
+      ["admit/parts/T3/bound/broken_low", "0.000"],
+      ["admit/parts/T3/bound/broken_high", "0.009"],
+      ["admit/parts/T3/bound/late", "0.18"],
+      ["admit/parts/T3/bound/touched", "0.329"],
+      ["admit/parts/T3/bound/kept", "0.313"]
+     ]
+    },
+    {
+     "name": "T3, `fresh`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/fresh/goal", "0.294"],
+      ["admit/parts/T3/fresh/broken", "0.014"],
+      ["admit/parts/T3/fresh/broken_low", "0.005"],
+      ["admit/parts/T3/fresh/broken_high", "0.030"],
+      ["admit/parts/T3/fresh/late", "0.61"],
+      ["admit/parts/T3/fresh/touched", "0.697"],
+      ["admit/parts/T3/fresh/kept", "0.160"]
+     ]
+    },
+    {
+     "name": "T3, `running`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/running/goal", "0.273"],
+      ["admit/parts/T3/running/broken", "0.023"],
+      ["admit/parts/T3/running/broken_low", "0.011"],
+      ["admit/parts/T3/running/broken_high", "0.042"],
+      ["admit/parts/T3/running/late", "0.67"],
+      ["admit/parts/T3/running/touched", "0.743"],
+      ["admit/parts/T3/running/kept", "0.144"]
+     ]
+    },
+    {
+     "name": "T3, `steer`: доля целей, доля нарушений, её интервал, поздних записей на блок, доля блоков с задетыми сеансами, доля отказов от изменения",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/steer/goal", "0.231"],
+      ["admit/parts/T3/steer/broken", "0.063"],
+      ["admit/parts/T3/steer/broken_low", "0.042"],
+      ["admit/parts/T3/steer/broken_high", "0.090"],
+      ["admit/parts/T3/steer/late", "0.75"],
+      ["admit/parts/T3/steer/touched", "0.836"],
+      ["admit/parts/T3/steer/kept", "0.083"]
+     ]
+    },
+    {
+     "name": "T3, `each`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/each/goal", "0.414"],
+      ["admit/parts/T3/each/broken", "0.000"],
+      ["admit/parts/T3/each/late", "0.29"],
+      ["admit/parts/T3/each/touched", "0.414"]
+     ]
+    },
+    {
+     "name": "T3, `recent`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/recent/goal", "0.569"],
+      ["admit/parts/T3/recent/broken", "0.000"],
+      ["admit/parts/T3/recent/late", "0.00"],
+      ["admit/parts/T3/recent/touched", "0.000"]
+     ]
+    },
+    {
+     "name": "T3, `online`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/online/goal", "0.356"],
+      ["admit/parts/T3/online/broken", "0.012"],
+      ["admit/parts/T3/online/late", "0.44"],
+      ["admit/parts/T3/online/touched", "0.528"]
+     ]
+    },
+    {
+     "name": "T3, `middle`: доля целей, доля нарушений, поздних записей на блок, доля блоков с задетыми сеансами",
+     "where": "табл. 11",
+     "values": [
+      ["admit/parts/T3/middle/goal", "0.222"],
+      ["admit/parts/T3/middle/broken", "0.067"],
+      ["admit/parts/T3/middle/late", "0.76"],
+      ["admit/parts/T3/middle/touched", "0.859"]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Основной опыт: сравнения политик",
+   "source": "1008 проверочных и 288 калибровочных блоков опыта admit107; журналы не выложены",
+   "program": "`score107.py`, второй пересчёт `recount107.py`; обе закрыты, их суммы в `admit107/FREEZE107.md`",
+   "result": "`admit107/RESULTS107.md`, раздел 2, и `admit107/TABLES107.md`, раздел 4",
+   "rows": [
+    {
+     "name": "T1, `bound` против `none`, цель: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T1.bound.none/different", "202"],
+      ["admit/main_T1.bound.none/less", "79"],
+      ["admit/main_T1.bound.none/more", "0"],
+      ["admit/main_T1.bound.none/difference", "-0.274"],
+      ["admit/main_T1.bound.none/low", "-0.326"],
+      ["admit/main_T1.bound.none/high", "-0.222"],
+      ["admit/main_T1.bound.none/other", "0.007"]
+     ]
+    },
+    {
+     "name": "T1, `bound` против `always`, нарушение: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T1.bound.always/different", "219"],
+      ["admit/main_T1.bound.always/less", "113"],
+      ["admit/main_T1.bound.always/more", "0"],
+      ["admit/main_T1.bound.always/difference", "-0.392"],
+      ["admit/main_T1.bound.always/low", "-0.448"],
+      ["admit/main_T1.bound.always/high", "-0.337"],
+      ["admit/main_T1.bound.always/other", "0.281"]
+     ]
+    },
+    {
+     "name": "T1, `bound` против `untouched`, цель: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T1.bound.untouched/different", "108"],
+      ["admit/main_T1.bound.untouched/less", "38"],
+      ["admit/main_T1.bound.untouched/more", "0"],
+      ["admit/main_T1.bound.untouched/difference", "-0.132"],
+      ["admit/main_T1.bound.untouched/low", "-0.174"],
+      ["admit/main_T1.bound.untouched/high", "-0.094"],
+      ["admit/main_T1.bound.untouched/other", "0.007"]
+     ]
+    },
+    {
+     "name": "T1, `steer` против `bound`, цель: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T1.steer.bound/different", "125"],
+      ["admit/main_T1.steer.bound/less", "41"],
+      ["admit/main_T1.steer.bound/more", "0"],
+      ["admit/main_T1.steer.bound/difference", "-0.142"],
+      ["admit/main_T1.steer.bound/low", "-0.184"],
+      ["admit/main_T1.steer.bound/high", "-0.104"],
+      ["admit/main_T1.steer.bound/other", "0.090"]
+     ]
+    },
+    {
+     "name": "T2, `steer` против `mean`, нарушение: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T2.steer.mean/different", "93"],
+      ["admit/main_T2.steer.mean/less", "62"],
+      ["admit/main_T2.steer.mean/more", "0"],
+      ["admit/main_T2.steer.mean/difference", "-0.215"],
+      ["admit/main_T2.steer.mean/low", "-0.264"],
+      ["admit/main_T2.steer.mean/high", "-0.170"],
+      ["admit/main_T2.steer.mean/other", "0.090"]
+     ]
+    },
+    {
+     "name": "T3, `steer` против `bound`, цель: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T3.steer.bound/different", "259"],
+      ["admit/main_T3.steer.bound/less", "91"],
+      ["admit/main_T3.steer.bound/more", "0"],
+      ["admit/main_T3.steer.bound/difference", "-0.211"],
+      ["admit/main_T3.steer.bound/low", "-0.250"],
+      ["admit/main_T3.steer.bound/high", "-0.174"],
+      ["admit/main_T3.steer.bound/other", "0.063"]
+     ]
+    },
+    {
+     "name": "T3, `steer` против `fresh`, цель: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T3.steer.fresh/different", "76"],
+      ["admit/main_T3.steer.fresh/less", "27"],
+      ["admit/main_T3.steer.fresh/more", "0"],
+      ["admit/main_T3.steer.fresh/difference", "-0.063"],
+      ["admit/main_T3.steer.fresh/low", "-0.086"],
+      ["admit/main_T3.steer.fresh/high", "-0.042"],
+      ["admit/main_T3.steer.fresh/other", "0.049"]
+     ]
+    },
+    {
+     "name": "T3, `steer` против `running`, цель: блоков с разным действием; только у второй; только у первой; разность; её интервал; разность другого исхода",
+     "where": "табл. 7",
+     "values": [
+      ["admit/main_T3.steer.running/different", "43"],
+      ["admit/main_T3.steer.running/less", "18"],
+      ["admit/main_T3.steer.running/more", "0"],
+      ["admit/main_T3.steer.running/difference", "-0.042"],
+      ["admit/main_T3.steer.running/low", "-0.063"],
+      ["admit/main_T3.steer.running/high", "-0.023"],
+      ["admit/main_T3.steer.running/other", "0.039"]
+     ]
+    },
+    {
+     "name": "T1, `bound` против `each`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T1.bound.each/goal", "0.049"],
+      ["admit/pairs/T1.bound.each/goal_low", "0.024"],
+      ["admit/pairs/T1.bound.each/goal_high", "0.073"],
+      ["admit/pairs/T1.bound.each/broken", "-0.007"],
+      ["admit/pairs/T1.bound.each/broken_low", "-0.017"],
+      ["admit/pairs/T1.bound.each/broken_high", "0.000"],
+      ["admit/pairs/T1.bound.each/late", "-0.59"]
+     ]
+    },
+    {
+     "name": "T1, `bound` против `mean`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T1.bound.mean/goal", "0.108"],
+      ["admit/pairs/T1.bound.mean/goal_low", "0.073"],
+      ["admit/pairs/T1.bound.mean/goal_high", "0.146"],
+      ["admit/pairs/T1.bound.mean/broken", "-0.038"],
+      ["admit/pairs/T1.bound.mean/broken_low", "-0.063"],
+      ["admit/pairs/T1.bound.mean/broken_high", "-0.017"],
+      ["admit/pairs/T1.bound.mean/late", "-1.58"]
+     ]
+    },
+    {
+     "name": "T1, `steer` против `mean`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T1.steer.mean/goal", "-0.035"],
+      ["admit/pairs/T1.steer.mean/goal_low", "-0.056"],
+      ["admit/pairs/T1.steer.mean/goal_high", "-0.014"],
+      ["admit/pairs/T1.steer.mean/broken", "0.052"],
+      ["admit/pairs/T1.steer.mean/broken_low", "0.028"],
+      ["admit/pairs/T1.steer.mean/broken_high", "0.080"],
+      ["admit/pairs/T1.steer.mean/late", "0.28"]
+     ]
+    },
+    {
+     "name": "T1, `steer` против `running`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T1.steer.running/goal", "-0.035"],
+      ["admit/pairs/T1.steer.running/goal_low", "-0.056"],
+      ["admit/pairs/T1.steer.running/goal_high", "-0.014"],
+      ["admit/pairs/T1.steer.running/broken", "0.052"],
+      ["admit/pairs/T1.steer.running/broken_low", "0.028"],
+      ["admit/pairs/T1.steer.running/broken_high", "0.080"],
+      ["admit/pairs/T1.steer.running/late", "0.29"]
+     ]
+    },
+    {
+     "name": "T1, `fresh` против `bound`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T1.fresh.bound/goal", "-0.003"],
+      ["admit/pairs/T1.fresh.bound/goal_low", "-0.031"],
+      ["admit/pairs/T1.fresh.bound/goal_high", "0.021"],
+      ["admit/pairs/T1.fresh.bound/broken", "0.003"],
+      ["admit/pairs/T1.fresh.bound/broken_low", "0.000"],
+      ["admit/pairs/T1.fresh.bound/broken_high", "0.010"],
+      ["admit/pairs/T1.fresh.bound/late", "0.08"]
+     ]
+    },
+    {
+     "name": "T2, `steer` против `bound`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T2.steer.bound/goal", "0.007"],
+      ["admit/pairs/T2.steer.bound/goal_low", "-0.014"],
+      ["admit/pairs/T2.steer.bound/goal_high", "0.028"],
+      ["admit/pairs/T2.steer.bound/broken", "0.014"],
+      ["admit/pairs/T2.steer.bound/broken_low", "-0.007"],
+      ["admit/pairs/T2.steer.bound/broken_high", "0.035"],
+      ["admit/pairs/T2.steer.bound/late", "-0.18"]
+     ]
+    },
+    {
+     "name": "T2, `steer` против `fresh`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T2.steer.fresh/goal", "-0.063"],
+      ["admit/pairs/T2.steer.fresh/goal_low", "-0.090"],
+      ["admit/pairs/T2.steer.fresh/goal_high", "-0.035"],
+      ["admit/pairs/T2.steer.fresh/broken", "0.069"],
+      ["admit/pairs/T2.steer.fresh/broken_low", "0.042"],
+      ["admit/pairs/T2.steer.fresh/broken_high", "0.101"],
+      ["admit/pairs/T2.steer.fresh/late", "1.84"]
+     ]
+    },
+    {
+     "name": "T2, `steer` против `running`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T2.steer.running/goal", "0.010"],
+      ["admit/pairs/T2.steer.running/goal_low", "0.000"],
+      ["admit/pairs/T2.steer.running/goal_high", "0.024"],
+      ["admit/pairs/T2.steer.running/broken", "-0.003"],
+      ["admit/pairs/T2.steer.running/broken_low", "-0.010"],
+      ["admit/pairs/T2.steer.running/broken_high", "0.000"],
+      ["admit/pairs/T2.steer.running/late", "-0.25"]
+     ]
+    },
+    {
+     "name": "T2, `fresh` против `bound`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T2.fresh.bound/goal", "0.069"],
+      ["admit/pairs/T2.fresh.bound/goal_low", "0.042"],
+      ["admit/pairs/T2.fresh.bound/goal_high", "0.101"],
+      ["admit/pairs/T2.fresh.bound/broken", "-0.056"],
+      ["admit/pairs/T2.fresh.bound/broken_low", "-0.083"],
+      ["admit/pairs/T2.fresh.bound/broken_high", "-0.028"],
+      ["admit/pairs/T2.fresh.bound/late", "-2.02"]
+     ]
+    },
+    {
+     "name": "T3, `steer` против `mean`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T3.steer.mean/goal", "-0.111"],
+      ["admit/pairs/T3.steer.mean/goal_low", "-0.144"],
+      ["admit/pairs/T3.steer.mean/goal_high", "-0.079"],
+      ["admit/pairs/T3.steer.mean/broken", "0.060"],
+      ["admit/pairs/T3.steer.mean/broken_low", "0.039"],
+      ["admit/pairs/T3.steer.mean/broken_high", "0.083"],
+      ["admit/pairs/T3.steer.mean/late", "0.29"]
+     ]
+    },
+    {
+     "name": "T3, `steer` против `always`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T3.steer.always/goal", "0.067"],
+      ["admit/pairs/T3.steer.always/goal_low", "0.044"],
+      ["admit/pairs/T3.steer.always/goal_high", "0.093"],
+      ["admit/pairs/T3.steer.always/broken", "-0.044"],
+      ["admit/pairs/T3.steer.always/broken_low", "-0.065"],
+      ["admit/pairs/T3.steer.always/broken_high", "-0.025"],
+      ["admit/pairs/T3.steer.always/late", "-0.13"]
+     ]
+    },
+    {
+     "name": "T3, `steer` против `online`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T3.steer.online/goal", "-0.125"],
+      ["admit/pairs/T3.steer.online/goal_low", "-0.157"],
+      ["admit/pairs/T3.steer.online/goal_high", "-0.093"],
+      ["admit/pairs/T3.steer.online/broken", "0.051"],
+      ["admit/pairs/T3.steer.online/broken_low", "0.028"],
+      ["admit/pairs/T3.steer.online/broken_high", "0.076"],
+      ["admit/pairs/T3.steer.online/late", "0.31"]
+     ]
+    },
+    {
+     "name": "T1, `steer` против `middle`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T1.steer.middle/goal", "-0.024"],
+      ["admit/pairs/T1.steer.middle/goal_low", "-0.042"],
+      ["admit/pairs/T1.steer.middle/goal_high", "-0.007"],
+      ["admit/pairs/T1.steer.middle/broken", "0.042"],
+      ["admit/pairs/T1.steer.middle/broken_low", "0.021"],
+      ["admit/pairs/T1.steer.middle/broken_high", "0.066"],
+      ["admit/pairs/T1.steer.middle/late", "0.20"]
+     ]
+    },
+    {
+     "name": "T2, `steer` против `middle`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T2.steer.middle/goal", "0.021"],
+      ["admit/pairs/T2.steer.middle/goal_low", "0.007"],
+      ["admit/pairs/T2.steer.middle/goal_high", "0.038"],
+      ["admit/pairs/T2.steer.middle/broken", "-0.028"],
+      ["admit/pairs/T2.steer.middle/broken_low", "-0.049"],
+      ["admit/pairs/T2.steer.middle/broken_high", "-0.010"],
+      ["admit/pairs/T2.steer.middle/late", "-0.81"]
+     ]
+    },
+    {
+     "name": "T3, `steer` против `middle`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T3.steer.middle/goal", "0.009"],
+      ["admit/pairs/T3.steer.middle/goal_low", "-0.007"],
+      ["admit/pairs/T3.steer.middle/goal_high", "0.025"],
+      ["admit/pairs/T3.steer.middle/broken", "-0.005"],
+      ["admit/pairs/T3.steer.middle/broken_low", "-0.023"],
+      ["admit/pairs/T3.steer.middle/broken_high", "0.012"],
+      ["admit/pairs/T3.steer.middle/late", "-0.02"]
+     ]
+    },
+    {
+     "name": "T3, `fresh` против `recent`: разность целей и интервал; разность нарушений и интервал; разность поздних записей",
+     "where": "табл. 8",
+     "values": [
+      ["admit/pairs/T3.fresh.recent/goal", "-0.275"],
+      ["admit/pairs/T3.fresh.recent/goal_low", "-0.317"],
+      ["admit/pairs/T3.fresh.recent/goal_high", "-0.234"],
+      ["admit/pairs/T3.fresh.recent/broken", "0.014"],
+      ["admit/pairs/T3.fresh.recent/broken_low", "0.005"],
+      ["admit/pairs/T3.fresh.recent/broken_high", "0.025"],
+      ["admit/pairs/T3.fresh.recent/late", "0.61"]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Основной опыт: остаток бюджета, другие сроки, промахи прогноза, порядок блоков",
+   "source": "1008 проверочных и 288 калибровочных блоков опыта admit107; журналы не выложены",
+   "program": "`score107.py`, второй пересчёт `recount107.py`; обе закрыты, их суммы в `admit107/FREEZE107.md`",
+   "result": "`admit107/TABLES107.md`, разделы 1, 2 и 5, `admit107/RESULTS107.md`, раздел 4; в таблицах по остатку бюджета открытый файл даёт два знака после запятой, статья три",
+   "rows": [
+    {
+     "name": "T1, `none`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/none/budget/0/0", "0.750"],
+      ["admit/parts/T1/none/budget/0/1", "0.000"],
+      ["admit/parts/T1/none/budget/2/0", "0.583"],
+      ["admit/parts/T1/none/budget/2/1", "0.000"],
+      ["admit/parts/T1/none/budget/4/0", "0.771"],
+      ["admit/parts/T1/none/budget/4/1", "0.000"],
+      ["admit/parts/T1/none/budget/8/0", "0.854"],
+      ["admit/parts/T1/none/budget/8/1", "0.000"],
+      ["admit/parts/T1/none/budget/12/0", "0.688"],
+      ["admit/parts/T1/none/budget/12/1", "0.000"],
+      ["admit/parts/T1/none/budget/16/0", "0.729"],
+      ["admit/parts/T1/none/budget/16/1", "0.000"]
+     ]
+    },
+    {
+     "name": "T1, `always`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/always/budget/0/0", "0.188"],
+      ["admit/parts/T1/always/budget/0/1", "0.938"],
+      ["admit/parts/T1/always/budget/2/0", "0.146"],
+      ["admit/parts/T1/always/budget/2/1", "0.771"],
+      ["admit/parts/T1/always/budget/4/0", "0.167"],
+      ["admit/parts/T1/always/budget/4/1", "0.417"],
+      ["admit/parts/T1/always/budget/8/0", "0.271"],
+      ["admit/parts/T1/always/budget/8/1", "0.188"],
+      ["admit/parts/T1/always/budget/12/0", "0.125"],
+      ["admit/parts/T1/always/budget/12/1", "0.063"],
+      ["admit/parts/T1/always/budget/16/0", "0.146"],
+      ["admit/parts/T1/always/budget/16/1", "0.021"]
+     ]
+    },
+    {
+     "name": "T1, `untouched`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/untouched/budget/0/0", "0.646"],
+      ["admit/parts/T1/untouched/budget/0/1", "0.000"],
+      ["admit/parts/T1/untouched/budget/2/0", "0.479"],
+      ["admit/parts/T1/untouched/budget/2/1", "0.000"],
+      ["admit/parts/T1/untouched/budget/4/0", "0.625"],
+      ["admit/parts/T1/untouched/budget/4/1", "0.000"],
+      ["admit/parts/T1/untouched/budget/8/0", "0.646"],
+      ["admit/parts/T1/untouched/budget/8/1", "0.000"],
+      ["admit/parts/T1/untouched/budget/12/0", "0.583"],
+      ["admit/parts/T1/untouched/budget/12/1", "0.000"],
+      ["admit/parts/T1/untouched/budget/16/0", "0.542"],
+      ["admit/parts/T1/untouched/budget/16/1", "0.000"]
+     ]
+    },
+    {
+     "name": "T1, `mean`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/mean/budget/0/0", "0.646"],
+      ["admit/parts/T1/mean/budget/0/1", "0.000"],
+      ["admit/parts/T1/mean/budget/2/0", "0.479"],
+      ["admit/parts/T1/mean/budget/2/1", "0.000"],
+      ["admit/parts/T1/mean/budget/4/0", "0.417"],
+      ["admit/parts/T1/mean/budget/4/1", "0.000"],
+      ["admit/parts/T1/mean/budget/8/0", "0.271"],
+      ["admit/parts/T1/mean/budget/8/1", "0.188"],
+      ["admit/parts/T1/mean/budget/12/0", "0.125"],
+      ["admit/parts/T1/mean/budget/12/1", "0.063"],
+      ["admit/parts/T1/mean/budget/16/0", "0.146"],
+      ["admit/parts/T1/mean/budget/16/1", "0.021"]
+     ]
+    },
+    {
+     "name": "T1, `bound`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/bound/budget/0/0", "0.646"],
+      ["admit/parts/T1/bound/budget/0/1", "0.000"],
+      ["admit/parts/T1/bound/budget/2/0", "0.479"],
+      ["admit/parts/T1/bound/budget/2/1", "0.000"],
+      ["admit/parts/T1/bound/budget/4/0", "0.625"],
+      ["admit/parts/T1/bound/budget/4/1", "0.000"],
+      ["admit/parts/T1/bound/budget/8/0", "0.458"],
+      ["admit/parts/T1/bound/budget/8/1", "0.000"],
+      ["admit/parts/T1/bound/budget/12/0", "0.375"],
+      ["admit/parts/T1/bound/budget/12/1", "0.021"],
+      ["admit/parts/T1/bound/budget/16/0", "0.146"],
+      ["admit/parts/T1/bound/budget/16/1", "0.021"]
+     ]
+    },
+    {
+     "name": "T1, `fresh`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/fresh/budget/0/0", "0.646"],
+      ["admit/parts/T1/fresh/budget/0/1", "0.000"],
+      ["admit/parts/T1/fresh/budget/2/0", "0.479"],
+      ["admit/parts/T1/fresh/budget/2/1", "0.000"],
+      ["admit/parts/T1/fresh/budget/4/0", "0.625"],
+      ["admit/parts/T1/fresh/budget/4/1", "0.000"],
+      ["admit/parts/T1/fresh/budget/8/0", "0.542"],
+      ["admit/parts/T1/fresh/budget/8/1", "0.000"],
+      ["admit/parts/T1/fresh/budget/12/0", "0.208"],
+      ["admit/parts/T1/fresh/budget/12/1", "0.042"],
+      ["admit/parts/T1/fresh/budget/16/0", "0.208"],
+      ["admit/parts/T1/fresh/budget/16/1", "0.021"]
+     ]
+    },
+    {
+     "name": "T1, `running`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/running/budget/0/0", "0.646"],
+      ["admit/parts/T1/running/budget/0/1", "0.000"],
+      ["admit/parts/T1/running/budget/2/0", "0.479"],
+      ["admit/parts/T1/running/budget/2/1", "0.000"],
+      ["admit/parts/T1/running/budget/4/0", "0.417"],
+      ["admit/parts/T1/running/budget/4/1", "0.000"],
+      ["admit/parts/T1/running/budget/8/0", "0.271"],
+      ["admit/parts/T1/running/budget/8/1", "0.188"],
+      ["admit/parts/T1/running/budget/12/0", "0.125"],
+      ["admit/parts/T1/running/budget/12/1", "0.063"],
+      ["admit/parts/T1/running/budget/16/0", "0.146"],
+      ["admit/parts/T1/running/budget/16/1", "0.021"]
+     ]
+    },
+    {
+     "name": "T1, `steer`: доля целей и доля нарушений при остатке 0, 2, 4, 8, 12, 16",
+     "where": "табл. 9",
+     "values": [
+      ["admit/parts/T1/steer/budget/0/0", "0.646"],
+      ["admit/parts/T1/steer/budget/0/1", "0.000"],
+      ["admit/parts/T1/steer/budget/2/0", "0.354"],
+      ["admit/parts/T1/steer/budget/2/1", "0.188"],
+      ["admit/parts/T1/steer/budget/4/0", "0.333"],
+      ["admit/parts/T1/steer/budget/4/1", "0.125"],
+      ["admit/parts/T1/steer/budget/8/0", "0.271"],
+      ["admit/parts/T1/steer/budget/8/1", "0.188"],
+      ["admit/parts/T1/steer/budget/12/0", "0.125"],
+      ["admit/parts/T1/steer/budget/12/1", "0.063"],
+      ["admit/parts/T1/steer/budget/16/0", "0.146"],
+      ["admit/parts/T1/steer/budget/16/1", "0.021"]
+     ]
+    },
+    {
+     "name": "T1, `none`: доля целей к 400, 600, 800, 1000, 1200, 1600, 2000 мс",
+     "where": "табл. 15",
+     "values": [
+      ["admit/parts/T1/none/term/400", "0.281"],
+      ["admit/parts/T1/none/term/600", "0.417"],
+      ["admit/parts/T1/none/term/800", "0.576"],
+      ["admit/parts/T1/none/term/1000", "0.729"],
+      ["admit/parts/T1/none/term/1200", "0.865"],
+      ["admit/parts/T1/none/term/1600", "0.979"],
+      ["admit/parts/T1/none/term/2000", "1.000"]
+     ]
+    },
+    {
+     "name": "T1, `untouched`: доля целей к 400, 600, 800, 1000, 1200, 1600, 2000 мс",
+     "where": "табл. 15",
+     "values": [
+      ["admit/parts/T1/untouched/term/400", "0.240"],
+      ["admit/parts/T1/untouched/term/600", "0.351"],
+      ["admit/parts/T1/untouched/term/800", "0.476"],
+      ["admit/parts/T1/untouched/term/1000", "0.587"],
+      ["admit/parts/T1/untouched/term/1200", "0.712"],
+      ["admit/parts/T1/untouched/term/1600", "0.847"],
+      ["admit/parts/T1/untouched/term/2000", "0.917"]
+     ]
+    },
+    {
+     "name": "T1, `bound`: доля целей к 400, 600, 800, 1000, 1200, 1600, 2000 мс",
+     "where": "табл. 15",
+     "values": [
+      ["admit/parts/T1/bound/term/400", "0.174"],
+      ["admit/parts/T1/bound/term/600", "0.257"],
+      ["admit/parts/T1/bound/term/800", "0.358"],
+      ["admit/parts/T1/bound/term/1000", "0.455"],
+      ["admit/parts/T1/bound/term/1200", "0.542"],
+      ["admit/parts/T1/bound/term/1600", "0.694"],
+      ["admit/parts/T1/bound/term/2000", "0.837"]
+     ]
+    },
+    {
+     "name": "T1, `steer`: доля целей к 400, 600, 800, 1000, 1200, 1600, 2000 мс",
+     "where": "табл. 15",
+     "values": [
+      ["admit/parts/T1/steer/term/400", "0.101"],
+      ["admit/parts/T1/steer/term/600", "0.160"],
+      ["admit/parts/T1/steer/term/800", "0.250"],
+      ["admit/parts/T1/steer/term/1000", "0.313"],
+      ["admit/parts/T1/steer/term/1200", "0.399"],
+      ["admit/parts/T1/steer/term/1600", "0.528"],
+      ["admit/parts/T1/steer/term/2000", "0.726"]
+     ]
+    },
+    {
+     "name": "T1, `always`: доля целей к 400, 600, 800, 1000, 1200, 1600, 2000 мс",
+     "where": "табл. 15",
+     "values": [
+      ["admit/parts/T1/always/term/400", "0.021"],
+      ["admit/parts/T1/always/term/600", "0.052"],
+      ["admit/parts/T1/always/term/800", "0.111"],
+      ["admit/parts/T1/always/term/1000", "0.174"],
+      ["admit/parts/T1/always/term/1200", "0.243"],
+      ["admit/parts/T1/always/term/1600", "0.406"],
+      ["admit/parts/T1/always/term/2000", "0.635"]
+     ]
+    },
+    {
+     "name": "`mean`: промахов среди всех решений, среди задевших сеансы, нарушений среди задевших, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/mean/missed_all", "0.226"],
+      ["admit/parts/T1/mean/missed_touched", "0.380"],
+      ["admit/parts/T1/mean/broken_touched", "0.076"],
+      ["admit/parts/T1/mean/gap", "1.3"],
+      ["admit/parts/T2/mean/missed_all", "0.524"],
+      ["admit/parts/T2/mean/missed_touched", "0.950"],
+      ["admit/parts/T2/mean/broken_touched", "0.579"],
+      ["admit/parts/T2/mean/gap", "0.0"],
+      ["admit/parts/T3/mean/missed_all", "0.007"],
+      ["admit/parts/T3/mean/missed_touched", "0.012"],
+      ["admit/parts/T3/mean/broken_touched", "0.004"],
+      ["admit/parts/T3/mean/gap", "4.4"]
+     ]
+    },
+    {
+     "name": "`bound`: промахов среди всех решений, среди задевших сеансы, нарушений среди задевших, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/bound/missed_all", "0.017"],
+      ["admit/parts/T1/bound/missed_touched", "0.046"],
+      ["admit/parts/T1/bound/broken_touched", "0.019"],
+      ["admit/parts/T1/bound/gap", "5.8"],
+      ["admit/parts/T2/bound/missed_all", "0.135"],
+      ["admit/parts/T2/bound/missed_touched", "0.386"],
+      ["admit/parts/T2/bound/broken_touched", "0.257"],
+      ["admit/parts/T2/bound/gap", "1.5"],
+      ["admit/parts/T3/bound/missed_all", "0.000"],
+      ["admit/parts/T3/bound/missed_touched", "0.000"],
+      ["admit/parts/T3/bound/broken_touched", "0.000"],
+      ["admit/parts/T3/bound/gap", "9.1"]
+     ]
+    },
+    {
+     "name": "`fresh`: промахов среди всех решений, среди задевших сеансы, нарушений среди задевших, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/fresh/missed_all", "0.024"],
+      ["admit/parts/T1/fresh/missed_touched", "0.071"],
+      ["admit/parts/T1/fresh/broken_touched", "0.030"],
+      ["admit/parts/T1/fresh/gap", "5.3"],
+      ["admit/parts/T2/fresh/missed_all", "0.059"],
+      ["admit/parts/T2/fresh/missed_touched", "0.370"],
+      ["admit/parts/T2/fresh/broken_touched", "0.217"],
+      ["admit/parts/T2/fresh/gap", "2.4"],
+      ["admit/parts/T3/fresh/missed_all", "0.060"],
+      ["admit/parts/T3/fresh/missed_touched", "0.086"],
+      ["admit/parts/T3/fresh/broken_touched", "0.020"],
+      ["admit/parts/T3/fresh/gap", "2.1"]
+     ]
+    },
+    {
+     "name": "`running`: промахов среди всех решений, среди задевших сеансы, нарушений среди задевших, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/running/missed_all", "0.260"],
+      ["admit/parts/T1/running/missed_touched", "0.439"],
+      ["admit/parts/T1/running/broken_touched", "0.076"],
+      ["admit/parts/T1/running/gap", "1.2"],
+      ["admit/parts/T2/running/missed_all", "0.181"],
+      ["admit/parts/T2/running/missed_touched", "0.531"],
+      ["admit/parts/T2/running/broken_touched", "0.316"],
+      ["admit/parts/T2/running/gap", "1.3"],
+      ["admit/parts/T3/running/missed_all", "0.289"],
+      ["admit/parts/T3/running/missed_touched", "0.389"],
+      ["admit/parts/T3/running/broken_touched", "0.031"],
+      ["admit/parts/T3/running/gap", "1.1"]
+     ]
+    },
+    {
+     "name": "`steer`: промахов среди всех решений, среди задевших сеансы, нарушений среди задевших, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/steer/missed_all", "0.403"],
+      ["admit/parts/T1/steer/missed_touched", "0.627"],
+      ["admit/parts/T1/steer/broken_touched", "0.151"],
+      ["admit/parts/T1/steer/gap", "0.7"],
+      ["admit/parts/T2/steer/missed_all", "0.170"],
+      ["admit/parts/T2/steer/missed_touched", "0.533"],
+      ["admit/parts/T2/steer/broken_touched", "0.326"],
+      ["admit/parts/T2/steer/gap", "1.4"],
+      ["admit/parts/T3/steer/missed_all", "0.352"],
+      ["admit/parts/T3/steer/missed_touched", "0.421"],
+      ["admit/parts/T3/steer/broken_touched", "0.075"],
+      ["admit/parts/T3/steer/gap", "0.8"]
+     ]
+    },
+    {
+     "name": "`each`: промахов среди всех решений, среди задевших сеансы, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/each/missed_all", "0.035"],
+      ["admit/parts/T1/each/missed_touched", "0.081"],
+      ["admit/parts/T1/each/gap", "4.5"],
+      ["admit/parts/T2/each/missed_all", "0.267"],
+      ["admit/parts/T2/each/missed_touched", "0.642"],
+      ["admit/parts/T2/each/gap", "0.8"],
+      ["admit/parts/T3/each/missed_all", "0.000"],
+      ["admit/parts/T3/each/missed_touched", "0.000"],
+      ["admit/parts/T3/each/gap", "8.4"]
+     ]
+    },
+    {
+     "name": "`recent`: промахов среди всех решений, среди задевших сеансы, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/recent/missed_all", "0.024"],
+      ["admit/parts/T1/recent/missed_touched", "0.067"],
+      ["admit/parts/T1/recent/gap", "5.6"],
+      ["admit/parts/T2/recent/missed_all", "0.049"],
+      ["admit/parts/T2/recent/missed_touched", "0.389"],
+      ["admit/parts/T2/recent/gap", "2.5"],
+      ["admit/parts/T3/recent/missed_all", "0.000"]
+     ]
+    },
+    {
+     "name": "`online`: промахов среди всех решений, среди задевших сеансы, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/online/missed_all", "0.080"],
+      ["admit/parts/T1/online/missed_touched", "0.202"],
+      ["admit/parts/T1/online/gap", "4.3"],
+      ["admit/parts/T2/online/missed_all", "0.076"],
+      ["admit/parts/T2/online/missed_touched", "0.489"],
+      ["admit/parts/T2/online/gap", "2.9"],
+      ["admit/parts/T3/online/missed_all", "0.081"],
+      ["admit/parts/T3/online/missed_touched", "0.154"],
+      ["admit/parts/T3/online/gap", "3.0"]
+     ]
+    },
+    {
+     "name": "`middle`: промахов среди всех решений, среди задевших сеансы, средний запас; T1, затем T2 и T3",
+     "where": "табл. 5",
+     "values": [
+      ["admit/parts/T1/middle/missed_all", "0.222"],
+      ["admit/parts/T1/middle/missed_touched", "0.366"],
+      ["admit/parts/T1/middle/gap", "1.3"],
+      ["admit/parts/T2/middle/missed_all", "0.212"],
+      ["admit/parts/T2/middle/missed_touched", "0.555"],
+      ["admit/parts/T2/middle/gap", "1.1"],
+      ["admit/parts/T3/middle/missed_all", "0.315"],
+      ["admit/parts/T3/middle/missed_touched", "0.367"],
+      ["admit/parts/T3/middle/gap", "0.6"]
+     ]
+    },
+    {
+     "name": "T1, `fresh`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/fresh.T1/goal", "0.451"],
+      ["admit/orders/fresh.T1/goal_low", "0.413"],
+      ["admit/orders/fresh.T1/goal_high", "0.497"],
+      ["admit/orders/fresh.T1/broken", "0.012"],
+      ["admit/orders/fresh.T1/broken_low", "0.004"],
+      ["admit/orders/fresh.T1/broken_high", "0.021"]
+     ]
+    },
+    {
+     "name": "T2, `fresh`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/fresh.T2/goal", "0.520"],
+      ["admit/orders/fresh.T2/goal_low", "0.500"],
+      ["admit/orders/fresh.T2/goal_high", "0.538"],
+      ["admit/orders/fresh.T2/broken", "0.042"],
+      ["admit/orders/fresh.T2/broken_low", "0.021"],
+      ["admit/orders/fresh.T2/broken_high", "0.063"]
+     ]
+    },
+    {
+     "name": "T3, `fresh`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/fresh.T3/goal", "0.314"],
+      ["admit/orders/fresh.T3/goal_low", "0.285"],
+      ["admit/orders/fresh.T3/goal_high", "0.343"],
+      ["admit/orders/fresh.T3/broken", "0.012"],
+      ["admit/orders/fresh.T3/broken_low", "0.007"],
+      ["admit/orders/fresh.T3/broken_high", "0.019"]
+     ]
+    },
+    {
+     "name": "T1, `running`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/running.T1/goal", "0.347"],
+      ["admit/orders/running.T1/goal_low", "0.347"],
+      ["admit/orders/running.T1/goal_high", "0.347"],
+      ["admit/orders/running.T1/broken", "0.045"],
+      ["admit/orders/running.T1/broken_low", "0.045"],
+      ["admit/orders/running.T1/broken_high", "0.045"]
+     ]
+    },
+    {
+     "name": "T2, `running`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/running.T2/goal", "0.452"],
+      ["admit/orders/running.T2/goal_low", "0.434"],
+      ["admit/orders/running.T2/goal_high", "0.472"],
+      ["admit/orders/running.T2/broken", "0.110"],
+      ["admit/orders/running.T2/broken_low", "0.087"],
+      ["admit/orders/running.T2/broken_high", "0.129"]
+     ]
+    },
+    {
+     "name": "T3, `running`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/running.T3/goal", "0.267"],
+      ["admit/orders/running.T3/goal_low", "0.255"],
+      ["admit/orders/running.T3/goal_high", "0.282"],
+      ["admit/orders/running.T3/broken", "0.024"],
+      ["admit/orders/running.T3/broken_low", "0.019"],
+      ["admit/orders/running.T3/broken_high", "0.028"]
+     ]
+    },
+    {
+     "name": "T1, `steer`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/steer.T1/goal", "0.321"],
+      ["admit/orders/steer.T1/goal_low", "0.306"],
+      ["admit/orders/steer.T1/goal_high", "0.337"],
+      ["admit/orders/steer.T1/broken", "0.088"],
+      ["admit/orders/steer.T1/broken_low", "0.076"],
+      ["admit/orders/steer.T1/broken_high", "0.101"]
+     ]
+    },
+    {
+     "name": "T2, `steer`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/steer.T2/goal", "0.463"],
+      ["admit/orders/steer.T2/goal_low", "0.444"],
+      ["admit/orders/steer.T2/goal_high", "0.483"],
+      ["admit/orders/steer.T2/broken", "0.107"],
+      ["admit/orders/steer.T2/broken_low", "0.087"],
+      ["admit/orders/steer.T2/broken_high", "0.125"]
+     ]
+    },
+    {
+     "name": "T3, `steer`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/steer.T3/goal", "0.225"],
+      ["admit/orders/steer.T3/goal_low", "0.204"],
+      ["admit/orders/steer.T3/goal_high", "0.248"],
+      ["admit/orders/steer.T3/broken", "0.064"],
+      ["admit/orders/steer.T3/broken_low", "0.056"],
+      ["admit/orders/steer.T3/broken_high", "0.076"]
+     ]
+    },
+    {
+     "name": "T1, `middle`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/middle.T1/goal", "0.340"],
+      ["admit/orders/middle.T1/goal_low", "0.326"],
+      ["admit/orders/middle.T1/goal_high", "0.347"],
+      ["admit/orders/middle.T1/broken", "0.057"],
+      ["admit/orders/middle.T1/broken_low", "0.045"],
+      ["admit/orders/middle.T1/broken_high", "0.080"]
+     ]
+    },
+    {
+     "name": "T2, `middle`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/middle.T2/goal", "0.439"],
+      ["admit/orders/middle.T2/goal_low", "0.427"],
+      ["admit/orders/middle.T2/goal_high", "0.455"],
+      ["admit/orders/middle.T2/broken", "0.135"],
+      ["admit/orders/middle.T2/broken_low", "0.115"],
+      ["admit/orders/middle.T2/broken_high", "0.160"]
+     ]
+    },
+    {
+     "name": "T3, `middle`, 200 перестановок порядка: доля целей, 90 % порядков; доля нарушений, 90 % порядков",
+     "where": "табл. 13",
+     "values": [
+      ["admit/orders/middle.T3/goal", "0.229"],
+      ["admit/orders/middle.T3/goal_low", "0.206"],
+      ["admit/orders/middle.T3/goal_high", "0.255"],
+      ["admit/orders/middle.T3/broken", "0.057"],
+      ["admit/orders/middle.T3/broken_low", "0.039"],
+      ["admit/orders/middle.T3/broken_high", "0.074"]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Расчётная сетка",
+   "source": "`numeric/inputs.json`, полный перебор заданных сочетаний, случайных выборок нет",
+   "program": "`numeric/reproduce.py`, `numeric/extended_checks.py`",
+   "result": "`numeric/summary_original.json`, `numeric/summary_expanded.json`, `numeric/supplementary_checks.json`",
+   "rows": [
+    {
+     "name": "Задач в сетке; решений, изменённых пределами",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/summary_original/n", "1600"],
+      ["numeric/summary_original/active_violations/without_numeric", "171"]
+     ]
+    },
+    {
+     "name": "Из них изменение заменено сохранением; другим изменением",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/summary_original/active_to_hold", "141"],
+      ["numeric/summary_original/active_to_different_active", "30"]
+     ]
+    },
+    {
+     "name": "Назначено изменений: с пределами; без них",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/summary_original/reasons/full/selected", "339"],
+      ["numeric/summary_original/reasons/without_numeric/selected", "480"]
+     ]
+    },
+    {
+     "name": "Сохранений; нет прогноза; нет повода; нет допустимого; нулевое покрытие",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/summary_original/action_counts/full/a0", "1261"],
+      ["numeric/summary_original/reasons/full/baseline_missing", "320"],
+      ["numeric/summary_original/reasons/full/no_basis", "320"],
+      ["numeric/summary_original/reasons/full/no_feasible", "508"],
+      ["numeric/summary_original/reasons/full/no_positive_coverage", "113"]
+     ]
+    },
+    {
+     "name": "Сохранений, где прогноз самого сохранения выше пределов",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/summary_original/hold_baseline/full/violation", "256"]
+     ]
+    },
+    {
+     "name": "Большая сетка: задач; назначений с пределами; без них; из них с превышением",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/summary_expanded/n", "1920"],
+      ["numeric/summary_expanded/reasons/full/selected", "486"],
+      ["numeric/summary_expanded/reasons/without_numeric/selected", "720"],
+      ["numeric/summary_expanded/active_violations/without_numeric", "264"]
+     ]
+    },
+    {
+     "name": "Изменилось решений: без отбора Парето; при развороте ничьей; без показателя C",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/supplementary_checks/original_selection_ablation/changed_decisions/without_Pareto", "16"],
+      ["numeric/supplementary_checks/original_selection_ablation/changed_decisions/reverse_tie", "16"],
+      ["numeric/supplementary_checks/original_selection_ablation/changed_decisions/without_C", "0"]
+     ]
+    },
+    {
+     "name": "Пар вложенных пределов; нарушений",
+     "where": "разд. 6.8",
+     "values": [
+      ["numeric/supplementary_checks/relaxed_limits/comparisons", "7800"],
+      ["numeric/supplementary_checks/relaxed_limits/selected_G_decreases", "0"]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Восемь прежних серий",
+   "source": "журналы r01–r04 в архивах этой папки, журналы r05–r08 в ревизии `4a16641f3692aac334e612da0b4552c394bad690`; производная таблица `windows/data/windows.csv`",
+   "program": "`analyze.py` каждой серии, `windows/extract.py`, сводные числа считает `check_article4.py`",
+   "result": "`windows/data/windows.csv`, файлы `analysis_final/` серий r06 и r07, `r08/transfer_audit.json`",
+   "rows": [
+    {
+     "name": "r01: окон калибровки; проверки",
+     "where": "табл. 16, строка 1",
+     "values": [
+      ["windows/r01/calibration", "36"],
+      ["windows/r01/evaluation", "72"]
+     ]
+    },
+    {
+     "name": "r01, отказов: с пределами; без пределов; при сохранении",
+     "where": "табл. 16, строка 1",
+     "values": [
+      ["windows/r01/full/failures", "37"],
+      ["windows/r01/no_limits/failures", "47"],
+      ["windows/r01/keep/failures", "0"]
+     ]
+    },
+    {
+     "name": "r01, окон с нарушением пределов в том же порядке; окон с превышенным прогнозом",
+     "where": "табл. 16, строка 1",
+     "values": [
+      ["windows/r01/full/violated", "0"],
+      ["windows/r01/no_limits/violated", "2"],
+      ["windows/r01/keep/violated", "0"],
+      ["windows/r01/exceeded", "3"]
+     ]
+    },
+    {
+     "name": "r02: окон калибровки; проверки",
+     "where": "табл. 16, строка 2",
+     "values": [
+      ["windows/r02/calibration", "72"],
+      ["windows/r02/evaluation", "144"]
+     ]
+    },
+    {
+     "name": "r02, новых нарушений бюджета из 36: с пределами; без пределов; при сохранении",
+     "where": "табл. 16, строка 2",
+     "values": [
+      ["windows/r02/full/new_budget_violations", "0"],
+      ["windows/r02/no_limits/new_budget_violations", "24"],
+      ["windows/r02/keep/new_budget_violations", "0"],
+      ["windows/r02/full/open", "36"]
+     ]
+    },
+    {
+     "name": "r02, новых отказов: с пределами; без пределов; сохранений с пределами из 48; окон с превышенным прогнозом",
+     "where": "табл. 16, строка 2",
+     "values": [
+      ["windows/r02/full/failures", "15"],
+      ["windows/r02/no_limits/failures", "180"],
+      ["windows/r02/full/kept", "36"],
+      ["windows/r02/exceeded", "11"]
+     ]
+    },
+    {
+     "name": "r03: окон калибровки; квалификации; проверки; прошли квалификацию адрес, привязка, сохранение",
+     "where": "табл. 16, строка 3",
+     "values": [
+      ["windows/r03/calibration", "36"],
+      ["windows/r03/qualification", "18"],
+      ["windows/r03/evaluation", "36"],
+      ["windows/r03/qualified_aE", "6"],
+      ["windows/r03/qualified_aS", "5"],
+      ["windows/r03/qualified_a0", "5"]
+     ]
+    },
+    {
+     "name": "r04: окон исполнено; проверочных",
+     "where": "табл. 16, строка 4",
+     "values": [
+      ["windows/r04/windows", "75"],
+      ["windows/r04/evaluation", "0"]
+     ]
+    },
+    {
+     "name": "r05: окон; проверочных; изменений в них; окон с нарушенной задержкой у двух управляемых вариантов",
+     "where": "табл. 16, строка 5",
+     "values": [
+      ["windows/r05/windows", "255"],
+      ["windows/r05/evaluation", "144"],
+      ["windows/r05/changes", "0"],
+      ["windows/r05/monitor/slow", "1"],
+      ["windows/r05/frozen/slow", "1"]
+     ]
+    },
+    {
+     "name": "r06: отзывов; изменённых решений; из скольких; окон с превышенным прогнозом",
+     "where": "табл. 16, строка 6",
+     "values": [
+      ["r06/revocations/revoked", "9"],
+      ["r06/revocations/changed", "18"],
+      ["r06/revocations/windows", "48"],
+      ["windows/r06/exceeded", "28"]
+     ]
+    },
+    {
+     "name": "r06, окон с нарушением пределов у трёх вариантов; отказов при сохранении",
+     "where": "табл. 16, строка 6; разд. 6.9",
+     "values": [
+      ["windows/r06/monitor/violated", "2"],
+      ["windows/r06/frozen/violated", "2"],
+      ["windows/r06/keep/violated", "2"],
+      ["windows/r06/keep/failures", "13"]
+     ]
+    },
+    {
+     "name": "r07: историй с возвратом действия; назначено; решений, которые изменила бы старая маска; из скольких",
+     "where": "табл. 16, строка 7",
+     "values": [
+      ["r07/version_readmission_outcomes/strict_primary_positive_histories", "2"],
+      ["r07/version_readmission_outcomes/primary_planned_histories", "2"],
+      ["r07/evaluation_measurements_only/old_cap_same_input_readmit_action_effects", "12"],
+      ["r07/evaluation_measurements_only/old_cap_shadow_calculations", "24"]
+     ]
+    },
+    {
+     "name": "r07, отказов: с повторным допуском; без него; при сохранении",
+     "where": "табл. 16, строка 7",
+     "values": [
+      ["windows/r07/readmit/failures", "74"],
+      ["windows/r07/no_readmit/failures", "82"],
+      ["windows/r07/keep/failures", "0"]
+     ]
+    },
+    {
+     "name": "r08: прежняя таблица покрыла основных окон; вторичных; историй с возвратом действия",
+     "where": "табл. 16, строка 8",
+     "values": [
+      ["r08/transfer/primary_transfer/fixed_source_transfer/passed_windows", "18"],
+      ["r08/transfer/secondary_transfer/fixed_source_transfer/passed_windows", "18"],
+      ["r08/transfer/functional_readmission/strict_positive_histories", "2"]
+     ]
+    },
+    {
+     "name": "r08, отказов: с повторным допуском; без него; при сохранении; окон с превышенным прогнозом",
+     "where": "табл. 16, строка 8",
+     "values": [
+      ["windows/r08/readmit/failures", "72"],
+      ["windows/r08/no_readmit/failures", "72"],
+      ["windows/r08/keep/failures", "0"],
+      ["windows/r08/exceeded", "4"]
+     ]
+    },
+    {
+     "name": "Семь серий: прогноз выполнен, проверочных окон; из скольких; вместе с квалификационными; из скольких",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/evaluation/covered", "777"],
+      ["windows/evaluation/windows", "828"],
+      ["windows/forecast/covered", "937"],
+      ["windows/forecast/windows", "990"]
+     ]
+    },
+    {
+     "name": "Доля выполненных прогнозов в 11 группах, группа: один цикл одной серии; наименьшая, наибольшая; границы интервала",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/groups/min", "0.789"],
+      ["windows/groups/max", "1"],
+      ["windows/groups/low", "0.904"],
+      ["windows/groups/high", "0.989"]
+     ]
+    },
+    {
+     "name": "Прогноз выполнен: с изменением; из скольких; при сохранении; из скольких",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/changed/covered", "463"],
+      ["windows/changed/windows", "504"],
+      ["windows/kept/covered", "474"],
+      ["windows/kept/windows", "486"]
+     ]
+    },
+    {
+     "name": "Во сколько раз прогноз задержки шире измеренной, медиана",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/width", "3.19"]
+     ]
+    },
+    {
+     "name": "Окон с назначенной задержкой 0,4 с; прогноз выполнен; без этих окон выполнен; из скольких",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/delayed/windows", "24"],
+      ["windows/delayed/covered", "0"],
+      ["windows/not_delayed/covered", "777"],
+      ["windows/not_delayed/windows", "804"]
+     ]
+    },
+    {
+     "name": "Таблица r07 на окнах r08: покрыто; из скольких; таблица r03 на калибровке r04",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/r07_on_r08/covered", "248"],
+      ["windows/r07_on_r08/windows", "252"],
+      ["windows/r03_on_r04/covered", "0"],
+      ["windows/r03_on_r04/windows", "72"]
+     ]
+    },
+    {
+     "name": "r07 и r08: изменений хотя бы с одним отказом; всего изменений; отказов; операций после решения",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/price/with_failure", "192"],
+      ["windows/price/windows", "192"],
+      ["windows/price/failures", "300"],
+      ["windows/price/operations", "30720"]
+     ]
+    },
+    {
+     "name": "Отказов на смену адреса: меньше всего; больше всего; на смену привязки; при сохранении",
+     "where": "разд. 6.9",
+     "values": [
+      ["windows/price/address_min", "1"],
+      ["windows/price/address_max", "1"],
+      ["windows/price/binding_min", "2"],
+      ["windows/price/binding_max", "4"],
+      ["windows/price/kept", "0"]
+     ]
+    }
+   ]
+  }
+ ]
+}

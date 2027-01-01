@@ -1,0 +1,131 @@
+name: articles36-check
+
+# Проверка описаний статей 3–6 на Linux теми же командами, которые стоят в описаниях.
+# Каждая работа берёт лёгкую чистую копию по сети. Стенды не запускаются, новых измерений нет.
+# Начинается только при отправке ветки ci/articles36-check-<номер> или вручную.
+
+on:
+  push:
+    branches:
+      - "ci/articles36-check-**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  REPO: https://github.com/${{ github.repository }}.git
+  BRANCH: ${{ github.ref_name }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  article3:
+    name: статья 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Доступ к репозиторию, если он закрыт
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global "http.https://github.com/.extraheader" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git --version; python3 --version; uname -a; nproc
+      - name: Лёгкая чистая копия
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse --branch "$BRANCH" "$REPO" lab03-check
+          cd lab03-check
+          git sparse-checkout set experiments/article3-mutation-selection-lab-v03
+          git rev-parse HEAD
+      - name: Проверка одной командой
+        working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03
+        run: python3 check_lab03.py all
+      - name: Тесты choice106 без стенда
+        working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03/choice106
+        run: python3 -m unittest discover -s tests
+      - name: Тесты place110 без стенда
+        working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03/place110
+        run: python3 -m unittest discover -s tests
+
+  article4:
+    name: статья 4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Доступ к репозиторию, если он закрыт
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global "http.https://github.com/.extraheader" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git --version; python3 --version; uname -a; nproc
+      - name: Лёгкая чистая копия
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse --branch "$BRANCH" "$REPO" lab04-check
+          cd lab04-check
+          git sparse-checkout set experiments/article4-service-constraints-lab-v04
+          git rev-parse HEAD
+      - name: Проверка без журналов r05–r08
+        working-directory: lab04-check/experiments/article4-service-constraints-lab-v04
+        run: python3 check_article4.py all
+      - name: Проверка вместе с журналами r05–r08
+        working-directory: lab04-check/experiments/article4-service-constraints-lab-v04
+        run: python3 check_article4.py all --fetch
+
+  articles56:
+    name: статьи 5 и 6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Доступ к репозиторию, если он закрыт
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global "http.https://github.com/.extraheader" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git --version; python3 --version; uname -a; nproc
+      - name: Лёгкая чистая копия
+        run: |
+          git clone --filter=blob:none --no-checkout "$REPO" a56-check
+          cd a56-check
+          git sparse-checkout set --no-cone '/experiments/*' '!/experiments/*/'
+          git checkout "$BRANCH"
+          git rev-parse HEAD
+      - name: Открытые таблицы exec108, policy109 и policy111
+        working-directory: a56-check
+        run: python3 experiments/check_articles56.py all
+      - name: Первая серия статьи 5
+        working-directory: a56-check
+        run: |
+          mkdir ../a5
+          git -c core.autocrlf=false archive b27419bbfd5db4dde9beccbf1768f16b781b1635 experiments/article5-coordination-lab-v05 | tar -x -C ../a5
+          cd ../a5
+          LAB=experiments/article5-coordination-lab-v05
+          python3 -B -X utf8 -m unittest discover -s $LAB -p 'test_*.py'
+          python3 -B -m zipfile -e $LAB/results/series1/article5_series1_evidence.zip ../a5-series1
+          python3 -B -X utf8 $LAB/analyze_trial.py ../a5-series1/article5_primary_01 --output-dir ../a5-new
+          git diff --no-index --ignore-cr-at-eol --stat ../a5-new $LAB/results/series1/analysis
+      - name: Пересчёт первой серии другими программами, полная копия
+        run: |
+          git clone --no-checkout "$REPO" full
+          cd full
+          git fetch origin claude/validation-20261222
+          mkdir ../a5-check
+          git -c core.autocrlf=false archive 91f0ea105ec20a5fa9e6cd07027a6f2f197493b1 \
+            analyses/claude_validation/article5 analyses/claude_validation/common analyses/article_chain_20261221/closed_loop \
+            | tar -x -C ../a5-check
+          cd ../a5-check/analyses/claude_validation/article5
+          ARTICLE5_BRANCH_ROOT="$(cd ../../../../a5 && pwd)" python3 -B -X utf8 -m unittest tests.test_existing tests.test_model tests.test_crosscheck

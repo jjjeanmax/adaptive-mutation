@@ -1,0 +1,65 @@
+{
+  "schema": "r08-fixed-numerical-forecast-v1",
+  "source_commit": "88a6820041ee99d7b57f4459a1cc6585d1117344",
+  "source_analysis_path": "../r07/analysis_final/cycle02/calibration/summary.json",
+  "source_analysis_sha256": "813f324749484e2fa2192031f8862ce22f5f407953a7e05d68605a7614de8381",
+  "original_forecast_sha256": "7e2ca1129fdce206fadca52c7d6041baf7f975d3e900ab026ce142d987d0613b",
+  "forecasts": {
+    "a0": [
+      2,
+      19.89662,
+      100,
+      0
+    ],
+    "aE": [
+      3,
+      19.694551999999998,
+      100,
+      0.15
+    ],
+    "aS": [
+      4,
+      19.8968645,
+      100,
+      0.168425924
+    ]
+  },
+  "forecast_context": {
+    "fixture": "lab04-fixture-v1",
+    "rate_ops_s": 40,
+    "operations": 200,
+    "prefix_operations": 40,
+    "prefix_failure_target": 0,
+    "prescribed_prefix_failure_count": 0,
+    "prefix_errors": {
+      "kind": "integer_range",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "prefix_sealed": true,
+    "initial_generation": 0,
+    "initial_ready": true,
+    "workers": 8,
+    "cache_ttl_s": 0.25,
+    "operation_timeout_s": 0.2,
+    "request_iterations": 10000,
+    "binding_iterations": 200000,
+    "service_cpu_affinity_count": 1,
+    "cpu_sampling_interval_s": 0.05,
+    "readiness_successes": 3,
+    "readiness_interval_s": 0.01,
+    "readiness_timeout_s": 1.0,
+    "probe_refresh_delay_s": 0.15,
+    "post_decision_delay_s": 0.005,
+    "endpoint_scope": "fixed_loopback_fixture",
+    "mutation_delay_hook_version": "r04-post-decision-wait-v1"
+  },
+  "source_identity_path": "../r07/analysis_final/summary.json",
+  "source_identity_sha256": "7d0f2f85eabe77a00d96d5e0c9388c2fc77f733035674aa99ce02b9c73124f69",
+  "source_boot_ids": [
+    "fae08a06-2447-46b6-b654-231f6232dc3b"
+  ],
+  "selection_rule": "Second and last completed forecast version of source r07, fixed before target observations; no search over candidate source tables.",
+  "use": "Offline comparison only. No source admission or mask is imported into the target controller.",
+  "numeric_precision": "JSON values retained without manuscript rounding."
+}

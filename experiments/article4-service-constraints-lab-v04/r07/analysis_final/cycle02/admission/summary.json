@@ -1,0 +1,913 @@
+{
+  "audit_passed": true,
+  "raw_audit_passed": true,
+  "raw_reconstruction_matches": true,
+  "analysis_sha256": "e434c78b5e84cebc6643b4adf9f4455c393590226b6bd4af0fb1950552ace6c3",
+  "raw_analysis_sha256": "5a948ccb8feda28862411643c735bb08f3a184ec4984f29533afd0824417bd3f",
+  "plan_sha256": "59ee40a7ea0439c37e9a381c1f0712a5b25e39a07ee5a71a2efa13949395dc05",
+  "protocol_sha256": "898b3af82094b84247bb616eede26dcc5686666ac3711bf1d680a452d9d5cd39",
+  "registration_sha256": "76480bb9434545edff6965d858ecc293a660b5b9be2a2ca1198f1a5e5db59d50",
+  "source_commit": "309cf65a5881a22f3b811dbc78d13ee39029ea65",
+  "source_sha256": {
+    "runner.py": "239aa6338bcf8e2c7e70a4596aa1593941b4a8a29bb586565d38c510de97eeba",
+    "measurement.py": "7994e538a2056fdc26a5b0b19651c52e8cd22dec5d6e4ccdadf6c8001380e266",
+    "controller.py": "17f9c4741b1996e802e409d53f49674f96cea6afe03e94368608757f106f0f42",
+    "service.py": "b6a7e2ef2fed6a6a9ec77d4f8f0e9550e4352a17d488150ee536e99e6a69009d",
+    "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+    "analyze.py": "e434c78b5e84cebc6643b4adf9f4455c393590226b6bd4af0fb1950552ace6c3"
+  },
+  "post_outcome_accounting_correction": false,
+  "limitations": [
+    "Declared e domain is an application domain, not evidence of uniform forecast coverage.",
+    "Actual e changes both the residual budget and possibly queue/cache state; no conditional independence is asserted.",
+    "Six dependent own decisions per history are not six iid realizations.",
+    "Two linked forecast versions share one execution environment; they are not independent cycles or hardware.",
+    "Physical service state resets every window; only its own information mask carries.",
+    "Controlled postdecision wait tests a reaction, not natural failure frequencies.",
+    "Observed predecision context is limited and does not guarantee postdecision invariance.",
+    "Bounded CPU endpoint is non-discriminating.",
+    "Historical qualification is a finite check, not a probability guarantee.",
+    "Old-cap readmit shadow choices use the identical factual input and have no physical outcomes.",
+    "A changed shadow action is a whole-mask admission effect, not an isolated-bit or QoS causal claim.",
+    "Only first-own U2 choices enter the two-history primary readmission endpoint; later choices are secondary.",
+    "U2 has no prescribed waits; the challenge label records inherited U1 exposure only."
+  ],
+  "raw_checker_adapter": "Copied r02 policy/reference interface; unchanged raw HTTP/timing/budget checks; independent r07 domain, choice, disturbance, qualification, lifecycle and history audit.",
+  "stage": "admission",
+  "cycle": 2,
+  "windows": 0,
+  "lifecycle_status": "admission_frozen",
+  "admission_matches": true,
+  "admission_sha256": "680a70eca5f10a2279a677772601cbc534e4fa7d64002ed9352096bf8fee3d98",
+  "admission": {
+    "schema": "r07-admission-v1",
+    "cycle": 2,
+    "forecast_version_id": "U2",
+    "lineage_status": "linked_prior_version",
+    "plan_sha256": "59ee40a7ea0439c37e9a381c1f0712a5b25e39a07ee5a71a2efa13949395dc05",
+    "protocol_sha256": "898b3af82094b84247bb616eede26dcc5686666ac3711bf1d680a452d9d5cd39",
+    "registration_sha256": "76480bb9434545edff6965d858ecc293a660b5b9be2a2ca1198f1a5e5db59d50",
+    "code_sha256": {
+      "runner.py": "239aa6338bcf8e2c7e70a4596aa1593941b4a8a29bb586565d38c510de97eeba",
+      "measurement.py": "7994e538a2056fdc26a5b0b19651c52e8cd22dec5d6e4ccdadf6c8001380e266",
+      "controller.py": "17f9c4741b1996e802e409d53f49674f96cea6afe03e94368608757f106f0f42",
+      "service.py": "b6a7e2ef2fed6a6a9ec77d4f8f0e9550e4352a17d488150ee536e99e6a69009d",
+      "selector.py": "d0dad4595ef0ea2fd56f82e7c70f3d307d0550a3a3a775a127ba0f085bdd9112",
+      "analyze.py": "e434c78b5e84cebc6643b4adf9f4455c393590226b6bd4af0fb1950552ace6c3"
+    },
+    "forecast_sha256": "7e2ca1129fdce206fadca52c7d6041baf7f975d3e900ab026ce142d987d0613b",
+    "forecast_created_utc": "2026-12-13T23:18:33.177152+00:00",
+    "qualification_sha256": "8ebc1fa07b8c65660639212d3401079928a67641a5e9ef1d4c871dd4ced210c3",
+    "qualification_created_utc": "2026-12-13T23:20:47.807653+00:00",
+    "rule": {
+      "schema": "r07-admission-v1",
+      "version_ids": {
+        "1": "U1",
+        "2": "U2"
+      },
+      "first_version": "every history starts at q1; no parent",
+      "linked_second_version": {
+        "readmit": "q2",
+        "no_readmit": "q2 AND own terminal_mask_U1",
+        "keep": "q2"
+      },
+      "old_state": "terminal masks of U1 remain immutable; admitting a different forecast version does not reopen a bit of U1",
+      "provenance": "Current forecast and qualification plus complete parent forecast, qualification, evaluation manifest and episode hashes/timestamps. A canonical SHA256 of the entire parent snapshot is recorded before U2 calibration begins, carried by every U2 stage and episode, and rechecked after each stage. The new admission is frozen before evaluation; parent U1 files are never rewritten.",
+      "own_predecessor": "first U2 decision links to last same-history U1 decision when a parent exists; later decisions link only to own prior U2 decision",
+      "strict_positive": "primary outcome in each of the two inherited challenge readmit histories: own U1 active family target was numerically revoked after an actually applied prescribed wait, with all four X defined and X4 > U4; U2 target and baseline qualify; first own U2 decision actually executes that target in context and differs from the same-input old-cap shadow",
+      "later_target_selections": "reported separately and never substitute for the first-own-decision criterion",
+      "qualification_failure": "initial q1 false is not a runtime revocation; q2 false is retained and cannot be bypassed",
+      "negative_outcomes": "terminal calibration, no own controlled numerical target revocation, negative q2, numerical inadmissibility, context mismatch, no first target choice, and no same-input action change are preserved as distinct outcomes",
+      "terminal_U1": "no admission U1 and no U2 artifacts if U1 calibration is terminal; whole series is accounted after pilot plus 36 windows",
+      "secondary_outcomes": "other numerical revocation origins and later U2 target selections are reported separately and never replace the primary first-own-decision outcome",
+      "parent_snapshot_serialization": {
+        "field": "parent_snapshot_sha256",
+        "hash": "SHA-256",
+        "encoding": "UTF-8",
+        "json_sort_keys": true,
+        "json_separators": [
+          ",",
+          ":"
+        ],
+        "json_ensure_ascii": false,
+        "payload": "the complete explicit U1 parent object stored as admission.json parent in U2; no U2 fields or child hash in this object"
+      }
+    },
+    "parent": {
+      "cycle": 1,
+      "forecast_version_id": "U1",
+      "forecast_sha256": "a780d27b6ec569ca891fe687c736d6738bb954682a3cd41e892029c45499b71c",
+      "forecast_created_utc": "2026-12-13T23:07:05.408815+00:00",
+      "qualification_sha256": "fb14ea4899ce65a0e0d6117fd64b6e42670e9228a2bc1a4e5229fd3e7cb9f98e",
+      "qualification_created_utc": "2026-12-13T23:08:42.334173+00:00",
+      "admission_sha256": "0ae5fca65fd4d45f59a8ab4a63706fad532a0584212878d71680f24eb654a2bd",
+      "admission_created_utc": "2026-12-13T23:08:44.451954+00:00",
+      "evaluation_manifest_sha256": "1936a501f0ab8fa10ac5fd5e3b7e42f608fd672b085187c2a2752da4548adf4c",
+      "evaluation_started_utc": "2026-12-13T23:08:48.882779+00:00",
+      "evaluation_finished_utc": "2026-12-13T23:15:07.579179+00:00",
+      "evaluation_episode_sha256": {
+        "episode-000.json.gz": "0438937017b5db67c45406d8e384399be76b700d38972d7dd023771ae14f0c34",
+        "episode-001.json.gz": "4a919c4a7908bbb17d30b40f283b23dbd7823bfd04821bb240d8b3f7bc58adc4",
+        "episode-002.json.gz": "27d3780d52445635470f16d2521b15d4d0d46acd2ebec6601889697028655aff",
+        "episode-003.json.gz": "ebbae6e87b47702cd2a5a4df1d3b82d09795bfe1a0b73a7f1edc4b8cea9acb16",
+        "episode-004.json.gz": "526b4493bc8b51dc0034ac1a1efcd975c0625fc39d84f00e09475e429cf63c85",
+        "episode-005.json.gz": "2dd1b31eefaee3619977fcf4b2c9c577cc0b5677849c393911c0c14fd8069a08",
+        "episode-006.json.gz": "79f430ec0288bb929af915ecac99acff52627a380abe0643c826c5dba94c7e05",
+        "episode-007.json.gz": "f390ea4bf6223d1cd2e219ac50568fd9b2eb8ae23b73894eb74938ee53fe1edf",
+        "episode-008.json.gz": "3cc26fdc77b893ab2dfd4f3045bc9aabe66921062ee8197e63d95e200fc3039c",
+        "episode-009.json.gz": "3d7d6c69caa3217e61d095c3f871b0ce39d53554af9ffc295b02a6427febf22e",
+        "episode-010.json.gz": "d5cbe0fb0b27f08b7fe967f638b2ca772a3c6b5519d7dc82e505403391cb7bcb",
+        "episode-011.json.gz": "6e35091f9d2f6e7205166be6f0fa173068c2d2305c3e2775e8c2fbd326cc1601",
+        "episode-012.json.gz": "11183b283a831a065e2913e49adb5e51aeb61b3f53504b7dbb0a85f23f152acb",
+        "episode-013.json.gz": "7f00dbfad432c8f47d6841cdac1f2e0fa3423fcfa5f1a6222728f4f07b747efa",
+        "episode-014.json.gz": "c756e64ce3944cafc7755ce36644d511547e731fdac3ad0df587c0da31bd2fc2",
+        "episode-015.json.gz": "a9128deeb58f0373fcd157990e956174d6d7f4d61cd161fd89fafdbc8da29517",
+        "episode-016.json.gz": "ecd8b7812bfa2ec9e7b3574b8209c4597fa8af575355049c65d8b98eb267d1f2",
+        "episode-017.json.gz": "da41d930c146da5dfaeee22bda6841860a54b3b1ab9bb635df1f0ac2d79d467b",
+        "episode-018.json.gz": "5be3b1ed921a8e1cb8adceffc3d704c7d37fa35095248b28139db3c40bcc977d",
+        "episode-019.json.gz": "f0acb2c81670789b3ce318ae8bb8b9515311e7844f1f05252be42b82308bfd74",
+        "episode-020.json.gz": "7a29f1a71c443c14ed67490fb35f5fae032ffe1c388ab39a551adf1c767190f8",
+        "episode-021.json.gz": "450ceacb4558f6fd13914343d85b9a8f5ec1d07f34cb1d4732604fc99f78eb7c",
+        "episode-022.json.gz": "7a0b31281240a9cfd3bbffc6142db6f436fda5778135779e73b6f64e75857bba",
+        "episode-023.json.gz": "4a90b3bc8a14788692d0b8bf485ad7e772f15603637ccb990757b1512099e7de",
+        "episode-024.json.gz": "c100a82e9adbda2b965b9fa2eb8f676e737eb6ee5396dadd5f16fd5609000a6d",
+        "episode-025.json.gz": "4b18799e2b41fd67000456436c06e04fc4c51e937a3f2719c2209db640d96e20",
+        "episode-026.json.gz": "4d939fb664eb4f5b6d87be76498f00175fee837515bcc64a2fffca9965cabda7",
+        "episode-027.json.gz": "35dcc2fa9b6211ce9a5dab3f708d83b1618a8a06be2209b271b7be9170fc2292",
+        "episode-028.json.gz": "fe94a8fe1f03d674f28bf370f40598f7b2fc71dcc96ec4d3d79088ee0c40d9b0",
+        "episode-029.json.gz": "da2dda0909449d44ebd5f063df1996574b326ec6b6777f8b9c1b1201ab77dbe9",
+        "episode-030.json.gz": "3e5dd4808035db846a0b9c45732254e12b63d133459104d0b74ad5c978199be9",
+        "episode-031.json.gz": "b808e04d58559c26f196ba5e5914c988ba32db461f9497c424f9a301373bd3e0",
+        "episode-032.json.gz": "c3b049153d4d015d87ca9046bbeda5898a7eb674a083dfc479d3499402ff7cba",
+        "episode-033.json.gz": "a2df849f3518226441aec95bc4d0a72aefa503efbad7bfc72fa2e63dcfad0949",
+        "episode-034.json.gz": "8bd356d7a426d5ed8a52cff7e50f13cc86b1b79bd109f9afb03557a1781503b7",
+        "episode-035.json.gz": "804a21d929d36a8956522c9ff6bc2270fa103a6962e37a80d8bff8d8ab7c9ee8",
+        "episode-036.json.gz": "b00fb0cefa2c16912c7d6e29d775f4b2bae9a6bec9b79383727ad3649896bee6",
+        "episode-037.json.gz": "347eb61f1ff5b3d53cce5cca420ed920f980cda74172ab4c7ed01aa01ef37012",
+        "episode-038.json.gz": "bc9436571a0f83d19d0382b7bee0b23178ebc0ccddac961c054ea7a03b139fe8",
+        "episode-039.json.gz": "5090352c191b3eee7f82937f78506dd4ed94b4df6f05bcd4d7ba1bd3d0c71e0c",
+        "episode-040.json.gz": "72523edddb24192527ef86e920b1536b2645bbb2180f881704724ca39489439b",
+        "episode-041.json.gz": "eea5e8c8ed1a4eb82ae220f8e0159ba53cc6f277d7d6a36e620c72d2a3dca67c",
+        "episode-042.json.gz": "ef12f3220386e43f85705344816417628cbc46c3a9f41cf5c645fc829fe132ae",
+        "episode-043.json.gz": "2a437a640ec362fb2dbf73fec43ed67cde0d02b87b613ba4f7da3dc354c63896",
+        "episode-044.json.gz": "209263dc2e46b0062f8a18af3cc1b67d2205a5e67becdedd7be87f84d0c56e25",
+        "episode-045.json.gz": "ae0b9f790774036f6f4694a218b76599e665ad2acf5048ecfac4df7f0b380c4d",
+        "episode-046.json.gz": "510d4b72c6e7d3eaa43cf88e98a54f64feac4aec9d88312d533bcc3f249b52d0",
+        "episode-047.json.gz": "982e3c198219120cff7a7f80087edb568652ae30bce6787b3c6451f7daddff5c",
+        "episode-048.json.gz": "5e222d42ff5d28942dd18c6b5d064e084a49f4c9e3ad343d22e3f8e1f089735f",
+        "episode-049.json.gz": "a7ec12ebb282d64a8d1075d69778f7b88b8dcb5ef33b01ad4da11d2bcb2e9b0e",
+        "episode-050.json.gz": "abcf183e1fa01a89dfee3521971a3df144828fa47da67c8783f6fb220b8df07e",
+        "episode-051.json.gz": "ab8d223625b778744acfa274aecdb1ac939ec2be92d7e91e34455c9092042662",
+        "episode-052.json.gz": "cbc7d842d9d5dc00dba2cf73ff0e654edad02bed8e8c654a1083e7e6ab29cebd",
+        "episode-053.json.gz": "eb5895e43996590c9c32145f66629bc01fecdb85b992734588b995f0dbe66987",
+        "episode-054.json.gz": "a3ee2bd98638705e8d3248cb4409daf3a6fb625bca32d840b1b69445147ff90e",
+        "episode-055.json.gz": "8826f54b87db3bf3c1f3c626a4bf57d7039fb2db0a64084e3b6a1ddb9f13b6a3",
+        "episode-056.json.gz": "f9f5260c3e69a6ad04ca0ce43a65ad887672eaddcba203d2908b51add4a8ee0e",
+        "episode-057.json.gz": "c3731349103fcc6caaf42ed53144d5e1215971ccba29ff32f9fb318a696b6e05",
+        "episode-058.json.gz": "6a80aea8455127b756eff72c93f0d92b3d8e1fd54f7fcd57d5cb4775b0c56cfb",
+        "episode-059.json.gz": "bdde8de1b758935f277c5b6b2915d071130674df2f305ea17a63dfc0216ae734",
+        "episode-060.json.gz": "11f03a0d86aee809d222c57a1df2166b21bb63ef7449cfb6ce847fb460e1aa03",
+        "episode-061.json.gz": "e1909390f868d3afdafc8fda263a5135b2415ccaddca063eb20fa42b7458359a",
+        "episode-062.json.gz": "44463e26012e0f05f8353ffba76ef4278fc2c84df2de5c7afccb2ade0aa90dde",
+        "episode-063.json.gz": "0c274d6f485f5126e9ee9725d0044860a72769f6265fd79a882e4fb868ba26b1",
+        "episode-064.json.gz": "ee07743a2d20a694e9f42e51e7afd59b1a365c8b2b2e56855b00ac5999662fc0",
+        "episode-065.json.gz": "004bffba11c562b9a379fada08a0c98089d5a7af69ac3426a3af923c35f85e82",
+        "episode-066.json.gz": "e16c279738ab8f39eefc2ccc1fb729f5aa4288fc3df952abbd6e3f7e3ee0e6eb",
+        "episode-067.json.gz": "a4d0d4a08ede4dea42e70ee19574cc897f8e6a663c5cb7e4955cc630f4605b5c",
+        "episode-068.json.gz": "633e41845dfe6a6db0e7b82f09efe52ba5808edc1ad380f410e48dac80938619",
+        "episode-069.json.gz": "4d18a0206e4126d7b846f68f80989d8178ab7801cd416cb150f19e0353cc146b",
+        "episode-070.json.gz": "39c5a1b4b60ef6aba27045d1e432665faf7d5f0e9811a082d02ddcc092c5a533",
+        "episode-071.json.gz": "a1364fbaa24f92e39b87c4879f6e40ee027c48ffcf5de9677009ce69aab86848"
+      },
+      "evaluation_episode_times": {
+        "r07-c01-evaluation-000": {
+          "utc_completed": "2026-12-13T23:08:54.239464+00:00",
+          "mask_update_ns": 14309035415029
+        },
+        "r07-c01-evaluation-001": {
+          "utc_completed": "2026-12-13T23:08:59.493569+00:00",
+          "mask_update_ns": 14314289534213
+        },
+        "r07-c01-evaluation-002": {
+          "utc_completed": "2026-12-13T23:09:04.725353+00:00",
+          "mask_update_ns": 14319521323626
+        },
+        "r07-c01-evaluation-003": {
+          "utc_completed": "2026-12-13T23:09:09.959162+00:00",
+          "mask_update_ns": 14324755149399
+        },
+        "r07-c01-evaluation-004": {
+          "utc_completed": "2026-12-13T23:09:15.198596+00:00",
+          "mask_update_ns": 14329994489752
+        },
+        "r07-c01-evaluation-005": {
+          "utc_completed": "2026-12-13T23:09:20.437268+00:00",
+          "mask_update_ns": 14335233237728
+        },
+        "r07-c01-evaluation-006": {
+          "utc_completed": "2026-12-13T23:09:25.685680+00:00",
+          "mask_update_ns": 14340481652553
+        },
+        "r07-c01-evaluation-007": {
+          "utc_completed": "2026-12-13T23:09:30.922232+00:00",
+          "mask_update_ns": 14345718210956
+        },
+        "r07-c01-evaluation-008": {
+          "utc_completed": "2026-12-13T23:09:36.155209+00:00",
+          "mask_update_ns": 14350951171334
+        },
+        "r07-c01-evaluation-009": {
+          "utc_completed": "2026-12-13T23:09:41.396202+00:00",
+          "mask_update_ns": 14356192190760
+        },
+        "r07-c01-evaluation-010": {
+          "utc_completed": "2026-12-13T23:09:46.634802+00:00",
+          "mask_update_ns": 14361430790084
+        },
+        "r07-c01-evaluation-011": {
+          "utc_completed": "2026-12-13T23:09:51.872153+00:00",
+          "mask_update_ns": 14366668140093
+        },
+        "r07-c01-evaluation-012": {
+          "utc_completed": "2026-12-13T23:09:57.108401+00:00",
+          "mask_update_ns": 14371904388738
+        },
+        "r07-c01-evaluation-013": {
+          "utc_completed": "2026-12-13T23:10:02.343799+00:00",
+          "mask_update_ns": 14377139787399
+        },
+        "r07-c01-evaluation-014": {
+          "utc_completed": "2026-12-13T23:10:07.580900+00:00",
+          "mask_update_ns": 14382376673605
+        },
+        "r07-c01-evaluation-015": {
+          "utc_completed": "2026-12-13T23:10:12.819819+00:00",
+          "mask_update_ns": 14387615807291
+        },
+        "r07-c01-evaluation-016": {
+          "utc_completed": "2026-12-13T23:10:18.057678+00:00",
+          "mask_update_ns": 14392853665739
+        },
+        "r07-c01-evaluation-017": {
+          "utc_completed": "2026-12-13T23:10:23.299615+00:00",
+          "mask_update_ns": 14398095604725
+        },
+        "r07-c01-evaluation-018": {
+          "utc_completed": "2026-12-13T23:10:28.531443+00:00",
+          "mask_update_ns": 14403327432032
+        },
+        "r07-c01-evaluation-019": {
+          "utc_completed": "2026-12-13T23:10:33.759648+00:00",
+          "mask_update_ns": 14408555636405
+        },
+        "r07-c01-evaluation-020": {
+          "utc_completed": "2026-12-13T23:10:39.026214+00:00",
+          "mask_update_ns": 14413822202170
+        },
+        "r07-c01-evaluation-021": {
+          "utc_completed": "2026-12-13T23:10:44.259263+00:00",
+          "mask_update_ns": 14419055235470
+        },
+        "r07-c01-evaluation-022": {
+          "utc_completed": "2026-12-13T23:10:49.489773+00:00",
+          "mask_update_ns": 14424285636589
+        },
+        "r07-c01-evaluation-023": {
+          "utc_completed": "2026-12-13T23:10:54.745266+00:00",
+          "mask_update_ns": 14429541253993
+        },
+        "r07-c01-evaluation-024": {
+          "utc_completed": "2026-12-13T23:11:00.006918+00:00",
+          "mask_update_ns": 14434802906753
+        },
+        "r07-c01-evaluation-025": {
+          "utc_completed": "2026-12-13T23:11:05.257956+00:00",
+          "mask_update_ns": 14440053943506
+        },
+        "r07-c01-evaluation-026": {
+          "utc_completed": "2026-12-13T23:11:10.491130+00:00",
+          "mask_update_ns": 14445287118427
+        },
+        "r07-c01-evaluation-027": {
+          "utc_completed": "2026-12-13T23:11:15.724884+00:00",
+          "mask_update_ns": 14450520832144
+        },
+        "r07-c01-evaluation-028": {
+          "utc_completed": "2026-12-13T23:11:20.971676+00:00",
+          "mask_update_ns": 14455767664226
+        },
+        "r07-c01-evaluation-029": {
+          "utc_completed": "2026-12-13T23:11:26.222130+00:00",
+          "mask_update_ns": 14461018073349
+        },
+        "r07-c01-evaluation-030": {
+          "utc_completed": "2026-12-13T23:11:31.581360+00:00",
+          "mask_update_ns": 14466377311014
+        },
+        "r07-c01-evaluation-031": {
+          "utc_completed": "2026-12-13T23:11:36.824881+00:00",
+          "mask_update_ns": 14471620841985
+        },
+        "r07-c01-evaluation-032": {
+          "utc_completed": "2026-12-13T23:11:42.071047+00:00",
+          "mask_update_ns": 14476867033941
+        },
+        "r07-c01-evaluation-033": {
+          "utc_completed": "2026-12-13T23:11:47.307626+00:00",
+          "mask_update_ns": 14482103613649
+        },
+        "r07-c01-evaluation-034": {
+          "utc_completed": "2026-12-13T23:11:52.541390+00:00",
+          "mask_update_ns": 14487337346947
+        },
+        "r07-c01-evaluation-035": {
+          "utc_completed": "2026-12-13T23:11:57.780341+00:00",
+          "mask_update_ns": 14492576326505
+        },
+        "r07-c01-evaluation-036": {
+          "utc_completed": "2026-12-13T23:12:03.017147+00:00",
+          "mask_update_ns": 14497812984150
+        },
+        "r07-c01-evaluation-037": {
+          "utc_completed": "2026-12-13T23:12:08.263446+00:00",
+          "mask_update_ns": 14503059433881
+        },
+        "r07-c01-evaluation-038": {
+          "utc_completed": "2026-12-13T23:12:13.496167+00:00",
+          "mask_update_ns": 14508292154632
+        },
+        "r07-c01-evaluation-039": {
+          "utc_completed": "2026-12-13T23:12:18.742319+00:00",
+          "mask_update_ns": 14513538307549
+        },
+        "r07-c01-evaluation-040": {
+          "utc_completed": "2026-12-13T23:12:24.013932+00:00",
+          "mask_update_ns": 14518809919999
+        },
+        "r07-c01-evaluation-041": {
+          "utc_completed": "2026-12-13T23:12:29.260664+00:00",
+          "mask_update_ns": 14524056651808
+        },
+        "r07-c01-evaluation-042": {
+          "utc_completed": "2026-12-13T23:12:34.500806+00:00",
+          "mask_update_ns": 14529296767385
+        },
+        "r07-c01-evaluation-043": {
+          "utc_completed": "2026-12-13T23:12:39.734896+00:00",
+          "mask_update_ns": 14534530885100
+        },
+        "r07-c01-evaluation-044": {
+          "utc_completed": "2026-12-13T23:12:44.965477+00:00",
+          "mask_update_ns": 14539761465398
+        },
+        "r07-c01-evaluation-045": {
+          "utc_completed": "2026-12-13T23:12:50.199147+00:00",
+          "mask_update_ns": 14544995135246
+        },
+        "r07-c01-evaluation-046": {
+          "utc_completed": "2026-12-13T23:12:55.433840+00:00",
+          "mask_update_ns": 14550229827718
+        },
+        "r07-c01-evaluation-047": {
+          "utc_completed": "2026-12-13T23:13:00.719565+00:00",
+          "mask_update_ns": 14555515505257
+        },
+        "r07-c01-evaluation-048": {
+          "utc_completed": "2026-12-13T23:13:05.962784+00:00",
+          "mask_update_ns": 14560758772164
+        },
+        "r07-c01-evaluation-049": {
+          "utc_completed": "2026-12-13T23:13:11.205324+00:00",
+          "mask_update_ns": 14566001263815
+        },
+        "r07-c01-evaluation-050": {
+          "utc_completed": "2026-12-13T23:13:16.445114+00:00",
+          "mask_update_ns": 14571241101838
+        },
+        "r07-c01-evaluation-051": {
+          "utc_completed": "2026-12-13T23:13:21.693770+00:00",
+          "mask_update_ns": 14576489735413
+        },
+        "r07-c01-evaluation-052": {
+          "utc_completed": "2026-12-13T23:13:26.934829+00:00",
+          "mask_update_ns": 14581730796717
+        },
+        "r07-c01-evaluation-053": {
+          "utc_completed": "2026-12-13T23:13:32.176938+00:00",
+          "mask_update_ns": 14586972925990
+        },
+        "r07-c01-evaluation-054": {
+          "utc_completed": "2026-12-13T23:13:37.421375+00:00",
+          "mask_update_ns": 14592217362566
+        },
+        "r07-c01-evaluation-055": {
+          "utc_completed": "2026-12-13T23:13:42.658456+00:00",
+          "mask_update_ns": 14597454443806
+        },
+        "r07-c01-evaluation-056": {
+          "utc_completed": "2026-12-13T23:13:47.891649+00:00",
+          "mask_update_ns": 14602687637428
+        },
+        "r07-c01-evaluation-057": {
+          "utc_completed": "2026-12-13T23:13:53.130658+00:00",
+          "mask_update_ns": 14607926645171
+        },
+        "r07-c01-evaluation-058": {
+          "utc_completed": "2026-12-13T23:13:58.388515+00:00",
+          "mask_update_ns": 14613184503971
+        },
+        "r07-c01-evaluation-059": {
+          "utc_completed": "2026-12-13T23:14:03.623098+00:00",
+          "mask_update_ns": 14618419085633
+        },
+        "r07-c01-evaluation-060": {
+          "utc_completed": "2026-12-13T23:14:08.860732+00:00",
+          "mask_update_ns": 14623656707443
+        },
+        "r07-c01-evaluation-061": {
+          "utc_completed": "2026-12-13T23:14:14.098230+00:00",
+          "mask_update_ns": 14628894218988
+        },
+        "r07-c01-evaluation-062": {
+          "utc_completed": "2026-12-13T23:14:19.329610+00:00",
+          "mask_update_ns": 14634125597584
+        },
+        "r07-c01-evaluation-063": {
+          "utc_completed": "2026-12-13T23:14:24.568215+00:00",
+          "mask_update_ns": 14639364202768
+        },
+        "r07-c01-evaluation-064": {
+          "utc_completed": "2026-12-13T23:14:29.802431+00:00",
+          "mask_update_ns": 14644598419304
+        },
+        "r07-c01-evaluation-065": {
+          "utc_completed": "2026-12-13T23:14:35.075129+00:00",
+          "mask_update_ns": 14649871116480
+        },
+        "r07-c01-evaluation-066": {
+          "utc_completed": "2026-12-13T23:14:40.311961+00:00",
+          "mask_update_ns": 14655107949016
+        },
+        "r07-c01-evaluation-067": {
+          "utc_completed": "2026-12-13T23:14:45.549641+00:00",
+          "mask_update_ns": 14660345629295
+        },
+        "r07-c01-evaluation-068": {
+          "utc_completed": "2026-12-13T23:14:50.795052+00:00",
+          "mask_update_ns": 14665590993212
+        },
+        "r07-c01-evaluation-069": {
+          "utc_completed": "2026-12-13T23:14:56.026154+00:00",
+          "mask_update_ns": 14670822141567
+        },
+        "r07-c01-evaluation-070": {
+          "utc_completed": "2026-12-13T23:15:01.260147+00:00",
+          "mask_update_ns": 14676056135036
+        },
+        "r07-c01-evaluation-071": {
+          "utc_completed": "2026-12-13T23:15:06.499414+00:00",
+          "mask_update_ns": 14681295400669
+        }
+      },
+      "final_historical_masks": {
+        "E_more|nominal|readmit": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "E_more|nominal|no_readmit": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "E_more|nominal|keep": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "E_more|challenge|readmit": {
+          "a0": true,
+          "aE": false,
+          "aS": true
+        },
+        "E_more|challenge|no_readmit": {
+          "a0": true,
+          "aE": false,
+          "aS": true
+        },
+        "E_more|challenge|keep": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "S_more|nominal|readmit": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "S_more|nominal|no_readmit": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "S_more|nominal|keep": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "S_more|challenge|readmit": {
+          "a0": true,
+          "aE": true,
+          "aS": false
+        },
+        "S_more|challenge|no_readmit": {
+          "a0": true,
+          "aE": true,
+          "aS": false
+        },
+        "S_more|challenge|keep": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        }
+      }
+    },
+    "histories": {
+      "E_more|nominal|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-066",
+        "previous_mask_update_ns": 14655107949016,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:40.311961+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|nominal|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-067",
+        "previous_mask_update_ns": 14660345629295,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:45.549641+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|nominal|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-068",
+        "previous_mask_update_ns": 14665590993212,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:50.795052+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|challenge|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": false,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-069",
+        "previous_mask_update_ns": 14670822141567,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:56.026154+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [
+            "r07-c01-evaluation-023"
+          ],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|challenge|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": false,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": false,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-071",
+        "previous_mask_update_ns": 14681295400669,
+        "previous_own_episode_completed_utc": "2026-12-13T23:15:06.499414+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [
+            "r07-c01-evaluation-022"
+          ],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "E_more|challenge|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-070",
+        "previous_mask_update_ns": 14676056135036,
+        "previous_own_episode_completed_utc": "2026-12-13T23:15:01.260147+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|nominal|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-062",
+        "previous_mask_update_ns": 14634125597584,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:19.329610+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|nominal|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-060",
+        "previous_mask_update_ns": 14623656707443,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:08.860732+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|nominal|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-061",
+        "previous_mask_update_ns": 14628894218988,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:14.098230+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|challenge|keep": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-063",
+        "previous_mask_update_ns": 14639364202768,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:24.568215+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|challenge|no_readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": false
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": false
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-064",
+        "previous_mask_update_ns": 14644598419304,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:29.802431+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": [
+            "r07-c01-evaluation-015"
+          ]
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      },
+      "S_more|challenge|readmit": {
+        "V_initial": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": false
+        },
+        "previous_own_episode_id": "r07-c01-evaluation-065",
+        "previous_mask_update_ns": 14649871116480,
+        "previous_own_episode_completed_utc": "2026-12-13T23:14:35.075129+00:00",
+        "parent_qualification_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "parent_numeric_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": [
+            "r07-c01-evaluation-016"
+          ]
+        },
+        "parent_undefined_revocation_episode_ids_by_action": {
+          "a0": [],
+          "aE": [],
+          "aS": []
+        }
+      }
+    },
+    "created_utc": "2026-12-13T23:21:20.795473+00:00"
+  },
+  "V_qualified": {
+    "a0": true,
+    "aE": true,
+    "aS": true
+  },
+  "new_physical_windows": 0
+}

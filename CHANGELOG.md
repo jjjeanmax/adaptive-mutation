@@ -1,5 +1,26 @@
 # Changelog
 
+## 2027-01-02. Описания и проверка материалов статей 1 и 3–6
+
+Записи с этого дня ведутся по-русски, прежние оставлены без изменений.
+
+- **Статья 1.** README лабораторной переписан по-русски. Пилот, ранняя серия из 90 испытаний и основная серия
+  51331828409 из 240 испытаний разведены. Добавлены программы, исполнившие основную серию, второй пересчёт, таблица
+  происхождения 246 чисел статьи и проверка одной командой. Оба стенда запущены из чистой копии на GitHub.
+- **Статья 3.** README лабораторной переписан по-русски. Добавлены опыты choice106 и place110, таблица происхождения чисел и
+  проверка одной командой.
+- **Статья 4.** README лабораторной переписан по-русски. Добавлены открытые итоги admit107, серии r05–r08 без архивов
+  журналов, таблица 1532 окон, таблица происхождения чисел и проверка одной командой.
+- **Статьи 5 и 6.** Каталогов нет, добавлены описания: [статья 5](experiments/ARTICLE5_MATERIALS.md),
+  [статья 6](experiments/ARTICLE6_MATERIALS.md). В них указаны ветки, ревизии, суммы, открытые итоги и то, чего по
+  открытым файлам повторить нельзя. Открытую часть проверяет программа
+  [check_articles56.py](experiments/check_articles56.py).
+- **Навигация.** Корневой README, [указатель лабораторий](experiments/README.md),
+  [реестр публикаций](experiments/publications.md) и [реестр каталогов](experiments/labs.json) приведены к нынешнему
+  состоянию. Подач и публикаций в реестр не внесено. Подробный список отчётов по статье 2 убран из корневого README,
+  он остаётся в прежней редакции файла и в `analyses/article_chain_20261221/`.
+- Закреплённые протоколы, планы и прежние результаты не менялись. Новых опытов не было.
+
 ## 2026-11-09 — Article 2 / lab02: joint-workflow DEV registration and v0.15
 
 - Registered the next joint telemetry/lifecycle DEV before execution: short, held and overlapping controller tasks, one native parent per component, a fixed 4 s source cadence, separate task-instance and source-entity attribution, original decision ticks and explicit unknown clock joins. Twelve conditional native/API design slots are not twelve independent components. Same-session controller overlap does not imply parallel server execution.

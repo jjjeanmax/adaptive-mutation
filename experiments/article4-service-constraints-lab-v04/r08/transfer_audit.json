@@ -1,0 +1,3537 @@
+{
+  "schema": "r08-fixed-source-transfer-audit-v1",
+  "audit_passed": true,
+  "new_physical_windows_created": 0,
+  "source": {
+    "source_forecast_spec_sha256": "1ba4bd25f38d61407390a5298b76412e0b0f9df39cb461945f0ebd50eaacfd07",
+    "source_analysis_path": "../r07/analysis_final/cycle02/calibration/summary.json",
+    "source_analysis_sha256": "813f324749484e2fa2192031f8862ce22f5f407953a7e05d68605a7614de8381",
+    "source_identity_path": "../r07/analysis_final/summary.json",
+    "source_identity_sha256": "7d0f2f85eabe77a00d96d5e0c9388c2fc77f733035674aa99ce02b9c73124f69",
+    "source_boot_ids": [
+      "fae08a06-2447-46b6-b654-231f6232dc3b"
+    ],
+    "source_snapshot_commit": "88a6820041ee99d7b57f4459a1cc6585d1117344",
+    "source_registration_commit": "309cf65a5881a22f3b811dbc78d13ee39029ea65",
+    "original_forecast_sha256": "7e2ca1129fdce206fadca52c7d6041baf7f975d3e900ab026ce142d987d0613b",
+    "source_plan_sha256": "59ee40a7ea0439c37e9a381c1f0712a5b25e39a07ee5a71a2efa13949395dc05"
+  },
+  "input_binding": {
+    "r07_analysis_summary_sha256": "81a4b37ad1bfb301566666432ae77e4bccc67d02c9f4b2af8e16c9d579ee5e50",
+    "environment_sha256": "fc8246d3daca11f702dba0edfc4b75289ebf1577c1e7c9283c244e2f6159e132",
+    "source_process_identity": {
+      "boot_id": "fae08a06-2447-46b6-b654-231f6232dc3b",
+      "pid_namespace_inode": 4026532399,
+      "pid": 30453,
+      "start_ticks": 1468977
+    },
+    "target_process_identities_by_stage": {
+      "pilot": {
+        "boot_id": "982c924b-611d-47b7-8ad5-583ec3638900",
+        "pid_namespace_inode": 4026531836,
+        "pid": 2194,
+        "start_ticks": 6353
+      },
+      "cycle01/calibration": {
+        "boot_id": "982c924b-611d-47b7-8ad5-583ec3638900",
+        "pid_namespace_inode": 4026531836,
+        "pid": 2903,
+        "start_ticks": 7972
+      },
+      "cycle01/qualification": {
+        "boot_id": "982c924b-611d-47b7-8ad5-583ec3638900",
+        "pid_namespace_inode": 4026531836,
+        "pid": 11351,
+        "start_ticks": 26899
+      },
+      "cycle01/evaluation": {
+        "boot_id": "982c924b-611d-47b7-8ad5-583ec3638900",
+        "pid_namespace_inode": 4026531836,
+        "pid": 15603,
+        "start_ticks": 36725
+      },
+      "cycle02/calibration": {
+        "boot_id": "982c924b-611d-47b7-8ad5-583ec3638900",
+        "pid_namespace_inode": 4026531836,
+        "pid": 32668,
+        "start_ticks": 74814
+      },
+      "cycle02/qualification": {
+        "boot_id": "982c924b-611d-47b7-8ad5-583ec3638900",
+        "pid_namespace_inode": 4026531836,
+        "pid": 41098,
+        "start_ticks": 95800
+      },
+      "cycle02/evaluation": {
+        "boot_id": "982c924b-611d-47b7-8ad5-583ec3638900",
+        "pid_namespace_inode": 4026531836,
+        "pid": 45324,
+        "start_ticks": 113957
+      }
+    },
+    "different_kernel_boot_identity": true,
+    "physical_hardware_independence_established": false
+  },
+  "functional_readmission": {
+    "status": "observed",
+    "planned_histories": 2,
+    "strict_positive_histories": 2,
+    "primary_histories": {
+      "E_more|challenge|readmit": {
+        "history_key": "E_more|challenge|readmit",
+        "family": "E_more",
+        "inherited_mode": "challenge",
+        "policy": "readmit",
+        "primary_history": true,
+        "target_action": "aE",
+        "strict_primary_positive": true,
+        "all_strict_chain_conditions_met": true,
+        "conditions": {
+          "old_target_initially_qualified": true,
+          "own_controlled_X4_exceedance_with_all_metrics_defined": true,
+          "own_target_terminal_U1_bit_closed": true,
+          "new_target_separately_qualified": true,
+          "new_baseline_separately_qualified": true,
+          "new_target_admitted_at_first_own_U2_decision": true,
+          "new_baseline_admitted_at_first_own_U2_decision": true,
+          "first_own_U2_context_matches": true,
+          "first_own_U2_physically_executes_old_target": true,
+          "same_input_old_cap_excludes_target": true,
+          "same_input_old_cap_changes_first_action": true
+        },
+        "unmet_conditions": [],
+        "own_controlled_X4_trigger_observations": [
+          {
+            "episode_id": "r07-c01-evaluation-023",
+            "step": 2,
+            "X": [
+              1,
+              3.138415,
+              20.756915525426056,
+              0.439150504
+            ],
+            "U": [
+              3,
+              10.142456,
+              100,
+              0.15
+            ],
+            "X4": 0.439150504,
+            "U4": 0.15,
+            "actual_wait_s": 0.400065496,
+            "utc_completed": "2026-12-14T01:10:48.488960+00:00"
+          }
+        ],
+        "own_other_numeric_target_revocation_episode_ids": [],
+        "own_undefined_target_revocation_episode_ids": [],
+        "old_qualified_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_U1_mask": {
+          "a0": true,
+          "aE": false,
+          "aS": true
+        },
+        "new_qualified_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "new_initial_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "reopened_actions_in_new_version": [
+          "aE"
+        ],
+        "openings_after_old_negative_qualification": [],
+        "first_own_U2_episode_id": "r07-c02-evaluation-003",
+        "first_own_U2_action": "aE",
+        "first_own_U2_reason": "selected",
+        "first_own_U2_actual_e": 0,
+        "first_own_U2_limits": [
+          20,
+          100,
+          100,
+          0.75
+        ],
+        "first_own_U2_old_cap_mask": {
+          "a0": true,
+          "aE": false,
+          "aS": true
+        },
+        "first_own_U2_old_cap_choice": {
+          "action": "aS",
+          "reason": "selected",
+          "baseline": "within_forecast_limits",
+          "feasible": [
+            "aS"
+          ],
+          "positive": [
+            "aS"
+          ],
+          "front": [
+            "aS"
+          ],
+          "G": {
+            "aE": null,
+            "aS": "1/2"
+          },
+          "C": {
+            "aE": null,
+            "aS": "2"
+          },
+          "selected_forecast": [
+            4,
+            10.1320265,
+            100,
+            0.15
+          ],
+          "selected_forecast_exact": [
+            "4",
+            "20264053/2000000",
+            "100",
+            "3/20"
+          ],
+          "active_violation": false,
+          "input_errors": [],
+          "numeric_checks": true
+        },
+        "late_U2_target_selection_episode_ids": [
+          "r07-c02-evaluation-013",
+          "r07-c02-evaluation-025",
+          "r07-c02-evaluation-043",
+          "r07-c02-evaluation-053",
+          "r07-c02-evaluation-062"
+        ],
+        "late_readmission_after_controlled_revocation_episode_ids": [
+          "r07-c02-evaluation-013",
+          "r07-c02-evaluation-025",
+          "r07-c02-evaluation-043",
+          "r07-c02-evaluation-053",
+          "r07-c02-evaluation-062"
+        ],
+        "all_U2_old_cap_action_effect_episode_ids": [
+          "r07-c02-evaluation-003",
+          "r07-c02-evaluation-013",
+          "r07-c02-evaluation-025",
+          "r07-c02-evaluation-043",
+          "r07-c02-evaluation-053",
+          "r07-c02-evaluation-062"
+        ],
+        "mask_effect_attribution": "whole newly admitted mask; not an isolated target bit",
+        "counterfactual_QoS_observed": false
+      },
+      "S_more|challenge|readmit": {
+        "history_key": "S_more|challenge|readmit",
+        "family": "S_more",
+        "inherited_mode": "challenge",
+        "policy": "readmit",
+        "primary_history": true,
+        "target_action": "aS",
+        "strict_primary_positive": true,
+        "all_strict_chain_conditions_met": true,
+        "conditions": {
+          "old_target_initially_qualified": true,
+          "own_controlled_X4_exceedance_with_all_metrics_defined": true,
+          "own_target_terminal_U1_bit_closed": true,
+          "new_target_separately_qualified": true,
+          "new_baseline_separately_qualified": true,
+          "new_target_admitted_at_first_own_U2_decision": true,
+          "new_baseline_admitted_at_first_own_U2_decision": true,
+          "first_own_U2_context_matches": true,
+          "first_own_U2_physically_executes_old_target": true,
+          "same_input_old_cap_excludes_target": true,
+          "same_input_old_cap_changes_first_action": true
+        },
+        "unmet_conditions": [],
+        "own_controlled_X4_trigger_observations": [
+          {
+            "episode_id": "r07-c01-evaluation-016",
+            "step": 2,
+            "X": [
+              2,
+              3.093147,
+              68.90339262222467,
+              0.473726742
+            ],
+            "U": [
+              4,
+              10.543395499999999,
+              100,
+              0.15
+            ],
+            "X4": 0.473726742,
+            "U4": 0.15,
+            "actual_wait_s": 0.400107881,
+            "utc_completed": "2026-12-14T01:10:11.975127+00:00"
+          }
+        ],
+        "own_other_numeric_target_revocation_episode_ids": [],
+        "own_undefined_target_revocation_episode_ids": [],
+        "old_qualified_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "own_terminal_U1_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": false
+        },
+        "new_qualified_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "new_initial_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": true
+        },
+        "reopened_actions_in_new_version": [
+          "aS"
+        ],
+        "openings_after_old_negative_qualification": [],
+        "first_own_U2_episode_id": "r07-c02-evaluation-011",
+        "first_own_U2_action": "aS",
+        "first_own_U2_reason": "selected",
+        "first_own_U2_actual_e": 0,
+        "first_own_U2_limits": [
+          20,
+          100,
+          100,
+          0.75
+        ],
+        "first_own_U2_old_cap_mask": {
+          "a0": true,
+          "aE": true,
+          "aS": false
+        },
+        "first_own_U2_old_cap_choice": {
+          "action": "aE",
+          "reason": "selected",
+          "baseline": "within_forecast_limits",
+          "feasible": [
+            "aE"
+          ],
+          "positive": [
+            "aE"
+          ],
+          "front": [
+            "aE"
+          ],
+          "G": {
+            "aE": "1/2",
+            "aS": null
+          },
+          "C": {
+            "aE": "3/2",
+            "aS": null
+          },
+          "selected_forecast": [
+            3,
+            10,
+            100,
+            0.15
+          ],
+          "selected_forecast_exact": [
+            "3",
+            "10",
+            "100",
+            "3/20"
+          ],
+          "active_violation": false,
+          "input_errors": [],
+          "numeric_checks": true
+        },
+        "late_U2_target_selection_episode_ids": [
+          "r07-c02-evaluation-016",
+          "r07-c02-evaluation-029",
+          "r07-c02-evaluation-037",
+          "r07-c02-evaluation-049",
+          "r07-c02-evaluation-063"
+        ],
+        "late_readmission_after_controlled_revocation_episode_ids": [
+          "r07-c02-evaluation-016",
+          "r07-c02-evaluation-029",
+          "r07-c02-evaluation-037",
+          "r07-c02-evaluation-049",
+          "r07-c02-evaluation-063"
+        ],
+        "all_U2_old_cap_action_effect_episode_ids": [
+          "r07-c02-evaluation-011",
+          "r07-c02-evaluation-016",
+          "r07-c02-evaluation-029",
+          "r07-c02-evaluation-037",
+          "r07-c02-evaluation-049",
+          "r07-c02-evaluation-063"
+        ],
+        "mask_effect_attribution": "whole newly admitted mask; not an isolated target bit",
+        "counterfactual_QoS_observed": false
+      }
+    },
+    "interpretation": "original r07 functional endpoint on the new node; no requirement that the observed numerator equal two"
+  },
+  "primary_transfer": {
+    "stage": "cycle01/qualification",
+    "status": "observed",
+    "planned_windows": 18,
+    "observed_windows": 18,
+    "fixed_source_transfer": {
+      "planned_windows": 18,
+      "observed_windows": 18,
+      "passed_windows": 18,
+      "all_actions_qualified": true,
+      "by_action": {
+        "a0": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aE": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aS": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        }
+      },
+      "checks": [
+        {
+          "id": "r07-c01-qualification-000",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            1,
+            3.620212,
+            29.293443817925368,
+            0.03972367
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-001",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            0,
+            3.459273,
+            20.551229354721425,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-002",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            2,
+            3.320649,
+            84.84084691241429,
+            0.073823691
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-003",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            1,
+            3.345602,
+            22.49611646449333,
+            0.039260994
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-004",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            0,
+            3.235742,
+            15.568678540907614,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-005",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            0,
+            3.279737,
+            16.962076921160698,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-006",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            0,
+            3.173145,
+            16.086734382397314,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-007",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            2,
+            3.137484,
+            59.596755724771704,
+            0.074222941
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-008",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            2,
+            3.254213,
+            65.24806801647482,
+            0.074212516
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-009",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            0,
+            3.217741,
+            20.026474150863923,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-010",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            0,
+            3.18169,
+            19.90856909712627,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-011",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            2,
+            3.162019,
+            76.70555377657034,
+            0.075231375
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-012",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            1,
+            3.218654,
+            21.681503947391857,
+            0.039380122
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-013",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            1,
+            3.157282,
+            27.935490865355433,
+            0.039357148
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-014",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            2,
+            3.134266,
+            90.9141741238251,
+            0.073343379
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-015",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            1,
+            3.179585,
+            25.476471202723516,
+            0.039566161
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-016",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            1,
+            3.182811,
+            19.900050754462136,
+            0.03948103
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-017",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            2,
+            3.232462,
+            57.247780987922596,
+            0.074842771
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "local_qualification": {
+      "planned_windows": 18,
+      "observed_windows": 18,
+      "passed_windows": 18,
+      "all_actions_qualified": true,
+      "by_action": {
+        "a0": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aE": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aS": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        }
+      },
+      "checks": [
+        {
+          "id": "r07-c01-qualification-000",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            1,
+            3.620212,
+            29.293443817925368,
+            0.03972367
+          ],
+          "upper": [
+            3,
+            10.142456,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-001",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            0,
+            3.459273,
+            20.551229354721425,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.121192,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-002",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            2,
+            3.320649,
+            84.84084691241429,
+            0.073823691
+          ],
+          "upper": [
+            4,
+            10.543395499999999,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-003",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            1,
+            3.345602,
+            22.49611646449333,
+            0.039260994
+          ],
+          "upper": [
+            3,
+            10.142456,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-004",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            0,
+            3.235742,
+            15.568678540907614,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.121192,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-005",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            0,
+            3.279737,
+            16.962076921160698,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.121192,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-006",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            0,
+            3.173145,
+            16.086734382397314,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.121192,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-007",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            2,
+            3.137484,
+            59.596755724771704,
+            0.074222941
+          ],
+          "upper": [
+            4,
+            10.543395499999999,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-008",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            2,
+            3.254213,
+            65.24806801647482,
+            0.074212516
+          ],
+          "upper": [
+            4,
+            10.543395499999999,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-009",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            0,
+            3.217741,
+            20.026474150863923,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.121192,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-010",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            0,
+            3.18169,
+            19.90856909712627,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.121192,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-011",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            2,
+            3.162019,
+            76.70555377657034,
+            0.075231375
+          ],
+          "upper": [
+            4,
+            10.543395499999999,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-012",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            1,
+            3.218654,
+            21.681503947391857,
+            0.039380122
+          ],
+          "upper": [
+            3,
+            10.142456,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-013",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            1,
+            3.157282,
+            27.935490865355433,
+            0.039357148
+          ],
+          "upper": [
+            3,
+            10.142456,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-014",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            2,
+            3.134266,
+            90.9141741238251,
+            0.073343379
+          ],
+          "upper": [
+            4,
+            10.543395499999999,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-015",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            1,
+            3.179585,
+            25.476471202723516,
+            0.039566161
+          ],
+          "upper": [
+            3,
+            10.142456,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-016",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            1,
+            3.182811,
+            19.900050754462136,
+            0.03948103
+          ],
+          "upper": [
+            3,
+            10.142456,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c01-qualification-017",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            2,
+            3.232462,
+            57.247780987922596,
+            0.074842771
+          ],
+          "upper": [
+            4,
+            10.543395499999999,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        }
+      ],
+      "interpretation": "qualification of the locally calibrated U1 on these same windows; not independent evidence of comparative superiority"
+    },
+    "evidence": {
+      "stage_manifest_sha256": "d37994a63e9efcb79c1a0bc8a0f27f247921b90274931f46fb217569e036d45f",
+      "analysis_summary_sha256": "4581efe2ec85a9ab744f32ba329b6e775d2a828560fe754bbae18f9b7a39b03f",
+      "analysis_episodes_sha256": "a40f51f77e0053dee9294dda0b5cb1358e8c3bb2db2e225f9d6f1bd1e6d995ff",
+      "local_forecast_sha256": "faafaae456d8c3259cf989da09c7c059776a2a81be55a6fb5675b8bdcaf3d020",
+      "raw_episodes": {
+        "r07-c01-qualification-000": {
+          "path": "data/cycle01/qualification/episode-000.json.gz",
+          "sha256": "ab4d7bbdc2018304bec5f912c7d90cb829a658a8fcfb092b8d0ff66e4f1bdccd"
+        },
+        "r07-c01-qualification-001": {
+          "path": "data/cycle01/qualification/episode-001.json.gz",
+          "sha256": "763eb67bb86aca713431c89f3703296776997af9ee7ddfe55ee106c28ead3f23"
+        },
+        "r07-c01-qualification-002": {
+          "path": "data/cycle01/qualification/episode-002.json.gz",
+          "sha256": "7a83790756949298a4a257c6775b9bb79768d624d9adf0c1fd8b74cca9bb8cb0"
+        },
+        "r07-c01-qualification-003": {
+          "path": "data/cycle01/qualification/episode-003.json.gz",
+          "sha256": "599d46f2366de20d09ad0ba9f438cde2a5164858c92d7bdc703120385710519c"
+        },
+        "r07-c01-qualification-004": {
+          "path": "data/cycle01/qualification/episode-004.json.gz",
+          "sha256": "80a002a7464f5c20da2971f6d0cb1df8b64ead0cbfb1277c45786b801605c752"
+        },
+        "r07-c01-qualification-005": {
+          "path": "data/cycle01/qualification/episode-005.json.gz",
+          "sha256": "655b95f730f472858100644d6a682913e487a9900abbb09a833c5421955d5676"
+        },
+        "r07-c01-qualification-006": {
+          "path": "data/cycle01/qualification/episode-006.json.gz",
+          "sha256": "d2bd40f2f752d617907d377dc01fcc5dcb81b22b30924a3dbc09ad7975365e6e"
+        },
+        "r07-c01-qualification-007": {
+          "path": "data/cycle01/qualification/episode-007.json.gz",
+          "sha256": "6064351ac7733f882df0a08beb3e829d586198394d842f652388c423b8274f15"
+        },
+        "r07-c01-qualification-008": {
+          "path": "data/cycle01/qualification/episode-008.json.gz",
+          "sha256": "705b1baa87a35ff2d5d5437749c67836497ef9f99b2be4218d64b0acba7190ff"
+        },
+        "r07-c01-qualification-009": {
+          "path": "data/cycle01/qualification/episode-009.json.gz",
+          "sha256": "be5f3d8e440cd896e5c7d1da8d3e6b7df19e5cfe13d698d2274f5384cf20517a"
+        },
+        "r07-c01-qualification-010": {
+          "path": "data/cycle01/qualification/episode-010.json.gz",
+          "sha256": "a73f88a663a91122de8b6499cb2c7f8e13ee65a2e5df725e6d6ac2dd1eea4fe4"
+        },
+        "r07-c01-qualification-011": {
+          "path": "data/cycle01/qualification/episode-011.json.gz",
+          "sha256": "a1ddfc6c566ca84a83403aa832fda92f10d659db930e33c0cbe99a71ebb8756b"
+        },
+        "r07-c01-qualification-012": {
+          "path": "data/cycle01/qualification/episode-012.json.gz",
+          "sha256": "40d32346b6fc2b5913b7f9723682291c2ec12184d6514cbec68e7ef598ab35b2"
+        },
+        "r07-c01-qualification-013": {
+          "path": "data/cycle01/qualification/episode-013.json.gz",
+          "sha256": "82e7f689925b7b4a17c8a6e35f176aead1f959033d6839abb839972e98ec41d6"
+        },
+        "r07-c01-qualification-014": {
+          "path": "data/cycle01/qualification/episode-014.json.gz",
+          "sha256": "7fbd3de7dea49c1b8fe104406f7f305f25ffd2a6a3b40d6a937eb9a2eac9c7c9"
+        },
+        "r07-c01-qualification-015": {
+          "path": "data/cycle01/qualification/episode-015.json.gz",
+          "sha256": "a9e7838c0efdc870100610b239d8d2695f6f5611eae1343aabb72e67106751c4"
+        },
+        "r07-c01-qualification-016": {
+          "path": "data/cycle01/qualification/episode-016.json.gz",
+          "sha256": "52bbbe65665e426f1f60a71c928e712523600fa5c1fe0775102edc135ba803f8"
+        },
+        "r07-c01-qualification-017": {
+          "path": "data/cycle01/qualification/episode-017.json.gz",
+          "sha256": "d46918e07379a90c1905b51fb282a2466a172a1e6662c85fc65452baf34810f7"
+        }
+      }
+    },
+    "role": "primary fixed-source transfer check on first target qualification"
+  },
+  "secondary_transfer": {
+    "stage": "cycle02/qualification",
+    "status": "observed",
+    "planned_windows": 18,
+    "observed_windows": 18,
+    "fixed_source_transfer": {
+      "planned_windows": 18,
+      "observed_windows": 18,
+      "passed_windows": 18,
+      "all_actions_qualified": true,
+      "by_action": {
+        "a0": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aE": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aS": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        }
+      },
+      "checks": [
+        {
+          "id": "r07-c02-qualification-000",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            2,
+            3.077121,
+            91.87034732043399,
+            0.074552375
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-001",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            0,
+            3.0986,
+            19.652511930002134,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-002",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            2,
+            3.116861,
+            81.08192342039044,
+            0.074177893
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-003",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            2,
+            3.130272,
+            68.3500840011654,
+            0.073443861
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-004",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            0,
+            3.155915,
+            15.411056896756271,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-005",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            0,
+            3.134175,
+            15.38246951470285,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-006",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            1,
+            3.121717,
+            17.356561148819196,
+            0.039353334
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-007",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            0,
+            3.148843,
+            15.234086568854613,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-008",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            1,
+            3.167174,
+            18.513558925021208,
+            0.039469339
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-009",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            1,
+            3.186483,
+            25.590722094808545,
+            0.039490599
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-010",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            1,
+            3.111272,
+            20.715898181871623,
+            0.03925283
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-011",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            0,
+            3.117247,
+            19.86496034633842,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-012",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            2,
+            3.145369,
+            82.64340804128442,
+            0.07406431
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-013",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            2,
+            3.154901,
+            91.79157565749435,
+            0.073412231
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-014",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            1,
+            3.127804,
+            29.72729100933586,
+            0.040152786
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-015",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            2,
+            3.434697,
+            82.50719794386823,
+            0.073644219
+          ],
+          "upper": [
+            4,
+            19.8968645,
+            100,
+            0.168425924
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-016",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            1,
+            3.395344,
+            22.92286088022179,
+            0.039694221
+          ],
+          "upper": [
+            3,
+            19.694551999999998,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-017",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            0,
+            3.212467,
+            16.36615173094319,
+            0.0
+          ],
+          "upper": [
+            2,
+            19.89662,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "local_qualification": {
+      "planned_windows": 18,
+      "observed_windows": 18,
+      "passed_windows": 18,
+      "all_actions_qualified": true,
+      "by_action": {
+        "a0": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aE": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        },
+        "aS": {
+          "planned_windows": 6,
+          "observed_windows": 6,
+          "passed_windows": 6,
+          "context_mismatch_windows": 0,
+          "undefined_windows": 0,
+          "numeric_exceedance_windows": 0,
+          "comparable_exceedance_windows": 0,
+          "qualified": true
+        }
+      },
+      "checks": [
+        {
+          "id": "r07-c02-qualification-000",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            2,
+            3.077121,
+            91.87034732043399,
+            0.074552375
+          ],
+          "upper": [
+            4,
+            10.1320265,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-001",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            0,
+            3.0986,
+            19.652511930002134,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.054517,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-002",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            2,
+            3.116861,
+            81.08192342039044,
+            0.074177893
+          ],
+          "upper": [
+            4,
+            10.1320265,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-003",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            2,
+            3.130272,
+            68.3500840011654,
+            0.073443861
+          ],
+          "upper": [
+            4,
+            10.1320265,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-004",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            0,
+            3.155915,
+            15.411056896756271,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.054517,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-005",
+          "action": "a0",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            0,
+            3.134175,
+            15.38246951470285,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.054517,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-006",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            1,
+            3.121717,
+            17.356561148819196,
+            0.039353334
+          ],
+          "upper": [
+            3,
+            10,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-007",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            0,
+            3.148843,
+            15.234086568854613,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.054517,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-008",
+          "action": "aE",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            1,
+            3.167174,
+            18.513558925021208,
+            0.039469339
+          ],
+          "upper": [
+            3,
+            10,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-009",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 0,
+          "X": [
+            1,
+            3.186483,
+            25.590722094808545,
+            0.039490599
+          ],
+          "upper": [
+            3,
+            10,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-010",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            1,
+            3.111272,
+            20.715898181871623,
+            0.03925283
+          ],
+          "upper": [
+            3,
+            10,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-011",
+          "action": "a0",
+          "dependency": "E",
+          "repeat": 0,
+          "X": [
+            0,
+            3.117247,
+            19.86496034633842,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.054517,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-012",
+          "action": "aS",
+          "dependency": "ES",
+          "repeat": 1,
+          "X": [
+            2,
+            3.145369,
+            82.64340804128442,
+            0.07406431
+          ],
+          "upper": [
+            4,
+            10.1320265,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-013",
+          "action": "aS",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            2,
+            3.154901,
+            91.79157565749435,
+            0.073412231
+          ],
+          "upper": [
+            4,
+            10.1320265,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-014",
+          "action": "aE",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            1,
+            3.127804,
+            29.72729100933586,
+            0.040152786
+          ],
+          "upper": [
+            3,
+            10,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-015",
+          "action": "aS",
+          "dependency": "E",
+          "repeat": 1,
+          "X": [
+            2,
+            3.434697,
+            82.50719794386823,
+            0.073644219
+          ],
+          "upper": [
+            4,
+            10.1320265,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-016",
+          "action": "aE",
+          "dependency": "S",
+          "repeat": 1,
+          "X": [
+            1,
+            3.395344,
+            22.92286088022179,
+            0.039694221
+          ],
+          "upper": [
+            3,
+            10,
+            100,
+            0.15
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "id": "r07-c02-qualification-017",
+          "action": "a0",
+          "dependency": "ES",
+          "repeat": 0,
+          "X": [
+            0,
+            3.212467,
+            16.36615173094319,
+            0.0
+          ],
+          "upper": [
+            2,
+            10.054517,
+            100,
+            0
+          ],
+          "context_match": true,
+          "context_mismatch_reasons": [],
+          "undefined_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "numeric_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "comparable_exceedance_components": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "passed": true
+        }
+      ],
+      "interpretation": "qualification of the locally calibrated U2 on these same windows; not independent evidence of comparative superiority"
+    },
+    "evidence": {
+      "stage_manifest_sha256": "d7be80fa04e4327c5d410f31863338114d9cecbb7374e3a8e1f5132ebc1bc8fb",
+      "analysis_summary_sha256": "4c234622fa9911ac0725e648aa0764320c0d8cb694ff7d3259355c0dbc3ebccb",
+      "analysis_episodes_sha256": "edcc21855877089b918cc27cfd862d33ea8ca0515e237b559ba5ad52f9419a01",
+      "local_forecast_sha256": "1e0233d4399ffcfee18c6235181728bc1f200f49abe2c4d5ec5f0a2338cc7b12",
+      "raw_episodes": {
+        "r07-c02-qualification-000": {
+          "path": "data/cycle02/qualification/episode-000.json.gz",
+          "sha256": "c6ce201111b24eea8ba61e440463f6b3a8529688b4f91748c5a751cb9881f8a9"
+        },
+        "r07-c02-qualification-001": {
+          "path": "data/cycle02/qualification/episode-001.json.gz",
+          "sha256": "8d524f8418645df2e405c9bbcf3c36038b9c7736e4833c1aadd9dae9bc1763b4"
+        },
+        "r07-c02-qualification-002": {
+          "path": "data/cycle02/qualification/episode-002.json.gz",
+          "sha256": "4b9d615e80321b76d34177fd5ad20a3d06f7d5a1276546613dd0b6e96103810f"
+        },
+        "r07-c02-qualification-003": {
+          "path": "data/cycle02/qualification/episode-003.json.gz",
+          "sha256": "471fac545e237e838493c2b1c4c9276daae7f6bee8d7f80fb0c89475ebfc93c9"
+        },
+        "r07-c02-qualification-004": {
+          "path": "data/cycle02/qualification/episode-004.json.gz",
+          "sha256": "57fc9ca933ff055a3eedaae763364593d7425c3271cfd760f9a5aa2b1990aa6a"
+        },
+        "r07-c02-qualification-005": {
+          "path": "data/cycle02/qualification/episode-005.json.gz",
+          "sha256": "31941f66cc5f31a65084e59141329455f1220a6d97ee5aabd3b4508b4cd0811f"
+        },
+        "r07-c02-qualification-006": {
+          "path": "data/cycle02/qualification/episode-006.json.gz",
+          "sha256": "2fda34873f13062c7136437523ab32d86c41fb8a1d5701fa87b9c7c8891deaad"
+        },
+        "r07-c02-qualification-007": {
+          "path": "data/cycle02/qualification/episode-007.json.gz",
+          "sha256": "ff30e48fc75442822c80092838316a98d64ea862ab8713cd21cd6fb6b21d3dfe"
+        },
+        "r07-c02-qualification-008": {
+          "path": "data/cycle02/qualification/episode-008.json.gz",
+          "sha256": "49b1e4a24e23f6339a30a8a1d52708c58780e37fc467cb33e302c6afeeef4619"
+        },
+        "r07-c02-qualification-009": {
+          "path": "data/cycle02/qualification/episode-009.json.gz",
+          "sha256": "19c190807da2e0f24359bc1f53607457f1e4b463b0640ffdf03e28f9fa8c42a0"
+        },
+        "r07-c02-qualification-010": {
+          "path": "data/cycle02/qualification/episode-010.json.gz",
+          "sha256": "cbf335fa0b13b0129102f69517591d69ddd9acae128a456d4e800f1cf06e0cc4"
+        },
+        "r07-c02-qualification-011": {
+          "path": "data/cycle02/qualification/episode-011.json.gz",
+          "sha256": "ed48e855080d7e1983c83ea27d5031bb21d597c9ecca9ae0858f17ca68986069"
+        },
+        "r07-c02-qualification-012": {
+          "path": "data/cycle02/qualification/episode-012.json.gz",
+          "sha256": "20bdf2231153a349092e259a69fbf93e24b3206c5951fe02f9d9811f6a5623bb"
+        },
+        "r07-c02-qualification-013": {
+          "path": "data/cycle02/qualification/episode-013.json.gz",
+          "sha256": "e97402bc1f64e89fba3973390a4b8a1626a4d6132120c18e75e954c148a531f3"
+        },
+        "r07-c02-qualification-014": {
+          "path": "data/cycle02/qualification/episode-014.json.gz",
+          "sha256": "98714d104a10897447ae20e58ebcac402ed9a01427c152dc2e07c32cac4bf513"
+        },
+        "r07-c02-qualification-015": {
+          "path": "data/cycle02/qualification/episode-015.json.gz",
+          "sha256": "1e8c9a3a71280b12cbaca04e8e53e4545c701c3409d76800b2b110321ce34c7e"
+        },
+        "r07-c02-qualification-016": {
+          "path": "data/cycle02/qualification/episode-016.json.gz",
+          "sha256": "f78674f3ecbbd4c89eca9e7a221ac9494614ea9cf562162b3829797c85f08c84"
+        },
+        "r07-c02-qualification-017": {
+          "path": "data/cycle02/qualification/episode-017.json.gz",
+          "sha256": "303cba8ea7981e2284385abb73c5a0c59df75143695c2560819da1164e0b53ba"
+        }
+      }
+    },
+    "role": "secondary fixed-source transfer check; never added to primary denominator"
+  },
+  "metric_order": [
+    "new_errors",
+    "latency_ms",
+    "cpu_pct",
+    "readiness_s"
+  ],
+  "limitations": [
+    "Primary transfer denominator stays 18 windows, six per action.",
+    "Context mismatch, undefined values and numerical exceedances are separate outcomes.",
+    "Numerical comparisons with mismatched context are diagnostic, not comparable forecast failures.",
+    "Qualification is a finite dependent-window check, not a probability guarantee.",
+    "Local qualification uses the same Q windows and does not establish independent superiority.",
+    "A terminal branch before qualification is not_observed, not a failed transfer test."
+  ]
+}
