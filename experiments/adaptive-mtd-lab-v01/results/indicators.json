@@ -1,0 +1,153 @@
+{
+ "about": "Числа статьи 1, которые получены измерением. Значение записано так, как стоит в статье, с точкой вместо запятой. Ключ: набор (pilot, early, main), затем путь в файле результата.",
+ "edition": "полной редакции 0.23",
+ "groups": [
+  {
+   "title": "Пилот, 3 октября 2026 года",
+   "source": "`results/agent_cached.csv`, `results/agent_adaptive.csv` (два испытания; время смены не записано, за её границу принят первый отказ)",
+   "result": "функция `pilot()` в `check_lab01.py` считает эти числа по двум журналам при каждом запуске команды `indicators`; отдельного файла результата нет",
+   "rows": [
+    {"name": "Прежний адрес: до смены успешно / всего", "where": "табл. 10", "program": "check_lab01.py", "values": [["pilot.cached.before_ok", "25"], ["pilot.cached.before", "25"]]},
+    {"name": "Прежний адрес: после смены всего / успешно / отказов", "where": "табл. 10", "program": "check_lab01.py", "values": [["pilot.cached.after", "25"], ["pilot.cached.after_ok", "0"], ["pilot.cached.after_failed", "25"]]},
+    {"name": "После неудачи: до смены успешно / всего", "where": "табл. 10", "program": "check_lab01.py", "values": [["pilot.adaptive.before_ok", "23"], ["pilot.adaptive.before", "23"]]},
+    {"name": "После неудачи: после смены всего / успешно / отказов", "where": "табл. 10", "program": "check_lab01.py", "values": [["pilot.adaptive.after", "37"], ["pilot.adaptive.after_ok", "36"], ["pilot.adaptive.after_failed", "1"]]},
+    {"name": "После неудачи: доля успешных после смены, %", "where": "табл. 10", "program": "check_lab01.py", "values": [["pilot.adaptive.after_share_pct", "97.3"]]},
+    {"name": "Повторных разрешений имени: прежний адрес; после неудачи", "where": "табл. 10", "program": "check_lab01.py", "values": [["pilot.cached.renewals", "0"], ["pilot.adaptive.renewals", "1"]]},
+    {"name": "Средняя длительность, мс: отказы при прежнем адресе; единственный отказ после неудачи; успехи после неудачи", "where": "разд. 7.4", "program": "check_lab01.py", "values": [["pilot.cached.failed_mean_ms", "801.7"], ["pilot.adaptive.failed_mean_ms", "802.3"], ["pilot.adaptive.after_ok_mean_ms", "1.39"]]}
+   ]
+  },
+  {
+   "title": "Ранняя серия, 90 испытаний 3 октября 2026 года",
+   "source": "`results/agent_cached_*.csv`, `agent_adaptive_*.csv`, `legit_*.csv`, `mutations.csv`, `run_manifest.csv`, отбор `MUTATE_AFTER_FILTER=5 EXPECTED_TRIALS=60`",
+   "result": "`results/summary_scenarios.csv` (строка вида испытаний, столбец); две последние строки считает `check_lab01.py` по столбцам `post_successes` и `post_attempts` файла `results/summary_runs.csv`; порядок: прежний адрес; после неудачи; штатный клиент",
+   "rows": [
+    {"name": "Испытаний", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.cached.runs", "30"], ["early.adaptive.runs", "30"], ["early.legit.runs", "30"]]},
+    {"name": "Средняя доля успешных обращений после смены, %", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.cached.mean_post_success_rate_pct", "0.0000"], ["early.adaptive.mean_post_success_rate_pct", "98.3333"], ["early.legit.mean_post_success_rate_pct", "100.0000"]]},
+    {"name": "Её интервал 95 % у клиента с обновлением, %", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.adaptive.ci95_post_success_rate_low", "98.0621"], ["early.adaptive.ci95_post_success_rate_high", "98.6046"]]},
+    {"name": "Отказов из-за смены на испытание", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.cached.mean_affected_failures_per_run", "50.0"], ["early.adaptive.mean_affected_failures_per_run", "1.0"], ["early.legit.mean_affected_failures_per_run", "0.0"]]},
+    {"name": "Повторных разрешений имени на испытание", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.cached.mean_recon_actions_per_run", "0.0"], ["early.adaptive.mean_recon_actions_per_run", "1.0"], ["early.legit.mean_recon_actions_per_run", "0.0"]]},
+    {"name": "Испытаний с восстановлением: прежний адрес; после неудачи", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.cached.runs_with_observed_recovery", "0"], ["early.adaptive.runs_with_observed_recovery", "30"]]},
+    {"name": "Время восстановления и его интервал 95 %, мс", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.adaptive.mean_recovery_ms", "1316.378"], ["early.adaptive.ci95_recovery_ms_low", "1310.778"], ["early.adaptive.ci95_recovery_ms_high", "1321.977"]]},
+    {"name": "Время от отказа до успеха и его интервал 95 %, мс", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.adaptive.mean_adaptation_ms", "501.913"], ["early.adaptive.ci95_adaptation_ms_low", "501.727"], ["early.adaptive.ci95_adaptation_ms_high", "502.098"]]},
+    {"name": "Среднее по испытаниям p95 длительности успешных обращений за всё испытание, мс", "where": "табл. 12", "program": "analyze_repeated_trials.py", "values": [["early.cached.mean_success_latency_p95_ms", "4.645"], ["early.adaptive.mean_success_latency_p95_ms", "2.193"], ["early.legit.mean_success_latency_p95_ms", "5.066"]]},
+    {"name": "После неудачи: успешно / всего после смены за 30 испытаний", "where": "разд. 7.6", "program": "check_lab01.py", "values": [["early.adaptive.after_ok", "1470"], ["early.adaptive.after", "1495"]]},
+    {"name": "После неудачи: испытаний 49 из 50 и 49 из 49", "where": "разд. 7.6", "program": "check_lab01.py", "values": [["early.adaptive.runs_49_of_50", "25"], ["early.adaptive.runs_49_of_49", "5"]]}
+   ]
+  },
+  {
+   "title": "Основная серия: ход и полнота",
+   "source": "архив прогона 51331828409, папка `main/` и файл `preflight.json`",
+   "result": "`results/main_51331828409/tables.json`",
+   "rows": [
+    {"name": "Испытаний назначено / исполнено / технических отказов", "where": "разд. 7.6", "program": "metrics.py", "values": [["main.runs.assigned", "240"], ["main.runs.executed", "240"], ["main.runs.technical_failure", "0"]]},
+    {"name": "Полных блоков / пар", "where": "разд. 7.6", "program": "metrics.py", "values": [["main.runs.blocks_complete", "30"], ["main.runs.pairs", "120"]]},
+    {"name": "Файлов, совпавших с контрольной суммой", "where": "разд. 7.6", "program": "a1exec.py verify", "values": [["main.runs.files_with_checksum", "3364"]]},
+    {"name": "Неопределённость часов исследуемого / штатного клиента, мкс", "where": "разд. 7.6", "program": "a1exec.py preflight", "values": [["main.clock_uncertainty_us.probe", "21.2"], ["main.clock_uncertainty_us.legit", "21.0"]]},
+    {"name": "Первая команда переключения после отметки 10 с, не позже, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.switch.first_command_after_mark_max_ms", "0.24"]]},
+    {"name": "Длительность переключения: наименьшая / медиана / наибольшая, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.switch.min_ms", "86.7"], ["main.switch.median_nearest_rank_ms", "103.8"], ["main.switch.max_ms", "751.7"]]},
+    {"name": "Переключений дольше 200 мс из 120", "where": "разд. 7.6", "program": "tables.py", "values": [["main.switch.over_200_ms", "19"]]},
+    {"name": "Плановых моментов / пропусков из-за опоздания программы", "where": "разд. 7.6", "program": "tables.py", "values": [["main.all_moments.planned", "28800"], ["main.rule_checks.skipped_late", "0"]]},
+    {"name": "Срок истёк / пропусков из-за занятости за всю серию", "where": "разд. 7.6", "program": "tables.py", "values": [["main.all_moments.outcomes.deadline_exceeded", "701"], ["main.all_moments.outcomes.skipped_busy", "720"]]},
+    {"name": "Успешных обращений / напрямую / через шлюз", "where": "разд. 7.6", "program": "tables.py", "values": [["main.all_moments.outcomes.ok", "27379"], ["main.all_moments.ok_direct", "9525"], ["main.all_moments.ok_gateway", "17854"]]},
+    {"name": "До отметки 10 с: потоков / моментов в потоке / наименьшее число успешных", "where": "разд. 7.6", "program": "tables.py", "values": [["main.before_10s_summary.streams", "16"], ["main.before_10s_summary.planned_each", "600"], ["main.before_10s_summary.ok_each_min", "600"]]}
+   ]
+  },
+  {
+   "title": "Основная серия: исследуемый клиент",
+   "source": "архив прогона 51331828409, папка `main/`; те же величины D и C считаются из `pairs.csv` без архива",
+   "result": "`results/main_51331828409/tables.json`; порядок: прежний адрес; после неудачи; перед каждым обращением; через шлюз",
+   "rows": [
+    {"name": "Обслужено без смены из 1200", "where": "табл. 13", "program": "metrics.py", "values": [["main.ways.cached_ip.served_static", "1200"], ["main.ways.refresh_after_failure.served_static", "1200"], ["main.ways.resolve_each_request.served_static", "1200"], ["main.ways.gateway.served_static", "1200"]]},
+    {"name": "Обслужено при смене из 1200", "where": "табл. 13", "program": "metrics.py", "values": [["main.ways.cached_ip.served_switch", "1"], ["main.ways.refresh_after_failure.served_switch", "1140"], ["main.ways.resolve_each_request.served_switch", "1184"], ["main.ways.gateway.served_switch", "1162"]]},
+    {"name": "Потеряно при смене", "where": "табл. 13", "program": "metrics.py", "values": [["main.ways.cached_ip.D_numerator", "1199"], ["main.ways.refresh_after_failure.D_numerator", "60"], ["main.ways.resolve_each_request.D_numerator", "16"], ["main.ways.gateway.D_numerator", "38"]]},
+    {"name": "D", "where": "табл. 13", "program": "metrics.py", "values": [["main.ways.cached_ip.D", "0.9992"], ["main.ways.refresh_after_failure.D", "0.0500"], ["main.ways.resolve_each_request.D", "0.0133"], ["main.ways.gateway.D", "0.0317"]]},
+    {"name": "Интервал 95 % для D, прежний адрес", "where": "табл. 13", "program": "metrics.py", "values": [["main.ways.cached_ip.D_interval.0", "0.9975"], ["main.ways.cached_ip.D_interval.1", "1.0000"]]},
+    {"name": "Интервал 95 % для D, перед каждым обращением", "where": "табл. 13", "program": "metrics.py", "values": [["main.ways.resolve_each_request.D_interval.0", "0.0067"], ["main.ways.resolve_each_request.D_interval.1", "0.0217"]]},
+    {"name": "Интервал 95 % для D, через шлюз", "where": "табл. 13", "program": "metrics.py", "values": [["main.ways.gateway.D_interval.0", "0.0142"], ["main.ways.gateway.D_interval.1", "0.0508"]]},
+    {"name": "C: числитель из 1200 / значение", "where": "разд. 7.6", "program": "metrics.py", "values": [["main.C.numerator", "1139"], ["main.C.C", "0.9492"]]},
+    {"name": "Интервал 95 % для C", "where": "разд. 7.6", "program": "metrics.py", "values": [["main.C.interval.0", "0.9475"], ["main.C.interval.1", "0.9500"]]},
+    {"name": "Блоков с 38 из 40 / с 37 из 40 / номер второго", "where": "разд. 7.6", "program": "metrics.py", "values": [["main.C.blocks_by_value.38", "29"], ["main.C.blocks_by_value.37", "1"], ["main.C.blocks_below_38.0", "29"]]},
+    {"name": "Единственный успех по прежнему адресу: после начала первой команды / длительность / до её конца, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.cached_ip_successes_in_window.0.after_first_command_start_ms", "2.46"], ["main.cached_ip_successes_in_window.0.duration_ms", "0.734"], ["main.cached_ip_successes_in_window.0.before_first_command_end_ms", "114.84"]]},
+    {"name": "Обращений по прежнему адресу после переключения / успешных", "where": "разд. 7.6", "program": "metrics.py", "values": [["main.old_address_after_switch.cached_ip.started", "590"], ["main.old_address_after_switch.cached_ip.ok", "0"]]},
+    {"name": "Прежний адрес: срок истёк / пропусков запуска в окне", "where": "разд. 7.6", "program": "transitions.py", "values": [["main.ways.cached_ip.probe.no_answer", "600"], ["main.ways.cached_ip.probe.skipped", "599"]]},
+    {"name": "После неудачи: испытаний, где ровно один истёкший срок, один пропуск запуска и одно разрешение имени", "where": "разд. 7.6", "program": "tables.py", "values": [["main.refresh_runs.no_answer=1 skipped=1 names=1", "30"]]},
+    {"name": "Действий с явной ошибкой вместо истёкшего срока: прежний адрес; после неудачи", "where": "разд. 7.6", "program": "transitions.py", "values": [["main.ways.cached_ip.probe.errors", "0"], ["main.ways.refresh_after_failure.probe.errors", "0"]]},
+    {"name": "Потерь позже 1 с после переключения: после неудачи; перед каждым обращением", "where": "разд. 7.6", "program": "transitions.py", "values": [["main.losses_around_switch.refresh_after_failure/switch/probe.later", "0"], ["main.losses_around_switch.resolve_each_request/switch/probe.later", "0"]]},
+    {"name": "Перед каждым обращением: испытаний без потерь / с потерями / без потерь и без действий во время переключения", "where": "разд. 7.6", "program": "tables.py", "values": [["main.each_runs.without_loss", "22"], ["main.each_runs.with_loss", "8"], ["main.each_runs.without_loss_and_no_action_during_switch", "21"]]},
+    {"name": "Там же: неудачных действий / на первом моменте окна", "where": "разд. 7.6", "program": "tables.py", "values": [["main.each_runs.failed_actions", "8"], ["main.each_runs.failed_on_first_moment", "8"]]},
+    {"name": "Там же: позднее разрешение имени, случаев / наименьшее / наибольшее, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.each_runs.late_names.n", "5"], ["main.each_runs.late_names.min_ms", "2502.0"], ["main.each_runs.late_names.max_ms", "2503.1"]]},
+    {"name": "Там же, состав 16 потерь: пропуск запуска / срок истёк при разрешении имени / при соединении", "where": "разд. 7.6", "program": "tables.py", "values": [["main.loss_stages.resolve_each_request/probe.skipped", "8"], ["main.loss_stages.resolve_each_request/probe.deadline_exceeded:resolve", "5"], ["main.loss_stages.resolve_each_request/probe.deadline_exceeded:connect", "3"]]},
+    {"name": "Потерь в одном испытании с потерями: перед каждым обращением; через шлюз, наименьшее и наибольшее", "where": "разд. 7.6", "program": "tables.py", "values": [["main.each_runs.losses_per_run_with_loss.0", "2"], ["main.gateway_way_runs.losses_per_run.0", "1"], ["main.gateway_way_runs.losses_per_run.8", "5"]]},
+    {"name": "Там же: к сроку получен адрес A / B", "where": "разд. 7.6", "program": "tables.py", "values": [["main.each_runs.address_received_before_deadline.A", "2"], ["main.each_runs.address_received_before_deadline.B", "1"]]},
+    {"name": "Там же: разрешение началось во время переключения, испытаний / с потерями; остальных / с потерями", "where": "разд. 7.6", "program": "tables.py", "values": [["main.each_runs.name_call_started_in_switch.runs", "9"], ["main.each_runs.name_call_started_in_switch.with_loss", "8"], ["main.each_runs.no_name_call_in_switch.runs", "21"], ["main.each_runs.no_name_call_in_switch.with_loss", "0"]]},
+    {"name": "Через шлюз: испытаний без потерь / с потерями и долгим обращением шлюза", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_way_runs.runs_without_loss", "21"], ["main.gateway_way_runs.runs_with_long_call", "9"]]}
+   ]
+  },
+  {
+   "title": "Основная серия: восстановление доступа исследуемого клиента",
+   "source": "архив прогона 51331828409, папка `main/`",
+   "result": "`results/main_51331828409/tables.json`",
+   "rows": [
+    {"name": "Прежний адрес: восстановлений / нижняя граница, наименьшая / наибольшая, мс", "where": "разд. 7.6", "program": "pairs120.py", "values": [["main.ways.cached_ip.probe.status.recovered", "0"], ["main.ways.cached_ip.probe.not_before_ms.min_ms", "19413.5"], ["main.ways.cached_ip.probe.not_before_ms.max_ms", "19911.5"]]},
+    {"name": "После неудачи: восстановлений / от конца переключения, наименьшее / медиана / наибольшее, мс", "where": "разд. 7.6", "program": "pairs120.py", "values": [["main.ways.refresh_after_failure.probe.status.recovered", "30"], ["main.ways.refresh_after_failure.probe.T_b_ms.min_ms", "600.4"], ["main.ways.refresh_after_failure.probe.T_b_ms.median_ms", "1125.1"], ["main.ways.refresh_after_failure.probe.T_b_ms.max_ms", "1420.9"]]},
+    {"name": "После неудачи: от начала неудачи, наименьшее / медиана / наибольшее, мс", "where": "разд. 7.6", "program": "pairs120.py", "values": [["main.ways.refresh_after_failure.probe.T_f_ms.min_ms", "1000.9"], ["main.ways.refresh_after_failure.probe.T_f_ms.median_ms", "1001.4"], ["main.ways.refresh_after_failure.probe.T_f_ms.max_ms", "1002.3"]]},
+    {"name": "После неудачи: от конца неудачи, медиана, мс", "where": "разд. 7.6", "program": "pairs120.py", "values": [["main.ways.refresh_after_failure.probe.T_e_ms.median_ms", "200.3"]]},
+    {"name": "Перед каждым обращением: без потерь / восстановлений / медиана от конца переключения, мс", "where": "разд. 7.6", "program": "pairs120.py", "values": [["main.ways.resolve_each_request.probe.status.no_disruption", "22"], ["main.ways.resolve_each_request.probe.status.recovered", "8"], ["main.ways.resolve_each_request.probe.T_b_ms.median_ms", "909.3"]]},
+    {"name": "Через шлюз: без потерь / восстановлений / медиана от конца переключения, мс", "where": "разд. 7.6", "program": "pairs120.py", "values": [["main.ways.gateway.probe.status.no_disruption", "21"], ["main.ways.gateway.probe.status.recovered", "9"], ["main.ways.gateway.probe.T_b_ms.median_ms", "2463.0"]]},
+    {"name": "Через шлюз: наименьшее время от начала неудачи / длительность предыдущего действия, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_way_runs.shortest_T_f.ms", "502.1"], ["main.gateway_way_runs.shortest_T_f.previous_action_ms", "536.6"]]},
+    {"name": "Через шлюз: испытаний, где первая неудача была начатым действием", "where": "разд. 7.6", "program": "pairs120.py", "values": [["main.ways.gateway.probe.T_e_ms.n", "8"]]}
+   ]
+  },
+  {
+   "title": "Основная серия: потери штатного клиента и сравнение двух клиентов",
+   "source": "архив прогона 51331828409, папка `main/`; потери и пропуски считаются и из `pairs.csv` без архива",
+   "result": "`results/main_51331828409/tables.json`; в строках с четырьмя числами порядок: прежний адрес; после неудачи; перед каждым обращением; через шлюз",
+   "rows": [
+    {"name": "Обслужено без смены / при смене из 4800", "where": "разд. 7.6", "program": "metrics.py", "values": [["main.regular_total.served_static", "4800"], ["main.regular_total.served_switch", "4692"]]},
+    {"name": "Потеряно / без ответа в срок / пропусков запуска", "where": "разд. 7.6", "program": "transitions.py", "values": [["main.regular_total.lost", "108"], ["main.regular_total.no_answer", "47"], ["main.regular_total.skipped", "61"]]},
+    {"name": "Доля потерь", "where": "разд. 7.6", "program": "transitions.py", "values": [["main.regular_total.share", "0.0225"]]},
+    {"name": "Испытаний со сменой без потерь / с потерями", "where": "разд. 7.6", "program": "transitions.py", "values": [["main.regular_total.runs_without_loss", "93"], ["main.regular_total.runs_with_loss", "27"]]},
+    {"name": "Потеряно штатным клиентом", "where": "табл. 14", "program": "transitions.py", "values": [["main.ways.cached_ip.legit.lost", "23"], ["main.ways.refresh_after_failure.legit.lost", "14"], ["main.ways.resolve_each_request.legit.lost", "34"], ["main.ways.gateway.legit.lost", "37"]]},
+    {"name": "Испытаний с потерями штатного клиента из 30", "where": "табл. 14", "program": "transitions.py", "values": [["main.ways.cached_ip.legit.runs_with_loss", "6"], ["main.ways.refresh_after_failure.legit.runs_with_loss", "4"], ["main.ways.resolve_each_request.legit.runs_with_loss", "8"], ["main.ways.gateway.legit.runs_with_loss", "9"]]},
+    {"name": "Потеряно исследуемым клиентом", "where": "табл. 14", "program": "transitions.py", "values": [["main.ways.cached_ip.probe.lost", "1199"], ["main.ways.refresh_after_failure.probe.lost", "60"], ["main.ways.resolve_each_request.probe.lost", "16"], ["main.ways.gateway.probe.lost", "38"]]},
+    {"name": "Наибольшее число потерь подряд в одном испытании, исследуемый клиент", "where": "табл. 14", "program": "metrics.py", "values": [["main.ways.cached_ip.probe.longest_row", "40"], ["main.ways.refresh_after_failure.probe.longest_row", "2"], ["main.ways.resolve_each_request.probe.longest_row", "2"], ["main.ways.gateway.probe.longest_row", "4"]]},
+    {"name": "Наибольшее число потерь подряд в одном испытании, штатный клиент", "where": "табл. 14", "program": "metrics.py", "values": [["main.ways.cached_ip.legit.longest_row", "6"], ["main.ways.refresh_after_failure.legit.longest_row", "4"], ["main.ways.resolve_each_request.legit.longest_row", "4"], ["main.ways.gateway.legit.longest_row", "4"]]},
+    {"name": "Неудач среди действий, начавших соединение: исследуемый клиент", "where": "табл. 14", "program": "metrics.py", "values": [["main.ways.cached_ip.probe.failed_attempts", "600"], ["main.ways.refresh_after_failure.probe.failed_attempts", "30"], ["main.ways.resolve_each_request.probe.failed_attempts", "3"], ["main.ways.gateway.probe.failed_attempts", "16"]]},
+    {"name": "Действий, начавших соединение: исследуемый клиент", "where": "табл. 14", "program": "metrics.py", "values": [["main.ways.cached_ip.probe.attempts", "601"], ["main.ways.refresh_after_failure.probe.attempts", "1170"], ["main.ways.resolve_each_request.probe.attempts", "1187"], ["main.ways.gateway.probe.attempts", "1178"]]},
+    {"name": "Неудач среди действий, начавших соединение: штатный клиент", "where": "табл. 14", "program": "metrics.py", "values": [["main.ways.cached_ip.legit.failed_attempts", "10"], ["main.ways.refresh_after_failure.legit.failed_attempts", "6"], ["main.ways.resolve_each_request.legit.failed_attempts", "14"], ["main.ways.gateway.legit.failed_attempts", "17"]]},
+    {"name": "Действий, начавших соединение: штатный клиент", "where": "табл. 14", "program": "metrics.py", "values": [["main.ways.cached_ip.legit.attempts", "1187"], ["main.ways.refresh_after_failure.legit.attempts", "1192"], ["main.ways.resolve_each_request.legit.attempts", "1180"], ["main.ways.gateway.legit.attempts", "1180"]]}
+   ]
+  },
+  {
+   "title": "Основная серия: имена и длительность обращений исследуемого клиента",
+   "source": "архив прогона 51331828409, папка `main/`",
+   "result": "`results/main_51331828409/tables.json`; порядок: прежний адрес; после неудачи; перед каждым обращением; через шлюз",
+   "rows": [
+    {"name": "Вызовов разрешения имени, сумма по 30 испытаниям, все 60 моментов каждого", "where": "табл. 15", "program": "metrics.py", "values": [["main.ways.cached_ip.probe.name_calls", "0"], ["main.ways.refresh_after_failure.probe.name_calls", "30"], ["main.ways.resolve_each_request.probe.name_calls", "1792"], ["main.ways.gateway.probe.name_calls", "0"]]},
+    {"name": "Из них в 40 моментах окна", "where": "табл. 15", "program": "metrics.py", "values": [["main.ways.cached_ip.probe.name_calls_in_window", "0"], ["main.ways.refresh_after_failure.probe.name_calls_in_window", "30"], ["main.ways.resolve_each_request.probe.name_calls_in_window", "1192"], ["main.ways.gateway.probe.name_calls_in_window", "0"]]},
+    {"name": "Медиана длительности успешного обращения в окне, мс", "where": "табл. 15", "program": "metrics.py", "values": [["main.ways.cached_ip.probe.latency_median_ms", "0.734312"], ["main.ways.refresh_after_failure.probe.latency_median_ms", "0.728174"], ["main.ways.resolve_each_request.probe.latency_median_ms", "1.355601"], ["main.ways.gateway.probe.latency_median_ms", "1.910659"]]},
+    {"name": "Сколько испытаний из 30 имели хотя бы один успех в окне", "where": "табл. 15", "program": "metrics.py", "values": [["main.ways.cached_ip.probe.runs_with_success", "1"], ["main.ways.refresh_after_failure.probe.runs_with_success", "30"], ["main.ways.resolve_each_request.probe.runs_with_success", "30"], ["main.ways.gateway.probe.runs_with_success", "30"]]}
+   ]
+  },
+  {
+   "title": "Основная серия: обращения шлюза к службе",
+   "source": "архив прогона 51331828409, файлы `gateway.slice.jsonl`; граница в 1 с назначена уже по виду собранных данных",
+   "result": "`results/main_51331828409/tables.json`",
+   "rows": [
+    {"name": "Всего / короче 50 мс / 50–1000 мс / 1 с и дольше", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.n", "17917"], ["main.gateway_calls.below_50ms", "17890"], ["main.gateway_calls.from_50ms_to_1s", "0"], ["main.gateway_calls.at_least_1s", "27"]]},
+    {"name": "Долгие с кодом 200: число / наименьшая / наибольшая длительность, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.long_by_code.200.n", "18"], ["main.gateway_calls.long_by_code.200.min", "2503.1"], ["main.gateway_calls.long_by_code.200.max", "2504.4"]]},
+    {"name": "Долгие с кодом 503 около 1 с: число / наименьшая / наибольшая, мс; ещё одно, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.long_503_near_1s.n", "8"], ["main.gateway_calls.long_503_near_1s.min", "1000.760"], ["main.gateway_calls.long_503_near_1s.max", "1001.698"], ["main.gateway_calls.long_503_others.0", "3504.775"]]},
+    {"name": "Долгие, начатые во время переключения / связанные с первым моментом окна", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.long_started_inside_switch", "27"], ["main.gateway_calls.long_from_first_moment", "27"]]},
+    {"name": "До границы переключения не меньше, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.long_nearest_to_switch_edge_ms", "21"]]},
+    {"name": "Долгие по запросу штатного / исследуемого клиента", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.long_by_client.legit", "22"], ["main.gateway_calls.long_by_client.probe", "5"]]},
+    {"name": "Потери штатного клиента при долгом ответе 200: потеряно / испытаний", "where": "разд. 7.6", "program": "tables.py", "values": [["main.regular_client.losses_in_runs_with_long_200.lost", "85"], ["main.regular_client.losses_in_runs_with_long_200.runs", "18"]]},
+    {"name": "То же при долгом ответе 503", "where": "разд. 7.6", "program": "tables.py", "values": [["main.regular_client.losses_in_runs_with_long_503.lost", "23"], ["main.regular_client.losses_in_runs_with_long_503.runs", "9"]]},
+    {"name": "Способ «через шлюз»: испытаний, где долгое обращение вызвал исследуемый клиент / из скольких / потеряно там штатным / всего", "where": "разд. 7.6", "program": "tables.py", "values": [["main.regular_client.gateway_way.started_by_investigated", "5"], ["main.regular_client.gateway_way.runs_with_loss", "9"], ["main.regular_client.gateway_way.regular_losses_there", "20"], ["main.regular_client.gateway_way.regular_losses_all", "37"]]},
+    {"name": "Обращение шлюза началось во время переключения: испытаний / с потерями / без потерь; остальных / без потерь", "where": "разд. 7.6", "program": "tables.py", "values": [["main.regular_client.gateway_call_during_switch.runs_with_call_started_in_switch", "43"], ["main.regular_client.gateway_call_during_switch.with_long_and_loss", "27"], ["main.regular_client.gateway_call_during_switch.with_no_loss", "16"], ["main.regular_client.gateway_call_during_switch.runs_without_such_call", "77"], ["main.regular_client.gateway_call_during_switch.without_no_loss", "77"]]},
+    {"name": "Ответов с кодом 200 / 503 / лишних против успехов клиентов", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.code_200", "17908"], ["main.gateway_calls.code_503", "9"], ["main.gateway_calls.code_200_above_client_successes", "54"]]},
+    {"name": "Наибольшая длительность: при смене без потерь штатного клиента / без смены, мс", "where": "разд. 7.6", "program": "tables.py", "values": [["main.gateway_calls.max_ms_switch_runs_without_regular_loss", "5.436"], ["main.gateway_calls.max_ms_static_runs", "3.866"]]},
+    {"name": "Самая поздняя потеря потоков через шлюз после переключения, с", "where": "разд. 7.6", "program": "tables.py", "values": [["main.latest_loss_after_switch_s.gateway_flows", "3.415"]]}
+   ]
+  }
+ ]
+}

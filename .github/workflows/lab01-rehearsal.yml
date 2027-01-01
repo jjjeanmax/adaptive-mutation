@@ -1,0 +1,134 @@
+name: lab01-rehearsal
+
+# Проверка первой лабораторной из чистой копии: пересчёт результатов по журналам, тесты, короткий
+# запуск раннего стенда и техническая репетиция основного (восемь испытаний).
+# Начинается только при отправке ветки ci/lab01-rehearsal-<номер> или вручную.
+# Основную серию из 240 испытаний этот процесс не запускает: план исполнен один раз,
+# прогон 51331828409. Числа репетиции в результаты не входят.
+
+on:
+  push:
+    branches:
+      - "ci/lab01-rehearsal-**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab01-rehearsal-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    name: пересчёт, тесты, ранний стенд, репетиция
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      IMAGE: python@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+      ARCHIVE_DIR: analyses/claude_validation/article1/evidence/main_51331828409
+    defaults:
+      run:
+        shell: bash
+        working-directory: experiments/adaptive-mtd-lab-v01
+    steps:
+      - name: Чистая копия проверяемой ревизии
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Архив журналов основной серии из закреплённого коммита
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: e6990f2b775cc8463b4349a0dabbd1973ac1c02d
+          path: archive
+          sparse-checkout: analyses/claude_validation/article1/evidence/main_51331828409
+          persist-credentials: false
+
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Версии и пути
+        run: |
+          echo "EVID=$RUNNER_TEMP/a1-evidence" >> "$GITHUB_ENV"
+          echo "LAB01_ARCHIVE=$GITHUB_WORKSPACE/archive/$ARCHIVE_DIR/evidence.zip" >> "$GITHUB_ENV"
+          git rev-parse HEAD
+          git status --porcelain -- .
+          python3 --version
+          uname -a
+          nproc
+          free -m
+          docker version
+          docker compose version
+
+      - name: Пересчёт обеих серий и сверка с числами статьи
+        run: python3 -B check_lab01.py all --archive "$LAB01_ARCHIVE"
+
+      - name: Тесты плана
+        run: python3 -B -m unittest -v test_article1_final_plan
+
+      - name: Тесты программ основной серии, без Docker
+        working-directory: experiments/adaptive-mtd-lab-v01/main_series
+        run: python3 -B -m unittest discover -s tests -v
+
+      - name: Тот же образ Python, что в основной серии
+        run: |
+          docker pull "$IMAGE"
+          docker tag "$IMAGE" python:3.12-alpine
+          docker image inspect python:3.12-alpine --format '{{json .RepoDigests}} {{.Created}}'
+
+      - name: Ранний стенд, три коротких испытания в отдельной копии
+        run: ./scripts/run_short_check.sh
+
+      - name: Стенд основной серии
+        working-directory: experiments/adaptive-mtd-lab-v01/main_series
+        run: |
+          python3 -B executor/a1exec.py up --evidence "$EVID"
+          for name in a1v_gateway a1v_internal_a a1v_internal_b a1v_probe a1v_legit; do
+            echo "$name: $(docker exec "$name" python --version)"
+          done
+
+      - name: Проверка допуска
+        working-directory: experiments/adaptive-mtd-lab-v01/main_series
+        run: python3 -B executor/a1exec.py preflight --evidence "$EVID"
+
+      - name: Техническая репетиция, восемь испытаний
+        working-directory: experiments/adaptive-mtd-lab-v01/main_series
+        run: python3 -B executor/a1exec.py rehearsal --evidence "$EVID"
+
+      - name: Четыре способа, работа без смены и потери обоих клиентов
+        working-directory: experiments/adaptive-mtd-lab-v01/main_series
+        run: |
+          python3 -B analysis/metrics.py --series-dir "$EVID/rehearsal"
+          python3 -B analysis/conditions.py --series-dir "$EVID/rehearsal" | tee "$EVID/conditions.md"
+
+      - name: Снятие стенда
+        if: always()
+        working-directory: experiments/adaptive-mtd-lab-v01/main_series
+        run: |
+          if [ -d "$EVID" ]; then python3 -B executor/a1exec.py down --evidence "$EVID" || true; fi
+          docker ps -a
+          docker network ls
+
+      - name: Сводные файлы репетиции
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/summary"
+          for f in environment.json source_snapshot.json preflight.json conditions.md \
+                   rehearsal/manifest.json rehearsal/verify.json rehearsal/metrics.json rehearsal/metrics.md; do
+            if [ -f "$EVID/$f" ]; then cp "$EVID/$f" "$RUNNER_TEMP/summary/$(basename "$f")"; fi
+          done
+          if [ -f "$EVID/rehearsal/verify.json" ]; then head -c 6000 "$EVID/rehearsal/verify.json"; fi
+
+      - name: Сохранить сводные файлы (исходные журналы не выкладываются)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lab01-rehearsal-summary-${{ github.run_id }}
+          path: ${{ runner.temp }}/summary
+          if-no-files-found: warn
+          retention-days: 90
