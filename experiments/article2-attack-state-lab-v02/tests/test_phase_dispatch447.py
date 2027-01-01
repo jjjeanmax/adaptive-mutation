@@ -58,6 +58,22 @@ class DispatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.finish({1:200})
 
+    def test_unseen_partner_cannot_change_own_mask(self):
+        from phase_dispatch447 import Rule as Fitted
+        from phase_transition446 import Training
+        from phase_marginal447 import Counts
+        rows = [(("C",),200,"H",2)] + [(("C",),401,"H",4)] * 4
+        model = Training([(h,a,None,q) for h,code,a,q in rows])
+        def answer(history, op):
+            return 1,1,1,1
+        rule = Fitted(answer, model, Counts(rows))
+        h = ((("C",False),None),)
+        v = ((("G",False),None),)
+        for peer, code in ((v,404),(h,200),((),None)):
+            result = rule.lookup((h,peer),(200,code),"H",None)
+            self.assertEqual(result[3][0],4)
+            self.assertEqual(result[4][0],16)
+
     def test_incomplete(self):
         d = QueueEstimate(Rule())
         with self.assertRaises(ValueError):

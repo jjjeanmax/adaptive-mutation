@@ -159,7 +159,7 @@ if __name__ == "__main__":
     path = HERE/"results447d.json"
     require(smoke or not path.exists())
     blocks,pins,info = capture(smoke)
-    seal = None if smoke else commit(pins,info,"seal447d.json")
+    seal = None if smoke else commit(pins,info,"seal447d2.json")
     from score447d import score
     doc = dict(seal=seal,**score(blocks,pins,smoke))
     if not smoke:

@@ -6,7 +6,7 @@ No remote authorization follows. The controller does not use this output.
 """
 from functools import lru_cache
 
-from phase_marginal447 import Counts
+from phase_marginal447 import Counts, maximum, NONE
 from phase_pair_evidence446 import _check_op
 from phase_request_graph402 import _check_code
 from phase_transition446 import Guard, POLICIES
@@ -41,6 +41,12 @@ class Rule:
             raise ValueError("expected training table")
 
         @lru_cache(maxsize=8192)
+        def own(history, code, op, baseline):
+            # A missing partner row never erases a known own-line code.
+            row = counts.table.get((history,code)) or counts.table.get((history,None))
+            return (maximum(row.get(op,NONE)) if row else 0) or baseline
+
+        @lru_cache(maxsize=8192)
         def context(states):
             return Guard(model,answer,states)
 
@@ -50,8 +56,10 @@ class Rule:
             f = context((state,))
             b = f.b[op]
             w = f.paired(op,other)[1] if other is not None else f.propose(op)[PRIOR]
-            direct, mix = counts.estimate(f.histories,op,other,codes,w,b)
-            hidden = counts.estimate(f.histories,op,other,(None,None),w,b)[0]
+            _, mix = counts.estimate(f.histories,op,other,codes,w,b)
+            h, = f.histories
+            direct = tuple(own(h[i],codes[i],op,b[i]) for i in (0,1))
+            hidden = tuple(own(h[i],None,op,b[i]) for i in (0,1))
             return b,w,mix,direct,hidden
         self.lookup = lookup
 
