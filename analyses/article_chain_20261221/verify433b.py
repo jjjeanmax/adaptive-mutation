@@ -200,8 +200,11 @@ def verify():
     for k,g in groups.items():
         v = doc['counts'][k]
         for label in ('yes','no'):
+            # Counter never creates a key for an absent class (e.g. cancellation).
+            # Only tolerate a missing counter if the independent design has zero rows.
             def count(name):
-                return v[name+'_'+label]
+                key = name+'_'+label
+                return v[key] if g['n_'+label] else v.get(key,0)
             check(count('n')==g['n_'+label])
             check(0<=count('strict')<=count('local')<=count('n'))
             if not k.startswith('initial/'):
