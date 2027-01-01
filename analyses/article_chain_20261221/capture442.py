@@ -95,10 +95,10 @@ def freeze(params):
                       python=sys.version.split()[0])
 
 
-def pair(dest, category, mate, current):
+def pair(dest, category, mate, current, methods=METHODS):
     for tag in MODES:
         left, right = mate[tag], current[tag]
-        row = dest.setdefault(category+'/'+tag, dict(n=0, both=[0]*len(METHODS), either=[0]*len(METHODS)))
+        row = dest.setdefault(category+'/'+tag, dict(n=0, both=[0]*len(methods), either=[0]*len(methods)))
         row['n'] += 1
         for k, ((a, b), (c, d)) in enumerate(zip(left, right, strict=True)):
             row['both'][k] += a*c
@@ -116,13 +116,13 @@ def fixed(i, values):
             for tag in MODES for bit in (7 if tag == 'all_hidden' else pattern(i, tag),)}
 
 
-def score(params, pins):
+def score(params, pins, *, methods=METHODS, source=batches, candidate='retired'):
     truth = {(src, k): lines for src, k, lines in records(True)}
-    groups = {src: {m: {k: empty() for k in GROUPS} for m in METHODS} for src in (*SOURCES, 'total')}
+    groups = {src: {m: {k: empty() for k in GROUPS} for m in methods} for src in (*SOURCES, 'total')}
     pairs = {src: {} for src in groups}
     fired = {src: Counter() for src in groups}
     counts = Counter()
-    for pin, (actual, key, lines, results) in zip(pins, batches(params), strict=True):
+    for pin, (actual, key, lines, results) in zip(pins, source(params), strict=True):
         require(pin == actual)
         src = key[0]
         counts[src] += 1
@@ -139,7 +139,7 @@ def score(params, pins):
                 if changed:
                     names += ['to_q'+str(q), 'switch']
                 if old:
-                    for part in ('direct', 'retired') if gate else ('direct',):
+                    for part in ('direct', candidate) if gate else ('direct',):
                         fired[src][part+'/q'+str(q)] += 1
                         if changed:
                             fired[src][part+'/to_q'+str(q)] += 1
@@ -147,11 +147,11 @@ def score(params, pins):
                         # Stress case only. Reassign the current task's reference to q0.
                         for tag in MODES:
                             bit = 7 if tag == 'all_hidden' else pattern(i, tag)
-                            for method, v in zip(METHODS, values, strict=True):
+                            for method, v in zip(methods, values, strict=True):
                                 fired[src]['mimic_e/'+tag+'/'+method] += int(not v[bit] & 1)
                 last = q
                 points = tuple(scored(v, q) for v in values)
-                for method, (h, e) in zip(METHODS, points, strict=True):
+                for method, (h, e) in zip(methods, points, strict=True):
                     for name in names:
                         buckets[method, name].append((i, h, e))
                 if not side:
@@ -161,37 +161,38 @@ def score(params, pins):
                     require(op == earlier)
                     current = fixed(i, points)
                     for category in ('diff' if q else 'same', 'q'+str(q)):
-                        pair(pairs[src], category, mate, current)
+                        pair(pairs[src], category, mate, current, methods)
             for (method, name), rows in buckets.items():
                 accumulate(groups[src][method][name], rows)
     require(not truth)
     for src in SOURCES:
         fired['total'].update(fired[src])
         for k, row in pairs[src].items():
-            total = pairs['total'].setdefault(k, dict(n=0, both=[0]*len(METHODS), either=[0]*len(METHODS)))
+            total = pairs['total'].setdefault(k, dict(n=0, both=[0]*len(methods), either=[0]*len(methods)))
             total['n'] += row['n']
             for field in ('both', 'either'):
                 for j, v in enumerate(row[field]):
                     total[field][j] += v
-    for m in METHODS:
+    for m in methods:
         for name in GROUPS:
             for field in METRICS:
                 groups['total'][m][name][field] = sum(groups[s][m][name][field] for s in SOURCES)
     baseline = json.loads((HERE/'results441d.json').read_bytes())['groups']
     passed = {}
-    for src, methods in groups.items():
-        for m, slices in methods.items():
+    for src, by_model in groups.items():
+        for m, slices in by_model.items():
             for name, row in slices.items():
                 n = row['n']
                 row['meets'] = None if not n else 5*row['min_h'] >= 4*n and 20*row['max_e'] <= n
                 if m in ('coarse', 'marginal') and name in KEYS:
                     require(row == baseline[src][m][name])
-        base = methods['marginal']
+        require(methods[2] == candidate and methods[0] == 'marginal')
+        base = by_model['marginal']
         passed[src] = dict(
-            phase=all(methods['retired'][k]['meets'] is not False for k in KEYS),
-            routine=all(methods['retired']['routine'][t+'_e'] <= base['routine'][t+'_e'] for t in MODES),
+            phase=all(by_model[candidate][k]['meets'] is not False for k in KEYS),
+            routine=all(by_model[candidate]['routine'][t+'_e'] <= base['routine'][t+'_e'] for t in MODES),
             pairs=all(pairs[src]['diff/'+t]['either'][2] <= pairs[src]['diff/'+t]['either'][0] for t in MODES),
-            gain=methods['retired']['to_q1']['min_h']-base['to_q1']['min_h'])
+            gain=by_model[candidate]['to_q1']['min_h']-base['to_q1']['min_h'])
     require(groups['total']['retired']['all']['n'] == 202466)
     require(groups['total']['retired']['switch']['n'] == 3005)
     return dict(records=counts, groups=groups, pairs=pairs, fired=fired, checks=passed)
