@@ -198,8 +198,17 @@ def review(raw,frozen,model,codes,prior):
         for label,base in [('none',0),('full',1)]:
             old = prior['results'][codes+'/'+label]['groups'][axis]
             for tag in book:
-                if tag!='participant':
-                    require(book[tag][base][:4]==old[tag][2][:4])
+                if tag=='participant':
+                    expected = [x-y for x,y in zip(old['all'][2][:4],old['routine'][2][:4])]
+                elif tag=='successor' and label=='full':
+                    # 434B groups only successors of *hidden* changes. With
+                    # full links none are hidden. The per-call check against
+                    # whole.issue above includes these 1,149 calls.
+                    require(tag not in old and book[tag][base][0]==1149)
+                    continue
+                else:
+                    expected = old[tag][2][:4]
+                require(book[tag][base][:4]==expected)
         lower[axis] = {}
         passed[axis] = {}
         for tag in book:
@@ -229,8 +238,10 @@ def review(raw,frozen,model,codes,prior):
     return dict(groups=groups,lower=lower,passed=passed,checks=checks)
 
 
-def run(collect):
+def run(collect, recover=False):
     path,target = HERE/'seal435c.json',HERE/'results435c.json'
+    if recover:
+        require(path.is_file() and not target.exists())
     if collect:
         require(not path.exists() and not target.exists())
     model = fit()
@@ -252,7 +263,7 @@ def run(collect):
     results = {c:review(raw,frozen,model,c,old) for c in CODES}
     require([digest(row) for row in frozen]==fingerprints)
     doc = dict(seal=seal,fields=list(FIELDS),results=results)
-    if collect:
+    if collect or recover:
         with target.open('x',encoding='utf8',newline='\n') as f:
             json.dump(doc,f,sort_keys=True,separators=(',',':'))
             f.write('\n')
@@ -262,8 +273,8 @@ def run(collect):
 
 
 if __name__=='__main__':
-    require(sys.argv[1:] in (['--collect'],['--verify'],['--mini']))
+    require(sys.argv[1:] in (['--collect'],['--verify'],['--mini'],['--recover']))
     if sys.argv[1]=='--mini':
         print(mini())
     else:
-        run(sys.argv[1]=='--collect')
+        run(sys.argv[1]=='--collect',sys.argv[1]=='--recover')
