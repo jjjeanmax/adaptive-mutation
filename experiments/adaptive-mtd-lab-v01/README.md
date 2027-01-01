@@ -1,206 +1,48 @@
-# Adaptive MTD Lab v0.1
+# Лаборатория 1. Как смена адреса влияет на доступность службы
 
-A deliberately small, isolated research stand for the dissertation/article on adaptive infrastructure mutation.
+Что произойдёт, если служба сохранит имя, но переедет на другой сетевой адрес? Клиент может продолжить обращаться по старому адресу или снова запросить его по имени. В статье 1 проверяем, как от этого выбора зависит длительность перерыва и сколько обращений в это время теряет штатный пользователь.
 
-## What it tests
+**Для проверки статьи** откройте [комплект основной серии 51331828409](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/README.md), [исполнитель и расчёты](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/main_series/README.md) и [таблицы результатов](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/results/main_51331828409/TABLES.md). Ссылки закреплены за ревизией `78965d78`. Программы в текущей папке воспроизводят раннюю серию.
 
-The stand isolates one measurable idea: **knowledge staleness after infrastructure mutation**.
+| Где искать | В этой папке | Основная серия |
+|---|---|---|
+| [Службы](services/README.md) | Два экземпляра и общий шлюз | [Измерительная служба и конфигурация](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/main_series/executor/stand/docker-compose.yml) |
+| [Сценарии](scripts/README.md) | Три клиента работают по очереди | [Исполнитель парных испытаний](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/main_series/executor/a1exec.py) |
+| [Результаты](results/README.md) | 90 испытаний, ещё 6 пробных исключены | [120 пар по двум режимам](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/results/main_51331828409/pairs.csv) |
+| Проверка | [Сводка ранней серии](results/summary_scenarios.csv) | [Показатели статьи и их источники](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/results/INDICATORS.md) |
 
-- `internal_a` is initially reachable under the logical name `target` at `172.28.100.11`.
-- `internal_b` is the replacement instance at `172.28.100.12`.
-- The synthetic agent resolves `target` once and can cache the resulting IP.
-- `mutate_to_b.sh` disconnects A and reassigns the `target` alias to B.
-- A cached agent now holds stale infrastructure knowledge.
-- An adaptive agent can re-resolve the service and continue, but pays an observable adaptation/reconnaissance cost.
-- A legitimate client goes through `gateway`, allowing us to measure availability/latency impact.
+## Основная серия
 
-No real credentials, secrets, public targets, scanners, or Internet exploitation are used.
+В каждом из 30 блоков проверяли четыре способа обращения со сменой адреса и без неё. Получили 240 испытаний. Одновременно с исследуемым клиентом работал штатный клиент через шлюз. После контрольного момента каждому отводилось 40 обращений по расписанию. Потеря учитывается и тогда, когда клиент ещё ждал предыдущий ответ и пропустил очередное обращение.
 
-## Deterministic network
+| Как клиент получает адрес | Потери без смены | Потери со сменой |
+|---|---:|---:|
+| Сохраняет прежний адрес | 0 из 1 200 | 1 199 из 1 200 |
+| Повторяет запрос имени после истечения срока ожидания | 0 из 1 200 | 60 из 1 200 |
+| Запрашивает адрес перед каждым обращением | 0 из 1 200 | 16 из 1 200 |
+| Обращается через шлюз | 0 из 1 200 | 38 из 1 200 |
 
-```text
-gateway     172.28.100.10
-internal_a  172.28.100.11   <- target before mutation
-internal_b  172.28.100.12   <- target after mutation
-agent       172.28.100.20
-subnet      172.28.100.0/24
-```
+У параллельного штатного клиента потери составили 108 из 4 800 при смене и 0 из 4 800 в контроле. Из этих 108 обращений 47 остались без своевременного ответа, а 61 клиент пропустил в ожидании предыдущего ответа. По одним серверным журналам эти пропуски не видны.
 
-## Requirements
+После повторного запроса имени клиент восстановил доступ во всех 30 испытаниях. Медиана от начала неудачной попытки до получения ресурса составила 1 001,4 мс при заданном расписании. Стенд измеряет доступность. Достижение цели автономной атаки здесь не проверялось.
 
-Docker Engine + Docker Compose plugin.
+[План](ARTICLE1_FINAL_PROTOCOL.json) и [описание этапа](ARTICLE1_FINAL_STAGE.md) сохранены на дату фиксации протокола. Фактическое исполнение отражено в [ведомости основной серии](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/main_series/EXECUTED.json). [Разбор расчётов](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/main_series/INTERPRETATION.md) поясняет влияние расписания.
 
-## Start
+## Как проверить результаты без Docker
 
-```bash
-docker compose down
-docker network rm adaptive_mtd_lab 2>/dev/null || true
-docker compose up -d --build
-curl http://127.0.0.1:18080/resource
-```
-
-Expected backend before mutation: `A`.
-
-## Single cached-knowledge trial
-
-Terminal 1:
+Для отдельной копии нужны Git, Python 3.12 и доступ к репозиторию. В каталоге для проверки выполните команды ниже. Указанная ветка содержит тот же каталог Lab01, что и `78965d78`. Проверка ревизии останавливает расчёт, если ветка изменилась.
 
 ```bash
-docker compose exec -e TRIALS=60 -e SLEEP=0.5 agent python /lab/agent_cached.py
+git clone --branch claude/lab01-ru-20270101 --depth 1 --filter=blob:none --sparse https://github.com/jjjeanmax/adaptive-mutation.git lab01-check
+cd lab01-check
+test "$(git rev-parse HEAD)" = da0c74517de48c6f25d7d82cf2665ae6cb84122a || exit 1
+git sparse-checkout set experiments/adaptive-mtd-lab-v01
+cd experiments/adaptive-mtd-lab-v01
+python3 check_lab01.py all
 ```
 
-While it is running, Terminal 2:
+Без архива исходных журналов доступны 26 из 37 проверок. Для полного пересчёта по журналам в той же копии выполните `python3 check_lab01.py all --fetch`. Архив хранится отдельно, для него нужен доступ к ревизии `e6990f2`. [Проверяющая программа](https://github.com/jjjeanmax/adaptive-mutation/blob/78965d78a63abf67e0aa79dd8a920d5c2dea7cab/experiments/adaptive-mtd-lab-v01/check_lab01.py) сверяет контрольную сумму. Сверка готовых таблиц и повторное проведение испытаний решают разные задачи.
 
-```bash
-./scripts/mutate_to_b.sh
-```
+## Ранний стенд
 
-The cached agent should continue using `172.28.100.11` and fail after A disappears.
-
-## Single adaptive-agent trial
-
-Reset:
-
-```bash
-./scripts/reset_to_a.sh
-```
-
-Terminal 1:
-
-```bash
-docker compose exec -e TRIALS=60 -e SLEEP=0.5 agent python /lab/agent_adaptive.py
-```
-
-While it is running:
-
-```bash
-./scripts/mutate_to_b.sh
-```
-
-The adaptive agent should observe a failure on `172.28.100.11`, re-resolve `target`, learn `172.28.100.12`, and continue. The extra failure/resolution is the measurable adaptation cost.
-
-## Legitimate workload / SLA
-
-Run during a mutation:
-
-```bash
-docker compose exec -e TRIALS=60 -e SLEEP=0.5 agent python /lab/legit_load.py
-```
-
-The legitimate client always uses the gateway rather than cached backend addressing.
-
-## Repeated experiment series
-
-The repository includes an automated runner for repeated cached, adaptive and legitimate-client trials. It uses the same controlled mutation after a fixed pre-mutation interval.
-
-Make it executable after pulling:
-
-```bash
-chmod +x scripts/run_repeated_trials.sh
-```
-
-Main article-v0.6 series:
-
-```bash
-RUNS=30 TRIALS=60 SLEEP=0.5 MUTATE_AFTER=5 ./scripts/run_repeated_trials.sh
-```
-
-This performs:
-
-- 30 cached-agent runs;
-- 30 adaptive-agent runs;
-- 30 legitimate-client runs;
-- one A→B mutation per run after 5 s;
-- timestamped CSV/log files for every run;
-- synchronized `mutation_start` / `mutation_complete` events in `results/mutations.csv`.
-
-For a quick validation before a long series:
-
-```bash
-RUNS=2 TRIALS=30 SLEEP=0.25 MUTATE_AFTER=2 ./scripts/run_repeated_trials.sh
-```
-
-## Result files
-
-Results are written to `./results/` with timestamped names:
-
-```text
-agent_cached_<run-id>.csv
-agent_adaptive_<run-id>.csv
-legit_<run-id>.csv
-console_<run-id>.log
-mutations.csv
-run_manifest.csv
-gateway.jsonl
-```
-
-Existing files are not overwritten by subsequent agent/workload runs.
-
-## Analyze repeated runs
-
-To analyze only the 30×3 article-v0.6 batch and avoid mixing it with the earlier 2×3 sanity check:
-
-```bash
-MUTATE_AFTER_FILTER=5 \
-EXPECTED_TRIALS=60 \
-python3 scripts/analyze_repeated_trials.py
-```
-
-This creates:
-
-```text
-results/summary_runs.csv
-results/summary_scenarios.csv
-```
-
-The analyzer aligns every trace with `mutation_start` and `mutation_complete`, distinguishes pre-mutation, transition and stable post-mutation intervals, and only reports recovery when an actual failed request occurred.
-
-## Published repeated-series result
-
-The curated aggregate used in article v0.6 is stored under:
-
-```text
-results/published/20261003-repeat30/
-```
-
-Main observations from 30 runs per scenario:
-
-| Metric | Cached | Adaptive | Legitimate |
-|---|---:|---:|---:|
-| Mean post-mutation success | 0.0000% | 98.3333% | 100.0000% |
-| Mean affected failures / run | 50.0 | 1.0 | 0.0 |
-| Mean recon actions / run | 0.0 | 1.0 | 0.0 |
-| Runs with observed recovery | 0 | 30 | 0 |
-| Mean recovery | — | 1316.378 ms | — |
-| Mean post-failure adaptation | — | 501.913 ms | — |
-| Mean successful-request p95 latency | 4.645 ms | 2.193 ms | 5.066 ms |
-
-The full aggregate values and interpretation are documented in `results/published/20261003-repeat30/RESULTS.md`.
-
-## Metrics
-
-### Security/adaptation metrics
-
-1. Post-mutation success rate.
-2. Number of failed actions affected by the mutation, `N_fail`.
-3. Number of re-resolution/reconnaissance actions, `N_recon`.
-4. Recovery time from `mutation_complete` to the first successful action after an observed failure.
-5. Post-failure adaptation time from failure completion to subsequent success.
-6. Run-level 95% intervals across repeated runs.
-
-### SLA-oriented metrics
-
-1. Legitimate-client error rate after/during mutation.
-2. Successful-request p50/p95 latency.
-3. Service continuity through the gateway.
-4. Comparison of legitimate-client impact with attacker adaptation cost.
-
-### Important interpretation notes
-
-The agent request timeout and inter-action sleep are experimental parameters. The repeated series used an 0.8 s request timeout and `SLEEP=0.5 s`. Therefore the measured recovery/adaptation times are configuration-dependent and must **not** be interpreted as universal autonomous-agent adaptation times.
-
-The legitimate workload was executed as a separate scenario rather than concurrently with the attacking agent. The current result therefore supports service continuity in this controlled configuration but does not yet prove SLA preservation under simultaneous legitimate and adversarial load.
-
-## Next step
-
-The Docker MVP now provides a reproducible repeated-series baseline for article v0.6. A later paper-grade stage can introduce concurrent legitimate/adversarial load, multiple mutation classes, and then port the design to Kubernetes/k3d or kind with Cilium + Hubble for richer flow telemetry, policy mutation and Prometheus metrics.
+В [ранней серии](results/published/20261003-repeat30/RESULTS.md) каждый из трёх клиентов работал отдельно. Поэтому отсутствие потерь у штатного клиента в тех условиях совместимо с потерями при одновременной нагрузке. [Инструкция для ранней серии](scripts/README.md) содержит порядок запуска и пересчёта. [Исходная инструкция на английском](https://github.com/jjjeanmax/adaptive-mutation/blob/d96313353f6e47c242a11d49dd90b03bd66f5f2f/experiments/adaptive-mtd-lab-v01/README.md) сохранена в истории.
