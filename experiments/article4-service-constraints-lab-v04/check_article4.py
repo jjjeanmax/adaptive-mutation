@@ -41,7 +41,7 @@ SUMS = LAB / "SHA256SUMS.txt"
 ADMIT = LAB / "admit107"
 WINDOWS = LAB / "windows"
 REPO_PATH = "experiments/article4-service-constraints-lab-v04"
-JOURNALS_COMMIT = "4a16641f3692aac334e612da0b4552c394bad690"
+JOURNALS_COMMIT = "1c11912b35417b47de0b30b1314ede63022ad3af"
 ARCHIVES = {"r01": "evidence_20261213.zip", "r02": "r02/evidence_r02_20261213.zip", "r03": "r03/evidence_r03_20261213.zip",
             "r04": "r04/evidence_r04_20261213.zip", "r05": "r05/evidence_r05_20261214.zip", "r06": "r06/evidence_r06_20261214.zip",
             "r07": "r07/evidence_r07_20261214.zip", "r08": "r08/evidence.zip"}
@@ -504,7 +504,9 @@ def journals(name: str, fetched: list) -> bytes:
     address = "%s:%s/%s" % (JOURNALS_COMMIT, REPO_PATH, ARCHIVES[name])
     code, data, problem = git("cat-file", "blob", address)
     if code and not fetched:
-        code, _, problem = git("fetch", "--depth=1", "origin", JOURNALS_COMMIT)
+        # в копии с полной историей --depth=1 укоротил бы видимую историю, поэтому он нужен только укороченной
+        depth = ["--depth=1"] if git("rev-parse", "--is-shallow-repository")[1].strip() == b"true" else []
+        code, _, problem = git("fetch", *depth, "origin", JOURNALS_COMMIT)
         fetched.append(code)
         code, data, problem = git("cat-file", "blob", address) if not code else (code, b"", problem)
     if code:

@@ -1,7 +1,8 @@
 name: articles36-check
 
-# Проверка описаний статей 3–6 на Linux теми же командами, которые стоят в описаниях.
+# Проверка описаний статей 1 и 3–6 на Linux теми же командами, которые стоят в описаниях.
 # Каждая работа берёт лёгкую чистую копию по сети. Стенды не запускаются, новых измерений нет.
+# Последняя работа повторяет раздел «Как проверить» корневого README: одна копия для всех проверок.
 # Начинается только при отправке ветки ci/articles36-check-<номер> или вручную.
 
 on:
@@ -23,6 +24,38 @@ defaults:
     shell: bash
 
 jobs:
+  article1:
+    name: статья 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Доступ к репозиторию, если он закрыт
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global "http.https://github.com/.extraheader" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git --version; python3 --version; uname -a; nproc
+      - name: Лёгкая чистая копия
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse --branch "$BRANCH" "$REPO" lab01-check
+          cd lab01-check
+          git sparse-checkout set experiments/adaptive-mtd-lab-v01
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Проверка без архива журналов
+        working-directory: lab01-check/experiments/adaptive-mtd-lab-v01
+        run: python3 check_lab01.py all
+      - name: Проверка вместе с архивом журналов
+        working-directory: lab01-check/experiments/adaptive-mtd-lab-v01
+        run: python3 check_lab01.py all --fetch
+      - name: Тесты плана
+        working-directory: lab01-check/experiments/adaptive-mtd-lab-v01
+        run: python3 -m unittest test_article1_final_plan
+
   article3:
     name: статья 3
     runs-on: ubuntu-24.04
@@ -44,15 +77,41 @@ jobs:
           cd lab03-check
           git sparse-checkout set experiments/article3-mutation-selection-lab-v03
           git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Проверка одной командой
         working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03
         run: python3 check_lab03.py all
+      - name: Что сверяется без ветки с файлом STAGES.md
+        working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03
+        run: |
+          cp -r . "$RUNNER_TEMP/lab03-nogit"
+          cd "$RUNNER_TEMP/lab03-nogit"
+          python3 check_lab03.py indicators | tee said.txt
+          grep -F "показателей 152 из 165, чисел 643 из 689" said.txt
       - name: Тесты choice106 без стенда
         working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03/choice106
         run: python3 -m unittest discover -s tests
       - name: Тесты place110 без стенда
         working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03/place110
         run: python3 -m unittest discover -s tests
+      - name: Пересчёт основной части r04 из первичных записей
+        working-directory: lab03-check/experiments/article3-mutation-selection-lab-v03
+        run: |
+          python3 -m zipfile -e results/r04/ci_42402502702/attempt_1/lab03-main-eps0-evidence-42402502702-1.zip r04-main
+          python3 -X utf8 tools/r04_analysis.py r04-main/main_eps0 --json r04-main/analysis.json --md r04-main/analysis.md
+          git diff --no-index --ignore-cr-at-eol results/r04/ci_42402502702/attempt_1/analysis.json r04-main/analysis.json || true
+          python3 - <<'E'
+          import json
+          old, new = (json.load(open(name, encoding="utf-8")) for name in
+                      ("results/r04/ci_42402502702/attempt_1/analysis.json", "r04-main/analysis.json"))
+          print("пути к папке:", old.pop("series"), new.pop("series"))
+          assert old == new, "анализ r04 отличается"
+          print("анализ r04 совпал во всём остальном")
+          E
+          mv r04-main/main_eps0/summary.json r04-main/summary_old.json
+          cd r04-main/main_eps0/source_snapshot
+          python3 -X utf8 run_r04_pilot.py verify .. | tail -c 1500
+          git diff --no-index --ignore-cr-at-eol --stat ../../summary_old.json ../summary.json
 
   article4:
     name: статья 4
@@ -75,6 +134,7 @@ jobs:
           cd lab04-check
           git sparse-checkout set experiments/article4-service-constraints-lab-v04
           git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Проверка без журналов r05–r08
         working-directory: lab04-check/experiments/article4-service-constraints-lab-v04
         run: python3 check_article4.py all
@@ -101,9 +161,10 @@ jobs:
         run: |
           git clone --filter=blob:none --no-checkout "$REPO" a56-check
           cd a56-check
-          git sparse-checkout set --no-cone '/README.md' '/experiments/*' '!/experiments/*/'
+          MSYS_NO_PATHCONV=1 git sparse-checkout set --no-cone '/README.md' '/experiments/*' '!/experiments/*/'
           git checkout "$BRANCH"
           git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Открытые таблицы exec108, policy109 и policy111
         working-directory: a56-check
         run: python3 experiments/check_articles56.py all
@@ -129,3 +190,50 @@ jobs:
             | tar -x -C ../a5-check
           cd ../a5-check/analyses/claude_validation/article5
           ARTICLE5_BRANCH_ROOT="$(cd ../../../../a5 && pwd)" python3 -B -X utf8 -m unittest tests.test_existing tests.test_model tests.test_crosscheck
+
+  together:
+    name: одна копия для всех проверок
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Доступ к репозиторию, если он закрыт
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global "http.https://github.com/.extraheader" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git --version; python3 --version; uname -a; nproc
+      - name: Лёгкая копия по корневому README
+        run: |
+          git clone --filter=blob:none --no-checkout "$REPO" check
+          cd check
+          MSYS_NO_PATHCONV=1 git sparse-checkout set --no-cone '/README.md' '/experiments/*' '!/experiments/article2-attack-state-lab-v02/'
+          git checkout "$BRANCH"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          du -sh .git
+          du -sh .
+      - name: Статья 1
+        working-directory: check/experiments/adaptive-mtd-lab-v01
+        run: python3 check_lab01.py all --fetch
+      - name: Статья 3
+        working-directory: check/experiments/article3-mutation-selection-lab-v03
+        run: python3 check_lab03.py all
+      - name: Статья 4
+        working-directory: check/experiments/article4-service-constraints-lab-v04
+        run: python3 check_article4.py all --fetch
+      - name: Статьи 5 и 6
+        working-directory: check/experiments
+        run: python3 check_articles56.py all
+      - name: Ссылки описаний
+        working-directory: check/experiments
+        run: |
+          python3 check_links.py
+          cd ..
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+          du -sh .git
+          du -sh .

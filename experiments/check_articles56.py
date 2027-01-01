@@ -9,13 +9,14 @@ claude/validation-20261222. Программа читает их прямо из
     python3 experiments/check_articles56.py all
 
 Команды:
-    files   контрольные суммы десяти файлов и сумма списка в карточке exec108
+    files   контрольные суммы десяти файлов, сумма списка в карточке exec108 и восемь открытых программ из неё
     order   карточки не менялись после закрепления и записаны раньше хода серии и итогов
     tables  согласие чисел внутри таблиц, знаковый тест с поправкой Холма для exec108
-    docs    числа двух описаний и абзацев корневого README против таблиц итогов
+    docs    таблицы двух описаний о главных опытах (без первой серии статьи 5), часть чисел в предложениях
+            и разделы 5 и 6 корневого README против итогов
     all     всё перечисленное
 
-Код завершения: 0, если расхождений нет; 1, если есть; 2, если нужной ревизии нет в копии.
+Код завершения: 0, если расхождений нет; 1, если есть; 2, если нужной ревизии нет в копии или команда названа неверно.
 Журналов запусков программа не читает: они не открыты.
 """
 from __future__ import annotations
@@ -117,6 +118,9 @@ def files() -> None:
     listed = re.findall(r"^\| `([^`]+)` \| \d+ \| `([0-9a-f]{64})` \|", card, re.M)
     joined = "".join(f"{value}  {name}\n" for name, value in sorted(listed, key=lambda r: r[0].lower()))
     report(len(listed) == 21 and hashlib.sha256(joined.encode()).hexdigest() in card, f"карточка exec108: сумма списка из {len(listed)} файлов")
+    borrowed = [(name.removeprefix("base106/"), value) for name, value in listed if name.startswith("base106/")]
+    same = [name for name, value in borrowed if hashlib.sha256(blob(f"article3/choice106/{name}")).hexdigest() == value]
+    report(len(borrowed) == len(same) == 8, f"карточка exec108: программы base106 те же, что открыты в choice106, {len(same)} из {len(borrowed)}")
 
 
 def order() -> None:
@@ -266,7 +270,7 @@ def phrases() -> None:
         row = next(r for r in rows(six) if len(r) == 5 and r[1] == f"`{card}`")
         for cell, commit in ((row[2], card), (row[3], series)):
             stamp = git("show", "-s", "--format=%cd", "--date=format-local:%H:%M", commit, zone="MSK-3").stdout.decode().strip()
-            group.same(cell.endswith(stamp), True, f"{name}, время коммита {commit[:9]} {stamp}")
+            group.same(bool(stamp) and cell.endswith(stamp), True, f"{name}, время коммита {commit[:9]} {stamp or 'не получено'}")
         group.same(row[4] in text(f"article6/{name}/RESULTS{name[-3:]}.md"), True, f"{name}, время серии")
     group.close()
 
@@ -338,16 +342,28 @@ def docs() -> None:
         report(False, "нет README.md в корне копии, в разреженную копию добавьте путь /README.md")
         phrases()
         return
-    paragraph = dict(re.findall(r"^\*\*Статья (\d)\.\*\*(.*?)(?=\n\n)", ROOT.read_text(encoding="utf-8"), re.M | re.S))
-    group, late = Tally("корневой README: абзацы статей 5 и 6"), lambda name: numbers(method[name][5])[0]
+    paragraph = dict(re.findall(r"^### Статья (\d)\n\n(.*?)(?=\n#)", ROOT.read_text(encoding="utf-8"), re.M | re.S))
+    group, late = Tally("корневой README: разделы статей 5 и 6"), lambda name: numbers(method[name][5])[0]
     goal = {name: numbers(r[2])[0] for name, r in method.items()}
-    group.same(numbers(paragraph["5"].replace("\n", " ")), [goal["none"], 720, goal["plain"], goal["ground"], 40207, late("none"), late("plain"), late("ground"),
-                                                            goal["retry"], late("retry")], "статья 5")
+    split = {r[0]: {"plain": numbers(r[3])[0], "ground": numbers(r[9])[0]} for r in rows(text("article5/exec108/TABLES108.md"))
+             if len(r) == 10 and r[0].startswith("подозрение")}
+    want = [720, 1440, goal["none"], 720, goal["plain"], goal["ground"], 40207, late("none"), late("plain"), late("ground")]
+    want += [split[state][name] for state in ("подозрение снято", "подозрение не снято") for name in ("ground", "plain")]
+    want += [goal["retry"], late("retry"), 720 - goal["ground"], numbers(method["ground"][3])[0]]
+    group.same(numbers(paragraph["5"].replace("\n", " ")), want, "статья 5")
     first, second, counter = policies(109), policies(111), "прямое правило со счётчиком опоздавших"
-    want = [0.1] + [numbers(first[n][1])[0] for n in ("полный метод", counter, "без изменений")]
-    want += [numbers(first[n][3])[0] for n in ("полный метод", counter, "без изменений")] + [4, 0.1, 4, numbers(second["4"][1])[0], 2, 3]
-    want += [numbers(second[n][1])[0] for n in "23"] + [6, numbers(second["6"][1])[0], 5, 2] + [numbers(second[n][3])[0] for n in "42"]
+    three = ("без изменений", counter, "полный метод")
+    group.same(numbers(first[three[0]][3])[0], 0, "статья 6, первый опыт без смен: норма не нарушена")
+    want = [0.1] + [numbers(first[n][i])[0] for i in (1, 3, 5) for n in three[i == 3:]]
+    pace = {r[0]: numbers(r[1]) for r in rows(text("article6/policy109/RESULTS109.md")) if len(r) == 7 and " / " in r[1]}
+    want += [pace[n][i] for i in (0, 1) for n in (("полный метод", counter), (counter, "полный метод"))[i]]
+    soon, later, broken, late, last = ({n: numbers(r[i])[0] for n, r in second.items()} for i in (1, 3, 4, 6, 7))
+    base, kept = "контроль", [broken[n] for n in "1234567"]
+    want += [1, 7, 4, 7, broken[base], 1, 7, min(kept), max(kept)]
+    want += [soon[base], 4, soon["4"], 2, 3, soon["2"], soon["3"], 6, 7, soon["6"], soon["7"], 5, soon["5"]]
+    want += [4, 2, later["4"], later["2"], 5, 6, 7, later["5"], later["6"], later["7"], 4, late["4"], last["4"], late[base]]
     group.same(numbers(paragraph["6"].replace("\n", " ")), want, "статья 6")
+    group.same((max(late, key=late.get), max(last, key=last.get), last[base]), ("4", "4", late[base]), "статья 6, опоздавшие записи")
     group.close()
     phrases()
 

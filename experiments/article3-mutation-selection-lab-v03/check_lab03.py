@@ -8,8 +8,9 @@
     python3 check_lab03.py indicators   числа статьи 3 против файлов с результатами
     python3 check_lab03.py all          всё перечисленное
 
-Код завершения 0, если расхождений нет, и 1, если они есть. Нужен Python 3.12, сторонних библиотек нет.
-Рабочая копия не меняется, новые файлы пишутся во временную папку.
+Код завершения 0, если расхождений нет, и 1, если они есть. Пропущенное на код не влияет, программа пишет о нём
+отдельно: код 0 с пропуском ещё не полная сверка. Нужен Python 3.12, сторонних библиотек нет. Рабочая копия не
+меняется, новые файлы пишутся во временную папку.
 
 Для того, кто правит лабораторную: ключ --write у files и indicators обновляет SHA256SUMS.txt и INDICATORS.md.
 """
@@ -28,6 +29,7 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parent
 SUMS = LAB / "SHA256SUMS.txt"
 SOURCE = "91f0ea105ec20a5fa9e6cd07027a6f2f197493b1"               # ревизия проверочной ветки, откуда взяты обе папки
+COMMON = f"https://github.com/jjjeanmax/adaptive-mutation/blob/{SOURCE}/analyses/claude_validation/common/"
 COMMIT = {"choice106": "d452184a932efe57b76653041d17c177414e6970", "place110": "35a44dd723d2a349f121aa2eef06217a4f95dc59"}
 # README.md опыта choice106 дополнен итогами после закрепления; сумма нынешнего файла
 LATER = {"choice106/README.md": "e9f4ac4b3c3e30b8e365f865ef0875c79aecc1bba79ac73050e467b09c121946"}
@@ -143,8 +145,13 @@ def r04():
         with zipfile.ZipFile(archive) as z:
             inside = {n.removeprefix("./"): n for n in z.namelist() if not n.endswith("/")}
             wrong = [n for n, h in said.items() if n not in inside or hashlib.sha256(z.read(inside[n])).hexdigest() != h]
-        check(not wrong, f"{name}: архив записей, {len(said)} файлов из {len(said)}", str(wrong[:3]))
-        rows = json.loads((folder / name / "summary.json").read_text(encoding="utf-8"))["rows"]
+            summary = z.read(inside[f"{name}/summary.json"])
+        extra = sorted(set(inside) - set(said) - {"SHA256SUMS"})     # файлы архива, которых нет в списке сумм
+        check(not wrong and not extra, f"{name}: архив записей, сумма верна у {len(said) - len(wrong)} файлов из {len(inside) - ('SHA256SUMS' in inside)}",
+              str((wrong + extra)[:3]))
+        beside = (folder / name / "summary.json").read_bytes()
+        check(beside.replace(b"\r\n", b"\n") == summary.replace(b"\r\n", b"\n"), f"{name}: summary.json рядом с архивом тот же, что внутри")
+        rows = json.loads(summary)["rows"]
         hit = {(r["case"], r["block"], r["policy"]): r["relevant"] for r in rows}
         families = {(c, b) for c, b, _ in hit}
         values = [(hit[c, b, "PI_phase"], hit[c, b, "Prule"]) for c, b in families]
@@ -177,7 +184,10 @@ def plain(text):
 
 
 def outside(name):
-    run = subprocess.run(["git", "show", f"{SOURCE}:analyses/claude_validation/common/{name}"], cwd=LAB, capture_output=True)
+    try:
+        run = subprocess.run(["git", "show", f"{SOURCE}:analyses/claude_validation/common/{name}"], cwd=LAB, capture_output=True)
+    except FileNotFoundError:                                         # git не установлен
+        return None
     return run.stdout.decode("utf-8") if run.returncode == 0 else None
 
 
@@ -210,18 +220,23 @@ def indicators(write=False):
     wrong = [f"{r['g']}: {r['n']}: {e}" for r in used if (e := found(r, texts))]
     check(not wrong, f"показателей {len(used)}, чисел {sum(len(r['v']) for r in used)}", "\n" + "\n".join(wrong))
     if told:
-        print(f"пропущено    показателей {len(rows) - len(used)}: файл STAGES.md лежит в проверочной ветке, ревизии {SOURCE[:9]} в этой копии нет")
+        print(f"ПРОПУЩЕНО   сверка неполная: показателей {len(used)} из {len(rows)}, чисел {sum(len(r['v']) for r in used)} из {sum(len(r['v']) for r in rows)};"
+              f" файла STAGES.md из ревизии {SOURCE[:9]} получить не удалось")
+    out, group = list(HEAD), None
+    for r in rows:
+        if r["g"] != group:
+            group = r["g"]
+            out += ["", f"## {group}", "", "| Показатель | Где в статье | Значения | Файл с результатом | Программа |", "|---|---|---|---|---|"]
+        where = "STAGES.md" if r["f"] == "STAGES" else Path(r["f"]).name
+        part = next((x for x in (texts[r["f"]] or "").splitlines() if x.startswith(r["h"])), r["h"]).lstrip("# ").split(" `")[0]
+        program = r["s"] if " " in r["s"] else f"`{r['s']}`"
+        out.append(f"| {r['n']} | {r['p']} | {'; '.join(r['v'])} | `{where}`, «{part}» | {program} |")
+    table = LAB / "INDICATORS.md"
     if write:
-        out = list(HEAD)
-        group = None
-        for r in rows:
-            if r["g"] != group:
-                group = r["g"]
-                out += ["", f"## {group}", "", "| Показатель | Где в статье | Значения | Файл с результатом | Программа |", "|---|---|---|---|---|"]
-            where = "STAGES.md" if r["f"] == "STAGES" else Path(r["f"]).name
-            part = next((x for x in (texts[r["f"]] or "").splitlines() if x.startswith(r["h"])), r["h"]).lstrip("# ").split(" `")[0]
-            out.append(f"| {r['n']} | {r['p']} | {'; '.join(r['v'])} | `{where}`, «{part}» | `{r['s']}` |")
-        (LAB / "INDICATORS.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+        table.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+    # без STAGES.md названия его разделов неизвестны, поэтому такие строки тогда не сравниваются
+    made, kept = ([x for x in lines if not told or "| `STAGES.md`, " not in x] for lines in (out, table.read_text(encoding="utf-8").splitlines()))
+    check(made == kept, "INDICATORS.md построен из indicators.json" + (", строки со STAGES.md не сверены" if told else ""))
 
 
 HEAD = ["# Показатели статьи 3 и откуда они взяты", "",
@@ -230,10 +245,17 @@ HEAD = ["# Показатели статьи 3 и откуда они взяты
         "Команда `python3 check_lab03.py indicators` ищет каждое число в названной строке файла с результатом.", "",
         "Исходные наборы: план и записи запусков каждого опыта. Для choice106 и place110 они не выложены, выложены сводные таблицы.",
         "Для r04 записи лежат в архивах `results/r04/`. Программы choice106 и place110 лежат в одноимённых папках, `tools/` в корне лабораторной.",
-        f"`STAGES.md` и `stages.py` лежат в проверочной ветке, ревизия `{SOURCE[:9]}`, папка `analyses/claude_validation/common/`.", "",
-        "Порядок чисел: доля, границы 95-процентного интервала, поздних записей на блок, границы интервала, изменений. В парных сравнениях",
-        "сначала стоит число блоков, где учебная цель достигнута лишь при втором правиле, потом лишь при первом. В таблицах 11 и 11а порядок правил:",
-        "`none`, `by_last`, `by_outlet`, `by_phase`, `r3`, `address+path+key`. Что делает каждое правило, сказано в README.md и в протоколах;",
+        f"[STAGES.md]({COMMON}STAGES.md) и [stages.py]({COMMON}stages.py) лежат в проверочной ветке, ревизия `{SOURCE[:9]}`.", "",
+        "Порядок чисел, если он не назван в самой строке. Разность везде считается как первое правило минус второе.", "",
+        "- таблица 4: сколько пар проверяли; за правило по фазе; против него; разность; границы её интервала;",
+        "- таблица 8: доля целей к сроку; границы 95-процентного интервала; поздних записей на блок; границы интервала; изменений на блок;",
+        "- таблица 10: разность долей; границы интервала; блоков с разным действием; из них цель достигнута лишь при втором правиле; лишь при",
+        "  первом; разность поздних записей на блок;",
+        "- таблицы 11 и 11а: по одному числу на правило, порядок `none`, `by_last`, `by_outlet`, `by_phase`, `r3`, `address+path+key`;",
+        "- таблица 13: блоков с разным действием; цель достигнута лишь при втором правиле; лишь при первом; разность долей; границы интервала;",
+        "- таблица 15: целей к сроку; позже; не достигнута; поздних записей всего;",
+        "- таблица 16: пар; целей к сроку без смены; со сменой; поздних штатных записей; всего штатных записей.", "",
+        "Что делает каждое правило, сказано в README.md и в протоколах;",
         "устройство `r1`, `r2` и `r3` описывается отдельно. Число 42 из раздела 6.8 сверяется как сумма 35 и 7: в открытом",
         "файле напечатаны слагаемые."]
 
@@ -250,8 +272,11 @@ def main():
         return count(a.extra)
     for name, call in (("files", files), ("plans", plans), ("model", model), ("r04", r04), ("indicators", indicators)):
         if a.what in (name, "all"):
-            call(a.write) if name in ("files", "indicators") else call()
-    print(f"\nсошлось {len(GOOD)}, расхождений {len(BAD)}, пропущено показателей {len(SKIPPED)}")
+            try:
+                call(a.write) if name in ("files", "indicators") else call()
+            except Exception as error:                                # испорченный или пропавший файл не останавливает остальные проверки
+                check(False, f"{name}: проверка прервана", f"{type(error).__name__}: {error}")
+    print(f"\nсошлось {len(GOOD)}, расхождений {len(BAD)}, пропущено показателей {len(SKIPPED)}" + (", сверка неполная" if SKIPPED else ""))
     return 1 if BAD else 0
 
 
