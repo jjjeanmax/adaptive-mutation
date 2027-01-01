@@ -177,10 +177,10 @@ def receipt(records,limit):
     return paths[None,None]
 
 
-def outcomes(r,t):
+def outcomes(r,t,stretch=1):
     obs = tuple(observe(r))
     end = r['observation_end_s']
-    out = {k:receipt(obs,min(end,u)) for k,u in zip(TIMES,(t,t+2,t+5,end),strict=True)}
+    out = {k:receipt(obs,min(end,u)) for k,u in zip(TIMES,(t,t+2/stretch,t+5/stretch,end),strict=True)}
     replies = Counter(e['status'] for e in r['clients']
                       if e['actor']==c.ref.ACTORS[0] and t<=e['time_s']<end)
     for k,n in [('affected',int(replies[409]>0)),('rejects',replies[409]),('routine',replies[200])]:
@@ -256,6 +256,9 @@ def score(records):
                         for src in ('all',key[0]):
                             stages[f'{mode}/{src}/{name}/q{q}'].update(cell)
             checks = [v[0] for v in outputs]
+            # Decision deadline and later reporting horizons use the same
+            # stretched clock. The end of the record moves with its events.
+            timed = [outcomes(r,stamp,2) for r in pair] if mode=='slow' else obs
             strata = ['all',cohort,key[0]]
             if checks[0][0]==checks[1][0]:
                 strata.append('equal')
@@ -264,13 +267,13 @@ def score(records):
             if cohort=='goal' and not a['prior'][1] and not b['prior'][1]:
                 strata.append('remaining')
             for label in strata:
-                count_pair(tables[f'{mode}/{label}'],checks,obs)
+                count_pair(tables[f'{mode}/{label}'],checks,timed)
     require(counts['pairs']==138 and counts['goal']==23)
     return dict(counts=counts,tables=tables,stages=stages)
 
 
 def main():
-    require(sys.argv[1:] in (['--collect'],['--smoke'],['--verify']))
+    require(sys.argv[1:] in (['--collect'],['--smoke'],['--verify'],['--correct-horizons']))
     action = sys.argv[1]
     result = HERE/'results459.json'
     if action=='--collect':
@@ -283,6 +286,20 @@ def main():
     require(seal['blocks']==len(records) and seal['observations']==seal_digest(pins)
             and all(seal[k]==v for k,v in meta.items()))
     doc = dict(seal=seal,**score(records))
+    if action=='--correct-horizons':
+        old = load(result.name)
+        require(old['seal']==seal and old['counts']==doc['counts'] and old['stages']==doc['stages'])
+        require(old['tables'].keys()==doc['tables'].keys())
+        for name,rows in old['tables'].items():
+            for policy,stats in rows.items():
+                for field,value in stats.items():
+                    if name.startswith('slow/') and field.startswith(('two_','five_')):
+                        continue
+                    require(doc['tables'][name][policy][field]==value)
+        require(doc['tables']['slow/goal']['never']['two_lo']==15)
+        require(doc['tables']['slow/goal']['never']['five_lo']==18)
+        result.write_text(json.dumps(doc,sort_keys=True,separators=(',',':'))+'\n',
+                          encoding='utf8',newline='\n')
     if action=='--collect':
         with result.open('x',encoding='utf8',newline='\n') as f:
             json.dump(doc,f,sort_keys=True,separators=(',',':'))
