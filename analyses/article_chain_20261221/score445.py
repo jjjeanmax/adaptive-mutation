@@ -11,7 +11,7 @@ from side440 import ns,elapsed
 import q2445
 
 
-def permutations(row, seq):
+def permutations(row, seq, detail=None):
     """Both assignments of each unlinked pair, regardless of earlier choices."""
     refs = c.ref.compatibility(c.ref.direct(row),row['clients'])
     stamps = [s['time_s'] for s in row['truth']]
@@ -43,6 +43,8 @@ def permutations(row, seq):
                            ns(x['received_s'])-start<=elapsed(r)+1000)
                 timed += int(ok)
             require(timed in (1,2))
+            if detail:
+                detail(audit,opened,different)
             audit['pairs'] += 1
             audit['pair_'+str(different)] += 1
             audit['distinct'] += different
@@ -66,14 +68,15 @@ def permutations(row, seq):
     return dict(rows),audit
 
 
-def ceiling(stats):
+def ceiling(stats, extras=()):
     n = 2*stats['pairs']
     need, limit = (4*n+4)//5,n//20
     def bound(d):
         return dict(different=d, best_min=n-(d+1)//2, safe_upper=min(n-(d+1)//2,n-d+limit),
                     need_confirmed=max(0,d-(n-need+limit)))
     return dict(**stats,n=n,need=need,limit=limit,
-                order=bound(stats['distinct']),timing=bound(stats['timed_distinct']))
+                order=bound(stats['distinct']),timing=bound(stats['timed_distinct']),
+                **{name:bound(stats[name+'_distinct']) for name in extras})
 
 
 def score_group(row, seq, predictions, edges, version):
@@ -93,7 +96,7 @@ def score_group(row, seq, predictions, edges, version):
     return bounds(row,frames)
 
 
-def breaks(row,rec,seq,predictions,training):
+def breaks(row,rec,seq,predictions,training,rules):
     out = {}
     lookup = {t:data for (t,_,_),data in zip((ev for ev in seq if ev[1] is not None),
                                                predictions,strict=True)}
@@ -123,7 +126,7 @@ def breaks(row,rec,seq,predictions,training):
                     g['n'] += 1
                     g['cut_h'] += int(old==hit)
                     g['cut_e'] += int(not old&hit)
-                    for key,pair in zip(RULES,masks,strict=True):
+                    for key,pair in zip(rules,masks,strict=True):
                         for label,a in ((key,pair[lane]),(key+'_union',pair[0]|pair[1])):
                             require(a>0)
                             g[label+'_h'] += int(a==hit)
@@ -134,7 +137,7 @@ def breaks(row,rec,seq,predictions,training):
     return out
 
 
-def score(blocks,pins,smoke):
+def score(blocks,pins,smoke,*,rules=RULES,detail=None,extras=()):
     source = c.inputs(False)
     groups,stats,gaps = {},{},{}
     training = q2445.fit()[0]
@@ -143,13 +146,13 @@ def score(blocks,pins,smoke):
         bundle = json.loads(zlib.decompress(block))
         require(seal_digest(bundle)==pin and bundle[:2]==[name,rec['id']])
         seq = sequence(row)
-        edges,audit = permutations(row,seq)
-        local = breaks(row,rec,seq,bundle[2],training)
+        edges,audit = permutations(row,seq,detail)
+        local = breaks(row,rec,seq,bundle[2],training,rules)
         for group in ('total',name):
             stats.setdefault(group,Counter()).update(audit)
             for tag,b in local.items():
                 gaps.setdefault(group,{}).setdefault(tag,Counter()).update(b)
-        for j,key in enumerate(RULES):
+        for j,key in enumerate(rules):
             pair = score_group(row,seq,bundle[2],edges,j)
             for group in ('total',name):
                 total = groups.setdefault(group,{}).setdefault(key,[[0]*LEN,[0]*LEN])
@@ -167,4 +170,4 @@ def score(blocks,pins,smoke):
                 if tag in gap[name]['all_hidden']:
                     a = gap[name]['all_hidden'][tag]
                     require((a['n'],a['h'][4],a['e'][4])==(b['n'],b['cut_h'],b['cut_e']))
-    return dict(groups=data,ceilings={k:ceiling(v) for k,v in stats.items()},gaps=gaps)
+    return dict(groups=data,ceilings={k:ceiling(v,extras) for k,v in stats.items()},gaps=gaps)

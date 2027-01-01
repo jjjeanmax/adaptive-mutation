@@ -12,8 +12,8 @@ from capture442c import c,commit,load,seal_digest,require,setup,notice,sequence
 from phase_completion_context445 import Context, Stream, RULES
 
 
-def training():
-    learner = Context()
+def training(cls=Context):
+    learner = cls()
     summary = Counter()
     for name,_,row,rec in c.inputs(True):
         require(name in ('r04','r05'))
@@ -37,13 +37,15 @@ def training():
     return (model,learner.freeze(model)),dict(summary)
 
 
-def trace(row,params,flip=0):
-    stream = Stream(*params)
+def trace(row,params,flip=0,*,rules=RULES,validate=None):
+    stream = Stream(*params,rules=rules)
     out = []
     for _,i,e in sequence(row):
         if i is None:
             stream.returned(c.ref.ACTORS.index(e['actor']) ^ flip)
         else:
+            if validate:
+                validate(e)
             answers = stream.issue(c.operation(e))
             if flip:
                 answers = tuple((b,a) for a,b in answers)
@@ -53,15 +55,15 @@ def trace(row,params,flip=0):
     return out
 
 
-def capture(smoke):
-    params,summary = training()
+def capture(smoke,*,cls=Context,rules=RULES,validate=None):
+    params,summary = training(cls)
     pins, blocks = [],[]
     totals = Counter()
     seen = set()
     for name,_,row,rec in c.inputs(False):
-        out = trace(row,params)
+        out = trace(row,params,rules=rules,validate=validate)
         if name not in seen:
-            require(out==trace(row,params,1))
+            require(out==trace(row,params,1,rules=rules,validate=validate))
             seen.add(name)
         totals['all'] += len(c.calls(row))
         totals['with_tail'] += len(out)
@@ -71,7 +73,7 @@ def capture(smoke):
         if smoke and len(pins)==5:
             break
     require(smoke or (len(pins)==276 and totals['all']==204786))
-    return pins,blocks,dict(methods=list(RULES),**summary,**totals)
+    return pins,blocks,dict(methods=list(rules),**summary,**totals)
 
 
 def main():

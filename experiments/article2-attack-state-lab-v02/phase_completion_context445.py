@@ -68,14 +68,15 @@ class Context:
 
 
 class Stream:
-    def __init__(self, reference, answer):
+    def __init__(self, reference, answer, rules=RULES):
+        self.rules = rules
         self.cursor = Prefix(reference)
         self.answer = answer
 
     def issue(self, op):
         _check_op(op)
         expected = self.cursor.issue(op)
-        out = [[0, 0] for _ in RULES]
+        out = [[0, 0] for _ in self.rules]
         for state in self.cursor.stream.states:
             for j in (0, 1):
                 if state[j+2] is None:
