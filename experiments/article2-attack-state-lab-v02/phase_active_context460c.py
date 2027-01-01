@@ -11,7 +11,7 @@ class Contexts:
 
     def open(self, ref, owner, slot):
         self.book.issue(ref, owner, slot)
-        self._active[ref] = False
+        self._active[ref] = None
 
     def share(self, ref, owner, other):
         self.book.transfer(ref, owner, other)
@@ -25,7 +25,7 @@ class Contexts:
 
     def snapshot(self, ref, task):
         link = self.book.relationship(ref, task)
-        if link == UNKNOWN or self._last is None:
+        if link == UNKNOWN or self._last is None or self._active[ref] is None:
             return UNKNOWN, None, None
         return link, self._active[self._last], self._active[ref]
 

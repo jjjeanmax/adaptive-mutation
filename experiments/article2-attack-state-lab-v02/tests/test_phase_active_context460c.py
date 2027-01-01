@@ -25,6 +25,8 @@ class TestContextReader(unittest.TestCase):
         self.assertEqual(v,((2,2,8,9),True))
 
     def test_incomplete(self):
+        self.c.open(7,1,7)
+        self.assertEqual(self.c.snapshot(7,2),(UNKNOWN,None,None))
         self.assertEqual(self.c.snapshot(155,2),(UNKNOWN,None,None))
         self.assertEqual(estimate(self.c.snapshot(155,2),self.prior),((63,)*4,False))
         with self.assertRaises(ValueError):

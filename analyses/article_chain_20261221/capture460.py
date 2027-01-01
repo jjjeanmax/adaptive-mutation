@@ -250,7 +250,7 @@ def score(trials):
                     for sub in types:
                         phases[f'{case}/{sub}/{m}/q{q}'].update(n=1,h=int(h),e=int(e),
                             local=int(h and delivery<min(read,LIMIT) and (not first or shift<LIMIT)),
-                            timely=int(h and timely and (sub!='first' or early)))
+                            timely=int(h and timely and early))
                 partner.append((q,masks,timely,early))
             if partner[0][0]==partner[1][0]:
                 continue
