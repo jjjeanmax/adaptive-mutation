@@ -148,12 +148,15 @@ def audit(d):
     old=load('results480c.json')
     for section in ('by','entry','sessions','matched','parts'):
         for k,r in old[section].items():
-            if k.split('/')[1] in RULES:
+            # Only these two rules are unchanged. In 480c union meant
+            # defer | fallback, here it means defer | direct9.
+            if k.split('/')[1] in ('defer','direct9'):
                 require(d[section][k]==r)
     for section in ('by','parts','entry'):
         for key,x in d[section].items():
             src,r,q=key.split('/')
-            y=d[section][f'{src}/defer/{q}']
+            x=Counter(x)
+            y=Counter(d[section][f'{src}/defer/{q}'])
             require(r in RULES and x['n']==y['n'] and x['h']+x['e']<=x['n']-x.get('empty',0))
             require(x['e']==y['e']+x['harm']-x['fixed'])
             require(x['h']==y['h']+x['gain']-x['loss'])
@@ -164,7 +167,7 @@ def audit(d):
 
 
 def main():
-    require(sys.argv[1:] in (['--audit'],['--collect'],['--smoke'],['--verify']))
+    require(sys.argv[1:] in (['--audit'],['--collect'],['--smoke'],['--verify'],['--resume']))
     result=HERE/'results481a.json'
     mode=sys.argv[1]
     create,smoke=mode=='--collect',mode=='--smoke'
@@ -176,6 +179,8 @@ def main():
         return
     if create:
         require(not result.exists() and not (HERE/name).exists())
+    if mode=='--resume':
+        require(not result.exists() and (HERE/name).is_file())
     docs,pins,meta,training=capture(smoke)
     seal={}
     if not smoke:
@@ -187,7 +192,7 @@ def main():
         print('Technical check',doc['seen'])
         return
     audit(doc)
-    if create:
+    if create or mode=='--resume':
         with result.open('x',encoding='utf8',newline='\n') as f:
             json.dump(doc,f,sort_keys=True,separators=(',',':'))
             f.write('\n')
