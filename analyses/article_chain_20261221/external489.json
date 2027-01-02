@@ -1,0 +1,44 @@
+{
+  "nfold": {
+    "request_to_answer_ms": 250000,
+    "first_errors_by_ms": 30000,
+    "early_errors_to_local_read": {
+      "250": "unknown",
+      "1000": "unknown",
+      "10000": "unknown",
+      "60000": "unknown"
+    },
+    "early_errors_to_database_read_by_minimum_gap_ms": {
+      "6000": {
+        "250": "yes",
+        "1000": "yes",
+        "10000": "unknown",
+        "60000": "unknown"
+      },
+      "5000": {
+        "250": "yes",
+        "1000": "yes",
+        "10000": "unknown",
+        "60000": "unknown"
+      },
+      "0": {
+        "250": "unknown",
+        "1000": "unknown",
+        "10000": "unknown",
+        "60000": "unknown"
+      }
+    },
+    "later_denial_to_first_database_read": "read_already_occurred",
+    "later_denial_to_message_contents": {
+      "250": "unknown",
+      "1000": "unknown",
+      "10000": "unknown",
+      "60000": "unknown"
+    }
+  },
+  "issue_54685": {
+    "approval_to_review_ms": 1482940,
+    "review_to_denial_ms": 5411,
+    "approval_to_denial_ms": 1488351
+  }
+}
